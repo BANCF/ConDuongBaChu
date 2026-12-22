@@ -44,9 +44,9 @@ Danh sách mời ở O02 dựa vào email Google đã xác thực, nên cần t�
 
 Trong Supabase -> **Authentication** -> **URL Configuration**:
 
-1. Đặt **Site URL** là địa chỉ chính của game (khi thử trên máy: `http://localhost:5173`).
+1. Đặt **Site URL** là địa chỉ chính của game (khi thử trên máy: `http://localhost:5180/`).
 2. Thêm vào **Redirect URLs**:
-   - `http://localhost:5173/`
+   - `http://localhost:5180/`
    - `http://localhost:4173/` (nếu thử bằng `npm run preview`)
    - Địa chỉ web thật khi đưa lên mạng ở O03.
 3. Bấm **Save**.
@@ -59,8 +59,8 @@ Trong Supabase -> **Authentication** -> **URL Configuration**:
    VITE_SUPABASE_URL=https://xxxxxxxx.supabase.co
    VITE_SUPABASE_KEY=sb_publishable_xxxxxxxx
    ```
-3. Chạy `npm run dev` (trên Windows PowerShell dùng `npm.cmd run dev`).
-4. Mở http://localhost:5173, bấm **Đăng nhập bằng Google**, chọn tài khoản Google, quay về sẽ thấy tên hiển thị và nút **Đăng xuất** ở màn chọn ô lưu.
+3. Chạy `npm.cmd run dev -- --port 5180 --strictPort`. Không dùng cổng mặc định 5173, vì máy của thầy có dự án khác hay chiếm cổng này: đăng nhập xong sẽ bị đưa nhầm về trang đó.
+4. Mở http://localhost:5180, bấm **Đăng nhập bằng Google**, chọn tài khoản Google, quay về sẽ thấy tên hiển thị và nút **Đăng xuất** ở màn chọn ô lưu.
 
 ## Lưu ý khi mở bằng ứng dụng chat
 

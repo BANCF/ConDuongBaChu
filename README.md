@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Mở http://localhost:5173.
+Mở http://localhost:5180.
 
 | Phím | Việc |
 | --- | --- |

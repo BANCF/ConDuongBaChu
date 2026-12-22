@@ -11,6 +11,18 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-22, O01 (sửa sau trả lại), Gemini Neon, Chờ duyệt
+- Đã làm:
+  - `playwright.config.ts`: đặt `VITE_SUPABASE_URL: ''` và `VITE_SUPABASE_KEY: ''` sau `...process.env` trong `webServer.env`, để bài kiểm không dùng dự án Supabase thật từ `.env.local` và các bài cũ (`luu.spec.ts`, `man-hinh.spec.ts`) không kẹt ở màn đăng nhập.
+  - `vite.config.ts`: đổi `server.port` thành `5180` và thêm `strictPort: true`.
+  - Đổi cổng `5173` thành `5180` trong `README.md` và `docs/01-kien-truc.md`; giữ nguyên sửa đổi cổng của Claude trong `docs/huong-dan/bat-dang-nhap-google.md` và commit chung.
+- File chính: `playwright.config.ts`, `vite.config.ts`, `README.md`, `docs/01-kien-truc.md`, `docs/huong-dan/bat-dang-nhap-google.md`.
+- Kiểm:
+  - `npm.cmd run kiem-tra`: xanh (9 file, 136/136 bài đạt).
+  - `npm.cmd run test:hinh` (trên máy đang có `.env.local` thật, dùng `CHROMIUM_PATH` trỏ tới Chrome có sẵn vì bản `chromium_headless_shell-1260` chưa cài): xanh (28 passed, 2 skipped trên mobile như cấu hình cũ).
+- Tự quyết định: dùng `CHROMIUM_PATH` trỏ tới Chrome có sẵn khi chạy `test:hinh`, không cài thêm trình duyệt hay sửa mã bài kiểm.
+- Đề xuất, chờ thầy: duyệt và gộp nhánh `viec/O01-dang-nhap` vào `main`.
+
 ## 2026-12-22, O01, Gemini Neon, Chờ duyệt
 - Đã làm:
   - Thêm `@supabase/supabase-js@2.121.0` (MIT, nạp động bằng `import()` khi có cấu hình), đổi `engines.node` thành `>=22` trong `package.json`, sửa `README.md`, cập nhật `docs/06-nguon-va-giay-phep.md`, `GIAY-PHEP-BEN-THU-BA.md`, `<dialog id="cred">`.

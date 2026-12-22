@@ -19,6 +19,11 @@ export default defineConfig({
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
-    env: { ...process.env, VITE_GIA_LAP: '1' },
+    env: {
+      ...process.env,
+      VITE_GIA_LAP: '1',
+      VITE_SUPABASE_URL: '',
+      VITE_SUPABASE_KEY: '',
+    },
   },
 });

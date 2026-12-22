@@ -26,6 +26,6 @@ function blockSecretKeyPlugin(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [blockSecretKeyPlugin()],
-  server: { port: 5173, open: true },
+  server: { port: 5180, strictPort: true, open: true },
   build: { target: 'es2022', chunkSizeWarningLimit: 2000 },
 });
