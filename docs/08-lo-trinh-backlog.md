@@ -11,7 +11,7 @@ Làm lần lượt từ trên xuống. Thế giới chạy thế nào: [23](23-t
 | Mã | Việc | Cần xong trước | Gói việc | Trạng thái |
 | --- | --- | --- | --- | --- |
 | T01 | Lưu tiến trình: 3 ô lưu, tự lưu, xuất và nhập file | | [10](10-viec-T01-luu-tien-trinh.md) | Xong |
-| O01 | Đăng nhập Google, màn mở đầu | T01 | [14](14-viec-O01-dang-nhap.md) | Chưa làm |
+| O01 | Đăng nhập Google, màn mở đầu | T01 | [14](14-viec-O01-dang-nhap.md) | Chờ duyệt |
 
 ## Chặng 2: dựng thế giới
 

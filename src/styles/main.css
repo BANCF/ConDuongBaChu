@@ -84,8 +84,102 @@ img {
   grid-template-rows: minmax(0, 1fr);
 }
 body:not(.ready) #make,
-body:not(.ready) #saves {
+body:not(.ready) #saves,
+body:not(.ready) #login {
   visibility: hidden;
+}
+#login {
+  position: fixed;
+  inset: 0;
+  background: var(--ink);
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) max(4vw, 16px, env(safe-area-inset-right, 0px))
+    calc(env(safe-area-inset-bottom, 0px) + 24px) max(4vw, 16px, env(safe-area-inset-left, 0px));
+}
+#loginBox {
+  width: min(460px, 100%);
+  background: var(--lac);
+  box-shadow: inset 0 0 0 2px var(--gold);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+#loginBox h1 {
+  margin: 0;
+  font:
+    700 clamp(36px, 6vw, 54px)/1.1 Charm,
+    'Be Vietnam Pro',
+    serif;
+  color: #fff4dc;
+  text-shadow: 0 3px 0 var(--ink);
+}
+#loginLead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+#loginBody {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--paper);
+}
+#loginBody:empty {
+  display: none;
+}
+#loginMsg {
+  background: var(--lac2);
+  color: var(--paper);
+  font-size: 14px;
+  padding: 10px 12px;
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+#loginBtns {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#loginBtns:empty {
+  display: none;
+}
+#loginNote {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+#savesTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#accountBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#accountName {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gold);
+}
+#bSignOut {
+  min-height: 44px;
+  padding: 0 14px;
+  background: var(--lac2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+}
+#bSignOut:hover {
+  background: #362a3a;
 }
 #saves {
   position: fixed;
@@ -959,6 +1053,27 @@ dialog pre {
   #saves {
     padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  }
+  #login {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  }
+  #loginBox {
+    padding: 18px 20px;
+    gap: 10px;
+  }
+  #loginBox h1 {
+    font-size: 32px;
+  }
+  #loginLead {
+    font-size: 14px;
+  }
+  #loginBtns {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  #loginBtns .big {
+    min-width: 180px;
   }
   #savesInner {
     justify-content: flex-start;

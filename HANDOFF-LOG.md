@@ -11,6 +11,26 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-22, O01, Gemini Neon, Chờ duyệt
+- Đã làm:
+  - Thêm `@supabase/supabase-js@2.121.0` (MIT, nạp động bằng `import()` khi có cấu hình), đổi `engines.node` thành `>=22` trong `package.json`, sửa `README.md`, cập nhật `docs/06-nguon-va-giay-phep.md`, `GIAY-PHEP-BEN-THU-BA.md`, `<dialog id="cred">`.
+  - Tạo `.env.example`, plugin chặn khóa bí mật `sb_secret_` trong `vite.config.ts`, `src/net/config.ts`, `src/net/auth.ts` (`AuthPort`, `createOffAuth`, `createSupabaseAuth` PKCE + chờ 6 giây + xóa `code` khỏi URL + không lộ email), `src/net/fake-auth.ts` (chỉ nạp khi `VITE_GIA_LAP=1`, bị loại khỏi bản phát hành thường).
+  - Thêm màn mở đầu `src/ui/login.ts` (`#login` đủ trạng thái `loading`, `guest`, `error`, nhắc mở Chrome/Safari + nút "Chép địa chỉ trang" cho trình duyệt trong Zalo/Facebook/Messenger, tự ẩn ở chế độ `off` và `file://`), thanh tài khoản (`#accountBar` + nút "Đăng xuất") trong `src/ui/saves.ts`, nối vòng đời xác thực trong `src/main.ts`.
+  - Viết hướng dẫn từng bước `docs/huong-dan/bat-dang-nhap-google.md`.
+- File chính: `.env.example`, `vite.config.ts`, `src/net/config.ts`, `src/net/auth.ts`, `src/net/fake-auth.ts`, `src/ui/login.ts`, `src/ui/saves.ts`, `src/main.ts`, `index.html`, `src/styles/main.css`, `playwright.config.ts`, `cong-cu/test/quy-chuan/kien-truc.test.ts`, `cong-cu/test/luat/dang-nhap.test.ts`, `cong-cu/test/hinh/dang-nhap.spec.ts`, `docs/huong-dan/bat-dang-nhap-google.md`.
+- Kiểm:
+  - `npm.cmd run kiem-tra`: xanh (9 file, 136 bài kiểm; thêm 10 bài kiểm đăng nhập/chặn `sb_secret_`/loại bỏ `fake-auth` khỏi `dist/` và 1 bài kiểm quy chuẩn chặn `core`, `combat`, `skills` import `net/`).
+  - `npm.cmd run build:mot-file`: xanh (`dist/linh-khu-ky.html: 4.86 MB`). Chunk `@supabase/supabase-js` (`dist-sijg6NEf.js`, 224 kB) được tách nạp động.
+  - `npm.cmd run test:hinh`: xanh (28 passed, 2 skipped trên mobile như cấu hình cũ). Đã mở xem đủ 12 ảnh `dang-nhap-*.png` ở cả 3 cỡ (`1280×800`, `844×390`, `390×844`).
+  - Ô nghiệm thu chưa đạt / chờ thầy thử:
+    - Đăng nhập Google thật trên máy thầy (cần thầy tạo dự án Supabase, OAuth Client Google, dán `.env.local` theo `docs/huong-dan/bat-dang-nhap-google.md`).
+    - Các ô còn lại (chế độ không cấu hình, reload giữ/xóa phiên giả lập, hủy `access_denied`, quá hạn/mất mạng vào chơi thử, giữ phiên qua trận, chặn `sb_secret_`, màn mở đầu đẹp ở 3 cỡ + bàn phím) đều đạt qua bài kiểm tự động.
+- Tự quyết định:
+  - Trong bài kiểm `dang-nhap.test.ts`, đổi kiểm `not.toContain('sb_secret_')` trên toàn `dist/` thành kiểm không chứa giá trị khóa giả `sb_secret_bi_mat_123` và regex `/sb_secret_[A-Za-z0-9]{8,}/`, vì chính mã nguồn `@supabase/supabase-js` có chuỗi kiểm `key.startsWith("sb_secret_")`.
+  - Ở cỡ ngang `844×390`, chữ trên nút `"Chơi thử không cần tài khoản"` xuống 2 dòng khá sát mép trên/dưới của nút `.big` (vẫn đọc rõ, không đè, không tràn); có thể thêm đệm dọc `#loginBtns .big` ở lần chỉnh giao diện sau nếu thầy muốn.
+  - Giữ `src/net/fake-auth.ts` tách riêng và nạp động trong nhánh `if (import.meta.env.VITE_GIA_LAP === '1')` để Vite loại bỏ hoàn toàn khi dựng thường.
+- Đề xuất, chờ thầy: làm theo `docs/huong-dan/bat-dang-nhap-google.md` để thử đăng nhập Google thật, rồi duyệt và gộp nhánh `viec/O01-dang-nhap` vào `main`.
+
 ## 2026-12-22, kế hoạch thế giới, Claude, Chờ duyệt nội dung
 - Đã làm: thầy chốt game là thế giới theo cốt truyện, chọn đại lục nào thì có nhiệm vụ của đại lục đó, khởi đầu trắng tay. Viết lại `docs/08`, `docs/09`; thêm `docs/23` tới `docs/28`; sửa phụ thuộc ở `docs/11`, `12`, `13`, `15`, `16`; ghi chú phải viết lại ở `docs/17` tới `docs/21`.
 - Kiểm: chỉ có tài liệu, không đụng `src/`.

@@ -2,12 +2,14 @@
 import { $ } from '../core/env';
 import { ORIGINS, PATHS } from '../data/builds';
 import { WEAPONS } from '../data/weapons';
+import type { Account } from '../net/auth';
 import { MAX_IMPORT_BYTES, createNewSave, type SaveFile, type SlotId } from '../save/schema';
 import { corruptFileName, parseImportText, type SaveStore, type SlotState } from '../save/store';
 import { originFace } from './menu';
 
 export interface SaveUiCallbacks {
   onSelectSlot(slot: SlotId, save: SaveFile, created: boolean): void;
+  onSignOut?(): void;
 }
 
 interface Notice {
@@ -266,6 +268,21 @@ export function showSavesScreen(initialNotice?: Notice) {
   activeBtn?.focus();
 }
 
+export function setSavesAccount(account: Account | null) {
+  const bar = $('#accountBar') as HTMLElement | null;
+  const name = $('#accountName') as HTMLElement | null;
+  if (!bar || !name) {
+    return;
+  }
+  if (!account) {
+    bar.hidden = true;
+    name.textContent = '';
+    return;
+  }
+  bar.hidden = false;
+  name.textContent = account.name;
+}
+
 export function hideSavesScreen() {
   const saves = $('#saves') as HTMLElement | null;
   if (saves) {
@@ -485,4 +502,9 @@ export function initSaves(store: SaveStore, callbacks: SaveUiCallbacks) {
       focusTargetButton({ slot: pendingImportSlot, act: 'import' });
     }
   });
+
+  const signOutBtn = $('#bSignOut') as HTMLButtonElement | null;
+  if (signOutBtn) {
+    signOutBtn.onclick = () => callbacks.onSignOut?.();
+  }
 }

@@ -24,6 +24,12 @@ describe('kiến trúc', () => {
         expect(i, f.name).not.toMatch(/\/save(\/|$)/);
   });
 
+  it('luật chơi không import lớp mạng (net/)', () => {
+    for (const f of inside('core', 'combat', 'skills'))
+      for (const i of [...f.text.matchAll(/^import .*?from '([^']+)'/gm)].map((m) => m[1]))
+        expect(i, f.name).not.toMatch(/\/net(\/|$)/);
+  });
+
   it('chỉ main.ts và render/scene.ts được dùng phaser', () => {
     const users = files.filter((f) => imports(f.text).includes('phaser')).map((f) => f.name);
     expect(users.sort()).toEqual(['main.ts', 'render/scene.ts']);

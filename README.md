@@ -6,7 +6,7 @@ Bản hiện tại (0.4.1): 6 vũ khí, 8 linh căn, 3 đại đạo, 3 xuất t
 
 ## Chạy lần đầu
 
-Cần Node.js từ 20.19.
+Cần Node.js từ 22.
 
 ```
 npm ci

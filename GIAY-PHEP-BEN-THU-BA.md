@@ -34,6 +34,10 @@ SOFTWARE.
 
 https://github.com/phaserjs/phaser, giấy phép MIT. Nguyên văn: `node_modules/phaser/LICENSE.md`.
 
+## @supabase/supabase-js (đăng nhập và dữ liệu mạng)
+
+https://github.com/supabase/supabase-js, bản 2.121.0, giấy phép MIT. Nguyên văn: `node_modules/@supabase/supabase-js/LICENSE`.
+
 ## Âm thanh
 
 game-assets (https://github.com/psy88620/game-assets) và Kenney (https://kenney.nl): CC0 1.0, không bắt buộc ghi công, dự án vẫn ghi để cảm ơn.

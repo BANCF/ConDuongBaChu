@@ -8,18 +8,24 @@ import { stepGame } from './core/step';
 import { drawFrame } from './render/frame';
 import { createScene } from './render/scene';
 import { initText } from './render/text';
+import { createOffAuth, createSupabaseAuth, type AuthPort, type AuthState } from './net/auth';
+import { isInAppBrowser, readNetConfig } from './net/config';
 import { cloneBuild, cloneSave, type SaveFile, type SlotId } from './save/schema';
 import { createSaveStore, type SaveStorage, type SaveStore } from './save/store';
 import './styles/main.css';
 import type { GameState } from './types';
 import { buildPads, drawHud, initHud } from './ui/hud';
 import { initInput } from './ui/input';
+import { hideLoginScreen, initLogin, showLoginScreen } from './ui/login';
 import { initMenu, openStage, renderMenu, setMenuSlotLabel, setMenuWriteError } from './ui/menu';
-import { hideSavesScreen, initSaves, showSavesScreen } from './ui/saves';
+import { hideSavesScreen, initSaves, setSavesAccount, showSavesScreen } from './ui/saves';
 import { enterGame, setScreenHooks, showResult } from './ui/screens';
 
 let accumulator = 0;
 let saveStore: SaveStore | null = null;
+let authPort: AuthPort | null = null;
+let booted = false;
+let choseGuest = false;
 let activeSlot: SlotId | null = null;
 let activeSave: SaveFile | null = null;
 let pendingPlaySeconds = 0;
@@ -153,15 +159,76 @@ function onFrame(dt: number) {
   drawHud();
 }
 
+function isPlayingOrMaking(): boolean {
+  const make = $('#make') as HTMLElement | null;
+  const gameEl = $('#game') as HTMLElement | null;
+  return (!!make && !make.hidden) || (!!gameEl && !gameEl.hidden);
+}
+
+function syncAuthScreen(state: AuthState) {
+  if (!booted) {
+    return;
+  }
+  if (state.status === 'off') {
+    hideLoginScreen();
+    setSavesAccount(null);
+    if (!isPlayingOrMaking()) {
+      showSavesScreen(initialNotice);
+      initialNotice = undefined;
+    }
+    return;
+  }
+  if (state.status === 'in') {
+    choseGuest = false;
+    hideLoginScreen();
+    setSavesAccount(state.account);
+    if (!isPlayingOrMaking()) {
+      showSavesScreen(initialNotice);
+      initialNotice = undefined;
+    }
+    return;
+  }
+  setSavesAccount(null);
+  if (choseGuest) {
+    return;
+  }
+  if (isPlayingOrMaking()) {
+    recordBattleResultIfNeeded();
+    flushPendingSaves();
+    setRunning(false);
+  }
+  showLoginScreen(state);
+}
+
+async function createAuth(): Promise<{ port: AuthPort; isInApp: () => boolean }> {
+  if (import.meta.env.VITE_GIA_LAP === '1') {
+    const fake = await import('./net/fake-auth');
+    const port = fake.createFakeAuthFromUrl(window.location.href, window.sessionStorage);
+    if (port) {
+      return {
+        port,
+        isInApp: () => isInAppBrowser() || fake.isFakeInAppFromUrl(window.location.href),
+      };
+    }
+  }
+  const cfg = readNetConfig();
+  return {
+    port: cfg ? createSupabaseAuth(cfg) : createOffAuth(),
+    isInApp: () => isInAppBrowser(),
+  };
+}
+
 function boot() {
+  booted = true;
   document.body.classList.add('ready');
-  showSavesScreen(initialNotice);
+  syncAuthScreen(authPort ? authPort.state() : { status: 'off' });
 }
 
 on('ready', boot);
 on('mode', () => {
   flushPendingSaves();
   recordedGame = null;
+  hideLoginScreen();
   hideSavesScreen();
   enterGame();
 });
@@ -198,15 +265,40 @@ async function start() {
   } else if (!mig.migrated && mig.reason === 'full') {
     initialNotice = { text: 'Cả 3 ô lưu đều đã có dữ liệu. Bản lưu cũ vẫn được giữ nguyên.', kind: 'info' };
   }
+  const authSetup = await createAuth();
+  authPort = authSetup.port;
+  authPort.onChange(syncAuthScreen);
   initText();
   initHud();
   initInput();
+  initLogin({
+    onSignIn: () => {
+      void authPort?.signIn();
+    },
+    onGuest: () => {
+      choseGuest = true;
+      hideLoginScreen();
+      showSavesScreen(initialNotice);
+      initialNotice = undefined;
+    },
+    onRetry: () => {
+      void authPort?.retry?.();
+    },
+    isInApp: authSetup.isInApp,
+    getPageUrl: () => window.location.href,
+  });
   initMenu({
     onBuildChange: scheduleBuildSave,
     onSwitchSlot: openSavesPicker,
   });
   initSaves(saveStore, {
     onSelectSlot: enterSlot,
+    onSignOut: () => {
+      choseGuest = false;
+      recordBattleResultIfNeeded();
+      flushPendingSaves();
+      void authPort?.signOut();
+    },
   });
   setScreenHooks({
     onBeforeLeavePlay: () => {

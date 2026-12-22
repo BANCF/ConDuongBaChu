@@ -9,10 +9,23 @@
 </head>
 <body>
 <div id="cv"></div><canvas id="tx"></canvas><div id="load">Đang mở sơn môn…</div>
+<div id="login" hidden>
+ <div id="loginBox">
+  <h1>Linh Khư Ký</h1>
+  <p id="loginLead" class="hint">Đăng nhập để giữ nhân vật qua nhiều máy, hoặc chơi thử ngay trên máy này.</p>
+  <div id="loginBody"></div>
+  <div id="loginMsg" role="status" aria-live="polite" hidden></div>
+  <div id="loginBtns"></div>
+  <p id="loginNote" class="hint" hidden>Game chỉ lấy tên và email từ Google để giữ nhân vật cho bạn.</p>
+ </div>
+</div>
 <div id="saves" hidden>
  <div id="savesInner">
   <header id="savesHead">
-   <h1>Linh Khư Ký</h1>
+   <div id="savesTop">
+    <h1>Linh Khư Ký</h1>
+    <div id="accountBar" hidden><span id="accountName"></span><button type="button" id="bSignOut">Đăng xuất</button></div>
+   </div>
    <p class="hint">Chọn một ô lưu để tiếp tục hoặc tạo nhân vật mới. Tiến trình được tự lưu trên máy này.</p>
   </header>
   <div id="saveWarn" class="save-warn" role="status" aria-live="polite" hidden>Máy không cho lưu. Xuất file để giữ nhân vật.</div>
@@ -50,6 +63,7 @@
 <p><b>Hình nhân vật, quái, phép, cảnh vật, icon:</b> <a href="https://github.com/Wanghl-WHU/JadePass-Godot" target="_blank" rel="noopener">Jade Pass</a>, giấy phép MIT, tác giả ghi là vẽ có AI hỗ trợ. Bản này ghép vũ khí, đổi màu theo xuất thân và theo 8 hệ. Nền đất bốn vùng, hư ảnh rồng và khí tức tự dựng thêm.</p>
 <p><b>Âm thanh:</b> <a href="https://github.com/psy88620/game-assets" target="_blank" rel="noopener">game-assets</a> và Kenney, CC0.</p>
 <p><b>Máy game:</b> <a href="https://phaser.io" target="_blank" rel="noopener">Phaser 4.2.1</a>, giấy phép MIT.</p>
+<p><b>Tài khoản và dữ liệu mạng:</b> <a href="https://github.com/supabase/supabase-js" target="_blank" rel="noopener">@supabase/supabase-js 2.121.0</a>, giấy phép MIT.</p>
 <pre>Jade Pass
 MIT License
 

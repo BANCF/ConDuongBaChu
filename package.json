@@ -5,7 +5,7 @@
   "description": "Game tu tiên hành động nhìn từ trên xuống, chạy trên trình duyệt",
   "type": "module",
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "vite",
@@ -20,6 +20,7 @@
     "kiem-tra": "npm run kieu && prettier --check src cong-cu/test && npm test"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
     "phaser": "4.2.1"
   },
   "devDependencies": {
