@@ -7,7 +7,7 @@ Mục tiêu: nhìn ảnh chụp bất kỳ chỗ nào của game cũng thấy c�
 | Thứ | Quy cách |
 | --- | --- |
 | Kiểu | Pixel art nhìn từ trên chếch xuống, viền tối, ánh sáng từ trên bên trái |
-| Nhân vật | Khung 104 × 108, chân đặt ở điểm (52, 84). 3 hướng: xuống, ngang, lên; bên trái là lật của bên phải |
+| Nhân vật | Khung 104 × 108, chân đặt ở điểm (52, 84). 3 hướng: xuống, ngang, lên; bên trái là lật của bên phải. Từ T13: mỗi dáng một file ở `hinh/than/`, màu tóc, áo, da đổi lúc chạy theo [29](29-viec-T13-ngoai-hinh.md) |
 | Quái | Khung 64 × 64 hoặc 48 × 48, 6 khung hình |
 | Boss | Khung 112 × 112, 5 khung hình |
 | Biểu tượng | 32 × 32 |

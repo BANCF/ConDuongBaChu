@@ -21,7 +21,7 @@ Nhân vật mới chỉ có đại lục, xuất thân, đại đạo, linh căn
 - Khoảng 30 chỗ đọc `build.wp[...]` và cho là luôn có vũ khí. Thay bằng một hàm `heldWeapon()` trong `core/rules.ts`, trả `tay` khi chưa có.
 - `validateBuild` trong `save/schema.ts` đang bắt đúng 2 vũ khí. Đổi thành 0 tới 2, vẫn cấm trùng và mã lạ.
 - `skillsOf(w)` trả: Khởi, các chiêu đại đạo, Hợp, xuất thân. Thêm bước lọc theo `unlocks`.
-- Hình: dùng dáng của Quyền (`h/quyen`), không có quầng sáng vũ khí.
+- Hình: dùng dáng Quyền của thân đang chọn (T13), không có quầng sáng vũ khí.
 
 ## Dữ liệu và số liệu
 
@@ -56,7 +56,7 @@ Nhờ dòng cuối, ba đại đạo khác nhau ngay từ cú đấm đầu tiê
 
 ## Nghiệm thu
 
-- [ ] Tạo nhân vật mới: đúng 4 lựa chọn, không thấy vũ khí. Vào game không có ô chiêu nào ngoài đánh và lướt.
+- [ ] Tạo nhân vật mới: 4 lựa chọn căn cơ và phần ngoại hình của T13, không thấy vũ khí. Vào game không có ô chiêu nào ngoài đánh và lướt.
 - [ ] Bot tay không hạ 3 con ở bìa thôn trong 20 tới 45 giây, mất dưới 60% sinh lực khi dính một nửa số đòn. Đủ 3 xuất thân × 3 đại đạo.
 - [ ] Đi hết bảng mở khóa bằng bài kiểm, đúng thứ tự, tải lại trang ở từng bước.
 - [ ] Đủ 6 vũ khí làm quà, không cái nào khiến việc số 3 khó hơn hẳn: thời gian bot lệch không quá 30%.

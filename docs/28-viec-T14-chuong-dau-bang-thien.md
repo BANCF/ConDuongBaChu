@@ -30,7 +30,7 @@ Ghép mọi thứ thành một chương chơi được từ đầu tới cuối:
 - Cổng vào Băng Phách Động cần xong `bt4`. Cổng vào Bạch Hổ Nhai cần xong `bt5`.
 - Cả chương 60 tới 90 phút cho người mới, theo [00](00-thiet-ke-tong-the.md) là khoảng 1 giờ 15 phút. Không bắt đứng một bãi cày quá 6 phút liền.
 - Ba việc phụ, mỗi việc 100 tu vi: Thạch Đại Ngưu nhờ nhặt 5 mảnh giáp của Thạch Khôi; Bạch Tố Cầm nhờ hái 6 cây hàn thảo; Tiểu Tuyết nhờ tìm con sói cũ (đến nơi, nói chuyện, không đánh).
-- Lời thoại mỗi việc: 3 tới 6 câu lúc giao, 1 tới 2 câu khi hỏi lại, 2 tới 4 câu lúc trả. Theo cột tính cách và xưng hô.
+- Lời thoại mỗi việc: 3 tới 6 câu lúc giao, 1 tới 2 câu khi hỏi lại, 2 tới 4 câu lúc trả. Theo cột tính cách và xưng hô. Chỗ gọi người chơi viết `{goi}`, để T07 thay theo giới tính; không viết cứng "anh" hay "chị".
 - Không nhắc tên Lạc Nam cho tới khi câu "Chương đầu xảy ra trước hay sau" trong mục chờ của [09](09-noi-dung-truyen.md) có trả lời.
 
 ## Nghiệm thu

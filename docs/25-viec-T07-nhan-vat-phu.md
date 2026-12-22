@@ -1,6 +1,6 @@
 # T07: nhân vật phụ và hộp thoại
 
-Cần T06 xong trước. Đọc [23](23-the-gioi.md) và [09](09-noi-dung-truyen.md).
+Cần T06 và T13 xong trước (T13 cho giới tính để xưng hô). Đọc [23](23-the-gioi.md) và [09](09-noi-dung-truyen.md).
 
 ## Việc cần làm
 
@@ -17,7 +17,7 @@ Trong thôn có người. Lại gần, bấm một nút là nói chuyện đư�
 ## Dữ liệu và số liệu
 
 ```ts
-interface Npc { id: string; name: string; art: number; role: string; hello: string[] }
+interface Npc { id: string; name: string; art: number; role: string; call: string; hello: string[] }  // call: cột "Gọi người chơi" của 09, ví dụ 'anh/chị'
 interface Line { who: string; text: string }       // who: mã nhân vật, 'toi' là người chơi, 'he_thong' là Hệ Thống
 interface Talk { id: string; lines: Line[]; choices?: { text: string; go: string }[] }
 ```
@@ -26,7 +26,8 @@ interface Talk { id: string; lines: Line[]; choices?: { text: string; go: string
 - Nhiều người ở gần thì chọn người gần nhất. Vừa nói xong thì 0,5 giây sau mới mở lại được, để bấm nhanh không bị mở lần hai.
 - Hộp thoại ở cạnh dưới màn hình: mặt người nói phóng to 3 lần, tên, chữ hiện dần 40 chữ cái mỗi giây. Bấm lần một thì hiện hết câu, lần hai sang câu sau. Có nút "Bỏ qua" cho đoạn dài.
 - Người đang nói chuyện không bị đánh, quái đang đuổi thì bỏ cuộc. Phòng chơi chung sau này cũng không dừng thời gian, nên luật là "không bị nhắm", không phải tạm dừng.
-- Mỗi câu tối đa 140 ký tự để vừa điện thoại dọc trong 4 dòng.
+- Mỗi câu tối đa 140 ký tự để vừa điện thoại dọc trong 4 dòng, tính sau khi đã thay `{goi}`.
+- Xưng hô theo giới tính (cần T13): trong câu, `{goi}` được thay bằng `call` của người đang nói. `call` có dấu `/` thì lấy chữ trước cho nam, chữ sau cho nữ; không có `/` thì dùng nguyên. Hàm thay đặt ở `src/core/`, có bài kiểm cho cả 18 người, hai giới.
 - Hình chỉ có một dáng đứng: lật ngang theo hướng người chơi, nhấp nhô 1 điểm ảnh theo nhịp thở để không như tượng.
 - Hệ Thống nói bằng khung riêng, viền khác màu, không có mặt.
 

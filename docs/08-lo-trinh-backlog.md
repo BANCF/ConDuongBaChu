@@ -19,8 +19,10 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 
 | Mã | Việc | Cần xong trước | Gói việc | Trạng thái |
 | --- | --- | --- | --- | --- |
+| T13A | Thử hình nhân vật nữ và màu: gỡ đồ cầm sẵn, ba ảnh cho thầy duyệt. Chỉ công cụ và ảnh, không đổi game | | [29](29-viec-T13-ngoai-hinh.md), phần A | Chưa làm |
 | T06 | Khu nối nhau, cổng, bãi quái, bản đồ nhỏ | T01 | [24](24-viec-T06-khu-va-cong.md) | Chưa làm |
-| T07 | Nhân vật phụ và hộp thoại | T06 | [25](25-viec-T07-nhan-vat-phu.md) | Chưa làm |
+| T13 | Ngoại hình: nam nữ, dáng, màu tóc, áo, da; bản thể Yêu tu | T06, T13A được duyệt | [29](29-viec-T13-ngoai-hinh.md), phần B | Chưa làm |
+| T07 | Nhân vật phụ và hộp thoại, xưng hô theo giới tính | T06, T13 | [25](25-viec-T07-nhan-vat-phu.md) | Chưa làm |
 | T02 | Tu vi, lên kỳ, chỉ số theo cảnh giới | T06 | [11](11-viec-T02-tu-vi-canh-gioi.md) | Chưa làm |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chưa làm |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chưa làm |
@@ -60,7 +62,7 @@ Xong khi 10 người thử kín cùng ở trong một thế giới cả buổi k
 | T10 | Vũ khí bản mệnh | T09 | Không | Chưa làm |
 | T11 | Thêm 1 tinh anh và 2 loại quái mỗi đại lục | T14 | Tên yêu thú | Chưa làm |
 | T12 | Nhạc nền theo khu và lúc đánh trùm | T04 | Không | Chưa làm |
-| T13 | Nhân vật nữ | | Dáng nhân vật | Chưa làm |
+| T19 | Bộ chiêu riêng cho từng bản thể Yêu tu: Hồ tộc, Hổ tộc, Xà tộc | T15 | Tên chiêu | Chưa làm |
 | T17 | Lỗi nhỏ của bản lưu hỏng, xem dưới | T01 | Không | Chưa làm |
 
 **T17**, sửa kèm một việc khác được, ở `src/save/store.ts`, `src/ui/saves.ts`:

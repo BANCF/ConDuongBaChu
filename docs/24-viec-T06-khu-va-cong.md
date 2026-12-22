@@ -14,6 +14,7 @@ Người chơi đi lại tự do trong một đại lục gồm bốn khu nối 
 | Bãi quái, hồi lại, bỏ cuộc | `src/core/packs.ts` | Chế độ chơi mới `world` |
 | Bản đồ nhỏ, tên khu | `src/ui/minimap.ts`, `hud.ts` | |
 | Lưu chỗ đứng | `src/save/schema.ts`, `migrate.ts` | `version` 2 |
+| Luật dung lượng mới | `cong-cu/test/quy-chuan/giao-dien.test.ts` | Thay bài "tổng dung lượng dưới 5 MB", xem mục Dung lượng |
 | Bài kiểm | `cong-cu/test/luat/the-gioi.test.ts`, `cong-cu/test/hinh/the-gioi.spec.ts` | |
 
 ## Bối cảnh
@@ -41,6 +42,20 @@ Người chơi đi lại tự do trong một đại lục gồm bốn khu nối 
 - Tự lưu khi qua cổng, khi vào vùng an toàn, và như T01.
 - Bấm vào biển chỉ đường (`village/sign`) thì hiện tên khu mà mỗi cổng dẫn tới.
 
+## Dung lượng
+
+Bài kiểm cũ bắt **cả thư mục** `public/assets/` dưới 5 MB, hiện đã dùng khoảng 2,5 MB. Ba nền mới, mỗi nền tới 1,2 MB, sẽ làm bài đó đỏ. Claude đề xuất ngày 22/12/2026, đi cùng gói việc này: đổi luật theo cái người chơi thật sự phải tải. Việc này được phép sửa bài kiểm đúng như bảng dưới, không nới thêm. Thầy muốn giữ luật cũ thì phải nén nền nhỏ hơn hoặc giảm cỡ khu.
+
+| Luật mới | Số |
+| --- | --- |
+| Mỗi file trong `nen/` | dưới 1,2 MB |
+| Mỗi file trong `hinh/than/` (có từ T13) | dưới 400 KB |
+| Tải lúc mở game: `atlas.png`, `atlas.json`, cả thư mục `am-thanh/`, cộng file nền lớn nhất và file thân lớn nhất | dưới 5 MB |
+| Cả thư mục `public/assets/` | dưới 20 MB |
+| Atlas | rộng tối đa 2048, cao tối đa 4096, như cũ |
+
+Sửa dòng "Tổng tài nguyên" ở [02](02-chuan-my-thuat.md) cho khớp. Ghi số đo thật của từng dòng vào log.
+
 ## Nghiệm thu
 
 - [ ] Đi từ thôn tới nhai rồi quay về, không tải lại trang, không kẹt vào vật hay nước. Bot đi đủ mọi cổng trong bài kiểm.
@@ -58,7 +73,8 @@ Người chơi đi lại tự do trong một đại lục gồm bốn khu nối 
 ## Lưu ý
 
 - Chưa có nhân vật phụ thì thôn có nhà, không có người. T07 thêm.
-- Màn tạo nhân vật: nút "Vào trận" đổi thành "Bước vào thế giới". Vẫn chọn vũ khí như cũ, T15 mới bỏ.
+- Màn tạo nhân vật: nút "Vào trận" đổi thành "Bước vào thế giới". Vẫn chọn vũ khí như cũ, T15 mới bỏ. **Không đụng phần ngoại hình**: T13 làm sau, cũng sửa màn này và nâng bản lưu lên `version` 3.
+- Máy mới: công cụ hình cần Pillow và numpy (`python -m pip install pillow numpy`). Playwright chưa tải trình duyệt riêng thì chạy `test:hinh` kèm `CHROMIUM_PATH` trỏ tới Chrome có sẵn.
 - Bản một file chỉ gộp bốn khu Băng Thiên. Ba đại lục kia vẫn vào bằng sân cũ cho tới T16.
 - Hình nhà lấy từ `jade-pass/town` qua `dong-goi-atlas.py`, thêm dòng vào [06](06-nguon-va-giay-phep.md).
 - Ngoài phạm vi: nhiệm vụ, người, tu vi, tìm đường cho quái. Quái đi thẳng, bị chắn thì trượt theo mép như hiện nay.

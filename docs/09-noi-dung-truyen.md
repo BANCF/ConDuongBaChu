@@ -15,8 +15,44 @@ Cột "Nguồn" dùng ba chữ:
 - Người chơi là một tu sĩ riêng, sống cùng thời với Lạc Nam. Không ai đóng vai Lạc Nam.
 - Bản đầu đi tới hết Độ Kiếp.
 - Bỏ toàn bộ nội dung 18+.
-- Lúc tạo nhân vật chỉ chọn: đại lục, xuất thân, đại đạo, linh căn. Vũ khí và mọi thứ khác chơi mới có.
+- Lúc tạo nhân vật chọn: đại lục, xuất thân, đại đạo, linh căn, và ngoại hình (giới tính, dáng, màu tóc, màu áo, màu da). Yêu tu chọn thêm bản thể. Vũ khí và mọi thứ khác chơi mới có. Thầy chốt phần ngoại hình ngày 22/12/2026, xem mục dưới.
 - Tên vũ khí dùng từ Hán Việt: ý cảnh, uy lực, loại binh khí. Ví dụ Thái Hư Lưu Quang Kiếm.
+
+## Ngoại hình và bản thể
+
+**Thầy chốt ngày 22/12/2026:**
+
+- Có nhân vật nam và nữ. Chọn giới tính, rồi chọn một dáng. Mỗi dáng là một kiểu tóc đi cùng một kiểu áo, lấy từ hình có sẵn của Jade Pass.
+- Chọn riêng màu tóc, màu áo, màu da. **Không chọn khuôn mặt**: mặt nhân vật chỉ khoảng 4 × 4 điểm ảnh, chọn cũng không nhìn ra.
+- Dáng nữ trong bộ hình gốc đang cầm sẵn đồ (đàn, phất trần, cung, thương). **Gỡ đồ đó ra** để nhân vật cầm vũ khí của game như dáng nam.
+- Áo quần kín đáo, hợp học sinh. Đổi màu không được làm hở thêm da.
+- Xưng hô ở cột "Gọi người chơi" có dạng `anh/chị`: chữ trước cho nam, chữ sau cho nữ.
+
+**Dáng** (tên dáng: Tự đặt, thầy đổi được). Cột Hình là file trong `cong-cu/hinh/nguon/jade-pass/`.
+
+| Mã | Tên hiện | Giới | Hình | Đồ cầm sẵn phải gỡ |
+| --- | --- | --- | --- | --- |
+| `hiep_khach` | Hiệp khách | Nam | `hero.png`, dáng đang dùng | Không |
+| `vo_tang` | Võ tăng | Nam | `cast/monk.png`, đầu trọc nên không đổi màu tóc | Không |
+| `anh_ve` | Ảnh vệ | Nam | `cast/shade.png` | Dao găm |
+| `cam_nu` | Cầm nữ | Nữ | `cast/bard.png` | Đàn |
+| `tuyet_nu` | Tuyết nữ | Nữ | `cast/frost.png` | Phất trần |
+| `liep_nu` | Liệp nữ | Nữ | `cast/hunter.png` | Cung, ống tên |
+| `nu_tuong` | Nữ tướng | Nữ | `cast/general.png` | Thương |
+
+Ảnh thử ở gói T13 cho thầy xem trước. `anh_ve` và `nu_tuong` xếp giới theo ảnh thử, thầy thấy sai thì đổi.
+
+**Bản thể của Yêu tu** (theo [00](00-thiet-ke-tong-the.md); tên hiện: Tự đặt). Chọn lúc tạo, không đổi được. Bản thể quyết định yêu hình lúc hóa hình. Bộ chiêu riêng cho từng bản thể làm ở việc T19, trước đó cả năm dùng chung chiêu Yêu tu hiện có.
+
+| Mã | Tên hiện | Yêu hình | Mở |
+| --- | --- | --- | --- |
+| `ho_ly` | Hồ tộc | Hồ ly, `fox.png`, đang dùng | Có |
+| `ho` | Hổ tộc | Người hổ, `cast/tiger.png` | Có |
+| `xa` | Xà tộc | Người rắn, `cast/viper.png` | Có |
+| `ung` | Ưng tộc | Chưa có hình | Khóa, ghi "Sắp có" |
+| `quy` | Quy tộc | Chưa có hình | Khóa, ghi "Sắp có" |
+
+Hình có sẵn chỉ có một giới: người hổ là nam, người rắn là nữ. Nên ai chọn Hổ tộc cũng hóa thành dáng nam, ai chọn Xà tộc cũng hóa thành dáng nữ, cho tới khi có hình thêm.
 
 ## Bốn đại lục
 

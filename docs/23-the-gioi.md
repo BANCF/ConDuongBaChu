@@ -4,7 +4,7 @@
 
 ## Người chơi đi qua đâu
 
-Đăng nhập hoặc chơi thử → chọn đại lục, xuất thân, đại đạo, linh căn → tỉnh dậy ở khu 1 của đại lục đó, tay không → nói chuyện, làm nhiệm vụ, đi sang khu khác, mạnh dần → hạ trùm của đại lục → đột phá Trúc Cơ → sang đại lục khác.
+Đăng nhập hoặc chơi thử → chọn đại lục, xuất thân, đại đạo, linh căn, ngoại hình (Yêu tu chọn thêm bản thể) → tỉnh dậy ở khu 1 của đại lục đó, tay không → nói chuyện, làm nhiệm vụ, đi sang khu khác, mạnh dần → hạ trùm của đại lục → đột phá Trúc Cơ → sang đại lục khác.
 
 - Vào lại game là đứng đúng khu, đúng chỗ lúc thoát.
 - Gục thì tỉnh ở vùng an toàn gần nhất, đầy sinh lực, không mất gì.
@@ -72,6 +72,7 @@ Khuôn bản lưu tăng `version` một bậc ở mỗi việc có đổi, kèm 
 | Việc | Thêm vào `SaveFile` |
 | --- | --- |
 | T06 | `world: { zone, x, y }` |
+| T13 | `build.look`, `build.beast`, xem [29](29-viec-T13-ngoai-hinh.md) |
 | T08 | `quests: { active: Record<string, number[]>; done: string[] }`, `items: Record<string, number>`, `systemPoints`, `stones` |
 | T15 | `unlocks: string[]`, `build.wp` dài 0 tới 2 |
 

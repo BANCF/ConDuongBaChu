@@ -11,6 +11,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-22, kế hoạch ngoại hình, Claude, Chờ duyệt
+- Đã làm: thầy Bằng duyệt O01 (đăng nhập thử đạt), Claude gộp vào `main` và push. Thầy chốt: có nhân vật nữ, chọn dáng, màu tóc, áo, da; không chọn khuôn mặt; dáng nữ cầm sẵn đồ thì gỡ ra; Yêu tu chọn bản thể. Ghi vào `docs/09`, viết gói `docs/29` (T13 chia phần A thử hình và phần B làm thật), sửa T06 (luật dung lượng mới, lưu ý máy mới), T07 (xưng hô theo giới), T14 (`{goi}` trong lời thoại), T15, `docs/02`, `docs/23`, xếp lại `docs/08`. Thêm T19 (chiêu riêng từng bản thể). Không đổi code.
+- Kiểm: đã mở xem `hero.png` và các bộ `cast/` của Jade Pass. Có sẵn đủ khung động: `bard`, `frost`, `hunter`, `general` (nữ), `monk`, `shade`, `tiger`, `viper`. Chỉ `sage` đang được dùng.
+- Tự quyết định: tên 7 dáng và 5 bản thể (Tự đặt, ghi ở 09); luật dung lượng mới trong T06 (đề xuất, chờ thầy); thứ tự T13A → T06 → T13 → T07.
+- Đề xuất, chờ thầy: xem ảnh thử của T13A rồi gạch dáng nào không dùng, chốt màu. `anh_ve` và `nu_tuong` cần thầy xác nhận giới khi xem ảnh.
+
 ## 2026-12-22, O01 (sửa sau trả lại), Gemini Neon, Chờ duyệt
 - Đã làm:
   - `playwright.config.ts`: đặt `VITE_SUPABASE_URL: ''` và `VITE_SUPABASE_KEY: ''` sau `...process.env` trong `webServer.env`, để bài kiểm không dùng dự án Supabase thật từ `.env.local` và các bài cũ (`luu.spec.ts`, `man-hinh.spec.ts`) không kẹt ở màn đăng nhập.
