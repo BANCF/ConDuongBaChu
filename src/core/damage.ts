@@ -8,7 +8,9 @@ import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
 import { isNarrow } from './env';
 import { headHeight } from './foes';
 import { clamp, dist, rand } from './math';
+import { inSafeZone, respawnAtVillage } from './packs';
 import { build, game } from './state';
+import { currentRegion, world } from './world';
 import { ELEMENTS, REACTIONS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
@@ -65,7 +67,7 @@ export function killFoe(e: Foe) {
   if (b) {
     game.bossKills++;
   }
-  const R = REGIONS[build.reg];
+  const R = REGIONS[currentRegion()];
   const f = b ? 'b/' + R.boss[0] + '/4' : 'm/' + R.foe[e.k][0] + '/5';
   const L = game.p.x < e.x;
   const x = e.x;
@@ -95,10 +97,14 @@ export function killFoe(e: Foe) {
 
 /** Đòn trúng: công thức sát thương, chí mạng, trạng thái, phản ứng */
 export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions = {}) {
-  if (e.dead || e.born > 0) {
+  if (e.dead || e.born > 0 || e.retreat) {
     return;
   }
   const p = game.p;
+  game.lastCombatT = game.t;
+  if (e.home && !e.aggro && !inSafeZone(p, world.zone)) {
+    e.aggro = true;
+  }
   const a = p.atk * (p.rage > 0 ? 1.35 : 1) * (p.form > 0 ? 1.3 : 1);
   const pen = Math.min(0.85, p.pen + (e.sunder > 0 ? 0.5 : 0) + (el == 'kim' ? 0.12 : 0));
   let d = (a * co * a) / (a + e.df * (1 - pen));
@@ -336,9 +342,10 @@ export function triggerReaction(e: Foe, k: string, a: number) {
 
 export function hurtHero(d: number) {
   const p = game.p;
-  if (p.invulnT > 0 || game.over) {
+  if (p.invulnT > 0 || game.over || (game.mode == 'world' && inSafeZone(p, world.zone))) {
     return;
   }
+  game.lastCombatT = game.t;
   d = (d * d) / (d + p.df * (p.form > 0 ? 1.2 : 1) * (p.steel > 0 ? 1.8 : 1));
   if (p.shieldHp > 0) {
     const u = Math.min(p.shieldHp, d);
@@ -362,7 +369,9 @@ export function hurtHero(d: number) {
   floatText(p.x, p.y - 30, '-' + Math.round(d), '#ff8b78', 1.1);
   if (p.hp <= 0) {
     p.hp = 0;
-    if (game.mode != 'fight') {
+    if (game.mode == 'world') {
+      respawnAtVillage();
+    } else if (game.mode != 'fight') {
       p.hp = p.max;
     } else {
       p.dead = 1;

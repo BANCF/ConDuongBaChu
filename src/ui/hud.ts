@@ -5,8 +5,10 @@ import { $ } from '../core/env';
 import { dodgeRoll, drinkPotion, swapWeapon } from '../core/hero-actions';
 import { heldPads, setHeldPads } from '../core/input';
 import { clamp } from '../core/math';
+import { inSafeZone } from '../core/packs';
 import { rootAt, skillElement, skillSlots } from '../core/rules';
 import { build, game } from '../core/state';
+import { currentRegion, world } from '../core/world';
 import { COMBOS } from '../data/combos';
 import { ELEMENTS } from '../data/elements';
 import { WAVES } from '../data/foes';
@@ -148,6 +150,17 @@ export function drawHud() {
     const d = game.dmgLog.reduce((a, q) => a + q[1], 0) / 5;
     s = d > 1 ? Math.round(d) + ' sát thương mỗi giây' : 'Đánh thử vào cọc gỗ';
     u = 'Trung bình 5 giây gần nhất. Hồi chiêu nhanh gấp đôi.';
+    setText($('#inf'), REGIONS[build.reg].n);
+  } else if (game.mode == 'world') {
+    const z = world.zone;
+    if (game.zoneBanner && game.zoneBanner.t > 0) {
+      s = game.zoneBanner.name;
+      u = game.zoneBanner.sub;
+    } else if (game.zoneNotice && game.zoneNotice.t > 0) {
+      s = 'Chưa thể qua cổng';
+      u = game.zoneNotice.text;
+    }
+    setText($('#inf'), z ? z.name + (inSafeZone(p, z) ? ' · Vùng an toàn' : '') : REGIONS[currentRegion()].n);
   } else if (!game.over) {
     if (!game.foes.length) {
       s = game.wave < 0 ? 'Chuẩn bị' : game.wave + 1 < WAVES.length ? 'Đợt ' + (game.wave + 2) + ' sắp tới' : '';
@@ -158,8 +171,17 @@ export function drawHud() {
     M.dataset.s = s + u;
     M.innerHTML = s + (u ? `<small>${u}</small>` : '');
   }
-  if (game.mode == 'train') {
-    setText($('#inf'), REGIONS[build.reg].n);
+  const fadeEl = $('#fade');
+  if (fadeEl) {
+    const tr = game.travel;
+    if (game.mode == 'world' && tr?.fade) {
+      const f = tr.fade;
+      const alpha = f.phase === 'out' ? clamp(f.t / f.d, 0, 1) : tr.loading ? 1 : 1 - clamp(f.t / f.d, 0, 1);
+      fadeEl.hidden = false;
+      fadeEl.style.opacity = String(alpha);
+    } else {
+      fadeEl.hidden = true;
+    }
   }
   const bo = game.foes.find((e) => e.k == 'boss');
   $('#boss').hidden = !bo;

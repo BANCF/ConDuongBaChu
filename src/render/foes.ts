@@ -1,6 +1,7 @@
 // Vẽ quái, boss và dấu trạng thái trên đầu.
 import type { Foe, SpriteOptions } from '../types';
-import { build, game } from '../core/state';
+import { game } from '../core/state';
+import { currentRegion } from '../core/world';
 import { ELEMENTS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from './view';
@@ -24,7 +25,7 @@ export function drawFoe(e: Foe) {
     return;
   }
   const B0 = e.k == 'boss';
-  const R = REGIONS[build.reg];
+  const R = REGIONS[currentRegion()];
   const f = B0 ? R.boss[0] : R.foe[e.k][0];
   const born = e.born > 0 ? 1 - e.born / 0.6 : 1;
   let i;

@@ -1,8 +1,9 @@
 // Trạng thái chung: build của người chơi và ván đang chạy (game).
-import type { Build, GameMode, GameState } from '../types';
+import type { Build, GameMode, GameState, ZoneId } from '../types';
 import { STAGE_X, STAGE_Y } from './constants';
 import { emit } from './events';
 import { spawnFoe } from './foes';
+import { HOME_ZONE_ID, enterZone } from './packs';
 import { heroStats } from './rules';
 import { buildMap, mapObstacles, world } from './world';
 
@@ -93,8 +94,17 @@ export function newGame(mode: GameMode) {
   };
 }
 
-export function startMode(mode: GameMode) {
+export function startMode(mode: GameMode, zoneId?: ZoneId) {
   newGame(mode);
+  if (mode == 'world') {
+    game.packs = [];
+    game.lastCombatT = -99;
+    game.travel = { gateId: null, standT: 0, lockGateId: null };
+    enterZone(zoneId ?? HOME_ZONE_ID, null);
+    running = true;
+    emit('mode');
+    return;
+  }
   if (mode == 'train') {
     game.p.y = 320;
     for (const [x, y] of [

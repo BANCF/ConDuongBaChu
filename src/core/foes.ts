@@ -5,16 +5,17 @@ import { playSound } from './audio';
 import { applyDamage, hurtHero } from './damage';
 import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
 import { TAU, angleTo, dist, rand } from './math';
-import { build, game } from './state';
-import { collide, walkTo } from './world';
+import { keepOutOfSanctuaries } from './packs';
+import { game } from './state';
+import { collide, currentRegion, walkTo } from './world';
 import { ELEMENTS } from '../data/elements';
 import { FOES } from '../data/foes';
 import { REGIONS } from '../data/regions';
 import { gfx } from '../render/view';
 
-export function spawnFoe(k: FoeKind, x: number, y: number) {
+export function spawnFoe(k: FoeKind, x: number, y: number): Foe {
   const f = FOES[k];
-  game.foes.push({
+  const e: Foe = {
     k,
     x,
     y,
@@ -39,14 +40,16 @@ export function spawnFoe(k: FoeKind, x: number, y: number) {
     ph: rand(9),
     born: k == 'coc' ? 0 : 0.6,
     reactT: 0,
-  });
+  };
+  game.foes.push(e);
+  return e;
 }
 
 export const nearestFoe = (o: Point, r = 1e9, ex?: Foe) => {
   let b = null;
   let bd = r;
   for (const e of game.foes) {
-    if (!e.dead && e !== ex) {
+    if (!e.dead && !e.retreat && e !== ex) {
       const d = dist(o, e) - e.r;
       if (d < bd) {
         bd = d;
@@ -110,6 +113,44 @@ export function stepFoe(e: Foe, dt: number) {
     e.hp = e.max;
     e.stun = Math.max(0, e.stun - dt);
     return;
+  }
+  if (e.home) {
+    if (e.retreat) {
+      const ha = angleTo(e, e.home);
+      walkTo(e, e.x + Math.cos(ha) * e.sp * 1.6 * dt, e.y + Math.sin(ha) * e.sp * 1.6 * dt);
+      e.vx *= 0.88;
+      e.vy *= 0.88;
+      e.ph += dt * 1.4;
+      e.retreatT = (e.retreatT ?? 0) + dt;
+      e.hp = Math.min(e.max, e.hp + e.max * 0.5 * dt);
+      collide(e, e.r);
+      keepOutOfSanctuaries(e);
+      if (dist(e, e.home) <= 18 || e.retreatT >= 5) {
+        if (dist(e, e.home) > 18) {
+          e.x = e.home.x;
+          e.y = e.home.y;
+        }
+        e.hp = e.max;
+        e.retreat = false;
+        e.retreatT = 0;
+        e.aggro = false;
+        e.st = 'go';
+        e.t = rand(1, 2);
+      }
+      return;
+    }
+    if (!e.aggro) {
+      walkTo(e, e.x + e.vx * dt, e.y + e.vy * dt);
+      e.vx *= 0.88;
+      e.vy *= 0.88;
+      if (e.stun > 0) {
+        e.stun -= dt;
+      }
+      e.ph += dt * 0.4;
+      collide(e, e.r);
+      keepOutOfSanctuaries(e);
+      return;
+    }
   }
   walkTo(e, e.x + e.vx * dt, e.y + e.vy * dt);
   e.vx *= 0.88;
@@ -271,7 +312,7 @@ export function stepFoe(e: Foe, dt: number) {
     }
   } else if (e.k == 'boss') {
     const rg = e.hp < e.max / 2;
-    const el = REGIONS[build.reg].el;
+    const el = REGIONS[currentRegion()].el;
     const ec = ELEMENTS[el].c;
     if (rg && !e.rg) {
       e.rg = 1;
@@ -403,4 +444,7 @@ export function stepFoe(e: Foe, dt: number) {
     }
   }
   collide(e, e.r);
+  if (e.home) {
+    keepOutOfSanctuaries(e);
+  }
 }

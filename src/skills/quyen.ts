@@ -11,6 +11,7 @@ import { addFx, addShot, later, shakeScreen } from '../core/effects';
 import { nearestFoe } from '../core/foes';
 import { angleDiff, angleTo, clamp, dist, rand } from '../core/math';
 import { build, game } from '../core/state';
+import { currentRegion } from '../core/world';
 import { REGIONS } from '../data/regions';
 import { DEPTH_TOP, drawSprite, gfx, stripAt, toPxY } from '../render/view';
 import { foesIn, purePathBonus, rootsBurst } from './shared';
@@ -228,12 +229,8 @@ export const QUYEN_SKILLS: Record<string, SkillCast> = {
       src.slice(0, 3).forEach((e, i) => {
         const x0 = e.x;
         const y0 = e.y;
-        const f =
-          e.k == 'coc'
-            ? 'p/vdummy'
-            : e.k == 'boss'
-              ? 'b/' + REGIONS[build.reg].boss[0] + '/3'
-              : 'm/' + REGIONS[build.reg].foe[e.k][0] + '/4';
+        const reg = REGIONS[currentRegion()];
+        const f = e.k == 'coc' ? 'p/vdummy' : e.k == 'boss' ? 'b/' + reg.boss[0] + '/3' : 'm/' + reg.foe[e.k][0] + '/4';
         const seen = new Set([e]);
         const L = 120 + n * 8;
         addFx({

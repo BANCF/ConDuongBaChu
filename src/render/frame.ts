@@ -1,8 +1,9 @@
 // Vẽ một khung: camera, cảnh, nhân vật, hiệu ứng, không khí của vùng.
 import { isNarrow, reducedMotion } from '../core/env';
 import { clamp, rand } from '../core/math';
-import { build, game } from '../core/state';
-import { world } from '../core/world';
+import { GATE_R, GATE_STAND_T, checkGateNeed } from '../core/packs';
+import { game } from '../core/state';
+import { currentRegion, world } from '../core/world';
 import { REGIONS } from '../data/regions';
 import { drawAura } from './aura';
 import { drawFoe } from './foes';
@@ -34,7 +35,8 @@ import {
 
 export function drawFrame() {
   const p = game.p;
-  const r = REGIONS[build.reg];
+  const r = REGIONS[currentRegion()];
+  const darkZone = game.mode === 'world' && world.zone?.amb !== undefined;
   const T = game.t;
   const RT = performance.now() / 1000;
   const menu = game.mode == 'menu';
@@ -100,7 +102,31 @@ export function drawFrame() {
       });
     }
   }
-  gfx.light(p.x, p.y - 8, menu ? 95 : 78, 0xfff0d8, r.pk == 'snow' ? 0.12 : 0.34);
+  if (darkZone) {
+    gfx.light(p.x, p.y - 8, 120, 0xfff0d8, 2.4);
+    gfx.glow(p.x, p.y - 10, 26, 0xffe4b8, 0.22);
+  } else {
+    gfx.light(p.x, p.y - 8, menu ? 95 : 78, 0xfff0d8, r.pk == 'snow' ? 0.12 : 0.34);
+  }
+  // Vẽ vòng cổng qua khu khi ở chế độ thế giới
+  if (game.mode === 'world' && world.zone) {
+    const tr = game.travel;
+    for (const g of world.zone.gates) {
+      if (!see(g, 90)) {
+        continue;
+      }
+      const locked = !!checkGateNeed(g.need);
+      const col = locked ? '#d98a4e' : '#7ae3ff';
+      const pulse = 0.85 + 0.15 * Math.sin(RT * 3.4 + g.x);
+      gfx.ell(0, col, g.x, g.y, GATE_R * 0.92, GATE_R * 0.62, locked ? 0.12 : 0.16 * pulse);
+      gfx.ring(0, col, g.x, g.y, GATE_R, GATE_R * 0.68, 2, locked ? 0.55 : 0.85 * pulse);
+      gfx.light(g.x, g.y - 6, 54, locked ? 0xd98a4e : 0x7ae3ff, darkZone ? 1.5 : 0.7);
+      if (tr && tr.gateId === g.id && tr.standT > 0) {
+        const k = clamp(tr.standT / GATE_STAND_T, 0, 1);
+        gfx.ell(0, '#c8f8ff', g.x, g.y, GATE_R * k, GATE_R * 0.68 * k, 0.38);
+      }
+    }
+  }
   for (const q of world.props) {
     if (!see(q)) {
       continue;
@@ -128,8 +154,8 @@ export function drawFrame() {
     if (q.l) {
       const fl = 1 + Math.sin(RT * 7 + q.x) * 0.06 + Math.sin(RT * 17 + q.y) * 0.04;
       const h = q.f == 'p/lamp' ? 25 : 38;
-      gfx.light(q.x + (h > 30 ? (q.fx ? -5 : 5) : 0), q.y - 6, 66 * fl, r.lamp, 2);
-      gfx.glow(q.x + (h > 30 ? (q.fx ? -5 : 5) : 0), q.y, 17 * fl, r.lamp, 0.42, h);
+      gfx.light(q.x + (h > 30 ? (q.fx ? -5 : 5) : 0), q.y - 6, (darkZone ? 98 : 66) * fl, r.lamp, darkZone ? 2.6 : 2);
+      gfx.glow(q.x + (h > 30 ? (q.fx ? -5 : 5) : 0), q.y, (darkZone ? 22 : 17) * fl, r.lamp, darkZone ? 0.56 : 0.42, h);
     }
   }
   for (const o of game.fx) {
@@ -163,7 +189,7 @@ export function drawFrame() {
     });
   }
   // không khí của vùng
-  const n = reducedMotion ? 14 : r.pk == 'snow' ? 70 : 40;
+  const n = reducedMotion ? 14 : darkZone ? 18 : r.pk == 'snow' ? 70 : 40;
   for (let i = 0; i < n; i++) {
     const z = 1 + (i % 3);
     const k = i * 97.3;

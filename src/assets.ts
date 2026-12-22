@@ -9,6 +9,40 @@ export const IMAGES: Record<string, HTMLImageElement> = {};
 export const SOUNDS: Record<string, ArrayBuffer> = {};
 
 export const REGION_IDS: RegionId[] = ['tuyet', 'truc', 'viem', 'dao'];
+const REGION_SET = new Set<string>(REGION_IDS);
+const zoneLoads = new Map<string, Promise<void>>();
+
+/** Nạp theo yêu cầu ảnh nền và mặt nạ nước của một khu (gộp các lần gọi trùng nhau). */
+export function loadZoneAssets(bgKey: string): Promise<void> {
+  if (IMAGES[bgKey] && WATER_MASK[bgKey]) {
+    return Promise.resolve();
+  }
+  const existing = zoneLoads.get(bgKey);
+  if (existing) {
+    return existing;
+  }
+  const jobs: Promise<unknown>[] = [];
+  if (!IMAGES[bgKey]) {
+    jobs.push(image(`nen/${bgKey}.png`).then((i) => (IMAGES[bgKey] = i)));
+  }
+  if (!WATER_MASK[bgKey]) {
+    jobs.push(bytes(`nen/${bgKey}.nuoc.bin`).then((b) => (WATER_MASK[bgKey] = new Uint8Array(b))));
+  }
+  const p = Promise.all(jobs)
+    .then(() => undefined)
+    .finally(() => {
+      zoneLoads.delete(bgKey);
+    });
+  zoneLoads.set(bgKey, p);
+  return p;
+}
+
+/** Giải phóng ảnh HTMLImageElement của khu không còn giữ trong bộ nhớ hình. */
+export function evictZoneImage(bgKey: string): void {
+  if (!REGION_SET.has(bgKey)) {
+    delete IMAGES[bgKey];
+  }
+}
 export const SOUND_IDS = [
   'arrow_hit',
   'arrow_shoot',

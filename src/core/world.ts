@@ -1,10 +1,46 @@
 // Sinh bản đồ, vật cản, nước và va chạm.
-import type { Point, World } from '../types';
+import type { Point, RegionId, World, Zone, ZoneId } from '../types';
 import { WATER_MASK } from '../assets';
 import { clamp } from './math';
 import { build } from './state';
 import { REGIONS } from '../data/regions';
+import { BANG_THIEN_ZONES } from '../data/the-gioi/bang-thien/khu';
 import { PAD_X, PAD_Y, UNIT, toPxX, toPxY, worldPxH, worldPxW } from '../render/view';
+
+const HOUSE_SPRITES = new Set([
+  'p/thall',
+  'p/tsmith',
+  'p/tteahouse',
+  'p/tinn',
+  'p/thut',
+  'p/thome',
+  'p/tbarn',
+  'p/tstable',
+  'p/ttavern',
+  'p/ttemple',
+  'p/ttower',
+  'p/tbamboo',
+  'p/tpavilion',
+  'p/tlibrary',
+  'p/tturret',
+]);
+
+const TREE_SPRITES = new Set([
+  'p/fir',
+  'p/snag',
+  'p/pear',
+  'p/bamboo',
+  'p/pine',
+  'p/banyan',
+  'p/maple',
+  'p/peach',
+  'p/willow',
+  'p/ginkgo',
+]);
+
+export const getZone = (id: ZoneId): Zone | undefined => BANG_THIEN_ZONES[id];
+
+export const currentRegion = (): RegionId => (world.zone ? world.zone.region : build.reg);
 
 export const mapObstacles = () => world.props.filter((q) => q.r);
 
@@ -49,7 +85,13 @@ export let world: World = {
   water: [],
 };
 
-export function buildMap(w = 720, h = 560) {
+export function buildMap(zone?: Zone) {
+  if (zone) {
+    buildZoneMap(zone);
+    return;
+  }
+  const w = 720;
+  const h = 560;
   let s = 97;
   const q = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const r = REGIONS[build.reg];
@@ -67,6 +109,8 @@ export function buildMap(w = 720, h = 560) {
   world = {
     w,
     h,
+    zone: undefined,
+    bg: build.reg,
     props: [],
     deco: [],
     water: [],
@@ -193,6 +237,185 @@ export function buildMap(w = 720, h = 560) {
   // nước chặn đường đi
   world.wet = (x, y) => isW(toPxX(x) | 0, toPxY(y) | 0);
   world.block = build.reg != 'tuyet';
+}
+
+function buildZoneMap(zone: Zone) {
+  let s = 97;
+  for (let i = 0; i < zone.id.length; i++) {
+    s = (s * 31 + zone.id.charCodeAt(i)) % 2147483647;
+  }
+  if (s < 1) {
+    s = 97;
+  }
+  const q = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const pick = <T>(a: T[]): T => a[Math.floor(q() * a.length)];
+  const r = REGIONS[zone.region];
+  const bgKey = zone.bg ?? zone.id;
+  const w = zone.w;
+  const h = zone.h;
+  const playW = Math.round(w * UNIT);
+  const playH = Math.round(h * UNIT);
+  const worldW = worldPxW(w);
+  const worldH = worldPxH(h);
+  const cols = worldW >> 3;
+  const wb = WATER_MASK[bgKey];
+  const isW = (X: number, Y: number): boolean => {
+    if (X < 0 || Y < 0 || X >= worldW || Y >= worldH) {
+      return true;
+    }
+    if (!wb) {
+      return false;
+    }
+    const i = (Y >> 3) * cols + (X >> 3);
+    return !!((wb[i >> 3] >> (7 - (i & 7))) & 1);
+  };
+  world = {
+    w,
+    h,
+    zone,
+    bg: bgKey,
+    props: [],
+    deco: [],
+    water: [],
+    sp: [],
+  };
+  const cx = worldW / 2;
+  const cy = worldH / 2;
+  // Đặt toàn bộ vật thể tĩnh của khu (nhà, giếng, đèn, biển, cầu, đá...)
+  for (const pr of zone.props) {
+    const entry: Record<string, unknown> = {
+      f: pr.f,
+      x: pr.x,
+      y: pr.y,
+      r: pr.r,
+    };
+    if (pr.f === 'p/lamp' || pr.f === 'p/vlantern') {
+      entry.l = 1;
+    }
+    if (HOUSE_SPRITES.has(pr.f)) {
+      entry.big = 1;
+    }
+    if (pr.f === 'p/tgate' || pr.f === 'p/varch') {
+      entry.gate = 1;
+    }
+    if (TREE_SPRITES.has(pr.f)) {
+      entry.t = 1;
+    }
+    world.props.push(entry);
+  }
+  const put = (f: string, X: number, Y: number, rr: number, o: Record<string, unknown> = {}) =>
+    world.props.push({
+      f: 'p/' + f,
+      x: (X - PAD_X) / UNIT,
+      y: (Y - PAD_Y) / UNIT,
+      r: rr,
+      ...o,
+    });
+  const far = (X: number, Y: number, d: number) =>
+    world.props.every((p) => Math.hypot(toPxX(p.x) - X, (toPxY(p.y) - Y) * 1.3) > d);
+  const wet = (X: number, Y: number) => isW(X, Y) || isW(X - 20, Y) || isW(X + 20, Y) || isW(X, Y - 12) || isW(X, Y + 10);
+  const blocked = (lx: number, ly: number): boolean => {
+    // chừa đường chính đông-tây và bắc-nam của khu
+    if (Math.abs(ly - h / 2) < 58 || Math.abs(lx - w / 2) < 58) {
+      return true;
+    }
+    if (zone.safe && Math.hypot(lx - zone.safe.x, ly - zone.safe.y) < zone.safe.r + 24) {
+      return true;
+    }
+    if (Math.hypot(lx - zone.spawn.x, ly - zone.spawn.y) < 64) {
+      return true;
+    }
+    for (const g of zone.gates) {
+      if (Math.hypot(lx - g.x, ly - g.y) < 86) {
+        return true;
+      }
+      if (g.x < 140 && lx < g.x + 80 && Math.abs(ly - g.y) < 68) {
+        return true;
+      }
+      if (g.x > w - 140 && lx > g.x - 80 && Math.abs(ly - g.y) < 68) {
+        return true;
+      }
+      if (g.y > h - 110 && ly > g.y - 80 && Math.abs(lx - g.x) < 68) {
+        return true;
+      }
+      if (g.y < 110 && ly < g.y + 80 && Math.abs(lx - g.x) < 68) {
+        return true;
+      }
+    }
+    for (const sp of zone.spots) {
+      if (Math.hypot(lx - sp.x, ly - sp.y) < sp.r + 28) {
+        return true;
+      }
+    }
+    for (const pk of zone.packs) {
+      if (Math.hypot(lx - pk.x, ly - pk.y) < pk.r + 36) {
+        return true;
+      }
+    }
+    for (const pr of zone.props) {
+      const clearance = HOUSE_SPRITES.has(pr.f) ? 86 : pr.f === 'p/vplank' ? 76 : Math.max(40, pr.r + 34);
+      if (Math.hypot(lx - pr.x, ly - pr.y) < clearance) {
+        return true;
+      }
+    }
+    return false;
+  };
+  const isDark = zone.amb !== undefined;
+  const borderPool = isDark ? ['boulder', 'icicle', 'quartz', 'cairn'] : r.tree;
+  const perimRatio = (w + h) / (720 + 560);
+  const maxBorder = zone.props.length + Math.round(135 * perimRatio);
+  // cây và đá viền sinh dọc rìa khu, không đè lên đường, cổng, nhà, bãi quái
+  for (let k = 0; k < Math.round(1600 * perimRatio) && world.props.length < maxBorder; k++) {
+    const X = q() * worldW;
+    const Y = 60 + q() * (worldH - 40);
+    const ed = Math.max(Math.abs(X - cx) - playW / 2, Math.abs(Y - cy) - playH / 2);
+    if (ed < -26 || wet(X, Y)) {
+      continue;
+    }
+    const lx = (X - PAD_X) / UNIT;
+    const ly = (Y - PAD_Y) / UNIT;
+    if (blocked(lx, ly)) {
+      continue;
+    }
+    if (far(X, Y, ed < 20 ? 54 : 46)) {
+      put(pick(borderPool), X, Y, ed < 8 ? (isDark ? 11 : 8) : 0, {
+        t: isDark ? 0 : 1,
+        fx: q() < 0.5,
+      });
+    }
+  }
+  const smallDeco = r.deco.filter((d) => !BIG_DECO.has(d));
+  if (smallDeco.length) {
+    const maxDeco = Math.round(90 * perimRatio);
+    for (let k = 0; k < Math.round(280 * perimRatio) && world.deco.length < maxDeco; k++) {
+      const X = q() * worldW;
+      const Y = q() * worldH;
+      if (isW(X, Y)) {
+        continue;
+      }
+      const lx = (X - PAD_X) / UNIT;
+      const ly = (Y - PAD_Y) / UNIT;
+      if (blocked(lx, ly)) {
+        continue;
+      }
+      world.deco.push({
+        f: 'p/' + pick(smallDeco),
+        x: lx,
+        y: ly,
+        fx: q() < 0.5,
+      });
+    }
+  }
+  const maxSparkles = Math.round(130 * perimRatio);
+  for (let k = 0; k < Math.round(4000 * perimRatio) && world.sp.length < maxSparkles; k++) {
+    const X = q() * worldW;
+    const Y = q() * worldH;
+    if (isW(X, Y) && isW(X - 9, Y) && isW(X + 9, Y)) {
+      world.sp.push([X, Y, q() * 9, (3 + q() * 6) | 0]);
+    }
+  }
+  world.wet = (x, y) => isW(toPxX(x) | 0, toPxY(y) | 0);
+  world.block = true;
 }
 
 export const BIG_DECO = new Set([

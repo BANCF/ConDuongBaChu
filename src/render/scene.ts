@@ -2,13 +2,15 @@
 import * as Phaser from 'phaser';
 import { ATLAS, IMAGES } from '../assets';
 import { emit } from '../core/events';
-import { REGIONS } from '../data/regions';
+import { build } from '../core/state';
 import {
   DEPTH_TOP,
+  ensureGroundTexture,
   ground,
   hasWebGL,
   lightPool,
   scene,
+  setActiveGroundKey,
   setGLow,
   setGRays,
   setGTop,
@@ -28,10 +30,15 @@ export function createScene() {
     f.pivotX = ax / w;
     f.pivotY = ay / h;
   }
-  for (const k in REGIONS) {
-    scene.textures.addImage('g_' + k, IMAGES[k]);
-  }
-  setGround(scene.add.image(0, 0, 'g_truc').setOrigin(0).setDepth(0));
+  const initBg = build.reg;
+  ensureGroundTexture(initBg, IMAGES[initBg], false);
+  setGround(
+    scene.add
+      .image(0, 0, 'g_' + initBg)
+      .setOrigin(0)
+      .setDepth(0),
+  );
+  setActiveGroundKey(initBg);
   setGLow(scene.add.graphics().setDepth(10));
   setGTop(scene.add.graphics().setDepth(DEPTH_TOP + 20));
   setGRays(

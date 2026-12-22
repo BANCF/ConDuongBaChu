@@ -2,6 +2,7 @@
 import { wakeAudio } from '../core/audio';
 import { $ } from '../core/env';
 import { build, game, running, setRunning, startMode } from '../core/state';
+import { currentRegion } from '../core/world';
 import { REGIONS } from '../data/regions';
 import { WEAPONS } from '../data/weapons';
 import { cam, resize, showRegion, toPxX, toPxY } from '../render/view';
@@ -48,7 +49,7 @@ export function enterGame() {
   $('#game').hidden = false;
   $('#ov').hidden = true;
   $('#boss').hidden = true;
-  $('#boss b').textContent = REGIONS[build.reg].boss[1];
+  $('#boss b').textContent = REGIONS[currentRegion()].boss[1];
   showRegion();
   resize();
   cam.x = toPxX(game.p.x);
@@ -71,7 +72,10 @@ export const togglePause = () => {
     [
       ['Chơi tiếp', resumeGame],
       ['Đổi build', backToMenu],
-      [game.mode == 'train' ? 'Vào trận' : 'Ra sân luyện công', () => startMode(game.mode == 'train' ? 'fight' : 'train')],
+      [
+        game.mode == 'train' ? (build.reg === 'tuyet' ? 'Bước vào thế giới' : 'Vào trận') : 'Ra sân luyện công',
+        () => startMode(game.mode == 'train' ? (build.reg === 'tuyet' ? 'world' : 'fight') : 'train'),
+      ],
     ],
     [
       ['WASD', 'Di chuyển'],

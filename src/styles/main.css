@@ -615,6 +615,13 @@ h3 {
   position: absolute;
   inset: 0;
 }
+#fade {
+  position: absolute;
+  inset: 0;
+  background: #070a10;
+  pointer-events: none;
+  z-index: 40;
+}
 .hud {
   position: absolute;
   color: #fff;

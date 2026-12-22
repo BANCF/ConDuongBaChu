@@ -7,7 +7,7 @@ export type ElementId = 'kim' | 'moc' | 'thuy' | 'hoa' | 'tho' | 'bang' | 'phong
 export type WeaponId = 'kiem' | 'dao' | 'thuong' | 'quyen' | 'cung' | 'truong';
 /** truc = áp sát, den = bắn xa, da = húc, coc = cọc gỗ luyện công */
 export type FoeKind = 'truc' | 'den' | 'da' | 'boss' | 'coc';
-export type GameMode = 'menu' | 'train' | 'fight';
+export type GameMode = 'menu' | 'train' | 'fight' | 'world';
 
 /** [x, y, rộng, cao, neo x, neo y] trong public/assets/hinh/atlas.png */
 export type AtlasFrame = [number, number, number, number, number, number];
@@ -162,6 +162,16 @@ export interface Foe extends Point {
   /** boss nổi giận khi dưới nửa sinh lực */
   rg?: number;
   n?: number;
+  /** mã bãi quái (chế độ world) */
+  packId?: string;
+  /** tâm bãi để tính bỏ cuộc và quay về (chế độ world) */
+  home?: Point;
+  /** đã phát hiện người chơi trong chế độ world */
+  aggro?: boolean;
+  /** đang bỏ cuộc chạy về bãi hồi đầy máu */
+  retreat?: boolean;
+  /** thời gian đã chạy về bãi để tránh kẹt vô hạn */
+  retreatT?: number;
 }
 
 /** Mục tiêu có thể là quái thật hoặc một điểm trước mặt (none = 1) */
@@ -247,6 +257,46 @@ export interface Effect {
   [k: string]: any;
 }
 
+export interface PackRuntime {
+  pack: Pack;
+  /** thời gian đếm ngược hồi lại bãi sau khi bị dọn sạch, giây */
+  respawnT: number;
+  cleared: boolean;
+  /** thời gian người chơi ra khỏi vòng trùm, giây */
+  bossOutT: number;
+}
+
+export interface TravelFade {
+  phase: 'out' | 'in';
+  t: number;
+  d: number;
+  to: ZoneId;
+  /** mã cổng đối ứng ở khu đích; null thì đặt ở spawn khu */
+  at: string | null;
+  subtitle?: string;
+}
+
+export interface TravelState {
+  gateId: string | null;
+  standT: number;
+  fade?: TravelFade;
+  /** khóa cổng vừa bước ra để không bị nảy ngược lại ngay */
+  lockGateId: string | null;
+  /** chờ tải ảnh nền và mặt nạ nước ở trình duyệt trước khi mở màn đen */
+  loading?: boolean;
+}
+
+export interface ZoneBanner {
+  name: string;
+  sub: string;
+  t: number;
+}
+
+export interface ZoneNotice {
+  text: string;
+  t: number;
+}
+
 export interface GameState {
   mode: GameMode;
   t: number;
@@ -266,6 +316,23 @@ export interface GameState {
   over: { win: boolean; t: number; shown?: number } | null;
   kills: number;
   bossKills: number;
+  /** trạng thái các bãi quái trong khu hiện tại (chế độ world) */
+  packs?: PackRuntime[];
+  /** trạng thái đứng cổng và tối màn chuyển khu */
+  travel?: TravelState;
+  /** tên khu hiện trong 2 giây khi mới bước vào */
+  zoneBanner?: ZoneBanner | null;
+  /** câu thông báo khi cổng bị khóa bởi need hoặc lỗi tải khu */
+  zoneNotice?: ZoneNotice | null;
+  /** mốc thời gian giao chiến gần nhất để tính hồi sinh lực ngoài trận */
+  lastCombatT?: number;
+  /** mã khu sắp tới cần nạp trước ngầm */
+  prefetchZone?: ZoneId | null;
+  /** cảnh giới hiện tại của người chơi (dùng kiểm need cổng; mặc định [1, 1]) */
+  realm?: [number, number];
+  /** mã nhiệm vụ đã xong / đang làm (dùng kiểm need cổng) */
+  questsDone?: string[];
+  questsActive?: string[];
   [k: string]: any;
 }
 
@@ -273,6 +340,10 @@ export interface World {
   /** kích thước logic của khu hiện tại */
   w: number;
   h: number;
+  /** dữ liệu khu đang đứng khi chơi ở chế độ world */
+  zone?: Zone;
+  /** mã nền hiện tại trong public/assets/nen/ */
+  bg?: string;
   props: any[];
   deco: any[];
   water: any[];

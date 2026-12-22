@@ -20,7 +20,11 @@ function fighting(): boolean {
   if (game.over) return false;
   if (game.mode == 'menu') return true;
   const last = game.dmgLog[game.dmgLog.length - 1];
-  return (!!last && game.t - last[0] < 2.5) || (game.mode == 'fight' && game.foes.some((e) => !e.dead));
+  return (
+    (!!last && game.t - last[0] < 2.5) ||
+    (game.mode == 'fight' && game.foes.some((e) => !e.dead)) ||
+    (game.mode == 'world' && game.foes.some((e) => !e.dead && e.aggro))
+  );
 }
 
 function tick() {

@@ -1,7 +1,8 @@
 // Chữ nổi, vẽ ở độ phân giải thật của màn hình để dễ đọc.
 import { $ } from '../core/env';
-import { clamp } from '../core/math';
+import { clamp, dist } from '../core/math';
 import { game } from '../core/state';
+import { getZone, world } from '../core/world';
 import { cam, dpr, toPxX, toPxY, zoom } from './view';
 
 // chữ nổi vẽ ở độ phân giải thật để dễ đọc
@@ -18,6 +19,28 @@ export function drawText() {
   textCtx.clearRect(0, 0, textCanvas.width, textCanvas.height);
   textCtx.textAlign = 'center';
   textCtx.lineJoin = 'round';
+  if (game.mode === 'world' && world.zone) {
+    textCtx.font = `700 ${Math.round(14 * dpr)}px "Be Vietnam Pro",system-ui,sans-serif`;
+    textCtx.lineWidth = 4 * dpr;
+    textCtx.strokeStyle = '#140f1e';
+    for (const g of world.zone.gates) {
+      if (dist(game.p, g) > 240) {
+        continue;
+      }
+      const dest = getZone(g.to);
+      if (!dest) {
+        continue;
+      }
+      const x = (toPxX(g.x) - cam.sx) * zoom;
+      const y = (toPxY(g.y - 26) - cam.sy) * zoom;
+      const label = `→ ${dest.name}`;
+      textCtx.globalAlpha = 0.92;
+      textCtx.strokeText(label, x, y);
+      textCtx.fillStyle = '#dff7ff';
+      textCtx.fillText(label, x, y);
+    }
+    textCtx.globalAlpha = 1;
+  }
   for (const t of game.texts) {
     const k = clamp(t.t / 0.8, 0, 1);
     const z = t.z * (t.t < 0.09 ? 1.35 : 1);

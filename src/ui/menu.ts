@@ -214,6 +214,6 @@ export function initMenu(callbacks?: MenuCallbacks) {
   });
   $('#bSlots').onclick = () => callbacks?.onSwitchSlot?.();
   $('#bTrain').onclick = () => startMode('train');
-  $('#bFight').onclick = () => startMode('fight');
+  $('#bFight').onclick = () => startMode(build.reg === 'tuyet' ? 'world' : 'fight');
   $('#bCred').onclick = () => $('#cred').showModal();
 }

@@ -14,6 +14,7 @@ import { emit } from './events';
 import { nearestFoe, spawnFoe, stepFoe } from './foes';
 import { heldPads, keys, mouse, moveInput } from './input';
 import { TAU, angleTo, clamp, rand } from './math';
+import { stepPacks } from './packs';
 import { autoAim, game } from './state';
 import { collide, walkTo, world } from './world';
 import { WAVES } from '../data/foes';
@@ -73,19 +74,22 @@ export function stepGame(dt: number) {
   if (p.shieldT <= 0) {
     p.shieldHp = 0;
   }
-  p.mp = Math.min(100, p.mp + dt * (game.mode == 'fight' ? 11 : 26));
-  if (game.mode != 'fight') {
+  const worldAggro = game.mode == 'world' && game.foes.some((e) => !e.dead && e.aggro);
+  p.mp = Math.min(100, p.mp + dt * (game.mode == 'fight' || worldAggro ? 11 : 26));
+  if (game.mode != 'fight' && game.mode != 'world') {
     p.hp = Math.min(p.max, p.hp + dt * 4);
   }
   if (p.swing && (p.swing.t += dt) > p.swing.d) {
     p.swing = null;
   }
-  const m = game.over
-    ? {
-        x: 0,
-        y: 0,
-      }
-    : moveInput();
+  const fading = !!game.travel?.fade && (game.travel.fade.phase === 'out' || !!game.travel.loading);
+  const m =
+    game.over || fading
+      ? {
+          x: 0,
+          y: 0,
+        }
+      : moveInput();
   p.moving = Math.hypot(m.x, m.y) > 0.1;
   if (p.moving) {
     p.ma = Math.atan2(m.y, m.x);
@@ -149,7 +153,7 @@ export function stepGame(dt: number) {
   }
   if (game.mode == 'menu') {
     stepDemo(dt);
-  } else if (!game.over) {
+  } else if (!game.over && !fading) {
     p.heavy = keys.KeyK || mouse.r || heldPads.hv;
     if (keys.KeyJ || mouse.down || heldPads.atk || p.buf > 0) {
       heroAttack();
@@ -366,5 +370,7 @@ export function stepGame(dt: number) {
         playSound('portal', 0.9, 0.4);
       }
     }
+  } else if (game.mode == 'world') {
+    stepPacks(dt);
   }
 }

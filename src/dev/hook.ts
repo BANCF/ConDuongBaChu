@@ -2,10 +2,12 @@
 import { seedSeals } from '../combat/seals';
 import { spawnFoe } from '../core/foes';
 import { keys } from '../core/input';
+import { enterZone } from '../core/packs';
+import { skillSlots } from '../core/rules';
 import { build, game, setRunning, startMode } from '../core/state';
 import { stepGame } from '../core/step';
-import { skillSlots } from '../core/rules';
-import { hasWebGL, scene } from '../render/view';
+import { world } from '../core/world';
+import { getLoadedGroundKeys, hasWebGL, scene } from '../render/view';
 import { castNow, castSlot } from '../skills';
 
 export function expose() {
@@ -16,8 +18,12 @@ export function expose() {
     get build() {
       return build;
     },
+    get world() {
+      return world;
+    },
     setBuild: (b: any) => Object.assign(build, b),
     startMode,
+    enterZone,
     setRunning,
     stepGame,
     castNow,
@@ -26,6 +32,11 @@ export function expose() {
     seedSeals,
     spawnFoe,
     keys,
-    info: () => ({ webgl: hasWebGL, fps: scene?.game.loop.actualFps }),
+    info: () => ({
+      webgl: hasWebGL,
+      fps: scene?.game.loop.actualFps,
+      groundKeys: getLoadedGroundKeys(),
+      phaserGroundTextures: scene ? Object.keys(scene.textures.list).filter((k: string) => k.startsWith('g_')) : [],
+    }),
   };
 }

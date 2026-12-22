@@ -2,7 +2,7 @@
 import type { Shot } from '../types';
 import { addSparks } from '../core/effects';
 import { clamp, rand } from '../core/math';
-import { build } from '../core/state';
+import { currentRegion } from '../core/world';
 import { ELEMENTS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { DEPTH_TOP, drawSprite, gfx } from './view';
@@ -13,7 +13,8 @@ export function drawShot(o: Shot) {
   const d = DEPTH_TOP + 5;
   const f = Math.floor(o.t * 14) % 2;
   if (o.foe) {
-    const el = o.k == 'fire' ? (build.reg == 'tuyet' ? 'bang' : build.reg == 'dao' ? 'loi' : 'hoa') : REGIONS[build.reg].el;
+    const reg = currentRegion();
+    const el = o.k == 'fire' ? (reg == 'tuyet' ? 'bang' : reg == 'dao' ? 'loi' : 'hoa') : REGIONS[reg].el;
     const c = ELEMENTS[el].c;
     gfx.light(x, y, 30, c, 0.8);
     gfx.glow(x, y, o.k == 'fire' ? 9 : 12, c, 0.5);

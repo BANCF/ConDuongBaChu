@@ -1,13 +1,17 @@
 // Điểm khởi động: nạp tài nguyên, nối sự kiện, nối lớp lưu và chạy vòng lặp 60 bước/giây.
 import * as Phaser from 'phaser';
-import { loadAssets } from './assets';
+import { IMAGES, WATER_MASK, loadAssets, loadZoneAssets } from './assets';
 import { $ } from './core/env';
 import { on } from './core/events';
+import { GATE_FADE_T, refreshZoneMap } from './core/packs';
 import { build, game, running, setBuild, setRunning } from './core/state';
 import { stepGame } from './core/step';
+import { currentRegion, getZone, world } from './core/world';
+import { REGIONS } from './data/regions';
 import { drawFrame } from './render/frame';
 import { createScene } from './render/scene';
 import { initText } from './render/text';
+import { cam, preloadGroundTexture, showRegion, toPxX, toPxY } from './render/view';
 import { createOffAuth, createSupabaseAuth, type AuthPort, type AuthState } from './net/auth';
 import { isInAppBrowser, readNetConfig } from './net/config';
 import { cloneBuild, cloneSave, type SaveFile, type SlotId } from './save/schema';
@@ -142,7 +146,7 @@ function onFrame(dt: number) {
     return;
   }
   if (running) {
-    if ((game.mode === 'fight' || game.mode === 'train') && !game.over) {
+    if (game.mode !== 'menu' && !game.over) {
       pendingPlaySeconds += dt;
     }
     if (game.stop > 0) {
@@ -224,7 +228,81 @@ function boot() {
   syncAuthScreen(authPort ? authPort.state() : { status: 'off' });
 }
 
+function syncZoneVisuals() {
+  if (!game || game.mode !== 'world' || !world.zone) {
+    return;
+  }
+  const bossTitle = $('#boss b');
+  if (bossTitle) {
+    bossTitle.textContent = REGIONS[currentRegion()].boss[1];
+  }
+  showRegion();
+  cam.x = toPxX(game.p.x);
+  cam.y = toPxY(game.p.y);
+}
+
+function handleZoneEntered() {
+  if (!game || game.mode !== 'world' || !world.zone) {
+    return;
+  }
+  const z = world.zone;
+  const bgKey = z.bg ?? z.id;
+  if (IMAGES[bgKey] && WATER_MASK[bgKey]) {
+    if (game.travel) {
+      game.travel.loading = false;
+    }
+    syncZoneVisuals();
+    return;
+  }
+  const tr = (game.travel ??= { gateId: null, standT: 0, lockGateId: null });
+  tr.loading = true;
+  if (!tr.fade) {
+    tr.fade = { phase: 'in', t: 0, d: GATE_FADE_T, to: z.id, at: null };
+  }
+  void loadZoneAssets(bgKey)
+    .then(() => {
+      if (!game || game.mode !== 'world' || world.zone?.id !== z.id) {
+        return;
+      }
+      refreshZoneMap(z);
+      syncZoneVisuals();
+      if (game.travel) {
+        game.travel.loading = false;
+      }
+    })
+    .catch((err) => {
+      console.error(err);
+      if (game && game.mode === 'world' && world.zone?.id === z.id) {
+        if (game.travel) {
+          game.travel.loading = false;
+        }
+        game.zoneNotice = { text: 'Không tải được nền khu. Kiểm tra mạng rồi thử lại.', t: 3 };
+      }
+    });
+}
+
+function handleZonePrefetch() {
+  const id = game?.prefetchZone;
+  if (!id) {
+    return;
+  }
+  const z = getZone(id);
+  if (!z) {
+    return;
+  }
+  const bgKey = z.bg ?? z.id;
+  void loadZoneAssets(bgKey)
+    .then(() => {
+      if (IMAGES[bgKey]) {
+        preloadGroundTexture(bgKey, IMAGES[bgKey]);
+      }
+    })
+    .catch(() => undefined);
+}
+
 on('ready', boot);
+on('zone', handleZoneEntered);
+on('prefetch', handleZonePrefetch);
 on('mode', () => {
   flushPendingSaves();
   recordedGame = null;

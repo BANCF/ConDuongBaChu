@@ -3,10 +3,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ATLAS } from '../../../src/assets';
+import { hurtHero, killFoe } from '../../../src/core/damage';
+import { GATE_FADE_T, GATE_SAFE_R, GATE_STAND_T, checkGateNeed, enterZone, inSafeZone } from '../../../src/core/packs';
+import { game } from '../../../src/core/state';
+import { world } from '../../../src/core/world';
+import { FOES } from '../../../src/data/foes';
 import { BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from '../../../src/data/the-gioi/bang-thien/khu';
 import { PAD_X, PAD_Y, UNIT, toPxX, toPxY, worldPxH, worldPxW } from '../../../src/render/view';
 import type { Zone } from '../../../src/types';
-import { ROOT } from '../san';
+import { ROOT, open, run } from '../san';
 
 const ZONES: Record<string, Zone> = BANG_THIEN_ZONES;
 const ZONE_LIST = BANG_THIEN_ZONE_IDS.map((id) => ZONES[id]);
@@ -129,6 +134,172 @@ describe('thế giới Băng Thiên', () => {
         expect(inBounds(pr.x, pr.y), `${z.id} vật ${pr.f} (${pr.x},${pr.y}) trong biên`).toBe(true);
         expect(wet(pr.x, pr.y), `${z.id} vật ${pr.f} (${pr.x},${pr.y}) trên nước`).toBe(false);
       }
+    }
+  });
+});
+
+describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn và qua cổng', () => {
+  it('vào chế độ world ở giữa vùng an toàn Tuyết Khê Thôn, quái sống sẵn và cách cổng ít nhất 150', () => {
+    open({ reg: 'tuyet' }, 'world', 5);
+    expect(world.zone?.id).toBe('bt_thon');
+    expect(world.w).toBe(1360);
+    expect(world.h).toBe(1060);
+    expect(inSafeZone(game.p, world.zone)).toBe(true);
+    expect(game.foes).toHaveLength(3);
+    expect(game.foes[0].max).toBe(Math.round(FOES.da.hp * 0.5));
+    expect(game.foes[0].at).toBe(Math.round(FOES.da.at * 0.5));
+    for (const e of game.foes) {
+      for (const g of world.zone!.gates) {
+        expect(Math.hypot(e.x - g.x, e.y - g.y)).toBeGreaterThanOrEqual(GATE_SAFE_R);
+      }
+    }
+    // có props của thôn mang va chạm
+    expect(world.obs!.some((q) => q.f === 'p/thall' && q.r > 0)).toBe(true);
+    expect(world.obs!.some((q) => q.f === 'p/vwell' && q.r > 0)).toBe(true);
+  });
+
+  it('quái đuổi quá xa (260 đơn vị) thì bỏ cuộc, về bãi và hồi đầy máu', () => {
+    open({ reg: 'tuyet' }, 'world', 7);
+    enterZone('bt_nguyen', null);
+    const pack = ZONES.bt_nguyen.packs[0]; // (315, 235)
+    const foe = game.foes.find((e) => e.packId === pack.id)!;
+    // đưa người chơi tới gần để quái để ý và hạ máu quái
+    foe.hp = Math.round(foe.max * 0.4);
+    game.p.x = foe.x + 50;
+    game.p.y = foe.y;
+    run(0.1);
+    expect(foe.aggro).toBe(true);
+    // kéo quái vượt quá 260 đơn vị khỏi tâm bãi
+    foe.x = pack.x + 275;
+    foe.y = pack.y;
+    game.p.x = foe.x + 40;
+    game.p.y = foe.y;
+    run(0.1);
+    expect(foe.retreat).toBe(true);
+    expect(foe.aggro).toBe(false);
+    // chạy mô phỏng để quái quay về bãi và hồi đầy máu
+    run(6);
+    expect(foe.retreat).toBe(false);
+    expect(foe.hp).toBe(foe.max);
+    expect(Math.hypot(foe.x - pack.x, foe.y - pack.y)).toBeLessThanOrEqual(40);
+  });
+
+  it('quái dừng ở mép vùng an toàn, không vào được và bỏ cuộc khi người chơi chạy vào thôn', () => {
+    open({ reg: 'tuyet' }, 'world', 9);
+    const safe = ZONES.bt_thon.safe!;
+    const wolf = game.foes[0];
+    // đặt quái ngay ngoài mép đông vùng an toàn, người chơi ngay ngoài đó để dụ
+    const edgeX = safe.x + safe.r + 35;
+    wolf.x = edgeX;
+    wolf.y = safe.y;
+    game.p.x = edgeX - 20;
+    game.p.y = safe.y;
+    run(0.1);
+    expect(wolf.aggro).toBe(true);
+    // người chơi bước vào trong vùng an toàn
+    game.p.x = safe.x + safe.r - 40;
+    game.p.y = safe.y;
+    const hpBefore = game.p.hp;
+    hurtHero(50);
+    expect(game.p.hp).toBe(hpBefore);
+    run(0.5);
+    // quái không bao giờ vượt vào trong vùng an toàn và đã bỏ cuộc quay về bãi
+    expect(Math.hypot(wolf.x - safe.x, wolf.y - safe.y)).toBeGreaterThanOrEqual(safe.r + wolf.r - 0.5);
+    expect(wolf.retreat).toBe(true);
+  });
+
+  it('dọn sạch bãi thì hồi lại sau every giây (25s), không hiện ra trong tầm nhìn người chơi', () => {
+    open({ reg: 'tuyet' }, 'world', 11);
+    const pack = ZONES.bt_thon.packs[0];
+    // đứng ngay cạnh bãi và dọn sạch 3 con sói
+    game.p.x = pack.x - 40;
+    game.p.y = pack.y;
+    for (const e of [...game.foes]) {
+      if (e.packId === pack.id) killFoe(e);
+    }
+    run(0.1);
+    expect(game.foes.filter((e) => e.packId === pack.id)).toHaveLength(0);
+    // qua 26 giây nhưng người chơi vẫn đứng ngay tại bãi -> chưa được hồi lại
+    run(26);
+    expect(game.foes.filter((e) => e.packId === pack.id)).toHaveLength(0);
+    // người chơi đi về giữa thôn (ngoài tầm nhìn > 200 đơn vị) -> hồi lại đủ 3 con
+    game.p.x = ZONES.bt_thon.spawn.x;
+    game.p.y = ZONES.bt_thon.spawn.y;
+    run(0.2);
+    expect(game.foes.filter((e) => e.packId === pack.id)).toHaveLength(pack.n);
+  });
+
+  it('gục ở chế độ world thì tỉnh ở thôn, đầy máu, không mất gì, không dùng endGame', () => {
+    open({ reg: 'tuyet' }, 'world', 13);
+    enterZone('bt_dong', null);
+    game.kills = 7;
+    const potionsBefore = game.p.potions;
+    game.p.hp = 10;
+    game.p.invulnT = 0;
+    hurtHero(9999);
+    expect(game.over).toBeNull();
+    expect(world.zone?.id).toBe('bt_thon');
+    expect(game.p.x).toBe(ZONES.bt_thon.spawn.x);
+    expect(game.p.y).toBe(ZONES.bt_thon.spawn.y);
+    expect(game.p.hp).toBe(game.p.max);
+    expect(game.kills).toBe(7);
+    expect(game.p.potions).toBeGreaterThanOrEqual(potionsBefore);
+  });
+
+  it('đứng vào vòng cổng 0,4 giây, tối màn 0,25 giây rồi đổi khu đúng cổng đối ứng và hiện tên khu 2 giây', () => {
+    open({ reg: 'tuyet' }, 'world', 15);
+    const eastGate = ZONES.bt_thon.gates[0];
+    const destGate = ZONES.bt_nguyen.gates.find((g) => g.id === eastGate.at)!;
+    // bước vào vòng cổng đông của thôn
+    game.p.x = eastGate.x;
+    game.p.y = eastGate.y;
+    // sau 0,3 giây chưa qua cổng
+    run(0.3);
+    expect(world.zone?.id).toBe('bt_thon');
+    expect(game.travel?.fade).toBeUndefined();
+    // thêm 0,15 giây (tổng > 0,4s) -> bắt đầu tối màn 0,25 giây
+    run(0.15);
+    expect(game.travel?.fade?.phase).toBe('out');
+    expect(game.travel?.fade?.d).toBe(GATE_FADE_T);
+    // thêm 0,26 giây (hết tối màn) -> đã sang bt_nguyen, đứng đúng cổng đối ứng và hiện tên khu 2 giây
+    run(0.26);
+    expect(world.zone?.id).toBe('bt_nguyen');
+    expect(game.p.x).toBe(destGate.x);
+    expect(game.p.y).toBe(destGate.y);
+    expect(game.zoneBanner?.name).toBe(ZONES.bt_nguyen.name);
+    expect(game.zoneBanner?.t).toBeGreaterThan(1.8);
+    // đứng yên tại cổng đối ứng thêm 1 giây không bị nảy ngược về thôn
+    run(1);
+    expect(world.zone?.id).toBe('bt_nguyen');
+    // bước ra ngoài vòng cổng rồi quay lại mới qua về thôn được
+    game.p.x = destGate.x + 60;
+    run(0.1);
+    game.p.x = destGate.x;
+    run(GATE_STAND_T + GATE_FADE_T + 0.15);
+    expect(world.zone?.id).toBe('bt_thon');
+    expect(game.p.x).toBe(eastGate.x);
+    expect(game.p.y).toBe(eastGate.y);
+  });
+
+  it('cổng có need chưa đạt thì không cho qua và hiện rõ cần gì', () => {
+    open({ reg: 'tuyet' }, 'world', 17);
+    expect(checkGateNeed({ realm: [2, 1] })).toContain('Trúc Cơ');
+    expect(checkGateNeed({ done: 'bt4' })).toContain('bt4');
+    // gắn tạm need lên cổng để kiểm luồng đứng cổng
+    const gate = ZONES.bt_thon.gates[0];
+    gate.need = { realm: [2, 1] };
+    try {
+      game.p.x = gate.x;
+      game.p.y = gate.y;
+      run(0.8);
+      expect(world.zone?.id).toBe('bt_thon');
+      expect(game.zoneNotice?.text).toContain('Trúc Cơ');
+      // đạt cảnh giới thì qua được
+      game.realm = [2, 1];
+      run(GATE_STAND_T + GATE_FADE_T + 0.15);
+      expect(world.zone?.id).toBe('bt_nguyen');
+    } finally {
+      delete gate.need;
     }
   });
 });
