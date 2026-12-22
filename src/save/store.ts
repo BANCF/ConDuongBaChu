@@ -23,10 +23,12 @@ export const slotKey = (slot: SlotId): string => `lkk.o${slot}`;
 export const corruptKey = (slot: SlotId): string => `lkk.o${slot}.hong`;
 
 export type SlotState =
-  | { status: 'empty'; slot: SlotId }
+  | { status: 'empty'; slot: SlotId; hasCorruptBackup: boolean }
   | { status: 'ok'; slot: SlotId; save: SaveFile }
-  | { status: 'corrupt'; slot: SlotId; raw: string; reason: string }
+  | { status: 'corrupt'; slot: SlotId; raw: string; reason: string; backedUp: boolean }
   | { status: 'future'; slot: SlotId; version: number; raw: string };
+
+export type DiscardCorruptResult = { ok: true } | { ok: false; reason: 'no_backup' | 'remove_failed' };
 
 export interface LegacyMigrationResult {
   migrated: boolean;
@@ -38,11 +40,13 @@ export type ImportResult = { ok: true; save: SaveFile } | { ok: false; error: st
 
 export interface SaveStore {
   hasWriteError(): boolean;
+  hasCorruptBackup(slot: SlotId): boolean;
   getActiveSlot(): SlotId;
   setActiveSlot(slot: SlotId): boolean;
   readSlot(slot: SlotId): SlotState;
   readAllSlots(): [SlotState, SlotState, SlotState];
   readCorruptRaw(slot: SlotId): string | null;
+  discardCorruptSlot(slot: SlotId): DiscardCorruptResult;
   writeSlot(slot: SlotId, save: SaveFile): boolean;
   deleteSlot(slot: SlotId): boolean;
   exportSlot(slot: SlotId): { json: string; fileName: string } | null;
@@ -105,6 +109,8 @@ export function createSaveStore(storage: SaveStorage | null, nowFn: () => number
   const memSlots: Partial<Record<SlotId, SaveFile>> = {};
   let memActive: SlotId | null = null;
 
+  const hasPendingMemorySlots = (): boolean => SLOT_IDS.some((s) => memSlots[s] !== undefined);
+
   const safeGetItem = (key: string): string | null => {
     if (!storage) {
       return null;
@@ -124,6 +130,9 @@ export function createSaveStore(storage: SaveStorage | null, nowFn: () => number
     }
     try {
       storage.setItem(key, value);
+      if (!hasPendingMemorySlots()) {
+        writeError = false;
+      }
       return true;
     } catch {
       writeError = true;
@@ -147,6 +156,8 @@ export function createSaveStore(storage: SaveStorage | null, nowFn: () => number
 
   const hasWriteError = (): boolean => writeError;
 
+  const hasCorruptBackup = (slot: SlotId): boolean => safeGetItem(corruptKey(slot)) !== null;
+
   const getActiveSlot = (): SlotId => {
     if (memActive !== null) {
       return memActive;
@@ -165,6 +176,9 @@ export function createSaveStore(storage: SaveStorage | null, nowFn: () => number
     const ok = safeSetItem(slotKey(slot), JSON.stringify(copy));
     if (ok) {
       delete memSlots[slot];
+      if (!hasPendingMemorySlots()) {
+        writeError = false;
+      }
     } else {
       memSlots[slot] = copy;
     }
@@ -178,22 +192,24 @@ export function createSaveStore(storage: SaveStorage | null, nowFn: () => number
     }
     const raw = safeGetItem(slotKey(slot));
     if (raw === null) {
-      return { status: 'empty', slot };
+      return { status: 'empty', slot, hasCorruptBackup: hasCorruptBackup(slot) };
     }
     let parsed: unknown;
     try {
       parsed = JSON.parse(raw);
     } catch {
-      safeSetItem(corruptKey(slot), raw);
-      return { status: 'corrupt', slot, raw, reason: 'Dữ liệu bản lưu bị hỏng JSON.' };
+      const copied = safeSetItem(corruptKey(slot), raw);
+      const backedUp = copied || safeGetItem(corruptKey(slot)) === raw;
+      return { status: 'corrupt', slot, raw, reason: 'Dữ liệu bản lưu bị hỏng JSON.', backedUp };
     }
     const mig = migrateSave(parsed);
     if (mig.status === 'future') {
       return { status: 'future', slot, version: mig.version, raw };
     }
     if (mig.status === 'corrupt') {
-      safeSetItem(corruptKey(slot), raw);
-      return { status: 'corrupt', slot, raw, reason: mig.reason };
+      const copied = safeSetItem(corruptKey(slot), raw);
+      const backedUp = copied || safeGetItem(corruptKey(slot)) === raw;
+      return { status: 'corrupt', slot, raw, reason: mig.reason, backedUp };
     }
     return { status: 'ok', slot, save: cloneSave(mig.save) };
   };
@@ -205,6 +221,20 @@ export function createSaveStore(storage: SaveStorage | null, nowFn: () => number
   const deleteSlot = (slot: SlotId): boolean => {
     delete memSlots[slot];
     return safeRemoveItem(slotKey(slot));
+  };
+
+  const discardCorruptSlot = (slot: SlotId): DiscardCorruptResult => {
+    const raw = safeGetItem(slotKey(slot));
+    if (raw === null) {
+      return { ok: true };
+    }
+    if (safeGetItem(corruptKey(slot)) !== raw) {
+      safeSetItem(corruptKey(slot), raw);
+      if (safeGetItem(corruptKey(slot)) !== raw) {
+        return { ok: false, reason: 'no_backup' };
+      }
+    }
+    return deleteSlot(slot) ? { ok: true } : { ok: false, reason: 'remove_failed' };
   };
 
   const exportSlot = (slot: SlotId): { json: string; fileName: string } | null => {
@@ -260,11 +290,13 @@ export function createSaveStore(storage: SaveStorage | null, nowFn: () => number
 
   return {
     hasWriteError,
+    hasCorruptBackup,
     getActiveSlot,
     setActiveSlot,
     readSlot,
     readAllSlots,
     readCorruptRaw,
+    discardCorruptSlot,
     writeSlot,
     deleteSlot,
     exportSlot,

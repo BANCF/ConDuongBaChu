@@ -11,6 +11,19 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-22, T01 (sửa sau trả lại), Gemini Neon, Chờ duyệt
+- Đã làm: sửa đúng 3 lỗi trả lại trên nhánh `viec/T01-luu-tien-trinh`:
+  1. Bản lưu hỏng (`src/save/store.ts`, `src/ui/saves.ts`): theo dõi `backedUp` trên trạng thái `corrupt` và `hasCorruptBackup` trên trạng thái `empty`; thêm `discardCorruptSlot()` kiểm chắc `lkk.oX.hong` trùng nguyên văn trước khi xóa `lkk.oX`, chưa sao lưu được thì giữ nguyên `lkk.oX` và nhắc tải bản hỏng về trước; ô trống còn `lkk.oX.hong` vẫn hiện nút "Tải bản hỏng về".
+  2. Bàn phím (`src/ui/saves.ts`): `renderSaves(focusTarget)` giữ/trả tiêu điểm đúng nút `(slot, data-act)` sau khi dựng lại (gồm xuất file, tải bản hỏng, nhập file bị từ chối, đóng hộp thoại bằng hủy hoặc `Esc`, hủy hộp chọn file). Ở sự kiện `cancel` của `<input type="file">`, chỉ trả tiêu điểm mà không xóa `pendingImportSlot` để không xung đột khi trình duyệt tự động gán file bằng `setInputFiles`.
+  3. Cảnh báo lưu (`src/save/store.ts`): `writeError` tự tắt về `false` khi `setItem` ghi lại thành công và không còn ô nào nằm trong bộ nhớ tạm `memSlots`.
+- File chính: `src/save/store.ts`, `src/ui/saves.ts`, `cong-cu/test/luat/luu.test.ts`, `cong-cu/test/hinh/luu.spec.ts`.
+- Kiểm:
+  - `npm.cmd run kiem-tra`: xanh (8 file, 125 bài kiểm; thêm bài kiểm `discardCorruptSlot` khi chặn chép `.hong`, `hasCorruptBackup`, và `writeError` chỉ tắt khi ghi lại hết ô tạm hoặc sau lỗi `setActiveSlot`).
+  - `npm.cmd run test:hinh`: xanh (19 passed, 2 skipped trên mobile; thêm kiểm 3 lỗi trên trình duyệt thật). Đã mở xem lại 3 ảnh `chon-o-luu.png` (`1280×800`, `844×390`, `390×844`) bình thường, không vỡ bố cục.
+  - Lưu ý: sau lần sửa cuối chỉ thay đổi selector `#saveDlg` trong `cong-cu/test/hinh/luu.spec.ts`, đã chạy lại `prettier --check` và `npm.cmd run test:hinh` xanh; `npm.cmd run kiem-tra` đã xanh ngay trước đó khi `src/` không đổi nữa.
+- Tự quyết định: không sửa `docs/00` tới `docs/09`; `docs/08-lo-trinh-backlog.md` giữ trạng thái **Chờ duyệt**.
+- Đề xuất, chờ thầy: duyệt và gộp nhánh `viec/T01-luu-tien-trinh` vào `main`.
+
 ## 2026-12-22, T01, Gemini Neon, Chờ duyệt
 - Đã làm: thêm lớp lưu tiến trình 3 ô (`lkk.o1`, `lkk.o2`, `lkk.o3`, `lkk.dang`), kiểm khuôn chặt (`Object.hasOwn`, số lượng, trùng lặp, số hữu hạn không âm), nâng bản lưu theo từng bậc `n -> n+1`, chuyển khóa `lkk` cũ vào ô trống đầu tiên (giữ nguyên khi đầy 3 ô), sao lưu bản hỏng sang `lkk.oX.hong`, chặn ghi đè khi lỗi bộ nhớ nhưng vẫn chơi và xuất được file tạm, tự lưu (hết trận, đổi build gộp 0,5 giây, `visibilitychange`/`pagehide`), đếm `bossKills` tách khỏi trận thắng, `playSeconds` chỉ cộng trong trận/luyện công và không tính lúc tạm dừng, màn chọn ô lưu ở đầu game + nút "Đổi ô lưu" trong màn tạo nhân vật, hộp thoại `<dialog id="saveDlg">` cho xóa và ghi đè khi nhập file.
 - File chính: `src/save/schema.ts`, `src/save/migrate.ts`, `src/save/store.ts`, `src/ui/saves.ts`, `src/ui/menu.ts`, `src/ui/screens.ts`, `src/core/state.ts`, `src/core/damage.ts`, `src/render/view.ts`, `src/main.ts`, `src/types.ts`, `index.html`, `src/styles/main.css`, `cong-cu/test/quy-chuan/kien-truc.test.ts`, `cong-cu/test/luat/luu.test.ts`, `cong-cu/test/hinh/man-hinh.spec.ts`, `cong-cu/test/hinh/luu.spec.ts`.

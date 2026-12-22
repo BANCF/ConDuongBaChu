@@ -248,23 +248,86 @@ describe('kho lưu (store)', () => {
     }
   });
 
-  it('khi setItem ném lỗi: vẫn chơi và xuất được bản tạm trong bộ nhớ', () => {
-    const failing: SaveStorage = {
-      getItem: () => null,
-      setItem: () => {
-        throw new Error('QuotaExceededError');
+  it('khi setItem ném lỗi: vẫn chơi và xuất được bản tạm trong bộ nhớ; chỉ tắt writeError khi ghi lại được hết ô tạm', () => {
+    const map = new Map<string, string>();
+    let failWrite = true;
+    const toggleStorage: SaveStorage = {
+      getItem: (k) => (map.has(k) ? (map.get(k) as string) : null),
+      setItem: (k, v) => {
+        if (failWrite) {
+          throw new Error('QuotaExceededError');
+        }
+        map.set(k, v);
       },
-      removeItem: () => {
-        throw new Error('QuotaExceededError');
+      removeItem: (k) => {
+        if (failWrite) {
+          throw new Error('QuotaExceededError');
+        }
+        map.delete(k);
       },
     };
-    const store = createSaveStore(failing, () => 5000);
+    const store = createSaveStore(toggleStorage, () => 5000);
     const save = createNewSave(5000);
     expect(store.writeSlot(1, save)).toBe(false);
+    expect(store.writeSlot(2, save)).toBe(false);
     expect(store.hasWriteError()).toBe(true);
-    const r1 = store.readSlot(1);
-    expect(r1.status).toBe('ok');
+    expect(store.readSlot(1).status).toBe('ok');
     expect(store.exportSlot(1)).not.toBeNull();
+
+    // Cho ghi lại được: ghi ô 1 xong nhưng ô 2 vẫn ở RAM nên writeError vẫn true
+    failWrite = false;
+    expect(store.writeSlot(1, save)).toBe(true);
+    expect(store.hasWriteError()).toBe(true);
+
+    // Ghi ô 2 xong: không còn ô tạm nào nên writeError tự tắt về false
+    expect(store.writeSlot(2, save)).toBe(true);
+    expect(store.hasWriteError()).toBe(false);
+
+    // Lỗi ở setActiveSlot (không có ô RAM) rồi ghi lại thành công thì writeError tắt
+    failWrite = true;
+    expect(store.setActiveSlot(3)).toBe(false);
+    expect(store.hasWriteError()).toBe(true);
+    failWrite = false;
+    expect(store.setActiveSlot(3)).toBe(true);
+    expect(store.hasWriteError()).toBe(false);
+  });
+
+  it('bản lưu hỏng chưa chép được sang .hong thì không được xóa khóa gốc; bỏ xong ô trống vẫn còn cờ bản hỏng', () => {
+    const raw = '{hong-chua-sao-luu';
+    const map = new Map<string, string>([[slotKey(1), raw]]);
+    let failCopy = true;
+    const storage: SaveStorage = {
+      getItem: (k) => (map.has(k) ? (map.get(k) as string) : null),
+      setItem: (k, v) => {
+        if (failCopy) {
+          throw new Error('QuotaExceededError');
+        }
+        map.set(k, v);
+      },
+      removeItem: (k) => {
+        map.delete(k);
+      },
+    };
+    const store = createSaveStore(storage);
+    const st = store.readSlot(1);
+    expect(st.status).toBe('corrupt');
+    if (st.status === 'corrupt') {
+      expect(st.backedUp).toBe(false);
+    }
+    expect(store.discardCorruptSlot(1)).toEqual({ ok: false, reason: 'no_backup' });
+    expect(map.get(slotKey(1))).toBe(raw);
+    expect(map.has(corruptKey(1))).toBe(false);
+
+    failCopy = false;
+    expect(store.discardCorruptSlot(1)).toEqual({ ok: true });
+    expect(map.has(slotKey(1))).toBe(false);
+    expect(map.get(corruptKey(1))).toBe(raw);
+    const after = store.readSlot(1);
+    expect(after.status).toBe('empty');
+    if (after.status === 'empty') {
+      expect(after.hasCorruptBackup).toBe(true);
+    }
+    expect(store.readCorruptRaw(1)).toBe(raw);
   });
 });
 

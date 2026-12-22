@@ -236,27 +236,125 @@ test('xuất/nhập, hỏi ghi đè bằng dialog, từ chối file sai, xóa b�
   await expect(page.locator('#slot-1')).toContainText('Tạo nhân vật mới');
 });
 
-test('giả lập setItem ném lỗi: game vẫn chơi và có dòng báo', async ({ page }) => {
+test('bản lưu hỏng: chưa sao lưu được thì không xóa lkk.o1; bỏ xong ô trống vẫn còn nút tải bản hỏng', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('lkk.o1', '{hong-khong-chep-duoc');
+    }
+    const origSet = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k: string, v: string) {
+      if (k === 'lkk.o1.hong' && sessionStorage.getItem('unblockHong') !== '1') {
+        throw new Error('QuotaExceededError');
+      }
+      return origSet.call(this, k, v);
+    };
+  });
+  await openSaves(page);
+  await expect(page.locator('#slot-1')).toContainText('Bản lưu này bị hỏng');
+  await expect(page.locator('#slot-1')).toContainText('Chưa sao lưu được bản hỏng');
+  expect(await page.evaluate(() => localStorage.getItem('lkk.o1.hong'))).toBeNull();
+
+  await page.locator('#slot-1 [data-act="reset-corrupt"]').click();
+  await expect(page.locator('#saveMsg')).toContainText('Tải bản hỏng về');
+  expect(await page.evaluate(() => localStorage.getItem('lkk.o1'))).toBe('{hong-khong-chep-duoc');
+  await expect(page.locator('#slot-1 [data-act="reset-corrupt"]')).toBeFocused();
+
+  // Cho phép chép sang lkk.o1.hong rồi tải lại để bỏ bản hỏng
+  await page.evaluate(() => {
+    sessionStorage.setItem('unblockHong', '1');
+  });
+  await page.reload();
+  await page.waitForSelector('#saves:not([hidden])');
+  expect(await page.evaluate(() => localStorage.getItem('lkk.o1.hong'))).toBe('{hong-khong-chep-duoc');
+
+  await page.locator('#slot-1 [data-act="reset-corrupt"]').click();
+  await page.locator('#saveDlg').getByRole('button', { name: 'Bỏ, chơi mới' }).click();
+  await expect(page.locator('#slot-1')).toContainText('Tạo nhân vật mới');
+  const dlBtn = page.locator('#slot-1 [data-act="download-corrupt"]');
+  await expect(dlBtn).toBeVisible();
+  const dlPromise = page.waitForEvent('download');
+  await dlBtn.click();
+  const dl = await dlPromise;
+  expect(dl.suggestedFilename()).toMatch(/^linh-khu-ky-o1-hong-\d{4}-\d{2}-\d{2}\.json$/);
+});
+
+test('giả lập setItem ném lỗi: game vẫn chơi và có dòng báo; ghi lại được thì tự tắt cảnh báo', async ({ page }) => {
   await page.addInitScript(() => {
     const orig = Storage.prototype.setItem;
+    (window as any).__failSave = true;
     Storage.prototype.setItem = function (k: string, v: string) {
-      throw new Error('QuotaExceededError');
+      if ((window as any).__failSave) {
+        throw new Error('QuotaExceededError');
+      }
+      return orig.call(this, k, v);
     };
-    (window as any).__origSetItem = orig;
   });
   await openSaves(page);
   await page.locator('#slot-1 [data-act="play"]').click();
   await page.waitForSelector('#make:not([hidden])');
   await expect(page.locator('#makeWarn')).toBeVisible();
   await expect(page.locator('#makeWarn')).toContainText('Máy không cho lưu. Xuất file để giữ nhân vật.');
-  await page.locator('#bFight').click();
-  await page.waitForSelector('#game:not([hidden])');
+
+  // Khôi phục lưu được: đổi nhân vật để ghi lại ô 1 -> cảnh báo tự tắt
+  await page.evaluate(() => {
+    (window as any).__failSave = false;
+  });
+  await page.locator('#o-org-ma').click();
+  await page.waitForTimeout(700);
+  await expect(page.locator('#makeWarn')).toBeHidden();
+  await page.locator('#bSlots').click();
+  await page.waitForSelector('#saves:not([hidden])');
+  await expect(page.locator('#saveWarn')).toBeHidden();
 });
 
-test('dùng màn chọn ô chỉ bằng bàn phím', async ({ page }) => {
+test('dùng màn chọn ô chỉ bằng bàn phím và giữ đúng tiêu điểm sau khi dựng lại', async ({ page }) => {
+  await page.addInitScript((save) => {
+    localStorage.setItem('lkk.o1', JSON.stringify(save));
+    localStorage.setItem('lkk.o3', '{hong-json');
+  }, sampleSave());
   await openSaves(page);
-  const btn = page.locator('#slot-1 [data-act="play"]');
-  await expect(btn).toBeFocused();
+  const playBtn = page.locator('#slot-1 [data-act="play"]');
+  await expect(playBtn).toBeFocused();
+
+  // Xuất file: giữ tiêu điểm ở đúng nút export
+  const expPromise = page.waitForEvent('download');
+  const exportBtn = page.locator('#slot-1 [data-act="export"]');
+  await exportBtn.focus();
+  await page.keyboard.press('Enter');
+  await expPromise;
+  await expect(page.locator('#slot-1 [data-act="export"]')).toBeFocused();
+
+  // Tải bản hỏng: giữ tiêu điểm ở đúng nút download-corrupt
+  const corPromise = page.waitForEvent('download');
+  const corBtn = page.locator('#slot-3 [data-act="download-corrupt"]');
+  await corBtn.focus();
+  await page.keyboard.press('Enter');
+  await corPromise;
+  await expect(page.locator('#slot-3 [data-act="download-corrupt"]')).toBeFocused();
+
+  // Nhập file bị từ chối: giữ tiêu điểm ở đúng nút import
+  const impBtn = page.locator('#slot-1 [data-act="import"]');
+  await impBtn.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('#importInput').setInputFiles({
+    name: 'bad.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"version":1,"build":{"reg":"constructor"}}'),
+  });
+  await expect(page.locator('#saveMsg')).toContainText('Từ chối nhập file');
+  await expect(page.locator('#slot-1 [data-act="import"]')).toBeFocused();
+
+  // Mở hộp thoại xóa rồi Esc: trả tiêu điểm về nút delete
+  const delBtn = page.locator('#slot-1 [data-act="delete"]');
+  await delBtn.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#saveDlg')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#slot-1 [data-act="delete"]')).toBeFocused();
+
+  // Vào màn tạo nhân vật bằng Enter
+  await page.locator('#slot-1 [data-act="play"]').focus();
   await page.keyboard.press('Enter');
   await page.waitForSelector('#make:not([hidden])');
 });

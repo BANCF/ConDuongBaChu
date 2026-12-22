@@ -15,6 +15,11 @@ interface Notice {
   kind: 'info' | 'err';
 }
 
+interface FocusTarget {
+  slot: SlotId;
+  act?: string;
+}
+
 let storeRef: SaveStore | null = null;
 let callbacksRef: SaveUiCallbacks | null = null;
 let selectedSlot: SlotId = 1;
@@ -77,12 +82,45 @@ function setNotice(next: Notice | null) {
   el.classList.toggle('err', notice.kind === 'err');
 }
 
-function openConfirmDialog(title: string, body: string, confirmLabel: string, cancelLabel: string, onConfirm: () => void) {
+function focusTargetButton(target?: FocusTarget | null) {
+  if (!target) {
+    return;
+  }
+  const exact = target.act
+    ? (document.querySelector(`#slot-${target.slot} button[data-act="${target.act}"]`) as HTMLElement | null)
+    : null;
+  const fallback = document.querySelector(`#slot-${target.slot} .slot-btns button`) as HTMLElement | null;
+  (exact ?? fallback)?.focus();
+}
+
+function currentFocusTarget(): FocusTarget | null {
+  const active = document.activeElement as HTMLElement | null;
+  const btn = active?.closest('#slotList button[data-act]') as HTMLElement | null;
+  const card = btn?.closest('.slot-card') as HTMLElement | null;
+  if (!btn || !card) {
+    return null;
+  }
+  const slotNum = Number(card.dataset.slot);
+  if (slotNum !== 1 && slotNum !== 2 && slotNum !== 3) {
+    return null;
+  }
+  return { slot: slotNum as SlotId, act: btn.dataset.act };
+}
+
+function openConfirmDialog(
+  title: string,
+  body: string,
+  confirmLabel: string,
+  cancelLabel: string,
+  onConfirm: () => void,
+  returnFocus?: FocusTarget,
+) {
   const dlg = $('#saveDlg') as HTMLDialogElement;
   const titleEl = $('#saveDlgTitle') as HTMLElement;
   const bodyEl = $('#saveDlgBody') as HTMLElement;
   const btnsEl = $('#saveDlgBtns') as HTMLElement;
 
+  let confirmed = false;
   titleEl.textContent = title;
   bodyEl.textContent = body;
   btnsEl.innerHTML = '';
@@ -98,9 +136,20 @@ function openConfirmDialog(title: string, body: string, confirmLabel: string, ca
   confirmBtn.className = 'big';
   confirmBtn.textContent = confirmLabel;
   confirmBtn.onclick = () => {
+    confirmed = true;
     dlg.close();
     onConfirm();
   };
+
+  dlg.addEventListener(
+    'close',
+    () => {
+      if (!confirmed && returnFocus) {
+        focusTargetButton(returnFocus);
+      }
+    },
+    { once: true },
+  );
 
   btnsEl.appendChild(cancelBtn);
   btnsEl.appendChild(confirmBtn);
@@ -146,9 +195,15 @@ function slotCardHtml(state: SlotState, isActive: boolean): string {
     body = `<p class="slot-empty">Chưa có nhân vật. Tạo nhân vật mới hoặc nhập file bản lưu.</p>`;
     btns =
       `<button type="button" class="${primaryClass}" data-act="play">Tạo nhân vật mới</button>` +
-      `<div class="slot-sub"><button type="button" data-act="import">Nhập file</button></div>`;
+      `<div class="slot-sub">` +
+      `<button type="button" data-act="import">Nhập file</button>` +
+      (state.hasCorruptBackup ? `<button type="button" data-act="download-corrupt">Tải bản hỏng về</button>` : '') +
+      `</div>`;
   } else if (state.status === 'corrupt') {
-    body = `<p class="slot-error"><b>Bản lưu này bị hỏng</b>Bản gốc đã được giữ lại. Bạn có thể tải về để kiểm tra hoặc bỏ để chơi mới.</p>`;
+    const desc = state.backedUp
+      ? 'Bản gốc đã được giữ lại. Bạn có thể tải về để kiểm tra hoặc bỏ để chơi mới.'
+      : 'Chưa sao lưu được bản hỏng vào bộ nhớ. Hãy tải bản hỏng về trước.';
+    body = `<p class="slot-error"><b>Bản lưu này bị hỏng</b>${desc}</p>`;
     btns =
       `<button type="button" class="${primaryClass}" data-act="download-corrupt">Tải bản hỏng về</button>` +
       `<div class="slot-sub"><button type="button" data-act="reset-corrupt">Bỏ, chơi mới</button></div>`;
@@ -168,10 +223,11 @@ function slotCardHtml(state: SlotState, isActive: boolean): string {
   );
 }
 
-export function renderSaves() {
+export function renderSaves(focusTarget?: FocusTarget) {
   if (!storeRef) {
     return;
   }
+  const restoreTarget = focusTarget ?? currentFocusTarget();
   const slots = storeRef.readAllSlots();
   const warn = $('#saveWarn') as HTMLElement | null;
   if (warn) {
@@ -182,6 +238,7 @@ export function renderSaves() {
   if (list) {
     list.innerHTML = slots.map((s) => slotCardHtml(s, s.slot === selectedSlot)).join('');
   }
+  focusTargetButton(restoreTarget);
 }
 
 export function showSavesScreen(initialNotice?: Notice) {
@@ -239,12 +296,12 @@ function handleAction(slot: SlotId, act: string) {
     const out = storeRef.exportSlot(slot);
     if (!out) {
       setNotice({ text: `Ô lưu ${slot} không có dữ liệu hợp lệ để xuất.`, kind: 'err' });
-      renderSaves();
+      renderSaves({ slot, act: 'export' });
       return;
     }
     downloadText(out.json, out.fileName);
     setNotice({ text: `Đã xuất ${out.fileName}.`, kind: 'info' });
-    renderSaves();
+    renderSaves({ slot, act: 'export' });
     return;
   }
 
@@ -268,9 +325,9 @@ function handleAction(slot: SlotId, act: string) {
       () => {
         storeRef?.deleteSlot(slot);
         setNotice({ text: `Đã xóa ô lưu ${slot}.`, kind: 'info' });
-        renderSaves();
-        (document.querySelector(`#slot-${slot} .slot-btns button`) as HTMLElement | null)?.focus();
+        renderSaves({ slot, act: 'play' });
       },
+      { slot, act: 'delete' },
     );
     return;
   }
@@ -279,28 +336,47 @@ function handleAction(slot: SlotId, act: string) {
     const raw = storeRef.readCorruptRaw(slot);
     if (raw === null) {
       setNotice({ text: 'Không tìm thấy bản hỏng để tải về.', kind: 'err' });
-      renderSaves();
+      renderSaves({ slot, act: 'download-corrupt' });
       return;
     }
     const name = corruptFileName(slot);
     downloadText(raw, name);
     setNotice({ text: `Đã tải bản hỏng về: ${name}.`, kind: 'info' });
-    renderSaves();
+    renderSaves({ slot, act: 'download-corrupt' });
     return;
   }
 
   if (act === 'reset-corrupt') {
+    if (state.status !== 'corrupt') {
+      return;
+    }
+    if (!state.backedUp) {
+      setNotice({
+        text: 'Chưa chép được bản lưu hỏng sang bộ nhớ dự phòng. Hãy bấm "Tải bản hỏng về" trước.',
+        kind: 'err',
+      });
+      renderSaves({ slot, act: 'reset-corrupt' });
+      return;
+    }
     openConfirmDialog(
       `Bỏ bản lưu hỏng ở ô ${slot}?`,
       `Ô lưu ${slot} sẽ trở về trống để chơi mới. Bản sao lỗi trong bộ nhớ vẫn được giữ lại nếu bạn cần tải về sau.`,
       'Bỏ, chơi mới',
       'Giữ lại',
       () => {
-        storeRef?.deleteSlot(slot);
+        const res = storeRef?.discardCorruptSlot(slot);
+        if (!res || !res.ok) {
+          setNotice({
+            text: 'Chưa chép được bản lưu hỏng sang bộ nhớ dự phòng. Hãy bấm "Tải bản hỏng về" trước.',
+            kind: 'err',
+          });
+          renderSaves({ slot, act: 'reset-corrupt' });
+          return;
+        }
         setNotice({ text: `Ô lưu ${slot} đã sẵn sàng tạo nhân vật mới.`, kind: 'info' });
-        renderSaves();
-        (document.querySelector(`#slot-${slot} .slot-btns button`) as HTMLElement | null)?.focus();
+        renderSaves({ slot, act: 'play' });
       },
+      { slot, act: 'reset-corrupt' },
     );
     return;
   }
@@ -319,7 +395,7 @@ async function handleImportFile(file: File) {
 
   if (file.size > MAX_IMPORT_BYTES) {
     setNotice({ text: 'File vượt quá 200 KB. Không thể nhập.', kind: 'err' });
-    renderSaves();
+    renderSaves({ slot, act: 'import' });
     return;
   }
 
@@ -328,14 +404,14 @@ async function handleImportFile(file: File) {
     text = await file.text();
   } catch {
     setNotice({ text: 'Không đọc được nội dung file đã chọn.', kind: 'err' });
-    renderSaves();
+    renderSaves({ slot, act: 'import' });
     return;
   }
 
   const parsed = parseImportText(text);
   if ('error' in parsed) {
     setNotice({ text: `Từ chối nhập file: ${parsed.error}`, kind: 'err' });
-    renderSaves();
+    renderSaves({ slot, act: 'import' });
     return;
   }
 
@@ -343,14 +419,13 @@ async function handleImportFile(file: File) {
     const res = storeRef?.importSlot(slot, text);
     if (!res || 'error' in res) {
       setNotice({ text: `Từ chối nhập file: ${res && 'error' in res ? res.error : 'Lỗi không xác định.'}`, kind: 'err' });
-      renderSaves();
+      renderSaves({ slot, act: 'import' });
       return;
     }
     selectedSlot = slot;
     storeRef?.setActiveSlot(slot);
     setNotice({ text: `Đã nhập nhân vật vào ô lưu ${slot}.`, kind: 'info' });
-    renderSaves();
-    (document.querySelector(`#slot-${slot} .slot-btns button`) as HTMLElement | null)?.focus();
+    renderSaves({ slot, act: 'play' });
   };
 
   const existing = storeRef.readSlot(slot);
@@ -369,6 +444,7 @@ async function handleImportFile(file: File) {
     'Ghi đè ô lưu',
     'Giữ ô cũ',
     commitImport,
+    { slot, act: 'import' },
   );
 }
 
@@ -402,6 +478,11 @@ export function initSaves(store: SaveStore, callbacks: SaveUiCallbacks) {
     const file = input.files?.[0];
     if (file) {
       void handleImportFile(file);
+    }
+  });
+  input.addEventListener('cancel', () => {
+    if (pendingImportSlot !== null) {
+      focusTargetButton({ slot: pendingImportSlot, act: 'import' });
     }
   });
 }
