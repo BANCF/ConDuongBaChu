@@ -29,7 +29,7 @@ Mã vùng cũ giữ nguyên vì nằm trong bản lưu của người chơi.
 | `viem` | Hoàng Sa Đại Lục | Sa mạc | Bạch Sa Hoàng Triều, Đại Địa Bộ Lạc | Tên và thế lực: Truyện. Hai thế lực này nằm ở Hoàng Sa: Suy ra |
 | `dao` | Hải Châu Đại Lục | Biển lớn, quần đảo | Tinh Linh Đảo, quần đảo Nga Mỹ | Tên và cảnh: Truyện. Hai địa danh này nằm ở Hải Châu: Suy ra |
 
-**Tên "Hoàng Sa Đại Lục" cần thầy cân nhắc:** trùng tên quần đảo Hoàng Sa. Khi xin phép phát hành, bản đồ và địa danh bị soi rất kỹ. Trong lúc chờ, tên này chỉ nằm ở một chỗ trong dữ liệu để đổi được ngay, và không vẽ bản đồ thế giới giống bản đồ thật.
+**Thầy chốt ngày 22/12/2026: tên ghi theo truyện**, gồm cả "Hoàng Sa Đại Lục". Truyện có tên cho một nơi hay một thế lực thì dùng đúng tên đó, chỉ tự đặt khi truyện không có. Tên đại lục chỉ khai ở một chỗ trong dữ liệu. Không vẽ bản đồ thế giới giống bản đồ thật, vì "Hoàng Sa" trùng tên quần đảo và khâu xin phép soi kỹ bản đồ.
 
 ## Các khu của chương đầu
 
@@ -142,12 +142,11 @@ Tổng tu vi từ nhiệm vụ: 1.320 + 300 + 210 = 1.830, đúng một nửa s�
 
 ## Chờ tác giả hoặc thầy
 
-1. Tên "Hoàng Sa Đại Lục": giữ, đổi, hay chỉ gọi tắt.
-2. Hệ Thống của người chơi có quan hệ gì với Hệ Thống Bá Chủ của Lạc Nam.
-3. Bạch Sa Hoàng Triều, Đại Địa Bộ Lạc có đúng ở Hoàng Sa không; Tinh Linh Đảo, quần đảo Nga Mỹ có đúng ở Hải Châu không.
-4. Các tên Tự đặt có trùng nhân vật hay địa danh nào trong truyện không.
-5. Mạch Huyết tinh có trái truyện không.
-6. Chương đầu xảy ra trước hay sau khi Lạc Nam rời Lạc Gia. Chưa rõ thì **không nhắc tên Lạc Nam** trong lời thoại.
+1. Hệ Thống của người chơi có quan hệ gì với Hệ Thống Bá Chủ của Lạc Nam.
+2. Bạch Sa Hoàng Triều, Đại Địa Bộ Lạc có đúng ở Hoàng Sa không; Tinh Linh Đảo, quần đảo Nga Mỹ có đúng ở Hải Châu không.
+3. Các tên Tự đặt có trùng nhân vật hay địa danh nào trong truyện không.
+4. Mạch Huyết tinh có trái truyện không.
+5. Chương đầu xảy ra trước hay sau khi Lạc Nam rời Lạc Gia. Chưa rõ thì **không nhắc tên Lạc Nam** trong lời thoại.
 
 ## Nguồn
 
