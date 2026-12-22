@@ -3,6 +3,12 @@
 Mới nhất ở trên. Mẫu:
 
 ```
+## 2026-12-23, T06 (kiểm đợt 1 và 2, tạm dừng), Claude, Đang làm
+- Đã làm: kiểm đợt 1 (`0428103`) và đợt 2 (`a657795`). Thầy bảo dừng sau đợt 2, đợt 3 làm ở trường. Đề giao đợt 3 để ở `BUILD/Conduongbachu/giao-anti-T06-dot3.txt`, ngoài kho.
+- Kiểm: `kiem-tra` 148/148, `can-bang` khớp bảng cũ, `test:hinh` 28 đạt 2 bỏ qua (chạy kèm `CHROMIUM_PATH`). Atlas: 1316 khung cũ không đổi điểm ảnh nào, thêm 10 hình nhà; mọi hình khu dùng đều có trong atlas. Bài kiểm dung lượng sửa đúng bảng docs/24, không nới. Tự chụp 4 khu trong game ở 1280×800: vào thế giới, qua cổng, tối hang, thanh máu trùm đều hiện đúng, không lỗi trang, nền khu trong Phaser luôn tối đa 2.
+- Còn cho đợt 3: bản đồ nhỏ, bấm biển, bản lưu version 2, `the-gioi.spec.ts`, số đo bộ nhớ và khung hình, hai `p/vplank` đè cầu, `p/cairn` và `p/boulder` giữa đường.
+- Lưu ý: `test:hinh` xóa `test-results/`, ảnh đợt 2 của Anti đã mất sau lần chạy kiểm.
+
 ## 2026-12-25, T01, Anti, Chờ duyệt
 - Đã làm:
 - File chính:
