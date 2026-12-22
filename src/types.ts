@@ -270,6 +270,9 @@ export interface GameState {
 }
 
 export interface World {
+  /** kích thước logic của khu hiện tại */
+  w: number;
+  h: number;
   props: any[];
   deco: any[];
   water: any[];
@@ -278,6 +281,71 @@ export interface World {
   obs?: any[] | null;
   wet?: (x: number, y: number) => boolean;
   block?: boolean;
+}
+
+/** Mã định danh một khu trong thế giới (vd: 'bt_thon', 'bt_nguyen', 'bt_dong', 'bt_nhai') */
+export type ZoneId = string;
+
+/** Điều kiện mở khóa cổng hoặc hiện nhân vật phụ */
+export type Need = {
+  quest?: string;
+  done?: string;
+  realm?: [number, number];
+};
+
+/** Một bãi quái sống cố định trong khu */
+export interface Pack {
+  id: string;
+  k: FoeKind;
+  /** số con tối đa của bãi */
+  n: number;
+  x: number;
+  y: number;
+  /** bán kính rải quái quanh tâm bãi */
+  r: number;
+  /** đại cảnh giới (1 = Luyện Khí) */
+  realm: number;
+  /** tiểu kỳ (1 = Sơ, 2 = Trung, 3 = Hậu, 4 = Viên mãn) */
+  stage: number;
+  /** hệ số nhân sinh lực và công, mặc định 1 */
+  scale?: number;
+  /** giây để hồi lại một con */
+  every: number;
+}
+
+/** Cổng nối sang khu khác */
+export interface ZoneGate {
+  id: string;
+  x: number;
+  y: number;
+  to: ZoneId;
+  /** mã cổng đối ứng ở khu đích */
+  at: string;
+  need?: Need;
+}
+
+/** Dữ liệu tĩnh của một khu trong thế giới (xem docs/23-the-gioi.md) */
+export interface Zone {
+  id: ZoneId;
+  name: string;
+  region: RegionId;
+  /** kích thước khu, tính bằng đơn vị logic */
+  w: number;
+  h: number;
+  /** mã file ảnh nền trong public/assets/nen/ nếu khác id (vd: bt_nhai dùng 'tuyet') */
+  bg?: string;
+  /** màu ánh sáng nền riêng cho khu tối (vd: hang động), bỏ trống thì dùng theo đại lục */
+  amb?: number;
+  /** vùng an toàn: quái không vào, không đánh nhau */
+  safe?: { x: number; y: number; r: number };
+  /** chỗ hiện ra lần đầu */
+  spawn: Point;
+  gates: ZoneGate[];
+  npcs: { id: string; x: number; y: number; need?: Need }[];
+  packs: Pack[];
+  pickups: { item: string; x: number; y: number; every: number }[];
+  spots: { id: string; x: number; y: number; r: number }[];
+  props: { f: string; x: number; y: number; r: number }[];
 }
 
 export interface SpriteOptions {

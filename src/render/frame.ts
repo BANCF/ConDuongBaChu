@@ -15,8 +15,6 @@ import {
   PAD_X,
   PAD_Y,
   UNIT,
-  WORLD_H,
-  WORLD_W,
   beginFrame,
   cam,
   drawSprite,
@@ -30,6 +28,8 @@ import {
   toPxY,
   viewH,
   viewW,
+  worldPxH,
+  worldPxW,
 } from './view';
 
 export function drawFrame() {
@@ -60,8 +60,10 @@ export function drawFrame() {
   let Y = cam.y - sy;
   if (!menu) {
     const mb = isNarrow() ? 70 : 20;
-    X = WORLD_W > viewW ? clamp(X, 40, WORLD_W - viewW - 40) : (WORLD_W - viewW) / 2;
-    Y = WORLD_H > viewH ? clamp(Y, 30, WORLD_H - viewH - 30 + mb) : (WORLD_H - viewH) / 2;
+    const worldW = worldPxW(world.w);
+    const worldH = worldPxH(world.h);
+    X = worldW > viewW ? clamp(X, 40, worldW - viewW - 40) : (worldW - viewW) / 2;
+    Y = worldH > viewH ? clamp(Y, 30, worldH - viewH - 30 + mb) : (worldH - viewH) / 2;
   }
   X = Math.round(X + rand(-1, 1) * game.shake);
   Y = Math.round(Y + rand(-1, 1) * game.shake);

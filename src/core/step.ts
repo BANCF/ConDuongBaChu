@@ -6,7 +6,7 @@ import { boomFx, burstFx } from '../combat/fx';
 import { stepCharge } from '../combat/heavy-attacks';
 import { addSeal, stepSeals } from '../combat/seals';
 import { playSound } from './audio';
-import { BODY_Y, MAP_H, MAP_W } from './constants';
+import { BODY_Y } from './constants';
 import { endGame, hitArea, hitFoe, hurtHero } from './damage';
 import { stepDemo } from './demo';
 import { addFx, addSparks, shakeScreen } from './effects';
@@ -276,7 +276,7 @@ export function stepGame(dt: number) {
         }
       }
     }
-    if (o.x < 14 || o.y < 14 || o.x > MAP_W - 14 || o.y > MAP_H - 14) {
+    if (o.x < 14 || o.y < 14 || o.x > world.w - 14 || o.y > world.h - 14) {
       o.t = 99;
     }
   }
@@ -330,8 +330,8 @@ export function stepGame(dt: number) {
             let y;
             let n = 0;
             do {
-              x = rand(80, MAP_W - 80);
-              y = rand(110, MAP_H - 70);
+              x = rand(80, world.w - 80);
+              y = rand(110, world.h - 70);
             } while (
               (Math.hypot(x - p.x, y - p.y) < 130 ||
                 world.wet(x, y) ||
@@ -339,7 +339,7 @@ export function stepGame(dt: number) {
               n++ < 60
             );
             if (w[i] == 'boss') {
-              x = MAP_W / 2;
+              x = world.w / 2;
               y = 170;
               playSound('boss_roar', 1, 0.7);
               shakeScreen(8);

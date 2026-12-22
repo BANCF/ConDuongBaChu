@@ -406,10 +406,10 @@ for d in ("flora", "mountain"):
             add("p/" + f[:-4], im, im.width / 2, im.height - 4)
 for (
     n
-) in "arch banner barrel board camp chest drum dummy fence lantern plank rack tent wall well wine".split():
+) in "arch banner barrel board camp chest dock drum dummy fence lantern plank rack sign tent wall well wine".split():
     im = L(f"village/{n}.png")
     add("p/v" + n, im, im.width / 2, im.height - 4)
-for n in "bamboo hall temple pavilion library turret".split():
+for n in "bamboo hall temple pavilion library turret home hut inn smith barn tavern teahouse stable".split():
     add("p/t" + n, L(f"town/{n}.png"), 64, 124)
 for n in ("gate", "tower"):
     add("p/t" + n, L(n + ".png"), 64, 124)

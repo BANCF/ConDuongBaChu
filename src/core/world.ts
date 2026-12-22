@@ -1,11 +1,10 @@
 // Sinh bản đồ, vật cản, nước và va chạm.
 import type { Point, World } from '../types';
 import { WATER_MASK } from '../assets';
-import { MAP_H, MAP_W } from './constants';
 import { clamp } from './math';
 import { build } from './state';
 import { REGIONS } from '../data/regions';
-import { PAD_X, PAD_Y, PLAY_H, PLAY_W, UNIT, WORLD_H, WORLD_W, toPxX, toPxY } from '../render/view';
+import { PAD_X, PAD_Y, UNIT, toPxX, toPxY, worldPxH, worldPxW } from '../render/view';
 
 export const mapObstacles = () => world.props.filter((q) => q.r);
 
@@ -27,8 +26,8 @@ export function walkTo(o: Point, x: number, y: number) {
 export function collide(o: Point, r: number) {
   const x0 = o.x;
   const y0 = o.y;
-  o.x = clamp(o.x, 34 + r, MAP_W - 34 - r);
-  o.y = clamp(o.y, 64 + r, MAP_H - 30 - r);
+  o.x = clamp(o.x, 34 + r, world.w - 34 - r);
+  o.y = clamp(o.y, 64 + r, world.h - 30 - r);
   if (!world.obs) {
     return;
   }
@@ -43,28 +42,37 @@ export function collide(o: Point, r: number) {
 }
 
 export let world: World = {
+  w: 720,
+  h: 560,
   props: [],
   deco: [],
   water: [],
 };
 
-export function buildMap() {
+export function buildMap(w = 720, h = 560) {
   let s = 97;
   const q = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const r = REGIONS[build.reg];
   const pick = (a) => a[Math.floor(q() * a.length)];
+  const playW = Math.round(w * UNIT);
+  const playH = Math.round(h * UNIT);
+  const worldW = worldPxW(w);
+  const worldH = worldPxH(h);
+  const cols = worldW >> 3;
   const wb = WATER_MASK[build.reg];
   const isW = (X, Y) => {
-    const i = (Y >> 3) * 192 + (X >> 3);
-    return X < 0 || Y < 0 || X >= WORLD_W || Y >= WORLD_H || !!((wb[i >> 3] >> (7 - (i & 7))) & 1);
+    const i = (Y >> 3) * cols + (X >> 3);
+    return X < 0 || Y < 0 || X >= worldW || Y >= worldH || !!((wb[i >> 3] >> (7 - (i & 7))) & 1);
   };
   world = {
+    w,
+    h,
     props: [],
     deco: [],
     water: [],
   };
-  const cx = WORLD_W / 2;
-  const cy = WORLD_H / 2;
+  const cx = worldW / 2;
+  const cy = worldH / 2;
   const put = (f, X, Y, rr, o = {}) =>
     world.props.push({
       f: 'p/' + f,
@@ -103,15 +111,15 @@ export function buildMap() {
   put(r.land[0], PAD_X + 150, PAD_Y + 128, 34, {
     big: 1,
   });
-  put(r.land[1], PAD_X + PLAY_W - 150, PAD_Y + 128, 34, {
+  put(r.land[1], PAD_X + playW - 150, PAD_Y + 128, 34, {
     big: 1,
   });
   put('tripod', cx - 262, cy + 6, 13);
   put('stele', cx + 262, cy + 6, 12);
   // cây viền dày, càng ra ngoài càng nhiều
   for (let k = 0; k < 1500 && world.props.length < 150; k++) {
-    const X = q() * WORLD_W;
-    const Y = 60 + q() * (WORLD_H - 40);
+    const X = q() * worldW;
+    const Y = 60 + q() * (worldH - 40);
     const ed = Math.max(Math.abs(X - cx) - 576, Math.abs(Y - cy) - 448);
     if (ed < -34 || road(X, Y, ed > 30 ? 84 : 104) || wet(X, Y)) {
       continue;
@@ -124,8 +132,8 @@ export function buildMap() {
     }
   }
   for (let k = 0; k < 60; k++) {
-    const X = PAD_X + 90 + q() * (PLAY_W - 180);
-    const Y = PAD_Y + 150 + q() * (PLAY_H - 250);
+    const X = PAD_X + 90 + q() * (playW - 180);
+    const Y = PAD_Y + 150 + q() * (playH - 250);
     if (road(X, Y, 112) || wet(X, Y) || Math.hypot((X - cx) / 400, (Y - cy) / 300) < 1.06 || !far(X, Y, 92)) {
       continue;
     }
@@ -139,8 +147,8 @@ export function buildMap() {
     }
   }
   for (let k = 0; k < 260 && world.deco.length < 110; k++) {
-    const X = q() * WORLD_W;
-    const Y = q() * WORLD_H;
+    const X = q() * worldW;
+    const Y = q() * worldH;
     if (road(X, Y, 88) || isW(X, Y) || Math.hypot((X - cx) / 372, (Y - cy) / 272) < 1.05) {
       continue;
     }
@@ -156,8 +164,8 @@ export function buildMap() {
   }
   if (build.reg == 'truc' || build.reg == 'dao') {
     for (let k = 0; k < 400 && world.water.length < 16; k++) {
-      const X = q() * WORLD_W;
-      const Y = q() * WORLD_H;
+      const X = q() * worldW;
+      const Y = q() * worldH;
       if (
         isW(X, Y) &&
         isW(X - 24, Y) &&
@@ -176,8 +184,8 @@ export function buildMap() {
   }
   world.sp = [];
   for (let k = 0; k < 4000 && world.sp.length < 130; k++) {
-    const X = q() * WORLD_W;
-    const Y = q() * WORLD_H;
+    const X = q() * worldW;
+    const Y = q() * worldH;
     if (isW(X, Y) && isW(X - 9, Y) && isW(X + 9, Y)) {
       world.sp.push([X, Y, q() * 9, (3 + q() * 6) | 0]);
     }

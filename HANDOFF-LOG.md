@@ -11,6 +11,37 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-23, T06 (đợt 1), Gemini Neon, Đang làm
+- Đã làm (đợt 1 / 3):
+  - Dữ liệu bốn khu Băng Thiên ở `src/data/the-gioi/bang-thien/khu.ts` đúng kiểu `Zone` trong `docs/23` và bảng số trong `docs/24` (`bt_thon` Tuyết Khê Thôn 1360×1060 có vùng an toàn bán kính 330, 10 nhà từ `jade-pass/town`, giếng, lò rèn, bến băng, biển chỉ đường, 1 bãi 3 Sương Nha Lang `scale` 0,5 ở bìa đông; `bt_nguyen` Hàn Uyên Tuyết Nguyên 1360×1060 có hồ băng chắn đường, 2 cầu gỗ, 4 bãi × 5 Sương Nha Lang Sơ kỳ ở nửa tây và 3 bãi × 3 Hàn Thạch Khôi Trung kỳ ở nửa đông; `bt_dong` Băng Phách Động 1360×820 tối có 5 bãi × 4 Huyễn Kính Yêu Hậu kỳ; `bt_nhai` Bạch Hổ Nhai 720×560 có Hàn Uyên Bạch Hổ Viên mãn, dùng lại `tuyet.png`).
+  - Bỏ các hằng số `MAP_W`, `MAP_H`, `WORLD_W`, `WORLD_H` (và `PLAY_W`, `PLAY_H`), chuyển sang `world.w` và `world.h` kèm `worldPxW` / `worldPxH` ở `src/core/constants.ts`, `src/core/world.ts`, `src/core/state.ts`, `src/core/step.ts`, `src/combat/seals.ts`, `src/render/frame.ts`, `src/render/view.ts`, `src/types.ts`. Sân `fight` và `train` giữ đúng 720 × 560.
+  - Đóng gói lại atlas qua `cong-cu/hinh/dong-goi-atlas.py` thêm nhà từ `jade-pass/town/` (`home`, `hut`, `inn`, `smith`, `barn`, `tavern`, `teahouse`, `stable`) và `jade-pass/village/` (`dock`, `sign`); cập nhật sổ nguồn `docs/06-nguon-va-giay-phep.md`.
+  - Mở rộng `cong-cu/hinh/tao-nen.py` (có fallback numpy thuần khi không có `scipy`, không đụng 4 nền sân cũ) và sinh 3 nền mới + mặt nạ nước: `bt_thon.png`, `bt_nguyen.png`, `bt_dong.png`. Đã mở xem tận mắt cả 3 ảnh nền mới.
+  - Cập nhật luật dung lượng trong `cong-cu/test/quy-chuan/giao-dien.test.ts` đúng bảng ở `docs/24` và dòng "Tổng tài nguyên" ở `docs/02-chuan-my-thuat.md`.
+  - Thêm bài kiểm luật dữ liệu khu ở `cong-cu/test/luat/the-gioi.test.ts` (đủ 4 khu theo bảng `docs/24`, mỗi cổng có cổng đối ứng, mọi khu tới được từ `bt_thon`, không có bãi quái trong 150 đơn vị quanh cổng hoặc đè vùng an toàn, cỡ ảnh nền & mặt nạ nước khớp cỡ khu cộng viền 192/176 chia hết cho 8, không đặt spawn/cổng/bãi/vật ngoài biên hay trên nước, mọi sprite vật có trong atlas).
+  - Đổi trạng thái T06 ở `docs/08-lo-trinh-backlog.md` sang "Đang làm".
+- File chính: `src/types.ts`, `src/data/the-gioi/bang-thien/khu.ts`, `src/core/constants.ts`, `src/core/world.ts`, `src/core/state.ts`, `src/core/step.ts`, `src/combat/seals.ts`, `src/render/view.ts`, `src/render/frame.ts`, `cong-cu/hinh/dong-goi-atlas.py`, `cong-cu/hinh/tao-nen.py`, `public/assets/hinh/atlas.png`, `public/assets/hinh/atlas.json`, `public/assets/nen/bt_thon.*`, `public/assets/nen/bt_nguyen.*`, `public/assets/nen/bt_dong.*`, `cong-cu/test/quy-chuan/giao-dien.test.ts`, `cong-cu/test/luat/the-gioi.test.ts`, `docs/02-chuan-my-thuat.md`, `docs/06-nguon-va-giay-phep.md`, `docs/08-lo-trinh-backlog.md`.
+- Số đo dung lượng thật:
+  - `bt_thon.png` (2560 × 2048): `359.642 B` (0,36 MB), `bt_thon.nuoc.bin`: `10.240 B`.
+  - `bt_nguyen.png` (2560 × 2048): `372.633 B` (0,37 MB), `bt_nguyen.nuoc.bin`: `10.240 B`.
+  - `bt_dong.png` (2560 × 1664): `454.670 B` (0,45 MB), `bt_dong.nuoc.bin`: `8.320 B`.
+  - Mỗi file trong `nen/`: lớn nhất `454.670 B` (0,45 MB < 1,2 MB).
+  - Mỗi file trong `hinh/than/`: chưa có (`0 B` < 400 KB).
+  - Tải lúc mở game (`atlas.png` 1.506.873 B + `atlas.json` 51.092 B + `am-thanh/` 65.463 B + nền lớn nhất 454.670 B + thân lớn nhất 0 B): `2.078.098 B` (2,08 MB < 5 MB).
+  - Cả thư mục `public/assets/`: `3.792.772 B` (3,79 MB < 20 MB).
+  - Atlas: `2048 × 1442` (<= 2048 × 4096).
+- Kiểm:
+  - `npm.cmd run kiem-tra`: xanh (10 file, 141/141 bài đạt; thêm 5 bài ở `the-gioi.test.ts`).
+  - `npm.cmd run can-bang`: xanh (4/4 bài đạt, tỷ lệ thắng 97%; đối chiếu tự động toàn bộ dòng bảng khớp 100% không lệch một đơn vị so với trước khi sửa).
+  - Các ô nghiệm thu chơi trong chế độ `world`, qua cổng, lưu v2, `test:hinh`: để đợt 2 và đợt 3.
+- Tự quyết định:
+  - Thêm hai trường tùy chọn `bg?: string` (để `bt_nhai` trỏ sang nền `'tuyet'`) và `amb?: number` (để `bt_dong` có ánh sáng nền tối `0x3b4d70`) vào `Zone` mà không phá kiểu `Zone` của `docs/23`.
+  - Đánh số cảnh giới theo `docs/11`: `realm: 1` (Luyện Khí), `stage: 1..4` (Sơ/Trung/Hậu/Viên mãn); chưa gài `need` nhiệm vụ cho cổng nối 4 khu ở T06 vì chưa có hệ thống nhiệm vụ (T14 mới gài `bt4`/`bt5`), để đợt 2/3 bot đi thông từ thôn tới nhai được.
+  - Ở `bt_nguyen` đặt 2 cầu gỗ (cầu chính ở giữa `y=530` và cầu phụ phía nam `y=805`) bắc qua hồ băng chắn dọc giữa khu để tránh tắc đường và tăng lựa chọn di chuyển.
+  - Bổ sung fallback numpy thuần cho phép hình thái học và biến đổi khoảng cách trong `cong-cu/hinh/tao-nen.py` để chạy chỉ với `pillow` và `numpy` mà không cần cài `scipy`.
+  - Ánh xạ loại quái theo `REGIONS.tuyet.foe`: Sương Nha Lang = `'da'`, Hàn Thạch Khôi = `'truc'`, Huyễn Kính Yêu = `'den'`, Hàn Uyên Bạch Hổ = `'boss'`.
+- Đề xuất, chờ thầy: tiếp tục đợt 2 và đợt 3 của T06 trên nhánh `viec/T06-khu-va-cong`.
+
 ## 2026-12-22, kế hoạch ngoại hình, Claude, Chờ duyệt
 - Đã làm: thầy Bằng duyệt O01 (đăng nhập thử đạt), Claude gộp vào `main` và push. Thầy chốt: có nhân vật nữ, chọn dáng, màu tóc, áo, da; không chọn khuôn mặt; dáng nữ cầm sẵn đồ thì gỡ ra; Yêu tu chọn bản thể. Ghi vào `docs/09`, viết gói `docs/29` (T13 chia phần A thử hình và phần B làm thật), sửa T06 (luật dung lượng mới, lưu ý máy mới), T07 (xưng hô theo giới), T14 (`{goi}` trong lời thoại), T15, `docs/02`, `docs/23`, xếp lại `docs/08`. Thêm T19 (chiêu riêng từng bản thể). Không đổi code.
 - Kiểm: đã mở xem `hero.png` và các bộ `cast/` của Jade Pass. Có sẵn đủ khung động: `bard`, `frost`, `hunter`, `general` (nữ), `monk`, `shade`, `tiger`, `viper`. Chỉ `sage` đang được dùng.

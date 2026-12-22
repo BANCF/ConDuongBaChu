@@ -12,9 +12,9 @@ export const PAD_X = 192;
 
 export const PAD_Y = 176;
 
-export const WORLD_W = 1536;
+export const worldPxW = (w: number) => Math.round(w * UNIT) + PAD_X * 2;
 
-export const WORLD_H = 1248;
+export const worldPxH = (h: number) => Math.round(h * UNIT) + PAD_Y * 2;
 
 export let scene: any = null;
 
@@ -178,10 +178,6 @@ export function showRegion() {
     scene.lights.setAmbientColor(REGIONS[build.reg].amb);
   }
 }
-
-export const PLAY_W = 1152;
-
-export const PLAY_H = 896;
 
 export let dpr = 1;
 

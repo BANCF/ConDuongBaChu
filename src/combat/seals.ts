@@ -1,13 +1,14 @@
 // Khí ấn: tạo, tiêu, chuyển khi đổi vũ khí.
 import type { Point, Seal, WeaponId } from '../types';
 import { boltFx, burstFx } from './fx';
-import { BODY_Y, MAP_H, MAP_W } from '../core/constants';
+import { BODY_Y } from '../core/constants';
 import { hitFoe } from '../core/damage';
 import { addShot, floatText, later } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
 import { TAU, clamp, dist, rand } from '../core/math';
 import { rootAt } from '../core/rules';
 import { build, game } from '../core/state';
+import { world } from '../core/world';
 import { ELEMENTS } from '../data/elements';
 
 export const sealsOf = (w: WeaponId) => game.seals.filter((o) => o.w == w);
@@ -36,8 +37,8 @@ export function addSeal(w: WeaponId, x: number, y: number, o: Partial<Seal> = {}
     }
     game.seals.push({
       w,
-      x: clamp(x, 44, MAP_W - 44),
-      y: clamp(y, 74, MAP_H - 40),
+      x: clamp(x, 44, world.w - 44),
+      y: clamp(y, 74, world.h - 40),
       a: 0,
       b: 0,
       ...o,

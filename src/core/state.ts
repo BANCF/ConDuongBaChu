@@ -1,6 +1,6 @@
 // Trạng thái chung: build của người chơi và ván đang chạy (game).
 import type { Build, GameMode, GameState } from '../types';
-import { MAP_H, MAP_W, STAGE_X, STAGE_Y } from './constants';
+import { STAGE_X, STAGE_Y } from './constants';
 import { emit } from './events';
 import { spawnFoe } from './foes';
 import { heroStats } from './rules';
@@ -31,6 +31,8 @@ export let running = false;
 
 export function newGame(mode: GameMode) {
   const st = heroStats();
+  world.w = 720;
+  world.h = 560;
   game = {
     mode,
     t: 0,
@@ -49,8 +51,8 @@ export function newGame(mode: GameMode) {
     bossKills: 0,
     seals: [],
     p: {
-      x: mode == 'menu' ? STAGE_X : MAP_W / 2,
-      y: mode == 'menu' ? STAGE_Y : MAP_H / 2 + 66,
+      x: mode == 'menu' ? STAGE_X : world.w / 2,
+      y: mode == 'menu' ? STAGE_Y : world.h / 2 + 66,
       vx: 0,
       vy: 0,
       aim: 0,

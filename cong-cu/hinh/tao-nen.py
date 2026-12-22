@@ -1,22 +1,101 @@
-"""Sinh nền đất bốn vùng và mặt nạ nước vào public/assets/nen/.
+"""Sinh nền đất các vùng và các khu thế giới kèm mặt nạ nước vào public/assets/nen/.
 
-Chạy: python3 cong-cu/hinh/tao-nen.py
-Cần: pip install pillow numpy scipy
-Thêm vùng: thêm một dòng trong bảng R, rồi thêm mã vùng vào REGION_IDS ở src/assets.ts.
+Chạy:
+  python3 cong-cu/hinh/tao-nen.py        # sinh tất cả (4 sân cũ + các khu thế giới)
+  python3 cong-cu/hinh/tao-nen.py khu    # chỉ sinh các khu thế giới (giữ nguyên 4 sân cũ)
+  python3 cong-cu/hinh/tao-nen.py bt_thon bt_nguyen bt_dong
+Cần: pip install pillow numpy (không bắt buộc scipy).
 """
 
-import numpy as np, math, os
-from PIL import Image, ImageDraw
-from scipy import ndimage as nd
+import math
+import os
+import sys
+import numpy as np
+from PIL import Image
+
+try:
+    from scipy import ndimage as _nd
+except ImportError:
+    _nd = None
 
 G = os.path.dirname(os.path.abspath(__file__))
 O = G + "/../../public/assets/nen/"
 KIEM = G + "/ra/"
 os.makedirs(KIEM, exist_ok=True)
-OX, OY, PW, PH = 192, 176, 1152, 896
+
+UNIT = 1.6
+OX, OY = 192, 176
+PW, PH = 1152, 896
 W, H = PW + 2 * OX, PH + 2 * OY
 CX, CY = W / 2, H / 2
 hx = lambda h: np.array([int(h[i : i + 2], 16) for i in (1, 3, 5)], float)
+B4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - 0.47
+
+
+# ---- hình thái học & biến đổi khoảng cách (dùng scipy nếu có, không thì numpy thuần)
+def _dilate1(m):
+    p = np.pad(m, 1, mode="edge")
+    return p[1:-1, 1:-1] | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+
+
+def _erode1(m):
+    p = np.pad(m, 1, mode="edge")
+    return p[1:-1, 1:-1] & p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:]
+
+
+def bin_dilate(m, iterations=1):
+    if _nd is not None:
+        return _nd.binary_dilation(m, iterations=iterations)
+    out = m.astype(bool)
+    for _ in range(iterations):
+        out = _dilate1(out)
+    return out
+
+
+def bin_erode(m, iterations=1):
+    if _nd is not None:
+        return _nd.binary_erosion(m, iterations=iterations)
+    out = m.astype(bool)
+    for _ in range(iterations):
+        out = _erode1(out)
+    return out
+
+
+def bin_open(m, iterations=1):
+    if _nd is not None:
+        return _nd.binary_opening(m, iterations=iterations)
+    return bin_dilate(bin_erode(m, iterations), iterations)
+
+
+def bin_close(m, iterations=1):
+    if _nd is not None:
+        return _nd.binary_closing(m, iterations=iterations)
+    return bin_erode(bin_dilate(m, iterations), iterations)
+
+
+def edt(m, max_d=40):
+    if _nd is not None:
+        return _nd.distance_transform_edt(m)
+    # Chamfer 8 hướng giới hạn max_d (đủ cho độ sâu bờ nước trong game, rất nhanh bằng numpy thuần)
+    d = np.where(m, float(max_d), 0.0).astype(np.float32)
+    s2 = np.float32(1.4142135)
+    for _ in range(max_d):
+        p = np.pad(d, 1, mode="edge")
+        cand = np.minimum(
+            np.minimum(p[:-2, 1:-1], p[2:, 1:-1]),
+            np.minimum(p[1:-1, :-2], p[1:-1, 2:]),
+        ) + np.float32(1.0)
+        diag = np.minimum(
+            np.minimum(p[:-2, :-2], p[:-2, 2:]),
+            np.minimum(p[2:, :-2], p[2:, 2:]),
+        ) + s2
+        nd_ = np.minimum(d, np.minimum(cand, diag))
+        if np.array_equal(nd_, d):
+            break
+        d = nd_
+    return d
+
+
 R = {
     "tuyet": dict(
         g=["#7f9db4", "#9db8c9", "#bcd1dc", "#d9e6ea"],
@@ -63,19 +142,18 @@ R = {
         moss="#5b8a63",
     ),
 }
-B4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - 0.47
 
 
-def noise(rs, s, oct=4):
-    o = np.zeros((H, W))
+def noise(rs, s, oct=4, w=W, h=H):
+    o = np.zeros((h, w))
     a = 1
     t = 0
     for _ in range(oct):
-        g = rs.rand(int(H / s) + 4, int(W / s) + 4).astype("float32")
+        g = rs.rand(int(h / s) + 4, int(w / s) + 4).astype("float32")
         o += (
             a
             * np.array(Image.fromarray(g).resize((int(g.shape[1] * s), int(g.shape[0] * s)), Image.BICUBIC))[
-                :H, :W
+                :h, :w
             ]
         )
         t += a
@@ -85,11 +163,9 @@ def noise(rs, s, oct=4):
     return (o - o.min()) / (o.max() - o.min())
 
 
-yy, xx = np.mgrid[0:H, 0:W].astype(float)
-bay = np.tile(B4, (H // 4 + 1, W // 4 + 1))[:H, :W]
-
-
 def make(k, seed):
+    yy, xx = np.mgrid[0:H, 0:W].astype(float)
+    bay = np.tile(B4, (H // 4 + 1, W // 4 + 1))[:H, :W]
     r = R[k]
     rs = np.random.RandomState(seed)
     n1, n2, n3 = noise(rs, 170), noise(rs, 60), noise(rs, 26, 3)
@@ -98,9 +174,7 @@ def make(k, seed):
     v = (v - v.min()) / (v.max() - v.min())
     t = np.clip((v - 0.5) * 1.5 + 0.5, 0, 0.999) * 3 + bay * 0.34 + 0.2
     a = g[np.clip(t.astype(int), 0, 3)]
-    put = lambda m, c: a.__setitem__(m, hx(c) if isinstance(c, str) else c)
 
-    # cỏ, sỏi
     def tuft(x, y, c1, c2, n):
         for i in range(n):
             q = x + i * 2 - n + rs.randint(-1, 2)
@@ -124,7 +198,6 @@ def make(k, seed):
                 a[y, x + 1] = c
             if rs.rand() < 0.3:
                 a[y + 1, x] = c * 0.8
-    # đường và sân
     px, py = np.abs(xx - CX + (n1 - 0.5) * 60), np.abs(yy - CY + (n1 - 0.5) * 40)
     road = np.minimum(px / 74, py / 58)
     el = np.hypot((xx - CX) / 350, (yy - CY) / 252)
@@ -133,11 +206,11 @@ def make(k, seed):
     D = np.array([hx(c) for c in r["d"]])
     td = np.clip(((n3 * 0.6 + n2 * 0.4) - 0.5) * 2 + 0.5, 0, 0.999) * 2 + bay * 0.5 + 0.3
     a[dirt] = D[np.clip(td.astype(int), 0, 2)][dirt]
-    rim = dirt & ~nd.binary_erosion(dirt, iterations=2)
+    rim = dirt & ~bin_erode(dirt, iterations=2)
     a[rim] = D[0] * 0.8
     up = dirt & ~np.roll(dirt, 2, 0)
     a[up] = D[0] * 0.62
-    out = nd.binary_dilation(dirt) & ~dirt
+    out = bin_dilate(dirt) & ~dirt
     a[out] = hx(r["g"][3])
     for _ in range(900):
         x, y = rs.randint(4, W - 6), rs.randint(4, H - 6)
@@ -145,7 +218,6 @@ def make(k, seed):
             w = rs.randint(1, 4)
             a[y : y + 1, x : x + w] = D[2] * 1.12
             a[y + 1, x : x + w] = D[0] * 0.8
-    # lát đá
     S = np.array([hx(c) for c in r["s"]])
     sw_, sh_ = 30, 15
     for j in range(-1, H // sh_ + 1):
@@ -181,7 +253,7 @@ def make(k, seed):
                     a[y0:y1, x0:x1] = b
                     a[y1 : min(H, y1 + 1), x0:x1] = S[0] * 0.62
                     a[y0:y1, min(W - 1, x1) : min(W, x1 + 1)] = S[0] * 0.62
-                    if rs.rand() < 0.26:  # rêu / tuyết bám
+                    if rs.rand() < 0.26:
                         for _ in range(rs.randint(8, 34)):
                             X = int(np.clip(x + rs.randint(0, w), 0, W - 1))
                             Y = int(
@@ -193,7 +265,6 @@ def make(k, seed):
                             )
                             a[Y, X] = hx(r["moss"]) * (0.85 + 0.3 * rs.rand())
             x += w
-    # trận đồ giữa sân: khắc nổi
     Z = 0.74
     u, vv = xx - CX, (yy - CY) / Z
     d = np.hypot(u, vv)
@@ -243,9 +314,7 @@ def make(k, seed):
     a[e] = np.minimum(255, S[3] * 1.02)
     cr = (n2 > 0.47) & (n2 < 0.476) & disc
     a[cr] = S[0] * 0.6
-    # nước, băng, dung nham quanh rìa
     ed = np.maximum(np.abs(xx - CX) - PW / 2, np.abs(yy - CY) - PH / 2)
-    wt = None
     base = {
         "dao": ed + (n1 - 0.5) * 150 + (n2 - 0.5) * 50 - 46,
         "tuyet": (n1 - 0.60) * 420 + np.minimum(ed, 0) * 0.9 + 40,
@@ -256,21 +325,20 @@ def make(k, seed):
     if k in ("tuyet", "viem"):
         base = np.where(f < 1.5, -9, base)
     wm = base > 0
-    wm = nd.binary_opening(nd.binary_closing(wm, iterations=3), iterations=3)
-    dist = nd.distance_transform_edt(wm)
-    di = nd.distance_transform_edt(~wm)
+    wm = bin_open(bin_close(wm, iterations=3), iterations=3)
+    dist = edt(wm)
+    di = edt(~wm)
     sb = {"dao": 20, "tuyet": 5, "truc": 7, "viem": 9}[k]
     b = (di > 0) & (di < sb + (n3 - 0.5) * sb * 1.3)
     sc = hx(r["shore"])
     a[b] = sc * (0.9 + 0.14 * (n3[b][:, None] > 0.5))
-    bo = b & ~nd.binary_erosion(b | wm, iterations=1)
+    bo = b & ~bin_erode(b | wm, iterations=1)
     a[bo] = sc * 0.68
     Wc = np.array([hx(c) for c in r["w"]])
     dep = np.clip(1.95 - dist / 26 + (n3 - 0.5) * 1.1 + bay * 0.5, 0, 2).astype(int)
     a[wm] = Wc[dep][wm]
     a[wm & (dist < 3)] = Wc[3]
     a[wm & (np.abs(dist - 7 - (n3 - 0.5) * 5) < 0.8)] = Wc[3] * 0.55 + Wc[2] * 0.45
-    top = wm & (di == 0) & (nd.distance_transform_edt(wm | (yy < 0)) < 0)
     if k != "viem":
         for _ in range(2600):
             x, y = rs.randint(2, W - 14), rs.randint(2, H - 2)
@@ -283,8 +351,7 @@ def make(k, seed):
     if k == "viem":
         c = wm & (n3 < 0.40) & (dist > 5)
         a[c] = hx("#3a1a1c")
-        a[c & ~nd.binary_erosion(c)] = hx("#7a2418")
-    # tối dần ra rìa để mắt nhìn vào giữa
+        a[c & ~bin_erode(c)] = hx("#7a2418")
     dk = np.clip((ed + 20) / 190, 0, 1)[..., None] * 0.3
     a = (
         a * (1 - dk)
@@ -298,7 +365,456 @@ def make(k, seed):
     return im
 
 
-for i, k in enumerate(R):
-    im = make(k, 11 + i * 7)
-    print(k, im.size, os.path.getsize(O + f"{k}.png"))
-    im.convert("RGB").crop((300, 250, 1240, 900)).save(KIEM + f"nen-{k}.png")
+# ---- tiện ích dựng nền cho các khu thế giới (từ T06)
+def px_xy(lx, ly):
+    return OX + lx * UNIT, OY + ly * UNIT
+
+
+def seg_dist(xx, yy, x0, y0, x1, y1):
+    """Khoảng cách từ từng điểm ảnh tới đoạn thẳng (x0,y0)-(x1,y1) theo đơn vị pixel."""
+    dx, dy = x1 - x0, y1 - y0
+    l2 = dx * dx + dy * dy + 1e-9
+    t = np.clip(((xx - x0) * dx + (yy - y0) * dy) / l2, 0.0, 1.0)
+    return np.hypot(xx - (x0 + t * dx), yy - (y0 + t * dy))
+
+
+def paint_tufts(a, rs, n2, n3, r, count, dot_count, mask=None):
+    h, w = a.shape[:2]
+    c_tuft = hx(r["tuft"])
+    c_g3 = hx(r["g"][3])
+    c_hi = hx(r["hi"])
+    dots = [hx(c) for c in r["dot"]]
+    for _ in range(count):
+        x, y = rs.randint(4, w - 4), rs.randint(6, h - 4)
+        if mask is not None and not mask[y, x]:
+            continue
+        if n2[y, x] > 0.46 or rs.rand() < 0.14:
+            c2 = c_g3 if rs.rand() < 0.7 else c_hi
+            n = rs.randint(2, 5)
+            for i in range(n):
+                q = x + i * 2 - n + rs.randint(-1, 2)
+                th = rs.randint(3, 6)
+                for j in range(th):
+                    X = int(q + (j * 0.35 if i > n / 2 else -j * 0.35) * (i != n // 2))
+                    Y = int(y - j)
+                    if 0 <= X < w and 0 <= Y < h:
+                        a[Y, X] = c2 if j >= th - 1 - (th > 3) else c_tuft
+    for _ in range(dot_count):
+        x, y = rs.randint(4, w - 4), rs.randint(4, h - 4)
+        if mask is not None and not mask[y, x]:
+            continue
+        if n3[y, x] > 0.56:
+            c = dots[rs.randint(len(dots))]
+            a[y, x] = c
+            if rs.rand() < 0.5:
+                a[y, x + 1] = c
+
+
+def paint_cobbles(a, rs, f, n3, bay, S, moss_c, limit=0.92, step_w=32, step_h=16):
+    h, w = a.shape[:2]
+    moss = hx(moss_c)
+    for j in range(-1, h // step_h + 1):
+        x = -(j % 2) * (step_w // 2) - rs.randint(0, 3)
+        while x < w:
+            bw = step_w + rs.randint(-6, 9)
+            y = j * step_h
+            cxx = int(np.clip(x + bw / 2, 0, w - 1))
+            cyy = int(np.clip(y + step_h // 2, 0, h - 1))
+            q = f[cyy, cxx]
+            if q < limit and rs.rand() > max(0.0, (q - (limit - 0.3)) * 1.6):
+                x0, x1 = max(0, x + 1), min(w, x + bw)
+                y0, y1 = max(0, y + 1), min(h, y + step_h)
+                if x1 - x0 > 5 and y1 - y0 > 5:
+                    m = 1.55 + rs.rand() * 0.72
+                    tt = np.clip(
+                        m + (n3[y0:y1, x0:x1] - 0.5) * 1.05 + bay[y0:y1, x0:x1] * 0.32, 0, 3
+                    ).astype(int)
+                    b = S[tt] * (0.95 + rs.rand() * 0.08)
+                    b[0, :] = S[3] * 0.98
+                    b[:, 0] = S[2] * 1.04
+                    b[-1, :] = S[0] * 1.05
+                    b[-2, 1:] *= 0.87
+                    b[:, -1] = S[0] * 1.1
+                    if rs.rand() < 0.35:
+                        b[0, 0] = b[0, -1] = b[-1, 0] = b[-1, -1] = S[0] * 0.75
+                    a[y0:y1, x0:x1] = b
+                    a[y1 : min(h, y1 + 1), x0:x1] = S[0] * 0.62
+                    a[y0:y1, min(w - 1, x1) : min(w, x1 + 1)] = S[0] * 0.62
+                    if rs.rand() < 0.24:
+                        for _ in range(rs.randint(6, 22)):
+                            X = int(np.clip(x + rs.randint(0, bw), 0, w - 1))
+                            Y = int(
+                                np.clip(
+                                    y + (rs.randint(0, 4) if rs.rand() < 0.6 else step_h - rs.randint(0, 4)),
+                                    0,
+                                    h - 1,
+                                )
+                            )
+                            a[Y, X] = moss * (0.88 + 0.22 * rs.rand())
+            x += bw
+
+
+def paint_water(a, wm, n3, bay, r, rs, shore_w=6, ice_cracks=True):
+    h, w = a.shape[:2]
+    dist = edt(wm)
+    di = edt(~wm)
+    b = (di > 0) & (di < shore_w + (n3 - 0.5) * shore_w * 1.2)
+    sc = hx(r["shore"])
+    a[b] = sc * (0.9 + 0.12 * (n3[b][:, None] > 0.5))
+    bo = b & ~bin_erode(b | wm, iterations=1)
+    a[bo] = sc * 0.68
+    Wc = np.array([hx(c) for c in r["w"]])
+    dep = np.clip(1.95 - dist / 26 + (n3 - 0.5) * 1.05 + bay * 0.45, 0, 2).astype(int)
+    a[wm] = Wc[dep][wm]
+    a[wm & (dist < 3)] = Wc[3]
+    a[wm & (np.abs(dist - 7 - (n3 - 0.5) * 5) < 0.8)] = Wc[3] * 0.55 + Wc[2] * 0.45
+    for _ in range(int(w * h / 750)):
+        x, y = rs.randint(2, w - 14), rs.randint(2, h - 2)
+        sw = rs.randint(3, 10)
+        if wm[y, x] and wm[y, x + sw] and dist[y, x] > 5:
+            a[y, x : x + sw] = Wc[2 if rs.rand() < 0.75 else 3] * 0.96
+    if ice_cracks:
+        c = (np.abs(n3 - 0.5) < 0.011) & wm & (dist > 4)
+        a[c] = Wc[3]
+
+
+def paint_bridge(a, wm, lx0, lx1, ly, half_h, rs):
+    """Vẽ cầu gỗ nằm ngang từ lx0 tới lx1 ở tung độ ly (đơn vị logic) và khoét sạch nước."""
+    x0, y_mid = px_xy(lx0, ly)
+    x1, _ = px_xy(lx1, ly)
+    x0, x1 = int(round(x0)), int(round(x1))
+    y0 = int(round(y_mid - half_h * UNIT))
+    y1 = int(round(y_mid + half_h * UNIT))
+    # Khoét mặt nạ nước rộng hơn mép cầu 1 ô (8px) để chắc chắn không kẹt
+    wm[max(0, y0 - 8) : min(wm.shape[0], y1 + 8), max(0, x0 - 10) : min(wm.shape[1], x1 + 10)] = False
+    wood = np.array([hx("#593a24"), hx("#764e31"), hx("#91633f"), hx("#b07f54")])
+    rail = hx("#432919")
+    snow = hx("#dceaf0")
+    # bóng cầu nhẹ dưới mép nam
+    sh0, sh1 = y1, min(a.shape[0], y1 + 8)
+    a[sh0:sh1, x0:x1] *= 0.65
+    # ván cầu dọc
+    plank_w = 10
+    for x in range(x0, x1, plank_w):
+        xe = min(x1, x + plank_w)
+        tone = wood[1 if ((x - x0) // plank_w) % 2 == 0 else 2] * (0.94 + rs.rand() * 0.12)
+        a[y0:y1, x:xe] = tone
+        a[y0:y1, x : x + 1] = wood[0] * 0.85
+        # thớ gỗ nhẹ
+        for yy in range(y0 + 5, y1 - 5, 9):
+            if rs.rand() < 0.55:
+                a[yy, x + 2 : max(x + 2, xe - 1)] = wood[3] * 0.9
+    # lan can gỗ trên & dưới + tuyết đọng mép
+    a[y0 : y0 + 5, x0:x1] = rail
+    a[y0 + 1 : y0 + 3, x0:x1] = wood[2]
+    a[y1 - 5 : y1, x0:x1] = rail
+    a[y1 - 4 : y1 - 2, x0:x1] = wood[2]
+    # trụ lan can cách đều
+    for px in range(x0 + 8, x1 - 4, 42):
+        a[y0 - 2 : y0 + 7, px : px + 7] = rail
+        a[y0 - 1 : y0 + 4, px + 1 : px + 6] = snow
+        a[y1 - 6 : y1 + 3, px : px + 7] = rail
+        a[y1 - 5 : y1, px + 1 : px + 6] = snow
+
+
+def save_zone(name, a, wm, colors=160):
+    im = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).quantize(
+        colors, method=Image.MEDIANCUT, kmeans=1, dither=Image.NONE
+    )
+    out_png = O + f"{name}.png"
+    im.save(out_png, optimize=True)
+    # nếu vượt 1,15 MB thì giảm nhẹ số màu để bảo đảm dưới trần 1,2 MB
+    if os.path.getsize(out_png) > 1_150_000:
+        im = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).quantize(
+            112, method=Image.MEDIANCUT, kmeans=1, dither=Image.NONE
+        )
+        im.save(out_png, optimize=True)
+    np.packbits(wm[::8, ::8]).tofile(O + f"{name}.nuoc.bin")
+    sz = os.path.getsize(out_png)
+    print(f"{name}: {im.size}, {sz:,} B ({sz / 1e6:.2f} MB), nuoc={os.path.getsize(O + name + '.nuoc.bin')} B")
+    # ảnh xem nhanh cỡ vừa
+    im.convert("RGB").resize((im.width // 2, im.height // 2), Image.NEAREST).save(KIEM + f"nen-{name}.png")
+    return im
+
+
+def make_bt_thon(seed=101):
+    lw, lh = 1360, 1060
+    pw, ph = round(lw * UNIT), round(lh * UNIT)
+    w, h = pw + 2 * OX, ph + 2 * OY
+    rs = np.random.RandomState(seed)
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    bay = np.tile(B4, (h // 4 + 1, w // 4 + 1))[:h, :w]
+    r = dict(
+        g=["#86a4bb", "#a3bed0", "#c3d7e2", "#e0ecf0"],
+        tuft="#7291a8",
+        hi="#f5fafa",
+        d=["#687788", "#7b8c9d", "#8fa0af"],
+        s=["#556378", "#6f7f94", "#8a9bad", "#aebdcb"],
+        w=["#4a86a8", "#6aa6c0", "#8fc4d4", "#d4eef2"],
+        shore="#ebf5f6",
+        dot=["#f0f7f8", "#8da8bc"],
+        moss="#d8e6eb",
+    )
+    n1, n2, n3 = noise(rs, 220, 4, w, h), noise(rs, 76, 4, w, h), noise(rs, 30, 3, w, h)
+    g = np.array([hx(c) for c in r["g"]])
+    v = n1 * 0.58 + n2 * 0.42
+    v = (v - v.min()) / (v.max() - v.min())
+    t = np.clip((v - 0.5) * 1.45 + 0.5, 0, 0.999) * 3 + bay * 0.30 + 0.2
+    a = g[np.clip(t.astype(int), 0, 3)]
+
+    # tọa độ uốn lượn nhẹ để đường mòn hữu cơ, không thẳng tắp nhân tạo
+    ux = xx + (n1 - 0.5) * 90 + (n2 - 0.5) * 26
+    uy = yy + (n1 - 0.5) * 70 + (n2 - 0.5) * 22
+
+    # đường làng và quảng trường tại (640, 530) logic
+    qx, qy = px_xy(640, 530)
+    plaza = np.hypot((xx - qx + (n2 - 0.5) * 32) / 315, (yy - qy + (n2 - 0.5) * 24) / 250)
+    # đường chính đông-tây ra cổng đông (1275, 530)
+    r_east = seg_dist(ux, uy, *px_xy(420, 530), *px_xy(1360, 530)) / 74
+    # đường bắc-nam từ nhà trưởng thôn tới bến băng (520, 845)
+    r_north = seg_dist(ux, uy, *px_xy(640, 290), *px_xy(640, 745)) / 66
+    r_dock = seg_dist(ux, uy, *px_xy(640, 620), *px_xy(520, 845)) / 60
+    # đường mòn đông bắc ra bãi sói (1110, 300)
+    r_wolf = seg_dist(ux, uy, *px_xy(980, 530), *px_xy(1110, 300)) / 52
+    # nền sân nhẹ quanh các cụm nhà
+    r_homes = np.minimum(
+        seg_dist(ux, uy, *px_xy(395, 310), *px_xy(830, 390)) / 78,
+        seg_dist(ux, uy, *px_xy(420, 665), *px_xy(840, 665)) / 74,
+    )
+    f = np.minimum.reduce([plaza, r_east, r_north, r_dock, r_wolf, r_homes])
+    f = f + (n3 - 0.5) * 0.36 + (n2 - 0.5) * 0.18
+    dirt = f < 1.14
+    D = np.array([hx(c) for c in r["d"]])
+    td = np.clip(((n3 * 0.6 + n2 * 0.4) - 0.5) * 1.9 + 0.5, 0, 0.999) * 2 + bay * 0.42 + 0.3
+    a[dirt] = D[np.clip(td.astype(int), 0, 2)][dirt]
+    a[dirt & ~bin_erode(dirt, 2)] = D[0] * 0.82
+    a[dirt & ~np.roll(dirt, 2, 0)] = D[0] * 0.66
+    a[bin_dilate(dirt) & ~dirt] = hx(r["g"][3])
+
+    # lát đá quảng trường và trục chính trong thôn (ra khỏi cổng làng x > 980 chuyển sang đường đất mòn)
+    S = np.array([hx(c) for c in r["s"]])
+    gate_x, _ = px_xy(975, 530)
+    east_in_town = r_east * 1.05 + np.clip((xx - gate_x) / 140, 0.0, 2.0)
+    cobble_f = np.minimum(plaza, east_in_town) + (n3 - 0.5) * 0.28
+    paint_cobbles(a, rs, cobble_f, n3, bay, S, r["moss"], limit=0.92, step_w=34, step_h=17)
+
+    # vòng đá trang trí quanh giếng giữa quảng trường (640, 482)
+    wx, wy = px_xy(640, 482)
+    wd = np.hypot(xx - wx, (yy - wy) / 0.78)
+    ring = (wd > 42) & (wd < 86)
+    a[ring] = S[2] * 0.96
+    a[np.abs(wd - 44) < 2.2] = S[0] * 0.65
+    a[np.abs(wd - 85) < 2.4] = S[0] * 0.65
+    a[np.abs(wd - 64) < 1.5] = S[3] * 1.02
+
+    # suối Tuyết Khê rìa tây + ao băng phía nam sát bến băng (520, 848)
+    sx0, sy0 = px_xy(130, -80)
+    sx1, sy1 = px_xy(150, 740)
+    sx2, sy2 = px_xy(265, 925)
+    creek = np.minimum(
+        seg_dist(xx, yy, sx0, sy0, sx1, sy1) - 115,
+        seg_dist(xx, yy, sx1, sy1, sx2, sy2) - 110,
+    )
+    px_pond, py_pond = px_xy(470, 965)
+    pond = np.hypot((xx - px_pond) / 295, (yy - py_pond) / 145) * 140 - 140
+    w_field = np.minimum(creek, pond) + (n1 - 0.5) * 80 + (n2 - 0.5) * 28
+    wm = w_field < 0
+    # đảm bảo đường vào bến băng (520, 848) và toàn bộ phần nhà phía bắc y <= 846 luôn khô
+    _, dry_cut_y = px_xy(0, 856)
+    dry_west_x, _ = px_xy(245, 0)
+    wm &= (yy > dry_cut_y) | (xx < dry_west_x)
+    # chừa lối khô cho 2 hàng biên đông và bãi sói
+    wm = bin_open(bin_close(wm, 3), 3)
+    paint_water(a, wm, n3, bay, r, rs, shore_w=6, ice_cracks=True)
+
+    # cỏ tuyết và sỏi trên phần đất không phải đường/nước
+    paint_tufts(a, rs, n2, n3, r, count=5400, dot_count=1800, mask=~dirt & ~wm)
+
+    # viền tối nhẹ ngoài vùng đi lại
+    ed = np.maximum(np.abs(xx - w / 2) - pw / 2, np.abs(yy - h / 2) - ph / 2)
+    dk = np.clip((ed + 20) / 190, 0, 1)[..., None] * 0.28
+    a = a * (1 - dk) + hx("#35506e") * dk
+    return save_zone("bt_thon", a, wm, colors=160)
+
+
+def make_bt_nguyen(seed=202):
+    lw, lh = 1360, 1060
+    pw, ph = round(lw * UNIT), round(lh * UNIT)
+    w, h = pw + 2 * OX, ph + 2 * OY
+    rs = np.random.RandomState(seed)
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    bay = np.tile(B4, (h // 4 + 1, w // 4 + 1))[:h, :w]
+    r = R["tuyet"]
+    n1, n2, n3 = noise(rs, 220, 4, w, h), noise(rs, 76, 4, w, h), noise(rs, 30, 3, w, h)
+    g = np.array([hx(c) for c in r["g"]])
+    v = n1 * 0.55 + n2 * 0.45
+    v = (v - v.min()) / (v.max() - v.min())
+    t = np.clip((v - 0.5) * 1.5 + 0.5, 0, 0.999) * 3 + bay * 0.30 + 0.2
+    a = g[np.clip(t.astype(int), 0, 3)]
+
+    # tọa độ uốn lượn tự nhiên cho đường mòn tuyết nguyên
+    ux = xx + (n1 - 0.5) * 115 + (n2 - 0.5) * 32
+    uy = yy + (n1 - 0.5) * 95 + (n2 - 0.5) * 28
+
+    # đường đất mòn từ cổng tây -> cầu chính -> cổng đông, kèm nhánh ra cầu nam & các bãi quái
+    r_main = seg_dist(ux, uy, *px_xy(0, 530), *px_xy(1360, 530)) / 66
+    r_south = np.minimum.reduce(
+        [
+            seg_dist(ux, uy, *px_xy(265, 530), *px_xy(465, 805)) / 50,
+            seg_dist(ux, uy, *px_xy(465, 805), *px_xy(985, 805)) / 54,
+            seg_dist(ux, uy, *px_xy(985, 805), *px_xy(1125, 530)) / 50,
+        ]
+    )
+    r_north = np.minimum(
+        seg_dist(ux, uy, *px_xy(315, 235), *px_xy(455, 505)) / 46,
+        seg_dist(ux, uy, *px_xy(960, 255), *px_xy(935, 530)) / 46,
+    )
+    f = np.minimum.reduce([r_main, r_south, r_north]) + (n3 - 0.5) * 0.44 + (n2 - 0.5) * 0.22
+    dirt = f < 1.10
+    D = np.array([hx(c) for c in r["d"]])
+    td = np.clip(((n3 * 0.6 + n2 * 0.4) - 0.5) * 2 + 0.5, 0, 0.999) * 2 + bay * 0.45 + 0.3
+    a[dirt] = D[np.clip(td.astype(int), 0, 2)][dirt]
+    a[dirt & ~bin_erode(dirt, 2)] = D[0] * 0.8
+    a[dirt & ~np.roll(dirt, 2, 0)] = D[0] * 0.64
+    a[bin_dilate(dirt) & ~dirt] = hx(r["g"][3])
+
+    # đồng tuyết hoang chỉ rải đá thưa ở hai đầu cầu chính
+    S = np.array([hx(c) for c in r["s"]])
+    b_west_x, b_west_y = px_xy(585, 530)
+    b_east_x, b_east_y = px_xy(775, 530)
+    bridge_ends = np.minimum(
+        np.hypot((xx - b_west_x) / 90, (yy - b_west_y) / 72),
+        np.hypot((xx - b_east_x) / 90, (yy - b_east_y) / 72),
+    )
+    paint_cobbles(a, rs, bridge_ends + (n3 - 0.5) * 0.35, n3, bay, S, r["moss"], limit=0.86, step_w=34, step_h=17)
+
+    # hồ băng lớn chắn ngang từ bắc xuống nam ở giữa khu (uốn lượn tự nhiên)
+    mid_x = OX + (680 + np.sin((yy - OY) / 280) * 34 + np.cos((yy - OY) / 510) * 18) * UNIT
+    _, by1 = px_xy(0, 530)
+    _, by2 = px_xy(0, 805)
+    pinch = 1.0 - 0.36 * np.exp(-((yy - by1) / 145) ** 2) - 0.36 * np.exp(-((yy - by2) / 135) ** 2)
+    bulge = 1.0 + 0.25 * np.exp(-((yy - OY - 240 * UNIT) / 220) ** 2)
+    half_w = (158 * pinch * bulge) + (n1 - 0.5) * 80 + (n2 - 0.5) * 28
+    wm = np.abs(xx - mid_x) < half_w
+    wm = bin_open(bin_close(wm, 3), 3)
+    paint_water(a, wm, n3, bay, r, rs, shore_w=7, ice_cracks=True)
+
+    # hai cây cầu gỗ bắc qua hồ băng (khoét sạch nước trên cầu)
+    paint_bridge(a, wm, 606, 756, 530, 32, rs)
+    paint_bridge(a, wm, 606, 756, 805, 28, rs)
+
+    paint_tufts(a, rs, n2, n3, r, count=6200, dot_count=2000, mask=~dirt & ~wm)
+
+    ed = np.maximum(np.abs(xx - w / 2) - pw / 2, np.abs(yy - h / 2) - ph / 2)
+    dk = np.clip((ed + 20) / 190, 0, 1)[..., None] * 0.30
+    a = a * (1 - dk) + hx("#35506e") * dk
+    return save_zone("bt_nguyen", a, wm, colors=160)
+
+
+def make_bt_dong(seed=303):
+    lw, lh = 1360, 820
+    pw, ph = round(lw * UNIT), round(lh * UNIT)
+    w, h = pw + 2 * OX, ph + 2 * OY
+    rs = np.random.RandomState(seed)
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    bay = np.tile(B4, (h // 4 + 1, w // 4 + 1))[:h, :w]
+    r = dict(
+        g=["#141d2e", "#1b273d", "#24344f", "#2f4464"],
+        tuft="#101828",
+        hi="#496e91",
+        d=["#1d293f", "#273752", "#314666"],
+        s=["#1a2438", "#25344f", "#34496a", "#4e6d94"],
+        w=["#102b46", "#1a4468", "#2b6891", "#7fd4ee"],
+        shore="#3b5b7a",
+        dot=["#6fc9e8", "#3d5e80"],
+        moss="#2c4a6b",
+    )
+    n1, n2, n3 = noise(rs, 200, 4, w, h), noise(rs, 68, 4, w, h), noise(rs, 28, 3, w, h)
+    g = np.array([hx(c) for c in r["g"]])
+    v = n1 * 0.55 + n2 * 0.45
+    v = (v - v.min()) / (v.max() - v.min())
+    t = np.clip((v - 0.5) * 1.45 + 0.5, 0, 0.999) * 3 + bay * 0.30 + 0.2
+    a = g[np.clip(t.astype(int), 0, 3)]
+
+    # lối đi hang động hữu cơ nối cửa tây -> 5 khoang động -> cửa đông
+    ux = xx + (n1 - 0.5) * 140 + (n2 - 0.5) * 40
+    uy = yy + (n1 - 0.5) * 110 + (n2 - 0.5) * 34
+    hubs = [(85, 410), (340, 245), (420, 585), (680, 410), (955, 245), (965, 585), (1275, 410)]
+    edges = [(0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (3, 5), (4, 6), (5, 6), (0, 3), (3, 6)]
+    dists = [seg_dist(ux, uy, *px_xy(*hubs[i]), *px_xy(*hubs[j])) / 92 for i, j in edges]
+    for hx_, hy_ in hubs[1:-1]:
+        cx_, cy_ = px_xy(hx_, hy_)
+        dists.append(np.hypot((ux - cx_) / 190, (uy - cy_) / 160))
+    f = np.minimum.reduce(dists) + (n3 - 0.5) * 0.44 + (n2 - 0.5) * 0.22
+    floor = f < 1.12
+    D = np.array([hx(c) for c in r["d"]])
+    td = np.clip(((n3 * 0.6 + n2 * 0.4) - 0.5) * 1.8 + 0.5, 0, 0.999) * 2 + bay * 0.38 + 0.3
+    a[floor] = D[np.clip(td.astype(int), 0, 2)][floor]
+    a[floor & ~bin_erode(floor, 3)] = D[0] * 0.76
+    # mạch băng mảnh lấp lánh trên sàn đá tự nhiên của hang động
+    ice_vein = floor & (np.abs(n2 - 0.5) < 0.012)
+    a[ice_vein] = hx("#5a97b8")
+
+    # rải rất thưa vài phiến đá cổ vỡ ở giữa lòng động (không lát kín thành hình học)
+    S = np.array([hx(c) for c in r["s"]])
+    paint_cobbles(a, rs, f + (n1 - 0.5) * 0.7, n3, bay, S, r["moss"], limit=0.66, step_w=38, step_h=19)
+
+    # các khe vực suối băng ngầm sát mép bắc và mép nam (tránh xa toàn bộ khoang động & cổng)
+    _, ny = px_xy(0, 92)
+    _, sy = px_xy(0, 728)
+    edge_cavern = np.minimum(yy - ny, sy - yy)
+    wm = (edge_cavern + (n1 - 0.5) * 110 + (n2 - 0.5) * 35) < 0
+    # đảm bảo không tràn vào khu vực trung tâm y ∈ [135, 685]
+    _, safe_top = px_xy(0, 130)
+    _, safe_bot = px_xy(0, 690)
+    wm &= (yy < safe_top) | (yy > safe_bot)
+    wm = bin_open(bin_close(wm, 3), 3)
+    paint_water(a, wm, n3, bay, r, rs, shore_w=5, ice_cracks=True)
+
+    # ánh sáng băng dịu quanh các vị trí đặt đèn trong động
+    lamps = [(215, 410), (465, 350), (525, 485), (680, 280), (680, 540), (840, 350), (850, 485), (1145, 410)]
+    glow_m = np.zeros((h, w), float)
+    for lx, ly in lamps:
+        cx_, cy_ = px_xy(lx, ly)
+        glow_m = np.maximum(glow_m, np.exp(-((xx - cx_) ** 2 + (yy - cy_) ** 2) / (2 * 135**2)))
+    a = a + glow_m[..., None] * hx("#3b7399") * 0.35
+
+    # tinh thể sáng nhỏ rải trên sàn đá
+    paint_tufts(a, rs, n2, n3, r, count=2400, dot_count=2200, mask=~wm)
+
+    # tường hang tối sâu dần ra rìa
+    ed = np.maximum(np.abs(xx - w / 2) - pw / 2, np.abs(yy - h / 2) - ph / 2)
+    dk = np.clip((ed + 40) / 180, 0, 1)[..., None] * 0.62
+    a = a * (1 - dk) + hx("#090e1a") * dk
+    return save_zone("bt_dong", a, wm, colors=144)
+
+
+ZONES = {
+    "bt_thon": make_bt_thon,
+    "bt_nguyen": make_bt_nguyen,
+    "bt_dong": make_bt_dong,
+}
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if not args:
+        for i, k in enumerate(R):
+            im = make(k, 11 + i * 7)
+            print(k, im.size, os.path.getsize(O + f"{k}.png"))
+            im.convert("RGB").crop((300, 250, 1240, 900)).save(KIEM + f"nen-{k}.png")
+        for k, fn in ZONES.items():
+            fn()
+    elif args == ["khu"]:
+        for k, fn in ZONES.items():
+            fn()
+    else:
+        for k in args:
+            if k in ZONES:
+                ZONES[k]()
+            elif k in R:
+                i = list(R).index(k)
+                im = make(k, 11 + i * 7)
+                print(k, im.size, os.path.getsize(O + f"{k}.png"))
+            else:
+                raise SystemExit(f"Không có mã nền: {k}")

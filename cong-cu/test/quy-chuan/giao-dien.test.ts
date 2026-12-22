@@ -1,5 +1,5 @@
 // Quy chuẩn giao diện, cảm giác đánh và tài nguyên: docs/02, 03, 06
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { REGION_IDS, SOUND_IDS } from '../../../src/assets';
@@ -57,7 +57,15 @@ describe('cảm giác đánh', () => {
 
 describe('tài nguyên', () => {
   const dir = join(ROOT, 'public/assets');
-  const files = ['hinh', 'nen', 'am-thanh'].flatMap((d) => readdirSync(join(dir, d)).map((n) => `${d}/${n}`));
+  const walkFiles = (sub: string): string[] => {
+    const abs = join(dir, sub);
+    if (!existsSync(abs)) return [];
+    return readdirSync(abs).flatMap((n) => {
+      const rel = sub ? `${sub}/${n}` : n;
+      return statSync(join(dir, rel)).isDirectory() ? walkFiles(rel) : [rel];
+    });
+  };
+  const files = ['hinh', 'nen', 'am-thanh'].flatMap((d) => walkFiles(d));
   const register = readFileSync(join(ROOT, 'docs/06-nguon-va-giay-phep.md'), 'utf8');
 
   it('có đủ file game cần', () => {
@@ -66,7 +74,7 @@ describe('tài nguyên', () => {
   });
 
   it('mọi file đều có tên trong sổ nguồn', () => {
-    for (const f of files) expect(register, f).toContain(f.split('/')[1]);
+    for (const f of files) expect(register, f).toContain(f.split('/').at(-1)!);
   });
 
   it('giữ thông báo bản quyền MIT của Jade Pass trong kho và trong game', () => {
@@ -75,8 +83,31 @@ describe('tài nguyên', () => {
     for (const t of [lic, page]) expect(t).toMatch(/Permission is hereby granted, free of charge/);
   });
 
-  it('tổng dung lượng dưới 5 MB, atlas không quá 2048 x 4096', () => {
-    expect(files.reduce((a, f) => a + statSync(join(dir, f)).size, 0)).toBeLessThan(5e6);
+  it('đạt giới hạn dung lượng (docs/02 và docs/24) và atlas không quá 2048 x 4096', () => {
+    const sizeOf = (rel: string) => statSync(join(dir, rel)).size;
+    const nenFiles = walkFiles('nen');
+    const thanFiles = walkFiles('hinh/than');
+    const soundFiles = walkFiles('am-thanh');
+
+    // Mỗi file trong nen/ dưới 1,2 MB
+    for (const f of nenFiles) expect(sizeOf(f), f).toBeLessThan(1.2e6);
+
+    // Mỗi file trong hinh/than/ (có từ T13) dưới 400 KB
+    for (const f of thanFiles) expect(sizeOf(f), f).toBeLessThan(400e3);
+
+    // Tải lúc mở game: atlas.png, atlas.json, cả thư mục am-thanh/, cộng file nền lớn nhất và file thân lớn nhất < 5 MB
+    const maxNen = nenFiles.reduce((m, f) => Math.max(m, sizeOf(f)), 0);
+    const maxThan = thanFiles.reduce((m, f) => Math.max(m, sizeOf(f)), 0);
+    const soundsTotal = soundFiles.reduce((a, f) => a + sizeOf(f), 0);
+    const startupTotal = sizeOf('hinh/atlas.png') + sizeOf('hinh/atlas.json') + soundsTotal + maxNen + maxThan;
+    expect(startupTotal, 'tải lúc mở game').toBeLessThan(5e6);
+
+    // Cả thư mục public/assets/ dưới 20 MB
+    const allAssets = walkFiles('');
+    const totalAll = allAssets.reduce((a, f) => a + sizeOf(f), 0);
+    expect(totalAll, 'tổng public/assets/').toBeLessThan(20e6);
+
+    // Atlas rộng tối đa 2048, cao tối đa 4096
     const png = readFileSync(join(dir, 'hinh/atlas.png'));
     expect(png.readUInt32BE(16)).toBeLessThanOrEqual(2048);
     expect(png.readUInt32BE(20)).toBeLessThanOrEqual(4096);

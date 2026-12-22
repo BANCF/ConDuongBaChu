@@ -1,8 +1,4 @@
-// Kích thước sân, tính bằng đơn vị logic.
-
-export const MAP_W = 720;
-
-export const MAP_H = 560;
+// Hằng số vị trí nhân vật và sân hiển thị, tính bằng đơn vị logic.
 
 export const BODY_Y = 12;
 
