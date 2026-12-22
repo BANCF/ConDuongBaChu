@@ -1,8 +1,8 @@
 # T03: đột phá và Thiên Kiếp
 
-Cần T02 xong trước.
+Cần T14 xong trước. Đọc [23](23-the-gioi.md).
 
-**Đổi ngày 22/12/2026 vì làm online trước:** người đã đăng nhập thì Thiên Kiếp chạy ở phòng một người trên máy chủ, tỷ lệ ngưng tụ do máy chủ gieo. Mất mạng quá 30 giây giữa Thiên Kiếp thì coi như chưa đột phá, không mất gì.
+**Đổi ngày 22/12/2026 vì dựng thế giới trước:** Thiên Kiếp chạy trên máy người chơi, ở đài đá ngoài vùng an toàn của khu 1. Bắt đầu được khi Luyện Khí Viên mãn đầy tu vi và đã xong việc chính số 6. Từ O08 máy chủ gieo tỷ lệ và chấm kết quả.
 
 ## Việc cần làm
 
@@ -37,7 +37,7 @@ Luyện Khí Viên mãn đầy tu vi thì đột phá lên Trúc Cơ: ngưng t�
 - Sét không giết ngay: từ hơn 20% sinh lực trở lên không bao giờ gục vì một tia.
 - Linh căn Lôi nhận ít hơn 20% sát thương sét. Ma tu thêm 2 đợt. Yêu tu không hóa hình được.
 - Được dùng lướt né, bình hồi sinh lực, chiêu tạo khiên.
-- Gục: coi như trượt, mất 10% tu vi, về màn chọn. Không mất nhân vật.
+- Gục: coi như trượt, mất 10% tu vi, tỉnh ở vùng an toàn. Không mất nhân vật.
 - Vượt qua: lên Trúc Cơ Sơ kỳ, hồi đầy, cột sáng lớn, bảng ghi chỉ số cũ và mới.
 
 Hình và tiếng dùng thứ có sẵn: `pillarFx`, `boltFx`, `spikeFx` hệ Lôi, tiếng `explosion`, `boss_roar`. Trời tối dần theo đợt bằng màu ánh sáng nền.

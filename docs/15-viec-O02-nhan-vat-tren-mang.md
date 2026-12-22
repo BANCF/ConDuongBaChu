@@ -1,6 +1,8 @@
 # O02: nhân vật trên mạng
 
-Cần O01 xong trước. Đọc [13](13-kien-truc-online.md).
+Cần O01 và T15 xong trước. Đọc [13](13-kien-truc-online.md), [23](23-the-gioi.md).
+
+**Đổi ngày 22/12/2026:** bản lưu lúc này đã có chỗ đứng, nhiệm vụ, mở khóa (xem mục Bản lưu ở [23](23-the-gioi.md)), và nhân vật mới có thể chưa có vũ khí. Khi hai máy lệch nhau thì lấy trọn một bản, không trộn nhiệm vụ của hai bản.
 
 ## Việc cần làm
 
@@ -17,7 +19,7 @@ Mỗi tài khoản có 3 nhân vật, mỗi nhân vật có đạo hiệu riêng
 
 ## Bối cảnh
 
-- `SaveFile`, `validateSave`, `migrateSave` của T01 giữ nguyên, nằm trọn trong cột `save`.
+- `SaveFile`, `validateSave`, `migrateSave` dùng bản mới nhất sau T15, nằm trọn trong cột `save`.
 - Bộ nhớ máy của người đã đăng nhập dùng tiền tố `tk.<id>.` trước khóa cũ (ví dụ `tk.<id>.lkk.o1`), để hai tài khoản chung máy không lẫn nhau và không lẫn với bản chơi thử. Làm bằng một lớp bọc `SaveStorage`, không sửa `store.ts`.
 
 ## Dữ liệu và số liệu

@@ -4,6 +4,7 @@ Bốn lớp, lớp dưới không biết lớp trên. `cong-cu/test/quy-chuan/ki
 
 ```
 data/      số liệu, tên gọi, mô tả. Không có hàm
+           the-gioi/ khu, nhân vật phụ, nhiệm vụ, lời thoại của từng đại lục (từ T06)
   ↓
 core/      trạng thái, bước mô phỏng 1/60 giây, sát thương, quái, va chạm
 combat/    chuỗi đòn, trọng kích, đòn sau lướt, khí ấn, động từ linh căn, mẫu hiệu ứng
@@ -19,7 +20,7 @@ net/       đăng nhập, nhân vật trên mạng, nối máy chủ trận (t�
 may-chu/   máy chủ trận, dùng lại data/, core/, combat/, skills/ (từ O06)
 ```
 
-Phần online: [13-kien-truc-online.md](13-kien-truc-online.md).
+Thế giới: [23-the-gioi.md](23-the-gioi.md). Phần online: [13-kien-truc-online.md](13-kien-truc-online.md).
 
 ## Luật
 

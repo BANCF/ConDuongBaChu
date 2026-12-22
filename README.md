@@ -48,7 +48,8 @@ npm run build:mot-file              # một file HTML để gửi người chơi
 | [docs/06](docs/06-nguon-va-giay-phep.md) | Sổ nguồn và giấy phép |
 | [docs/07](docs/07-quy-trinh.md) | Quy trình giao việc và duyệt |
 | [docs/08](docs/08-lo-trinh-backlog.md) | Lộ trình, backlog |
-| [docs/09](docs/09-noi-dung-truyen.md) | Nội dung truyện cần thầy và tác giả điền |
+| [docs/09](docs/09-noi-dung-truyen.md) | Bốn đại lục, nhân vật phụ, nhiệm vụ, chỗ chờ tác giả |
 | [docs/13](docs/13-kien-truc-online.md) | Kiến trúc online, tài khoản, máy chủ, ghi chú luật |
+| [docs/23](docs/23-the-gioi.md) | Thế giới: khu, bãi quái, nhiệm vụ, bản lưu |
 
 Giấy phép của hình, tiếng, thư viện: [GIAY-PHEP-BEN-THU-BA.md](GIAY-PHEP-BEN-THU-BA.md). Mã nguồn và nội dung riêng của dự án: chưa chọn giấy phép, mặc định giữ mọi quyền.

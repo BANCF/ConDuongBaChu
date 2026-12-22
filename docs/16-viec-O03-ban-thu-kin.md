@@ -1,6 +1,6 @@
 # O03: đưa lên mạng, chạy thử kín
 
-Cần O02 xong trước. Đọc [13](13-kien-truc-online.md). **Mốc 1:** đăng nhập, tạo nhân vật, chơi được từ một địa chỉ web.
+Cần O02 và T14 xong trước. Đọc [13](13-kien-truc-online.md). **Mốc 1:** đăng nhập, tạo nhân vật, chơi được từ một địa chỉ web.
 
 ## Việc cần làm
 
@@ -37,7 +37,7 @@ grant execute on function public.delete_my_account() to authenticated;
 
 ## Nghiệm thu
 
-- [ ] Từ điện thoại Android thật và iPhone thật: mở link, đăng nhập, tạo nhân vật, thắng một trận, mở lại trên máy tính thấy đủ.
+- [ ] Từ điện thoại Android thật và iPhone thật: mở link, đăng nhập, tạo nhân vật, làm xong ba việc chính đầu, mở lại trên máy tính thấy đủ.
 - [ ] Mở link từ Zalo và Messenger: có hướng dẫn mở bằng trình duyệt ngoài.
 - [ ] Lần mở đầu trên 4G tới lúc bấm được nút dưới 10 giây. Ghi số đo.
 - [ ] Người ngoài danh sách mời: chơi thử được, không tạo được nhân vật trên mạng.

@@ -1,5 +1,7 @@
 # O04: nhiều nhân vật trong một trận
 
+> **Đổi ngày 22/12/2026, game thành thế giới chung ([23](23-the-gioi.md)).** Gói này viết cho phòng 4 người đánh theo đợt, chưa giao được. Còn cách làm vẫn đúng (`withMatch`, `actAs`, số đo gốc). Sửa trước khi giao: số nhân vật không giới hạn ở 4, "trận" là một khu, đo với 1, 4, 10, 20 người.
+
 Cần O03 xong trước. Đọc [13](13-kien-truc-online.md). Đây là việc sửa bên trong: người chơi **không thấy gì khác**.
 
 ## Việc cần làm

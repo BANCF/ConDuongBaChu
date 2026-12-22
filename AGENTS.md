@@ -1,6 +1,6 @@
 # Linh Khư Ký: luật cho AI lập trình
 
-Game tu tiên hành động nhìn từ trên xuống, chạy trên trình duyệt. TypeScript, Vite, Phaser 4. Thầy Bằng quyết định và duyệt mọi thứ. Trả lời, ghi chú, tài liệu bằng tiếng Việt.
+Game tu tiên theo cốt truyện Con Đường Bá Chủ, một thế giới nhìn từ trên xuống, chạy trên trình duyệt. TypeScript, Vite, Phaser 4. Thầy Bằng quyết định và duyệt mọi thứ. Trả lời, ghi chú, tài liệu bằng tiếng Việt.
 
 ## Trước khi làm
 
@@ -12,15 +12,16 @@ Game tu tiên hành động nhìn từ trên xuống, chạy trên trình duyệ
    - số liệu: `docs/05-can-bang.md`
    - thêm file hình, tiếng, thư viện: `docs/06-nguon-va-giay-phep.md`
    - tên gọi, nội dung truyện: `docs/09-noi-dung-truyen.md`
+   - khu, nhân vật phụ, nhiệm vụ, mở khóa: `docs/23-the-gioi.md`
    - đăng nhập, dữ liệu trên mạng, máy chủ, mọi việc mã O: `docs/13-kien-truc-online.md`
 
 ## Không được
 
 - Sửa bài kiểm hay nới khung số để cho xanh. Bài kiểm sai thật thì nêu lý do và chờ duyệt.
-- Tự viết cốt truyện, lời thoại, tên nhân vật, tên địa danh của truyện. Để `TODO-NOI-DUNG` và ghi cần gì.
+- Tự thêm cốt truyện, nhân vật, địa danh ngoài `docs/09`. Thiếu thì để `TODO-NOI-DUNG` và ghi cần gì. Lời thoại được viết nháp khi gói việc yêu cầu, theo đúng tính cách ở `docs/09`, thầy duyệt.
 - Lấy hình, tiếng, giao diện, tên chiêu của game khác. Thêm nội dung 18+.
 - Thêm thư viện ngoài danh sách ở `docs/01-kien-truc.md`.
-- Sửa `docs/00` tới `docs/13` khi chưa được duyệt, trừ cột trạng thái của việc đang làm trong `docs/08`. Thấy tài liệu sai thì ghi đề xuất vào `HANDOFF-LOG.md`.
+- Sửa tài liệu trong `docs/` khi chưa được duyệt, trừ cột trạng thái của việc đang làm trong `docs/08`. Thấy tài liệu sai thì ghi đề xuất vào `HANDOFF-LOG.md`.
 - Đổi mã dữ liệu đã có (`kiem`, `hoa`, `truc`...), vì nằm trong bản lưu của người chơi.
 - Ghi mật khẩu, khóa, token vào kho, vào log, hay vào biến tên bắt đầu bằng `VITE_` (trừ khóa công khai `sb_publishable_`).
 - Chạy lệnh vào dự án Supabase thật hoặc máy chủ thật. Thầy tự chạy theo sổ tay.

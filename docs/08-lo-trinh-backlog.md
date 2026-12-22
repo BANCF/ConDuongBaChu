@@ -1,54 +1,74 @@
 # Lộ trình và backlog
 
-**Thầy Bằng quyết định ngày 22/12/2026: làm online trước.** Trạng thái: Chưa làm, Đang làm, Chờ duyệt, Xong.
+**Thầy Bằng quyết định ngày 22/12/2026:** game là một thế giới theo cốt truyện, chơi online. Đăng nhập trước, rồi dựng thế giới, rồi đưa lên mạng, rồi nhiều người cùng ở trong đó. Trạng thái: Chưa làm, Đang làm, Chờ duyệt, Xong.
 
-Đích gần nhất: người được mời đăng nhập, tạo nhân vật và chơi từ một địa chỉ web. Đích kế tiếp: 2 tới 4 người cùng đánh boss.
+Đích gần nhất: tạo nhân vật trắng tay ở Băng Thiên, sống ở Tuyết Khê Thôn, chơi trọn Luyện Khí. Đích kế tiếp: đủ bốn đại lục, mời người chơi thử từ một địa chỉ web.
 
-Làm lần lượt từ trên xuống. Cách ghép các phần online: [13](13-kien-truc-online.md).
+Làm lần lượt từ trên xuống. Thế giới chạy thế nào: [23](23-the-gioi.md). Phần online: [13](13-kien-truc-online.md). Cốt truyện, tên gọi: [09](09-noi-dung-truyen.md).
 
 ## Chặng 1: có tài khoản
-
-Xong khi 5 người được mời chơi 3 ngày, đổi máy vẫn còn nhân vật.
 
 | Mã | Việc | Cần xong trước | Gói việc | Trạng thái |
 | --- | --- | --- | --- | --- |
 | T01 | Lưu tiến trình: 3 ô lưu, tự lưu, xuất và nhập file | | [10](10-viec-T01-luu-tien-trinh.md) | Xong |
 | O01 | Đăng nhập Google, màn mở đầu | T01 | [14](14-viec-O01-dang-nhap.md) | Chưa làm |
-| O02 | Nhân vật trên mạng, đạo hiệu, đồng bộ nhiều máy | O01 | [15](15-viec-O02-nhan-vat-tren-mang.md) | Chưa làm |
-| O03 | Đưa lên mạng, chạy thử kín, xóa tài khoản | O02 | [16](16-viec-O03-ban-thu-kin.md) | Chưa làm |
-| T05 | Đo trên điện thoại thật, hạ hiệu ứng khi máy yếu | O03 | viết khi tới lượt | Chưa làm |
 
-## Chặng 2: chơi chung
+## Chặng 2: dựng thế giới
 
-Xong khi 10 người thử kín chơi chung một buổi không phải khởi động lại máy chủ.
+Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí ở đó mà không cần ai chỉ. Chạy trên máy người chơi, chưa cần máy chủ.
 
 | Mã | Việc | Cần xong trước | Gói việc | Trạng thái |
 | --- | --- | --- | --- | --- |
-| O04 | Nhiều nhân vật trong một trận, sửa bên trong lõi | O03 | [17](17-viec-O04-nhieu-nhan-vat.md) | Chưa làm |
-| O05 | Luật đánh chung: quái chọn ai, gục, cứu | O04 | [18](18-viec-O05-luat-danh-chung.md) | Chưa làm |
-| O06 | Máy chủ trận, phòng 1 tới 4 người | O05 | [19](19-viec-O06-may-chu-tran.md) | Chưa làm |
-| O07 | Sảnh, phòng chờ, chơi chung trên màn hình | O06 | [20](20-viec-O07-sanh-va-choi-chung.md) | Chưa làm |
-| O08 | Máy chủ ghi kết quả, chống sửa số | O07 | [21](21-viec-O08-may-chu-ghi-ket-qua.md) | Chưa làm |
-| O09 | Đưa máy chủ trận lên mạng, đo tải | O08 | [22](22-viec-O09-dua-may-chu-len-mang.md) | Chưa làm |
+| T06 | Khu nối nhau, cổng, bãi quái, bản đồ nhỏ | T01 | [24](24-viec-T06-khu-va-cong.md) | Chưa làm |
+| T07 | Nhân vật phụ và hộp thoại | T06 | [25](25-viec-T07-nhan-vat-phu.md) | Chưa làm |
+| T02 | Tu vi, lên kỳ, chỉ số theo cảnh giới | T06 | [11](11-viec-T02-tu-vi-canh-gioi.md) | Chưa làm |
+| T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chưa làm |
+| T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chưa làm |
+| T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chưa làm |
+| T16 | Chương đầu: U Nguyên, Hoàng Sa, Hải Châu | T14 | viết khi tới lượt, nội dung ở [09](09-noi-dung-truyen.md) | Chưa làm |
+| T03 | Đột phá và Thiên Kiếp lên Trúc Cơ | T14 | [12](12-viec-T03-thien-kiep.md) | Chưa làm |
 
-## Chặng 3: chương đầu
+## Chặng 3: đưa lên mạng
 
-Xong khi người mới chơi hết Luyện Khí mà không cần ai chỉ. Mọi việc ở đây phải chạy được cả khi chơi một mình lẫn trong phòng.
+Xong khi 5 người được mời chơi 3 ngày, đổi máy vẫn còn nhân vật.
+
+| Mã | Việc | Cần xong trước | Gói việc | Trạng thái |
+| --- | --- | --- | --- | --- |
+| O02 | Nhân vật trên mạng, đạo hiệu, đồng bộ nhiều máy | O01, T15 | [15](15-viec-O02-nhan-vat-tren-mang.md) | Chưa làm |
+| O03 | Đưa lên mạng, chạy thử kín, xóa tài khoản | O02, T14 | [16](16-viec-O03-ban-thu-kin.md) | Chưa làm |
+| T05 | Đo trên điện thoại thật, hạ hiệu ứng khi máy yếu | O03 | viết khi tới lượt | Chưa làm |
+
+## Chặng 4: thế giới chung
+
+Xong khi 10 người thử kín cùng ở trong một thế giới cả buổi không phải khởi động lại máy chủ. Các gói O04 tới O09 viết cho phòng 4 người đánh theo đợt, **phải viết lại theo khu trước khi giao**; phần nào còn dùng được ghi ở đầu mỗi gói.
+
+| Mã | Việc | Cần xong trước | Gói việc | Trạng thái |
+| --- | --- | --- | --- | --- |
+| O04 | Nhiều nhân vật trong một khu, sửa bên trong lõi | O03 | [17](17-viec-O04-nhieu-nhan-vat.md) | Chưa làm |
+| O05 | Luật đánh chung, tổ đội | O04 | [18](18-viec-O05-luat-danh-chung.md), viết lại | Chưa làm |
+| O06 | Máy chủ thế giới, mỗi khu một phòng | O05 | [19](19-viec-O06-may-chu-tran.md), viết lại | Chưa làm |
+| O07 | Thấy nhau trong khu, mời tổ đội | O06 | [20](20-viec-O07-sanh-va-choi-chung.md), viết lại | Chưa làm |
+| O08 | Máy chủ giữ tu vi, nhiệm vụ, đồ; chống sửa số | O07 | [21](21-viec-O08-may-chu-ghi-ket-qua.md), viết lại | Chưa làm |
+| O09 | Đưa máy chủ lên mạng, đo tải | O08 | [22](22-viec-O09-dua-may-chu-len-mang.md) | Chưa làm |
+
+## Chen vào khi rảnh
 
 | Mã | Việc | Cần xong trước | Chờ nội dung | Trạng thái |
 | --- | --- | --- | --- | --- |
-| T02 | Tu vi, lên kỳ, chỉ số theo cảnh giới, quái theo cảnh giới. [Gói 11](11-viec-T02-tu-vi-canh-gioi.md) | O08 | Không | Chưa làm |
-| T03 | Đột phá và Thiên Kiếp lên Trúc Cơ. [Gói 12](12-viec-T03-thien-kiep.md) | T02 | Không | Chưa làm |
 | T04 | Cài đặt: âm lượng, độ rung, cỡ nút cảm ứng, đổi phím | T01 | Không | Chưa làm |
-| T06 | Bản đồ nhiều khu, cổng chuyển khu, bản đồ nhỏ | O08 | Không | Chưa làm |
-| T07 | Nhân vật phụ và hộp thoại, đọc lời thoại từ file | T06 | Không, dùng chữ mẫu | Chưa làm |
-| T08 | Nhiệm vụ 6 kiểu mục tiêu, bảng Hệ Thống | T07 | Không, dùng chữ mẫu | Chưa làm |
-| T09 | Rơi đồ, túi đồ, 8 ô trang bị, phẩm cấp | T02 | Tên trang bị | Chưa làm |
+| T09 | Rơi đồ, túi đồ, 8 ô trang bị, phẩm cấp | T14 | Tên trang bị | Chưa làm |
 | T10 | Vũ khí bản mệnh | T09 | Không | Chưa làm |
-| T11 | Thêm 1 tinh anh và 2 loại quái mỗi vùng | T02 | Tên yêu thú | Chưa làm |
-| T12 | Nhạc nền theo vùng và lúc đánh boss | T04 | Không | Chưa làm |
+| T11 | Thêm 1 tinh anh và 2 loại quái mỗi đại lục | T14 | Tên yêu thú | Chưa làm |
+| T12 | Nhạc nền theo khu và lúc đánh trùm | T04 | Không | Chưa làm |
 | T13 | Nhân vật nữ | | Dáng nhân vật | Chưa làm |
-| T14 | Ghép chương đầu: khu, nhân vật phụ, nhiệm vụ, lời thoại | T06, T07, T08 | **Có**, xem [09](09-noi-dung-truyen.md) | Chưa làm |
+| T17 | Lỗi nhỏ của bản lưu hỏng, xem dưới | T01 | Không | Chưa làm |
+
+**T17**, sửa kèm một việc khác được, ở `src/save/store.ts`, `src/ui/saves.ts`:
+
+1. Ô còn `lkk.oX.hong` cũ khác bản đang hỏng và máy không ghi được: "Tải bản hỏng về" tải nhầm bản cũ. Phải tải bản đang nằm trong `lkk.oX`.
+2. Máy không ghi được: tải bản hỏng về rồi mà "Bỏ, chơi mới" vẫn bị chặn. Đã tải về trong lần mở này thì cho bỏ, sau khi hỏi lại.
+3. Ở 360 × 640, lời nhắc nằm ngoài màn hình. Phải cuộn tới lời nhắc.
+4. Điện thoại dọc: nút "Âm: bật" đè khoảng 7 điểm ảnh lên thanh máu.
 
 ## Trước khi mở công khai
 
@@ -61,4 +81,4 @@ Chưa xong P01 và P02 thì chỉ chạy thử kín. Lý do ở mục giấy ph�
 
 ## Để sau
 
-Trúc Cơ trở lên, rèn đúc, Linh Giới Châu, Thí Luyện Tháp, 6 vũ khí còn lại, dị thuộc tính, bảng xếp hạng, kết bạn, tông môn, bản đồ chung đông người. Thiết kế có sẵn ở [00](00-thiet-ke-tong-the.md). Không làm chợ giữa người chơi.
+Trúc Cơ trở lên, rèn đúc, Linh Giới Châu, Thí Luyện Tháp (dùng lại chế độ 5 đợt), 6 vũ khí còn lại, dị thuộc tính, bảng xếp hạng, kết bạn, tông môn, bản đồ chung đông người. Thiết kế có sẵn ở [00](00-thiet-ke-tong-the.md). Không làm chợ giữa người chơi.

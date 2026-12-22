@@ -1,48 +1,156 @@
 # Nội dung truyện
 
-Phần này do thầy Bằng và tác giả điền. AI không tự viết. Thiếu mục nào thì code để `TODO-NOI-DUNG`.
+Nơi duy nhất ghi tên riêng, cốt truyện, nhân vật phụ, nhiệm vụ. Code lấy chữ từ đây, không tự thêm tên mới. Thiếu gì thì để `TODO-NOI-DUNG` và ghi vào `HANDOFF-LOG.md`.
+
+Thầy Bằng quyết định ngày 22/12/2026: mở đầu ở Việt Long Tinh; **chọn đại lục nào thì làm nhiệm vụ của đại lục đó**; truyện không nói rõ địa điểm thì được tự đặt tên.
+
+Cột "Nguồn" dùng ba chữ:
+
+- **Truyện**: có trong truyện hoặc wiki độc giả, link ở cuối file.
+- **Suy ra**: ghép từ vài chỗ trong truyện, chưa thấy câu nói thẳng.
+- **Tự đặt**: game đặt, tác giả cần xem để khỏi trùng hay trái truyện.
 
 ## Đã chốt
 
-- Mở đầu ở Việt Long Tinh, chia thành nhiều đại lục, người chơi chọn đại lục xuất phát.
-- Người chơi là một tu sĩ riêng, sống cùng thời với Lạc Nam.
+- Người chơi là một tu sĩ riêng, sống cùng thời với Lạc Nam. Không ai đóng vai Lạc Nam.
 - Bản đầu đi tới hết Độ Kiếp.
 - Bỏ toàn bộ nội dung 18+.
+- Lúc tạo nhân vật chỉ chọn: đại lục, xuất thân, đại đạo, linh căn. Vũ khí và mọi thứ khác chơi mới có.
 - Tên vũ khí dùng từ Hán Việt: ý cảnh, uy lực, loại binh khí. Ví dụ Thái Hư Lưu Quang Kiếm.
 
-## Tên tạm đang nằm trong game
+## Bốn đại lục
 
-| Mã | Tên tạm | Tên thật trong truyện |
+Mã vùng cũ giữ nguyên vì nằm trong bản lưu của người chơi.
+
+| Mã | Đại lục | Cảnh vật | Điều có trong truyện | Nguồn |
+| --- | --- | --- | --- | --- |
+| `tuyet` | Băng Thiên Đại Lục | Tuyết, hồ băng | Nơi truyện mở đầu. Thiên Sơn Tiên Cảnh và Băng Huyền Đế Quốc là hai thế lực Cửu Cấp, Lạc Gia là Bát Cấp | Tên và thế lực: Truyện. Tuyết: Suy ra |
+| `truc` | U Nguyên Đại Lục | Bình nguyên hoang, cổ thụ, đêm dài hơn ngày | Yêu thú chiếm khoảng chín phần sự sống, người ở rất ít | Truyện |
+| `viem` | Hoàng Sa Đại Lục | Sa mạc | Bạch Sa Hoàng Triều, Đại Địa Bộ Lạc | Tên và thế lực: Truyện. Hai thế lực này nằm ở Hoàng Sa: Suy ra |
+| `dao` | Hải Châu Đại Lục | Biển lớn, quần đảo | Tinh Linh Đảo, quần đảo Nga Mỹ | Tên và cảnh: Truyện. Hai địa danh này nằm ở Hải Châu: Suy ra |
+
+**Tên "Hoàng Sa Đại Lục" cần thầy cân nhắc:** trùng tên quần đảo Hoàng Sa. Khi xin phép phát hành, bản đồ và địa danh bị soi rất kỹ. Trong lúc chờ, tên này chỉ nằm ở một chỗ trong dữ liệu để đổi được ngay, và không vẽ bản đồ thế giới giống bản đồ thật.
+
+## Các khu của chương đầu
+
+Mỗi đại lục bốn khu nối tiếp: chỗ ở an toàn, đồng hoang, nơi hiểm, hang ổ của linh thú.
+
+| Đại lục | Khu 1, có vùng an toàn | Khu 2 | Khu 3 | Khu 4, có trùm |
+| --- | --- | --- | --- | --- |
+| Băng Thiên | Tuyết Khê Thôn | Hàn Uyên Tuyết Nguyên | Băng Phách Động | Bạch Hổ Nhai |
+| U Nguyên | Đăng Hỏa Trại | Thanh Lam Trúc Hải | Cổ Mộc Khư | Thương Long Đàm |
+| Hoàng Sa | Nguyệt Tuyền Trấn | Xích Sa Viêm Cốc | Trầm Sa Cổ Thành | Chu Tước Đài |
+| Hải Châu | Vọng Triều Ngư Thôn | Thương Lãng Vân Đảo | Trầm Chu Loan | Huyền Vũ Tiều |
+
+Cả 16 tên: Tự đặt. Bốn tên ở cột Khu 2 đã có trong game từ trước. Tên quái và trùm giữ như `src/data/regions.ts`.
+
+## Mạch chung của chương đầu (Tự đặt)
+
+Bốn đại lục, bốn linh thú canh giữ: Bạch Hổ, Thương Long, Chu Tước, Huyền Vũ. Chúng vốn che chở cho người quanh vùng, gần đây đồng loạt hóa cuồng. Người chơi đi tìm lý do ở quê mình, đánh bại linh thú và thấy trong vết thương của nó một mẩu **Huyết tinh** không thuộc về Việt Long Tinh.
+
+Một người khách áo tím xuất hiện ở cuối chương của cả bốn nơi, nhận ra Huyết tinh, bảo người chơi lên Trúc Cơ rồi hãy hỏi tiếp. Nhờ vậy người chơi từ bốn đại lục cầm bốn mẩu của cùng một bí mật, chương sau có lý do để gặp nhau.
+
+Mạch này chuẩn bị cho Huyết Hoàng Địa, thế lực đánh vào Việt Long Tinh ở khoảng chương 404 tới 473 của truyện. Chương đầu **không** nhắc tên đó.
+
+**Hệ Thống:** thức tỉnh sau khi người chơi thắng trận đầu bằng tay không. Nó xưng "Hệ Thống", gọi người chơi là "ký chủ", nói ngắn, lạnh, hơi châm chọc.
+
+## Nhân vật phụ (Tự đặt)
+
+Cột Hình là số file trong `cong-cu/hinh/nguon/jade-pass/locals/`.
+
+| Mã | Tên | Ở | Vai trò | Tính cách | Gọi người chơi | Hình |
+| --- | --- | --- | --- | --- | --- | --- |
+| `hanbatung` | Hàn Bá Tùng | Tuyết Khê Thôn | Trưởng thôn, cứu người chơi trong tuyết | Điềm đạm, lo xa | cháu | 0 |
+| `thachdainguu` | Thạch Đại Ngưu | Tuyết Khê Thôn | Thợ rèn | Nói to, tốt bụng | chú em | 1 |
+| `bachtocam` | Bạch Tố Cầm | Tuyết Khê Thôn | Thầy thuốc | Dịu nhưng nghiêm | đạo hữu | 4 |
+| `tieutuyet` | Tiểu Tuyết | Tuyết Khê Thôn, rồi Tuyết Nguyên | Cháu gái trưởng thôn | Gan, hay tò mò | anh/chị | 9 |
+| `tieuve` | Tiêu Vệ | Hàn Uyên Tuyết Nguyên | Lính tuần của Băng Huyền Đế Quốc | Khô khan, đúng phép | ngươi | 13 |
+| `macba` | Mặc lão bà | Đăng Hỏa Trại | Người giữ đèn | Ít nói, nhớ mọi người đã mất | con | 10 |
+| `lucthanh` | Lục Thanh | Đăng Hỏa Trại | Thợ săn trẻ | Nóng nảy, trọng lời hứa | huynh đệ | 7 |
+| `vantukinh` | Văn Tử Kính | Thanh Lam Trúc Hải | Học giả ghi chép yêu thú | Lơ đãng, say mê | các hạ | 5 |
+| `dautu` | Đậu Tử | Đăng Hỏa Trại | Trẻ mồ côi | Lém lỉnh | đại ca/đại tỷ | 8 |
+| `sathuaan` | Sa Thừa Ân | Nguyệt Tuyền Trấn | Quan trấn của Bạch Sa Hoàng Triều | Khách sáo, giấu chuyện | vị này | 6 |
+| `matamlo` | Mã Tam Lộ | Nguyệt Tuyền Trấn | Lái buôn | Lanh lợi, tính từng đồng | khách quan | 11 |
+| `nguyetvan` | Nguyệt Vãn | Nguyệt Tuyền Trấn | Người gảy đàn, thuộc chuyện xưa | Trầm, hay nói bằng điển tích | người lữ hành | 12 |
+| `dolaocan` | Đỗ Lão Căn | Nguyệt Tuyền Trấn | Người đào giếng | Cục mịch, thật thà | cậu/cô | 3 |
+| `hailaotu` | Hải Lão Tứ | Vọng Triều Ngư Thôn | Ngư ông già nhất thôn | Vui, hay kể quá lên | cháu | 15 |
+| `trieutamnuong` | Triệu Tam Nương | Vọng Triều Ngư Thôn | Chủ quán, chồng mất tích ngoài khơi | Cứng cỏi | em | 2 |
+| `lotruongphuc` | Lỗ Trường Phúc | Vọng Triều Ngư Thôn | Thợ đóng thuyền | Kỹ tính | người anh em | 1 |
+| `tieungu` | Tiểu Ngư | Vọng Triều Ngư Thôn | Con của Tam Nương | Tin là cha còn sống | anh/chị | 8 |
+| `aotim` | Khách áo tím | Khu 4 của cả bốn đại lục | Người biết về Huyết tinh | Bí ẩn, không nói tên | tiểu tu sĩ | 14 |
+
+## Nhiệm vụ chính, Luyện Khí
+
+Mỗi đại lục 6 nhiệm vụ, làm lần lượt. Tu vi thưởng: 60, 120, 200, 260, 320, 360, cộng 1.320. Mở khóa vũ khí và chiêu: [27](27-viec-T15-khoi-dau-trang-tay.md).
+
+### Băng Thiên, mã `bt1` tới `bt6`
+
+| Mã | Tên | Giao | Phải làm | Chuyện gì xảy ra |
+| --- | --- | --- | --- | --- |
+| `bt1` | Tỉnh giữa gió tuyết | Hàn Bá Tùng | Nói chuyện với Bạch Tố Cầm | Người chơi tỉnh dậy trong thôn, không có gì trong tay. Được cho bình hồi sinh lực |
+| `bt2` | Sói xuống thôn | Thạch Đại Ngưu | Hạ 3 Sương Nha Lang gầy ở bìa thôn, bằng tay không | Hệ Thống thức tỉnh, tặng quà tân thủ |
+| `bt3` | Dấu chân nhỏ | Hàn Bá Tùng | Tới Tuyết Nguyên, tìm Tiểu Tuyết, hạ 10 Sương Nha Lang | Cô bé đi tìm con sói từng làm bạn với mình, giờ nó không nhận ra ai |
+| `bt4` | Hàn tinh | Tiêu Vệ | Nhặt 6 hàn tinh, hạ 8 Hàn Thạch Khôi | Đế quốc thu hàn tinh làm thuế, mỏ hàn tinh lại tự sống dậy thành khôi lỗi |
+| `bt5` | Tiếng gọi trong động | Bạch Tố Cầm | Vào Băng Phách Động, hạ 12 Huyễn Kính Yêu, tới cuối động | Trong gương băng thấy Bạch Hổ bị ai đó đâm |
+| `bt6` | Bạch Hổ Nhai | Hàn Bá Tùng | Hạ Hàn Uyên Bạch Hổ | Rút Huyết tinh, Bạch Hổ tỉnh lại rồi bỏ đi. Khách áo tím xuất hiện |
+
+### U Nguyên, mã `un1` tới `un6`
+
+| Mã | Tên | Giao | Phải làm | Chuyện gì xảy ra |
+| --- | --- | --- | --- | --- |
+| `un1` | Ngọn đèn cuối trại | Mặc lão bà | Thắp 3 ngọn đèn quanh trại | Ở đây tắt đèn là chết. Được cho bình hồi sinh lực |
+| `un2` | Thứ rình ngoài hàng rào | Lục Thanh | Hạ 3 Thanh Phong Đường Lang non, bằng tay không | Hệ Thống thức tỉnh, tặng quà tân thủ |
+| `un3` | Dầu trúc | Mặc lão bà | Nhặt 6 ống dầu trúc ở Trúc Hải, hạ 10 Đường Lang | Dầu cạn dần, trúc sinh dầu cũng đang chết |
+| `un4` | Người ghi chép | Văn Tử Kính | Hạ 8 Trúc Mộc Tinh, nói chuyện với Văn Tử Kính | Sổ ghi: yêu thú đang bỏ chạy về một hướng, tránh xa đầm nước |
+| `un5` | Cổ Mộc Khư | Lục Thanh | Hạ 12 Quỷ Diện Đăng, tới gốc cây cổ thụ | Những chiếc đèn tắt của trại biến thành yêu |
+| `un6` | Thương Long Đàm | Mặc lão bà | Hạ Thanh Lam Thương Long | Rút Huyết tinh, đầm trong lại. Khách áo tím xuất hiện |
+
+### Hoàng Sa, mã `hs1` tới `hs6`
+
+| Mã | Tên | Giao | Phải làm | Chuyện gì xảy ra |
+| --- | --- | --- | --- | --- |
+| `hs1` | Gáo nước đầu tiên | Đỗ Lão Căn | Nói chuyện với Sa Thừa Ân | Giếng trấn cạn từng ngày. Được cho bình hồi sinh lực |
+| `hs2` | Bọ cạp trong kho | Mã Tam Lộ | Hạ 3 Dung Giáp Hạt nhỏ, bằng tay không | Hệ Thống thức tỉnh, tặng quà tân thủ |
+| `hs3` | Đoàn buôn mất tích | Mã Tam Lộ | Tới Viêm Cốc, nhặt 5 kiện hàng, hạ 10 Dung Giáp Hạt | Hàng còn nguyên, chỉ người biến mất |
+| `hs4` | Điều quan trấn giấu | Sa Thừa Ân | Hạ 8 Xích Diện La Sát, nói chuyện với Nguyệt Vãn | Giếng cạn vì mạch nước bị rút về cổ thành |
+| `hs5` | Trầm Sa Cổ Thành | Nguyệt Vãn | Hạ 12 Hỏa Diện Đăng, mở cửa tháp giữa thành | Tìm thấy đoàn buôn còn sống, và lông Chu Tước cháy đen |
+| `hs6` | Chu Tước Đài | Đỗ Lão Căn | Hạ Xích Sa Chu Tước | Rút Huyết tinh, nước về giếng. Khách áo tím xuất hiện |
+
+### Hải Châu, mã `hc1` tới `hc6`
+
+| Mã | Tên | Giao | Phải làm | Chuyện gì xảy ra |
+| --- | --- | --- | --- | --- |
+| `hc1` | Dạt vào bờ | Hải Lão Tứ | Nói chuyện với Triệu Tam Nương | Sóng đưa người chơi vào bãi. Được cho bình hồi sinh lực |
+| `hc2` | Heo rừng phá lưới | Lỗ Trường Phúc | Hạ 3 Thiết Giáp Trư con, bằng tay không | Hệ Thống thức tỉnh, tặng quà tân thủ |
+| `hc3` | Gỗ đóng thuyền | Lỗ Trường Phúc | Nhặt 6 khúc gỗ ở Vân Đảo, hạ 10 Thiết Giáp Trư | Trong gỗ dạt có mảnh thuyền của chồng Tam Nương |
+| `hc4` | Dưới mặt nước | Triệu Tam Nương | Hạ 8 Tử Hải Chương Yêu, nói chuyện với Tiểu Ngư | Tiểu Ngư kể đêm nào cũng thấy người đi trên bãi |
+| `hc5` | Trầm Chu Loan | Triệu Tam Nương | Hạ 12 U Minh Cương Thi, tìm nhật ký thuyền | Người mất tích đã thành cương thi. Nhật ký kể con rùa lớn từng dẫn thuyền về, rồi quay ra đâm thuyền |
+| `hc6` | Huyền Vũ Tiều | Hải Lão Tứ | Hạ Thương Lãng Huyền Vũ | Rút Huyết tinh, sóng yên. Khách áo tím xuất hiện |
+
+### Nhiệm vụ phụ và Hệ Thống giao
+
+- **Phụ:** mỗi đại lục 3 việc, mỗi việc 100 tu vi, do nhân vật ít xuất hiện ở tuyến chính giao. Viết trong gói T14 và T16.
+- **Hệ Thống giao**, chung cho cả bốn đại lục, mỗi việc 70 tu vi và 1 điểm Hệ Thống:
+
+| Mã | Tên | Phải làm |
 | --- | --- | --- |
-| Tên game | Linh Khư Ký | |
-| `tuyet` | Hàn Uyên Tuyết Nguyên | |
-| `truc` | Thanh Lam Trúc Hải | |
-| `viem` | Xích Sa Viêm Cốc | |
-| `dao` | Thương Lãng Vân Đảo | |
+| `ht1` | Ký chủ quá chậm | Lướt né xuyên qua đòn của quái 5 lần |
+| `ht2` | Đa căn đa phúc | Kích 5 phản ứng linh căn. Đơn linh căn thì đổi thành ra 5 đòn kết chuỗi |
+| `ht3` | Không một vết xước | Hạ 10 quái liền không mất sinh lực |
 
-Tên quái và boss của từng vùng ở `src/data/regions.ts`.
+Tổng tu vi từ nhiệm vụ: 1.320 + 300 + 210 = 1.830, đúng một nửa số cần để đầy Luyện Khí (3.660). Nửa kia từ quái.
 
-## Cần điền cho chương đầu
+## Chờ tác giả hoặc thầy
 
-1. **Các đại lục của Việt Long Tinh:** tên, cảnh vật, thế lực, ứng với vùng nào ở bảng trên.
-2. **Chương đầu diễn ra ở đâu**, tối đa 4 khu nối nhau (ví dụ làng, rừng, hang, sơn môn).
-3. **Đoạn mở đầu:** 5 tới 10 câu, kể người chơi là ai, vì sao bước vào tu hành, gặp ai đầu tiên.
-4. **Nhân vật phụ, 3 tới 5 người:** tên, vai trò, tính cách, cách xưng hô, 3 câu nói mẫu.
-5. **Năm nhiệm vụ chính:** mỗi cái một dòng, dùng một trong sáu kiểu: hạ quái, thu thập, nói chuyện, đến nơi, đạt cảnh giới, thắng boss.
-6. **Boss cuối chương:** tên, vì sao phải đánh.
-7. **Yêu thú, công pháp, trang bị** của đoạn này: danh sách tên.
+1. Tên "Hoàng Sa Đại Lục": giữ, đổi, hay chỉ gọi tắt.
+2. Hệ Thống của người chơi có quan hệ gì với Hệ Thống Bá Chủ của Lạc Nam.
+3. Bạch Sa Hoàng Triều, Đại Địa Bộ Lạc có đúng ở Hoàng Sa không; Tinh Linh Đảo, quần đảo Nga Mỹ có đúng ở Hải Châu không.
+4. Các tên Tự đặt có trùng nhân vật hay địa danh nào trong truyện không.
+5. Mạch Huyết tinh có trái truyện không.
+6. Chương đầu xảy ra trước hay sau khi Lạc Nam rời Lạc Gia. Chưa rõ thì **không nhắc tên Lạc Nam** trong lời thoại.
 
-## Mẫu một nhân vật phụ
+## Nguồn
 
-```
-Tên:
-Vai trò:
-Tính cách:
-Xưng hô với người chơi:
-Câu nói mẫu:
--
--
--
-Có trong truyện ở chương:
-Tác giả đã duyệt: có / chưa
-```
+- [Wiki độc giả, trang Lạc Nam](https://con-duong-ba-chu-akayhau.fandom.com/vi/wiki/L%E1%BA%A1c_Nam): thứ tự các đại lục. Chỉ đọc được đoạn trích trong kết quả tìm kiếm, chưa mở được cả trang.
+- conduongbachu.com, [chương 1](https://conduongbachu.com/chuong-1-hai-so-phan/), [96](https://conduongbachu.com/chuong-96-xam-nhap-u-nguyen/), [306](https://conduongbachu.com/chuong-306-sa-mac-no/), [404](https://conduongbachu.com/chuong-404-tran-dau-bai/): thế lực, cảnh vật. Đọc qua bản tóm tắt tự động, nên đối chiếu lại với truyện.
+- Tên chương 184 "Quần đảo Nga Mỹ", 243 "Đến Tinh Linh Đảo": danh sách chương của cùng trang.

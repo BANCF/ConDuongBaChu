@@ -1,5 +1,7 @@
 # O08: máy chủ ghi kết quả
 
+> **Đổi ngày 22/12/2026, game thành thế giới chung ([23](23-the-gioi.md)).** Gói này viết cho phòng 4 người đánh theo đợt, chưa giao được. Còn dùng được cách phân quyền và chống cộng đôi. Viết lại: ghi theo tu vi, nhiệm vụ, đồ, vị trí thay cho kết quả từng trận.
+
 Cần O07 xong trước. Đọc [13](13-kien-truc-online.md). Xong việc này thì tu vi, đồ, bảng xếp hạng mới có nền để làm.
 
 ## Việc cần làm

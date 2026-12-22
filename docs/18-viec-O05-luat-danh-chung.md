@@ -1,5 +1,7 @@
 # O05: luật đánh chung
 
+> **Đổi ngày 22/12/2026, game thành thế giới chung ([23](23-the-gioi.md)).** Gói này viết cho phòng 4 người đánh theo đợt, chưa giao được. Còn dùng được phần chọn mục tiêu, gục, cứu, phản ứng chung cho phòng trùm của tổ đội. Viết lại: ở khu chung quái không nhân sinh lực theo số người, ai có đánh trúng đều được tu vi và tính nhiệm vụ.
+
 Cần O04 xong trước. Đọc [13](13-kien-truc-online.md).
 
 ## Việc cần làm

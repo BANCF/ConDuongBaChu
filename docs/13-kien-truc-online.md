@@ -1,12 +1,20 @@
 # Kiến trúc online
 
-Đọc file này trước mọi việc mã O. Thầy Bằng duyệt hướng đi ngày 22/12/2026: có tài khoản trước, chơi chung sau, xong online mới thêm tính năng.
+Đọc file này trước mọi việc mã O. Thầy Bằng duyệt hướng đi ngày 22/12/2026: có tài khoản trước, chơi chung sau. Cùng ngày thầy chốt thêm: game là **một thế giới theo cốt truyện**, nên dựng thế giới ([23](23-the-gioi.md)) xen giữa hai phần đó.
 
 ## Người chơi đi qua đâu
 
-Mở trang → đăng nhập Google → chọn hoặc tạo nhân vật (3 nhân vật mỗi tài khoản, có đạo hiệu) → chơi một mình hoặc vào phòng 2 đến 4 người.
+Mở trang → đăng nhập Google → chọn hoặc tạo nhân vật (3 nhân vật mỗi tài khoản, có đạo hiệu) → vào khu đầu tiên của đại lục đã chọn, thấy những người khác đang ở cùng khu.
 
 Vẫn giữ "Chơi thử không cần tài khoản". Dữ liệu chơi thử nằm trên máy như T01, đăng nhập rồi thì được mời đưa lên tài khoản.
+
+## Thế giới chung
+
+- Mỗi khu là một phòng trên máy chủ. Mục tiêu 20 người một bản của khu, đông hơn thì mở bản thứ hai. **Số 20 chưa đo**, O04 đo rồi chốt.
+- Qua cổng là chuyển phòng. Máy chủ giữ vị trí, tu vi, nhiệm vụ.
+- Khu có trùm và đoạn cốt truyện: phòng riêng cho một người hoặc tổ đội tối đa 4.
+- Nhiệm vụ, mở khóa, lời thoại là của từng người.
+- Trong tài liệu cũ, "trận" và "phòng 4 người" nay hiểu là "khu".
 
 ## Các phần
 
@@ -16,7 +24,7 @@ Vẫn giữ "Chơi thử không cần tài khoản". Dữ liệu chơi thử n�
 | Tài khoản và dữ liệu | Đăng nhập, bảng nhân vật, quyền đọc ghi | Supabase | Postgres |
 | Máy chủ trận | Chạy `src/core`, quyết định ai trúng, ai thắng | Máy chủ Node chạy liên tục | Colyseus |
 
-- Chặng 1 chỉ cần hai phần đầu. Chặng 2 thêm máy chủ trận.
+- Chặng 1 tới 3 chỉ cần hai phần đầu. Chặng 4 thêm máy chủ.
 - Trang game nói chuyện thẳng với Supabase, chỉ thấy dữ liệu của mình nhờ quyền theo dòng (RLS).
 - Máy chủ trận dùng **đúng một bản** `src/core`, `src/combat`, `src/skills`, `src/data` với trang game. Không chép ra bản thứ hai.
 
@@ -28,7 +36,7 @@ Vẫn giữ "Chơi thử không cần tài khoản". Dữ liệu chơi thử n�
 | Đạo hiệu | Trang game, một lần lúc tạo | Không trùng nhau |
 | Thắng, thua, tu vi, cảnh giới, đồ | **Chỉ máy chủ trận**, từ O08 | Trang game gửi lên cũng không được ghi |
 
-Trước O08, số trận thắng trong bản lưu là do máy người chơi tự ghi, sửa được. Vì vậy chưa làm bảng xếp hạng và T02 (tu vi) phải đợi O08.
+Trước O08, mọi tiến trình trong bản lưu là do máy người chơi tự ghi, sửa được. Chấp nhận trong lúc thử kín, và chưa làm bảng xếp hạng. Khi có máy chủ (O08), thầy chọn: xóa tiến trình thử kín hay giữ lại.
 
 ## Vì sao lõi hiện tại dùng được
 
@@ -56,7 +64,7 @@ Còn thiếu: một trận mới có đúng một nhân vật (`game.p`), khí �
 
 | Điều | Nói gì | Ảnh hưởng tới game |
 | --- | --- | --- |
-| 37 | Nhiều người chơi tương tác qua máy chủ là G1. Chỉ tương tác với máy chủ là G2 | Chặng 1 giống G2, chặng 2 giống G1 |
+| 37 | Nhiều người chơi tương tác qua máy chủ là G1. Chỉ tương tác với máy chủ là G2 | Chặng 1 tới 3 giống G2, chặng 4 giống G1 |
 | 39, 43 | G1 cần giấy phép và quyết định phát hành từng game | Cấp cho doanh nghiệp |
 | 48, 52 | G2 cần giấy chứng nhận và giấy xác nhận từng game | Cũng cấp cho doanh nghiệp |
 | 39, 48, 56 | Lưu họ tên, ngày sinh, số di động Việt Nam, xác thực bằng số đó. Dưới 16 tuổi thì cha mẹ đăng ký | Đăng nhập Google là chưa đủ khi mở công khai |

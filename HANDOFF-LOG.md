@@ -11,6 +11,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-22, kế hoạch thế giới, Claude, Chờ duyệt nội dung
+- Đã làm: thầy chốt game là thế giới theo cốt truyện, chọn đại lục nào thì có nhiệm vụ của đại lục đó, khởi đầu trắng tay. Viết lại `docs/08`, `docs/09`; thêm `docs/23` tới `docs/28`; sửa phụ thuộc ở `docs/11`, `12`, `13`, `15`, `16`; ghi chú phải viết lại ở `docs/17` tới `docs/21`.
+- Kiểm: chỉ có tài liệu, không đụng `src/`.
+- Tự quyết định: ghép 4 vùng cũ với 4 đại lục; tên khu, nhân vật phụ, nhiệm vụ; mọi số ghi "đề xuất".
+- Đề xuất, chờ thầy: 6 câu ở mục "Chờ tác giả hoặc thầy" của `docs/09`. Việc kế tiếp cho Anti: O01.
+
 ## 2026-12-22, T01 (sửa sau trả lại), Gemini Neon, Chờ duyệt
 - Đã làm: sửa đúng 3 lỗi trả lại trên nhánh `viec/T01-luu-tien-trinh`:
   1. Bản lưu hỏng (`src/save/store.ts`, `src/ui/saves.ts`): theo dõi `backedUp` trên trạng thái `corrupt` và `hasCorruptBackup` trên trạng thái `empty`; thêm `discardCorruptSlot()` kiểm chắc `lkk.oX.hong` trùng nguyên văn trước khi xóa `lkk.oX`, chưa sao lưu được thì giữ nguyên `lkk.oX` và nhắc tải bản hỏng về trước; ô trống còn `lkk.oX.hong` vẫn hiện nút "Tải bản hỏng về".

@@ -1,5 +1,7 @@
 # O07: sảnh và chơi chung trên màn hình
 
+> **Đổi ngày 22/12/2026, game thành thế giới chung ([23](23-the-gioi.md)).** Gói này viết cho phòng 4 người đánh theo đợt, chưa giao được. Còn dùng được phần đoán trước, làm mượt, câu nói có sẵn. Bỏ phòng chờ bằng mã, thay bằng mời tổ đội trong khu.
+
 Cần O06 xong trước. Đọc [13](13-kien-truc-online.md).
 
 ## Việc cần làm

@@ -1,5 +1,7 @@
 # O06: máy chủ trận
 
+> **Đổi ngày 22/12/2026, game thành thế giới chung ([23](23-the-gioi.md)).** Gói này viết cho phòng 4 người đánh theo đợt, chưa giao được. Còn dùng được phần vé vào, kiểm tin, giới hạn tốc độ, đóng gói. Viết lại: phòng là khu, chuyển khu, chỉ gửi những gì ở gần, giữ chỗ khi mất mạng.
+
 Cần O05 xong trước. Đọc [13](13-kien-truc-online.md).
 
 ## Việc cần làm

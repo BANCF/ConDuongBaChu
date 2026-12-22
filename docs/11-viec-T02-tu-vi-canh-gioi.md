@@ -1,8 +1,8 @@
 # T02: tu vi và cảnh giới
 
-Cần O08 xong trước.
+Cần T06 xong trước. Đọc [23](23-the-gioi.md).
 
-**Đổi ngày 22/12/2026 vì làm online trước:** người đã đăng nhập thì tu vi do máy chủ trận tính và ghi vào `character_progress`, người chơi thử thì ghi vào bản lưu trên máy. Cùng một công thức trong `src/core/progress.ts`. Trận chung: mỗi người nhận tu vi theo cảnh giới của mình, quái theo người cao nhất trong phòng (đề xuất, chờ thầy chốt khi tới lượt).
+**Đổi ngày 22/12/2026 vì dựng thế giới trước:** tu vi tính trên máy người chơi, ghi vào `progress` của bản lưu. Người chơi tự sửa được, chấp nhận trong lúc thử kín; từ O08 máy chủ tính lại bằng đúng `src/core/progress.ts`. Vì vậy chưa làm bảng xếp hạng.
 
 ## Việc cần làm
 
@@ -39,7 +39,7 @@ Hệ số chỉ số: `2,2^(bậc − 1) × (1 + 0,18 × (kỳ − 1))`, nhân v
 - Boss cho gấp 10 quái thường. Thắng trận thưởng thêm bằng 5 quái thường. Thua vẫn giữ tu vi đã nhặt.
 - Tốc độ nhận theo số linh căn: 1 linh căn 100%, 2 là 85%, 3 là 72%. Làm tròn khi cộng, không làm tròn từng con.
 - Áp chế khi đánh kẻ cao hơn n đại cảnh: gây ra × `max(0,2 ; 1 − 0,35n)`, nhận vào × `(1 + 0,35n)`. Thấp hơn thì không đổi.
-- Quái trong trận theo đúng cảnh giới và kỳ của người chơi lúc vào trận.
+- Quái trong thế giới theo cảnh giới ghi ở từng bãi (`Pack.realm`, `Pack.stage`), không chạy theo người chơi. Riêng chế độ `fight` cũ: theo người chơi lúc vào trận.
 - Lên kỳ giữa trận: hồi đầy sinh lực, vòng sáng màu linh căn thứ nhất, chữ "Luyện Khí Trung kỳ", tiếng `level_up`. Không dừng game.
 
 Kiểm tay: Luyện Khí Viên mãn có 308 sinh lực, 30,8 công (chưa tính đại đạo, xuất thân). Trúc Cơ Sơ kỳ 440 và 44.
@@ -58,4 +58,5 @@ Kiểm tay: Luyện Khí Viên mãn có 308 sinh lực, 30,8 công (chưa tính 
 
 - Ngoài phạm vi: chia tu vi cho từng đại đạo, đan dược, nhiệm vụ.
 - Chữ nổi sát thương ở cảnh giới cao lên tới hàng nghìn: viết gọn `12,4k`.
+- Bãi có `scale` thì nhân thêm vào sinh lực, công và tu vi nhận được.
 - Đổi khuôn bản lưu thì tăng `version` và viết hàm nâng.

@@ -2,8 +2,9 @@
 
 > **Bản chụp ngày 22/12/2026** của tài liệu thiết kế trên Claude Docs. Bản trên Claude Docs là bản gốc, chỉ thầy Bằng sửa. Không sửa file này.
 >
-> Hai chỗ đã cũ so với game đang chạy, làm theo tài liệu kia:
+> Ba chỗ đã cũ so với game đang chạy, làm theo tài liệu kia:
 > - Chiêu thức, khí ấn, chuỗi đòn: theo [04-he-chieu-thuc.md](04-he-chieu-thuc.md).
+> - Thứ tự làm, khu, nhiệm vụ, mở khóa lúc đầu: theo [08](08-lo-trinh-backlog.md) và [23](23-the-gioi.md).
 > - Cấu trúc thư mục, định dạng file dữ liệu, phiên bản thư viện: theo [01-kien-truc.md](01-kien-truc.md).
 
 Bản 1 là game chơi đơn trên trình duyệt, đi từ Luyện Khí tới hết Độ Kiếp (8 cảnh giới), với mọi con số và nội dung nằm trong file dữ liệu để sửa mà không đụng vào code.
