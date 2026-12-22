@@ -5,10 +5,6 @@ import { emit } from './events';
 import { spawnFoe } from './foes';
 import { heroStats } from './rules';
 import { buildMap, mapObstacles, world } from './world';
-import { ORIGINS, PATHS } from '../data/builds';
-import { ELEMENTS } from '../data/elements';
-import { REGIONS } from '../data/regions';
-import { WEAPONS } from '../data/weapons';
 
 export let build: Build = {
   reg: 'truc',
@@ -18,37 +14,14 @@ export let build: Build = {
   wp: ['kiem', 'truong'],
 };
 
-export const isBuild = (s) =>
-  s &&
-  REGIONS[s.reg] &&
-  ORIGINS[s.org] &&
-  s.path?.length &&
-  s.path.every((k) => PATHS[k]) &&
-  s.root?.length &&
-  s.root.every((k) => ELEMENTS[k]) &&
-  s.wp?.length == 2 &&
-  s.wp.every((k) => WEAPONS[k]);
-
-export function loadBuild() {
-  try {
-    const s = JSON.parse(localStorage.getItem('lkk') || 'null');
-    if (isBuild(s)) {
-      build = {
-        reg: s.reg,
-        org: s.org,
-        path: s.path,
-        root: s.root,
-        wp: s.wp,
-      };
-    }
-  } catch {}
+/** Sao chép sâu lựa chọn nhân vật để các ô lưu không lẫn mảng với nhau. */
+export function setBuild(next: Build) {
+  build.reg = next.reg;
+  build.org = next.org;
+  build.path = [...next.path];
+  build.root = [...next.root];
+  build.wp = [next.wp[0], next.wp[1]];
 }
-
-export const saveBuild = () => {
-  try {
-    localStorage.setItem('lkk', JSON.stringify(build));
-  } catch {}
-};
 
 export let game: GameState = null;
 
@@ -73,6 +46,7 @@ export function newGame(mode: GameMode) {
     dmgLog: [],
     over: null,
     kills: 0,
+    bossKills: 0,
     seals: [],
     p: {
       x: mode == 'menu' ? STAGE_X : MAP_W / 2,

@@ -16,6 +16,9 @@ async function openGame(page: Page) {
   await page.goto('/?thu');
   await page.waitForSelector('body.ready');
   await page.waitForFunction('window.T');
+  await page.waitForSelector('#saves:not([hidden])');
+  await page.locator('#slot-1 [data-act="play"]').click();
+  await page.waitForSelector('#make:not([hidden])');
 }
 
 /** Các cặp phần tử chạm được bị đè lên nhau quá 4px */

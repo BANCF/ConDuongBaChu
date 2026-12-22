@@ -1,0 +1,49 @@
+// Nâng bản lưu từ phiên bản cũ lên phiên bản hiện tại (mỗi hàm nâng từ n lên n+1).
+import { SAVE_VERSION, isRecord, validateSave, type SaveFile } from './schema';
+
+export type MigrateResult =
+  { status: 'ok'; save: SaveFile } | { status: 'future'; version: number } | { status: 'corrupt'; reason: string };
+
+export type Migrator = (data: Record<string, unknown>) => Record<string, unknown>;
+
+export const MIGRATORS: Record<number, Migrator> = {};
+
+export function migrateSave(
+  raw: unknown,
+  migrators: Record<number, Migrator> = MIGRATORS,
+  targetVersion: number = SAVE_VERSION,
+): MigrateResult {
+  if (!isRecord(raw)) {
+    return { status: 'corrupt', reason: 'Dữ liệu bản lưu phải là đối tượng JSON.' };
+  }
+  const startVer = raw.version;
+  if (typeof startVer !== 'number' || !Number.isInteger(startVer) || startVer < 1) {
+    return { status: 'corrupt', reason: 'Thiếu hoặc sai số phiên bản bản lưu.' };
+  }
+  if (startVer > targetVersion) {
+    return { status: 'future', version: startVer };
+  }
+  let current: Record<string, unknown> = { ...raw };
+  let v = startVer;
+  while (v < targetVersion) {
+    const step = Object.hasOwn(migrators, v) ? migrators[v] : undefined;
+    if (!step) {
+      return { status: 'corrupt', reason: `Không hỗ trợ nâng bản lưu từ phiên bản ${v}.` };
+    }
+    try {
+      const next = step(current);
+      if (!isRecord(next)) {
+        return { status: 'corrupt', reason: `Nâng bản lưu từ phiên bản ${v} thất bại.` };
+      }
+      current = next;
+    } catch {
+      return { status: 'corrupt', reason: `Lỗi khi nâng bản lưu từ phiên bản ${v}.` };
+    }
+    v++;
+  }
+  const validated = validateSave(current);
+  if (validated.ok === false) {
+    return { status: 'corrupt', reason: 'error' in validated ? validated.error : 'Bản lưu không hợp lệ.' };
+  }
+  return { status: 'ok', save: validated.value };
+}

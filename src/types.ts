@@ -17,7 +17,7 @@ export interface Point {
   y: number;
 }
 
-/** Lựa chọn của người chơi, lưu trong localStorage khóa "lkk" */
+/** Lựa chọn của người chơi, được lưu trong bản lưu của từng ô (src/save/) */
 export interface Build {
   /** vùng khởi đầu */
   reg: RegionId;
@@ -265,6 +265,7 @@ export interface GameState {
   dmgLog: [number, number][];
   over: { win: boolean; t: number; shown?: number } | null;
   kills: number;
+  bossKills: number;
   [k: string]: any;
 }
 

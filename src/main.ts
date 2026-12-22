@@ -1,27 +1,144 @@
-// Điểm khởi động: nạp tài nguyên, nối sự kiện, chạy vòng lặp 60 bước/giây.
+// Điểm khởi động: nạp tài nguyên, nối sự kiện, nối lớp lưu và chạy vòng lặp 60 bước/giây.
 import * as Phaser from 'phaser';
 import { loadAssets } from './assets';
 import { $ } from './core/env';
 import { on } from './core/events';
-import { game, loadBuild, running } from './core/state';
+import { build, game, running, setBuild, setRunning } from './core/state';
 import { stepGame } from './core/step';
 import { drawFrame } from './render/frame';
 import { createScene } from './render/scene';
 import { initText } from './render/text';
+import { cloneBuild, cloneSave, type SaveFile, type SlotId } from './save/schema';
+import { createSaveStore, type SaveStorage, type SaveStore } from './save/store';
 import './styles/main.css';
+import type { GameState } from './types';
 import { buildPads, drawHud, initHud } from './ui/hud';
 import { initInput } from './ui/input';
-import { initMenu, openStage, renderMenu } from './ui/menu';
-import { enterGame, showResult } from './ui/screens';
+import { initMenu, openStage, renderMenu, setMenuSlotLabel, setMenuWriteError } from './ui/menu';
+import { hideSavesScreen, initSaves, showSavesScreen } from './ui/saves';
+import { enterGame, setScreenHooks, showResult } from './ui/screens';
 
 let accumulator = 0;
+let saveStore: SaveStore | null = null;
+let activeSlot: SlotId | null = null;
+let activeSave: SaveFile | null = null;
+let pendingPlaySeconds = 0;
+let buildDirty = false;
+let buildSaveTimer: number | null = null;
+let recordedGame: GameState | null = null;
+let initialNotice: { text: string; kind: 'info' | 'err' } | undefined;
 
-function onFrame(dt) {
+function getSafeLocalStorage(): SaveStorage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function syncWriteWarning() {
+  if (!saveStore) {
+    return;
+  }
+  setMenuWriteError(saveStore.hasWriteError());
+}
+
+function persistActiveSave(force = false) {
+  if (!saveStore || activeSlot === null || !activeSave) {
+    return;
+  }
+  if (!force && !buildDirty && pendingPlaySeconds <= 0) {
+    return;
+  }
+  if (pendingPlaySeconds > 0) {
+    activeSave.playSeconds += pendingPlaySeconds;
+    pendingPlaySeconds = 0;
+  }
+  if (buildDirty) {
+    activeSave.build = cloneBuild(build);
+    buildDirty = false;
+  }
+  activeSave.updatedAt = Date.now();
+  saveStore.writeSlot(activeSlot, activeSave);
+  syncWriteWarning();
+}
+
+function flushPendingSaves() {
+  if (buildSaveTimer !== null) {
+    window.clearTimeout(buildSaveTimer);
+    buildSaveTimer = null;
+  }
+  persistActiveSave(false);
+}
+
+function scheduleBuildSave() {
+  if (!activeSave) {
+    return;
+  }
+  buildDirty = true;
+  activeSave.build = cloneBuild(build);
+  if (buildSaveTimer !== null) {
+    window.clearTimeout(buildSaveTimer);
+  }
+  buildSaveTimer = window.setTimeout(() => {
+    buildSaveTimer = null;
+    persistActiveSave(true);
+  }, 500);
+}
+
+function recordBattleResultIfNeeded() {
+  if (!activeSave || activeSlot === null || !game || game.mode !== 'fight' || !game.over || recordedGame === game) {
+    return;
+  }
+  recordedGame = game;
+  if (game.over.win) {
+    activeSave.stats.wins += 1;
+  } else {
+    activeSave.stats.losses += 1;
+  }
+  activeSave.stats.kills += game.kills;
+  activeSave.stats.bossKills += game.bossKills;
+  persistActiveSave(true);
+}
+
+function enterSlot(slot: SlotId, save: SaveFile, created: boolean) {
+  if (!saveStore) {
+    return;
+  }
+  flushPendingSaves();
+  activeSlot = slot;
+  activeSave = cloneSave(save);
+  recordedGame = null;
+  saveStore.setActiveSlot(slot);
+  if (created) {
+    activeSave.updatedAt = Date.now();
+    saveStore.writeSlot(slot, activeSave);
+  }
+  setBuild(activeSave.build);
+  hideSavesScreen();
+  $('#make').hidden = false;
+  setMenuSlotLabel(slot);
+  syncWriteWarning();
+  renderMenu();
+  openStage();
+}
+
+function openSavesPicker() {
+  recordBattleResultIfNeeded();
+  flushPendingSaves();
+  setRunning(false);
+  showSavesScreen();
+}
+
+function onFrame(dt: number) {
   dt = Math.min(0.05, dt / 1000);
   if (!game) {
     return;
   }
   if (running) {
+    if ((game.mode === 'fight' || game.mode === 'train') && !game.over) {
+      pendingPlaySeconds += dt;
+    }
     if (game.stop > 0) {
       game.stop -= dt;
     } else {
@@ -38,14 +155,33 @@ function onFrame(dt) {
 
 function boot() {
   document.body.classList.add('ready');
-  renderMenu();
-  openStage();
+  showSavesScreen(initialNotice);
 }
 
 on('ready', boot);
-on('mode', enterGame);
+on('mode', () => {
+  flushPendingSaves();
+  recordedGame = null;
+  hideSavesScreen();
+  enterGame();
+});
 on('loadout', buildPads);
-on('over', showResult);
+on('over', () => {
+  recordBattleResultIfNeeded();
+  showResult();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    recordBattleResultIfNeeded();
+    flushPendingSaves();
+  }
+});
+
+window.addEventListener('pagehide', () => {
+  recordBattleResultIfNeeded();
+  flushPendingSaves();
+});
 
 async function start() {
   try {
@@ -55,11 +191,31 @@ async function start() {
     console.error(e);
     return;
   }
-  loadBuild();
+  saveStore = createSaveStore(getSafeLocalStorage());
+  const mig = saveStore.migrateLegacy();
+  if (mig.migrated && mig.slot) {
+    initialNotice = { text: `Đã chuyển nhân vật cũ sang ô lưu ${mig.slot}.`, kind: 'info' };
+  } else if (!mig.migrated && mig.reason === 'full') {
+    initialNotice = { text: 'Cả 3 ô lưu đều đã có dữ liệu. Bản lưu cũ vẫn được giữ nguyên.', kind: 'info' };
+  }
   initText();
   initHud();
   initInput();
-  initMenu();
+  initMenu({
+    onBuildChange: scheduleBuildSave,
+    onSwitchSlot: openSavesPicker,
+  });
+  initSaves(saveStore, {
+    onSelectSlot: enterSlot,
+  });
+  setScreenHooks({
+    onBeforeLeavePlay: () => {
+      recordBattleResultIfNeeded();
+      flushPendingSaves();
+    },
+    onPause: flushPendingSaves,
+    hasSaveError: () => !!saveStore?.hasWriteError(),
+  });
   new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'cv',

@@ -62,6 +62,9 @@ export function killFoe(e: Foe) {
   e.dead = true;
   game.kills++;
   const b = e.k == 'boss';
+  if (b) {
+    game.bossKills++;
+  }
   const R = REGIONS[build.reg];
   const f = b ? 'b/' + R.boss[0] + '/4' : 'm/' + R.foe[e.k][0] + '/5';
   const L = game.p.x < e.x;

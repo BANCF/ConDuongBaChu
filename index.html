@@ -9,9 +9,23 @@
 </head>
 <body>
 <div id="cv"></div><canvas id="tx"></canvas><div id="load">Đang mở sơn môn…</div>
-<div id="make">
+<div id="saves" hidden>
+ <div id="savesInner">
+  <header id="savesHead">
+   <h1>Linh Khư Ký</h1>
+   <p class="hint">Chọn một ô lưu để tiếp tục hoặc tạo nhân vật mới. Tiến trình được tự lưu trên máy này.</p>
+  </header>
+  <div id="saveWarn" class="save-warn" role="status" aria-live="polite" hidden>Máy không cho lưu. Xuất file để giữ nhân vật.</div>
+  <div id="saveMsg" role="status" aria-live="polite" hidden></div>
+  <div id="slotList" role="list"></div>
+  <input type="file" id="importInput" accept=".json,application/json" hidden>
+ </div>
+</div>
+<div id="make" hidden>
  <div id="stage"><h1>Linh Khư Ký</h1><div id="who"></div></div>
  <div id="opts">
+  <div id="slotBar"><span id="slotTag">Ô lưu 1</span><button type="button" id="bSlots">Đổi ô lưu</button></div>
+  <div id="makeWarn" class="save-warn" role="status" aria-live="polite" hidden>Máy không cho lưu. Xuất file để giữ nhân vật.</div>
   <div id="list">
    <section><h2>Nơi khởi đầu</h2><p class="hint">Đổi cảnh vật, quái và boss trấn vùng.</p><div class="row" id="regs"></div></section>
    <section><h2>Xuất thân</h2><p class="hint">Mỗi xuất thân có pháp y và một chiêu nuôi khí ấn riêng.</p><div class="row" id="orgs"></div></section>
@@ -31,6 +45,7 @@
  <div class="hud" id="top"><button id="bAim">Tự ngắm: bật</button><button id="bSnd">Âm: bật</button><button id="bPause">Tạm dừng</button></div>
  <div class="hud" id="mid"></div><div class="hud" id="pad"></div><div id="ov" hidden><div></div></div>
 </div>
+<dialog id="saveDlg"><h2 id="saveDlgTitle"></h2><p id="saveDlgBody"></p><div class="btns" id="saveDlgBtns"></div></dialog>
 <dialog id="cred"><h2>Nguồn và giấy phép</h2>
 <p><b>Hình nhân vật, quái, phép, cảnh vật, icon:</b> <a href="https://github.com/Wanghl-WHU/JadePass-Godot" target="_blank" rel="noopener">Jade Pass</a>, giấy phép MIT, tác giả ghi là vẽ có AI hỗ trợ. Bản này ghép vũ khí, đổi màu theo xuất thân và theo 8 hệ. Nền đất bốn vùng, hư ảnh rồng và khí tức tự dựng thêm.</p>
 <p><b>Âm thanh:</b> <a href="https://github.com/psy88620/game-assets" target="_blank" rel="noopener">game-assets</a> và Kenney, CC0.</p>

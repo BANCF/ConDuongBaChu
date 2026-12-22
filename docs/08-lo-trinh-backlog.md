@@ -10,7 +10,7 @@ Xong khi 5 người chơi thử và muốn chơi lại.
 
 | Mã | Việc | Cần xong trước | Gói việc | Trạng thái |
 | --- | --- | --- | --- | --- |
-| T01 | Lưu tiến trình: 3 ô lưu, tự lưu, xuất và nhập file | | [10](10-viec-T01-luu-tien-trinh.md) | Chưa làm |
+| T01 | Lưu tiến trình: 3 ô lưu, tự lưu, xuất và nhập file | | [10](10-viec-T01-luu-tien-trinh.md) | Chờ duyệt |
 | T02 | Tu vi, lên kỳ, chỉ số theo cảnh giới, quái theo cảnh giới | T01 | [11](11-viec-T02-tu-vi-canh-gioi.md) | Chưa làm |
 | T03 | Đột phá và Thiên Kiếp lên Trúc Cơ | T02 | [12](12-viec-T03-thien-kiep.md) | Chưa làm |
 | T04 | Cài đặt: âm lượng, độ rung, cỡ nút cảm ứng, đổi phím | T01 | viết khi tới lượt | Chưa làm |

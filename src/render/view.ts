@@ -196,7 +196,10 @@ export function resize() {
   let k;
   if (menu) {
     const r = $('#stage').getBoundingClientRect();
-    k = Math.min((r.width * d) / 190, (r.height * d) / (isNarrow() ? 125 : 275));
+    k =
+      r.width > 0 && r.height > 0
+        ? Math.min((r.width * d) / 190, (r.height * d) / (isNarrow() ? 125 : 275))
+        : Math.min(w, h * 1.3) / (isNarrow() ? 300 : 430);
   } else {
     k = Math.min(w, h * 1.3) / (isNarrow() ? 300 : 430);
   }

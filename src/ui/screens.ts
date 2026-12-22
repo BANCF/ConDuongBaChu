@@ -8,6 +8,18 @@ import { cam, resize, showRegion, toPxX, toPxY } from '../render/view';
 import { buildPads } from './hud';
 import { openStage, renderMenu } from './menu';
 
+export interface ScreenHooks {
+  onBeforeLeavePlay?: () => void;
+  onPause?: () => void;
+  hasSaveError?: () => boolean;
+}
+
+let screenHooks: ScreenHooks = {};
+
+export function setScreenHooks(hooks: ScreenHooks) {
+  screenHooks = hooks;
+}
+
 export function showPanel(h: string, p: string, bt: [string, () => void][], keys?: string[][]) {
   setRunning(false);
   const o = $('#ov');
@@ -22,6 +34,7 @@ export const resumeGame = () => {
 };
 
 export const backToMenu = () => {
+  screenHooks.onBeforeLeavePlay?.();
   $('#game').hidden = true;
   $('#make').hidden = false;
   document.body.classList.remove('play');
@@ -51,6 +64,7 @@ export const togglePause = () => {
   if (!running) {
     return resumeGame();
   }
+  screenHooks.onPause?.();
   showPanel(
     'Tạm dừng',
     WEAPONS[build.wp[0]].n + ' và ' + WEAPONS[build.wp[1]].n + '.',
@@ -75,11 +89,13 @@ export const togglePause = () => {
 
 export function showResult() {
   const w = game.over.win;
+  const saveNote = screenHooks.hasSaveError?.() ? ' Máy không cho lưu. Hãy về màn chọn ô để xuất file giữ nhân vật.' : '';
   showPanel(
     w ? 'Vượt ải' : 'Bại trận',
-    w
+    (w
       ? `Hạ ${game.kills} quái trong ${Math.round(game.t)} giây, kích ${game.reactions || 0} phản ứng thuộc tính.`
-      : `Dừng ở đợt ${game.wave + 1}, hạ ${game.kills} quái. Vùng đỏ trên đất là nơi sắp bị đánh, lướt ra trước khi nó đầy.`,
+      : `Dừng ở đợt ${game.wave + 1}, hạ ${game.kills} quái. Vùng đỏ trên đất là nơi sắp bị đánh, lướt ra trước khi nó đầy.`) +
+      saveNote,
     [
       ['Đánh lại', () => startMode('fight')],
       ['Đổi build', backToMenu],

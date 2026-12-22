@@ -1,0 +1,407 @@
+// Màn chọn 3 ô lưu, xuất và nhập file, báo lỗi hỏng, hỏi xác nhận bằng hộp thoại của game.
+import { $ } from '../core/env';
+import { ORIGINS, PATHS } from '../data/builds';
+import { WEAPONS } from '../data/weapons';
+import { MAX_IMPORT_BYTES, createNewSave, type SaveFile, type SlotId } from '../save/schema';
+import { corruptFileName, parseImportText, type SaveStore, type SlotState } from '../save/store';
+import { originFace } from './menu';
+
+export interface SaveUiCallbacks {
+  onSelectSlot(slot: SlotId, save: SaveFile, created: boolean): void;
+}
+
+interface Notice {
+  text: string;
+  kind: 'info' | 'err';
+}
+
+let storeRef: SaveStore | null = null;
+let callbacksRef: SaveUiCallbacks | null = null;
+let selectedSlot: SlotId = 1;
+let pendingImportSlot: SlotId | null = null;
+let notice: Notice | null = null;
+
+export function formatPlayTime(sec: number): string {
+  const safe = Math.max(0, Math.floor(sec));
+  if (safe < 1) {
+    return '0 phút';
+  }
+  if (safe < 60) {
+    return `${safe} giây`;
+  }
+  const totalMin = Math.floor(safe / 60);
+  if (totalMin < 60) {
+    return `${totalMin} phút`;
+  }
+  const hours = Math.floor(totalMin / 60);
+  const mins = totalMin % 60;
+  return `${hours} giờ ${mins} phút`;
+}
+
+export function formatLastPlayed(ms: number): string {
+  const d = new Date(ms);
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  return `${dd}/${mm}/${yyyy} ${hh}:${mi}`;
+}
+
+function downloadText(content: string, fileName: string) {
+  const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function setNotice(next: Notice | null) {
+  notice = next;
+  const el = $('#saveMsg') as HTMLElement | null;
+  if (!el) {
+    return;
+  }
+  if (!notice) {
+    el.hidden = true;
+    el.textContent = '';
+    el.classList.remove('err');
+    return;
+  }
+  el.hidden = false;
+  el.textContent = notice.text;
+  el.classList.toggle('err', notice.kind === 'err');
+}
+
+function openConfirmDialog(title: string, body: string, confirmLabel: string, cancelLabel: string, onConfirm: () => void) {
+  const dlg = $('#saveDlg') as HTMLDialogElement;
+  const titleEl = $('#saveDlgTitle') as HTMLElement;
+  const bodyEl = $('#saveDlgBody') as HTMLElement;
+  const btnsEl = $('#saveDlgBtns') as HTMLElement;
+
+  titleEl.textContent = title;
+  bodyEl.textContent = body;
+  btnsEl.innerHTML = '';
+
+  const cancelBtn = document.createElement('button');
+  cancelBtn.type = 'button';
+  cancelBtn.className = 'big alt';
+  cancelBtn.textContent = cancelLabel;
+  cancelBtn.onclick = () => dlg.close();
+
+  const confirmBtn = document.createElement('button');
+  confirmBtn.type = 'button';
+  confirmBtn.className = 'big';
+  confirmBtn.textContent = confirmLabel;
+  confirmBtn.onclick = () => {
+    dlg.close();
+    onConfirm();
+  };
+
+  btnsEl.appendChild(cancelBtn);
+  btnsEl.appendChild(confirmBtn);
+  dlg.showModal();
+  cancelBtn.focus();
+}
+
+function describeSave(save: SaveFile): string {
+  const org = ORIGINS[save.build.org].n;
+  const paths = save.build.path.map((p) => PATHS[p].n).join(', ');
+  return `${org} (${paths}), đã chơi ${formatPlayTime(save.playSeconds)}`;
+}
+
+function slotCardHtml(state: SlotState, isActive: boolean): string {
+  const { slot } = state;
+  const badge = isActive ? 'Đang chọn' : '';
+  const primaryClass = isActive ? 'big' : 'big alt';
+  let body = '';
+  let btns = '';
+
+  if (state.status === 'ok') {
+    const { save } = state;
+    const orgName = ORIGINS[save.build.org].n;
+    const pathNames = save.build.path.map((p) => PATHS[p].n).join(', ');
+    const w1 = WEAPONS[save.build.wp[0]].n;
+    const w2 = WEAPONS[save.build.wp[1]].n;
+    body =
+      `<div class="slot-hero"><img src="${originFace(save.build.org)}" alt=""><div><b>${orgName}</b><span>${pathNames}</span></div></div>` +
+      `<ul class="slot-meta">` +
+      `<li>Vũ khí: <b>${w1}</b>, <b>${w2}</b></li>` +
+      `<li>Thời gian chơi: <b>${formatPlayTime(save.playSeconds)}</b></li>` +
+      `<li>Gần nhất: <b>${formatLastPlayed(save.updatedAt)}</b></li>` +
+      `<li>Thắng <b>${save.stats.wins}</b> · Bại <b>${save.stats.losses}</b></li>` +
+      `</ul>`;
+    btns =
+      `<button type="button" class="${primaryClass}" data-act="play">Chơi tiếp</button>` +
+      `<div class="slot-sub">` +
+      `<button type="button" data-act="export">Xuất file</button>` +
+      `<button type="button" data-act="import">Nhập file</button>` +
+      `<button type="button" data-act="delete">Xóa</button>` +
+      `</div>`;
+  } else if (state.status === 'empty') {
+    body = `<p class="slot-empty">Chưa có nhân vật. Tạo nhân vật mới hoặc nhập file bản lưu.</p>`;
+    btns =
+      `<button type="button" class="${primaryClass}" data-act="play">Tạo nhân vật mới</button>` +
+      `<div class="slot-sub"><button type="button" data-act="import">Nhập file</button></div>`;
+  } else if (state.status === 'corrupt') {
+    body = `<p class="slot-error"><b>Bản lưu này bị hỏng</b>Bản gốc đã được giữ lại. Bạn có thể tải về để kiểm tra hoặc bỏ để chơi mới.</p>`;
+    btns =
+      `<button type="button" class="${primaryClass}" data-act="download-corrupt">Tải bản hỏng về</button>` +
+      `<div class="slot-sub"><button type="button" data-act="reset-corrupt">Bỏ, chơi mới</button></div>`;
+  } else {
+    body = `<p class="slot-error"><b>Bản lưu thuộc phiên bản mới hơn (${state.version})</b>Game hiện tại chưa mở được. Hãy tải lại trang.</p>`;
+    btns =
+      `<button type="button" class="${primaryClass}" data-act="reload">Tải lại trang</button>` +
+      `<div class="slot-sub"><button type="button" data-act="import">Nhập file</button></div>`;
+  }
+
+  return (
+    `<article class="slot-card" id="slot-${slot}" role="listitem" data-slot="${slot}" data-active="${isActive}">` +
+    `<div class="slot-head"><h2>Ô lưu ${slot}</h2><span class="slot-badge">${badge}</span></div>` +
+    `<div class="slot-body">${body}</div>` +
+    `<div class="slot-btns">${btns}</div>` +
+    `</article>`
+  );
+}
+
+export function renderSaves() {
+  if (!storeRef) {
+    return;
+  }
+  const slots = storeRef.readAllSlots();
+  const warn = $('#saveWarn') as HTMLElement | null;
+  if (warn) {
+    warn.hidden = !storeRef.hasWriteError();
+  }
+  setNotice(notice);
+  const list = $('#slotList') as HTMLElement | null;
+  if (list) {
+    list.innerHTML = slots.map((s) => slotCardHtml(s, s.slot === selectedSlot)).join('');
+  }
+}
+
+export function showSavesScreen(initialNotice?: Notice) {
+  if (storeRef) {
+    selectedSlot = storeRef.getActiveSlot();
+  }
+  if (initialNotice) {
+    notice = initialNotice;
+  }
+  const make = $('#make') as HTMLElement | null;
+  const gameEl = $('#game') as HTMLElement | null;
+  const saves = $('#saves') as HTMLElement | null;
+  if (make) {
+    make.hidden = true;
+  }
+  if (gameEl) {
+    gameEl.hidden = true;
+  }
+  document.body.classList.remove('play');
+  if (saves) {
+    saves.hidden = false;
+  }
+  renderSaves();
+  const activeBtn = document.querySelector(`#slot-${selectedSlot} .slot-btns button`) as HTMLElement | null;
+  activeBtn?.focus();
+}
+
+export function hideSavesScreen() {
+  const saves = $('#saves') as HTMLElement | null;
+  if (saves) {
+    saves.hidden = true;
+  }
+}
+
+function handleAction(slot: SlotId, act: string) {
+  if (!storeRef || !callbacksRef) {
+    return;
+  }
+
+  const state = storeRef.readSlot(slot);
+  if (act === 'play') {
+    selectedSlot = slot;
+    storeRef.setActiveSlot(slot);
+    if (state.status === 'ok') {
+      setNotice(null);
+      callbacksRef.onSelectSlot(slot, state.save, false);
+    } else if (state.status === 'empty') {
+      setNotice(null);
+      callbacksRef.onSelectSlot(slot, createNewSave(), true);
+    }
+    return;
+  }
+
+  if (act === 'export') {
+    const out = storeRef.exportSlot(slot);
+    if (!out) {
+      setNotice({ text: `Ô lưu ${slot} không có dữ liệu hợp lệ để xuất.`, kind: 'err' });
+      renderSaves();
+      return;
+    }
+    downloadText(out.json, out.fileName);
+    setNotice({ text: `Đã xuất ${out.fileName}.`, kind: 'info' });
+    renderSaves();
+    return;
+  }
+
+  if (act === 'import') {
+    pendingImportSlot = slot;
+    const input = $('#importInput') as HTMLInputElement;
+    input.value = '';
+    input.click();
+    return;
+  }
+
+  if (act === 'delete') {
+    if (state.status !== 'ok') {
+      return;
+    }
+    openConfirmDialog(
+      `Xóa ô lưu ${slot}?`,
+      `Nhân vật ${describeSave(state.save)} sẽ bị xóa khỏi ô lưu ${slot}. Không thể hoàn tác nếu chưa xuất file.`,
+      'Xóa ô lưu',
+      'Giữ lại',
+      () => {
+        storeRef?.deleteSlot(slot);
+        setNotice({ text: `Đã xóa ô lưu ${slot}.`, kind: 'info' });
+        renderSaves();
+        (document.querySelector(`#slot-${slot} .slot-btns button`) as HTMLElement | null)?.focus();
+      },
+    );
+    return;
+  }
+
+  if (act === 'download-corrupt') {
+    const raw = storeRef.readCorruptRaw(slot);
+    if (raw === null) {
+      setNotice({ text: 'Không tìm thấy bản hỏng để tải về.', kind: 'err' });
+      renderSaves();
+      return;
+    }
+    const name = corruptFileName(slot);
+    downloadText(raw, name);
+    setNotice({ text: `Đã tải bản hỏng về: ${name}.`, kind: 'info' });
+    renderSaves();
+    return;
+  }
+
+  if (act === 'reset-corrupt') {
+    openConfirmDialog(
+      `Bỏ bản lưu hỏng ở ô ${slot}?`,
+      `Ô lưu ${slot} sẽ trở về trống để chơi mới. Bản sao lỗi trong bộ nhớ vẫn được giữ lại nếu bạn cần tải về sau.`,
+      'Bỏ, chơi mới',
+      'Giữ lại',
+      () => {
+        storeRef?.deleteSlot(slot);
+        setNotice({ text: `Ô lưu ${slot} đã sẵn sàng tạo nhân vật mới.`, kind: 'info' });
+        renderSaves();
+        (document.querySelector(`#slot-${slot} .slot-btns button`) as HTMLElement | null)?.focus();
+      },
+    );
+    return;
+  }
+
+  if (act === 'reload') {
+    location.reload();
+  }
+}
+
+async function handleImportFile(file: File) {
+  if (!storeRef || pendingImportSlot === null) {
+    return;
+  }
+  const slot = pendingImportSlot;
+  pendingImportSlot = null;
+
+  if (file.size > MAX_IMPORT_BYTES) {
+    setNotice({ text: 'File vượt quá 200 KB. Không thể nhập.', kind: 'err' });
+    renderSaves();
+    return;
+  }
+
+  let text = '';
+  try {
+    text = await file.text();
+  } catch {
+    setNotice({ text: 'Không đọc được nội dung file đã chọn.', kind: 'err' });
+    renderSaves();
+    return;
+  }
+
+  const parsed = parseImportText(text);
+  if ('error' in parsed) {
+    setNotice({ text: `Từ chối nhập file: ${parsed.error}`, kind: 'err' });
+    renderSaves();
+    return;
+  }
+
+  const commitImport = () => {
+    const res = storeRef?.importSlot(slot, text);
+    if (!res || 'error' in res) {
+      setNotice({ text: `Từ chối nhập file: ${res && 'error' in res ? res.error : 'Lỗi không xác định.'}`, kind: 'err' });
+      renderSaves();
+      return;
+    }
+    selectedSlot = slot;
+    storeRef?.setActiveSlot(slot);
+    setNotice({ text: `Đã nhập nhân vật vào ô lưu ${slot}.`, kind: 'info' });
+    renderSaves();
+    (document.querySelector(`#slot-${slot} .slot-btns button`) as HTMLElement | null)?.focus();
+  };
+
+  const existing = storeRef.readSlot(slot);
+  if (existing.status === 'empty') {
+    commitImport();
+    return;
+  }
+
+  const oldDesc =
+    existing.status === 'ok'
+      ? `Nhân vật hiện tại (${describeSave(existing.save)}) sẽ bị ghi đè.`
+      : `Dữ liệu hiện có trong ô lưu ${slot} sẽ bị ghi đè.`;
+  openConfirmDialog(
+    `Ghi đè ô lưu ${slot}?`,
+    `${oldDesc} Thay bằng nhân vật ${describeSave(parsed.save)} từ file nhập?`,
+    'Ghi đè ô lưu',
+    'Giữ ô cũ',
+    commitImport,
+  );
+}
+
+export function initSaves(store: SaveStore, callbacks: SaveUiCallbacks) {
+  storeRef = store;
+  callbacksRef = callbacks;
+  selectedSlot = store.getActiveSlot();
+
+  const list = $('#slotList') as HTMLElement;
+  list.addEventListener('click', (e: MouseEvent) => {
+    const target = e.target as HTMLElement | null;
+    const card = target?.closest('.slot-card') as HTMLElement | null;
+    if (!card) {
+      return;
+    }
+    const slot = Number(card.dataset.slot) as SlotId;
+    const btn = target?.closest('button[data-act]') as HTMLButtonElement | null;
+    if (btn && btn.dataset.act) {
+      handleAction(slot, btn.dataset.act);
+      return;
+    }
+    if (selectedSlot !== slot) {
+      selectedSlot = slot;
+      store.setActiveSlot(slot);
+      renderSaves();
+    }
+  });
+
+  const input = $('#importInput') as HTMLInputElement;
+  input.addEventListener('change', () => {
+    const file = input.files?.[0];
+    if (file) {
+      void handleImportFile(file);
+    }
+  });
+}

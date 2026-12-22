@@ -5,7 +5,7 @@ import { askDemo } from '../core/demo';
 import { $ } from '../core/env';
 import { spawnFoe } from '../core/foes';
 import { rootAt, skillElement, skillsOf } from '../core/rules';
-import { build, game, newGame, saveBuild, setRunning, startMode } from '../core/state';
+import { build, game, newGame, setRunning, startMode } from '../core/state';
 import { buildMap, world } from '../core/world';
 import { ORIGINS, PATHS } from '../data/builds';
 import { ELEMENTS, ELEMENT_TITLE, REACTIONS } from '../data/elements';
@@ -131,7 +131,20 @@ export function renderMenu() {
       ? '<li>Các linh căn này chưa có phản ứng khi ghép. Thử Hỏa với Lôi, hoặc Băng với Thủy.</li>'
       : '<li>Đơn linh căn không kích phản ứng. Thêm một linh căn nữa để ghép.</li>');
   setText($('#who'), ORIGINS[build.org].n + ', ' + build.path.map((p) => PATHS[p].n).join(' và '));
-  saveBuild();
+}
+
+export function setMenuSlotLabel(slot: number) {
+  const el = $('#slotTag');
+  if (el) {
+    setText(el, `Ô lưu ${slot}`);
+  }
+}
+
+export function setMenuWriteError(hasError: boolean) {
+  const el = $('#makeWarn');
+  if (el) {
+    el.hidden = !hasError;
+  }
 }
 
 export function openStage() {
@@ -145,7 +158,12 @@ export function openStage() {
   resize();
 }
 
-export function initMenu() {
+export interface MenuCallbacks {
+  onBuildChange?: () => void;
+  onSwitchSlot?: () => void;
+}
+
+export function initMenu(callbacks?: MenuCallbacks) {
   $('#list').addEventListener('click', (e) => {
     const kb = e.target.closest('.k');
     if (kb) {
@@ -161,7 +179,7 @@ export function initMenu() {
     }
     const { k, v } = b.dataset;
     if (Array.isArray(build[k])) {
-      const a = build[k];
+      const a = [...build[k]];
       const i = a.indexOf(v);
       if (k == 'wp') {
         if (i < 0) {
@@ -170,12 +188,14 @@ export function initMenu() {
       } else if (i >= 0) {
         if (a.length > 1) {
           a.splice(i, 1);
+          build[k] = a;
         }
       } else {
         if (a.length >= 3) {
           a.shift();
         }
         a.push(v);
+        build[k] = a;
       }
     } else {
       build[k] = v;
@@ -190,7 +210,9 @@ export function initMenu() {
     $('#' + b.id)?.focus({
       preventScroll: true,
     });
+    callbacks?.onBuildChange?.();
   });
+  $('#bSlots').onclick = () => callbacks?.onSwitchSlot?.();
   $('#bTrain').onclick = () => startMode('train');
   $('#bFight').onclick = () => startMode('fight');
   $('#bCred').onclick = () => $('#cred').showModal();

@@ -83,8 +83,203 @@ img {
   grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
   grid-template-rows: minmax(0, 1fr);
 }
-body:not(.ready) #make {
+body:not(.ready) #make,
+body:not(.ready) #saves {
   visibility: hidden;
+}
+#saves {
+  position: fixed;
+  inset: 0;
+  background: var(--ink);
+  overflow-y: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) max(4vw, 16px, env(safe-area-inset-right, 0px))
+    calc(env(safe-area-inset-bottom, 0px) + 24px) max(4vw, 16px, env(safe-area-inset-left, 0px));
+}
+#savesInner {
+  max-width: 1120px;
+  min-height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+#savesHead h1 {
+  margin: 0 0 4px;
+  font:
+    700 clamp(36px, 5vw, 56px)/1.1 Charm,
+    'Be Vietnam Pro',
+    serif;
+  color: #fff4dc;
+  text-shadow: 0 3px 0 var(--ink);
+}
+#savesHead .hint {
+  margin: 0;
+  font-size: 15px;
+}
+.save-warn,
+#saveMsg {
+  background: var(--lac2);
+  color: var(--paper);
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 10px 14px;
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+#saveMsg.err {
+  box-shadow: inset 0 0 0 2px var(--son);
+}
+#slotList {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.slot-card {
+  background: var(--lac);
+  box-shadow: inset 0 0 0 1px var(--line);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+}
+.slot-card[data-active='true'] {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.slot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.slot-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--gold);
+}
+.slot-badge {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.slot-card[data-active='true'] .slot-badge {
+  color: var(--paper);
+}
+.slot-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.slot-hero img {
+  width: 40px;
+  height: 44px;
+  flex-shrink: 0;
+  background: var(--lac2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.slot-hero b {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+}
+.slot-hero span {
+  display: block;
+  font-size: 14px;
+  color: var(--soft);
+}
+.slot-meta {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--soft);
+  display: grid;
+  gap: 4px;
+}
+.slot-meta b {
+  color: var(--paper);
+  font-weight: 600;
+}
+.slot-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.slot-empty,
+.slot-error {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+.slot-error b {
+  display: block;
+  color: var(--paper);
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.slot-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+.slot-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.slot-sub button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 10px;
+  background: var(--lac2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.slot-sub button:hover {
+  background: #362a3a;
+}
+#slotBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) max(3vw, 16px, env(safe-area-inset-right, 0px)) 8px max(2.4vw, 16px);
+  background: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+#slotTag {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gold);
+}
+#bSlots {
+  min-height: 44px;
+  padding: 0 14px;
+  background: var(--lac2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+}
+#bSlots:hover {
+  background: #362a3a;
+}
+#makeWarn {
+  margin: 8px max(3vw, 16px, env(safe-area-inset-right, 0px)) 0 max(2.4vw, 16px);
+}
+#saveDlg .btns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
 }
 #stage {
   position: relative;
@@ -745,6 +940,14 @@ dialog pre {
     padding: 0 8px;
   }
 }
+@media (max-width: 900px) {
+  #savesInner {
+    justify-content: flex-start;
+  }
+  #slotList {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-height: 560px) {
   #mid {
     top: calc(env(safe-area-inset-top, 0px) + 64px);
@@ -752,5 +955,56 @@ dialog pre {
   }
   .sk span {
     display: none;
+  }
+  #saves {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  }
+  #savesInner {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  #savesHead {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  #savesHead h1 {
+    font-size: 28px;
+    margin: 0;
+  }
+  #savesHead .hint {
+    font-size: 13px;
+  }
+  #slotList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .slot-card {
+    padding: 8px;
+    gap: 6px;
+  }
+  .slot-hero img {
+    width: 34px;
+    height: 38px;
+  }
+  .slot-body {
+    gap: 6px;
+  }
+  .slot-meta {
+    font-size: 13px;
+    line-height: 1.3;
+    gap: 2px;
+  }
+  .slot-btns {
+    gap: 6px;
+  }
+  .slot-btns .big {
+    min-height: 44px;
+  }
+  .slot-sub button {
+    padding: 0 8px;
+    font-size: 13px;
   }
 }
