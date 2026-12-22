@@ -1,0 +1,406 @@
+// Sinh quái, chọn mục tiêu, AI quái và boss.
+import type { Foe, FoeKind, Point } from '../types';
+import { boomFx, burstFx, clawFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
+import { playSound } from './audio';
+import { applyDamage, hurtHero } from './damage';
+import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
+import { TAU, angleTo, dist, rand } from './math';
+import { build, game } from './state';
+import { collide, walkTo } from './world';
+import { ELEMENTS } from '../data/elements';
+import { FOES } from '../data/foes';
+import { REGIONS } from '../data/regions';
+import { gfx } from '../render/view';
+
+export function spawnFoe(k: FoeKind, x: number, y: number) {
+  const f = FOES[k];
+  game.foes.push({
+    k,
+    x,
+    y,
+    vx: 0,
+    vy: 0,
+    hp: f.hp,
+    max: f.hp,
+    at: f.at,
+    df: f.df,
+    r: f.r,
+    sp: f.sp,
+    t: rand(1, 2),
+    st: 'go',
+    flash: 0,
+    mark: null,
+    burn: 0,
+    slow: 0,
+    stun: 0,
+    frozen: 0,
+    sunder: 0,
+    strikeT: 0,
+    ph: rand(9),
+    born: k == 'coc' ? 0 : 0.6,
+    reactT: 0,
+  });
+}
+
+export const nearestFoe = (o: Point, r = 1e9, ex?: Foe) => {
+  let b = null;
+  let bd = r;
+  for (const e of game.foes) {
+    if (!e.dead && e !== ex) {
+      const d = dist(o, e) - e.r;
+      if (d < bd) {
+        bd = d;
+        b = e;
+      }
+    }
+  }
+  return b;
+};
+
+export const headHeight = (e: Foe) => (e.k == 'boss' ? 62 : 32);
+
+export const pickTarget = (r = 175) =>
+  nearestFoe(game.p, r) || {
+    x: game.p.x + Math.cos(game.p.aim) * 80,
+    y: game.p.y + Math.sin(game.p.aim) * 80,
+    r: 0,
+    none: 1,
+  };
+
+export function stepFoe(e: Foe, dt: number) {
+  const p = game.p;
+  if (e.dead) {
+    return;
+  }
+  if (e.born > 0) {
+    e.born -= dt;
+    return;
+  }
+  e.flash -= dt;
+  e.reactT -= dt;
+  e.strikeT -= dt;
+  if (e.sk && (e.sk.t -= dt) <= 0) {
+    e.sk = null;
+  }
+  for (const k of ['slow', 'sunder', 'frozen']) {
+    if (e[k] > 0) {
+      e[k] -= dt;
+    }
+  }
+  if (e.mark && (e.mark.t -= dt) <= 0) {
+    e.mark = null;
+  }
+  if (e.burn > 0) {
+    e.burn -= dt;
+    e.burnTick = (e.burnTick || 0) + dt;
+    if (rand() < 0.3) {
+      addSparks(e.x + rand(-8, 8), e.y - rand(4, 20), '#ff8142', 1, 12, {
+        up: 50,
+      });
+    }
+    if (e.burnTick > 0.5) {
+      e.burnTick = 0;
+      applyDamage(e, p.atk * 0.12, '#ff9a5e');
+      if (e.dead) {
+        return;
+      }
+    }
+  }
+  if (e.k == 'coc') {
+    e.hp = e.max;
+    e.stun = Math.max(0, e.stun - dt);
+    return;
+  }
+  walkTo(e, e.x + e.vx * dt, e.y + e.vy * dt);
+  e.vx *= 0.88;
+  e.vy *= 0.88;
+  if (e.pull && (e.pull.t -= dt) > 0) {
+    e.x += (e.pull.x - e.x) * dt * 8;
+    e.y += (e.pull.y - e.y) * dt * 8;
+  }
+  if (e.stun > 0) {
+    e.stun -= dt;
+    if (e.k != 'boss' && e.st != 'go') {
+      e.st = 'go';
+      e.t = 1;
+    }
+    collide(e, e.r);
+    return;
+  }
+  const s = e.slow > 0 ? 0.5 : 1;
+  const d = dist(e, p);
+  const a = angleTo(e, p);
+  e.t -= dt * s;
+  e.ph += dt * s;
+  const go = (q, v) => walkTo(e, e.x + Math.cos(q) * v * s * dt, e.y + Math.sin(q) * v * s * dt);
+  for (const o of game.foes) {
+    if (o !== e && !o.dead) {
+      const q = dist(e, o);
+      const k = e.r + o.r + 2;
+      if (q < k && q > 0.1 && e.k != 'boss') {
+        e.x += ((e.x - o.x) / q) * (k - q) * 0.3;
+        e.y += ((e.y - o.y) / q) * (k - q) * 0.3;
+      }
+    }
+  }
+  const warn = (x, y, r, l, f) =>
+    addFx({
+      lay: 0,
+      l,
+      draw() {
+        const k = this.t / l;
+        gfx.ell(0, '#d8301c', x, y, r, r * 0.75, 0.2 + 0.12 * k);
+        gfx.ell(0, '#ff5a3a', x, y, r * k, r * 0.75 * k, 0.4);
+        gfx.ring(0, '#ffb09a', x, y, r, r * 0.75, 2, 0.9);
+      },
+      end() {
+        if (!e.dead) {
+          f();
+        }
+      },
+    });
+  if (e.k == 'truc') {
+    if (e.st == 'go') {
+      if (d > 26) {
+        go(a + Math.sin(e.ph * 2) * 0.3, e.sp);
+      } else if (e.t <= 0) {
+        e.st = 'win';
+        e.t = 0.45;
+        e.a = a;
+      }
+    } else if (e.st == 'win') {
+      if (e.t <= 0) {
+        e.st = 'go';
+        e.t = 1;
+        e.strikeT = 0.25;
+        e.vx += Math.cos(e.a) * 150;
+        e.vy += Math.sin(e.a) * 150;
+        if (d < 38) {
+          hurtHero(e.at);
+        }
+        clawFx(e.a, 1, '#ffb0a0', e, 16);
+      }
+    }
+  } else if (e.k == 'den') {
+    if (e.st == 'go') {
+      if (d < 95) {
+        go(a + Math.PI, e.sp);
+      } else if (d > 150) {
+        go(a, e.sp);
+      } else {
+        go(a + Math.PI / 2, e.sp * 0.6);
+      }
+      if (e.t <= 0) {
+        e.st = 'win';
+        e.t = 0.6;
+      }
+    } else if (e.t <= 0) {
+      e.st = 'go';
+      e.t = 2.4;
+      e.strikeT = 0.3;
+      for (let i = -1; i < 2; i++) {
+        game.shots.push({
+          foe: 1,
+          x: e.x,
+          y: e.y - 14,
+          vx: Math.cos(a + i * 0.28) * 105,
+          vy: Math.sin(a + i * 0.28) * 105,
+          t: 0,
+          l: 3,
+          r: 4,
+          at: e.at,
+          k: 'fire',
+        });
+      }
+      playSound('fireball', 1.4, 0.25);
+    }
+  } else if (e.k == 'da') {
+    if (e.st == 'go') {
+      if (d > 34) {
+        go(a, e.sp);
+      }
+      if (e.t <= 0 && d < 170) {
+        e.st = 'win';
+        e.t = 0.8;
+        e.a = a;
+        const x = e.x;
+        const y = e.y;
+        addFx({
+          lay: 0,
+          l: 0.8,
+          draw() {
+            if (e.dead) {
+              return;
+            }
+            const L = (135 * this.t) / 0.8;
+            for (let i = 12; i < 135; i += 9) {
+              gfx.ell(
+                0,
+                i < L ? '#ff5a3a' : '#b8281a',
+                x + Math.cos(e.a) * i,
+                y + Math.sin(e.a) * i,
+                6.5,
+                4.4,
+                i < L ? 0.6 : 0.3,
+              );
+            }
+          },
+        });
+      }
+    } else if (e.st == 'win') {
+      if (e.t <= 0) {
+        e.st = 'run';
+        e.t = 0.5;
+        e.hit = 0;
+        playSound('swing', 0.6, 0.3);
+      }
+    } else {
+      go(e.a, 260);
+      addSparks(e.x, e.y + 4, '#b8a98c', 2, 36, {
+        up: 20,
+        b: 1,
+      });
+      if (!e.hit && d < e.r + 12) {
+        e.hit = 1;
+        hurtHero(e.at);
+      }
+      if (e.t <= 0) {
+        e.st = 'go';
+        e.t = 2.6;
+      }
+    }
+  } else if (e.k == 'boss') {
+    const rg = e.hp < e.max / 2;
+    const el = REGIONS[build.reg].el;
+    const ec = ELEMENTS[el].c;
+    if (rg && !e.rg) {
+      e.rg = 1;
+      ringFx(e.x, e.y, 100, ec, 0.8);
+      burstFx(e.x, e.y - 24, 60, el);
+      shakeScreen(10);
+      playSound('boss_roar', 0.8, 0.7);
+      floatText(e.x, e.y - 76, 'nổi giận', '#ffb35c', 1.4);
+    }
+    if (e.st == 'go') {
+      if (d > 58) {
+        go(a, e.sp * (rg ? 1.5 : 1));
+      }
+      if (e.t <= 0) {
+        e.n = (e.n || 0) + 1;
+        const k = e.n % 3;
+        e.st = 'win';
+        e.t = 1;
+        e.a = a;
+        if (k == 1) {
+          const n = rg ? 3 : 1;
+          for (let i = 0; i < n; i++) {
+            later(i * 0.35, () => {
+              if (e.dead) {
+                return;
+              }
+              const x = p.x;
+              const y = p.y;
+              warn(x, y, 42, 0.85, () => {
+                for (let j = 0; j < 7; j++) {
+                  const q = (j * TAU) / 6;
+                  const R = j ? 26 : 0;
+                  if (['bang', 'tho', 'thuy'].includes(el)) {
+                    spikeFx(x + Math.cos(q) * R, y + Math.sin(q) * R * 0.7, el, j ? 0.75 : 1.1);
+                  } else if (j < 1) {
+                    pillarFx(x, y, el, 1.4);
+                  }
+                }
+                boomFx(x, y, 46, el);
+                addSparks(x, y, ec, 18, 160, {
+                  up: 60,
+                  g: 260,
+                });
+                shakeScreen(8);
+                playSound('explosion', 0.8, 0.5);
+                if (Math.hypot(p.x - x, (p.y - y) / 0.75) < 44) {
+                  hurtHero(e.at);
+                }
+              });
+            });
+          }
+          e.t = 1 + n * 0.35;
+        } else if (k == 2) {
+          warn(e.x, e.y, 34, 0.85, () => {
+            const n = rg ? 20 : 14;
+            e.strikeT = 0.5;
+            for (let j = 0; j < (rg ? 2 : 1); j++) {
+              later(j * 0.4, () => {
+                for (let i = 0; i < n; i++) {
+                  const q = (i * TAU) / n + j * 0.16;
+                  game.shots.push({
+                    foe: 1,
+                    x: e.x,
+                    y: e.y - 20,
+                    vx: Math.cos(q) * 92,
+                    vy: Math.sin(q) * 92,
+                    t: 0,
+                    l: 4,
+                    r: 5,
+                    at: 22,
+                    k: 'stone',
+                  });
+                }
+                burstFx(e.x, e.y - 20, 34, el);
+                playSound('fireball', 0.7, 0.5);
+              });
+            }
+          });
+          e.t = 1.4;
+        } else {
+          const x = e.x;
+          const y = e.y;
+          e.t = 0.95;
+          e.st = 'aim';
+          addFx({
+            lay: 0,
+            l: 0.95,
+            draw() {
+              const L = (240 * this.t) / 0.95;
+              for (let i = 20; i < 240; i += 10) {
+                gfx.ell(
+                  0,
+                  i < L ? '#ff5a3a' : '#b8281a',
+                  x + Math.cos(e.a) * i,
+                  y + Math.sin(e.a) * i,
+                  17,
+                  11,
+                  i < L ? 0.4 : 0.18,
+                );
+              }
+            },
+          });
+        }
+      }
+    } else if (e.st == 'aim') {
+      if (e.t <= 0) {
+        e.st = 'run';
+        e.t = 0.62;
+        e.hit = 0;
+        playSound('boss_roar', 1.3, 0.5);
+      }
+    } else if (e.st == 'run') {
+      go(e.a, 340);
+      shakeScreen(3);
+      addSparks(e.x, e.y + 6, ec, 3, 80, {
+        up: 40,
+      });
+      if (!e.hit && d < e.r + 14) {
+        e.hit = 1;
+        hurtHero(e.at);
+      }
+      if (e.t <= 0) {
+        e.st = 'go';
+        e.t = rg ? 1.1 : 1.8;
+      }
+    } else if (e.t <= 0) {
+      e.st = 'go';
+      e.t = rg ? 1 : 1.7;
+    }
+  }
+  collide(e, e.r);
+}

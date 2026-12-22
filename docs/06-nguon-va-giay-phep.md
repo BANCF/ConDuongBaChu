@@ -1,0 +1,58 @@
+# Sổ nguồn và giấy phép
+
+Mọi file trong `public/assets/` phải có tên ở đây ✔. Không có dòng thì không được đưa vào game.
+
+## Hình
+
+| File | Từ đâu | Giấy phép |
+| --- | --- | --- |
+| `atlas.png`, `atlas.json` | Đóng gói từ [Jade Pass](https://github.com/Wanghl-WHU/JadePass-Godot), bản `902be87` ngày 18/12/2026: ghép vũ khí vào tay, đổi màu theo xuất thân và 8 linh căn. Mũi tên, tia đâm, quầng sáng, bóng do `dong-goi-atlas.py` tự vẽ. Hư ảnh rồng và khí tức do `rong.py` tự vẽ | MIT, bắt buộc kèm thông báo bản quyền |
+| `tuyet.png`, `truc.png`, `viem.png`, `dao.png` | Tự sinh bằng `cong-cu/hinh/tao-nen.py` | Của dự án |
+| `tuyet.nuoc.bin`, `truc.nuoc.bin`, `viem.nuoc.bin`, `dao.nuoc.bin` | Mặt nạ ô nước, cùng công cụ | Của dự án |
+
+Tác giả Jade Pass ghi rõ hình gốc được vẽ có AI hỗ trợ. Khi giới thiệu game phải nói đúng như vậy.
+
+## Âm thanh
+
+Tất cả lấy từ [game-assets](https://github.com/psy88620/game-assets), bản `4741995` ngày 12/12/2026, giấy phép CC0. Phần thu thật là của [Kenney](https://kenney.nl), cũng CC0.
+
+| File | File gốc | Loại |
+| --- | --- | --- |
+| `arrow_hit.mp3` | `sounds/arrow_hit.wav` | game-assets, tổng hợp bằng code |
+| `arrow_shoot.mp3` | `sounds/arrow_shoot.wav` | game-assets, tổng hợp bằng code |
+| `boss_roar.mp3` | `sounds/boss_roar.wav` | game-assets, tổng hợp bằng code |
+| `break_pot.mp3` | `sounds/break_pot.wav` | game-assets, tổng hợp bằng code |
+| `chop.mp3` | `sounds/kenney/chop.wav` | Kenney, thu thật |
+| `crit.mp3` | `sounds/kenney/impactPunch_heavy_003.wav` | Kenney, thu thật |
+| `explosion.mp3` | `sounds/explosion.wav` | game-assets, tổng hợp bằng code |
+| `fireball.mp3` | `sounds/fireball.wav` | game-assets, tổng hợp bằng code |
+| `freeze.mp3` | `sounds/freeze.wav` | game-assets, tổng hợp bằng code |
+| `hit_heavy.mp3` | `sounds/hit_heavy.wav` | game-assets, tổng hợp bằng code |
+| `level_up.mp3` | `sounds/level_up.wav` | game-assets, tổng hợp bằng code |
+| `magic_cast.mp3` | `sounds/magic_cast.wav` | game-assets, tổng hợp bằng code |
+| `magic_hit.mp3` | `sounds/magic_hit.wav` | game-assets, tổng hợp bằng code |
+| `parry.mp3` | `sounds/parry.wav` | game-assets, tổng hợp bằng code |
+| `portal.mp3` | `sounds/portal.wav` | game-assets, tổng hợp bằng code |
+| `punch.mp3` | `sounds/kenney/impactPunch_heavy_001.wav` | Kenney, thu thật |
+| `slash.mp3` | `sounds/kenney/knifeSlice2.wav` | Kenney, thu thật |
+| `swing.mp3` | `sounds/slash.wav` | game-assets, tổng hợp bằng code |
+| `unlock.mp3` | `sounds/unlock.wav` | game-assets, tổng hợp bằng code |
+
+## Phông chữ và thư viện
+
+| Thứ | Nguồn | Giấy phép |
+| --- | --- | --- |
+| Be Vietnam Pro, Charm | Google Fonts, tải khi mở trang | SIL OFL 1.1 |
+| Phaser 4.2.1 | https://phaser.io | MIT |
+
+## Luật khi thêm
+
+1. Mở tận nơi trang nguồn và đọc giấy phép. Không ghi theo trí nhớ hay theo trang tổng hợp.
+2. Dùng được: CC0, MIT, CC-BY (phải ghi tên tác giả). Cần hỏi trước: CC-BY-SA, GPL, "miễn phí" mà không ghi giấy phép.
+3. Không dùng: hình, tiếng, nhạc, giao diện, tên chiêu lấy từ game khác, kể cả đã sửa. Điều khoản của Bát Hoang Lục cấm sao chép.
+4. Hình có AI tham gia thì ghi rõ ở cột nguồn.
+5. Ghi: tên, link, bản hoặc ngày tải, giấy phép, đã sửa gì. Giấy phép buộc kèm thông báo thì thêm vào `GIAY-PHEP-BEN-THU-BA.md` và bảng "Nguồn và giấy phép" trong game.
+
+## Nội dung truyện
+
+Bối cảnh lấy từ truyện "Con đường bá chủ". Thầy Bằng cho biết tác giả đã đồng ý; văn bản đồng ý (phạm vi, nền tảng, donate) cần có trước khi phát hành rộng. Tên game "Linh Khư Ký" và tên bốn vùng hiện là tên tạm.

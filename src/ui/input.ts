@@ -1,0 +1,189 @@
+// Nối phím, chuột, cảm ứng vào core/input.
+import { setSoundOn, soundOn, wakeAudio } from '../core/audio';
+import { $ } from '../core/env';
+import { dodgeRoll, drinkPotion, swapWeapon } from '../core/hero-actions';
+import { keys, mouse, setHeldPads, setJoystick, setMouse } from '../core/input';
+import { autoAim, game, running, setAutoAim } from '../core/state';
+import { resize } from '../render/view';
+import { placePads } from './hud';
+import { togglePause } from './screens';
+
+export const setTouch = () => {
+  if (document.body.classList.contains('touch')) {
+    return;
+  }
+  document.body.classList.add('touch');
+  $('#stick').hidden = false;
+  setAutoAim(true);
+  $('#bAim').hidden = true;
+  placePads();
+};
+
+export function initInput() {
+  addEventListener('keydown', (e) => {
+    if (!game || game.mode == 'menu') {
+      return;
+    }
+    if (e.code == 'Escape') {
+      togglePause();
+      return;
+    }
+    if (!running) {
+      return;
+    }
+    if (/^(Arrow|Space)/.test(e.code)) {
+      e.preventDefault();
+    }
+    if (e.repeat) {
+      return;
+    }
+    keys[e.code] = 1;
+    if (e.code == 'Space') {
+      dodgeRoll();
+    }
+    if (e.code == 'KeyJ') {
+      game.p.buf = 0.15;
+    }
+    if (e.code == 'KeyQ') {
+      swapWeapon();
+    }
+    if (e.code == 'KeyH') {
+      drinkPotion();
+    }
+  });
+  addEventListener('keyup', (e) => {
+    delete keys[e.code];
+  });
+  addEventListener('blur', () => {
+    for (const k in keys) {
+      delete keys[k];
+    }
+    mouse.down = mouse.r = false;
+    setHeldPads({});
+  });
+  {
+    const z = $('#hit');
+    z.addEventListener('pointermove', (e) => {
+      setMouse({
+        ...mouse,
+        x: e.clientX,
+        y: e.clientY,
+        on: e.pointerType == 'mouse',
+      });
+    });
+    z.addEventListener('pointerdown', (e) => {
+      if (e.pointerType == 'mouse') {
+        wakeAudio();
+        setMouse({
+          x: e.clientX,
+          y: e.clientY,
+          on: true,
+          down: e.button == 0 || mouse.down,
+          r: e.button == 2 || mouse.r,
+        });
+      }
+    });
+    addEventListener('pointerup', (e) => {
+      if (e.pointerType == 'mouse') {
+        if (e.button == 0) {
+          mouse.down = false;
+        }
+        if (e.button == 2) {
+          mouse.r = false;
+        }
+      }
+    });
+    z.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  if (matchMedia('(pointer:coarse)').matches) {
+    setTouch();
+  }
+  addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.pointerType == 'touch') {
+        setTouch();
+      }
+    },
+    true,
+  );
+  {
+    const z = $('#stick');
+    const b = z.children[0];
+    const i = z.children[1];
+    let id = null;
+    let ox;
+    let oy;
+    z.addEventListener('pointerdown', (e) => {
+      if (id !== null) {
+        return;
+      }
+      id = e.pointerId;
+      const r = z.getBoundingClientRect();
+      ox = e.clientX;
+      oy = e.clientY;
+      b.hidden = i.hidden = false;
+      for (const q of [b, i]) {
+        q.style.left = ox - r.left + 'px';
+        q.style.top = oy - r.top + 'px';
+      }
+      try {
+        z.setPointerCapture(id);
+      } catch {}
+      setJoystick({
+        x: 0,
+        y: 0,
+      });
+      wakeAudio();
+    });
+    z.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== id) {
+        return;
+      }
+      let x = (e.clientX - ox) / 46;
+      let y = (e.clientY - oy) / 46;
+      const l = Math.hypot(x, y);
+      if (l > 1) {
+        x /= l;
+        y /= l;
+      }
+      setJoystick({
+        x,
+        y,
+      });
+      const r = z.getBoundingClientRect();
+      i.style.left = ox - r.left + x * 46 + 'px';
+      i.style.top = oy - r.top + y * 46 + 'px';
+    });
+    const up = (e) => {
+      if (e.pointerId !== id) {
+        return;
+      }
+      id = null;
+      setJoystick(null);
+      b.hidden = i.hidden = true;
+    };
+    z.addEventListener('pointerup', up);
+    z.addEventListener('pointercancel', up);
+  }
+  $('#bPause').onclick = (e) => {
+    togglePause();
+    e.currentTarget.blur();
+  };
+  $('#bSnd').onclick = (e) => {
+    setSoundOn(!soundOn);
+    e.currentTarget.textContent = 'Âm: ' + (soundOn ? 'bật' : 'tắt');
+    e.currentTarget.blur();
+  };
+  $('#bAim').onclick = (e) => {
+    setAutoAim(!autoAim);
+    e.currentTarget.textContent = 'Tự ngắm: ' + (autoAim ? 'bật' : 'tắt');
+    e.currentTarget.blur();
+  };
+  addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && game && running && !game.over) {
+      togglePause();
+    }
+  });
+}

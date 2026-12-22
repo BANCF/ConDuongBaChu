@@ -1,0 +1,23 @@
+import { defineConfig } from '@playwright/test';
+
+// Lần đầu trên máy mới: npx playwright install chromium
+export default defineConfig({
+  testDir: 'cong-cu/test/hinh',
+  timeout: 90000,
+  workers: 1,
+  reporter: [['list']],
+  use: {
+    baseURL: 'http://localhost:4173',
+    launchOptions: {
+      // dùng Chromium có sẵn nếu máy không tải được bản của Playwright
+      executablePath: process.env.CHROMIUM_PATH || undefined,
+      args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+    },
+  },
+  webServer: {
+    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+    url: 'http://localhost:4173',
+    reuseExistingServer: !process.env.CI,
+    timeout: 120000,
+  },
+});

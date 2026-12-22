@@ -1,0 +1,45 @@
+# Chuẩn giao diện
+
+Giao diện là HTML và CSS đặt trên khung hình game. Màu và cỡ chữ lấy từ `src/styles/main.css`. Dấu ✔ là có kiểm tự động.
+
+## Màu
+
+| Biến | Mã | Dùng cho |
+| --- | --- | --- |
+| `--ink` | `#140f1e` | Viền, thanh dưới cùng |
+| `--lac` | `#1d1624` | Nền bảng (màu sơn mài) |
+| `--lac2` | `#2a2030` | Nền ô chọn |
+| `--paper` | `#f3ead8` | Chữ chính |
+| `--soft` | `#c3b6a4` | Chữ phụ |
+| `--son` | `#c93a26` | Nút chính. Mỗi màn chỉ một nút |
+| `--gold` | `#e0b064` | Ô đang chọn, đề mục nhỏ, viền khi dùng bàn phím |
+| `--line` | `#4a3a44` | Viền ô chưa chọn |
+
+Cần màu mới thì thêm biến ở đầu file và một dòng ở bảng này. Màu linh căn lấy từ `data/elements.ts`.
+
+## Chữ
+
+- `Charm` chỉ dùng cho tên game và tên chương. Mọi chỗ khác dùng `Be Vietnam Pro`.
+- ✔ Nhỏ nhất 13px. Đoạn đọc dài từ 15px. Đề mục 18px, đậm.
+- ✔ Chữ và nền chênh nhau ít nhất 4,5:1.
+- Cả hai phông phải hiện đủ dấu tiếng Việt. Thử bằng câu "Ngự kiếm vượt chín tầng trời, ỷ thế ẩn mình".
+
+## Bố cục
+
+- ✔ Ba cỡ phải chạy được: 1280 × 800, 844 × 390, 390 × 844. Không tràn ngang, nút không đè nhau, không nút nào ra ngoài màn hình.
+- ✔ Nút trong bảng cao từ 44px. Nút chiêu trên điện thoại từ 44 × 44px.
+- ✔ Chừa phần tai thỏ và thanh vuốt bằng `env(safe-area-inset-*)`.
+- Trong trận, vùng giữa màn hình để trống. Thông tin nằm ở mép.
+- Góc vuông, viền mảnh, không bo tròn, không kính mờ, không chuyển màu tím.
+- Cảm ứng: cần ảo hiện ở nơi ngón trái chạm xuống, cụm nút bên phải.
+
+## Trạng thái phải có
+
+Mỗi màn mới cần đủ: đang tải, trống (nói người chơi làm gì tiếp), lỗi (nói chuyện gì xảy ra và cách sửa), và dùng được bằng bàn phím ✔ (`:focus-visible`). `Esc` luôn đóng bảng đang mở.
+
+## Lời văn
+
+- Nút ghi việc sẽ xảy ra: "Vào trận", "Đánh lại". Không ghi "OK", "Xác nhận".
+- Cùng một thứ gọi một tên ở mọi nơi: sinh lực, linh lực, khí ấn, chiêu khởi, chiêu nối, chiêu hợp, trọng kích, linh căn, đại đạo, xuất thân.
+- ✔ Mô tả chiêu tối đa 110 ký tự, nói người chơi thấy gì và được gì. Có số thì ghi số.
+- Không dấu gạch ngang dài, không biểu tượng cảm xúc, không chữ tiếng Anh khi đã có từ Việt.

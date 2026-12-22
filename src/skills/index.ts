@@ -1,0 +1,109 @@
+// Gom chiêu theo mã, kiểm tra hồi chiêu, linh lực, liên hoàn.
+import type { Target } from '../types';
+import { sealCount } from '../combat/seals';
+import { floatText } from '../core/effects';
+import { nearestFoe, pickTarget } from '../core/foes';
+import { angleTo } from '../core/math';
+import { rootAt, skillElement, skillSlots } from '../core/rules';
+import { autoAim, build, game } from '../core/state';
+import { ELEMENTS } from '../data/elements';
+import { SKILLS } from '../data/skills';
+import { SEAL_INFO } from '../data/weapons';
+import { CUNG_SKILLS } from './cung';
+import { DAO_SKILLS } from './dao';
+import { KIEM_SKILLS } from './kiem';
+import { ORIGIN_SKILLS } from './origin';
+import { QUYEN_SKILLS } from './quyen';
+import { THUONG_SKILLS } from './thuong';
+import { TRUONG_SKILLS } from './truong';
+
+// chỉ tu một đường: chiêu cuối mạnh hơn
+export const SKILL_CAST = {
+  ...KIEM_SKILLS,
+  ...DAO_SKILLS,
+  ...THUONG_SKILLS,
+  ...QUYEN_SKILLS,
+  ...CUNG_SKILLS,
+  ...TRUONG_SKILLS,
+  ...ORIGIN_SKILLS,
+};
+
+export const NO_CAST_POSE = /_(the|k|h)$|^leap$|^quyen/;
+
+/** Ra chiêu ngay, không kiểm tra điều kiện */
+export function castNow(k: string, T: Target) {
+  const p = game.p;
+  const el = skillElement(k) || rootAt(0);
+  p.castT = NO_CAST_POSE.test(k) ? 0 : 0.34;
+  SKILL_CAST[k](el, ELEMENTS[el].c, p.aim, T);
+  game.casts = (game.casts || 0) + 1;
+}
+
+/** Bấm ô chiêu thứ i: kiểm tra hồi chiêu, khí ấn, linh lực */
+export function castSlot(i: number) {
+  const p = game.p;
+  if (game.over || p.dash) {
+    return;
+  }
+  let k = skillSlots()[i];
+  if (!k) {
+    return;
+  }
+  if (p.form > 0 && i == 0) {
+    k = 'leap';
+  }
+  if (p.form > 0 && k != 'leap') {
+    return;
+  }
+  const D = SKILLS[k];
+  const w = build.wp[p.weaponIdx];
+  if ((p.cd[k] || 0) > 0) {
+    return;
+  }
+  const say = (s) => {
+    if (game.t - (p.warn || -9) > 0.8) {
+      p.warn = game.t;
+      floatText(p.x, p.y - 34, s, '#9fd0f2');
+    }
+  };
+  if (k.endsWith('_h') && sealCount(w) < 3) {
+    return say('cần 3 ' + SEAL_INFO[w].n.toLowerCase());
+  }
+  if (p.mp < D.mp) {
+    return say('thiếu linh lực');
+  }
+  const T = pickTarget(200);
+  if (autoAim && !T.none) {
+    p.aim = angleTo(p, T);
+  }
+  p.mp -= D.mp;
+  p.cd[k] = D.cd * (1 - p.cooldownCut) * (game.mode == 'train' ? 0.5 : 1);
+  p.charging = null;
+  // nối chiêu khác nhau trong 4 giây: mỗi nối thêm 10%, tối đa 3
+  if (p.linkT > 0 && p.lastSkill != k) {
+    p.link = Math.min(3, p.link + 1);
+  } else if (p.linkT <= 0) {
+    p.link = 0;
+  }
+  p.linkT = 4;
+  p.lastSkill = k;
+  if (p.link) {
+    floatText(p.x, p.y - 44, 'liên hoàn ' + p.link, '#ffe6a0', 1);
+  }
+  castNow(
+    k,
+    autoAim || T.none
+      ? T
+      : nearestFoe(
+          {
+            x: p.x + Math.cos(p.aim) * 70,
+            y: p.y + Math.sin(p.aim) * 70,
+          },
+          90,
+        ) || {
+          x: p.x + Math.cos(p.aim) * 80,
+          y: p.y + Math.sin(p.aim) * 80,
+          r: 0,
+        },
+  );
+}

@@ -1,0 +1,155 @@
+// Vẽ nhân vật, khiên, tụ lực, linh khí bám vũ khí.
+import type { Hero, SpriteOptions } from '../types';
+import { BODY_Y } from '../core/constants';
+import { TAU, clamp, rand } from '../core/math';
+import { rootAt } from '../core/rules';
+import { build, game, running } from '../core/state';
+import { ELEMENTS } from '../data/elements';
+import { REGIONS } from '../data/regions';
+import { heroFrame, heroPose } from './hero-pose';
+import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from './view';
+
+export function drawHero(p: Hero) {
+  const T = game.t;
+  const b = REGIONS[build.reg];
+  drawSprite('sh', p.x, p.y, {
+    d: 21,
+    a: 0.45,
+    s: p.form > 0 ? 0.8 : 0.62,
+  });
+  if (p.rage > 0) {
+    drawSprite('glow', p.x, p.y, {
+      s: 0.62 + Math.sin(T * 10) * 0.05,
+      sy: 0.3,
+      t: '#e0301c',
+      a: 0.75,
+      add: 1,
+      d: 22,
+    });
+    gfx.light(p.x, p.y - 8, 56, '#ff3a20', 1);
+  }
+  if (p.steel > 0) {
+    gfx.ring(0, '#f0dc9a', p.x, p.y, 18, 11, 2, 0.7);
+    gfx.light(p.x, p.y - 10, 50, '#ffd98a', 0.8);
+  }
+  if (p.haste > 0) {
+    gfx.ring(0, '#c4f2cc', p.x, p.y, 13 + Math.sin(T * 8) * 2, 7, 1, 0.6);
+  }
+  const blink = p.invulnT > 0 && !p.dash && p.flash <= 0 && !game.over && game.mode != 'menu' && Math.floor(T * 20) % 2 ? 0.5 : 1;
+  const z = p.dash
+    ? 3
+    : p.swing && p.swing.jump
+      ? Math.sin(Math.min(1, (p.swing.t / p.swing.d) * 1.15) * Math.PI) * 20 * p.swing.jump
+      : 0;
+  if (p.form > 0) {
+    const i =
+      p.flash > 0 ? 4 : p.swing || p.attackT > 0.12 ? 3 : p.moving ? Math.floor(T * 9) % 2 : Math.floor(T * 2.4) % 2 ? 0 : 0;
+    gfx.light(p.x, p.y - 10, 60, '#ffb65e', 0.9);
+    gfx.glow(p.x, p.y - 10, 24, '#ffa040', 0.3);
+    drawSprite('m/fox/' + i, p.x, p.y, {
+      fx: Math.cos(p.aim) < 0,
+      a: blink,
+      s: 1.15,
+      z: p.moving ? Math.abs(Math.sin(T * 14)) * 4 : 0,
+      lit: 1,
+    });
+  } else {
+    const h = heroPose(p);
+    const q = heroFrame(p, h.r, h.i);
+    const bob = !p.moving && !p.swing && !(p.castT > 0) && !p.dead && T % 1.6 > 1.1 ? -1 : 0;
+    const o: SpriteOptions = {
+      fx: h.fx,
+      a: blink,
+      z: z - bob,
+      lit: 1,
+    };
+    if (p.flash > 0.07) {
+      o.fill = '#ffffff';
+    }
+    drawSprite(q, p.x, p.y, o);
+    drawWeaponAura(p, h, z);
+  }
+  if (p.charging) {
+    const k = Math.min(1, p.charging.t / 0.8);
+    const c = ELEMENTS[rootAt(1)].c;
+    gfx.ring(0, c, p.x, p.y, 14 + k * 12, (14 + k * 12) * 0.7, 1.5 + k * 1.5, 0.4 + 0.5 * k);
+    gfx.glow(p.x, p.y - 14, 16 + k * 22, c, 0.3 + 0.35 * k + (k >= 1 ? 0.15 * Math.sin(T * 30) : 0));
+    gfx.light(p.x, p.y - 10, 50 + k * 50, c, 0.5 + k);
+    gTop.fillStyle(0x140f1e, 0.9);
+    const X = Math.round(toPxX(p.x)) - 14;
+    const Y = Math.round(toPxY(p.y)) + 8;
+    gTop.fillRect(X, Y, 28, 5);
+    gTop.fillStyle(hexToInt(k >= 1 ? '#fff3c4' : c), 1);
+    gTop.fillRect(X + 1, Y + 1, Math.round(26 * k), 3);
+    gTop.fillStyle(0xffffff, 1);
+    gTop.fillRect(X + 1 + Math.round(26 * 0.375), Y + 1, 1, 3);
+  }
+  if (p.shieldHp > 0) {
+    const k = clamp(p.shieldT, 0, 1);
+    gfx.I('glow', p.x, p.y, {
+      s: 0.42,
+      t: '#f0dc9a',
+      a: 0.32 * k,
+      add: 1,
+      d: DEPTH_TOP + 10,
+      z: 20,
+    });
+    for (let i = 0; i < 8; i++) {
+      const a = (i * TAU) / 8 + T * 1.4;
+      gfx.I('px', p.x + Math.cos(a) * 17, p.y - 13 + Math.sin(a) * 17, {
+        s: 0.5,
+        r: a,
+        t: i % 2 ? '#fff3c4' : '#e9c15a',
+        a: k,
+        add: 1,
+        d: DEPTH_TOP + 11,
+      });
+    }
+    gfx.ring(1, '#f0dc9a', p.x, p.y - 13, 17, 17, 1, 0.7 * k);
+  }
+}
+
+// linh khí bám vũ khí
+export function drawWeaponAura(p, h, z) {
+  const el = rootAt(0);
+  const c = ELEMENTS[el].c;
+  const T = game.t;
+  const s = h.fx ? -1 : 1;
+  const b = h.i < 5 || (h.i > 9 && h.i < 12);
+  const a = p.aim;
+  let x;
+  let y;
+  if (b) {
+    x = p.x - s * (h.r == 1 ? 7 : h.r == 0 ? 4 : -4);
+    y = p.y - 17;
+  } else {
+    x = p.x + Math.cos(a) * 18;
+    y = p.y - BODY_Y + Math.sin(a) * 13;
+  }
+  y -= z / UNIT;
+  gfx.glow(x, y, b ? 9 : 15, c, (b ? 0.28 : 0.5) + 0.06 * Math.sin(T * 6));
+  if (!running) {
+    return;
+  }
+  const q = Math.random();
+  if (el == 'loi') {
+    if (q < 0.12) {
+      const z = rand(TAU);
+      gfx.line(1, '#ffffff', x, y, x + Math.cos(z) * 9, y + Math.sin(z) * 9, 1, 0.9);
+      gfx.line(1, c, x, y, x + Math.cos(z + 0.5) * 7, y + Math.sin(z + 0.5) * 7, 2, 0.7);
+    }
+  } else if (q < (b ? 0.09 : 0.4)) {
+    game.particles.push({
+      x: x + rand(-7, 7),
+      y: y + rand(-7, 7),
+      vx: el == 'phong' ? rand(-40, 40) : 0,
+      vy: el == 'hoa' ? -34 : el == 'bang' || el == 'tho' ? 16 : el == 'moc' ? -12 : -6,
+      c: q < 0.03 ? '#ffffff' : c,
+      t: 0,
+      l: 0.45,
+      s: 2,
+      g: 0,
+      b: el == 'tho',
+    });
+  }
+}

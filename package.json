@@ -1,0 +1,33 @@
+{
+  "name": "linh-khu-ky",
+  "private": true,
+  "version": "0.4.1",
+  "description": "Game tu tiên hành động nhìn từ trên xuống, chạy trên trình duyệt",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:mot-file": "npm run build && node cong-cu/mot-file.mjs",
+    "preview": "vite preview",
+    "kieu": "tsc --noEmit",
+    "dinh-dang": "prettier --write src cong-cu/test cong-cu/*.mjs",
+    "test": "vitest run --project luat --project quy-chuan",
+    "can-bang": "vitest run --project can-bang --reporter=verbose --silent=false",
+    "test:hinh": "playwright test",
+    "kiem-tra": "npm run kieu && prettier --check src cong-cu/test && npm test"
+  },
+  "dependencies": {
+    "phaser": "4.2.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

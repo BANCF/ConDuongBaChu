@@ -1,0 +1,82 @@
+// Nạp hình, nền đất, vùng nước và âm thanh trước khi mở game.
+// Bản một file (npm run build:mot-file) nhét sẵn dữ liệu vào window.__TAI_NGUYEN__ nên không cần tải.
+import type { AtlasFrame, RegionId } from './types';
+
+export const ATLAS: Record<string, AtlasFrame> = {};
+/** Bit 1 = ô nước 8x8 điểm ảnh, xem core/world.ts */
+export const WATER_MASK: Record<string, Uint8Array> = {};
+export const IMAGES: Record<string, HTMLImageElement> = {};
+export const SOUNDS: Record<string, ArrayBuffer> = {};
+
+export const REGION_IDS: RegionId[] = ['tuyet', 'truc', 'viem', 'dao'];
+export const SOUND_IDS = [
+  'arrow_hit',
+  'arrow_shoot',
+  'boss_roar',
+  'break_pot',
+  'chop',
+  'crit',
+  'explosion',
+  'fireball',
+  'freeze',
+  'hit_heavy',
+  'level_up',
+  'magic_cast',
+  'magic_hit',
+  'parry',
+  'portal',
+  'punch',
+  'slash',
+  'swing',
+  'unlock',
+];
+
+declare global {
+  interface Window {
+    __TAI_NGUYEN__?: Record<string, string>;
+  }
+}
+
+const base = (import.meta as any).env?.BASE_URL ?? '/';
+
+function fromBase64(text: string): ArrayBuffer {
+  const raw = atob(text);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out.buffer;
+}
+
+async function bytes(file: string): Promise<ArrayBuffer> {
+  const inline = window.__TAI_NGUYEN__?.[file];
+  if (inline) return fromBase64(inline);
+  const res = await fetch(`${base}assets/${file}`);
+  if (!res.ok) throw new Error(`Không tải được ${file} (${res.status})`);
+  return res.arrayBuffer();
+}
+
+async function image(file: string): Promise<HTMLImageElement> {
+  const inline = window.__TAI_NGUYEN__?.[file];
+  const img = new Image();
+  img.src = inline ? `data:image/png;base64,${inline}` : `${base}assets/${file}`;
+  await img.decode();
+  return img;
+}
+
+export async function loadAssets(): Promise<void> {
+  const jobs: Promise<unknown>[] = [
+    bytes('hinh/atlas.json').then((b) => Object.assign(ATLAS, JSON.parse(new TextDecoder().decode(b)))),
+    image('hinh/atlas.png').then((i) => (IMAGES.atlas = i)),
+  ];
+  for (const r of REGION_IDS) {
+    jobs.push(image(`nen/${r}.png`).then((i) => (IMAGES[r] = i)));
+    jobs.push(bytes(`nen/${r}.nuoc.bin`).then((b) => (WATER_MASK[r] = new Uint8Array(b))));
+  }
+  // thiếu một tiếng thì game vẫn chơi được
+  for (const s of SOUND_IDS)
+    jobs.push(
+      bytes(`am-thanh/${s}.mp3`)
+        .then((b) => (SOUNDS[s] = b))
+        .catch(() => undefined),
+    );
+  await Promise.all(jobs);
+}

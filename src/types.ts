@@ -1,0 +1,364 @@
+// Từ điển kiểu dữ liệu của game. Tên trường ngắn trong vòng lặp nóng được giải nghĩa ở đây.
+
+export type RegionId = 'tuyet' | 'truc' | 'viem' | 'dao';
+export type OriginId = 'tien' | 'ma' | 'yeu';
+export type PathId = 'linh' | 'the' | 'hon';
+export type ElementId = 'kim' | 'moc' | 'thuy' | 'hoa' | 'tho' | 'bang' | 'phong' | 'loi';
+export type WeaponId = 'kiem' | 'dao' | 'thuong' | 'quyen' | 'cung' | 'truong';
+/** truc = áp sát, den = bắn xa, da = húc, coc = cọc gỗ luyện công */
+export type FoeKind = 'truc' | 'den' | 'da' | 'boss' | 'coc';
+export type GameMode = 'menu' | 'train' | 'fight';
+
+/** [x, y, rộng, cao, neo x, neo y] trong public/assets/hinh/atlas.png */
+export type AtlasFrame = [number, number, number, number, number, number];
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** Lựa chọn của người chơi, lưu trong localStorage khóa "lkk" */
+export interface Build {
+  /** vùng khởi đầu */
+  reg: RegionId;
+  /** xuất thân */
+  org: OriginId;
+  /** 1 đến 3 đại đạo */
+  path: PathId[];
+  /** 1 đến 3 linh căn, thứ tự có ý nghĩa: xem docs/04-he-chieu-thuc.md */
+  root: ElementId[];
+  /** đúng 2 vũ khí */
+  wp: [WeaponId, WeaponId] | WeaponId[];
+}
+
+export interface Swing {
+  /** thời gian đã qua và tổng thời gian, giây */
+  t: number;
+  d: number;
+  a: number;
+  /** danh sách khung hình sẽ lần lượt hiện */
+  fr?: number[];
+  /** đang xoay người */
+  spin?: number;
+  /** độ cao nhảy, 1 = 20 điểm ảnh */
+  jump?: number;
+  f?: number;
+}
+
+export interface Dash {
+  t: number;
+  a: number;
+  /** tốc độ */
+  v: number;
+  /** có giá trị khi là lướt né của người chơi (khác lướt do chiêu) */
+  g?: number;
+  x?: number;
+  y?: number;
+  n?: number;
+}
+
+/** Nhân vật. Trường kết thúc bằng T là đồng hồ đếm ngược, tính bằng giây. */
+export interface Hero extends Point {
+  vx: number;
+  vy: number;
+  /** góc ngắm và góc di chuyển */
+  aim: number;
+  ma: number;
+  moving?: boolean;
+  hp: number;
+  max: number;
+  mp: number;
+  shieldHp: number;
+  shieldT: number;
+  atk: number;
+  df: number;
+  crit: number;
+  cooldownCut: number;
+  /** tỷ lệ xuyên thủ */
+  pen: number;
+  lifesteal: number;
+  rootBonus: number;
+  /** 0 hoặc 1: món đang cầm trong build.wp */
+  weaponIdx: number;
+  /** nhịp kế tiếp của chuỗi đòn */
+  step: number;
+  comboWeapon?: WeaponId;
+  last?: number;
+  attackT: number;
+  castT: number;
+  swing: Swing | null;
+  dash: Dash | null;
+  dodgeT: number;
+  /** cửa sổ ra đòn sau lướt */
+  after: number;
+  from?: Point;
+  /** đang giữ nút trọng kích / đang tụ lực */
+  heavy?: any;
+  charging: { t: number } | null;
+  heavyT: number;
+  invulnT: number;
+  haste: number;
+  rage: number;
+  /** Kim Cương Bất Hoại */
+  steel: number;
+  /** yêu hình */
+  form: number;
+  /** liên kích của Quyền */
+  streak: number;
+  streakT: number;
+  /** liên hoàn: số lần nối chiêu khác nhau, tối đa 3 */
+  link: number;
+  linkT: number;
+  lastSkill: string;
+  /** hồi chiêu còn lại theo mã chiêu */
+  cd: Record<string, number>;
+  potions: number;
+  potionT: number;
+  buf: number;
+  combo: number;
+  hold: number;
+  flash: number;
+  dead?: number;
+  fly?: number;
+  warn?: number;
+}
+
+export interface Foe extends Point {
+  /** loại quái */
+  k: FoeKind;
+  vx: number;
+  vy: number;
+  hp: number;
+  max: number;
+  at: number;
+  df: number;
+  /** bán kính va chạm và tốc độ */
+  r: number;
+  sp: number;
+  /** trạng thái AI: go = đi, win = lấy đà, aim = boss ngắm, run = lao */
+  st: 'go' | 'win' | 'aim' | 'run';
+  t: number;
+  a?: number;
+  ph: number;
+  /** còn bao lâu mới hiện hẳn; > 0 thì chưa bị đánh */
+  born: number;
+  flash: number;
+  strikeT: number;
+  dead?: boolean;
+  /** ấn thuộc tính để kích phản ứng */
+  mark: { el: ElementId; t: number } | null;
+  /** tầng tích từ đòn thường, đòn kết tiêu thụ */
+  sk?: { el: ElementId; n: number; t: number } | null;
+  burn: number;
+  burnTick?: number;
+  slow: number;
+  stun: number;
+  frozen: number;
+  sunder: number;
+  reactT: number;
+  /** đang bị kéo về một điểm */
+  pull?: { x: number; y: number; t: number };
+  hit?: number;
+  /** boss nổi giận khi dưới nửa sinh lực */
+  rg?: number;
+  n?: number;
+}
+
+/** Mục tiêu có thể là quái thật hoặc một điểm trước mặt (none = 1) */
+export type Target = Foe | (Point & { r: number; none?: number; [k: string]: any });
+
+export interface HitOptions {
+  /** góc đẩy lùi */
+  a?: number;
+  knockback?: number;
+  /** choáng, giây (boss chỉ chịu 35%) */
+  stun?: number;
+  /** tính là chiêu: hưởng thưởng linh căn và liên hoàn */
+  sk?: number;
+  /** tích 1 tầng thuộc tính lên quái */
+  st?: number;
+  lifesteal?: number;
+  /** không để lại ấn, không kích phản ứng */
+  noReact?: number;
+  crit?: number;
+  /** khựng hình khi trúng, giây. Trần 0,12 */
+  stop?: number;
+  quake?: number;
+  /** đầu mũi thương: trúng 1/3 cuối tầm mạnh thêm 25% */
+  tip?: number;
+  from?: Point;
+  loi?: number;
+}
+
+export interface Shot extends Point {
+  k: string;
+  t: number;
+  l: number;
+  /** góc và tốc độ (đạn của người chơi) */
+  a?: number;
+  v?: number;
+  /** vận tốc (đạn của quái) */
+  vx?: number;
+  vy?: number;
+  foe?: number;
+  at?: number;
+  r: number;
+  co?: number;
+  el?: ElementId;
+  c?: string;
+  pierce?: number;
+  seen?: Set<Foe>;
+  /** tự tìm mục tiêu: tốc độ bẻ lái và độ trễ */
+  home?: number;
+  hd?: number;
+  /** bán kính nổ */
+  boom?: number;
+  big?: number;
+  /** trúng thì đóng tinh ấn */
+  mark?: any;
+  /** trúng thì chạy hiệu ứng linh căn này */
+  fin?: ElementId;
+  [k: string]: any;
+}
+
+/** Khí ấn: xem docs/04-he-chieu-thuc.md */
+export interface Seal extends Point {
+  w: WeaponId;
+  id: number;
+  t: number;
+  /** tuổi */
+  b: number;
+  a: number;
+  /** quái đang mang tinh ấn */
+  e?: Foe;
+  off?: number;
+}
+
+/** Hiệu ứng tự quản: up chạy mỗi bước, draw vẽ mỗi khung, end chạy một lần khi hết giờ */
+export interface Effect {
+  t?: number;
+  /** thời lượng, giây */
+  l: number;
+  /** 0 = dưới chân nhân vật, 1 = trên cùng */
+  lay?: number;
+  up?(dt: number): void;
+  draw?(): void;
+  end?(): void;
+  [k: string]: any;
+}
+
+export interface GameState {
+  mode: GameMode;
+  t: number;
+  wave: number;
+  next: number;
+  p: Hero;
+  foes: Foe[];
+  shots: Shot[];
+  fx: Effect[];
+  particles: any[];
+  texts: any[];
+  seals: Seal[];
+  shake: number;
+  /** còn khựng hình bao lâu */
+  stop: number;
+  dmgLog: [number, number][];
+  over: { win: boolean; t: number; shown?: number } | null;
+  kills: number;
+  [k: string]: any;
+}
+
+export interface World {
+  props: any[];
+  deco: any[];
+  water: any[];
+  sp?: [number, number, number, number][];
+  /** vật cản tròn; null khi ở màn tạo nhân vật */
+  obs?: any[] | null;
+  wet?: (x: number, y: number) => boolean;
+  block?: boolean;
+}
+
+export interface SpriteOptions {
+  /** alpha */
+  a?: number;
+  /** tỷ lệ chung, hoặc riêng từng chiều */
+  s?: number;
+  sx?: number;
+  sy?: number;
+  /** góc xoay */
+  r?: number;
+  /** lật ngang, lật dọc */
+  fx?: any;
+  fy?: any;
+  /** độ cao so với mặt đất, điểm ảnh */
+  z?: number;
+  /** thứ tự vẽ; bỏ trống thì xếp theo y */
+  d?: number;
+  /** nhuộm màu nhân, hoặc tô kín một màu */
+  t?: string | number;
+  fill?: string | number;
+  /** cộng sáng */
+  add?: any;
+  /** chịu ánh sáng động */
+  lit?: any;
+}
+
+/** Hình của đòn mà hiệu ứng linh căn chạy theo */
+export interface VerbShape extends Point {
+  /** line = đường thẳng, fan = quạt, arc = cung, ring = vòng, pt = điểm */
+  t: 'line' | 'fan' | 'arc' | 'ring' | 'pt';
+  a: number;
+  r?: number;
+  arc?: number;
+  w: WeaponId;
+  /** bản nhỏ, dùng cho chiêu nối và đòn sau lướt */
+  sm?: number;
+}
+
+/** el: linh căn, c: màu chính của linh căn, a: góc ngắm, T: mục tiêu */
+export type SkillCast = (el: ElementId, c: string, a: number, T: Target) => void;
+
+export interface ComboStep {
+  /** giây */
+  duration: number;
+  /** hệ số nhân công */
+  coef: number;
+  frames: number[];
+  spin?: number;
+  jump?: number;
+}
+
+export interface SkillInfo {
+  n: string;
+  /** hồi chiêu (giây) và linh lực */
+  cd: number;
+  mp: number;
+  d: string;
+}
+
+export interface Region {
+  n: string;
+  d: string;
+  /** màu ánh sáng nền và màu đèn */
+  amb: number;
+  lamp: number;
+  /** màu và kiểu hạt không khí */
+  p: string;
+  pk: 'snow' | 'leaf' | 'ember' | 'petal';
+  /** linh căn của boss vùng */
+  el: ElementId;
+  tree: string[];
+  deco: string[];
+  land: string[];
+  /** [khung hình, tên] */
+  foe: Record<'truc' | 'den' | 'da', string[]>;
+  boss: string[];
+}
+
+/** Kiểu vụn khí quanh rồng: hình, tốc độ bay lên (âm là rơi) và độ dạt ngang, đơn vị mỗi giây */
+export interface AuraStyle {
+  bit: 'spark' | 'leaf' | 'drop' | 'ember' | 'rock' | 'flake' | 'streak' | 'bolt';
+  rise: number;
+  drift: number;
+}

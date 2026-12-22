@@ -1,0 +1,84 @@
+// Quy chuẩn giao diện, cảm giác đánh và tài nguyên: docs/02, 03, 06
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { REGION_IDS, SOUND_IDS } from '../../../src/assets';
+import { ROOT } from '../san';
+
+const css = readFileSync(join(ROOT, 'src/styles/main.css'), 'utf8');
+const lum = (h: string) => {
+  const [r, g, b] = [1, 3, 5]
+    .map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+const token = (n: string) => css.match(new RegExp(`--${n}:\\s*(#[0-9a-f]{6})`))![1];
+const code = (d: string): string =>
+  readdirSync(join(ROOT, d))
+    .map((n) => (statSync(join(ROOT, d, n)).isDirectory() ? code(join(d, n)) : readFileSync(join(ROOT, d, n), 'utf8')))
+    .join('\n');
+
+describe('giao diện', () => {
+  it('chữ nhỏ nhất 13px', () => {
+    for (const m of css.matchAll(/font(?:-size)?:[^;}]*?(\d+)px/g)) expect(+m[1], m[0]).toBeGreaterThanOrEqual(13);
+  });
+
+  it('chữ đủ tương phản 4,5:1 trên cả hai màu nền bảng', () => {
+    for (const bg of ['lac', 'lac2'])
+      for (const fg of ['paper', 'soft', 'gold'])
+        expect(contrast(token(fg), token(bg)), `${fg} trên ${bg}`).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#ffffff', token('son'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('có viền khi chọn bằng bàn phím và có chừa tai thỏ', () => {
+    expect(css).toContain(':focus-visible');
+    expect(css).toContain('safe-area-inset-bottom');
+  });
+});
+
+describe('cảm giác đánh', () => {
+  it('khựng hình không quá 0,12 giây (boss chết: 0,2)', () => {
+    const all = code('src/combat') + code('src/skills');
+    const stops = [...all.matchAll(/\bstop(?: =|:) (0?\.\d+)/g)].map((m) => +m[1]);
+    expect(stops.length).toBeGreaterThan(20);
+    expect(Math.max(...stops)).toBeLessThanOrEqual(0.12);
+  });
+
+  it('rung màn hình không quá 14 và tắt khi máy bật giảm chuyển động', () => {
+    const all = code('src/combat') + code('src/skills') + code('src/core');
+    for (const m of all.matchAll(/shakeScreen\((\d+)\)/g)) expect(+m[1]).toBeLessThanOrEqual(14);
+    expect(all).toMatch(/shakeScreen[\s\S]{0,60}reducedMotion/);
+  });
+});
+
+describe('tài nguyên', () => {
+  const dir = join(ROOT, 'public/assets');
+  const files = ['hinh', 'nen', 'am-thanh'].flatMap((d) => readdirSync(join(dir, d)).map((n) => `${d}/${n}`));
+  const register = readFileSync(join(ROOT, 'docs/06-nguon-va-giay-phep.md'), 'utf8');
+
+  it('có đủ file game cần', () => {
+    for (const s of SOUND_IDS) expect(files).toContain(`am-thanh/${s}.mp3`);
+    for (const r of REGION_IDS) expect(files).toEqual(expect.arrayContaining([`nen/${r}.png`, `nen/${r}.nuoc.bin`]));
+  });
+
+  it('mọi file đều có tên trong sổ nguồn', () => {
+    for (const f of files) expect(register, f).toContain(f.split('/')[1]);
+  });
+
+  it('giữ thông báo bản quyền MIT của Jade Pass trong kho và trong game', () => {
+    const lic = readFileSync(join(ROOT, 'GIAY-PHEP-BEN-THU-BA.md'), 'utf8');
+    const page = readFileSync(join(ROOT, 'index.html'), 'utf8');
+    for (const t of [lic, page]) expect(t).toMatch(/Permission is hereby granted, free of charge/);
+  });
+
+  it('tổng dung lượng dưới 5 MB, atlas không quá 2048 x 4096', () => {
+    expect(files.reduce((a, f) => a + statSync(join(dir, f)).size, 0)).toBeLessThan(5e6);
+    const png = readFileSync(join(dir, 'hinh/atlas.png'));
+    expect(png.readUInt32BE(16)).toBeLessThanOrEqual(2048);
+    expect(png.readUInt32BE(20)).toBeLessThanOrEqual(4096);
+  });
+});

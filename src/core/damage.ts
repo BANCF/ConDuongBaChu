@@ -1,0 +1,401 @@
+// Mọi thay đổi máu, khiên, trạng thái và phản ứng thuộc tính đi qua đây.
+import type { ElementId, Foe, HitOptions } from '../types';
+import { boltFx, burstFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
+import { sealCount } from '../combat/seals';
+import { playSound } from './audio';
+import { BODY_Y } from './constants';
+import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
+import { isNarrow } from './env';
+import { headHeight } from './foes';
+import { clamp, dist, rand } from './math';
+import { build, game } from './state';
+import { ELEMENTS, REACTIONS } from '../data/elements';
+import { REGIONS } from '../data/regions';
+import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+
+/** Trúng theo vòng tròn. Trả về số quái trúng */
+export const hitArea = (x: number, y: number, r: number, co: number, el: ElementId | null, o?: HitOptions) => {
+  let n = 0;
+  for (const e of game.foes) {
+    if (!e.dead && Math.hypot(e.x - x, e.y - y) < r + e.r) {
+      hitFoe(e, co, el, {
+        a: Math.atan2(e.y - y, e.x - x),
+        ...o,
+      });
+      n++;
+    }
+  }
+  return n;
+};
+
+export const healHero = (v: number) => {
+  const p = game.p;
+  const h = Math.min(v, p.max - p.hp);
+  p.hp += h;
+  if (h >= 2) {
+    floatText(p.x, p.y - 32, '+' + Math.round(h), '#9fe58a');
+  }
+};
+
+/** Khiên tối đa 60% sinh lực */
+export const addShield = (v: number, t: number) => {
+  const p = game.p;
+  p.shieldHp = Math.min(Math.max(p.shieldHp, 0) + v, p.max * 0.6);
+  p.shieldT = Math.max(p.shieldT, t);
+};
+
+/** Trừ máu trực tiếp, đã qua công thức */
+export function applyDamage(e: Foe, d: number, c = '#fff', big?: boolean) {
+  if (e.dead) {
+    return;
+  }
+  e.hp -= d;
+  e.flash = 0.1;
+  game.dmgLog.push([game.t, d]);
+  floatText(e.x, e.y - headHeight(e) + 4, Math.round(d), c, big ? 1.5 : 1);
+  if (e.k != 'coc' && e.hp <= 0) {
+    killFoe(e);
+  }
+}
+
+export function killFoe(e: Foe) {
+  e.dead = true;
+  game.kills++;
+  const b = e.k == 'boss';
+  const R = REGIONS[build.reg];
+  const f = b ? 'b/' + R.boss[0] + '/4' : 'm/' + R.foe[e.k][0] + '/5';
+  const L = game.p.x < e.x;
+  const x = e.x;
+  const y = e.y;
+  const c = b ? ELEMENTS[R.el].c : '#ffd9a0';
+  addFx({
+    l: b ? 2.4 : 0.9,
+    draw() {
+      const k = this.t / this.l;
+      drawSprite(f, x, y + (b ? 6 : 2), {
+        fx: L,
+        a: k < 0.5 ? 1 : 2 - 2 * k,
+        lit: 1,
+        fill: this.t < 0.08 ? '#ffffff' : undefined,
+      });
+    },
+  });
+  burstFx(x, y - BODY_Y, b ? 46 : 18, b ? R.el : 'kim');
+  addSparks(x, y - BODY_Y, c, b ? 70 : 14, b ? 230 : 120);
+  game.p.mp = Math.min(100, game.p.mp + 6);
+  playSound(b ? 'boss_roar' : 'break_pot', b ? 0.8 : 1.2, b ? 0.7 : 0.35);
+  if (b) {
+    shakeScreen(12);
+    game.stop = 0.2;
+  }
+}
+
+/** Đòn trúng: công thức sát thương, chí mạng, trạng thái, phản ứng */
+export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions = {}) {
+  if (e.dead || e.born > 0) {
+    return;
+  }
+  const p = game.p;
+  const a = p.atk * (p.rage > 0 ? 1.35 : 1) * (p.form > 0 ? 1.3 : 1);
+  const pen = Math.min(0.85, p.pen + (e.sunder > 0 ? 0.5 : 0) + (el == 'kim' ? 0.12 : 0));
+  let d = (a * co * a) / (a + e.df * (1 - pen));
+  const cr = o.crit || rand() < p.crit + (el == 'loi' ? 0.08 : 0);
+  if (cr) {
+    d *= 1.5;
+  }
+  if (o.sk) {
+    d *= p.rootBonus * (1 + 0.1 * p.link);
+  }
+  if (build.wp[p.weaponIdx] == 'quyen') {
+    d *= 1 + 0.03 * sealCount('quyen');
+  }
+  for (const q of game.seals) {
+    if (q.e === e) {
+      d *= 1.06;
+    }
+  }
+  applyDamage(e, d, cr ? '#ffe07a' : el ? ELEMENTS[el].c : '#fff', !!cr);
+  const c = el ? ELEMENTS[el].c : '#fff';
+  const hy = e.y - (e.k == 'boss' ? 24 : BODY_Y);
+  addSparks(e.x, hy, c, cr ? 9 : 5, 120, {
+    a: o.a,
+  });
+  addFx({
+    l: 0.14,
+    draw() {
+      const k = this.t / 0.14;
+      drawSprite('glow', e.x, hy, {
+        s: 0.34 * (1 - k) + 0.1,
+        t: c,
+        a: 0.9 * (1 - k),
+        add: 1,
+        d: DEPTH_TOP + 60,
+      });
+      drawSprite('px', e.x, hy, {
+        sx: 7 * (1 - k),
+        sy: 0.6,
+        r: (o.a || 0) + 0.8,
+        t: '#ffffff',
+        d: DEPTH_TOP + 61,
+      });
+      drawSprite('px', e.x, hy, {
+        sx: 7 * (1 - k),
+        sy: 0.6,
+        r: (o.a || 0) - 0.8,
+        t: '#ffffff',
+        d: DEPTH_TOP + 61,
+      });
+    },
+  });
+  playSound(cr ? 'crit' : 'punch', cr ? 1 : 1.15, cr ? 0.45 : 0.3);
+  const ls = p.lifesteal + (p.rage > 0 ? 0.06 : 0) + (o.lifesteal || 0);
+  if (ls) {
+    p.hp = Math.min(p.max, p.hp + d * ls);
+  }
+  const heavy = e.k == 'boss' || e.k == 'coc';
+  if (o.knockback && !heavy && o.a !== undefined) {
+    e.vx += Math.cos(o.a) * o.knockback;
+    e.vy += Math.sin(o.a) * o.knockback;
+  }
+  if (o.stun) {
+    e.stun = Math.max(e.stun, o.stun * (e.k == 'boss' ? 0.35 : 1));
+  }
+  if (cr) {
+    shakeScreen(2);
+    game.stop = Math.max(game.stop, 0.035);
+  }
+  if (o.st && el && !e.dead) {
+    addStack(e, el);
+  }
+  if (e.dead || !el || o.noReact) {
+    return;
+  }
+  if (el == 'hoa') {
+    e.burn = Math.max(e.burn, 2);
+  }
+  if (el == 'bang') {
+    e.slow = Math.max(e.slow, 1.8);
+  }
+  if (el == 'phong' && !heavy && o.a !== undefined) {
+    e.vx += Math.cos(o.a) * 60;
+    e.vy += Math.sin(o.a) * 60;
+  }
+  if (el == 'moc') {
+    p.hp = Math.min(p.max, p.hp + 1.2);
+  }
+  if (el == 'thuy') {
+    p.mp = Math.min(100, p.mp + 1);
+  }
+  if (el == 'tho') {
+    p.shieldHp = Math.min(p.shieldHp + 1.2, p.max * 0.6);
+    p.shieldT = Math.max(p.shieldT, 3);
+  }
+  if (e.mark && e.mark.el != el && e.reactT <= 0) {
+    const k = [e.mark.el, el].sort().join('+');
+    if (REACTIONS[k]) {
+      e.mark = null;
+      e.reactT = 0.5;
+      triggerReaction(e, k, a);
+      return;
+    }
+  }
+  e.mark = {
+    el,
+    t: 4,
+  };
+}
+
+export function triggerReaction(e: Foe, k: string, a: number) {
+  const p = game.p;
+  const x = e.x;
+  const y = e.y;
+  const [eu, ev] = k.split('+');
+  const u = ELEMENTS[eu].c;
+  const v = ELEMENTS[ev].c;
+  const R = (co, r, o = {}) =>
+    hitArea(x, y, r, co, null, {
+      noReact: 1,
+      sk: 1,
+      ...o,
+    });
+  if (game.t - (game.reactTextT || -9) > 0.6) {
+    game.reactTextT = game.t;
+    game.texts.push({
+      x,
+      y: y - headHeight(e) - 14,
+      s: REACTIONS[k][0],
+      c: u,
+      z: isNarrow() ? 1 : 1.2,
+      t: -0.35,
+    });
+  }
+  game.reactions = (game.reactions || 0) + 1;
+  shakeScreen(4);
+  addSparks(x, y - BODY_Y, u, 14, 170);
+  addSparks(x, y - BODY_Y, v, 14, 170);
+  if (k == 'hoa+loi') {
+    R(1.3, 46);
+    burstFx(x, y - BODY_Y, 46, 'hoa');
+    pillarFx(x, y, 'loi');
+    let c = e;
+    let n = 0;
+    for (const q of game.foes) {
+      if (!q.dead && q !== e && dist(e, q) < 110 && n++ < 4) {
+        boltFx(c, q, v);
+        q.burn = 4;
+        hitFoe(q, 0.6, null, {
+          noReact: 1,
+        });
+        c = q;
+      }
+    }
+    e.burn = 4;
+    playSound('explosion', 1.1, 0.5);
+  } else if (k == 'bang+thuy') {
+    R(0.6, 54);
+    for (const q of game.foes) {
+      if (!q.dead && dist(e, q) < 60 + q.r) {
+        q.slow = 4;
+        q.frozen = q.k == 'boss' ? 0.5 : 1.6;
+        q.stun = Math.max(q.stun, q.frozen);
+      }
+    }
+    for (let i = 0; i < 9; i++) {
+      const q = i * 2.4;
+      const r = 8 + i * 5;
+      later(i * 0.03, () => spikeFx(x + Math.cos(q) * r, y + Math.sin(q) * r * 0.62, 'bang', 0.75, 2.4));
+    }
+    addFx({
+      lay: 0,
+      l: 3,
+      draw() {
+        const k = clamp((3 - this.t) * 0.8, 0, 1);
+        gfx.ell(0, '#7cc7da', x, y, 56, 36, 0.28 * k);
+        gfx.ring(0, '#e4fbff', x, y, 56, 36, 2, 0.7 * k);
+      },
+    });
+    playSound('freeze', 1, 0.6);
+  } else if (k == 'bang+tho') {
+    addShield(p.max * 0.12, 5);
+    R(0.5, 34);
+    ringFx(p.x, p.y, 30, '#cfa468', 0.4);
+    for (let i = 0; i < 4; i++) {
+      spikeFx(x + Math.cos(i * 1.57) * 16, y + Math.sin(i * 1.57) * 10, 'tho', 0.7);
+    }
+    playSound('parry', 1, 0.4);
+  } else if (k == 'moc+phong') {
+    healHero(p.max * 0.05);
+    p.haste = Math.max(p.haste, 3);
+    R(0.4, 34);
+    ringFx(p.x, p.y, 34, '#9be28a', 0.5);
+    playSound('level_up', 1.3, 0.3);
+  } else if (k == 'bang+hoa') {
+    hitFoe(e, 2.6, null, {
+      noReact: 1,
+      sk: 1,
+    });
+    burstFx(x, y - BODY_Y, 34, 'hoa');
+    spikeFx(x, y + 2, 'bang', 1);
+    playSound('explosion', 1.3, 0.5);
+  } else if (k == 'hoa+moc') {
+    R(0.6, 56);
+    burstFx(x, y - BODY_Y, 44, 'hoa');
+    for (let i = 0; i < 7; i++) {
+      const q = i * 0.9;
+      addFx({
+        l: 1.5,
+        lay: 0,
+        draw() {
+          drawSprite('bu/hoa/' + (1 - (Math.floor(this.t * 10) % 2)), x + Math.cos(q) * 32, y + Math.sin(q) * 20 - 3, {
+            r: -1.57,
+            s: 0.42 * Math.min(1, (1.5 - this.t) * 3),
+          });
+        },
+      });
+    }
+    for (const q of game.foes) {
+      if (!q.dead && dist(e, q) < 62) {
+        q.burn = 6;
+      }
+    }
+    playSound('fireball', 0.9, 0.5);
+  } else if (k == 'kim+loi') {
+    e.sunder = 5;
+    hitFoe(e, 1.1, null, {
+      noReact: 1,
+      sk: 1,
+    });
+    pillarFx(x, y, 'loi', 1.35);
+    burstFx(x, y - BODY_Y, 26, 'kim');
+    playSound('explosion', 1.5, 0.45);
+  }
+}
+
+export function hurtHero(d: number) {
+  const p = game.p;
+  if (p.invulnT > 0 || game.over) {
+    return;
+  }
+  d = (d * d) / (d + p.df * (p.form > 0 ? 1.2 : 1) * (p.steel > 0 ? 1.8 : 1));
+  if (p.shieldHp > 0) {
+    const u = Math.min(p.shieldHp, d);
+    p.shieldHp -= u;
+    d -= u;
+    if (d <= 0) {
+      floatText(p.x, p.y - 30, 'chặn', '#f0dc9a');
+      p.invulnT = 0.15;
+      playSound('parry', 1, 0.35);
+      return;
+    }
+  }
+  p.hp -= d;
+  p.flash = 0.16;
+  p.invulnT = 0.35;
+  shakeScreen(5);
+  playSound('hit_heavy', 0.9, 0.5);
+  addSparks(p.x, p.y - BODY_Y, '#ff5a42', 8, 130, {
+    b: 1,
+  });
+  floatText(p.x, p.y - 30, '-' + Math.round(d), '#ff8b78', 1.1);
+  if (p.hp <= 0) {
+    p.hp = 0;
+    if (game.mode != 'fight') {
+      p.hp = p.max;
+    } else {
+      p.dead = 1;
+      p.swing = p.dash = null;
+      p.form = 0;
+      endGame(false);
+    }
+  }
+}
+
+export function endGame(win: boolean) {
+  game.over = {
+    win,
+    t: 0,
+  };
+  if (win) {
+    playSound('level_up', 1, 0.5);
+  }
+}
+
+export function addStack(e: Foe, el: ElementId) {
+  if (!e.sk || e.sk.el != el) {
+    e.sk = {
+      el,
+      n: 0,
+      t: 4,
+    };
+  }
+  e.sk.n = Math.min(5, e.sk.n + 1);
+  e.sk.t = 4;
+}
+
+export const takeStacks = (e: Foe, el: ElementId) => {
+  const n = e.sk && e.sk.el == el ? e.sk.n : 0;
+  if (n) {
+    e.sk = null;
+  }
+  return n;
+};

@@ -1,0 +1,199 @@
+// Thanh máu, linh lực, khí ấn và hàng nút chiêu.
+import { SEAL_MAX, sealCount } from '../combat/seals';
+import { wakeAudio } from '../core/audio';
+import { $ } from '../core/env';
+import { dodgeRoll, drinkPotion, swapWeapon } from '../core/hero-actions';
+import { heldPads, setHeldPads } from '../core/input';
+import { clamp } from '../core/math';
+import { rootAt, skillElement, skillSlots } from '../core/rules';
+import { build, game } from '../core/state';
+import { COMBOS } from '../data/combos';
+import { ELEMENTS } from '../data/elements';
+import { WAVES } from '../data/foes';
+import { HEAVY_ICON, WEAPON_ICON } from '../data/icons';
+import { REGIONS } from '../data/regions';
+import { SKILLS } from '../data/skills';
+import { HEAVY_TEXT, SEAL_INFO, WEAPONS } from '../data/weapons';
+import { makeIcon, skillIcon } from './icons';
+
+export let padButtons: any = [];
+
+export function buildPads() {
+  const p = game.p;
+  const f = p.form > 0;
+  const ks = skillSlots().map((k, i) => (f && i == 0 ? 'leap' : k));
+  const w = build.wp[p.weaponIdx];
+  const w2 = build.wp[p.weaponIdx ^ 1];
+  const L = [
+    ['atk', 'J', f ? makeIcon('i/claw', 'hoa') : makeIcon(WEAPON_ICON[w], build.root[0]), f ? 'Vuốt hồ' : WEAPONS[w].t],
+    ...(f ? [] : [['hv', 'K', makeIcon(HEAVY_ICON[w][0], rootAt(1), HEAVY_ICON[w][1], HEAVY_ICON[w][2]), HEAVY_TEXT[w][0]]]),
+    ...ks.map((k, i) => ['s' + i, i + 1, skillIcon(k, skillElement(k)), SKILLS[k].n]),
+    ['dash', '␣', makeIcon('i/boot', 'phong'), 'Lướt né'],
+    ['swap', 'Q', makeIcon(WEAPON_ICON[w2], null), 'Đổi: ' + WEAPONS[w2].t],
+    ['pot', 'H', makeIcon('i/potion', 'moc'), 'Hồi sinh lực'],
+  ];
+  $('#pad').innerHTML = L.map(
+    ([id, k, h, n]) =>
+      `<button class="sk" id="${id}" aria-label="${n}"><kbd>${k}</kbd><div class="ic"><img src="${h}" alt=""><s></s><q></q>${id == 'atk' && !f ? `<u>${COMBOS[w].map(() => '<i></i>').join('')}</u>` : ''}</div><span>${n}</span></button>`,
+  ).join('');
+  padButtons = L.map(([id]) => ({
+    id,
+    el: $('#' + id),
+    s: $('#' + id + ' s'),
+    q: $('#' + id + ' q'),
+  }));
+  placePads();
+  setHeldPads({});
+}
+
+export function placePads() {
+  if (!document.body.classList.contains('touch')) {
+    return;
+  }
+  const at = {
+    atk: [0, 0],
+    dash: [98, 0],
+    swap: [160, 0],
+    pot: [160, 124],
+    hv: [98, 62],
+  };
+  const ar = [
+    [160, 62],
+    [98, 124],
+    [36, 98],
+    [36, 160],
+    [98, 186],
+    [160, 186],
+  ];
+  padButtons.forEach((b) => {
+    const q = at[b.id] || ar[+b.id[1]];
+    b.el.style.right = q[0] + 'px';
+    b.el.style.bottom = q[1] + 'px';
+  });
+}
+
+export const setText = (e, s) => {
+  if (e.textContent !== s) {
+    e.textContent = s;
+  }
+};
+
+export function drawHud() {
+  if (game.mode == 'menu') {
+    return;
+  }
+  const p = game.p;
+  const b = (id, v) => ($(id + ' i').style.transform = `scaleX(${clamp(v, 0, 1)})`);
+  b('#hp', p.hp / p.max);
+  b('#mp', p.mp / 100);
+  b('#sh', p.shieldHp / (p.max * 0.6));
+  setText($('#hp u'), Math.min(Math.round(p.max), Math.ceil(p.hp)) + ' / ' + Math.round(p.max));
+  setText($('#mp u'), Math.floor(p.mp) + ' / 100');
+  const ks = skillSlots();
+  for (const q of padButtons) {
+    let t = 0;
+    let m = 1;
+    let no = false;
+    if (q.id[0] == 's' && q.id != 'swap') {
+      const i = +q.id[1];
+      const k = p.form > 0 && i == 0 ? 'leap' : ks[i];
+      t = p.cd[k] || 0;
+      m = SKILLS[k].cd * (1 - p.cooldownCut) * (game.mode == 'train' ? 0.5 : 1);
+      no = p.mp < SKILLS[k].mp || (p.form > 0 && k != 'leap') || (k.endsWith('_h') && sealCount(build.wp[p.weaponIdx]) < 3);
+    } else if (q.id == 'dash') {
+      t = p.dodgeT;
+      m = 1.1;
+    } else if (q.id == 'hv') {
+      t = p.heavyT;
+      m = 1.4;
+    } else if (q.id == 'atk') {
+      const n = game.t > (p.last || 0) + 0.75 ? 0 : p.step;
+      q.el.querySelectorAll('u i').forEach((e, i) => e.classList.toggle('on', i < n));
+    } else if (q.id == 'pot') {
+      t = p.potionT;
+      m = 6;
+      no = p.potions < 1;
+    } else if (q.id == 'swap') {
+      no = p.form > 0;
+    }
+    q.s.style.transform = `scaleY(${clamp(t / m, 0, 1)})`;
+    setText(
+      q.q,
+      t > 0.05 && q.id != 'dash' && q.id != 'hv'
+        ? String(Math.ceil(t))
+        : q.id == 'pot' && game.mode != 'train'
+          ? '×' + p.potions
+          : '',
+    );
+    q.el.classList.toggle('no', no);
+  }
+  const ow = build.wp[p.weaponIdx];
+  const on = sealCount(ow);
+  const ok2 = ow + on;
+  if (padButtons.seals !== ok2) {
+    padButtons.seals = ok2;
+    $('#ob').innerHTML =
+      `<img src="${makeIcon(SEAL_INFO[ow].ic, rootAt(0), ow == 'thuong' ? 0.7 : ow == 'dao' ? 0.8 : 1, ow == 'kiem' || ow == 'thuong' || ow == 'dao' ? -0.8 : 0)}" alt=""><b>${SEAL_INFO[ow].n}</b>${Array.from(
+        {
+          length: SEAL_MAX,
+        },
+        (_, i) => `<i class="${i < on ? 'on' : ''}${i == 2 ? ' m' : ''}"></i>`,
+      ).join('')}`;
+    $('#ob').style.setProperty('--c', ELEMENTS[rootAt(0)].c);
+  }
+  const M = $('#mid');
+  let s = '';
+  let u = '';
+  if (game.mode == 'train') {
+    const d = game.dmgLog.reduce((a, q) => a + q[1], 0) / 5;
+    s = d > 1 ? Math.round(d) + ' sát thương mỗi giây' : 'Đánh thử vào cọc gỗ';
+    u = 'Trung bình 5 giây gần nhất. Hồi chiêu nhanh gấp đôi.';
+  } else if (!game.over) {
+    if (!game.foes.length) {
+      s = game.wave < 0 ? 'Chuẩn bị' : game.wave + 1 < WAVES.length ? 'Đợt ' + (game.wave + 2) + ' sắp tới' : '';
+    }
+    setText($('#inf'), 'Đợt ' + Math.max(1, game.wave + 1) + '/' + WAVES.length + ' · hạ ' + game.kills);
+  }
+  if (M.dataset.s !== s + u) {
+    M.dataset.s = s + u;
+    M.innerHTML = s + (u ? `<small>${u}</small>` : '');
+  }
+  if (game.mode == 'train') {
+    setText($('#inf'), REGIONS[build.reg].n);
+  }
+  const bo = game.foes.find((e) => e.k == 'boss');
+  $('#boss').hidden = !bo;
+  if (bo) {
+    b('#boss', bo.hp / bo.max);
+  }
+}
+
+export function initHud() {
+  $('#pad').addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('.sk');
+    if (!b) {
+      return;
+    }
+    e.preventDefault();
+    wakeAudio();
+    if (b.id == 'dash') {
+      dodgeRoll();
+    } else if (b.id == 'swap') {
+      swapWeapon();
+    } else if (b.id == 'pot') {
+      drinkPotion();
+    } else {
+      heldPads[b.id] = 1;
+      const id = b.id;
+      const up = (v) => {
+        if (v.pointerId == e.pointerId) {
+          delete heldPads[id];
+          removeEventListener('pointerup', up);
+          removeEventListener('pointercancel', up);
+        }
+      };
+      addEventListener('pointerup', up);
+      addEventListener('pointercancel', up);
+    }
+  });
+}

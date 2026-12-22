@@ -1,0 +1,75 @@
+// Lướt né, đổi vũ khí, uống thuốc.
+import { ringFx } from '../combat/fx';
+import { swapBurst } from '../combat/seals';
+import { playSound } from './audio';
+import { BODY_Y } from './constants';
+import { healHero } from './damage';
+import { addSparks } from './effects';
+import { emit } from './events';
+import { moveInput } from './input';
+import { build, game } from './state';
+
+export const dodgeRoll = () => {
+  const p = game.p;
+  if (p.dodgeT > 0 || p.dash || game.over) {
+    return;
+  }
+  const m = moveInput();
+  const a = m.x || m.y ? Math.atan2(m.y, m.x) : p.aim;
+  p.dash = {
+    t: 0.17,
+    a,
+    v: 380,
+    g: 1,
+    x: p.x,
+    y: p.y,
+  };
+  p.swing = null;
+  p.charging = null;
+  p.invulnT = Math.max(p.invulnT, 0.28);
+  p.dodgeT = 1.1;
+  for (let i = 0; i < 6; i++) {
+    addSparks(p.x, p.y, '#d8d2c4', 1, 40, {
+      a: a + Math.PI,
+      up: 12,
+      b: 1,
+    });
+  }
+  playSound('swing', 1.5, 0.3);
+};
+
+export const swapWeapon = () => {
+  const p = game.p;
+  if (p.form > 0 || game.over) {
+    return;
+  }
+  p.charging = null;
+  p.step = 0;
+  const w0 = build.wp[p.weaponIdx];
+  p.weaponIdx ^= 1;
+  swapBurst(w0, build.wp[p.weaponIdx]);
+  p.attackT = Math.max(p.attackT, 0.12);
+  p.swing = null;
+  p.combo = 0;
+  emit('loadout');
+  addSparks(p.x, p.y - BODY_Y, '#ffe6a0', 10, 80);
+  playSound('unlock', 1.3, 0.35);
+};
+
+export const drinkPotion = () => {
+  const p = game.p;
+  if (p.potions < 1 || p.potionT > 0 || p.hp >= p.max || game.over) {
+    return;
+  }
+  if (game.mode != 'train') {
+    p.potions--;
+  }
+  p.potionT = 6;
+  healHero(p.max * 0.3);
+  ringFx(p.x, p.y, 24, '#9fe58a', 0.5);
+  addSparks(p.x, p.y - 6, '#9fe58a', 14, 50, {
+    up: 50,
+    l: 1.6,
+  });
+  playSound('level_up', 1.4, 0.3);
+};

@@ -1,0 +1,56 @@
+// Biểu tượng: [khung trong atlas, tỷ lệ, góc, số lần lặp]. Chữ E được thay bằng mã linh căn.
+
+export const WEAPON_ICON = {
+  kiem: 'i/sword',
+  dao: 'i/dao',
+  thuong: 'i/spear',
+  quyen: 'i/bracer',
+  cung: 'i/bow',
+  truong: 'i/staff',
+};
+
+export const SKILL_ICON: Record<string, [string, number, number, number?]> = {
+  kiem_k: ['fly', 1, -0.8, 3],
+  kiem_linh: ['sl/E/2', 0.6, -0.5],
+  kiem_the: ['th/E', 0.4, -0.7],
+  kiem_hon: ['fly', 1.1, 1.57],
+  kiem_h: ['fly', 1.7, 1.2],
+  dao_k: ['sp/E/2', 0.62, 0],
+  dao_linh: ['bo/E/2', 0.5, 0],
+  dao_the: ['daoh', 0.8, -0.6],
+  dao_hon: ['i/trophies4', 1, 0],
+  dao_h: ['daoh', 1.25, 1.2],
+  thuong_k: ['spr', 0.62, 1.57, 3],
+  thuong_linh: ['i/bagua', 1, 0],
+  thuong_the: ['th/E', 0.42, -0.6],
+  thuong_hon: ['i/trophies12', 1, 0],
+  thuong_h: ['spr', 1.2, 1.2],
+  quyen_k: ['bu/E/2', 0.6, 0],
+  quyen_linh: ['bu/E/1', 0.8, -0.6],
+  quyen_the: ['i/bell', 1, 0],
+  quyen_hon: ['i/trophies17', 1, 0],
+  quyen_h: ['b/atula/0', 0.8, 0],
+  cung_k: ['ar/E', 1, -0.6, 3],
+  cung_linh: ['ar/E', 1, 2.2, 3],
+  cung_the: ['i/boot', 1, 0],
+  cung_hon: ['i/compass', 1, 0],
+  cung_h: ['ar/E', 1.5, -0.8],
+  truong_k: ['ci/2', 0.55, 0],
+  truong_linh: ['i/pearl', 1, 0],
+  truong_the: ['i/lotuslamp', 1, 0],
+  truong_hon: ['i/trophies10', 1, 0],
+  truong_h: ['bu/E/1', 0.72, 2.3],
+  tien: ['i/gourd', 1, 0],
+  ma: ['i/trophies16', 1, 0],
+  yeu: ['m/fox/0', 0.95, 0],
+  leap: ['i/claw', 1, 0],
+};
+
+export const HEAVY_ICON: Record<string, [string, number, number, number?]> = {
+  kiem: ['sl/E/2', 0.62, -0.5],
+  dao: ['daoh', 0.8, -0.8],
+  thuong: ['spr', 0.75, -0.8],
+  quyen: ['bu/E/2', 0.62, 0],
+  cung: ['ar/E', 1.25, -0.8],
+  truong: ['ci/2', 0.5, 0],
+};

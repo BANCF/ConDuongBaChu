@@ -1,0 +1,51 @@
+// Phát âm thanh qua WebAudio. Nguồn mẫu: docs/06-nguon-va-giay-phep.md
+import { SOUNDS } from '../assets';
+import { rand } from './math';
+import { game } from './state';
+
+export let soundOn = true;
+
+// âm thanh: mẫu CC0 (game-assets, Kenney)
+export let audioCtx: AudioContext | null = null;
+
+export const soundBuffers: Record<string, AudioBuffer> = {};
+
+export const wakeAudio = () => {
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      for (const k in SOUNDS) {
+        audioCtx.decodeAudioData(
+          SOUNDS[k].slice(0),
+          (q) => (soundBuffers[k] = q),
+          () => {},
+        );
+      }
+    }
+    audioCtx.resume();
+  } catch {}
+};
+
+const lastPlayed: Record<string, number> = {};
+
+export const playSound = (k: string, rate = 1, v = 0.5) => {
+  if (!soundOn || !audioCtx || !soundBuffers[k] || !game || game.mode == 'menu') {
+    return;
+  }
+  const n = audioCtx.currentTime;
+  if (n - (lastPlayed[k] || 0) < 0.045) {
+    return;
+  }
+  lastPlayed[k] = n;
+  const s = audioCtx.createBufferSource();
+  const g = audioCtx.createGain();
+  s.buffer = soundBuffers[k];
+  s.playbackRate.value = rate * rand(0.94, 1.06);
+  g.gain.value = v;
+  s.connect(g).connect(audioCtx.destination);
+  s.start();
+};
+
+export function setSoundOn(value) {
+  soundOn = value;
+}
