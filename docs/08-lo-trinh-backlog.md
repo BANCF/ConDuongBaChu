@@ -12,7 +12,7 @@ Xong khi 5 người được mời chơi 3 ngày, đổi máy vẫn còn nhân v
 
 | Mã | Việc | Cần xong trước | Gói việc | Trạng thái |
 | --- | --- | --- | --- | --- |
-| T01 | Lưu tiến trình: 3 ô lưu, tự lưu, xuất và nhập file | | [10](10-viec-T01-luu-tien-trinh.md) | Chờ duyệt |
+| T01 | Lưu tiến trình: 3 ô lưu, tự lưu, xuất và nhập file | | [10](10-viec-T01-luu-tien-trinh.md) | Xong |
 | O01 | Đăng nhập Google, màn mở đầu | T01 | [14](14-viec-O01-dang-nhap.md) | Chưa làm |
 | O02 | Nhân vật trên mạng, đạo hiệu, đồng bộ nhiều máy | O01 | [15](15-viec-O02-nhan-vat-tren-mang.md) | Chưa làm |
 | O03 | Đưa lên mạng, chạy thử kín, xóa tài khoản | O02 | [16](16-viec-O03-ban-thu-kin.md) | Chưa làm |
