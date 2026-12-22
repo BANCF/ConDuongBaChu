@@ -205,7 +205,10 @@ def hunter_item_masks(r, c):
     if r in (0, 1):
         if c in (0, 1, 2):
             bow = rect_mask(38 if r == 1 else 39, 30, 47, 50)
-            bow[41:44, (38 if r == 1 else 39) : (39 if r == 1 else 40)] = False
+            if r == 0:
+                bow[41:44, 39:40] = False
+            elif c == 0:
+                bow[41:44, 38:39] = False
             quiv = poly_mask([(18, 35), (26, 35), (26, 44), (20, 44)]) if r == 0 else poly_mask([(22, 36), (28, 36), (28, 44), (23, 44)])
         elif c == 3:
             bow = rect_mask(40, 28, 48, 50) | rect_mask(38, 45, 42, 50)
@@ -215,7 +218,7 @@ def hunter_item_masks(r, c):
             quiv = poly_mask([(18, 35), (26, 35), (26, 45), (19, 45)])
         else:
             bow = rect_mask(40, 31, 50, 50) | rect_mask(38, 44, 42, 50)
-            quiv = poly_mask([(18, 34), (26, 34), (26, 43), (19, 43)])
+            quiv = poly_mask([(18, 32), (25, 32), (26, 43), (19, 43)])
     else:
         if c in (0, 1, 2):
             bow = rect_mask(17, 30, 25, 50)
@@ -245,6 +248,9 @@ def clean_hunter(sheet):
             q_core = quiv & color_in(f, q_cols)
             green = color_in(f, [(34, 68, 53), (68, 112, 64), (129, 170, 69)])
             m_quiv = q_core | (quiv & dilate4(q_core) & color_in(f, [(32, 29, 49), (16, 15, 32), (80, 80, 105)]) & (~dilate4(green)))
+            if (r, c) == (0, 5):
+                # Xóa dấu chữ thập viền tối còn sót từ lông đuôi tên ở x=20..24, y=33..36
+                m_quiv |= rect_mask(19, 32, 24, 37) & color_in(f, [(32, 29, 49), (16, 15, 32), (51, 48, 73), (80, 80, 105)])
             f[m_quiv] = 0
             f = seal_outline(clean_isolated(f, 6), m_bow | m_quiv)
             a[r * 64 : (r + 1) * 64, c * 64 : (c + 1) * 64] = f
@@ -254,7 +260,17 @@ def clean_hunter(sheet):
 def general_item_masks(r, c):
     intr = np.zeros((64, 64), bool)
     if c in (0, 1, 2):
-        prot = rect_mask(16, 18, 25, 40) | rect_mask(16, 41, 24, 58)
+        if r == 0:
+            prot = rect_mask(16, 18, 24, 58) | rect_mask(25, 18, 25, 40)
+        elif r == 1:
+            if c == 1:
+                prot = rect_mask(16, 18, 24, 58) | rect_mask(25, 18, 25, 41)
+            else:
+                # Ở r1c0 và r1c2 cán thương rộng 2 px tại x=24..25 kéo thẳng từ tay xuống đất (y=18..58)
+                prot = rect_mask(16, 18, 25, 58)
+        else:
+            # Hướng lưng: cán thương đi sau áo choàng đỏ ở y=45..55, chỉ xóa phần ló trên và dưới
+            prot = rect_mask(16, 18, 24, 44) | rect_mask(25, 18, 25, 43) | rect_mask(16, 56, 25, 58)
     elif c == 3:
         if r == 0:
             prot = seg_mask(27, 19, 23, 35, 3.8) | seg_mask(21, 41, 15, 53, 2.8)
@@ -279,19 +295,98 @@ def general_item_masks(r, c):
     return prot, intr
 
 
-def clean_general(sheet):
+def clean_general(sheet, old_bug=False):
     a = np.array(sheet).copy()
     for r in range(3):
         for c in range(6):
             f = a[r * 64 : (r + 1) * 64, c * 64 : (c + 1) * 64].copy()
-            prot, intr = general_item_masks(r, c)
+            if old_bug and c in (0, 1, 2):
+                prot = rect_mask(16, 18, 25, 40) | rect_mask(16, 41, 24, 58)
+                intr = np.zeros((64, 64), bool)
+            else:
+                prot, intr = general_item_masks(r, c)
             f[prot] = 0
             if intr.any():
                 f = fill_interior_gap(f, intr, axis="y" if c == 4 else "x")
                 f[intr & color_in(f, [(255, 255, 242), (210, 206, 208), (164, 161, 172)])] = (119, 30, 50, 255)
-            f = seal_outline(clean_isolated(f, 6), prot | intr)
+            f = clean_isolated(f, 6)
+            # Không kẻ lại viền tối dọc dài >8px lên mép ngoài áo choàng đỏ của nu_tuong
+            if not old_bug and c in (0, 1, 2) and r in (0, 1):
+                f = seal_outline(f, prot & rect_mask(16, 18, 26, 45))
+            else:
+                f = seal_outline(f, prot | intr)
             a[r * 64 : (r + 1) * 64, c * 64 : (c + 1) * 64] = f
     return Image.fromarray(a)
+
+
+def find_dark_rods(sheet, min_len=9):
+    """Kiểm bằng hình dạng: tìm cột/đoạn điểm ảnh tối, mảnh, dài >= min_len (>8 px) nằm ngoài thân.
+
+    Hai tiêu chí hình dạng độc lập với màu món đồ:
+      1) Cột dọc tối (lum < 220) dài >= min_len nằm sát mép ngoài (một bên trống) CÓ phần nhô mảnh
+         ra ngoài thân (>= 2 điểm có cả hai bên trống hoặc nằm trong dải ngang rộng <= 2 px),
+         loại trừ đuôi tóc ở phần đầu (y < 38).
+      2) Đoạn mảnh (dọc hoặc xiên, bề rộng vuông góc <= 2 px) dài >= min_len tách khỏi thân.
+    """
+    a = np.array(sheet)
+    rows, cols = a.shape[0] // 64, a.shape[1] // 64
+    hits = []
+    for r in range(rows):
+        for c in range(cols):
+            f = a[r * 64 : (r + 1) * 64, c * 64 : (c + 1) * 64]
+            vis = f[..., 3] > 0
+            lum = f[..., 0].astype(int) + f[..., 1].astype(int) + f[..., 2].astype(int)
+            dark = vis & (lum < 220)
+            # 1) Cột dọc tối ở biên ngoài có phần nhô mảnh ra ngoài thân (bắt cán thương r1c0/r1c2)
+            for x in range(1, 63):
+                run = 0
+                protrude = 0
+                y_start = 0
+                for y in range(64):
+                    l_empty = not vis[y, x - 1]
+                    r_empty = not vis[y, x + 1]
+                    l2_empty = (x < 2) or (not vis[y, x - 2])
+                    r2_empty = (x > 61) or (not vis[y, x + 2])
+                    is_edge = dark[y, x] and (l_empty or r_empty)
+                    is_thin = dark[y, x] and ((l_empty and r_empty) or (l_empty and r2_empty) or (r_empty and l2_empty))
+                    if is_edge:
+                        if run == 0:
+                            y_start = y
+                        run += 1
+                        if is_thin:
+                            protrude += 1
+                    else:
+                        y_end = y - 1
+                        if run >= min_len and protrude >= 2 and y_end >= 40:
+                            hits.append((r, c, "doc", (x, y_start, y_end), run, protrude))
+                        run = 0
+                        protrude = 0
+                if run >= min_len and protrude >= 2 and 63 >= 40:
+                    hits.append((r, c, "doc", (x, y_start, 63), run, protrude))
+            # 2) Đoạn xiên mảnh tối nằm ngoài thân (cả hai phía vuông góc đều trống ở hầu hết các điểm)
+            for dx, dy in ((1, 1), (-1, 1)):
+                for sy in range(64):
+                    for sx in range(64):
+                        px, py = sx - dx, sy - dy
+                        if 0 <= px < 64 and 0 <= py < 64 and dark[py, px]:
+                            continue
+                        x, y, run, thin_cnt = sx, sy, 0, 0
+                        while 0 <= x < 64 and 0 <= y < 64 and dark[y, x]:
+                            p1x, p1y = x - dy, y + dx
+                            p2x, p2y = x + dy, y - dx
+                            e1 = not (0 <= p1x < 64 and 0 <= p1y < 64 and vis[p1y, p1x])
+                            e2 = not (0 <= p2x < 64 and 0 <= p2y < 64 and vis[p2y, p2x])
+                            if e1 or e2:
+                                run += 1
+                                if e1 and e2:
+                                    thin_cnt += 1
+                            else:
+                                break
+                            x += dx
+                            y += dy
+                        if run >= min_len and thin_cnt >= 3 and (sy + run * dy) >= 40:
+                            hits.append((r, c, f"xien({dx},{dy})", (sx, sy), run, thin_cnt))
+    return hits
 
 
 def frost_item_mask(r, c):
@@ -442,6 +537,197 @@ CAST_SPECS = [
 ]
 
 
+# =============================================================================
+# 1b. Chỉnh yêu hình: che bụng Xà tộc (viper) và gỡ đao cong Hổ tộc (tiger)
+# =============================================================================
+
+VIPER_BELLY_SKIN_RGB = [
+    (255, 255, 242),
+    (255, 241, 215),
+    (255, 190, 145),
+    (242, 148, 116),
+    (210, 206, 208),
+    (164, 161, 172),
+    (197, 131, 69),
+]
+
+TIGER_BLADE_RGB = [
+    (255, 255, 242),
+    (255, 241, 215),
+    (210, 206, 208),
+    (164, 161, 172),
+    (119, 118, 138),
+]
+
+
+def viper_belly_mask(r, c):
+    """Vùng hở bụng/eo (giữa áo xanh lục và thắt lưng đỏ-nâu) cho từng khung trong 18 khung của viper."""
+    boxes = {
+        # Hàng 0: nhìn thẳng (down)
+        (0, 0): (30, 41, 36, 45),
+        (0, 1): (31, 41, 36, 45),
+        (0, 2): (31, 41, 36, 45),
+        (0, 3): (30, 41, 36, 45),
+        (0, 4): (29, 41, 34, 45),
+        (0, 5): (32, 41, 37, 45),
+        # Hàng 1: nhìn ngang (side) — tránh cánh tay trái ở x<=33
+        (1, 0): (34, 41, 38, 45),
+        (1, 1): (32, 41, 36, 45),
+        (1, 2): (33, 42, 37, 45),
+        (1, 3): (31, 41, 37, 45),
+        (1, 4): (28, 41, 34, 45),
+        (1, 5): (34, 41, 39, 45),
+        # Hàng 2: nhìn sau lưng (up)
+        (2, 0): (30, 42, 36, 45),
+        (2, 1): (30, 41, 35, 45),
+        (2, 2): (31, 42, 35, 45),
+        (2, 3): (30, 41, 35, 45),
+        (2, 4): (26, 41, 32, 45),
+        (2, 5): (33, 41, 38, 45),
+    }
+    x0, y0, x1, y1 = boxes[(r, c)]
+    return rect_mask(x0, y0, x1, y1)
+
+
+def clean_viper(sheet):
+    """Vẽ thêm vải áo xanh lục (lấy đúng màu áo trên thân viper) che kín phần bụng hở ở mọi khung."""
+    a = np.array(sheet).copy()
+    # Bộ màu vải áo của chính viper: sáng -> trung bình -> tối
+    hi_g = (129, 170, 69, 255)   # #81aa45
+    mid_g = (68, 112, 64, 255)   # #447040
+    lo_g = (34, 68, 53, 255)     # #224435
+    skin_map = {
+        (255, 255, 242): hi_g,
+        (255, 241, 215): hi_g,
+        (255, 190, 145): mid_g,
+        (210, 206, 208): mid_g,
+        (242, 148, 116): lo_g,
+        (164, 161, 172): lo_g,
+        (197, 131, 69): lo_g,
+    }
+    for r in range(3):
+        for c in range(6):
+            f = a[r * 64 : (r + 1) * 64, c * 64 : (c + 1) * 64].copy()
+            bm = viper_belly_mask(r, c)
+            for y, x in zip(*np.nonzero(bm & (f[..., 3] > 0))):
+                rgb = (int(f[y, x, 0]), int(f[y, x, 1]), int(f[y, x, 2]))
+                if rgb in skin_map:
+                    f[y, x] = skin_map[rgb]
+                elif rgb in ((148, 83, 50), (97, 54, 41)) and y <= 43:
+                    # Viền bóng ngay dưới ngực (phía trên thắt lưng) nối liền xuống vải áo
+                    f[y, x] = lo_g
+            a[r * 64 : (r + 1) * 64, c * 64 : (c + 1) * 64] = f
+    return Image.fromarray(a)
+
+
+def count_viper_belly(sheet):
+    a = np.array(sheet)
+    total = 0
+    for r in range(3):
+        for c in range(6):
+            f = a[r * 64 : (r + 1) * 64, c * 64 : (c + 1) * 64]
+            total += int((viper_belly_mask(r, c) & color_in(f, VIPER_BELLY_SKIN_RGB)).sum())
+    return total
+
+
+def tiger_blade_masks(r, c):
+    """Trả (prot, intr): prot = phần lưỡi đao nhô ngoài thân (xóa), intr = phần đè lên quần/chân (vá lại)."""
+    intr = np.zeros((64, 64), bool)
+    if r == 0:
+        if c in (0, 1, 2):
+            prot = poly_mask([(8, 59), (10, 46), (15, 42), (22, 43), (21, 51), (15, 59)])
+        elif c == 3:
+            prot = poly_mask([(16, 26), (17, 15), (32, 14), (32, 22), (23, 29)])
+        elif c == 4:
+            prot = poly_mask([(43, 27), (63, 27), (63, 45), (43, 45)])
+        else:
+            prot = poly_mask([(8, 59), (10, 45), (15, 42), (22, 43), (21, 51), (15, 59)])
+    elif r == 1:
+        if c == 0:
+            # Lưỡi đao đè quần/chân trước ở y=46..51 và ống chân x=35..40; khe giữa hai chân (x=28..34, y=52..56) xóa thoáng
+            prot = poly_mask([(26, 52), (34, 52), (34, 56), (27, 56)])
+            intr = poly_mask([(24, 46), (32, 46), (36, 51), (26, 51)]) | rect_mask(35, 51, 40, 55)
+        elif c == 1:
+            prot = poly_mask([(25, 51), (34, 51), (35, 56), (26, 56)])
+            intr = poly_mask([(23, 45), (30, 45), (34, 51), (24, 51)])
+        elif c == 2:
+            prot = poly_mask([(27, 52), (37, 52), (37, 56), (27, 56)])
+            intr = poly_mask([(24, 46), (31, 46), (36, 52), (25, 52)])
+        elif c == 3:
+            prot = poly_mask([(17, 27), (19, 13), (34, 13), (33, 22), (24, 29)])
+        elif c == 4:
+            prot = poly_mask([(43, 26), (63, 26), (63, 44), (43, 44)])
+        else:
+            # r1c5: vá đùi, cổ chân sau (x=26..30) và ống chân trước (x=35..42); xóa khe thoáng giữa hai chân (x=31..34, y=52..56)
+            prot = poly_mask([(31, 52), (34, 52), (34, 56), (31, 56)])
+            intr = poly_mask([(23, 43), (30, 43), (36, 51), (26, 51)]) | rect_mask(26, 51, 30, 55) | rect_mask(35, 51, 42, 56)
+    else:
+        if c in (0, 1, 2):
+            prot = poly_mask([(41, 44), (47, 43), (54, 50), (54, 59), (44, 59), (41, 52)])
+        elif c == 3:
+            prot = poly_mask([(29, 13), (44, 14), (47, 26), (41, 29), (29, 21)])
+        elif c == 4:
+            prot = poly_mask([(47, 19), (63, 19), (63, 39), (47, 39)])
+        else:
+            prot = poly_mask([(42, 44), (48, 43), (55, 50), (55, 59), (45, 59), (42, 52)])
+    return prot, intr
+
+
+def clean_tiger(sheet):
+    """Gỡ sạch thanh đao cong khỏi tất cả 18 khung của Hổ tộc, vá lại quần ở các khung nhìn ngang."""
+    a = np.array(sheet).copy()
+    blade_ext = TIGER_BLADE_RGB + [(80, 80, 105), (51, 48, 73), (32, 29, 49), (16, 15, 32)]
+    hilt_green = [(129, 170, 69), (201, 228, 110), (68, 112, 64)]
+    for r in range(3):
+        for c in range(6):
+            f = a[r * 64 : (r + 1) * 64, c * 64 : (c + 1) * 64].copy()
+            prot, intr = tiger_blade_masks(r, c)
+            # Gỡ chắn tay màu xanh lá nhỏ ở chuôi đao (nếu có)
+            hg = color_in(f, hilt_green) & (dilate4(prot | intr, 3))
+            if hg.any():
+                if r == 1 and c in (0, 1, 2, 5):
+                    f[hg] = (51, 48, 73, 255)
+                else:
+                    f[hg] = 0
+            if intr.any():
+                # Phần đè trên quần/đùi/ống chân: thay điểm ảnh lưỡi đao sáng/xám bằng màu quần kề bên
+                b_in = intr & color_in(f, TIGER_BLADE_RGB + [(80, 80, 105)])
+                f = fill_interior_gap(f, b_in, axis="y")
+                # Điểm ảnh nào vẫn còn sáng hoặc bị trống bên trong đùi/chân thì lấp màu quần tối #333049
+                rem = b_in & ((f[..., 3] == 0) | color_in(f, TIGER_BLADE_RGB + [(80, 80, 105)]))
+                f[rem] = (51, 48, 73, 255)
+                # Phần lưỡi đao thò ra khoảng trống giữa hai chân: xóa lưỡi đao + viền dính sát lưỡi
+                b_out = prot & color_in(f, TIGER_BLADE_RGB + [(80, 80, 105)])
+                out_edge = prot & dilate4(b_out) & color_in(f, [(32, 29, 49), (16, 15, 32), (51, 48, 73)])
+                m_del = b_out | out_edge
+                f[m_del] = 0
+                f = seal_outline(clean_isolated(f, 5), m_del)
+            elif c == 4:
+                # Khung đánh chém ngang: toàn bộ vùng prot nằm ngoài nắm đấm là lưỡi đao, xóa sạch
+                m_del = prot & (f[..., 3] > 0)
+                f[m_del] = 0
+                f = seal_outline(clean_isolated(f, 5), m_del)
+            else:
+                # Ngoài thân: xóa toàn bộ lưỡi đao và viền quanh lưỡi trong vùng prot
+                b_core = prot & color_in(f, TIGER_BLADE_RGB)
+                m_del = b_core | (prot & dilate4(b_core, 2) & color_in(f, blade_ext + [(97, 54, 41), (70, 22, 49)]))
+                f[m_del] = 0
+                f = seal_outline(clean_isolated(f, 5), m_del)
+            a[r * 64 : (r + 1) * 64, c * 64 : (c + 1) * 64] = f
+    return Image.fromarray(a)
+
+
+def count_tiger_blade(sheet):
+    a = np.array(sheet)
+    total = 0
+    for r in range(3):
+        for c in range(6):
+            f = a[r * 64 : (r + 1) * 64, c * 64 : (c + 1) * 64]
+            prot, intr = tiger_blade_masks(r, c)
+            total += int(((prot | intr) & color_in(f, TIGER_BLADE_RGB)).sum())
+    return total
+
+
 def go_do_tat_ca(soi=False):
     os.makedirs(NGUON_THAN, exist_ok=True)
     if soi:
@@ -483,6 +769,28 @@ def go_do_tat_ca(soi=False):
             dr.text((6, 2), f"{ma} GOC ({truoc} px)", fill=(255, 220, 150))
             dr.text((6, h + 14), f"{ma} DA GO ({sau} px)", fill=(150, 255, 180))
             cmp_im.save(KIEM + f"soi/so-{ma}.png")
+
+    # Yêu hình Hổ tộc (gỡ đao cong) và Xà tộc (vẽ vải che bụng)
+    d_ho = NGUON_THAN + "yeu_ho/"
+    os.makedirs(d_ho, exist_ok=True)
+    raw_ho = L("cast/tiger.png")
+    fall_ho = L("magic/tiger_fall.png")
+    ho_truoc = count_tiger_blade(raw_ho)
+    sach_ho = clean_tiger(raw_ho)
+    ho_sau = count_tiger_blade(sach_ho)
+    sach_ho.save(d_ho + "than.png")
+    fall_ho.save(d_ho + "fall.png")
+    kq["yeu_ho"] = ("Đao cong", ho_truoc, ho_sau)
+
+    d_xa = NGUON_THAN + "yeu_xa/"
+    os.makedirs(d_xa, exist_ok=True)
+    raw_xa = L("cast/viper.png")
+    xa_truoc = count_viper_belly(raw_xa)
+    sach_xa = clean_viper(raw_xa)
+    xa_sau = count_viper_belly(sach_xa)
+    sach_xa.save(d_xa + "than.png")
+    kq["yeu_xa"] = ("Hở bụng", xa_truoc, xa_sau)
+
     return kq
 
 
@@ -631,12 +939,17 @@ def build_body(body_id, kind):
 
 # Mỗi dáng liệt kê các dải màu đậm -> nhạt cho toc (vo_tang không có), ao, da.
 # Với hiep_khach thêm ao_phu (dải đỏ ở đai/băng trán) để Ma tu / Yêu tu trùng hệt bản hiện nay.
+# Mục "vung" giới hạn vùng theo tỷ lệ chiều cao khung nhân vật (y_tu..y_den tính từ đỉnh đầu -> chân)
+# để tách các nhóm trùng bảng màu (tóc hiep_khach không dính quần/giày, da cam_nu không dính váy kem).
 NHOM_MAU_DANG = {
     "hiep_khach": {
-        "toc": ["#201d31", "#333049"],
+        "toc": ["#201d31", "#333049", "#505069"],
         "ao": ["#182837", "#213f50", "#29586a", "#367980", "#58a394"],
         "ao_phu": ["#461631", "#771e32", "#aa2831", "#e04831"],
         "da": ["#f29474", "#ffbe91", "#fff1d7"],
+        "vung": {
+            "toc": {"y_tu": 0.0, "y_den": 0.42},
+        },
     },
     "vo_tang": {
         "ao": ["#613629", "#945332", "#c58345", "#f3b854", "#ffdb83"],
@@ -646,11 +959,18 @@ NHOM_MAU_DANG = {
         "toc": ["#201d31", "#333049"],
         "ao": ["#492567", "#505069", "#77768a", "#a4a1ac"],
         "da": ["#f29474", "#ffbe91", "#fff1d7"],
+        "vung": {
+            "toc": {"y_tu": 0.0, "y_den": 0.45},
+        },
     },
     "cam_nu": {
         "toc": ["#201d31", "#333049", "#505069"],
         "ao": ["#613629", "#945332", "#c58345", "#f29474"],
         "da": ["#ffbe91", "#fff1d7"],
+        "vung": {
+            "toc": {"y_tu": 0.0, "y_den": 0.85},
+            "da": {"y_tu": 0.14, "y_den": 0.36},
+        },
     },
     "tuyet_nu": {
         "toc": ["#505069", "#77768a", "#a4a1ac", "#d2ced0"],
@@ -729,9 +1049,28 @@ def sample_ramp(ramp_hex, n):
     return out
 
 
-def doi_mau(im, body_id, hair_i=0, cloth_i=0, skin_i=0):
-    """Đổi màu tóc, áo, da cho một khung hình theo bảng NHOM_MAU_DANG."""
+def region_mask(vis, vung_rule):
+    """Tạo mặt nạ vùng theo tỷ lệ chiều cao nhân vật (y_tu..y_den) trên khung dựng thẳng."""
+    if not vung_rule:
+        return vis
+    ys = np.nonzero(vis)[0]
+    if len(ys) == 0:
+        return vis
+    y_min, y_max = int(ys.min()), int(ys.max())
+    span = y_max - y_min
+    if span < 20:
+        return vis
+    y0 = y_min + int(round(vung_rule.get("y_tu", 0.0) * span))
+    y1 = y_min + int(round(vung_rule.get("y_den", 1.0) * span))
+    m = np.zeros_like(vis)
+    m[max(0, y0) : min(vis.shape[0], y1 + 1), :] = True
+    return vis & m
+
+
+def doi_mau(im, body_id, hair_i=0, cloth_i=0, skin_i=0, dung_vung=True):
+    """Đổi màu tóc, áo, da cho một khung hình theo bảng NHOM_MAU_DANG (có tách vùng vung)."""
     g = NHOM_MAU_DANG[body_id]
+    vung = g.get("vung", {}) if dung_vung else {}
     # hiep_khach mặc áo Ma tu / Yêu tu: dùng đúng hàm hue của atlas cũ để giữ y hệt nhân vật cũ
     cur = im
     hero_exact_cloth = body_id == "hiep_khach" and cloth_i in _HERO_ORG
@@ -739,38 +1078,36 @@ def doi_mau(im, body_id, hair_i=0, cloth_i=0, skin_i=0):
         cur = hue(cur, _HERO_ORG[cloth_i])
 
     a = np.array(cur).copy()
-    lut = {}
+    vis = a[..., 3] > 0
+    out = a.copy()
+    ops = []
 
     if hair_i > 0 and "toc" in g:
-        src = g["toc"]
+        src = g["toc"] if dung_vung else (["#201d31", "#333049"] if body_id == "hiep_khach" else g["toc"])
         dst = sample_ramp(BANG_TOC[hair_i]["dai"], len(src))
-        for s_hex, d_rgb in zip(src, dst):
-            lut[hex_to_rgb(s_hex)] = d_rgb
+        ops.append((region_mask(vis, vung.get("toc")), list(zip(src, dst))))
 
     if cloth_i > 0 and not hero_exact_cloth:
         src = g["ao"]
         dst = sample_ramp(BANG_AO[cloth_i]["dai"], len(src))
-        for s_hex, d_rgb in zip(src, dst):
-            lut[hex_to_rgb(s_hex)] = d_rgb
+        ops.append((region_mask(vis, vung.get("ao")), list(zip(src, dst))))
         if "ao_phu" in g and BANG_AO[cloth_i].get("phu"):
             src_p = g["ao_phu"]
             dst_p = sample_ramp(BANG_AO[cloth_i]["phu"], len(src_p))
-            for s_hex, d_rgb in zip(src_p, dst_p):
-                lut[hex_to_rgb(s_hex)] = d_rgb
+            ops.append((region_mask(vis, vung.get("ao_phu")), list(zip(src_p, dst_p))))
 
     if skin_i > 0:
         src = g["da"]
         dst = sample_ramp(BANG_DA[skin_i]["dai"], len(src))
-        for s_hex, d_rgb in zip(src, dst):
-            lut[hex_to_rgb(s_hex)] = d_rgb
+        ops.append((region_mask(vis, vung.get("da")), list(zip(src, dst))))
 
-    if not lut:
+    if not ops:
         return cur
-    vis = a[..., 3] > 0
-    out = a.copy()
-    for sr, dr in lut.items():
-        m = vis & (a[..., 0] == sr[0]) & (a[..., 1] == sr[1]) & (a[..., 2] == sr[2])
-        out[m, 0], out[m, 1], out[m, 2] = dr
+    for rmask, pairs in ops:
+        for s_hex, dr in pairs:
+            sr = hex_to_rgb(s_hex)
+            m = rmask & (a[..., 0] == sr[0]) & (a[..., 1] == sr[1]) & (a[..., 2] == sr[2])
+            out[m, 0], out[m, 1], out[m, 2] = dr
     return Image.fromarray(out)
 
 
@@ -879,12 +1216,19 @@ def ve_thu_mau():
 
 
 def ve_thu_yeu():
-    """thu-yeu.png: yêu hình hồ ly, hổ, rắn, 3 hướng, cạnh người đứng, phóng 3x."""
+    """thu-yeu.png: yêu hình hồ ly, hổ (đã gỡ đao), rắn (đã che bụng), 3 hướng, cạnh người đứng, phóng 3x."""
     human_m = build_body("hiep_khach", "quyen")[0][0]
     human_f = build_body("cam_nu", "quyen")[0][0]
     fox_frames = [cell48(f) for f in cells(L("fox_motion.png"), 48, 48)[0]]
-    tiger = fighter("tiger")
-    viper = fighter("viper")
+    tiger = fighter(
+        "tiger",
+        sheet=Image.open(NGUON_THAN + "yeu_ho/than.png").convert("RGBA"),
+        fall_sheet=Image.open(NGUON_THAN + "yeu_ho/fall.png").convert("RGBA"),
+    )
+    viper = fighter(
+        "viper",
+        sheet=Image.open(NGUON_THAN + "yeu_xa/than.png").convert("RGBA"),
+    )
     rows = [
         (
             "ho_ly",
@@ -925,6 +1269,55 @@ def ve_thu_yeu():
     sheet.save(KIEM + "thu-yeu.png")
 
 
+def ve_thu_sua():
+    """thu-sua.png: ghép phóng to 4 lần, đặt trước và sau cạnh nhau, cho cả 6 chỗ 1 đến 6."""
+    # 1. nu_tuong ngang (trước = còn cán thương ở x=25 như commit 602e670; sau = đã gỡ sạch)
+    nt_old = cell64(cells(clean_general(L("cast/general.png"), old_bug=True), 64, 64)[1][0])
+    nt_new = build_body("nu_tuong", "quyen")[1][0]
+    # 2. liep_nu ngang (trước = ảnh gốc có cung+ống tên; sau = gỡ sạch, giữ trâm cài tóc trên búi)
+    ln_raw = cell64(cells(L("cast/hunter.png"), 64, 64)[1][0])
+    ln_new = build_body("liep_nu", "quyen")[1][0]
+    # 3. hiep_khach đổi tóc bac_suong (trước = đổi toàn khung dính quần giày; sau = chỉ đổi vùng tóc)
+    hk_base = build_body("hiep_khach", "quyen")[0][0]
+    hk_old = doi_mau(hk_base, "hiep_khach", hair_i=3, dung_vung=False)
+    hk_new = doi_mau(hk_base, "hiep_khach", hair_i=3, dung_vung=True)
+    # 4. cam_nu da dong_nau (trước = dính váy kem bị ố; sau = chỉ đổi mặt, giữ váy kem sạch)
+    cn_base = build_body("cam_nu", "quyen")[0][0]
+    cn_old = doi_mau(cn_base, "cam_nu", skin_i=4, dung_vung=False)
+    cn_new = doi_mau(cn_base, "cam_nu", skin_i=4, dung_vung=True)
+    # 5. Xà tộc (trước = hở bụng; sau = vẽ vải xanh cùng màu áo che kín bụng)
+    xa_old = cell64(cells(L("cast/viper.png"), 64, 64)[0][0])
+    xa_new = cell64(cells(Image.open(NGUON_THAN + "yeu_xa/than.png").convert("RGBA"), 64, 64)[0][0])
+    xa_s_old = cell64(cells(L("cast/viper.png"), 64, 64)[1][0])
+    xa_s_new = cell64(cells(Image.open(NGUON_THAN + "yeu_xa/than.png").convert("RGBA"), 64, 64)[1][0])
+    # 6. Hổ tộc (trước = cầm đao cong; sau = gỡ sạch đao ở cả đứng thẳng và ngang)
+    ho_old = cell64(cells(L("cast/tiger.png"), 64, 64)[0][0])
+    ho_new = cell64(cells(Image.open(NGUON_THAN + "yeu_ho/than.png").convert("RGBA"), 64, 64)[0][0])
+    ho_s_old = cell64(cells(L("cast/tiger.png"), 64, 64)[1][0])
+    ho_s_new = cell64(cells(Image.open(NGUON_THAN + "yeu_ho/than.png").convert("RGBA"), 64, 64)[1][0])
+
+    pairs = [
+        ("1. nu_tuong ngang | TRUOC (con can thuong)", nt_old, "1. nu_tuong ngang | SAU (da go sach)", nt_new, (22, 34, 82, 94)),
+        ("2. liep_nu ngang | TRUOC (goc co cung)", ln_raw, "2. liep_nu ngang | SAU (giu tram cai toc)", ln_new, (22, 34, 82, 94)),
+        ("3. hiep_khach toc bac | TRUOC (dinh quan)", hk_old, "3. hiep_khach toc bac | SAU (tach vung)", hk_new, (22, 34, 82, 94)),
+        ("4. cam_nu da dong_nau | TRUOC (o vay kem)", cn_old, "4. cam_nu da dong_nau | SAU (chi doi mat)", cn_new, (22, 34, 82, 94)),
+        ("5a. xa xuong | TRUOC (ho bung)", xa_old, "5a. xa xuong | SAU (da che bung)", xa_new, (22, 34, 82, 94)),
+        ("5b. xa ngang | TRUOC (ho bung)", xa_s_old, "5b. xa ngang | SAU (da che bung)", xa_s_new, (22, 34, 82, 94)),
+        ("6a. ho xuong | TRUOC (cam dao cong)", ho_old, "6a. ho xuong | SAU (da go dao)", ho_new, (18, 30, 86, 94)),
+        ("6b. ho ngang | TRUOC (dao che chan)", ho_s_old, "6b. ho ngang | SAU (da go & va quan)", ho_s_new, (18, 30, 86, 94)),
+    ]
+    scale = 4
+    cw, ch = 68 * scale + 12, 64 * scale + 24  # 284 x 280
+    # Xếp thành 4 hàng x 4 cột (mỗi hàng gồm 2 cặp trước|sau) cho gọn mắt khi xem
+    sh = Image.new("RGB", (cw * 4, ch * 4), (30, 26, 36))
+    for idx, (l0, im0, l1, im1, cbox) in enumerate(pairs):
+        row = idx // 2
+        col = (idx % 2) * 2
+        paste_cell(sh, col * cw, row * ch, cw, ch, im0, l0, snow=False, scale=scale, crop_box=cbox)
+        paste_cell(sh, (col + 1) * cw, row * ch, cw, ch, im1, l1, snow=False, scale=scale, crop_box=cbox)
+    sh.save(KIEM + "thu-sua.png")
+
+
 def ve_kiem_tay_6x():
     """Ảnh phóng 6x kiểm tay cầm 5 vũ khí (kiem, dao, thuong, cung, truong) ở đủ 3 hướng."""
     bodies = ["vo_tang", "anh_ve", "cam_nu", "tuyet_nu", "liep_nu", "nu_tuong"]
@@ -947,13 +1340,24 @@ if __name__ == "__main__":
     ap.add_argument("--soi", action="store_true", help="Xuất thêm ảnh phóng 4x so gỡ đồ và 6x kiểm tay cầm vũ khí")
     args = ap.parse_args()
     kq = go_do_tat_ca(soi=args.soi)
-    print("Bảng số điểm ảnh đồ cũ (trước -> sau):")
+    print("Bảng số điểm ảnh đồ cũ / vùng cần sửa (trước -> sau):")
     for ma, (do, truoc, sau) in kq.items():
         print(f"  {ma:10s} | {do:15s} | {truoc:4d} -> {sau:4d}")
+    # Kiểm hình dạng cán thương cho nu_tuong (so bản cũ còn lỗi -> bản mới)
+    nt_old_rods = find_dark_rods(clean_general(L("cast/general.png"), old_bug=True))
+    nt_new_rods = find_dark_rods(Image.open(NGUON_THAN + "nu_tuong/than.png").convert("RGBA"))
+    nt_cast_rods = find_dark_rods(Image.open(NGUON_THAN + "nu_tuong/cast.png").convert("RGBA"))
+    nt_fall_rods = find_dark_rods(Image.open(NGUON_THAN + "nu_tuong/fall.png").convert("RGBA"))
+    print(f"Kiểm hình dạng cán thương (cột/đoạn tối mảnh >8px) nu_tuong: cũ={len(nt_old_rods)} -> mới={len(nt_new_rods)} (cast={len(nt_cast_rods)}, fall={len(nt_fall_rods)})")
+    if nt_old_rods:
+        print(f"  (Mẫu bản cũ bị bắt: {nt_old_rods[:3]})")
+    if nt_new_rods:
+        print(f"  CẢNH BÁO còn đoạn tối dài trên nu_tuong mới: {nt_new_rods}")
     xuat_nhom_mau()
     ve_thu_than()
     ve_thu_mau()
     ve_thu_yeu()
+    ve_thu_sua()
     if args.soi:
         ve_kiem_tay_6x()
-    print("Đã xuất: nhom-mau.json, thu-than.png, thu-mau.png, thu-yeu.png")
+    print("Đã xuất: nhom-mau.json, thu-than.png, thu-mau.png, thu-yeu.png, thu-sua.png")

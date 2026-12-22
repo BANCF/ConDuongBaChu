@@ -11,6 +11,28 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-23, T13A (vòng sửa sau review), Gemini Neon, Chờ duyệt
+- Đã làm:
+  1. `nu_tuong`: gỡ sạch cán thương tối dọc còn sót tại cột `x=25` ở hướng ngang (`r1c0`, `r1c2`, mở rộng mặt nạ `x=16..25, y=18..58`, bảo toàn áo choàng đỏ sau lưng ở `r2c0..2`); bổ sung hàm kiểm hình dạng `find_dark_rods()` bắt cột/đoạn tối mảnh dài > 8 px nằm ngoài thân (độc lập với màu).
+  2. `liep_nu`: phóng to 10× đối chiếu `cast/hunter.png`, `magic/hunter_cast.png` và `magic/hunter_fall.png` xác nhận vật màu cam–kem–xanh ở sau đầu (`y=22..29`) gắn trực tiếp vào búi tóc, xoay theo đầu ở khung trúng đòn (`r1c5`) và tách biệt hoàn toàn với ống tên ngang hông (`y=36..44`) — chắc chắn là **trâm cài tóc / dây buộc búi tóc**, nên giữ nguyên; đồng thời dọn thêm 2 chấm viền cũ còn sót ở `r0c5` và `r1c1`.
+  3. `hiep_khach`: bổ sung quy tắc tách vùng `vung` (`toc`: `y_tu=0.0, y_den=0.42`) vào `NHOM_MAU_DANG` (`nhom-mau.json`) và `doi_mau()` trong `than.py` (kèm gộp `#505069` vào `toc` trong vùng đầu) để đổi màu tóc không chạm quần, giày hay viền thân dưới; cũng giới hạn `vung.toc` cho `anh_ve` (`0.0..0.45`) và `cam_nu` (`0.0..0.85`).
+  4. `cam_nu`: thu hẹp vùng màu da bằng `vung.da` (`y_tu=0.14, y_den=0.36`, khoảng hở tự nhiên giữa mặt và cổ áo ở `dy=14..15`) trong `nhom-mau.json` và `than.py`, để đổi da sang `dong_nau` chỉ đổi mặt, giữ váy kem và tay áo sạch hoàn toàn.
+  5. Yêu hình `xa` (`cast/viper.png` -> `cong-cu/hinh/nguon/than/yeu_xa/than.png`): viết `clean_viper()` vẽ vải áo xanh lục (lấy đúng bảng màu `#224435`, `#447040`, `#81aa45` từ chính áo của hình) che kín phần bụng/eo hở ở cả 18 khung (giữ nguyên bản gốc trong `jade-pass/`).
+  6. Yêu hình `ho` (`cast/tiger.png` -> `cong-cu/hinh/nguon/than/yeu_ho/{than,fall}.png`): viết `clean_tiger()` gỡ sạch thanh đao cong và chắn tay xanh ở cả 18 khung, vá lại quần/ống chân ở các khung nhìn ngang (`r1c0`, `r1c1`, `r1c2`, `r1c5`), cập nhật `ve_thu_yeu()` dùng bản đã sửa.
+  7. Giữ dòng `__pycache__/` trong `.gitignore` và commit cùng. Xuất lại `thu-than.png`, `thu-mau.png`, `thu-yeu.png`, `nhom-mau.json`, và tạo thêm `cong-cu/hinh/ra/thu-sua.png` (phóng to 4× đặt trước/sau cạnh nhau cho đủ 6 mục).
+- File chính: `cong-cu/hinh/than.py`, `cong-cu/hinh/nguon/than/nu_tuong/than.png`, `cong-cu/hinh/nguon/than/liep_nu/than.png`, `cong-cu/hinh/nguon/than/yeu_ho/{than,fall}.png`, `cong-cu/hinh/nguon/than/yeu_xa/than.png`, `.gitignore`; ảnh và bảng màu sinh ra trong `cong-cu/hinh/ra/` (`thu-than.png`, `thu-mau.png`, `thu-yeu.png`, `thu-sua.png`, `nhom-mau.json`).
+- Kiểm:
+  - Số điểm ảnh đồ cũ / vùng cần sửa (trước -> sau): `vo_tang` `0 -> 0`, `anh_ve` `227 -> 0`, `cam_nu` `744 -> 0`, `tuyet_nu` `139 -> 0`, `liep_nu` `750 -> 0`, `nu_tuong` `898 -> 0`, `yeu_ho` `842 -> 0`, `yeu_xa` `140 -> 0`.
+  - Kiểm hình dạng `find_dark_rods()` trên `nu_tuong`: bản cũ (commit `602e670`) bị bắt `1` cột dọc dài 19 px (`r1c0`, `x=25, y=41..59`, 7 điểm nhô mảnh); bản mới = `0` (`than=0, cast=0, fall=0`).
+  - Kiểm rò màu: `hiep_khach` đổi đủ 7 màu tóc lệch `0` điểm ảnh dưới cổ (`y > 60`); `cam_nu` đổi đủ 4 màu da lệch `0` điểm ảnh trên váy/áo (`y > 58`).
+  - Kiểm atlas (`python cong-cu/hinh/dong-goi-atlas.py --ra cong-cu/hinh/ra/kiem-atlas-tmp`): so từng điểm ảnh với `public/assets/hinh/atlas.png` `(1417, 2048, 4)` lệch `0` điểm ảnh, `atlas.json` giống hệt (`True`). Không sửa file nào trong `src/` hay `public/`.
+  - Đã mở xem trực tiếp đủ 18 khung phóng 5× của `nu_tuong`, `liep_nu`, `yeu_xa`, `yeu_ho` và 4 ảnh nộp `thu-than.png`, `thu-mau.png`, `thu-yeu.png`, `thu-sua.png`.
+  - `npm.cmd run kiem-tra`: xanh (`tsc --noEmit`, `prettier --check`, 9/9 file, 136/136 bài đạt).
+- Tự quyết định:
+  - Lưu bản sửa yêu hình vào `cong-cu/hinh/nguon/than/yeu_ho/` và `yeu_xa/` (khớp tên file phần B ở `docs/29`, giữ nguyên `jade-pass/`).
+  - Bổ sung trường `"vung"` dùng tỷ lệ chiều cao `y_tu..y_den` trong `nhom-mau.json` để phần B (`src/render/ngoai-hinh.ts`) tái sử dụng trực tiếp.
+- Đề xuất, chờ thầy: xem `cong-cu/hinh/ra/thu-sua.png` cùng 3 ảnh `thu-than.png`, `thu-mau.png`, `thu-yeu.png` để duyệt phần A trước khi sang phần B.
+
 ## 2026-12-22, T13A, Gemini Neon, Chờ duyệt
 - Đã làm:
   - Tách các hàm dùng chung (`L`, `cells`, `cell64`, `cell48`, `held`, `under`, `over`, `fighter`, `hue`, `hero`, `bare`, `s2x`, `rot`, `pad`, `hx`) sang `cong-cu/hinh/chung.py`; `cong-cu/hinh/dong-goi-atlas.py` import lại từ `chung.py` và thêm tham số `--ra <thư mục>` (không có thì ghi vào `public/assets/hinh/` như cũ).
