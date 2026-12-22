@@ -49,5 +49,6 @@ npm run build:mot-file              # một file HTML để gửi người chơi
 | [docs/07](docs/07-quy-trinh.md) | Quy trình giao việc và duyệt |
 | [docs/08](docs/08-lo-trinh-backlog.md) | Lộ trình, backlog |
 | [docs/09](docs/09-noi-dung-truyen.md) | Nội dung truyện cần thầy và tác giả điền |
+| [docs/13](docs/13-kien-truc-online.md) | Kiến trúc online, tài khoản, máy chủ, ghi chú luật |
 
 Giấy phép của hình, tiếng, thư viện: [GIAY-PHEP-BEN-THU-BA.md](GIAY-PHEP-BEN-THU-BA.md). Mã nguồn và nội dung riêng của dự án: chưa chọn giấy phép, mặc định giữ mọi quyền.

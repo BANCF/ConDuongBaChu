@@ -1,6 +1,8 @@
 # T02: tu vi và cảnh giới
 
-Cần T01 xong trước.
+Cần O08 xong trước.
+
+**Đổi ngày 22/12/2026 vì làm online trước:** người đã đăng nhập thì tu vi do máy chủ trận tính và ghi vào `character_progress`, người chơi thử thì ghi vào bản lưu trên máy. Cùng một công thức trong `src/core/progress.ts`. Trận chung: mỗi người nhận tu vi theo cảnh giới của mình, quái theo người cao nhất trong phòng (đề xuất, chờ thầy chốt khi tới lượt).
 
 ## Việc cần làm
 
