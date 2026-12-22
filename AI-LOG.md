@@ -12,3 +12,4 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 22/12/2026 | Claude | Kế hoạch thế giới: `docs/23` tới `docs/28`, viết lại `docs/08`, `docs/09`. Tên khu, nhân vật phụ, nhiệm vụ, mạch chuyện chương đầu do AI đặt | thầy Bằng duyệt hướng, tác giả chưa xem |
 | 22/12/2026 | Gemini Neon | O01 (sửa sau trả lại): cô lập `.env.local` trong `playwright.config.ts`, đổi cổng dev sang `5180` (`strictPort: true`) trong `vite.config.ts`, `README.md`, `docs/01-kien-truc.md` | chờ thầy Bằng |
 | 22/12/2026 | Claude | Kế hoạch ngoại hình: `docs/29`, sửa `docs/02`, `08`, `09`, `23`, `24`, `25`, `27`, `28`. Tên dáng và bản thể do AI đặt | thầy Bằng duyệt hướng |
+| 22/12/2026 | Gemini Neon | T13A: tách `cong-cu/hinh/chung.py`, thêm `--ra` cho `dong-goi-atlas.py`, viết `cong-cu/hinh/than.py`, gỡ đồ cầm sẵn cho 5 dáng vào `cong-cu/hinh/nguon/than/`, xuất `thu-than.png`, `thu-mau.png`, `thu-yeu.png`, `nhom-mau.json` | chờ thầy Bằng |

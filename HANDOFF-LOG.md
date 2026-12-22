@@ -11,6 +11,30 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-22, T13A, Gemini Neon, Chờ duyệt
+- Đã làm:
+  - Tách các hàm dùng chung (`L`, `cells`, `cell64`, `cell48`, `held`, `under`, `over`, `fighter`, `hue`, `hero`, `bare`, `s2x`, `rot`, `pad`, `hx`) sang `cong-cu/hinh/chung.py`; `cong-cu/hinh/dong-goi-atlas.py` import lại từ `chung.py` và thêm tham số `--ra <thư mục>` (không có thì ghi vào `public/assets/hinh/` như cũ).
+  - Viết `cong-cu/hinh/than.py` gỡ đồ cầm sẵn từ `jade-pass/` sang `cong-cu/hinh/nguon/than/<mã dáng>/{than,cast,fall}.png` (giữ nguyên bản gốc trong `jade-pass/`), lắp đủ 6 vũ khí (`kiem`, `dao`, `thuong`, `quyen`, `cung`, `truong`) trên 3 hướng × 14 khung theo thứ tự `fighter()` với bảng toạ độ tay `TAY` riêng từng dáng (`hiep_khach` giữ nguyên `hero()`), chia nhóm màu `toc`/`ao`/`da` (bỏ `toc` cho `vo_tang`, 8 màu tóc, 8 màu áo có 3 màu đầu khớp Tiên/Ma/Yêu và không dùng `#d8301c`/`#ff5a3a`, 5 màu da) xuất `cong-cu/hinh/ra/nhom-mau.json`, và xuất ba ảnh phóng 3x trên nền `#3a3440` xen nền tuyết từ `public/assets/nen/tuyet.png`: `thu-than.png`, `thu-mau.png`, `thu-yeu.png`.
+  - Không sửa `src/`, không sửa `public/`, không làm phần B.
+- File chính: `cong-cu/hinh/chung.py`, `cong-cu/hinh/dong-goi-atlas.py`, `cong-cu/hinh/than.py`, `cong-cu/hinh/nguon/than/{vo_tang,anh_ve,cam_nu,tuyet_nu,liep_nu,nu_tuong}/{than,cast,fall}.png`, `docs/08-lo-trinh-backlog.md`; ảnh và bảng màu sinh ra ở `cong-cu/hinh/ra/` (`thu-than.png`, `thu-mau.png`, `thu-yeu.png`, `nhom-mau.json`, nằm trong `.gitignore`).
+- Kiểm:
+  - Bảng số điểm ảnh đồ cũ còn sót (trước → sau gỡ đồ, kiểm toàn bộ khung của từng dáng):
+    - `vo_tang` (Không): `0 -> 0`
+    - `anh_ve` (Dao găm): `227 -> 0`
+    - `cam_nu` (Đàn): `744 -> 0`
+    - `tuyet_nu` (Quạt/phất trần): `139 -> 0`
+    - `liep_nu` (Cung, ống tên): `749 -> 0`
+    - `nu_tuong` (Thương): `961 -> 0`
+  - So atlas (`python cong-cu/hinh/dong-goi-atlas.py --ra cong-cu/hinh/ra/kiem-atlas`): so từng điểm ảnh với `public/assets/hinh/atlas.png` kích thước `(1417, 2048, 4)` lệch `0` điểm ảnh (`ATLAS_PNG_EQUAL: True`), `atlas.json` giống hệt (`ATLAS_JSON_EQUAL: True`). Đã xóa thư mục tạm sau khi so.
+  - Đã mở xem trực tiếp ba ảnh `thu-than.png`, `thu-mau.png`, `thu-yeu.png`, năm ảnh phóng 4x trước/sau gỡ đồ và sáu ảnh phóng 6x tay cầm 5 vũ khí ở 3 hướng: đủ ô, không hở lỗ thân, vũ khí bám sát tay ở cả 3 hướng.
+  - `npm.cmd run kiem-tra`: xanh (`tsc --noEmit`, `prettier --check`, 9 file, 136/136 bài đạt).
+  - Ô nghiệm thu chưa đạt: không (4/4 ô phần A đã đạt).
+- Tự quyết định:
+  - Trong `cast/frost.png` (`tuyet_nu`), món đồ nhân vật cầm thực tế là quạt giấy trắng (tài liệu `docs/09` gọi tạm là phất trần); đã gỡ sạch toàn bộ quạt và vá ngực/tay áo theo `magic/frost_cast.png` (và `magic/bard_cast.png` cho `cam_nu`).
+  - `tuyet_nu` trong ảnh gốc dùng chung dải màu bạc (`#505069`–`#d2ced0`) cho cả tóc và áo; hiện để dải bạc vào nhóm `toc` và dải xanh băng vào nhóm `ao` (không can thiệp mã hóa ẩn vào ảnh gốc). Tương tự, `cam_nu` dùng chung `#ffbe91`/`#fff1d7` cho mặt và vệt sáng tay áo/váy, còn `hiep_khach` dùng chung `#201d31`/`#333049` cho tóc và mảng tối trên quần/ủng (đã bỏ `#505069` khỏi nhóm tóc `hiep_khach` để giảm loang màu sang ống tay/ủng).
+  - Yêu hình `ho_ly` (`fox_motion.png`) trong nguồn chỉ có 1 hướng nên hàng `ho_ly` trong `thu-yeu.png` bày các khung đứng/chạy/đánh/ngã cạnh người đứng; `ho` (không có `tiger_cast`, ô niệm chú dùng khung đánh) và `xa` bày đủ 3 hướng + đánh.
+- Đề xuất, chờ thầy: mở xem `cong-cu/hinh/ra/thu-than.png`, `thu-mau.png`, `thu-yeu.png` để duyệt dáng, xác nhận giới tính của `anh_ve` và `nu_tuong`, chốt 8 màu tóc / 8 màu áo / 5 màu da (và xem có cần tách riêng bảng màu tóc–áo cho `tuyet_nu` ở phần B không).
+
 ## 2026-12-22, kế hoạch ngoại hình, Claude, Chờ duyệt
 - Đã làm: thầy Bằng duyệt O01 (đăng nhập thử đạt), Claude gộp vào `main` và push. Thầy chốt: có nhân vật nữ, chọn dáng, màu tóc, áo, da; không chọn khuôn mặt; dáng nữ cầm sẵn đồ thì gỡ ra; Yêu tu chọn bản thể. Ghi vào `docs/09`, viết gói `docs/29` (T13 chia phần A thử hình và phần B làm thật), sửa T06 (luật dung lượng mới, lưu ý máy mới), T07 (xưng hô theo giới), T14 (`{goi}` trong lời thoại), T15, `docs/02`, `docs/23`, xếp lại `docs/08`. Thêm T19 (chiêu riêng từng bản thể). Không đổi code.
 - Kiểm: đã mở xem `hero.png` và các bộ `cast/` của Jade Pass. Có sẵn đủ khung động: `bard`, `frost`, `hunter`, `general` (nữ), `monk`, `shade`, `tiger`, `viper`. Chỉ `sage` đang được dùng.
