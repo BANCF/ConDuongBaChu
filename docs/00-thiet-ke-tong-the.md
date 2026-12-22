@@ -419,19 +419,19 @@ Một nửa số kiếm được đến từ quái, nửa còn lại từ nhiệ
 
 **Chỗ tiêu:** đan đột phá và đan hồi phục 40%, rèn đồ 40%, học và nâng chiêu 20%.
 
-Bản 1 chỉ có hai loại tiền là linh thạch và điểm Hệ Thống. Chợ giữa người chơi để tới giai đoạn 4, vì cần máy chủ chống nhân đồ.
+Bản 1 chỉ có hai loại tiền là linh thạch và điểm Hệ Thống. **Không làm chợ giữa người chơi**: Điều 57 Nghị định 147/2024 cấm người chơi mua bán vật phẩm ảo với nhau. Thay bằng cửa hàng của game.
 
 ## Kiến trúc và dữ liệu
 
-Lõi luật chơi không biết gì về hình ảnh. Nhờ vậy chạy thử cân bằng được bằng máy, và máy chủ sau này dùng lại đúng lõi đó.
+Lõi luật chơi chạy được khi không có trình duyệt. Nhờ vậy chạy thử cân bằng được bằng máy, và máy chủ dùng lại đúng lõi đó. Đã thử ngày 22/12/2026, còn phải sửa để một trận có nhiều nhân vật: xem [13](13-kien-truc-online.md).
 
-*Diagram: Luật chơi tách khỏi hình ảnh nên lên online không phải viết lại (Kiến trúc · nét đứt là phần làm sau)*
+*Diagram: Máy chủ và trang game dùng chung một lõi luật chơi (Kiến trúc · nét đứt là phần làm sau)*
 
 Dữ liệu (file JSON) · cảnh giới, vũ khí, quái, · nhiệm vụ, lời thoại · Zod báo lỗi nếu nhập sai\
 Lõi luật chơi · TypeScript thuần, có test · sát thương, đột phá, rơi đồ, · nhiệm vụ, túi đồ\
 Phaser 4 · bản đồ, hoạt ảnh, âm thanh, · điều khiển, giao diện\
-Lưu game · đầu tiên: trên máy người chơi · giai đoạn 3: thêm đám mây\
-Máy chủ Colyseus · giai đoạn 4, chạy lại lõi này · để chống hack
+Lưu game · chơi thử: trên máy người chơi · có tài khoản: Supabase, từ O02\
+Máy chủ Colyseus · từ O06, chạy lại lõi này · để chống hack
 
 | File | Chứa gì | Ai sửa |
 | --- | --- | --- |
@@ -511,6 +511,8 @@ Claude Code đọc skill ở `.claude/skills/`, Antigravity đọc ở `.agents/
 
 ## Thứ tự làm
 
+**Đổi ngày 22/12/2026:** phần online làm trước, thứ tự đang chạy nằm ở [08](08-lo-trinh-backlog.md). Bảng dưới là kế hoạch cũ, giữ lại để tra nội dung từng giai đoạn.
+
 Chỉ sang giai đoạn sau khi giai đoạn trước đạt điều kiện ở cột cuối.
 
 | Giai đoạn | Làm gì | Xong khi |
@@ -520,7 +522,7 @@ Chỉ sang giai đoạn sau khi giai đoạn trước đạt điều kiện ở 
 | 2b. Bản 1, chương 2 | Nguyên Anh và Hóa Thần, Quang, Ám, Dị Hỏa, Dị Mộc, ghép phôi, đủ các khu căn cứ, thêm 3 bản đồ | Người chơi chương 1 quay lại chơi tiếp |
 | 2c. Bản 1, chương 3 | Luyện Hư tới Độ Kiếp, Không Gian, Thời Gian, khảm linh hồn, trận Thiên Kiếp cuối, thêm 3 bản đồ | Có người đi hết Độ Kiếp |
 | 3. Bản 2, online nhẹ | Yêu tu, 6 vũ khí còn lại, tài khoản, lưu đám mây, bảng xếp hạng | Có người chơi đều mỗi tuần |
-| 4. Nhiều người chơi | Máy chủ chung, tổ đội, chợ, tông môn | Đã rõ thủ tục cấp phép G1 |
+| 4. Nhiều người chơi | Máy chủ chung, tổ đội, tông môn | Đã rõ thủ tục cấp phép G1 |
 
 ### Việc nhóm cần cung cấp
 

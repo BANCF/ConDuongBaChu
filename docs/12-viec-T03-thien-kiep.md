@@ -2,6 +2,8 @@
 
 Cần T02 xong trước.
 
+**Đổi ngày 22/12/2026 vì làm online trước:** người đã đăng nhập thì Thiên Kiếp chạy ở phòng một người trên máy chủ, tỷ lệ ngưng tụ do máy chủ gieo. Mất mạng quá 30 giây giữa Thiên Kiếp thì coi như chưa đột phá, không mất gì.
+
 ## Việc cần làm
 
 Luyện Khí Viên mãn đầy tu vi thì đột phá lên Trúc Cơ: ngưng tụ, rồi tự tay né sét trong 60 giây.

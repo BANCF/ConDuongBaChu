@@ -41,6 +41,12 @@ Mới nhất ở trên. Mẫu:
   - Xem xét sửa vị trí `#top` / `#bars` ở cỡ dọc `390×844` trong một việc giao diện riêng.
   - Duyệt và gộp nhánh `viec/T01-luu-tien-trinh` vào `main`.
 
+## 2026-12-22, kế hoạch online, Claude, Chờ duyệt
+- Đã làm: thầy Bằng quyết định làm online trước. Viết `docs/13`, gói việc O01 tới O09 (`docs/14` tới `docs/22`), xếp lại backlog, sửa `docs/00`, `01`, `11`, `12`, `AGENTS.md` cho khớp. Không đổi code.
+- Kiểm: SQL trong gói O02, O03, O08 chạy trên Postgres trong bộ nhớ với lược đồ `auth` giả, thử quyền bằng nhiều tài khoản. Chưa chạy trên Supabase thật. Lõi chạy bằng Node thuần, 12 trận xen kẽ khớp chạy riêng.
+- Tự quyết định: giữ chế độ chơi thử không cần tài khoản; bỏ chợ giữa người chơi vì Điều 57 Nghị định 147/2024; T02, T03 đợi O08.
+- Đề xuất, chờ thầy: số liệu đánh chung trong O05; nơi đặt trang và máy chủ; hỏi người rành luật về bản thử kín.
+
 ## 2026-12-22, khí tức và hư ảnh rồng, Claude, Chờ duyệt
 - Đã làm: khi giao chiến có khí tức quanh chân và 2 tới 3 hư ảnh rồng bay vòng, màu và vụn khí theo linh căn. Ra chiêu thì rồng bung rộng, bay nhanh. Hết quái thì tắt dần.
 - File chính: `src/render/aura.ts`, `src/data/aura.ts`, `cong-cu/hinh/rong.py`.

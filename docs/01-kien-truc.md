@@ -13,11 +13,18 @@ render/    vẽ một khung hình từ trạng thái. scene.ts dựng Phaser
   ↓
 ui/        màn tạo nhân vật, thanh máu, nút, bảng (HTML và CSS)
 main.ts    nạp tài nguyên, nối sự kiện, chạy vòng lặp
+
+save/      khuôn bản lưu, đọc ghi trên máy, đồng bộ. Chỉ dùng data/
+net/       đăng nhập, nhân vật trên mạng, nối máy chủ trận (từ O01)
+may-chu/   máy chủ trận, dùng lại data/, core/, combat/, skills/ (từ O06)
 ```
+
+Phần online: [13-kien-truc-online.md](13-kien-truc-online.md).
 
 ## Luật
 
 - ✔ `core`, `combat`, `skills` không import `ui/`. Cần báo giao diện thì `emit(...)` trong `core/events.ts`, còn `main.ts` nối `on(...)`.
+- ✔ `core`, `combat`, `skills` không import `save/`. Từ O01 thêm: không import `net/`.
 - ✔ Chỉ `main.ts` và `render/scene.ts` import `phaser`.
 - ✔ `data/` chỉ chứa dữ liệu, chỉ được `import type`.
 - ✔ Ngẫu nhiên trong luật chơi luôn đi qua `rand()` của `core/math.ts`. Không đọc `Date`, `performance`, `setTimeout`; hẹn giờ bằng `later(giây, hàm)`. Nhờ vậy cùng hạt ngẫu nhiên thì ra cùng một trận, bot đo cân bằng được.
@@ -47,7 +54,7 @@ main.ts    nạp tài nguyên, nối sự kiện, chạy vòng lặp
 
 ## Thư viện
 
-Đang dùng: `phaser` 4.2.1 (ghim đúng bản). Được phép thêm khi có việc cần: `zod` (kiểm dữ liệu nhập từ ngoài), `inkjs` (lời thoại rẽ nhánh). Thư viện khác phải đề xuất và chờ duyệt.
+Đang dùng: `phaser` 4.2.1 (ghim đúng bản). Được phép thêm khi có việc cần: `zod` (kiểm dữ liệu nhập từ ngoài), `inkjs` (lời thoại rẽ nhánh), `@supabase/supabase-js` (O01), `@electric-sql/pglite` (O02, chỉ để kiểm), `colyseus`, `@colyseus/sdk`, `@colyseus/schema`, `@colyseus/testing`, `jose` (O06). Ghim đúng bản khi thêm. Thư viện khác phải đề xuất và chờ duyệt.
 
 Phaser có bản mới hơn 4.2.1. Nâng bản là một việc riêng: nâng xong phải chạy đủ `npm run kiem-tra` và `npm run test:hinh`, rồi so ảnh chụp trước và sau.
 
