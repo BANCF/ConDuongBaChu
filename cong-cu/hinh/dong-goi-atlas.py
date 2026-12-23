@@ -406,15 +406,25 @@ for d in ("flora", "mountain"):
             add("p/" + f[:-4], im, im.width / 2, im.height - 4)
 for (
     n
-) in "arch banner barrel board camp chest dock drum dummy fence lantern plank rack sign tent wall well wine".split():
+) in "arch banner barrel basket bench board camp cart chest dock drum dummy fence hay lantern mill plank rack sign table tent wall well wheel wine".split():
     im = L(f"village/{n}.png")
     add("p/v" + n, im, im.width / 2, im.height - 4)
 for n in "bamboo hall temple pavilion library turret home hut inn smith barn tavern teahouse stable".split():
     add("p/t" + n, L(f"town/{n}.png"), 64, 124)
+for n in "awning cell cloth command fish food fort lookout mill stage wall".split():
+    im = L(f"town/{n}.png")
+    add("p/t" + n, im, im.width / 2, im.height - 4)
 for n in ("gate", "tower"):
     add("p/t" + n, L(n + ".png"), 64, 124)
 im = L("lamp.png")
 add("p/lamp", im, 24, 44)
+# ---- dân làng (locals) và thú (spirits) cho các khu thế giới
+for i in range(16):
+    im = L(f"locals/{i}.png")
+    add(f"n/{i}", im, im.width / 2, im.height - 4)
+for i in range(25):
+    im = L(f"spirits/{i}.png")
+    add(f"s/{i}", im, im.width / 2, im.height - 4)
 # ---- icon
 for (
     n

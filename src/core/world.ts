@@ -23,7 +23,20 @@ const HOUSE_SPRITES = new Set([
   'p/tpavilion',
   'p/tlibrary',
   'p/tturret',
+  'p/tstage',
+  'p/tlookout',
+  'p/tfort',
+  'p/twall',
+  'p/tmill',
+  'p/tcommand',
+  'p/tcell',
 ]);
+
+const STALL_SPRITES = new Set(['p/tfood', 'p/tfish', 'p/tcloth', 'p/tawning', 'p/vtent']);
+
+const SWAY_SPRITES = new Set(['p/vbanner', 'p/vlantern']);
+
+const CHIMNEY_SPRITES = new Set(['p/thut', 'p/thome', 'p/tinn', 'p/tsmith', 'p/tteahouse', 'p/ttavern']);
 
 const TREE_SPRITES = new Set([
   'p/fir',
@@ -282,6 +295,7 @@ function buildZoneMap(zone: Zone) {
   const cx = worldW / 2;
   const cy = worldH / 2;
   // Đặt toàn bộ vật thể tĩnh của khu (nhà, giếng, đèn, biển, cầu, đá...)
+  const isDark = zone.amb !== undefined;
   for (const pr of zone.props) {
     const entry: Record<string, unknown> = {
       f: pr.f,
@@ -289,17 +303,28 @@ function buildZoneMap(zone: Zone) {
       y: pr.y,
       r: pr.r,
     };
-    if (pr.f === 'p/lamp' || pr.f === 'p/vlantern') {
+    if (pr.f === 'p/lamp' || pr.f === 'p/vlantern' || pr.f === 'p/vcamp') {
       entry.l = 1;
+    } else if (isDark && pr.f === 'p/quartz') {
+      // Trong Băng Phách Động, cụm tinh thạch là nguồn sáng băng lam chính
+      entry.l = 2;
     }
     if (HOUSE_SPRITES.has(pr.f)) {
       entry.big = 1;
+    } else if (STALL_SPRITES.has(pr.f)) {
+      entry.stall = 1;
     }
     if (pr.f === 'p/tgate' || pr.f === 'p/varch') {
       entry.gate = 1;
     }
     if (TREE_SPRITES.has(pr.f)) {
       entry.t = 1;
+    }
+    if (SWAY_SPRITES.has(pr.f)) {
+      entry.sway = 1;
+    }
+    if (zone.id === 'bt_thon' && CHIMNEY_SPRITES.has(pr.f)) {
+      entry.chimney = 1;
     }
     world.props.push(entry);
   }
@@ -353,19 +378,33 @@ function buildZoneMap(zone: Zone) {
       }
     }
     for (const br of zone.bridges ?? []) {
-      if (lx >= br.x0 - 20 && lx <= br.x1 + 20 && Math.abs(ly - br.y) < br.r + 20) {
+      if (lx >= br.x0 - 28 && lx <= br.x1 + 28 && Math.abs(ly - br.y) < br.r + 24) {
         return true;
       }
     }
+    if (zone.id === 'bt_thon' && lx >= 270 && lx <= 400 && ly >= 642 && ly <= 754) {
+      return true;
+    }
+    for (const npc of zone.npcs ?? []) {
+      if (Math.hypot(lx - npc.x, ly - npc.y) < 38) {
+        return true;
+      }
+    }
+    for (const fk of zone.folk ?? []) {
+      for (const pt of fk.path) {
+        if (Math.hypot(lx - pt[0], ly - pt[1]) < 30) {
+          return true;
+        }
+      }
+    }
     for (const pr of zone.props) {
-      const clearance = HOUSE_SPRITES.has(pr.f) ? 86 : Math.max(40, pr.r + 34);
+      const clearance = HOUSE_SPRITES.has(pr.f) ? 86 : STALL_SPRITES.has(pr.f) ? 56 : Math.max(40, pr.r + 34);
       if (Math.hypot(lx - pr.x, ly - pr.y) < clearance) {
         return true;
       }
     }
     return false;
   };
-  const isDark = zone.amb !== undefined;
   const borderPool = isDark ? ['boulder', 'icicle', 'quartz', 'cairn'] : r.tree;
   const perimRatio = (w + h) / (720 + 560);
   const maxBorder = zone.props.length + Math.round(135 * perimRatio);

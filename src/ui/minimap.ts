@@ -4,7 +4,7 @@ import { clamp } from '../core/math';
 import { game } from '../core/state';
 import { getZone, world } from '../core/world';
 import type { MinimapMarker, Zone } from '../types';
-import { drawMapDots, getZoneMapSurface, releaseZoneMapSurface, type MapDotRecord } from './ban-do-nen';
+import { drawMapDots, getMinimapBgSurface, releaseZoneMapSurface, type MapDotRecord } from './ban-do-nen';
 
 /** Bề ngang vùng nhìn logic quanh người chơi trên bản đồ nhỏ */
 export const MINIMAP_VIEW_W = 790;
@@ -207,21 +207,19 @@ export function drawMinimap(): void {
     canvasEl.style.width = `${cw}px`;
     canvasEl.style.height = `${ch}px`;
   }
-  const surf = getZoneMapSurface(zone);
-  const { vx, vy, viewW, viewH, scale } = computeMinimapWindow(zone, game.p.x, game.p.y, cw, ch);
-  const srcW = viewW * surf.scale;
-  const srcH = viewH * surf.scale;
-  const downscale = bw < srcW || bh < srcH;
+  const { vx, vy, scale } = computeMinimapWindow(zone, game.p.x, game.p.y, cw, ch);
+  const miniBg = getMinimapBgSurface(zone, scale * dpr);
+  const sx = Math.max(0, Math.min(miniBg.w - bw, Math.round(vx * miniBg.scale)));
+  const sy = Math.max(0, Math.min(miniBg.h - bh, Math.round(vy * miniBg.scale)));
   const fontSizes: number[] = [];
 
   ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, bw, bh);
+  // Nền đã được thu nhỏ trước một lần bằng imageSmoothingQuality 'high', mỗi khung chỉ blit 1:1 để giữ 60 FPS
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(miniBg.canvas, sx, sy, bw, bh, 0, 0, bw, bh);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, cw, ch);
-  ctx.imageSmoothingEnabled = downscale;
-  if (downscale) {
-    ctx.imageSmoothingQuality = 'high';
-  }
-  ctx.drawImage(surf.canvas, vx * surf.scale, vy * surf.scale, srcW, srcH, 0, 0, cw, ch);
 
   const dots = drawMapDots(
     ctx,

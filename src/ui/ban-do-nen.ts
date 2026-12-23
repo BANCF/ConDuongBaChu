@@ -3,6 +3,7 @@ import { ATLAS, IMAGES } from '../assets';
 import { checkGateNeed } from '../core/packs';
 import { game } from '../core/state';
 import { world } from '../core/world';
+import { getFolkLivePositions, getNpcLivePosition } from '../render/dan-lang';
 import { PAD_X, PAD_Y, UNIT } from '../render/view';
 import type { MinimapMarker, Zone } from '../types';
 
@@ -65,6 +66,7 @@ export interface DrawDotsOptions {
 }
 
 let cachedSurface: ZoneMapSurface | null = null;
+let cachedMiniBg: { key: string; canvas: HTMLCanvasElement; w: number; h: number; scale: number } | null = null;
 let surfaceBuildCount = 0;
 let lastBuildMs = 0;
 
@@ -74,6 +76,11 @@ export function releaseZoneMapSurface(): void {
     cachedSurface.canvas.width = 0;
     cachedSurface.canvas.height = 0;
     cachedSurface = null;
+  }
+  if (cachedMiniBg) {
+    cachedMiniBg.canvas.width = 0;
+    cachedMiniBg.canvas.height = 0;
+    cachedMiniBg = null;
   }
 }
 
@@ -167,6 +174,36 @@ export function getZoneMapSurface(zone: Zone): ZoneMapSurface {
     propCount: props.length,
   };
   return cachedSurface;
+}
+
+/** Dựng một lần bản nền đã thu nhỏ đúng tỷ lệ bản đồ nhỏ (chất lượng high) để mỗi khung hình chỉ blit 1:1 cực nhẹ. */
+export function getMinimapBgSurface(zone: Zone, scalePxPerLogic: number) {
+  const surf = getZoneMapSurface(zone);
+  const w = Math.max(1, Math.round(zone.w * scalePxPerLogic));
+  const h = Math.max(1, Math.round(zone.h * scalePxPerLogic));
+  const key = `${surf.key}:${w}x${h}`;
+  if (cachedMiniBg && cachedMiniBg.key === key) {
+    return cachedMiniBg;
+  }
+  if (cachedMiniBg) {
+    cachedMiniBg.canvas.width = 0;
+    cachedMiniBg.canvas.height = 0;
+    cachedMiniBg = null;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const down = w < surf.w || h < surf.h;
+    ctx.imageSmoothingEnabled = down;
+    if (down) {
+      ctx.imageSmoothingQuality = 'high';
+    }
+    ctx.drawImage(surf.canvas, 0, 0, surf.w, surf.h, 0, 0, w, h);
+  }
+  cachedMiniBg = { key, canvas, w, h, scale: w / zone.w };
+  return cachedMiniBg;
 }
 
 function drawCircleDot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string, strokeW = 1.2): void {
@@ -296,7 +333,8 @@ function drawEdgeGatePointer(
   let ly = ey - Math.sin(angle) * 8;
   if (Math.abs(dx) >= Math.abs(dy)) {
     lx = dx > 0 ? ex - 7 - tw : ex + 7;
-    ly = ey;
+    // Ở bản đồ nhỏ gọn 120x80, nhích chữ lên trên trục giữa để không che mũi tên người chơi ở giữa
+    ly = cw <= 130 && Math.abs(ey - ch / 2) < 16 ? Math.max(11, ey - 16) : ey;
   } else {
     lx = ex - tw / 2;
     ly = dy > 0 ? ey - 12 : ey + 12;
@@ -324,21 +362,28 @@ export function drawMapDots(
   const records: MapDotRecord[] = [];
   const inRect = (mx: number, my: number, pad = 2) => mx >= -pad && mx <= tr.cw + pad && my >= -pad && my <= tr.ch + pad;
 
-  // 1. Dân làng (vàng sẫm nhỏ)
-  for (let i = 0; i < (zone.folk?.length ?? 0); i++) {
-    const f = zone.folk[i];
-    const pt = f.path[0];
-    if (!pt) {
+  // 1. Dân làng (vàng sẫm nhỏ): lấy vị trí đang đứng thật, fallback về path[0] khi chưa chạy render
+  const liveFolk = getFolkLivePositions(zone.id);
+  const folkList = zone.folk ?? [];
+  for (let i = 0; i < folkList.length; i++) {
+    const f = folkList[i];
+    if (f.kind === 'thu') {
       continue;
     }
-    const mx = tr.toX(pt[0]);
-    const my = tr.toY(pt[1]);
+    const live = liveFolk && liveFolk[i] && liveFolk[i].index === i ? liveFolk[i] : null;
+    const fx = live ? live.x : f.path[0]?.[0];
+    const fy = live ? live.y : f.path[0]?.[1];
+    if (fx === undefined || fy === undefined) {
+      continue;
+    }
+    const mx = tr.toX(fx);
+    const my = tr.toY(fy);
     const r = 2.2 * ds;
     const vis = inRect(mx, my, 4);
     if (vis) {
       drawCircleDot(ctx, mx, my, r, MAP_COLORS.folk, 1);
     }
-    records.push({ kind: 'folk', id: `folk_${i}`, x: pt[0], y: pt[1], mx, my, color: MAP_COLORS.folk, radius: r, inView: vis });
+    records.push({ kind: 'folk', id: `folk_${i}`, x: fx, y: fy, mx, my, color: MAP_COLORS.folk, radius: r, inView: vis });
   }
 
   // 2. Quái đang sống (đỏ; đầu đàn và trùm to gấp rưỡi)
@@ -380,19 +425,20 @@ export function drawMapDots(
     records.push({ kind: 'other', id: o.id, x: o.x, y: o.y, mx, my, color: MAP_COLORS.other, radius: r, inView: vis });
   }
 
-  // 4. Nhân vật có tên (vàng to)
+  // 4. Nhân vật có tên (vàng to, vị trí đang đứng thật)
   for (const npc of zone.npcs ?? []) {
     if (checkGateNeed(npc.need) !== null) {
       continue;
     }
-    const mx = tr.toX(npc.x);
-    const my = tr.toY(npc.y);
+    const pos = getNpcLivePosition(npc);
+    const mx = tr.toX(pos.x);
+    const my = tr.toY(pos.y);
     const r = 3.6 * ds;
     const vis = inRect(mx, my, 6);
     if (vis) {
       drawCircleDot(ctx, mx, my, r, MAP_COLORS.npc, 1.3);
     }
-    records.push({ kind: 'npc', id: npc.id, x: npc.x, y: npc.y, mx, my, color: MAP_COLORS.npc, radius: r, inView: vis });
+    records.push({ kind: 'npc', id: npc.id, x: pos.x, y: pos.y, mx, my, color: MAP_COLORS.npc, radius: r, inView: vis });
   }
 
   // 5. Cổng (thoi xanh; ngoài tầm nhìn bản đồ nhỏ thì mũi tên ở mép kèm tên khu)

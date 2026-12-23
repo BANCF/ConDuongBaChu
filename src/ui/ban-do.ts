@@ -5,6 +5,8 @@ import { REALM_NAMES, STAGE_NAMES, checkGateNeed } from '../core/packs';
 import { game, running } from '../core/state';
 import { getZone, world } from '../core/world';
 import { REGIONS } from '../data/regions';
+import { NPCS } from '../data/the-gioi/nguoi';
+import { getNpcLivePosition } from '../render/dan-lang';
 import type { Pack, RegionId, Zone } from '../types';
 import { MAP_COLORS, MIN_MAP_FONT_PX, drawMapDots, getZoneMapSurface, type MapDotRecord } from './ban-do-nen';
 
@@ -311,13 +313,15 @@ function syncSidePanel(zone: Zone): void {
   const ul = document.createElement('ul');
   ul.className = 'map-npc-list';
   for (const npc of activeNpcs) {
+    const profile = NPCS[npc.id];
     const li = document.createElement('li');
     const b = document.createElement('b');
-    b.textContent = npc.name ?? npc.id;
+    b.textContent = npc.name ?? profile?.name ?? npc.id;
     li.appendChild(b);
-    if (npc.role) {
+    const role = npc.role ?? profile?.role;
+    if (role) {
       const span = document.createElement('span');
-      span.textContent = npc.role;
+      span.textContent = role;
       li.appendChild(span);
     }
     ul.appendChild(li);
@@ -433,7 +437,9 @@ export function drawBigMap(): void {
     if (checkGateNeed(npc.need) !== null) {
       continue;
     }
-    pushLabel(`npc:${npc.id}`, npc.name ?? npc.id, npc.x * scale, npc.y * scale, 2, '#fff0b3', 'below');
+    const pos = getNpcLivePosition(npc);
+    const labelName = npc.name ?? NPCS[npc.id]?.name ?? npc.id;
+    pushLabel(`npc:${npc.id}`, labelName, pos.x * scale, pos.y * scale, 2, '#fff0b3', 'below');
   }
 
   for (let i = 0; i < (zone.places?.length ?? 0); i++) {

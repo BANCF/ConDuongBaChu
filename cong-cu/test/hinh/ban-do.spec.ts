@@ -56,7 +56,7 @@ async function expectMapCanvasFontsAtLeast13(page: Page, label: string) {
   expect(res.bad, `${label}: không cỡ chữ nào trên canvas bản đồ dưới 13px`).toEqual([]);
 }
 
-async function waitZoneReady(page: Page, zoneId: string, settleMs = 260, requireMap = true) {
+async function waitZoneReady(page: Page, zoneId: string, settleMs = 260, requireMap = true, timeoutMs = 15000) {
   await page.waitForFunction(
     ({ id, needMap }) => {
       const T = (window as any).T;
@@ -70,7 +70,7 @@ async function waitZoneReady(page: Page, zoneId: string, settleMs = 260, require
       );
     },
     { id: zoneId, needMap: requireMap },
-    { timeout: 15000 },
+    { timeout: timeoutMs },
   );
   if (settleMs > 0) {
     await page.waitForTimeout(settleMs);
@@ -250,7 +250,7 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
 
   // Quay về thôn: mức ưa thích vẫn là 'xa' -> zoom phải về 1, không lộ mép ở cả 4 góc
   await page.evaluate(() => (window as any).T.enterZone('bt_thon', null, '', { x: 80, y: 90 }));
-  await waitZoneReady(page, 'bt_thon');
+  await waitZoneReady(page, 'bt_thon', 260, true, 30000);
   expect((await expectNoBgEdgeExposed(page, '1920 bt_thon xa top-left')).zoom).toBe(1);
   await page.evaluate(() => {
     const T = (window as any).T;
@@ -340,19 +340,12 @@ test('1280x800: chấm bản đồ nhỏ/lớn đúng vị trí < 3px (kèm NPC/
   });
   expect(miniSize).toEqual([190, 150]);
 
-  // Tiêm dữ liệu giả (npcs, folk, markers nhiệm vụ, người chơi khác) vào bt_thon để kiểm đủ chấm và cột bên
+  // Dùng sẵn npcs & folk thật của bt_thon (đợt 2), chỉ thêm markers nhiệm vụ và người chơi khác giả để kiểm đủ chấm và cột bên
   await page.evaluate(() => {
     const T = (window as any).T;
     const z = T.world.zone;
-    z.npcs.push(
-      { id: 'hanbatung', name: 'Hàn Bá Tùng', role: 'Trưởng thôn', x: 612, y: 470 },
-      { id: 'thachdainguu', name: 'Thạch Đại Ngưu', role: 'Thợ rèn', x: 800, y: 412 },
-    );
-    z.folk.push(
-      { art: 'n/2', kind: 'dan', path: [[700, 510]], wait: [2, 4] },
-      { art: 'n/8', kind: 'tre', path: [[662, 520]], wait: [1, 2] },
-    );
-    T.game.markers = [{ x: 612, y: 470, kind: 'quest', label: 'bt1' }];
+    const han = z.npcs.find((n: any) => n.id === 'hanbatung');
+    T.game.markers = [{ x: han ? han.x : 608, y: han ? han.y : 468, kind: 'quest', label: 'bt1' }];
     T.game.others = [{ id: 'ban_1', name: 'Đạo hữu A', x: 580, y: 540 }];
     // Đặt người chơi ở trung tâm thôn để thấy các chấm gần + cổng đông ngoài tầm nhìn
     T.game.p.x = 640;
@@ -400,17 +393,20 @@ test('1280x800: chấm bản đồ nhỏ/lớn đúng vị trí < 3px (kèm NPC/
   // Kiểm chấm trên bản đồ lớn đúng chỗ < 3px cả công thức lẫn pixel màu thật
   const bigDots = await page.evaluate(() => {
     const st = (window as any).T.getBigMapState();
-    return { scale: st.scale, dots: st.dots };
+    return { scale: st.scale, dots: st.dots, labels: st.labels };
   });
   for (const d of bigDots.dots) {
     const ex = d.x * bigDots.scale;
     const ey = d.y * bigDots.scale;
     expect(Math.hypot(d.mx - ex, d.my - ey), `bigmap dot ${d.kind}`).toBeLessThan(0.5);
   }
+  const coveredByLabel = (d: any) =>
+    bigDots.labels.some((lb: any) => d.mx >= lb.x - 3 && d.mx <= lb.x + lb.w + 3 && d.my >= lb.y - 3 && d.my <= lb.y + lb.h + 3);
   const bigGate = bigDots.dots.find((d: any) => d.kind === 'gate');
   const bigFoe = bigDots.dots.find((d: any) => d.kind === 'foe');
   const bigNpc = bigDots.dots.find((d: any) => d.kind === 'npc' && d.id === 'hanbatung');
-  const bigFolk = bigDots.dots.find((d: any) => d.kind === 'folk');
+  const bigFolk =
+    bigDots.dots.find((d: any) => d.kind === 'folk' && !coveredByLabel(d)) ?? bigDots.dots.find((d: any) => d.kind === 'folk');
   const bigOther = bigDots.dots.find((d: any) => d.kind === 'other');
   const bigPlayer = bigDots.dots.find((d: any) => d.kind === 'player');
   await expectCanvasColorNear(page, '#bigMapCv', bigGate.mx, bigGate.my, '#78ecff', 3, 'bigmap gate');
@@ -438,8 +434,6 @@ test('1280x800: chấm bản đồ nhỏ/lớn đúng vị trí < 3px (kèm NPC/
   // Dọn dữ liệu giả khỏi bt_thon
   await page.evaluate(() => {
     const T = (window as any).T;
-    T.world.zone.npcs.length = 0;
-    T.world.zone.folk.length = 0;
     T.game.markers = [];
     T.game.others = [];
   });

@@ -8,6 +8,7 @@ import { skillSlots } from '../core/rules';
 import { build, game, setRunning, startMode } from '../core/state';
 import { stepGame } from '../core/step';
 import { world } from '../core/world';
+import { getFolkLivePositions } from '../render/dan-lang';
 import {
   cam,
   dpr,
@@ -63,6 +64,7 @@ export function expose() {
     getMinimapState,
     getBigMapState,
     getZoneMapStats,
+    getFolkLivePositions,
     toScreen: (x: number, y: number) => ({
       x: ((toPxX(x) - (cam.sx ?? 0)) * zoom) / dpr,
       y: ((toPxY(y) - (cam.sy ?? 0)) * zoom) / dpr,

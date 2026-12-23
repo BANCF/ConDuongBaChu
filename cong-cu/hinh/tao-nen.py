@@ -517,6 +517,108 @@ def paint_bridge(a, wm, lx0, lx1, ly, half_h, rs):
         a[y1 - 5 : y1, px + 1 : px + 6] = snow
 
 
+def paint_snow_fields(a, wm, lx0, ly0, lx1, ly1, n3):
+    """Vẽ ruộng phủ tuyết cạnh kho lúa: các luống cày song song có viền đất và đỉnh tuyết sáng."""
+    x0, y0 = map(int, map(round, px_xy(lx0, ly0)))
+    x1, y1 = map(int, map(round, px_xy(lx1, ly1)))
+    h, w = a.shape[:2]
+    x0, x1 = max(2, x0), min(w - 2, x1)
+    y0, y1 = max(2, y0), min(h - 2, y1)
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    dry = ~wm[y0:y1, x0:x1]
+    # góc bo nhẹ bằng mép hữu cơ
+    sub_n = n3[y0:y1, x0:x1]
+    in_x = np.minimum(xx - x0, x1 - 1 - xx)
+    in_y = np.minimum(yy - y0, y1 - 1 - yy)
+    edge = np.minimum(in_x, in_y) + (sub_n - 0.5) * 9.0
+    plot = dry & (edge > 3.5)
+    rim = dry & (edge >= 1.2) & (edge <= 3.5)
+    # luống cày nằm ngang nghiêng nhẹ
+    phase = (yy - y0 + (xx - x0) * 0.08) % 13.0
+    furrow = plot & (phase < 3.6)
+    crest = plot & (phase >= 5.0) & (phase < 9.5)
+    slope = plot & ~furrow & ~crest
+    sub = a[y0:y1, x0:x1]
+    sub[rim] = hx("#69798b")
+    sub[furrow] = hx("#6d8094") * 0.94
+    sub[slope] = hx("#b6ccd9")
+    sub[crest] = hx("#e5f0f4")
+
+
+def paint_snow_drifts(a, wm, dirt, n2, n3):
+    """Vẽ gờ tuyết gió thổi mềm trên mặt tuyết trống."""
+    mask = (~wm) & (~dirt)
+    ridge = mask & (np.abs(n2 - 0.68) < 0.032) & (n3 > 0.38)
+    shade = mask & np.roll(ridge, 3, 0) & ~ridge
+    a[ridge] = np.minimum(255, a[ridge] * 0.45 + hx("#eef7fa") * 0.55)
+    a[shade] = a[shade] * 0.86 + hx("#6f8da6") * 0.14
+
+
+def paint_cart_tracks(a, wm, pts, col_hex="#55667a", half_gauge=7.0, width=2.2):
+    """Vẽ đôi vết bánh xe song song nối theo dãy điểm tọa độ logic."""
+    h, w = a.shape[:2]
+    col = hx(col_hex)
+    hi = np.minimum(255, col * 1.32 + 24)
+    for idx in range(len(pts) - 1):
+        x0, y0 = px_xy(*pts[idx])
+        x1, y1 = px_xy(*pts[idx + 1])
+        dist_px = max(1.0, math.hypot(x1 - x0, y1 - y0))
+        nx, ny = -(y1 - y0) / dist_px, (x1 - x0) / dist_px
+        steps = int(dist_px / 2)
+        for s in range(steps + 1):
+            t = s / max(1, steps)
+            # hơi lắc nhẹ theo mặt đất
+            sway = math.sin(t * dist_px * 0.035 + idx * 1.7) * 2.4
+            cx = x0 + (x1 - x0) * t + nx * sway
+            cy = y0 + (y1 - y0) * t + ny * sway
+            for side in (-1.0, 1.0):
+                px = int(round(cx + nx * half_gauge * side))
+                py = int(round(cy + ny * half_gauge * side))
+                if 2 <= px < w - 2 and 2 <= py < h - 2 and not wm[py, px]:
+                    rad = int(width)
+                    a[py : py + rad, px : px + rad] = a[py : py + rad, px : px + rad] * 0.48 + col * 0.52
+                    if not wm[py - 1, px]:
+                        a[py - 1, px : px + rad] = a[py - 1, px : px + rad] * 0.72 + hi * 0.28
+
+
+def paint_footprints(a, wm, paths, col_hex="#5d7288"):
+    """Vẽ dãy dấu chân nhỏ in trên tuyết dọc các lối mòn."""
+    h, w = a.shape[:2]
+    col = hx(col_hex)
+    for pidx, pts in enumerate(paths):
+        step_i = 0
+        for idx in range(len(pts) - 1):
+            x0, y0 = px_xy(*pts[idx])
+            x1, y1 = px_xy(*pts[idx + 1])
+            dist_px = max(1.0, math.hypot(x1 - x0, y1 - y0))
+            nx, ny = -(y1 - y0) / dist_px, (x1 - x0) / dist_px
+            n_steps = int(dist_px / 13)
+            for s in range(1, n_steps):
+                t = s / max(1, n_steps)
+                side = -1.0 if (step_i + pidx) % 2 == 0 else 1.0
+                px = int(round(x0 + (x1 - x0) * t + nx * 3.5 * side))
+                py = int(round(y0 + (y1 - y0) * t + ny * 3.5 * side))
+                step_i += 1
+                if 2 <= px < w - 3 and 2 <= py < h - 3 and not wm[py, px]:
+                    a[py : py + 2, px : px + 3] = a[py : py + 2, px : px + 3] * 0.5 + col * 0.5
+
+
+def paint_cavern_pad(a, wm, lx, ly, rad_px, ring_hex="#68c6e8"):
+    """Vẽ nền đá cổ khắc vòng băng mờ dưới bệ đá trong Băng Phách Động."""
+    cx, cy = px_xy(lx, ly)
+    h, w = a.shape[:2]
+    x0, x1 = max(0, int(cx - rad_px - 4)), min(w, int(cx + rad_px + 4))
+    y0, y1 = max(0, int(cy - rad_px * 0.78 - 4)), min(h, int(cy + rad_px * 0.78 + 4))
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(float)
+    d = np.hypot(xx - cx, (yy - cy) / 0.76)
+    dry = ~wm[y0:y1, x0:x1]
+    sub = a[y0:y1, x0:x1]
+    disc = dry & (d < rad_px)
+    sub[disc] = sub[disc] * 0.65 + hx("#2b4260") * 0.35
+    ring = dry & ((np.abs(d - rad_px + 3) < 2.2) | (np.abs(d - rad_px * 0.56) < 1.6))
+    sub[ring] = sub[ring] * 0.45 + hx(ring_hex) * 0.55
+
+
 def save_zone(name, a, wm, colors=160):
     im = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).quantize(
         colors, method=Image.MEDIANCUT, kmeans=1, dither=Image.NONE
@@ -576,10 +678,18 @@ def make_bt_thon(seed=101):
     r_dock = seg_dist(ux, uy, *px_xy(640, 620), *px_xy(520, 845)) / 60
     # đường mòn đông bắc ra bãi sói (1110, 300)
     r_wolf = seg_dist(ux, uy, *px_xy(980, 530), *px_xy(1110, 300)) / 52
-    # nền sân nhẹ quanh các cụm nhà
-    r_homes = np.minimum(
-        seg_dist(ux, uy, *px_xy(395, 310), *px_xy(830, 390)) / 78,
-        seg_dist(ux, uy, *px_xy(420, 665), *px_xy(840, 665)) / 74,
+    # nền sân nhẹ quanh các cụm nhà, chợ, sân tập, sân khấu, kho lúa và quán trà
+    r_homes = np.minimum.reduce(
+        [
+            seg_dist(ux, uy, *px_xy(395, 310), *px_xy(830, 390)) / 78,
+            seg_dist(ux, uy, *px_xy(420, 665), *px_xy(840, 665)) / 74,
+            seg_dist(ux, uy, *px_xy(740, 470), *px_xy(900, 470)) / 56,
+            seg_dist(ux, uy, *px_xy(755, 602), *px_xy(895, 602)) / 54,
+            seg_dist(ux, uy, *px_xy(815, 388), *px_xy(918, 348)) / 52,
+            seg_dist(ux, uy, *px_xy(465, 388), *px_xy(392, 525)) / 52,
+            seg_dist(ux, uy, *px_xy(560, 640), *px_xy(560, 775)) / 62,
+            seg_dist(ux, uy, *px_xy(515, 250), *px_xy(640, 318)) / 50,
+        ]
     )
     f = np.minimum.reduce([plaza, r_east, r_north, r_dock, r_wolf, r_homes])
     f = f + (n3 - 0.5) * 0.36 + (n2 - 0.5) * 0.18
@@ -629,6 +739,21 @@ def make_bt_thon(seed=101):
 
     # cỏ tuyết và sỏi trên phần đất không phải đường/nước
     paint_tufts(a, rs, n2, n3, r, count=5400, dot_count=1800, mask=~dirt & ~wm)
+    # chi tiết nền đất đợt 2: ruộng phủ tuyết cạnh kho lúa, gờ tuyết, vết xe, dấu chân (không đụng wm)
+    paint_snow_fields(a, wm, 258, 654, 336, 736, n3)
+    paint_snow_drifts(a, wm, dirt, n2, n3)
+    paint_cart_tracks(a, wm, [(730, 534), (960, 534), (1120, 532), (1260, 530)], "#54657a", half_gauge=7.0)
+    paint_cart_tracks(a, wm, [(570, 595), (512, 642), (486, 668)], "#54657a", half_gauge=6.0)
+    paint_footprints(
+        a,
+        wm,
+        [
+            [(585, 365), (535, 290)],
+            [(835, 398), (898, 355)],
+            [(560, 660), (528, 825)],
+            [(975, 515), (1055, 415)],
+        ],
+    )
 
     # viền tối nhẹ ngoài vùng đi lại
     ed = np.maximum(np.abs(xx - w / 2) - pw / 2, np.abs(yy - h / 2) - ph / 2)
@@ -665,9 +790,18 @@ def make_bt_nguyen(seed=202):
             seg_dist(ux, uy, *px_xy(985, 805), *px_xy(1125, 530)) / 50,
         ]
     )
-    r_north = np.minimum(
-        seg_dist(ux, uy, *px_xy(315, 235), *px_xy(455, 505)) / 46,
-        seg_dist(ux, uy, *px_xy(960, 255), *px_xy(935, 530)) / 46,
+    r_north = np.minimum.reduce(
+        [
+            seg_dist(ux, uy, *px_xy(315, 235), *px_xy(455, 505)) / 46,
+            seg_dist(ux, uy, *px_xy(960, 255), *px_xy(935, 530)) / 46,
+            # nhánh nối trại lữ khách, phế tích, khu mộ, miếu bên đường và tháp canh cũ
+            seg_dist(ux, uy, *px_xy(248, 520), *px_xy(248, 370)) / 54,
+            seg_dist(ux, uy, *px_xy(455, 340), *px_xy(510, 255)) / 44,
+            seg_dist(ux, uy, *px_xy(495, 805), *px_xy(515, 925)) / 46,
+            seg_dist(ux, uy, *px_xy(815, 555), *px_xy(858, 632)) / 44,
+            seg_dist(ux, uy, *px_xy(842, 185), *px_xy(935, 265)) / 44,
+            seg_dist(ux, uy, *px_xy(1080, 320), *px_xy(1150, 510)) / 42,
+        ]
     )
     f = np.minimum.reduce([r_main, r_south, r_north]) + (n3 - 0.5) * 0.44 + (n2 - 0.5) * 0.22
     dirt = f < 1.10
@@ -709,6 +843,21 @@ def make_bt_nguyen(seed=202):
     paint_bridge(a, wm, 606, 756, 805, 28, rs)
 
     paint_tufts(a, rs, n2, n3, r, count=6200, dot_count=2000, mask=~dirt & ~wm)
+    # gờ tuyết gió thổi, vết xe qua đồng tuyết, dấu chân dẫn tới trại, miếu và khu mộ (không đụng wm)
+    paint_snow_drifts(a, wm, dirt, n2, n3)
+    paint_cart_tracks(a, wm, [(95, 532), (245, 532), (430, 530), (590, 530)], "#516479", half_gauge=7.0)
+    paint_cart_tracks(a, wm, [(770, 530), (1020, 532), (1260, 530)], "#516479", half_gauge=7.0)
+    paint_cart_tracks(a, wm, [(245, 510), (242, 410), (195, 396)], "#516479", half_gauge=6.0)
+    paint_footprints(
+        a,
+        wm,
+        [
+            [(480, 810), (512, 910)],
+            [(805, 560), (855, 622)],
+            [(850, 210), (925, 275)],
+            [(430, 370), (500, 270)],
+        ],
+    )
 
     ed = np.maximum(np.abs(xx - w / 2) - pw / 2, np.abs(yy - h / 2) - ph / 2)
     dk = np.clip((ed + 20) / 190, 0, 1)[..., None] * 0.30
@@ -776,13 +925,32 @@ def make_bt_dong(seed=303):
     wm = bin_open(bin_close(wm, 3), 3)
     paint_water(a, wm, n3, bay, r, rs, shore_w=5, ice_cracks=True)
 
-    # ánh sáng băng dịu quanh các vị trí đặt đèn trong động
-    lamps = [(215, 410), (465, 350), (525, 485), (680, 280), (680, 540), (840, 350), (850, 485), (1145, 410)]
+    # ánh sáng băng dịu quanh các cụm tinh thạch phát sáng và bệ đá cổ trong động
+    crystals = [
+        (250, 185),
+        (535, 192),
+        (680, 215),
+        (825, 195),
+        (1100, 210),
+        (255, 625),
+        (560, 635),
+        (830, 630),
+        (1105, 610),
+        (1165, 335),
+        (465, 360),
+        (855, 475),
+    ]
     glow_m = np.zeros((h, w), float)
-    for lx, ly in lamps:
+    for lx, ly in crystals:
         cx_, cy_ = px_xy(lx, ly)
-        glow_m = np.maximum(glow_m, np.exp(-((xx - cx_) ** 2 + (yy - cy_) ** 2) / (2 * 135**2)))
-    a = a + glow_m[..., None] * hx("#3b7399") * 0.35
+        glow_m = np.maximum(glow_m, np.exp(-((xx - cx_) ** 2 + (yy - cy_) ** 2) / (2 * 130**2)))
+    a = a + glow_m[..., None] * hx("#4aa8d8") * 0.42
+
+    # nền đá cổ khắc vòng băng và vết xe mỏ bỏ lại (không đụng wm)
+    paint_cavern_pad(a, wm, 680, 222, 66)
+    paint_cavern_pad(a, wm, 1165, 338, 56)
+    paint_cart_tracks(a, wm, [(160, 430), (235, 492), (272, 520)], "#162033", half_gauge=5.5)
+    paint_cart_tracks(a, wm, [(730, 315), (792, 245), (826, 226)], "#162033", half_gauge=5.5)
 
     # tinh thể sáng nhỏ rải trên sàn đá
     paint_tufts(a, rs, n2, n3, r, count=2400, dot_count=2200, mask=~wm)

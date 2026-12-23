@@ -1,9 +1,14 @@
 // Chữ nổi, vẽ ở độ phân giải thật của màn hình để dễ đọc.
 import { $ } from '../core/env';
 import { clamp, dist } from '../core/math';
+import { checkGateNeed } from '../core/packs';
 import { game } from '../core/state';
 import { getZone, world } from '../core/world';
+import { NPCS } from '../data/the-gioi/nguoi';
+import { getNpcLivePosition } from './dan-lang';
 import { cam, dpr, toPxX, toPxY, zoom } from './view';
+
+export const NPC_NAME_RANGE = 160;
 
 // chữ nổi vẽ ở độ phân giải thật để dễ đọc
 export let textCanvas: HTMLCanvasElement | null = null;
@@ -49,6 +54,23 @@ export function drawText() {
       textCtx.strokeText('Biển chỉ đường', x, y);
       textCtx.fillStyle = '#f3ead8';
       textCtx.fillText('Biển chỉ đường', x, y);
+    }
+    // Tên màu vàng trên đầu nhân vật có tên khi người chơi đứng trong 160 đơn vị (docs/30)
+    for (const npc of world.zone.npcs ?? []) {
+      if (checkGateNeed(npc.need) !== null) {
+        continue;
+      }
+      const pos = getNpcLivePosition(npc);
+      if (dist(game.p, pos) > NPC_NAME_RANGE) {
+        continue;
+      }
+      const name = npc.name ?? NPCS[npc.id]?.name ?? npc.id;
+      const x = (toPxX(pos.x) - cam.sx) * zoom;
+      const y = (toPxY(pos.y - 31) - cam.sy) * zoom;
+      textCtx.globalAlpha = 0.96;
+      textCtx.strokeText(name, x, y);
+      textCtx.fillStyle = '#ffd84a';
+      textCtx.fillText(name, x, y);
     }
     textCtx.globalAlpha = 1;
   }
