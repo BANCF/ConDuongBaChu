@@ -12,6 +12,7 @@ Mọi file trong `public/assets/` phải có tên ở đây ✔. Không có dòn
 | `bt_thon.png`, `bt_nguyen.png`, `bt_dong.png`, `bt_nhai.png` | Nền bốn khu Băng Thiên, tự sinh bằng `cong-cu/hinh/tao-nen.py` | Của dự án |
 | `bt_thon.nuoc.bin`, `bt_nguyen.nuoc.bin`, `bt_dong.nuoc.bin`, `bt_nhai.nuoc.bin` | Mặt nạ ô nước và vực bốn khu Băng Thiên, cùng công cụ | Của dự án |
 | `bc_bang_tinh.png`, `bc_bang_tinh.nuoc.bin` | Nền và mặt nạ vực của bí cảnh Băng Tinh Quật (T28), tự sinh bằng `cong-cu/hinh/tao-nen.py` | Của dự án |
+| `vfx.png`, `vfx.json` | Hiệu ứng chiêu T23: 33 hiệu ứng từ [PVFX Foundry](https://nerijs.itch.io/pvfx-foundry) của nerijs, bản 1.4.0 tải ngày 24/12/2026 (gốc chép ở `cong-cu/hinh/nguon/pvfx/` kèm `LICENSE.txt`). `cong-cu/hinh/dong-goi-vfx.py` đổi sang ảnh xám rồi game tô màu theo 8 linh căn | CC0, ghi tên tác giả ở phần ghi công cho đẹp, không bắt buộc |
 
 Tác giả Jade Pass ghi rõ hình gốc được vẽ có AI hỗ trợ. Khi giới thiệu game phải nói đúng như vậy.
 

@@ -1,6 +1,7 @@
 // Cửa sổ window.T cho bài test hình ảnh và để thử nhanh trong Console khi chạy npm run dev.
 import { IMAGES, WATER_MASK } from '../assets';
 import { seedSeals } from '../combat/seals';
+import { fxLite, playVfx, setFxLite } from '../combat/vfx';
 import { emit } from '../core/events';
 import { spawnFoe } from '../core/foes';
 import { keys } from '../core/input';
@@ -60,6 +61,14 @@ export function expose() {
     stepGame,
     castNow,
     castSlot,
+    playVfx,
+    setFxLite,
+    get fxLite() {
+      return fxLite;
+    },
+    get scene() {
+      return scene;
+    },
     skillSlots,
     seedSeals,
     spawnFoe,

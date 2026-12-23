@@ -68,6 +68,9 @@ export interface DangerZone {
 /** [x, y, rộng, cao, neo x, neo y] trong public/assets/hinh/atlas.png */
 export type AtlasFrame = [number, number, number, number, number, number];
 
+/** Một hiệu ứng ở vfx.png: [số khung, mili giây mỗi khung, 1 nếu lặp, nửa bề rộng lớn nhất tính từ neo, điểm ảnh] */
+export type VfxAnim = [number, number, number, number];
+
 export interface Point {
   x: number;
   y: number;
@@ -616,6 +619,12 @@ export interface SpriteOptions {
   add?: any;
   /** chịu ánh sáng động */
   lit?: any;
+  /** màu nửa dưới: có thì tô chuyển từ t (trên) sang t2 (dưới) */
+  t2?: string | number;
+  /** tô kiểu overlay cho hình xám ở vfx.png: xám giữa ra đúng màu t, tối thì đậm, sáng thì ngả trắng */
+  ov?: any;
+  /** tô kiểu screen: làm hình sáng lên theo màu t mà vẫn giữ nét (không thành bóng phẳng như fill) */
+  scr?: any;
 }
 
 /** Hình của đòn mà hiệu ứng linh căn chạy theo */

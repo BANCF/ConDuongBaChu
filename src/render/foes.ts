@@ -69,7 +69,11 @@ export function drawFoe(e: Foe) {
     s: 1,
   };
   if (e.flash > 0.03) {
-    o.fill = '#ffffff';
+    // chớp sáng khi trúng đòn: làm sáng kiểu screen, giữ nét quái và tắt đèn động. Tô kín
+    // màu trắng như trước thì chiêu nhiều phát biến quái thành cục mây trắng suốt chiêu (T23)
+    o.t = '#4a4642';
+    o.scr = 1;
+    o.lit = 0;
   } else if ((e.invulnT ?? 0) > 0) {
     o.t = Math.floor(T * 14) % 2 ? '#c8f8ff' : '#8fd8ff';
   } else if ((e.st == 'win' || e.st == 'aim') && Math.floor(e.t * 13) % 2) {

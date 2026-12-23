@@ -2,6 +2,7 @@
 // Vũ khí quyết định HÌNH, linh căn quyết định ĐỘNG TỪ. Xem docs/04-he-chieu-thuc.md
 import type { ElementId, Foe, HitOptions, Point, VerbShape } from '../types';
 import { boltFx, burstFx, dustFx, pillarFx, ringFx, spikeFx } from './fx';
+import { GROUND_D, fxLite, hasVfx, playVfx } from './vfx';
 import { playSound } from '../core/audio';
 import { BODY_Y } from '../core/constants';
 import { addShield, healHero, hitArea, hitFoe, takeStacks } from '../core/damage';
@@ -118,6 +119,15 @@ export const pullTo = (x: number, y: number, r: number, v: number) => {
 export const twister = (x: number, y: number, a: number, v: number, l: number, co: number, s = 1, seek?: number) => {
   const c = ELEMENTS.phong.c;
   let n = 1;
+  const at = {
+    get x() {
+      return x;
+    },
+    get y() {
+      return y;
+    },
+  };
+  const tw = playVfx('loc', x, y, { el: 'phong', at, s: 0.6 * s, l, light: 0 });
   addFx({
     l,
     up(dt) {
@@ -172,7 +182,7 @@ export const twister = (x: number, y: number, a: number, v: number, l: number, c
         a: 0.3 * k,
         s: 0.7 * s,
       });
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < (tw ? 3 : 8); i++) {
         const w = Math.sin(t * 9 + i * 0.7) * 2.2 * s;
         gfx.ring(
           1,
@@ -205,6 +215,7 @@ export const whirlpool = (x: number, y: number, r: number, l: number, co: number
   const c = ELEMENTS.thuy.c;
   let n = 1;
   playSound('portal', 1.2, 0.3);
+  const wp = playVfx('xoay_nuoc', x, y, { el: 'thuy', rad: r * 1.1, l, d: GROUND_D + 1 });
   addFx({
     lay: 0,
     l,
@@ -228,8 +239,8 @@ export const whirlpool = (x: number, y: number, r: number, l: number, co: number
     draw() {
       const k = Math.min(1, this.t * 6) * clamp((l - this.t) * 4, 0, 1);
       const t = this.t;
-      gfx.ell(0, '#173e6b', x, y, r, r * 0.68, 0.6 * k);
-      for (let i = 0; i < 4; i++) {
+      gfx.ell(0, '#173e6b', x, y, r, r * 0.68, (wp ? 0.35 : 0.6) * k);
+      for (let i = 0; i < (wp ? 1 : 4); i++) {
         const u = 1 - ((t * 1.1 + i / 4) % 1);
         const R = r * u;
         for (let j = 0; j < 3; j++) {
@@ -304,6 +315,17 @@ export function elementVerb(el: ElementId, q: VerbShape, h: Foe[]) {
     }
     let n = 1;
     playSound('fireball', 0.9, 0.35);
+    const lua = hasVfx('lua_dat');
+    if (lua) {
+      P.forEach((o, i) => {
+        if (fxLite && i % 2) {
+          return;
+        }
+        later(o.d, () =>
+          playVfx('lua_dat', o.x, o.y + 2, { el: 'hoa', s: 0.52, l: Math.max(0.3, 2 - o.d), light: i % 2 ? 0 : 36 }),
+        );
+      });
+    }
     addFx({
       l: 2,
       lay: 1,
@@ -321,6 +343,9 @@ export function elementVerb(el: ElementId, q: VerbShape, h: Foe[]) {
           }
           const g = Math.min(1, (this.t - o.d) * 8);
           const f = Math.floor(this.t * 11 + i * 1.7) % 2;
+          if (lua) {
+            return;
+          }
           drawSprite('bu/hoa/' + (1 - f), o.x, o.y - 5, {
             r: -Math.PI / 2,
             s: (0.5 + 0.08 * Math.sin(this.t * 13 + i * 2)) * g * k,

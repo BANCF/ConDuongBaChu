@@ -2,6 +2,7 @@
 import type { ElementId, Foe, HitOptions } from '../types';
 import { boltFx, burstFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
 import { sealCount } from '../combat/seals';
+import { GROUND_D, mixTone, playVfx } from '../combat/vfx';
 import { playSound } from './audio';
 import { BACH_HO_PILLAR_BONUS } from './bach-ho';
 import { BODY_Y } from './constants';
@@ -17,7 +18,10 @@ import { build, game } from './state';
 import { currentRegion, world } from './world';
 import { ELEMENTS, REACTIONS } from '../data/elements';
 import { REGIONS } from '../data/regions';
+import { HIT_VFX_GAP } from '../data/vfx';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+
+const lastHitVfx = new WeakMap<Foe, number>();
 
 /** Trúng theo vòng tròn. Trả về số quái trúng */
 export const hitArea = (x: number, y: number, r: number, co: number, el: ElementId | null, o?: HitOptions) => {
@@ -59,6 +63,10 @@ export function applyDamage(e: Foe, d: number, c = '#fff', big?: boolean) {
   e.flash = 0.1;
   game.dmgLog.push([game.t, d]);
   floatText(e.x, e.y - headHeight(e) + 4, shortNum(d), c, big ? 1.5 : 1);
+  if (big) {
+    // chữ bạo kích to hơn, có viền và nảy lên (render/text.ts)
+    game.texts[game.texts.length - 1].cr = 1;
+  }
   if (e.k != 'coc' && e.hp <= 0) {
     killFoe(e);
   }
@@ -139,33 +147,44 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   addSparks(e.x, hy, c, cr ? 9 : 5, 120, {
     a: o.a,
   });
-  addFx({
-    l: 0.14,
-    draw() {
-      const k = this.t / 0.14;
-      drawSprite('glow', e.x, hy, {
-        s: 0.34 * (1 - k) + 0.1,
-        t: c,
-        a: 0.9 * (1 - k),
-        add: 1,
-        d: DEPTH_TOP + 60,
-      });
-      drawSprite('px', e.x, hy, {
-        sx: 7 * (1 - k),
-        sy: 0.6,
-        r: (o.a || 0) + 0.8,
-        t: '#ffffff',
-        d: DEPTH_TOP + 61,
-      });
-      drawSprite('px', e.x, hy, {
-        sx: 7 * (1 - k),
-        sy: 0.6,
-        r: (o.a || 0) - 0.8,
-        t: '#ffffff',
-        d: DEPTH_TOP + 61,
-      });
-    },
-  });
+  // mỗi quái chỉ một bộ hình trúng đòn (tia, quầng, vạch chéo) trong HIT_VFX_GAP giây: chiêu nhiều
+  // phát mà chồng quầng cộng sáng lên quái đang chớp sẽ thành đám mây trắng che mất quái (T23)
+  const last = lastHitVfx.get(e) ?? -1;
+  if (game.t - last >= HIT_VFX_GAP || game.t < last) {
+    lastHitVfx.set(e, game.t);
+    if (cr) {
+      playVfx('bao_kich', e.x, hy, { el: el || 'trang', s: 0.55, v: 1.6, r: o.a || 0, a: 0.85, d: DEPTH_TOP + 62 });
+    } else {
+      playVfx('trung', e.x, hy, { el: el || 'trang', s: 0.6, v: 2.2, r: o.a || 0, a: 0.8, d: DEPTH_TOP + 62, phu: true });
+    }
+    addFx({
+      l: 0.14,
+      draw() {
+        const k = this.t / 0.14;
+        drawSprite('glow', e.x, hy, {
+          s: 0.3 * (1 - k) + 0.1,
+          t: c,
+          a: 0.5 * (1 - k),
+          add: 1,
+          d: DEPTH_TOP + 60,
+        });
+        drawSprite('px', e.x, hy, {
+          sx: 7 * (1 - k),
+          sy: 0.6,
+          r: (o.a || 0) + 0.8,
+          t: '#ffffff',
+          d: DEPTH_TOP + 61,
+        });
+        drawSprite('px', e.x, hy, {
+          sx: 7 * (1 - k),
+          sy: 0.6,
+          r: (o.a || 0) - 0.8,
+          t: '#ffffff',
+          d: DEPTH_TOP + 61,
+        });
+      },
+    });
+  }
   playSound(cr ? 'crit' : 'punch', cr ? 1 : 1.15, cr ? 0.45 : 0.3);
   const ls = p.lifesteal + (p.rage > 0 ? 0.06 : 0) + (o.lifesteal || 0);
   if (ls) {
@@ -250,6 +269,12 @@ export function triggerReaction(e: Foe, k: string, a: number) {
   }
   game.reactions = (game.reactions || 0) + 1;
   shakeScreen(4);
+  // hai linh căn gặp nhau: sóng chấn pha màu hai hệ dưới đất và chớp sáng ở thân quái (T23)
+  playVfx('song_chan', x, y, { tone: mixTone(eu as ElementId, ev as ElementId), rad: 52, v: 1.4, d: GROUND_D + 2 });
+  playVfx('chop_sang', x, y - BODY_Y, { tone: mixTone(ev as ElementId, eu as ElementId), rad: 26, v: 1.6, phu: true });
+  if (k == 'bang+thuy') {
+    playVfx('vong_bang', x, y, { tone: mixTone('bang', 'thuy'), rad: 58, v: 0.9, d: GROUND_D + 3, light: 80 });
+  }
   addSparks(x, y - BODY_Y, u, 14, 170);
   addSparks(x, y - BODY_Y, v, 14, 170);
   if (k == 'hoa+loi') {

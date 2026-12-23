@@ -63,6 +63,12 @@ export const TINT_MULTIPLY = 0;
 
 export const TINT_FILL = 1;
 
+/** Phaser.TintModes.OVERLAY: dùng cho hình hiệu ứng xám (MULTIPLY_TWO và HARD_LIGHT không chạy ở Phaser 4.2.1) */
+export const TINT_OVERLAY = 5;
+
+/** Phaser.TintModes.SCREEN: làm sáng mà giữ chi tiết hình (chớp trúng đòn của quái) */
+export const TINT_SCREEN = 4;
+
 export const beginFrame = () => {
   spriteCount = lightCount = 0;
   gLow.clear();
@@ -86,13 +92,21 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
   let s = spritePool[spriteCount];
   if (!s) {
     s = scene.add.image(0, 0, 'a', 'px');
+    s.tk = 'a';
     spritePool.push(s);
   }
   spriteCount++;
   const X = Math.round(toPxX(x));
   const Y = toPxY(y);
   if (s.fr !== f) {
-    s.setFrame(f);
+    // khung bắt đầu bằng v/ nằm ở tấm hiệu ứng vfx.png
+    const k = f.charCodeAt(0) === 118 && f.charCodeAt(1) === 47 ? 'v' : 'a';
+    if (s.tk !== k) {
+      s.setTexture(k, f);
+      s.tk = k;
+    } else {
+      s.setFrame(f);
+    }
     s.fr = f;
   }
   s.setPosition(X, Math.round(Y - (o.z || 0)));
@@ -101,13 +115,15 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
   s.setScale((o.fx ? -1 : 1) * (o.sx || k), (o.fy ? -1 : 1) * (o.sy || k));
   s.setAlpha(o.a ?? 1);
   s.setDepth(o.d ?? 100 + Y);
-  const m = o.fill !== undefined ? 1 : 0;
-  const c = m ? hexToInt(o.fill) : o.t !== undefined ? hexToInt(o.t) : 0xffffff;
-  if (s.tc !== c || s.tm !== m) {
-    s.setTint(c);
-    s.setTintMode(m ? TINT_FILL : TINT_MULTIPLY);
+  const m = o.fill !== undefined ? TINT_FILL : o.ov ? TINT_OVERLAY : o.scr ? TINT_SCREEN : TINT_MULTIPLY;
+  const c = m == TINT_FILL ? hexToInt(o.fill) : o.t !== undefined ? hexToInt(o.t) : 0xffffff;
+  const c2 = o.t2 !== undefined && m != TINT_FILL ? hexToInt(o.t2) : c;
+  if (s.tc !== c || s.tm !== m || s.t2 !== c2) {
+    s.setTint(c, c, c2, c2);
+    s.setTintMode(m);
     s.tc = c;
     s.tm = m;
+    s.t2 = c2;
   }
   const b = o.add ? 1 : 0;
   if (s.bm !== b) {

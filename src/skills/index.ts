@@ -1,13 +1,17 @@
 // Gom chiêu theo mã, kiểm tra hồi chiêu, linh lực, liên hoàn.
 import type { Target } from '../types';
 import { sealCount } from '../combat/seals';
+import { castCircle, playVfx, screenFlash } from '../combat/vfx';
+import { shakeScreen } from '../core/effects';
 import { floatText } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
 import { angleTo } from '../core/math';
 import { heldWeapon, rootAt, skillElement, skillSlots } from '../core/rules';
-import { autoAim, game } from '../core/state';
+import { autoAim, build, game } from '../core/state';
+import { BODY_Y } from '../core/constants';
 import { ELEMENTS } from '../data/elements';
 import { SKILLS } from '../data/skills';
+import { ULT_FLASH } from '../data/vfx';
 import { SEAL_INFO } from '../data/weapons';
 import { CUNG_SKILLS } from './cung';
 import { DAO_SKILLS } from './dao';
@@ -35,6 +39,17 @@ export function castNow(k: string, T: Target) {
   const p = game.p;
   const el = skillElement(k) || rootAt(0);
   p.castT = NO_CAST_POSE.test(k) ? 0 : 0.34;
+  // vòng phù văn dưới chân theo linh căn của chiêu; có linh căn thứ hai thì thêm vòng trong (T23)
+  const el2 = build.root.find((r) => r != el);
+  const ult = k.endsWith('_h');
+  if (k != 'leap') {
+    castCircle(p, el, el2, ult);
+  }
+  if (ult) {
+    screenFlash(ELEMENTS[el].c, ULT_FLASH);
+    playVfx('chop_sang', p.x, p.y - BODY_Y, { el, rad: 34, v: 1.4, glow: 30 });
+    shakeScreen(5);
+  }
   SKILL_CAST[k](el, ELEMENTS[el].c, p.aim, T);
   game.casts = (game.casts || 0) + 1;
 }

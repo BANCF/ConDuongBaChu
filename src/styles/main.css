@@ -2097,6 +2097,10 @@ dialog pre {
   .set-tabs {
     margin-bottom: 8px;
   }
+  /* màn thấp: các dòng bật tắt xếp hai cột để cả bảng Chung vừa một màn, không phải cuộn */
+  .opt-list {
+    grid-template-columns: 1fr 1fr;
+  }
   #ov .set-foot {
     grid-template-columns: 1fr 1fr;
     bottom: -12px;

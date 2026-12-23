@@ -1,6 +1,6 @@
 // Tạo cảnh Phaser, atlas, đèn và hậu kỳ. Chỉ file này và main.ts được import phaser.
 import * as Phaser from 'phaser';
-import { ATLAS, IMAGES } from '../assets';
+import { ATLAS, IMAGES, VFX_FRAMES } from '../assets';
 import { emit } from '../core/events';
 import { build } from '../core/state';
 import {
@@ -22,14 +22,18 @@ import {
 export function createScene() {
   setScene(this);
   setHasWebGL(scene.renderer.type === 2);
-  const T = scene.textures.addImage('a', IMAGES.atlas);
-  for (const n in ATLAS) {
-    const [x, y, w, h, ax, ay] = ATLAS[n];
-    const f = T.add(n, 0, x, y, w, h);
-    f.customPivot = true;
-    f.pivotX = ax / w;
-    f.pivotY = ay / h;
-  }
+  const addFrames = (key: string, img: HTMLImageElement, frames: typeof ATLAS) => {
+    const T = scene.textures.addImage(key, img);
+    for (const n in frames) {
+      const [x, y, w, h, ax, ay] = frames[n];
+      const f = T.add(n, 0, x, y, w, h);
+      f.customPivot = true;
+      f.pivotX = ax / w;
+      f.pivotY = ay / h;
+    }
+  };
+  addFrames('a', IMAGES.atlas, ATLAS);
+  addFrames('v', IMAGES.vfx, VFX_FRAMES);
   const initBg = build.reg;
   ensureGroundTexture(initBg, IMAGES[initBg], false);
   setGround(

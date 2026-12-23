@@ -17,6 +17,17 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T23 (hiệu ứng chiêu theo linh căn), Claude, Chờ duyệt
+- Đã làm: 33 hiệu ứng của PVFX Foundry (CC0) đóng thành `vfx.png` 1024×1396 (262 KB, 554 khung) bằng `cong-cu/hinh/dong-goi-vfx.py`, đổi sang ảnh xám rồi game tô màu theo linh căn (bảng `VFX_TONE`); hai linh căn thì tô chuyển màu trên xuống dưới. Có vòng phù văn dưới chân khi vận công (hai vòng nếu có linh căn thứ hai), nổ riêng từng hệ, gai băng/mộc/thổ, cột lôi/hỏa/thủy, lốc, xoáy nước, lửa cháy đất, sóng phản ứng, tia trúng đòn và chí mạng, bụi, khói. Chiêu cuối chớp màn 0,1 giây và rung. Chữ chí mạng to hơn, viền đậm, nảy lên. Cài đặt có thêm "Hiệu ứng chiêu: Đầy đủ / Gọn", nhớ ở `lkk.hieuUng`; người chơi chưa chọn mà 8 giây đầu đo dưới 50 khung mỗi giây thì tự chuyển Gọn.
+- File chính: `src/combat/vfx.ts`, `src/data/vfx.ts`, `src/combat/fx.ts`, `src/combat/element-verbs.ts`, `src/core/damage.ts`, `src/skills/index.ts`, `src/render/view.ts`, `src/ui/cai-dat.ts`, `cong-cu/hinh/dong-goi-vfx.py`.
+- Phát hiện kỹ thuật: ở Phaser 4.2.1, chế độ tô MULTIPLY_TWO (7) và HARD_LIGHT (6) không có tác dụng, chỉ 0, 1, 2, 4, 5 chạy. Vì vậy dùng OVERLAY (5) trên ảnh xám đã kéo trung vị về 0,5.
+- Sửa kèm, lỗi có từ trước T23: chiêu nhiều phát làm quái thành cục mây trắng, vì chớp trúng đòn tô kín màu trắng và mỗi phát thêm một quầng cộng sáng 0,9 chồng lên nhau. Đổi chớp sang kiểu screen vẫn giữ nét quái (`scr`); mỗi quái chỉ một bộ tia và quầng trong 0,12 giây (`HIT_VFX_GAP`); quầng còn 0,5.
+- Sửa kèm: thêm một dòng làm bảng Cài đặt tràn trên điện thoại ngang, nên ở màn thấp các dòng bật tắt xếp hai cột.
+- Kiểm: `kiem-tra` 255/255 (thêm `hieu-ung.test.ts` 9 bài); `can-bang` 7/7, bảng số giống hệt main `62363cb` (hình không đụng chuỗi số ngẫu nhiên của luật đánh); `test:hinh` thêm `hieu-ung.spec.ts` 4 bài; `build`. Đã xem ảnh trong `test-results/` và ảnh tự chụp từng hệ.
+- Ô nghiệm thu chưa kiểm được: "khung hình không tụt dưới 55 khi ra liên tục chiêu cuối giữa 8 quái". Playwright chạy GPU giả lập nên số không có nghĩa; tab Chrome thật thì nằm sau cửa sổ khác nên bị hãm còn 1 khung mỗi giây. Thầy thử giúp trên máy; nếu giật thì vào Cài đặt, chọn Hiệu ứng chiêu: Gọn.
+- Tự quyết định: dùng PVFX thay cho các tấm hình Jade Pass mà docs/33 ghi, vì thầy cho tải gói CC0 ngày 24/12 và muốn màu đổi theo linh căn (hình Jade Pass có màu sẵn). Lớp cộng sáng chỉ giữ cho vệt kiếm, quầng và chớp màn; tia trúng đòn bỏ cộng sáng vì chồng nhiều lớp thì thành mảng trắng. Ba hiệu ứng `hoi_moc`, `bo_chem`, `chem_x` đã đóng gói nhưng chưa dùng.
+- Đề xuất, chờ thầy: thêm mục hiệu ứng vào `docs/02` (tông `VFX_TONE`, tô overlay, giới hạn chồng hình); ghi phát hiện về chế độ tô của Phaser 4.2.1 vào `docs/01`.
+
 ## 2026-12-23, T28 (bí cảnh mẫu Băng Tinh Quật), Claude, Chờ duyệt
 - Đã làm: Bí Cảnh Môn ở Tuyết Nguyên (760, 860) cần Luyện Khí Trung kỳ và 1 Bí cảnh lệnh Băng Thiên; khu `bc_bang_tinh` có cờ `instance`, nền tự sinh; giờ đếm 3 phút, ba đợt quái, Băng Tinh Thủ Vệ đập sàn; rương 4 tới 6 món T02, đầy đan điền, lần đầu trả 1 lệnh, ghi kỷ lục; thua, gục hay hết giờ thì về cạnh cửa; tinh anh rơi lệnh 20%, trùm chắc 1; quái bí cảnh tu vi gấp 1,5, không rơi lẻ, không thiền khi còn quái; dòng trạng thái trên màn, số lệnh trong bảng nhân vật; tải lại trang trong bí cảnh thì đứng ở cửa.
 - File chính: `src/core/bi-canh.ts`, `src/data/bi-canh.ts`, `src/data/the-gioi/bang-thien/bc-bang-tinh.ts`, `cong-cu/hinh/tao-nen.py` (`make_bc_bang_tinh`).

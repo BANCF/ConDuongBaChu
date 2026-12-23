@@ -1,11 +1,14 @@
 // Mẫu hiệu ứng dùng lại: vệt chém, nổ, gai, cột sét, vòng.
+// T23: có tấm vfx.png thì dùng hình PVFX tô theo linh căn; không có thì vẽ hình cũ.
 import type { ElementId, Point } from '../types';
 import { heroBodyY } from './hits';
+import { fxLite, playVfx, vfxTime } from './vfx';
 import { BODY_Y } from '../core/constants';
 import { addFx, addSparks } from '../core/effects';
-import { TAU, rand } from '../core/math';
+import { TAU, clamp, rand } from '../core/math';
 import { game } from '../core/state';
 import { ELEMENTS } from '../data/elements';
+import { VFX_BURST, VFX_PILLAR, VFX_SPIKE } from '../data/vfx';
 import { DEPTH_TOP, UNIT, drawSprite, gfx, stripAt, toPxY } from '../render/view';
 
 export const ringFx = (x: number, y: number, r: number, c: string, l = 0.35, lay = 1) =>
@@ -24,16 +27,31 @@ export const ringFx = (x: number, y: number, r: number, c: string, l = 0.35, lay
 
 export const burstFx = (x: number, y: number, r: number, el: ElementId, sc = 1) => {
   const c = ELEMENTS[el].c;
+  const [n, k0, dy] = VFX_BURST[el];
+  // lõi: nổ PVFX theo linh căn; mọc từ đất thì hạ xuống. Lật theo vị trí cho đỡ lặp, không dùng
+  // rand() để hình không làm lệch chuỗi số ngẫu nhiên của luật đánh
+  const body = playVfx(n, x, y + r * dy * sc, {
+    el,
+    rad: Math.max(12, r) * k0 * sc,
+    v: 1.7,
+    fx: (Math.round(x) + Math.round(y)) & 1,
+    d: DEPTH_TOP + 40,
+  });
+  if (body && r >= 30) {
+    playVfx('khoi', x, y + r * 0.3, { el: 'khoi', rad: r * 0.65 * sc, v: 1.3, a: 0.4, d: DEPTH_TOP + 38, phu: true });
+  }
   addFx({
     l: 0.36,
     draw() {
       const k = this.t / 0.36;
-      stripAt('bu', el, x, y, this.t + 2.02 / 14, 11, {
-        s: Math.max(0.5, r / 27) * sc,
-        r: x * 0.7,
-        d: DEPTH_TOP + 40,
-      });
-      gfx.glow(x, y, r * 1.4 * (1 - k * 0.6), c, 0.36 * (1 - k));
+      if (!body) {
+        stripAt('bu', el, x, y, this.t + 2.02 / 14, 11, {
+          s: Math.max(0.5, r / 27) * sc,
+          r: x * 0.7,
+          d: DEPTH_TOP + 40,
+        });
+      }
+      gfx.glow(x, y, r * 1.4 * (1 - k * 0.6), c, (fxLite ? 0.22 : 0.36) * (1 - k));
       gfx.light(x, y, r * 2.6, c, 0.95 * (1 - k));
     },
   });
@@ -47,6 +65,13 @@ export const boomFx = (x: number, y: number, r: number, el: ElementId) => {
 export const spikeFx = (x: number, y: number, el: ElementId, s = 1, hold = 0.25) => {
   const fx = rand() < 0.5;
   const l = 0.45 + hold;
+  const V = VFX_SPIKE[el];
+  if (V) {
+    const v = clamp(vfxTime(V[0]) / l, 0.6, 3);
+    if (playVfx(V[0], x, y, { el, s: s * V[1], v, fx, light: 34 * s })) {
+      return;
+    }
+  }
   addFx({
     l,
     lay: 1,
@@ -64,7 +89,11 @@ export const spikeFx = (x: number, y: number, el: ElementId, s = 1, hold = 0.25)
   });
 };
 
-export const pillarFx = (x: number, y: number, el: ElementId, s = 1) =>
+export const pillarFx = (x: number, y: number, el: ElementId, s = 1) => {
+  const V = VFX_PILLAR[el];
+  if (V && playVfx(V[0], x, y + 3, { el, s: s * V[1], v: vfxTime(V[0]) / 0.55, glow: 26 * s, light: 90 * s })) {
+    return;
+  }
   addFx({
     l: 0.36,
     draw() {
@@ -83,6 +112,7 @@ export const pillarFx = (x: number, y: number, el: ElementId, s = 1) =>
       gfx.light(x, y, 90 * s, ELEMENTS[el].c, 1.3 * (1 - k));
     },
   });
+};
 
 export const boltFx = (a: Point, b: Point, c: string, z = BODY_Y) => {
   const n = 8;
@@ -112,6 +142,16 @@ export const boltFx = (a: Point, b: Point, c: string, z = BODY_Y) => {
 export const slashFx = (a: number, rg: number, f: number, el: ElementId, s = 1) => {
   const p = game.p;
   const c = ELEMENTS[el].c;
+  // vệt sáng PVFX bám theo người, xoay theo hướng chém
+  const at = {
+    get x() {
+      return p.x + Math.cos(a) * rg * 0.62;
+    },
+    get y() {
+      return p.y - BODY_Y + Math.sin(a) * rg * 0.62;
+    },
+  };
+  playVfx('chem_song', 0, 0, { el, at, r: a, fy: f < 0, rad: rg * 0.5 * s, v: 2.8, d: DEPTH_TOP + 7, add: 1, phu: true });
   addFx({
     l: 0.24,
     draw() {
@@ -168,6 +208,15 @@ export const clawFx = (a: number, f: number, c: string, p: Point = game.p, o = 2
 export const spinFX = (rg: number, el: ElementId, l = 0.34, s = 1) => {
   const p = game.p;
   const c = ELEMENTS[el].c;
+  playVfx('chem_xoay', p.x, p.y, {
+    el,
+    at: p,
+    dy: -BODY_Y * 0.6,
+    rad: rg * 1.05 * s,
+    v: vfxTime('chem_xoay') / (l * 1.6),
+    d: DEPTH_TOP + 7,
+    add: 1,
+  });
   addFx({
     l,
     draw() {
@@ -195,6 +244,16 @@ export const thrustFX = (a: number, rg: number, el: ElementId, o: any = {}) => {
   const l = o.l || 0.2;
   const x0 = p.x - Math.sin(a) * side;
   const y0 = heroBodyY() + Math.cos(a) * side;
+  playVfx('dam', x0 + Math.cos(a) * 6, y0 + Math.sin(a) * 6, {
+    el,
+    r: a,
+    sx: (rg * UNIT) / 60,
+    sy: o.w || 1,
+    v: vfxTime('dam') / (l * 2),
+    d: DEPTH_TOP + 7,
+    add: 1,
+    phu: true,
+  });
   addFx({
     l,
     draw() {
@@ -215,6 +274,15 @@ export const thrustFX = (a: number, rg: number, el: ElementId, o: any = {}) => {
 export const fistFX = (a: number, el: ElementId, r = 20, s = 0.55, side = 0) => {
   const p = game.p;
   const c = ELEMENTS[el].c;
+  playVfx('chuong', p.x + Math.cos(a) * r - Math.sin(a) * side, heroBodyY() + Math.sin(a) * r + Math.cos(a) * side, {
+    el,
+    r: a,
+    s: s * 0.9,
+    v: 2.4,
+    d: DEPTH_TOP + 7,
+    add: 1,
+    phu: true,
+  });
   addFx({
     l: 0.18,
     draw() {
@@ -232,9 +300,11 @@ export const fistFX = (a: number, el: ElementId, r = 20, s = 0.55, side = 0) => 
   });
 };
 
-export const dustFx = (x: number, y: number, n = 8) =>
+export const dustFx = (x: number, y: number, n = 8) => {
+  playVfx('bui', x, y + 2, { el: 'bui', s: 0.35 + n * 0.035, v: 1.6, a: 0.65, phu: true });
   addSparks(x, y, '#b8a284', n, 120, {
     up: 50,
     g: 260,
     b: 1,
   });
+};

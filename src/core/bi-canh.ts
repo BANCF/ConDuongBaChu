@@ -16,6 +16,7 @@ import { ITEM_COLORS, ITEM_NAMES, MACH_ITEM } from '../data/tu-vi';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import type { Foe, PathId, Zone } from '../types';
 import { ringFx } from '../combat/fx';
+import { GROUND_D, playVfx, vfxTime } from '../combat/vfx';
 import { playSound } from './audio';
 import { hurtHero } from './damage';
 import { addFx, addSparks, floatText, shakeScreen } from './effects';
@@ -161,6 +162,9 @@ function openChest() {
   emit('mach');
 }
 
+/** Màu vòng cảnh báo đòn dậm */
+const SLAM_TONE = '#ff5a42';
+
 /** Thủ Vệ đập sàn: vòng báo quanh nó, hết giờ báo thì ai đứng trong vòng mất máu */
 function stepGuard(e: Foe, dt: number) {
   e.slamT = (e.slamT ?? GUARD_SLAM_EVERY) - dt;
@@ -174,12 +178,19 @@ function stepGuard(e: Foe, dt: number) {
   e.holdT = GUARD_SLAM_WARN + 0.25;
   e.holdX = cx;
   e.holdY = cy;
+  // vòng cảnh báo PVFX chạy đúng bằng thời gian báo (T23)
+  const warn = playVfx('canh_bao', cx, cy, {
+    tone: SLAM_TONE,
+    rad: r,
+    v: vfxTime('canh_bao') / GUARD_SLAM_WARN,
+    d: GROUND_D + 1,
+  });
   addFx({
     l: GUARD_SLAM_WARN,
     lay: 0,
     draw() {
       const k = this.t / GUARD_SLAM_WARN;
-      gfx.ell(0, '#ff5a42', cx, cy, r, r * 0.62, 0.12 + 0.18 * k);
+      gfx.ell(0, '#ff5a42', cx, cy, r, r * 0.62, (warn ? 0.06 : 0.12) + 0.18 * k);
       gfx.ring(0, '#ff8a6a', cx, cy, r, r * 0.62, 2, 0.8);
       gfx.ring(0, '#ffd0c0', cx, cy, r * k, r * 0.62 * k, 2, 0.7);
     },
@@ -188,6 +199,7 @@ function stepGuard(e: Foe, dt: number) {
         return;
       }
       e.strikeT = 0.35;
+      playVfx('vong_bang', cx, cy, { el: 'bang', rad: r * 0.85, v: 1.3, d: GROUND_D + 2, light: r * 1.5 });
       ringFx(cx, cy, r, '#b2eef6', 0.7, 0);
       ringFx(cx, cy, r * 0.6, '#ffffff', 0.5, 0);
       addSparks(cx, cy - 6, '#b2eef6', 26, 200);
