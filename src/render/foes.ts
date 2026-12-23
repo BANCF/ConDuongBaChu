@@ -38,7 +38,7 @@ export function drawFoe(e: Foe) {
   } else {
     i = st ? 4 : e.st == 'win' ? 2 : e.st == 'run' || e.strikeT > 0 ? 3 : Math.floor(e.ph * 6) % 2;
   }
-  if (!st && !B0 && e.k == 'den') {
+  if (!st && !B0 && (e.k == 'den' || info.aim)) {
     z = 8 + Math.sin(e.ph * 3) * 3;
   }
   if (B0 && i == 0) {
@@ -62,11 +62,11 @@ export function drawFoe(e: Foe) {
     sy: B0 ? info.shadowS * 0.85 : info.shadowS,
   });
   const o: SpriteOptions = {
-    fx: L,
+    fx: info.aim ? 0 : L,
     a: born,
     z,
     lit: 1,
-    s: 1,
+    s: info.scale,
   };
   if (e.flash > 0.03) {
     // chớp sáng khi trúng đòn: làm sáng kiểu screen, giữ nét quái và tắt đèn động. Tô kín
@@ -85,8 +85,34 @@ export function drawFoe(e: Foe) {
     o.t = '#b8dcff';
   } else if (e.rg) {
     o.t = e.loai === 'bach_ho' ? '#ffe6de' : '#ffb8a0';
+  } else if (info.tint) {
+    o.t = info.tint;
   }
-  drawSprite(info.prefix + f + '/' + i, e.x, e.y + (B0 ? 6 : 2), o);
+  if (info.art) {
+    // khung đơn: kiếm bia đứng yên; phi kiếm xoay mũi theo hướng lao, có vệt sáng bạc
+    if (info.aim) {
+      const ang = e.st == 'win' || e.st == 'run' ? (e.a ?? 0) : Math.atan2(game.p.y - e.y, game.p.x - e.x);
+      o.r = ang;
+      o.z = (o.z ?? 0) + 12;
+      gfx.glow(e.x, e.y - 18 - z, 12, '#b8d0f0', 0.3 * born);
+    }
+    drawSprite(info.art, e.x, e.y + 2, o);
+  } else {
+    drawSprite(info.prefix + f + '/' + i, e.x, e.y + (B0 ? 6 : 2), o);
+  }
+  if (e.loai === 'kiem_hon_co') {
+    // năm thanh kiếm xoay quanh Kiếm Hồn cổ
+    for (let j = 0; j < 5; j++) {
+      const q = T * 1.6 + (j * Math.PI * 2) / 5;
+      drawSprite('fly', e.x + Math.cos(q) * 30, e.y - 30 + Math.sin(q) * 12, {
+        r: q + Math.PI / 2,
+        s: 1.1,
+        a: 0.85 * born,
+        d: (Math.sin(q) > 0 ? 102 : 99) + toPxY(e.y),
+      });
+    }
+    gfx.light(e.x, e.y - 30, 90, '#b4c4ec', 0.8);
+  }
   if ((e.invulnT ?? 0) > 0) {
     gfx.ring(0, '#b2eef6', e.x, e.y, e.r + 14, (e.r + 14) * 0.72, 2.5, 0.75);
   }

@@ -23,6 +23,12 @@ export interface SecretDef {
   spawnPts: [number, number][];
   waves: SecretSpawn[][];
   boss: SecretSpawn;
+  /** chỗ trùm hiện, mặc định giữa sân (480, 330) */
+  bossAt?: [number, number];
+  /** dòng nhắc dưới tên trùm khi trùm hiện */
+  bossHint: string;
+  /** kiếm bia (Tuyết Vực Kiếm Trủng): phá mỗi bia gọi đợt kế tiếp quanh bia đó, thay cho đợt tự tới */
+  steles?: { loai: string; realm: number; stage: number; at: [number, number][] };
   /** số món T02 trong rương */
   reward: [number, number];
 }
@@ -57,7 +63,51 @@ export const SECRETS: Record<string, SecretDef> = {
       ],
     ],
     boss: { k: 'da', loai: 'bang_tinh_thu_ve', n: 1, realm: 1, stage: 3 },
+    bossHint: 'Tránh vòng băng khi nó đập sàn',
     reward: [4, 6],
+  },
+  bc_kiem_trung: {
+    id: 'bc_kiem_trung',
+    name: 'Tuyết Vực Kiếm Trủng',
+    zone: 'bc_kiem_trung',
+    from: 'bt_lam',
+    region: 'tuyet',
+    band: [1, 4],
+    timeSec: 240,
+    spawnPts: [
+      [200, 330],
+      [760, 330],
+      [480, 170],
+      [300, 520],
+      [660, 520],
+    ],
+    steles: {
+      loai: 'kiem_bia',
+      realm: 1,
+      stage: 4,
+      at: [
+        [330, 240],
+        [630, 240],
+        [330, 440],
+        [630, 440],
+      ],
+    },
+    waves: [
+      [{ k: 'da', loai: 'kiem_hon', n: 5, realm: 1, stage: 3 }],
+      [
+        { k: 'da', loai: 'kiem_hon', n: 4, realm: 1, stage: 3 },
+        { k: 'den', loai: 'u_hon', n: 3, realm: 1, stage: 3 },
+      ],
+      [{ k: 'da', loai: 'kiem_hon', n: 7, realm: 1, stage: 4 }],
+      [
+        { k: 'da', loai: 'kiem_hon', n: 5, realm: 1, stage: 4 },
+        { k: 'truc', loai: 'tuyet_vien', n: 2, realm: 1, stage: 4 },
+      ],
+    ],
+    boss: { k: 'da', loai: 'kiem_hon_co', n: 1, realm: 1, stage: 4 },
+    bossAt: [480, 322],
+    bossHint: 'Kiếm phóng theo vạch đỏ, bước ra khỏi vạch',
+    reward: [5, 7],
   },
 };
 
@@ -73,3 +123,9 @@ export const SECRET_EXIT_SEC = 4;
 export const GUARD_SLAM_R = 110;
 export const GUARD_SLAM_WARN = 1.1;
 export const GUARD_SLAM_EVERY = 5;
+/** Kiếm Hồn cổ phóng kiếm theo hàng: dài, nửa bề rộng vạch, giây báo trước, giây nghỉ; dưới nửa máu phóng ba hàng tỏa */
+export const LORD_VOLLEY_LEN = 560;
+export const LORD_VOLLEY_HALF_W = 24;
+export const LORD_VOLLEY_WARN = 1;
+export const LORD_VOLLEY_EVERY = 4.2;
+export const LORD_VOLLEY_SPREAD = 0.42;

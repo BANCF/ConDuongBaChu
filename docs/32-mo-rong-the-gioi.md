@@ -99,7 +99,7 @@ Thêm thẻ "Thế giới" vào bản đồ lớn (phím M), cạnh thẻ "Khu n
 
 | Đợt | Việc | Ghi chú |
 | --- | --- | --- |
-| 0 | Bí cảnh mẫu Băng Tinh Quật, khu phụ Hàn Vụ Lâm và Tuyết Vực Kiếm Trủng | Dựng xong cơ chế bí cảnh trên Băng Thiên đã có |
+| 0 | Bí cảnh mẫu Băng Tinh Quật, khu phụ Hàn Vụ Lâm và Tuyết Vực Kiếm Trủng | Dựng xong cơ chế bí cảnh trên Băng Thiên đã có. Xong 24/12/2026; Hàn Vụ Lâm có sương mù quanh người chơi, Kiếm Trủng có trùm phóng kiếm theo vạch |
 | 1 | U Nguyên 4 khu, Mê Vụ Chiểu, hai bí cảnh | Rừng và đêm, gần Băng Thiên nhất về cách vẽ nền |
 | 2 | Hoàng Sa 4 khu, Phong Thực Thạch Lâm, hai bí cảnh | Cần thêm cách vẽ cát, cồn, thành cổ |
 | 3 | Hải Châu 4 khu, Lưu Huỳnh Tiêu Đảo, hai bí cảnh | Cần thêm biển nhiều, cầu ván, xác thuyền |

@@ -50,6 +50,10 @@ export function foeSpriteInfo(e: { k: FoeKind; loai?: string }, regionId: Region
       shadowS: q.shadowS,
       headH: q.headH,
       elite: !!q.elite,
+      tint: q.tint,
+      scale: q.scale ?? 1,
+      art: q.art,
+      aim: !!q.aim,
     };
   }
   const r = REGIONS[regionId];
@@ -60,6 +64,10 @@ export function foeSpriteInfo(e: { k: FoeKind; loai?: string }, regionId: Region
     shadowS: isBoss ? 1.75 : 0.8,
     headH: isBoss ? 64 : sp === 'jiangshi' || sp === 'demon' ? 30 : 33,
     elite: isBoss,
+    tint: undefined as string | undefined,
+    scale: 1,
+    art: undefined as string | undefined,
+    aim: false,
   };
 }
 

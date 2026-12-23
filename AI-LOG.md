@@ -29,3 +29,4 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 23/12/2026 | Claude | T28 bí cảnh mẫu Băng Tinh Quật (`src/core/bi-canh.ts`, dữ liệu, nền tự sinh, bài kiểm); tên bí cảnh, khu phụ, trùm do AI đặt theo yêu cầu của thầy | chờ thầy Bằng |
 | 24/12/2026 | Claude Opus 5.5 | T23: hiệu ứng chiêu tô theo linh căn (`src/combat/vfx.ts`, `src/data/vfx.ts`; `vfx.png` đóng từ PVFX Foundry CC0 bằng `dong-goi-vfx.py`), chế độ Gọn, chớp trúng đòn không thành mảng trắng, bài kiểm `hieu-ung.test.ts` và `hieu-ung.spec.ts` | chờ thầy Bằng |
 | 24/12/2026 | Claude Opus 5.5 | T09 phần A: bảng Hành trang (`src/ui/hanh-trang.ts`, `src/core/bag.ts`, `src/data/hanh-trang.ts`), bài kiểm `hanh-trang.test.ts` và `hanh-trang.spec.ts` | chờ thầy Bằng |
+| 24/12/2026 | Claude Opus 5.5 | T24 đợt 0: khu phụ Hàn Vụ Lâm, bí cảnh Tuyết Vực Kiếm Trủng, 5 quái mới, sương mù, nền tự sinh, bài kiểm. Tên khu, quái, trùm do AI đặt | chờ thầy Bằng |

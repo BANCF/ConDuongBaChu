@@ -210,9 +210,10 @@ describe('T20 đợt 1: bản đồ nhỏ và chống đè nhãn bản đồ l�
         };
         const compact = mw < 560 || mh < 360;
         for (const g of z.gates) {
-          // cổng Bí Cảnh Môn (T28) như ui/ban-do.ts: xếp sau cùng, bản đồ nhỏ thì được nhường chỗ
+          // cổng Bí Cảnh Môn (T28) và cổng sang khu phụ (T24) như ui/ban-do.ts: bản đồ nhỏ thì xếp sau cùng, được nhường chỗ
           const secret = g.to.startsWith('bc_');
-          add(`g:${g.id}`, secret ? `Bí cảnh ${g.to}` : `Tới ${g.to}`, g.x, g.y, secret ? 6 : 1, secret && compact);
+          const yields = (secret || !!BANG_THIEN_ZONES[g.to]?.side) && compact;
+          add(`g:${g.id}`, secret ? `Bí cảnh ${g.to}` : `Tới ${g.to}`, g.x, g.y, secret || yields ? 6 : 1, yields);
         }
         // Thêm 4 NPC giả đứng gần nhau để kiểm tra dời chữ
         add('n:1', 'Hàn Bá Tùng', z.spawn.x - 15, z.spawn.y - 10, 2);

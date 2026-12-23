@@ -57,6 +57,10 @@ export let ground: any;
 
 export let gRays: any;
 
+/** lớp sương mù (T24): ảnh vòng sương quanh người và các mảng phủ kín bên ngoài */
+export let gFog: any;
+export let fogImg: any;
+
 export const DEPTH_TOP = 2000;
 
 export const TINT_MULTIPLY = 0;
@@ -74,6 +78,8 @@ export const beginFrame = () => {
   gLow.clear();
   gTop.clear();
   gRays.clear();
+  gFog?.clear();
+  fogImg?.setVisible(false);
 };
 
 export const endFrame = () => {
@@ -465,4 +471,9 @@ export function setGTop(value) {
 
 export function setGRays(value) {
   gRays = value;
+}
+
+export function setFog(g, img) {
+  gFog = g;
+  fogImg = img;
 }

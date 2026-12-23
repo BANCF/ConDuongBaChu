@@ -15,6 +15,8 @@ export const BT_NGUYEN: Zone = {
   gates: [
     { id: 'tay', x: 85, y: 530, to: 'bt_thon', at: 'dong' },
     { id: 'dong', x: 1275, y: 530, to: 'bt_dong', at: 'tay' },
+    // cổng bắc sang khu phụ Hàn Vụ Lâm (T24)
+    { id: 'bac', x: 592, y: 70, to: 'bt_lam', at: 'nam' },
     // Bí Cảnh Môn (T28): cần 1 Bí cảnh lệnh Băng Thiên và Luyện Khí Trung kỳ
     { id: 'bc_bang_tinh', x: 760, y: 860, to: 'bc_bang_tinh', at: 'ra', need: { lenh: 'tuyet', realm: [1, 2] } },
   ],
@@ -298,9 +300,6 @@ export const BT_NGUYEN: Zone = {
     { f: 'p/pine', x: 155, y: 358, r: 10 },
     { f: 'p/boulder', x: 131, y: 454, r: 11, fx: true },
     { f: 'p/pine_nho', x: 55, y: 340, r: 8 },
-    { f: 'p/fir_nho', x: 526, y: 169, r: 8 },
-    { f: 'p/pine_nho', x: 573, y: 111, r: 8, fx: true },
-    { f: 'p/pine_nho', x: 546, y: 197, r: 8, fx: true },
     { f: 'p/pine_nho', x: 516, y: 132, r: 8, fx: true },
     { f: 'p/boulder', x: 497, y: 73, r: 11, fx: true },
     { f: 'p/fir_to', x: 503, y: 180, r: 11, fx: true },

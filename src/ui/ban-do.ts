@@ -446,17 +446,18 @@ export function drawBigMap(): void {
     const dest = getZone(gate.to);
     const locked = checkGateNeed(gate.need) !== null;
     const destName = dest ? dest.name : gate.to;
-    // Bí Cảnh Môn (T28): ghi "Bí cảnh ...", xếp sau cùng; bản đồ nhỏ quá thì nhường chỗ
+    // Bí Cảnh Môn (T28): ghi "Bí cảnh ...", xếp sau cùng; bản đồ nhỏ quá thì nhường chỗ. Cổng sang khu phụ (T24) cũng nhường ở bản đồ nhỏ
     const secret = !!dest?.instance;
+    const yields = (secret || !!dest?.side) && compact;
     pushLabel(
       `gate:${gate.id}`,
       secret ? `Bí cảnh ${destName}` : compact ? destName : `Tới ${destName}`,
       gate.x * scale,
       gate.y * scale,
-      secret ? 6 : 1,
+      secret || yields ? 6 : 1,
       locked ? '#ffb098' : MAP_COLORS.gate,
       secret ? 'above' : 'below',
-      secret && compact,
+      yields,
     );
   }
 

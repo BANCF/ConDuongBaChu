@@ -17,6 +17,13 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T24 đợt 0 (Hàn Vụ Lâm, Tuyết Vực Kiếm Trủng) và đo vũ khí kiếm, Claude, Chờ duyệt
+- Đã làm: khu phụ Hàn Vụ Lâm (`bt_lam`, 1200 × 960, sương mù quanh người chơi, hồ băng có lỗ nước, 36 quái theo 8 bãi) nối với cổng bắc Tuyết Nguyên (cổng dời về phế tích, mở thêm lối mòn, bỏ 3 cây trên lối). Bí cảnh Tuyết Vực Kiếm Trủng (`bc_kiem_trung`): phá 4 Kiếm Bia, mỗi bia vỡ gọi một đợt Kiếm Hồn, trùm Kiếm Hồn cổ phóng kiếm theo vạch đỏ (dưới nửa máu phóng ba vạch), rương 5 tới 7 món. Quái mới: Vụ Ảnh Linh Hồ, Sương Tùng Yêu, Kiếm Bia, Kiếm Hồn, Kiếm Hồn cổ. Khu có cờ `side`: nhãn cổng sang khu phụ nhường chỗ trên bản đồ nhỏ.
+- File chính: `src/data/the-gioi/bang-thien/bt-lam.ts`, `bc-kiem-trung.ts`, `src/core/bi-canh.ts` (bia, trùm phóng kiếm), `src/render/suong.ts`, `cong-cu/hinh/tao-nen.py` (`make_bt_lam`, `make_bc_kiem_trung`).
+- Kiểm: `kiem-tra` 254/254; `can-bang` 5 tệp xanh, bài mới `kiem-trung.test.ts` (bot không né: Viên mãn 7/8, Hậu kỳ 4/8, thắng trong 57 tới 82 giây, thua đều ở trùm); `khu-phu.spec.ts` 3 cỡ, đã xem ảnh sương và Kiếm Bia. Mặt nạ nước `bt_nguyen` không đổi byte nào.
+- Đo kiếm (bot 10 phút ở Tuyết Nguyên, ba hạt): kiếm hạ trung bình 359 con, năm vũ khí còn lại 292 (kiếm hơn 23%), lên Trung kỳ sớm hơn khoảng 1,5 phút. Phần hơn đến từ chiêu lan Cửu Tiêu Kiếm Lạc (28% sát thương) và vòng sen kiếm Kiếm Liên Thịnh Phóng (25%). Bảng `can-bang` một mục tiêu và bốn mục tiêu của kiếm vẫn ở giữa hoặc thấp, nên chưa giảm. Đề xuất nếu thầy thấy kiếm farm quá nhanh: thu bán kính vòng sen từ khoảng 96 về 80.
+- Chưa làm: U Nguyên (4 khu, 2 bí cảnh) để đợt sau.
+
 ## 2026-12-24, T09 phần A (Hành trang), Claude, Chờ duyệt
 - Đã làm: bảng Hành trang theo docs/34. Mở bằng B, nút Túi đồ (hết mờ), đóng bằng B, Esc hoặc nút ✕; Esc đóng Hành trang trước rồi mới mở Cài đặt; cảm ứng bị đánh thì đóng, máy tính để mở; không dừng game. Giữa là chân dung nhân vật đang chơi; hai ô vũ khí (cầm tay, đổi Q) bên trái; mũ, áo, giày bên phải; cột ngoài trái pháp bảo, găng, đai, ngọc bội; cột ngoài phải ô dùng nhanh Z (bình hồi sinh lực, số bình) và X. Túi 10 × 4 (điện thoại 6 cột cuộn dọc) hiện Yêu đan, Tinh huyết, Yêu hồn từng hệ đọc từ `progress.items`, tự cập nhật khi nhặt thêm; chạm hay rê chuột thì ghi công dụng và "Luyện hóa khi ngồi thiền (V)"; tìm theo tên bỏ dấu; Sắp xếp theo loại rồi hệ; dòng cuối Linh thạch và số món "n/300".
 - File chính: `src/ui/hanh-trang.ts`, `src/core/bag.ts`, `src/data/hanh-trang.ts`, khối CSS cuối `src/styles/main.css`, `index.html` (#bagPanel).
