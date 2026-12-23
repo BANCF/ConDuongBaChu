@@ -72,9 +72,10 @@ Khuôn bản lưu tăng `version` một bậc ở mỗi việc có đổi, kèm 
 | Việc | Thêm vào `SaveFile` |
 | --- | --- |
 | T06 | `world: { zone, x, y }` |
-| T13 | `build.look`, `build.beast`, xem [29](29-viec-T13-ngoai-hinh.md) |
+| T13 | `build.look`, `build.beast`, xem [29](29-viec-T13-ngoai-hinh.md). `version` 5 |
 | T08 | `quests: { active: Record<string, number[]>; done: string[] }`, `items: Record<string, number>`, `systemPoints`, `stones` |
-| T15 | `unlocks: string[]`, `build.wp` dài 0 tới 2 |
+| T15 | `unlocks: string[]`, `build.wp` dài 0 tới 2, `name`. Đã làm: `version` 3 |
+| T02 | tu vi, bậc, kỳ, điểm đạo đã cộng vào từng mạch: `version` 4 |
 
 Nhân vật tạo từ trước thì giữ nguyên hai vũ khí, `unlocks` đủ hết, đặt ở khu 1 của vùng đã chọn, nhiệm vụ bắt đầu từ việc số 1.
 

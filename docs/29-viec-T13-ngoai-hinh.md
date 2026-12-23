@@ -62,7 +62,7 @@ Cần T06 xong và phần A được duyệt.
 | Nạp và đổi khung | `src/main.ts`, `src/render/scene.ts`, `src/render/hero-pose.ts` |  |
 | Màn tạo nhân vật | `src/ui/menu.ts`, `index.html`, `main.css` |  |
 | Yêu hình | `src/render/hero.ts`, `src/core/step.ts` | Theo bản thể |
-| Lưu | `src/save/schema.ts`, `migrate.ts` | `version` 3 |
+| Lưu | `src/save/schema.ts`, `migrate.ts` | `version` 5 (T15 đã dùng 3, T02 dùng 4) |
 | Bài kiểm | `cong-cu/test/luat/ngoai-hinh.test.ts`, `cong-cu/test/hinh/ngoai-hinh.spec.ts` |  |
 
 ### Dữ liệu và bản lưu
@@ -85,7 +85,7 @@ interface Build {
 ```
 
 - Dáng phải cùng giới với `sex`. Số màu phải nằm trong danh sách. Bản thể khóa thì không chọn được. `validateBuild` chặn hết các trường hợp sai, vì sau này máy chủ nhận `Build` từ người chơi (O02).
-- Nâng bản lưu từ `version` 2 lên 3: nhân vật cũ nhận `hiep_khach`, nam, màu áo theo xuất thân cũ, tóc và da màu gốc. Yêu tu cũ nhận `ho_ly`. **Nhân vật cũ phải trông y như trước.**
+- Nâng bản lưu từ `version` 4 lên 5: nhân vật cũ nhận `hiep_khach`, nam, màu áo theo xuất thân cũ, tóc và da màu gốc. Yêu tu cũ nhận `ho_ly`. **Nhân vật cũ phải trông y như trước.**
 - Dáng bị thầy gạch ở phần A thì không có trong `BodyId`.
 
 ### Hình lúc chạy
@@ -108,7 +108,7 @@ interface Build {
 
 - [ ] Tạo nhân vật nữ, mỗi dáng một lần, vào thế giới: thấy đúng dáng, đúng màu ở 3 hướng, khi chạy, đánh, ngã. Ảnh chụp ở 3 cỡ màn hình.
 - [ ] Đủ 6 vũ khí trên mọi dáng: chạy bài kiểm "mọi chiêu của mọi vũ khí vẽ được" của `man-hinh.spec.ts` lần lượt với từng dáng.
-- [ ] Bản lưu `version` 2 mở được. Chụp nhân vật cũ trước và sau khi nâng: lệch dưới 1% số điểm ảnh.
+- [ ] Bản lưu `version` 4 mở được. Chụp nhân vật cũ trước và sau khi nâng: lệch dưới 1% số điểm ảnh.
 - [ ] Yêu tu ba bản thể mở được hóa hình ra đúng yêu hình. Bản lưu có `ung` hay `quy` thì bị từ chối như mã lạ.
 - [ ] `validateBuild` từ chối: dáng khác giới, số màu ngoài danh sách, `beast` khi không phải Yêu tu.
 - [ ] Đổi qua lại 8 kiểu `Look` khác nhau 20 lần: bộ nhớ hình không tăng dần. Ghi số đo.
