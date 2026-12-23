@@ -21,6 +21,8 @@ import { SKILLS } from '../data/skills';
 import { HEAVY_TEXT, SEAL_INFO, WEAPONS } from '../data/weapons';
 import type { WeaponId } from '../types';
 import { makeIcon, skillIcon } from './icons';
+import { glowUntil, skillCdMul, skillMpMul, skillNeedTier, skillOpen, skillRankInfo } from '../core/vu-ky';
+import { drawHudExtras } from './hud-phu';
 
 export let padButtons: any = [];
 
@@ -47,13 +49,14 @@ export function buildPads() {
   ];
   $('#pad').innerHTML = L.map(
     ([id, k, h, n]) =>
-      `<button class="sk" id="${id}" aria-label="${n}"><kbd>${k}</kbd><div class="ic"><img src="${h}" alt=""><s></s><q></q>${id == 'atk' && !f ? `<u>${COMBOS[w].map(() => '<i></i>').join('')}</u>` : ''}</div><span>${n}</span></button>`,
+      `<button class="sk" id="${id}" aria-label="${n}"><kbd>${k}</kbd><div class="ic"><img src="${h}" alt=""><s></s><q></q>${id == 'atk' && !f ? `<u>${COMBOS[w].map(() => '<i></i>').join('')}</u>` : ''}${id[0] == 's' && id != 'swap' ? '<b class="lk" hidden></b>' : ''}</div><span>${n}</span></button>`,
   ).join('');
   padButtons = L.map(([id]) => ({
     id,
     el: $('#' + id),
     s: $('#' + id + ' s'),
     q: $('#' + id + ' q'),
+    lk: $('#' + id + ' .lk'),
   }));
   placePads();
   setHeldPads({});
@@ -83,6 +86,20 @@ export function placePads() {
     b.el.style.right = q[0] + 'px';
     b.el.style.bottom = q[1] + 'px';
   });
+}
+
+/** Rê chuột lên ô chiêu: tên, cảnh giới vũ kỹ, mô tả, hồi chiêu và linh lực (T29) */
+function skillTitle(el: HTMLElement, k: string, open: boolean) {
+  const D = SKILLS[k];
+  const p = game.p;
+  const r = skillRankInfo(k);
+  const n = (v: number) => (Math.round(v * 10) / 10).toString().replace('.', ',');
+  const t = open
+    ? `${D.n} · ${r.name}\n${D.d}\nHồi ${n(D.cd * (1 - p.cooldownCut) * skillCdMul(k))} giây · ${n(D.mp * skillMpMul(k))} linh lực`
+    : `${D.n} · chưa lĩnh ngộ\n${D.d}\nMở ở thuần thục tầng ${skillNeedTier(k)}. Xem bảng Tu luyện (P)`;
+  if (el.title != t) {
+    el.title = t;
+  }
 }
 
 export const setText = (e, s) => {
@@ -128,8 +145,23 @@ export function drawHud() {
       const i = +q.id[1];
       const k = p.form > 0 && i == 0 ? 'leap' : ks[i];
       t = p.cd[k] || 0;
-      m = SKILLS[k].cd * (1 - p.cooldownCut) * (game.mode == 'train' ? 0.5 : 1);
-      no = p.mp < SKILLS[k].mp || (p.form > 0 && k != 'leap') || (k.endsWith('_h') && sealCount(heldWeapon() as WeaponId) < 3);
+      m = SKILLS[k].cd * (1 - p.cooldownCut) * skillCdMul(k) * (game.mode == 'train' ? 0.5 : 1);
+      // chưa lĩnh ngộ (T29): phủ khóa, ghi tầng cần; vừa mở hoặc vừa lên cảnh giới thì sáng 3 giây
+      const open = skillOpen(k);
+      q.el.classList.toggle('lock', !open);
+      q.el.classList.toggle('new', (glowUntil[k] ?? 0) > game.t);
+      if (q.lk) {
+        q.lk.hidden = open;
+        if (!open) {
+          setText(q.lk, 'Tầng ' + skillNeedTier(k));
+        }
+      }
+      skillTitle(q.el, k, open);
+      no =
+        !open ||
+        p.mp < SKILLS[k].mp * skillMpMul(k) ||
+        (p.form > 0 && k != 'leap') ||
+        (k.endsWith('_h') && sealCount(heldWeapon() as WeaponId) < 3);
     } else if (q.id == 'dash') {
       t = p.dodgeT;
       m = 1.1;
@@ -212,6 +244,7 @@ export function drawHud() {
       fadeEl.hidden = true;
     }
   }
+  drawHudExtras();
   const bo = game.foes.find((e) => e.k == 'boss');
   const bossEl = $('#boss');
   bossEl.hidden = !bo;

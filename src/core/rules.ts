@@ -4,6 +4,7 @@ import { build, game } from './state';
 import { ORIGINS, PATH_SHARE } from '../data/builds';
 import { COOLDOWN_CAP, MACH_STEP } from '../data/tu-vi';
 import { prog, realmFactor } from './progress';
+import { artBonus } from './cong-phap';
 
 export function heroStats() {
   const s = PATH_SHARE[build.path.length];
@@ -12,6 +13,9 @@ export function heroStats() {
   // cảnh giới nhân sinh lực, công, thủ; tầng mạch cộng thêm phần trăm (docs/11)
   const rf = realmFactor(prog.realm, prog.stage);
   const m = prog.mach;
+  // công pháp đang vận (T29): chưa vận gì thì mọi số là 0
+  const A = artBonus();
+  const a = A.stat;
   return {
     max:
       200 *
@@ -21,14 +25,22 @@ export function heroStats() {
         0.22 * h('the') -
         0.04 * h('hon') +
         (o == 'ma' ? -0.08 : o == 'yeu' ? 0.02 : 0) +
-        MACH_STEP.the.max * m.the),
-    atk: 20 * rf * (1 + 0.18 * h('linh') - 0.04 * h('the') + (o == 'ma' ? 0.1 : 0) + MACH_STEP.linh.atk * m.linh),
-    df: 10 * rf * (1 + 0.35 * h('the') + MACH_STEP.the.df * m.the),
-    crit: 0.1 + 0.15 * h('hon') + MACH_STEP.hon.crit * m.hon,
-    cooldownCut: Math.min(COOLDOWN_CAP, 0.2 * h('hon') + MACH_STEP.hon.cooldownCut * m.hon),
-    pen: 0.3 * h('hon') + MACH_STEP.hon.pen * m.hon,
-    lifesteal: o == 'ma' ? 0.012 : 0,
+        MACH_STEP.the.max * m.the +
+        a.max),
+    atk: 20 * rf * (1 + 0.18 * h('linh') - 0.04 * h('the') + (o == 'ma' ? 0.1 : 0) + MACH_STEP.linh.atk * m.linh + a.atk),
+    df: 10 * rf * (1 + 0.35 * h('the') + MACH_STEP.the.df * m.the + a.df),
+    crit: 0.1 + 0.15 * h('hon') + MACH_STEP.hon.crit * m.hon + a.crit,
+    cooldownCut: Math.min(COOLDOWN_CAP, 0.2 * h('hon') + MACH_STEP.hon.cooldownCut * m.hon + a.cd),
+    pen: 0.3 * h('hon') + MACH_STEP.hon.pen * m.hon + a.pen,
+    lifesteal: (o == 'ma' ? 0.012 : 0) + a.ls,
     rootBonus: [0, 1, 1.06, 1.12][build.root.length],
+    spdMul: 1 + a.spd,
+    mpMul: 1 + a.mp,
+    expMul: 1 + a.exp,
+    thienMul: 1 + a.thien,
+    skillMul: 1 + a.skill,
+    comboMul: 1 + a.combo,
+    elMul: A.el,
   };
 }
 

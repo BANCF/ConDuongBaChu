@@ -18,12 +18,39 @@ import {
   REFINE_ITEMS_PER_REALM,
   ROOT_RATE,
 } from '../data/tu-vi';
-import type { ElementId, PathId, RegionId } from '../types';
+import type { ElementId, PathId, RegionId, WeaponId } from '../types';
 import { REGIONS } from '../data/regions';
+import { trainArts } from './cong-phap';
 import { emit } from './events';
 import { rand } from './math';
 
 export type ItemKind = 'yeuDan' | 'tinhHuyet' | 'yeuHon';
+
+/** Một công pháp đã lĩnh ngộ: tầng và tu vi đã vào tầng đang luyện */
+export interface ArtProgress {
+  t: number;
+  x: number;
+}
+
+/** Công pháp (T29, docs/35) */
+export interface ArtsState {
+  known: Record<string, ArtProgress>;
+  /** mã công pháp chủ tu, hoặc null */
+  chu: string | null;
+  /** hai ô phụ tu */
+  phu: [string | null, string | null];
+  /** trùm đã rơi công pháp riêng lần đầu */
+  boss: string[];
+}
+
+export const defaultArts = (): ArtsState => ({ known: {}, chu: null, phu: [null, null], boss: [] });
+
+export const cloneArts = (a: ArtsState): ArtsState => ({
+  known: Object.fromEntries(Object.entries(a.known).map(([k, v]) => [k, { t: v.t, x: v.x }])),
+  chu: a.chu,
+  phu: [a.phu[0], a.phu[1]],
+  boss: [...a.boss],
+});
 
 export interface Progress {
   realm: number;
@@ -38,6 +65,11 @@ export interface Progress {
   lenh: Partial<Record<RegionId, number>>;
   /** số giây nhanh nhất mỗi bí cảnh đã qua */
   secrets: Record<string, number>;
+  /** điểm thuần thục từng vũ khí (T29) */
+  mastery: Partial<Record<WeaponId, number>>;
+  /** số lần dùng từng chiêu khi có quái gần (T29) */
+  skillXp: Record<string, number>;
+  arts: ArtsState;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -54,6 +86,9 @@ export function defaultProgress(): Progress {
     dropPity: 0,
     lenh: {},
     secrets: {},
+    mastery: {},
+    skillXp: {},
+    arts: defaultArts(),
   };
 }
 
@@ -64,6 +99,9 @@ export function cloneProgress(p: Progress): Progress {
     mach: { ...p.mach },
     lenh: { ...p.lenh },
     secrets: { ...p.secrets },
+    mastery: { ...(p.mastery ?? {}) },
+    skillXp: { ...(p.skillXp ?? {}) },
+    arts: cloneArts(p.arts ?? defaultArts()),
   };
 }
 
@@ -123,6 +161,7 @@ export function gainExp(n: number): number {
   if (n <= 0) {
     return 0;
   }
+  trainArts(n);
   prog.exp += n;
   let ups = 0;
   while (prog.exp >= expNeed()) {

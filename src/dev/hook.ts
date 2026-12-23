@@ -8,6 +8,9 @@ import { keys } from '../core/input';
 import { enterZone } from '../core/packs';
 import { addLinhKhi, prog } from '../core/progress';
 import { skillSlots } from '../core/rules';
+import { equipArt, learnArt } from '../core/cong-phap';
+import { pushNews } from '../core/tin';
+import { gainMastery } from '../core/vu-ky';
 import { build, game, setRunning, startMode } from '../core/state';
 import { stepGame } from '../core/step';
 import { isMeditating, startThien, stopThien } from '../core/thien';
@@ -93,6 +96,10 @@ export function expose() {
       return scene;
     },
     skillSlots,
+    gainMastery,
+    learnArt,
+    equipArt,
+    pushNews,
     seedSeals,
     spawnFoe,
     keys,

@@ -1,4 +1,5 @@
 // Nâng bản lưu từ phiên bản cũ lên phiên bản hiện tại (mỗi hàm nâng từ n lên n+1).
+import { MASTERY_OLD_SAVE, STARTER_ART } from '../data/cong-phap';
 import { SAVE_VERSION, createDefaultProgress, createDefaultWorld, isRecord, validateSave, type SaveFile } from './schema';
 
 export type MigrateResult =
@@ -26,6 +27,26 @@ export const MIGRATORS: Record<number, Migrator> = {
       ? { ...createDefaultProgress(), ...data.progress, items: createDefaultProgress().items, mach: createDefaultProgress().mach }
       : data.progress,
   }),
+  // Vũ kỹ và công pháp từ bản 5 (T29). Nhân vật đã có vũ khí giữ đủ chiêu như cũ và nhận sẵn Dẫn Khí Quyết.
+  4: (data) => {
+    const b = isRecord(data.build) ? data.build : {};
+    const wp = Array.isArray(b.wp) ? b.wp.filter((w): w is string => typeof w == 'string') : [];
+    const armed = wp.length > 0;
+    return {
+      ...data,
+      version: 5,
+      progress: isRecord(data.progress)
+        ? {
+            ...data.progress,
+            mastery: Object.fromEntries(wp.map((w) => [w, MASTERY_OLD_SAVE])),
+            skillXp: {},
+            arts: armed
+              ? { known: { [STARTER_ART]: { t: 1, x: 0 } }, chu: STARTER_ART, phu: [null, null], boss: [] }
+              : { known: {}, chu: null, phu: [null, null], boss: [] },
+          }
+        : data.progress,
+    };
+  },
 };
 
 export function migrateSave(

@@ -145,6 +145,15 @@ export interface Hero extends Point {
   pen: number;
   lifesteal: number;
   rootBonus: number;
+  /** nhân từ công pháp (T29): tốc chạy, hồi linh lực, tu vi từ quái, tốc thiền, sát thương chiêu, đòn thường */
+  spdMul: number;
+  mpMul: number;
+  expMul: number;
+  thienMul: number;
+  skillMul: number;
+  comboMul: number;
+  /** sát thương thêm theo hệ của đòn */
+  elMul: Partial<Record<ElementId, number>>;
   /** 0 hoặc 1: món đang cầm trong build.wp */
   weaponIdx: number;
   /** nhịp kế tiếp của chuỗi đòn */
@@ -338,6 +347,8 @@ export interface Shot extends Point {
   mark?: any;
   /** trúng thì chạy hiệu ứng linh căn này */
   fin?: ElementId;
+  /** chiêu sinh ra đạn này (T29) */
+  ctx?: string | null;
   [k: string]: any;
 }
 
@@ -364,6 +375,8 @@ export interface Effect {
   up?(dt: number): void;
   draw?(): void;
   end?(): void;
+  /** chiêu sinh ra hiệu ứng này (T29) */
+  ctx?: string | null;
   [k: string]: any;
 }
 

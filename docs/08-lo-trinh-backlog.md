@@ -29,8 +29,10 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T23 | Hiệu ứng chiêu đẹp hơn: lớp sáng, vòng phù văn, hình theo hệ, chế độ Gọn cho máy yếu | | [33](33-tinh-nang-bo-sung.md) mục 1 | Chờ duyệt |
 | T24 | Mở rộng thế giới: U Nguyên, Hoàng Sa, Hải Châu mỗi nơi 4 khu, thêm 4 khu phụ, bản đồ thế giới, truyền tống. Gộp luôn T11 | T02 | [32](32-mo-rong-the-gioi.md) | Đang làm: đợt 0 xong khu phụ Hàn Vụ Lâm và bí cảnh Tuyết Vực Kiếm Trủng |
 | T28 | Bí cảnh: cửa, Bí cảnh lệnh, giờ đếm, đợt quái, rương; mẫu Băng Tinh Quật rồi đủ 8 bí cảnh theo từng đại lục | T02 | [32](32-mo-rong-the-gioi.md) mục Bí cảnh | Đang làm: Băng Tinh Quật (thầy thử 24/12/2026) và Tuyết Vực Kiếm Trủng xong, còn 6 bí cảnh |
+| T29 | Vũ kỹ: thuần thục vũ khí mở chiêu, chiêu lên cảnh giới khi dùng. Công pháp: 12 bộ Hoàng cấp, một chủ tu hai phụ tu, bí kíp rơi từ tinh anh, rương, trùm. Bảng Tu luyện (phím P). Gộp luôn T27 | T02, T09 phần A | [35](35-viec-T29-vu-ky-cong-phap.md) | Chờ duyệt |
+| T30 | Màn hình người chơi: dòng chỉ dẫn, bảng tin, dải hiệu ứng, chữ trên thanh tu vi, báo sắp chết, ô chiêu khóa | T29 | [36](36-viec-T30-man-hinh-nguoi-choi.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chưa làm |
-| T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Đợt 2 đề xuất mở chiêu bằng thuần thục vũ khí, xem [33](33-tinh-nang-bo-sung.md) mục 3 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Đang làm |
+| T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Đang làm |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chưa làm |
 | T16 | Chương đầu: nhiệm vụ và lời thoại U Nguyên, Hoàng Sa, Hải Châu (khu đã dựng ở T24) | T14, T24 | viết khi tới lượt, nội dung ở [09](09-noi-dung-truyen.md) | Chưa làm |
 | T03 | Đột phá và Thiên Kiếp lên Trúc Cơ | T14 | [12](12-viec-T03-thien-kiep.md) | Chưa làm |
@@ -69,7 +71,7 @@ Xong khi 10 người thử kín cùng ở trong một thế giới cả buổi k
 | T21 | Bấm vào bản đồ lớn để tự đi, có tìm đường tránh vật cản | T20 | Không | Chưa làm |
 | T25 | Đồ giám yêu thú (phím U) | T02 | [33](33-tinh-nang-bo-sung.md) mục 5 | Chưa làm |
 | T26 | Ngày đêm và thời tiết theo đại lục | T24 | [33](33-tinh-nang-bo-sung.md) mục 6 | Chưa làm |
-| T27 | Bảng kỹ năng (phím K), chỉ để đọc | T15 | [33](33-tinh-nang-bo-sung.md) mục 8 | Chưa làm |
+| T27 | Gộp vào T29 (thẻ Vũ kỹ của bảng Tu luyện) | | | Gộp |
 | T12 | Nhạc nền theo khu và lúc đánh trùm | T04 | Không | Chưa làm |
 | T19 | Bộ chiêu riêng cho từng bản thể Yêu tu: Hồ tộc, Hổ tộc, Xà tộc | T15 | Tên chiêu | Chưa làm |
 | T17 | Lỗi nhỏ của bản lưu hỏng, xem dưới | T01 | Không | Chưa làm |

@@ -10,7 +10,7 @@ import { playSound } from './audio';
 import { BODY_Y } from './constants';
 import { endGame, hitArea, hitFoe, hurtHero } from './damage';
 import { stepDemo } from './demo';
-import { addFx, addSparks, shakeScreen } from './effects';
+import { addFx, addSparks, setSkillCtx, shakeScreen } from './effects';
 import { emit } from './events';
 import { nearestFoe, spawnFoe, stepFoe } from './foes';
 import { heldPads, keys, mouse, moveInput } from './input';
@@ -77,7 +77,7 @@ export function stepGame(dt: number) {
     p.shieldHp = 0;
   }
   const worldAggro = game.mode == 'world' && game.foes.some((e) => !e.dead && e.aggro);
-  p.mp = Math.min(100, p.mp + dt * (game.mode == 'fight' || worldAggro ? 11 : 26));
+  p.mp = Math.min(100, p.mp + dt * (game.mode == 'fight' || worldAggro ? 11 : 26) * (p.mpMul ?? 1));
   if (game.mode != 'fight' && game.mode != 'world') {
     p.hp = Math.min(p.max, p.hp + dt * 4);
   }
@@ -97,7 +97,8 @@ export function stepGame(dt: number) {
   if (p.moving) {
     p.ma = Math.atan2(m.y, m.x);
   }
-  const sp = 96 * (p.haste > 0 ? 1.35 : 1) * (p.form > 0 ? 1.25 : 1) * (p.castT > 0 ? 0.55 : 1) * (p.charging ? 0.5 : 1);
+  const sp =
+    96 * (p.spdMul ?? 1) * (p.haste > 0 ? 1.35 : 1) * (p.form > 0 ? 1.25 : 1) * (p.castT > 0 ? 0.55 : 1) * (p.charging ? 0.5 : 1);
   if (p.dash) {
     const nx = p.x + Math.cos(p.dash.a) * p.dash.v * dt;
     const ny = p.y + Math.sin(p.dash.a) * p.dash.v * dt;
@@ -181,6 +182,7 @@ export function stepGame(dt: number) {
   game.foes = game.foes.filter((e) => !e.dead);
   for (const o of game.shots) {
     o.t += dt;
+    setSkillCtx(o.foe ? null : (o.ctx ?? null));
     if (o.foe) {
       o.x += o.vx * dt;
       o.y += o.vy * dt;
@@ -292,9 +294,11 @@ export function stepGame(dt: number) {
       o.t = 99;
     }
   }
+  setSkillCtx(null);
   game.shots = game.shots.filter((o) => o.t < (o.l || 4));
   for (const o of [...game.fx]) {
     o.t += dt;
+    const was = setSkillCtx(o.ctx ?? null);
     if (o.up) {
       o.up(dt);
     }
@@ -303,6 +307,7 @@ export function stepGame(dt: number) {
       o.end = null;
       f.call(o);
     }
+    setSkillCtx(was);
   }
   game.fx = game.fx.filter((o) => o.t < o.l);
   for (const q of game.particles) {

@@ -1,9 +1,10 @@
-// Hàng nút menu góc phải trên (docs/31): Nhân vật, Túi đồ, Nhiệm vụ, Cài đặt. Điện thoại dọc gập vào nút Mục.
+// Hàng nút menu góc phải trên (docs/31): Nhân vật, Túi đồ, Tu luyện, Cài đặt. Nút Nhiệm vụ ẩn tới khi có T08 (phím T vẫn báo sắp có). Điện thoại dọc gập vào nút Mục.
 import { $ } from '../core/env';
 import { floatText } from '../core/effects';
 import { game } from '../core/state';
 import { makeIcon } from './icons';
 import { toggleBag } from './hanh-trang';
+import { toggleArts } from './tu-luyen';
 import { toggleCharPanel } from './nhan-vat';
 import { togglePause } from './screens';
 
@@ -11,6 +12,7 @@ const ICONS: Record<string, string> = {
   bMenu: 'i/pagoda',
   bChar: 'i/mask',
   bBag: 'i/gourd',
+  bArts: 'i/lotuslamp',
   bQuest: 'i/scroll',
   bPause: 'i/bagua',
 };
@@ -64,6 +66,10 @@ export function initMenuBar() {
   wire('bBag', () => {
     closeMenuList();
     toggleBag();
+  });
+  wire('bArts', () => {
+    closeMenuList();
+    toggleArts();
   });
   wire('bQuest', () => {
     closeMenuList();

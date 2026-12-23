@@ -1,0 +1,52 @@
+// Dòng chỉ dẫn dưới thanh máu (T30): luôn nói người chơi nên làm gì tiếp, xếp theo việc gấp nhất.
+import { ARTS } from '../data/cong-phap';
+import { MASTERY_TIERS } from '../data/cong-phap';
+import { SKILLS } from '../data/skills';
+import { ITEM_NAMES, MACH_ITEM } from '../data/tu-vi';
+import { WEAPONS } from '../data/weapons';
+import type { PathId } from '../types';
+import { secretRun } from './bi-canh';
+import { sideOpen } from './cong-phap';
+import { canRefine, danDienCap, expNeed, lenhCount, prog, waitingBreakthrough } from './progress';
+import { heldWeapon, skillsOf } from './rules';
+import { build, game } from './state';
+import { isMeditating } from './thien';
+import { masteryInfo, skillNeedTier } from './vu-ky';
+import { currentRegion } from './world';
+
+/** Câu chỉ dẫn hiện tại, hoặc null. touch: máy cảm ứng thì nói nút thay cho phím. */
+export function guideText(touch: boolean): string | null {
+  if (!game || game.mode != 'world' || !build.wp.length || secretRun()) {
+    return null;
+  }
+  const key = (k: string, btn: string) => (touch ? `bấm ${btn}` : `nhấn ${k}`);
+  if (waitingBreakthrough()) {
+    return 'Tu vi Viên mãn đã đầy. Đột phá Trúc Cơ sẽ mở ở bản sau, cứ luyện mạch và công pháp';
+  }
+  if (!isMeditating() && prog.linhKhi >= danDienCap() && danDienCap() > 0) {
+    return `Đan điền đầy: ${key('V', 'nút Thiền')} ngồi thiền để luyện hóa thành tu vi`;
+  }
+  const a = prog.arts;
+  const spare = Object.keys(a.known).find((id) => a.chu != id && a.phu[0] != id && a.phu[1] != id);
+  const emptySlot = !a.chu || (sideOpen(0) && !a.phu[0]) || (sideOpen(1) && !a.phu[1]);
+  if (spare && emptySlot) {
+    return `Có công pháp chưa vận: ${ARTS[spare].n}. ${key('P', 'nút Tu luyện')}, thẻ Công pháp`;
+  }
+  const path = (build.path as PathId[]).find((q) => canRefine(q, build.path as PathId[]));
+  if (path && !isMeditating()) {
+    return `Đủ ${ITEM_NAMES[MACH_ITEM[path]]} luyện mạch: ngồi thiền rồi chọn mạch`;
+  }
+  if (lenhCount(currentRegion()) > 0 && prog.stage >= 2) {
+    return 'Có Bí cảnh lệnh: tới Bí Cảnh Môn ở Tuyết Nguyên (dấu trên bản đồ)';
+  }
+  const w = heldWeapon();
+  if (w != 'tay') {
+    const m = masteryInfo(w);
+    const next = skillsOf(w).find((k) => skillNeedTier(k) == m.tier + 1);
+    if (m.to !== null && next) {
+      return `Thuần thục ${WEAPONS[w].t.toLowerCase()} ${Math.floor(m.pts)}/${m.to}: lên ${MASTERY_TIERS[m.tier].n} lĩnh ngộ ${SKILLS[next].n}`;
+    }
+  }
+  const pct = Math.floor((prog.exp / expNeed()) * 100);
+  return `Hạ yêu thú cùng cảnh giới để tích tu vi (${pct}%)`;
+}

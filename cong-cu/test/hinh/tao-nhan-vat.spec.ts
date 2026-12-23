@@ -69,7 +69,7 @@ for (const s of SCREENS) {
       await finishMaking(page, 'Vân Hạc');
       await worldReady(page);
       const made = await saved(page);
-      expect([made.version, made.name, made.build.org, made.build.wp]).toEqual([4, 'Vân Hạc', 'ma', []]);
+      expect([made.version, made.name, made.build.org, made.build.wp]).toEqual([5, 'Vân Hạc', 'ma', []]);
 
       // tay không: chỉ có đánh, lướt, bình; có dòng chỉ việc
       await expect(page.locator('.sk')).toHaveCount(3);
@@ -124,8 +124,13 @@ for (const s of SCREENS) {
       await expect(page.locator('#smithDlg')).toBeHidden();
       expect((await saved(page)).build.wp).toEqual(['kiem']);
       await expect(talk).toBeHidden();
-      await expect(page.locator('#goal')).toBeHidden();
+      // có vũ khí thì dòng mục tiêu thành dòng chỉ dẫn (T30); chiêu mở dần theo thuần thục (T29)
+      await expect(page.locator('#goal')).toHaveClass(/guide/);
+      await expect(page.locator('#goal')).toContainText('Thuần thục kiếm 0/30');
       await expect(page.locator('.sk')).toHaveCount(8);
+      await expect(page.locator('#s0')).not.toHaveClass(/lock/);
+      await expect(page.locator('#s1')).toHaveClass(/lock/);
+      await expect.poll(async () => (await saved(page)).progress.arts.chu).toBe('dan_khi');
 
       // tải lại trang: vào thẳng thế giới, không qua màn tạo
       await page.reload();

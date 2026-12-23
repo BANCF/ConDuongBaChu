@@ -19,6 +19,8 @@ import {
   type SecretSpawn,
 } from '../data/bi-canh';
 import { QUAI } from '../data/quai';
+import { dropScroll, rollChestArt } from './bi-kip';
+import { pushNews } from './tin';
 import { ITEM_COLORS, ITEM_NAMES, MACH_ITEM } from '../data/tu-vi';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import type { DangerZone, Foe, PathId, Zone } from '../types';
@@ -222,6 +224,11 @@ function openChest() {
     got[kind] = (got[kind] ?? 0) + 1;
   }
   addLinhKhi(danDienCap());
+  // rương có khi có bí kíp công pháp (T29)
+  const art = rollChestArt(def.id);
+  if (art) {
+    dropScroll(p.x + 30, p.y + 10, art);
+  }
   const used = def.timeSec - run.t;
   const first = !(def.id in prog.secrets);
   if (run.paid && (first || used < prog.secrets[def.id])) {
@@ -234,6 +241,7 @@ function openChest() {
   for (const [kind, c] of Object.entries(got)) {
     const name = kind == 'yeuHon' ? `${ITEM_NAMES.yeuHon} (${ELEMENTS[el].n})` : ITEM_NAMES[kind as keyof typeof ITEM_NAMES];
     floatText(p.x, p.y - 60 - k * 16, `+${c} ${name}`, ITEM_COLORS[kind as keyof typeof ITEM_COLORS], 1);
+    pushNews(`Rương: ${c} ${name}`, ITEM_COLORS[kind as keyof typeof ITEM_COLORS]);
     k++;
   }
   floatText(p.x, p.y - 60 - k * 16, 'Đan điền đầy linh khí', '#8fd0ff', 1);

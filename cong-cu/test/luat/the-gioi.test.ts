@@ -351,7 +351,7 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
   });
 
   it('bản lưu version 1 nâng lên version hiện tại: đứng ở Tuyết Khê Thôn, chưa có tên, không mất vũ khí hay số trận', () => {
-    expect(SAVE_VERSION).toBe(4);
+    expect(SAVE_VERSION).toBe(5);
     const v1 = {
       version: 1,
       createdAt: 1700000000000,
@@ -370,7 +370,10 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
     const res = migrateSave(v1);
     expect(res.status).toBe('ok');
     if (res.status === 'ok') {
-      expect(res.save.version).toBe(4);
+      expect(res.save.version).toBe(5);
+      // vũ khí cũ giữ đủ chiêu: Đại thành, có sẵn công pháp nhập môn (T29)
+      expect(res.save.progress.mastery).toEqual({ dao: 200, cung: 200 });
+      expect(res.save.progress.arts.chu).toBe('dan_khi');
       // giữ cảnh giới và tu vi cũ, các phần của T02 bắt đầu từ 0
       expect(res.save.progress).toMatchObject({ realm: 1, stage: 2, exp: 350, failStreak: 1, linhKhi: 0, dropPity: 0 });
       expect(res.save.progress.mach).toEqual({ linh: 0, the: 0, hon: 0 });

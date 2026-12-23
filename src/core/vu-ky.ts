@@ -1,0 +1,158 @@
+// Vũ kỹ (T29, docs/35): thuần thục vũ khí mở chiêu, mỗi chiêu tự lên cảnh giới khi dùng nhiều.
+import { MASTERY_TIERS, SKILL_RANKS } from '../data/cong-phap';
+import { ORIGINS } from '../data/builds';
+import { SKILLS } from '../data/skills';
+import { WEAPONS } from '../data/weapons';
+import type { PathId, WeaponId } from '../types';
+import { playSound } from './audio';
+import { emit } from './events';
+import { prog } from './progress';
+import { skillsOf } from './rules';
+import { build, game } from './state';
+import { pushNews } from './tin';
+
+/** Giờ trong game mà ô chiêu vừa mở còn sáng tới (HUD đọc) */
+export const glowUntil: Record<string, number> = {};
+/** Giây ô chiêu mới mở sáng lên */
+export const GLOW_SEC = 3;
+
+export const masteryPts = (w: WeaponId) => prog.mastery[w] ?? 0;
+
+/** Tầng thuần thục, đếm từ 1 */
+export function masteryTier(w: WeaponId): number {
+  const x = masteryPts(w);
+  let t = 1;
+  MASTERY_TIERS.forEach((q, i) => {
+    if (x >= q.need) {
+      t = i + 1;
+    }
+  });
+  return t;
+}
+
+/** Tầng cao nhất trong các vũ khí đang có */
+const bestTier = () => Math.max(1, ...build.wp.map(masteryTier));
+
+/** Chiêu xuất thân không theo vũ khí: mở khi có vũ khí bất kỳ tới Tiểu thành (tầng 3) */
+export const ORIGIN_TIER = 3;
+
+/** Tầng thuần thục cần để mở chiêu k của vũ khí w */
+export function skillNeedTier(k: string): number {
+  if (ORIGINS[build.org]?.sk == k) {
+    return ORIGIN_TIER;
+  }
+  const q = k.split('_')[1];
+  if (q == 'k') {
+    return 1;
+  }
+  if (q == 'h') {
+    return 4;
+  }
+  return build.path.indexOf(q as PathId) <= 0 ? 2 : 3;
+}
+
+/** Chiêu đã mở chưa. Ngoài thế giới (sân luyện công, đánh đợt) mở đủ như trước. */
+export function skillOpen(k: string, w?: WeaponId): boolean {
+  if (!game || game.mode != 'world' || k == 'leap') {
+    return true;
+  }
+  const need = skillNeedTier(k);
+  if (ORIGINS[build.org]?.sk == k) {
+    return bestTier() >= need;
+  }
+  const wp = w ?? (k.split('_')[0] as WeaponId);
+  return masteryTier(wp) >= need;
+}
+
+/** Cộng điểm thuần thục. Lên tầng thì báo và làm sáng các ô chiêu vừa mở. */
+export function gainMastery(w: WeaponId, n: number) {
+  if (n <= 0 || !WEAPONS[w]) {
+    return;
+  }
+  const before = masteryTier(w);
+  const originBefore = bestTier();
+  prog.mastery[w] = Math.round((masteryPts(w) + n) * 100) / 100;
+  const after = masteryTier(w);
+  if (after <= before) {
+    return;
+  }
+  pushNews(`Thuần thục ${WEAPONS[w].t.toLowerCase()} lên ${MASTERY_TIERS[after - 1].n}`, '#ffd98a');
+  const t = game ? game.t : 0;
+  for (const k of skillsOf(w)) {
+    const need = skillNeedTier(k);
+    const isOrigin = ORIGINS[build.org]?.sk == k;
+    const opened = isOrigin ? originBefore < need && bestTier() >= need : before < need && after >= need;
+    if (opened) {
+      glowUntil[k] = t + GLOW_SEC;
+      pushNews(`Lĩnh ngộ vũ kỹ: ${SKILLS[k].n}`, '#ffe6a0');
+      playSound('unlock', 0.8, 0.6);
+    }
+  }
+  if (MASTERY_TIERS[after - 1].bonus > MASTERY_TIERS[before - 1].bonus) {
+    pushNews(`Đòn thường ${WEAPONS[w].t.toLowerCase()} +${Math.round(MASTERY_TIERS[after - 1].bonus * 100)}%`, '#ffd98a');
+  }
+  emit('loadout');
+  emit('progress');
+}
+
+/** Cảnh giới vũ kỹ của chiêu, đếm từ 0 (Nhập môn) */
+export function skillRank(k: string): number {
+  const x = prog.skillXp[k] ?? 0;
+  let r = 0;
+  SKILL_RANKS.forEach((q, i) => {
+    if (x >= q.need) {
+      r = i;
+    }
+  });
+  return r;
+}
+
+/** Ra chiêu khi có quái gần thì chiêu được một lần dùng */
+export function gainSkillXp(k: string) {
+  if (!SKILLS[k] || k == 'leap') {
+    return;
+  }
+  const before = skillRank(k);
+  prog.skillXp[k] = (prog.skillXp[k] ?? 0) + 1;
+  const after = skillRank(k);
+  if (after > before) {
+    pushNews(`${SKILLS[k].n} đạt ${SKILL_RANKS[after].n}`, '#9fd8ff');
+    playSound('unlock', 1.2, 0.35);
+    if (game) {
+      glowUntil[k] = game.t + GLOW_SEC;
+    }
+    emit('progress');
+  }
+}
+
+/** Sát thương thêm của chiêu theo cảnh giới vũ kỹ, chỉ tính trong thế giới */
+export const skillDmgMul = (k: string | null) => (k && game?.mode == 'world' ? 1 + SKILL_RANKS[skillRank(k)].dmg : 1);
+export const skillCdMul = (k: string) => (game?.mode == 'world' ? SKILL_RANKS[skillRank(k)].cd : 1);
+export const skillMpMul = (k: string) => (game?.mode == 'world' ? SKILL_RANKS[skillRank(k)].mp : 1);
+
+/** Sát thương đòn thường và trọng kích thêm theo tầng thuần thục của vũ khí đang cầm */
+export function masteryHitMul(w: string): number {
+  if (game?.mode != 'world' || !WEAPONS[w]) {
+    return 1;
+  }
+  return 1 + MASTERY_TIERS[masteryTier(w as WeaponId) - 1].bonus;
+}
+
+/** Số liệu cho bảng Tu luyện: điểm đang có, điểm tầng sau (null nếu đã tối đa) */
+export function masteryInfo(w: WeaponId) {
+  const t = masteryTier(w);
+  const next = MASTERY_TIERS[t];
+  return {
+    tier: t,
+    name: MASTERY_TIERS[t - 1].n,
+    pts: masteryPts(w),
+    from: MASTERY_TIERS[t - 1].need,
+    to: next ? next.need : null,
+  };
+}
+
+export function skillRankInfo(k: string) {
+  const r = skillRank(k);
+  const next = SKILL_RANKS[r + 1];
+  return { rank: r, name: SKILL_RANKS[r].n, xp: prog.skillXp[k] ?? 0, from: SKILL_RANKS[r].need, to: next ? next.need : null };
+}
