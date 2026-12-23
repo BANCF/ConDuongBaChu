@@ -11,6 +11,7 @@ import { placePads } from './hud';
 import { toggleThien } from '../core/thien';
 import { initThienButton } from './thien-nut';
 import { closeMenuList, initMenuBar, isMenuListOpen, soonNotice } from './menu-bar';
+import { closeBag, initBag, isBagOpen, toggleBag } from './hanh-trang';
 import { closeCharPanel, initCharPanel, isCharPanelOpen, toggleCharPanel } from './nhan-vat';
 import { togglePause } from './screens';
 import { isSmithOpen, talkAction, tapSmith } from './tho-ren';
@@ -93,6 +94,10 @@ export function initInput() {
         closeSignpost();
         return;
       }
+      if (isBagOpen()) {
+        closeBag();
+        return;
+      }
       if (isCharPanelOpen()) {
         closeCharPanel();
         return;
@@ -126,9 +131,16 @@ export function initInput() {
         }
         return;
       }
-      if (e.code == 'KeyB' || e.code == 'KeyT') {
+      if (e.code == 'KeyB') {
         if (!e.repeat) {
-          soonNotice(e.code == 'KeyB' ? 'bBag' : 'bQuest');
+          e.preventDefault();
+          toggleBag();
+        }
+        return;
+      }
+      if (e.code == 'KeyT') {
+        if (!e.repeat) {
+          soonNotice('bQuest');
         }
         return;
       }
@@ -330,6 +342,7 @@ export function initInput() {
   }
   initMenuBar();
   initCharPanel();
+  initBag();
   initThienButton();
   addEventListener('resize', resize);
   document.addEventListener('visibilitychange', () => {

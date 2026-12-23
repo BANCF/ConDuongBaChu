@@ -17,6 +17,13 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T09 phần A (Hành trang), Claude, Chờ duyệt
+- Đã làm: bảng Hành trang theo docs/34. Mở bằng B, nút Túi đồ (hết mờ), đóng bằng B, Esc hoặc nút ✕; Esc đóng Hành trang trước rồi mới mở Cài đặt; cảm ứng bị đánh thì đóng, máy tính để mở; không dừng game. Giữa là chân dung nhân vật đang chơi; hai ô vũ khí (cầm tay, đổi Q) bên trái; mũ, áo, giày bên phải; cột ngoài trái pháp bảo, găng, đai, ngọc bội; cột ngoài phải ô dùng nhanh Z (bình hồi sinh lực, số bình) và X. Túi 10 × 4 (điện thoại 6 cột cuộn dọc) hiện Yêu đan, Tinh huyết, Yêu hồn từng hệ đọc từ `progress.items`, tự cập nhật khi nhặt thêm; chạm hay rê chuột thì ghi công dụng và "Luyện hóa khi ngồi thiền (V)"; tìm theo tên bỏ dấu; Sắp xếp theo loại rồi hệ; dòng cuối Linh thạch và số món "n/300".
+- File chính: `src/ui/hanh-trang.ts`, `src/core/bag.ts`, `src/data/hanh-trang.ts`, khối CSS cuối `src/styles/main.css`, `index.html` (#bagPanel).
+- Kiểm: `kiem-tra` 251/251 (thêm `hanh-trang.test.ts` 5 bài); `hanh-trang.spec.ts` 5 bài ở ba cỡ màn (B, Esc, ô vũ khí, ô Z, số món, tìm, Sắp xếp, ô từ 44 px, không đè, nằm gọn, chữ từ 13 px). Đã xem ảnh ba cỡ.
+- Tự quyết định: túi luôn hiện theo thứ tự loại rồi hệ vì phần A chưa lưu thứ tự nhặt, nên nút Sắp xếp hiện chỉ xóa chữ tìm và gom lại; ô tiền thứ hai (tiền hiếm, chưa có tên ở docs/09) chưa vẽ; biểu tượng ô trống và món chọn từ hình có sẵn trong atlas. Bản lưu không đổi.
+- Chưa làm (phần B, cùng T14): mặc tháo, kéo thả, rơi trang bị, phẩm cấp, mở thêm túi, phím Z/X dùng đồ (bình vẫn uống bằng H).
+
 ## 2026-12-24, T23 (hiệu ứng chiêu theo linh căn), Claude, Chờ duyệt
 - Đã làm: 33 hiệu ứng của PVFX Foundry (CC0) đóng thành `vfx.png` 1024×1396 (262 KB, 554 khung) bằng `cong-cu/hinh/dong-goi-vfx.py`, đổi sang ảnh xám rồi game tô màu theo linh căn (bảng `VFX_TONE`); hai linh căn thì tô chuyển màu trên xuống dưới. Có vòng phù văn dưới chân khi vận công (hai vòng nếu có linh căn thứ hai), nổ riêng từng hệ, gai băng/mộc/thổ, cột lôi/hỏa/thủy, lốc, xoáy nước, lửa cháy đất, sóng phản ứng, tia trúng đòn và chí mạng, bụi, khói. Chiêu cuối chớp màn 0,1 giây và rung. Chữ chí mạng to hơn, viền đậm, nảy lên. Cài đặt có thêm "Hiệu ứng chiêu: Đầy đủ / Gọn", nhớ ở `lkk.hieuUng`; người chơi chưa chọn mà 8 giây đầu đo dưới 50 khung mỗi giây thì tự chuyển Gọn.
 - File chính: `src/combat/vfx.ts`, `src/data/vfx.ts`, `src/combat/fx.ts`, `src/combat/element-verbs.ts`, `src/core/damage.ts`, `src/skills/index.ts`, `src/render/view.ts`, `src/ui/cai-dat.ts`, `cong-cu/hinh/dong-goi-vfx.py`.

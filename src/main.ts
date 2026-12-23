@@ -43,6 +43,7 @@ import { closeMenuList, paintMenuIcons } from './ui/menu-bar';
 import { drawMinimap, initMinimap, invalidateMinimap, setMinimapOpenHandler } from './ui/minimap';
 import { hideSavesScreen, initSaves, setSavesAccount, showSavesScreen } from './ui/saves';
 import { enterGame, setScreenHooks, showResult } from './ui/screens';
+import { closeBag, drawBag } from './ui/hanh-trang';
 import { closeCharPanel, drawCharPanel, setCharRecordSource, syncWho } from './ui/nhan-vat';
 import { drawThienButton } from './ui/thien-nut';
 import { closeSignpost, initSignpost } from './ui/signpost';
@@ -296,6 +297,7 @@ function onFrame(dt: number) {
   drawBigMap();
   drawSmith();
   drawCharPanel(dt);
+  drawBag(dt);
   drawThienButton();
 }
 
@@ -457,6 +459,7 @@ on('hurt', () => {
   // bảng nhân vật nằm sát cạnh trái: máy tính để mở xem số đổi khi đánh, cảm ứng thì đóng vì che cần di chuyển
   if (document.body.classList.contains('touch')) {
     closeCharPanel();
+    closeBag();
   }
 });
 on('mode', () => {
@@ -465,6 +468,7 @@ on('mode', () => {
   closeBigMap();
   closeSignpost();
   closeCharPanel();
+  closeBag();
   closeMenuList();
   hideLoginScreen();
   hideSavesScreen();

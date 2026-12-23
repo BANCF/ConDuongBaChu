@@ -63,7 +63,7 @@ Xong khi 10 người thử kín cùng ở trong một thế giới cả buổi k
 | Mã | Việc | Cần xong trước | Chờ nội dung | Trạng thái |
 | --- | --- | --- | --- | --- |
 | T04 | Cài đặt: âm lượng, độ rung, cỡ nút cảm ứng, đổi phím | T01 | Không | Chưa làm |
-| T09 | Hành trang (docs/34): phần A khung trang bị và túi chứa món T02; phần B rơi đồ, 8 ô trang bị, phẩm cấp | A: T02. B: T14 | Tên trang bị | Chưa làm |
+| T09 | Hành trang (docs/34): phần A khung trang bị và túi chứa món T02; phần B rơi đồ, 8 ô trang bị, phẩm cấp | A: T02. B: T14 | Tên trang bị | Phần A chờ duyệt, phần B chưa làm |
 | T10 | Vũ khí bản mệnh | T09 | Không | Chưa làm |
 | T11 | Gộp vào T24 | | | Gộp |
 | T21 | Bấm vào bản đồ lớn để tự đi, có tìm đường tránh vật cản | T20 | Không | Chưa làm |

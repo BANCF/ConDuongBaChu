@@ -2206,3 +2206,289 @@ dialog pre {
     font-size: 13px;
   }
 }
+
+/* Hành trang T09 (docs/34): bảng bên phải, nhân vật giữa ô trang bị, túi lưới bên dưới; game vẫn chạy */
+#bagPanel {
+  right: max(8px, env(safe-area-inset-right, 0px));
+  top: calc(env(safe-area-inset-top, 0px) + 60px);
+  width: min(568px, calc(100% - 16px));
+  max-height: calc(100% - 68px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  background: #140f1ef2;
+  color: var(--paper);
+  box-shadow:
+    inset 0 0 0 1px #8a6236,
+    0 0 0 2px var(--ink),
+    -4px 0 18px #0008;
+  text-shadow: none;
+}
+#bagPanel[hidden] {
+  display: none;
+}
+#bagHead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 46px;
+  background: var(--lac2);
+  border-bottom: 1px solid #8a6236;
+  flex-shrink: 0;
+}
+#bagTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+}
+#bBagClose {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  width: 44px;
+  height: 44px;
+  background: var(--lac);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--paper);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+#bBagClose:hover {
+  background: #4a231f;
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+#bagMain {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+#htEquip {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.ht-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ht-hero {
+  width: 132px;
+  height: 194px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 70%, #3a2a4a 0, #1c1428 70%), #1c1428;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ht-hero img {
+  width: 108px;
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.ht-slot,
+.ht-cell {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: #0f0b16;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ht-slot.big {
+  width: 58px;
+  height: 58px;
+}
+.ht-slot img,
+.ht-cell img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  display: block;
+}
+.ht-slot.empty img {
+  opacity: 0.28;
+  filter: grayscale(1);
+}
+.ht-slot i,
+.ht-cell i {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff4dc;
+  text-shadow:
+    1px 1px 0 #000,
+    -1px -1px 0 #000;
+}
+.ht-cell.full {
+  box-shadow:
+    inset 0 0 0 1px var(--c, var(--line)),
+    inset 0 0 8px #000;
+}
+.ht-cell.on {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+#htSide {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  grid-template-areas:
+    'tabs grid'
+    'info info'
+    'foot foot';
+  gap: 8px;
+  min-height: 0;
+}
+.ht-tabs {
+  grid-area: tabs;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ht-tab {
+  min-height: 44px;
+  background: var(--lac2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 700;
+}
+.ht-tab.on {
+  background: #4a231f;
+  box-shadow: inset 0 0 0 2px var(--gold);
+  color: #fff4dc;
+}
+.ht-tab:disabled {
+  opacity: 0.55;
+}
+.ht-grid {
+  grid-area: grid;
+  display: grid;
+  grid-template-columns: repeat(var(--ht-cols, 10), 44px);
+  gap: 4px;
+  align-content: start;
+}
+.ht-info {
+  grid-area: info;
+  margin: 0;
+  min-height: 36px;
+  font-size: 13px;
+  color: var(--paper);
+}
+.ht-foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ht-coin {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gold);
+}
+.ht-coin img {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+}
+.ht-count {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--paper);
+  margin-right: auto;
+}
+#htSearch {
+  width: 132px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: #0f0b16;
+  color: var(--paper);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 14px;
+}
+#htSort {
+  min-height: 44px;
+  padding: 0 14px;
+  background: var(--lac2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+}
+#htSort:hover {
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+/* màn thấp (điện thoại ngang): hai cột, trái nhân vật và ô trang bị, phải túi 6 cột cuộn dọc */
+@media (max-height: 560px) and (orientation: landscape) {
+  #bagPanel {
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    left: max(8px, env(safe-area-inset-left, 0px));
+    right: max(8px, env(safe-area-inset-right, 0px));
+    width: auto;
+    max-height: none;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  }
+  #bagMain {
+    flex-direction: row;
+    align-items: stretch;
+    overflow: hidden;
+    padding: 8px 10px;
+  }
+  #htEquip {
+    gap: 6px;
+  }
+  .ht-hero {
+    width: 104px;
+    height: 194px;
+  }
+  #htSide {
+    flex: 1;
+    grid-template-rows: 1fr auto auto;
+    --ht-cols: 6;
+  }
+  .ht-grid {
+    overflow: auto;
+    overscroll-behavior: contain;
+    min-height: 0;
+    justify-content: start;
+  }
+  .ht-info {
+    min-height: 0;
+  }
+  #htSearch {
+    width: 104px;
+  }
+}
+/* màn hẹp (điện thoại dọc): xếp chồng, túi 6 cột */
+@media (max-width: 600px) {
+  #bagPanel {
+    left: max(8px, env(safe-area-inset-left, 0px));
+    width: auto;
+  }
+  #htSide {
+    --ht-cols: 6;
+  }
+  #htEquip {
+    gap: 4px;
+  }
+  .ht-hero {
+    width: 96px;
+  }
+}
