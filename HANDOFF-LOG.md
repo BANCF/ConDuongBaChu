@@ -17,6 +17,13 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T09 phần A (Hành trang), Claude, Chờ duyệt
+- Đã làm: bảng Hành trang theo docs/34. Mở bằng B, nút Túi đồ (hết mờ), đóng bằng B, Esc hoặc nút ✕; Esc đóng Hành trang trước rồi mới mở Cài đặt; cảm ứng bị đánh thì đóng, máy tính để mở; không dừng game. Giữa là chân dung nhân vật đang chơi; hai ô vũ khí (cầm tay, đổi Q) bên trái; mũ, áo, giày bên phải; cột ngoài trái pháp bảo, găng, đai, ngọc bội; cột ngoài phải ô dùng nhanh Z (bình hồi sinh lực, số bình) và X. Túi 10 × 4 (điện thoại 6 cột cuộn dọc) hiện Yêu đan, Tinh huyết, Yêu hồn từng hệ đọc từ `progress.items`, tự cập nhật khi nhặt thêm; chạm hay rê chuột thì ghi công dụng và "Luyện hóa khi ngồi thiền (V)"; tìm theo tên bỏ dấu; Sắp xếp theo loại rồi hệ; dòng cuối Linh thạch và số món "n/300".
+- File chính: `src/ui/hanh-trang.ts`, `src/core/bag.ts`, `src/data/hanh-trang.ts`, khối CSS cuối `src/styles/main.css`, `index.html` (#bagPanel).
+- Kiểm: `kiem-tra` 251/251 (thêm `hanh-trang.test.ts` 5 bài); `hanh-trang.spec.ts` 5 bài ở ba cỡ màn (B, Esc, ô vũ khí, ô Z, số món, tìm, Sắp xếp, ô từ 44 px, không đè, nằm gọn, chữ từ 13 px). Đã xem ảnh ba cỡ.
+- Tự quyết định: túi luôn hiện theo thứ tự loại rồi hệ vì phần A chưa lưu thứ tự nhặt, nên nút Sắp xếp hiện chỉ xóa chữ tìm và gom lại; ô tiền thứ hai (tiền hiếm, chưa có tên ở docs/09) chưa vẽ; biểu tượng ô trống và món chọn từ hình có sẵn trong atlas. Bản lưu không đổi.
+- Chưa làm (phần B, cùng T14): mặc tháo, kéo thả, rơi trang bị, phẩm cấp, mở thêm túi, phím Z/X dùng đồ (bình vẫn uống bằng H).
+
 ## 2026-12-23, T28 (bí cảnh mẫu Băng Tinh Quật), Claude, Chờ duyệt
 - Đã làm: Bí Cảnh Môn ở Tuyết Nguyên (760, 860) cần Luyện Khí Trung kỳ và 1 Bí cảnh lệnh Băng Thiên; khu `bc_bang_tinh` có cờ `instance`, nền tự sinh; giờ đếm 3 phút, ba đợt quái, Băng Tinh Thủ Vệ đập sàn; rương 4 tới 6 món T02, đầy đan điền, lần đầu trả 1 lệnh, ghi kỷ lục; thua, gục hay hết giờ thì về cạnh cửa; tinh anh rơi lệnh 20%, trùm chắc 1; quái bí cảnh tu vi gấp 1,5, không rơi lẻ, không thiền khi còn quái; dòng trạng thái trên màn, số lệnh trong bảng nhân vật; tải lại trang trong bí cảnh thì đứng ở cửa.
 - File chính: `src/core/bi-canh.ts`, `src/data/bi-canh.ts`, `src/data/the-gioi/bang-thien/bc-bang-tinh.ts`, `cong-cu/hinh/tao-nen.py` (`make_bc_bang_tinh`).

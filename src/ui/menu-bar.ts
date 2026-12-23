@@ -3,6 +3,7 @@ import { $ } from '../core/env';
 import { floatText } from '../core/effects';
 import { game } from '../core/state';
 import { makeIcon } from './icons';
+import { toggleBag } from './hanh-trang';
 import { toggleCharPanel } from './nhan-vat';
 import { togglePause } from './screens';
 
@@ -15,11 +16,10 @@ const ICONS: Record<string, string> = {
 };
 
 const SOON: Record<string, string> = {
-  bBag: 'Túi đồ: sắp có',
   bQuest: 'Nhiệm vụ: sắp có',
 };
 
-export function soonNotice(id: 'bBag' | 'bQuest') {
+export function soonNotice(id: 'bQuest') {
   if (game?.p) {
     floatText(game.p.x, game.p.y - 46, SOON[id], '#f0cf82', 1.1);
   }
@@ -63,7 +63,7 @@ export function initMenuBar() {
   });
   wire('bBag', () => {
     closeMenuList();
-    soonNotice('bBag');
+    toggleBag();
   });
   wire('bQuest', () => {
     closeMenuList();
