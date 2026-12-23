@@ -1,6 +1,6 @@
 // Luật T22: bảng nhân vật đọc đúng chỉ số đang dùng trong trận, tên cảnh giới theo đại đạo đầu, đếm quái không trùng.
 import { describe, expect, it } from 'vitest';
-import { charSheet, pct, playTime, realmName } from '../../../src/core/char-sheet';
+import { charSheet, pct, playTime, realmName, type CharSheet } from '../../../src/core/char-sheet';
 import { makeKillTally } from '../../../src/core/kill-tally';
 import { setHeroName } from '../../../src/core/state';
 import type { Build } from '../../../src/types';
@@ -17,7 +17,8 @@ const BUILDS: Partial<Build>[] = [
   { org: 'yeu', path: ['linh', 'the', 'hon'], root: ['hoa', 'bang', 'loi'] },
 ];
 
-const stat = (rows: [string, string][], name: string) => rows.find(([n]) => n == name)?.[1];
+/** tìm số theo tên trong mọi nhóm chỉ số */
+const stat = (s: CharSheet, name: string) => s.groups.flatMap((g) => g.rows).find(([n]) => n == name)?.[1];
 
 describe('T22: bảng nhân vật', () => {
   for (const b of BUILDS) {
@@ -25,13 +26,15 @@ describe('T22: bảng nhân vật', () => {
       const g = open(b);
       const p = g.p;
       const s = charSheet(p, REC);
-      expect(stat(s.stats, 'Sinh lực')).toBe(`${Math.round(p.hp)} / ${Math.round(p.max)}`);
-      expect(stat(s.stats, 'Công')).toBe(`${Math.round(p.atk)}`);
-      expect(stat(s.stats, 'Thủ')).toBe(`${Math.round(p.df)}`);
-      expect(stat(s.stats, 'Bạo kích')).toBe(pct(p.crit));
-      expect(stat(s.stats, 'Xuyên giáp')).toBe(pct(p.pen));
-      expect(stat(s.stats, 'Giảm hồi chiêu')).toBe(pct(p.cooldownCut));
-      expect(stat(s.stats, 'Hút sinh lực')).toBe(pct(p.lifesteal));
+      expect(stat(s, 'Sinh lực')).toBe(`${Math.round(p.hp)} / ${Math.round(p.max)}`);
+      expect(stat(s, 'Công')).toBe(`${Math.round(p.atk)}`);
+      expect(stat(s, 'Thủ')).toBe(`${Math.round(p.df)}`);
+      expect(stat(s, 'Bạo kích')).toBe(pct(p.crit));
+      expect(stat(s, 'Xuyên giáp')).toBe(pct(p.pen));
+      expect(stat(s, 'Giảm hồi chiêu')).toBe(pct(p.cooldownCut));
+      expect(stat(s, 'Hút sinh lực')).toBe(pct(p.lifesteal));
+      expect(s.groups.map((x) => x.title)).toEqual(['Tấn công', 'Phòng thủ', 'Hồi phục']);
+      expect(s.rootChips.map((r) => r.name).length).toBe(b.root!.length);
       // mạch đã chọn sáng, phần chia đúng PATH_SHARE
       const share = [0, 1, 0.54, 0.37][b.path!.length];
       for (const row of s.pathRows) {

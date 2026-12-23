@@ -34,8 +34,11 @@ export interface CharSheet {
   origin: string;
   paths: string;
   roots: string;
+  /** linh căn theo thứ tự, kèm màu hệ */
+  rootChips: { name: string; color: string }[];
   pathRows: SheetPath[];
-  stats: [string, string][];
+  /** chỉ số chia nhóm Tấn công, Phòng thủ, Hồi phục */
+  groups: { title: string; rows: [string, string][] }[];
   weapon: { held: string; spare: string | null; skills: string[]; bare: boolean };
   record: [string, string][];
 }
@@ -105,17 +108,33 @@ export function charSheet(p: Hero, rec: SheetRecord): CharSheet {
     origin: ORIGINS[build.org].n,
     paths: build.path.map((q) => PATHS[q].n).join(', '),
     roots: build.root.map((r) => ELEMENTS[r].n).join(', '),
+    rootChips: build.root.map((r) => ({ name: ELEMENTS[r].n, color: ELEMENTS[r].c })),
     pathRows,
-    stats: [
-      ['Sinh lực', `${Math.round(p.hp)} / ${Math.round(p.max)}`],
-      ['Linh lực', `${Math.round(p.mp)} / 100`],
-      ['Công', `${Math.round(p.atk)}`],
-      ['Thủ', `${Math.round(p.df)}`],
-      ['Bạo kích', pct(p.crit)],
-      ['Xuyên giáp', pct(p.pen)],
-      ['Giảm hồi chiêu', pct(p.cooldownCut)],
-      ['Hút sinh lực', pct(p.lifesteal)],
-      ['Thưởng linh căn', signed(p.rootBonus - 1)],
+    groups: [
+      {
+        title: 'Tấn công',
+        rows: [
+          ['Công', `${Math.round(p.atk)}`],
+          ['Bạo kích', pct(p.crit)],
+          ['Xuyên giáp', pct(p.pen)],
+          ['Giảm hồi chiêu', pct(p.cooldownCut)],
+          ['Thưởng linh căn', signed(p.rootBonus - 1)],
+        ],
+      },
+      {
+        title: 'Phòng thủ',
+        rows: [
+          ['Sinh lực', `${Math.round(p.hp)} / ${Math.round(p.max)}`],
+          ['Thủ', `${Math.round(p.df)}`],
+        ],
+      },
+      {
+        title: 'Hồi phục',
+        rows: [
+          ['Linh lực', `${Math.round(p.mp)} / 100`],
+          ['Hút sinh lực', pct(p.lifesteal)],
+        ],
+      },
     ],
     weapon: {
       held: w == 'tay' ? 'Tay không' : WEAPONS[w].n,

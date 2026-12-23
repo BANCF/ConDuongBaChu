@@ -421,7 +421,10 @@ on('safe', () => persistActiveSave(true));
 on('prefetch', handleZonePrefetch);
 on('hurt', () => {
   closeBigMap();
-  closeCharPanel();
+  // bảng nhân vật nằm sát cạnh trái: máy tính để mở xem số đổi khi đánh, cảm ứng thì đóng vì che cần di chuyển
+  if (document.body.classList.contains('touch')) {
+    closeCharPanel();
+  }
 });
 on('mode', () => {
   flushPendingSaves();

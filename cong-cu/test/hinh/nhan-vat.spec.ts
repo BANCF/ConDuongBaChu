@@ -69,7 +69,7 @@ test.describe('bảng nhân vật trên máy tính', () => {
     await expect(page.locator('#whoRealm')).toHaveText('Luyện Khí Sơ kỳ');
     await page.keyboard.press('KeyC');
     await expect(page.locator('#charPanel')).toBeVisible();
-    await expect(page.locator('#charName')).toHaveText('Vân Hạc');
+    await expect(page.locator('#charBody .ch-name')).toHaveText('Vân Hạc');
     await expect(page.locator('#charBody')).toContainText('Sinh lực');
     await expect(page.locator('#charBody')).toContainText('Thái Hư Lưu Quang Kiếm');
     await expect(page.locator('#bChar')).toHaveAttribute('aria-expanded', 'true');
@@ -90,7 +90,7 @@ test.describe('bảng nhân vật trên máy tính', () => {
     expect(errors).toEqual([]);
   });
 
-  test('ô đạo hiệu và nút Nhân vật đều mở bảng, bị đánh thì đóng', async ({ page }) => {
+  test('ô đạo hiệu và nút Nhân vật đều mở bảng, máy tính bị đánh vẫn để mở', async ({ page }) => {
     const errors = await openWorld(page);
     await page.locator('#bWho').click();
     await expect(page.locator('#charPanel')).toBeVisible();
@@ -99,7 +99,8 @@ test.describe('bảng nhân vật trên máy tính', () => {
     await page.locator('#bChar').click();
     await expect(page.locator('#charPanel')).toBeVisible();
     await page.evaluate(() => (window as any).T.emit('hurt'));
-    await expect(page.locator('#charPanel')).toBeHidden();
+    await page.waitForTimeout(100);
+    await expect(page.locator('#charPanel')).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -116,7 +117,8 @@ test.describe('bảng nhân vật trên máy tính', () => {
     });
     const stats = page.locator('#charBody');
     await expect(stats).toContainText(`/ ${p.max}`);
-    await expect(stats).toContainText(`Công${p.atk}Thủ${p.df}`);
+    await expect(stats).toContainText(`Công${p.atk}Bạo kích`);
+    await expect(stats).toContainText(`Thủ${p.df}`);
     await expect(page.locator('.ch-path.off[data-path="hon"]')).toHaveCount(1);
     expect(errors).toEqual([]);
   });
@@ -174,12 +176,18 @@ for (const s of SCREENS) {
         await page.locator('#bChar').click();
       }
       await expect(page.locator('#charPanel')).toBeVisible();
-      expect(await outside(page, '#charBox, #bCharClose')).toEqual([]);
+      expect(await outside(page, '#charPanel, #bCharClose')).toEqual([]);
       expect(await smallTargets(page, '#bCharClose')).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.screenshot({ path: info.outputPath('bang-nhan-vat.png') });
-      await page.locator('#bCharClose').click();
-      await expect(page.locator('#charPanel')).toBeHidden();
+      if (s.touch) {
+        // cảm ứng: bảng che cần di chuyển nên bị đánh thì đóng
+        await page.evaluate(() => (window as any).T.emit('hurt'));
+        await expect(page.locator('#charPanel')).toBeHidden();
+      } else {
+        await page.locator('#bCharClose').click();
+        await expect(page.locator('#charPanel')).toBeHidden();
+      }
 
       // Cài đặt
       if (s.portrait) await page.locator('#bMenu').tap();

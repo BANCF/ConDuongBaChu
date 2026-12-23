@@ -1,4 +1,5 @@
-// Bảng nhân vật (docs/31): mở bằng C, ô đạo hiệu, nút Nhân vật. Không dừng game; bị đánh thì tự đóng.
+// Bảng nhân vật (docs/31): mở bằng C, ô đạo hiệu, nút Nhân vật. Nằm sát cạnh trái, không dừng game.
+// Trên máy cảm ứng bảng che cần di chuyển nên bị đánh thì tự đóng; máy tính thì để mở.
 import { $ } from '../core/env';
 import { charSheet, realmName, type CharSheet, type SheetRecord } from '../core/char-sheet';
 import { build, game, heroName } from '../core/state';
@@ -18,28 +19,41 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const rows = (list: [string, string][]) =>
   `<dl class="ch-stats">${list.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`;
 
+const group = (title: string, list: [string, string][]) =>
+  `<section class="ch-sec"><h3>${esc(title)}</h3>${rows(list)}</section>`;
+
+/** Bảng dọc sát cạnh trái: đầu, tu vi, ba mạch, linh căn, chỉ số theo nhóm, vũ khí, thành tích */
 export function sheetHtml(s: CharSheet): string {
+  const share = (r: CharSheet['pathRows'][number]) => (r.on ? `${Math.round(r.share * 100)}%` : 'Chưa chọn');
   const paths = s.pathRows
     .map(
       (r) =>
-        `<li class="ch-path${r.on ? '' : ' off'}" data-path="${r.id}"><b>${esc(r.name)}</b><span class="ch-share">${
-          r.on ? `Nhận ${Math.round(r.share * 100)}% sức mạnh mạch` : 'Chưa chọn'
-        }</span><small>${esc(r.effects.join(', '))}</small><small class="ch-soon">Điểm đạo: có từ khi tu vi (T02)</small></li>`,
+        `<li class="ch-path${r.on ? '' : ' off'}" data-path="${r.id}" title="${esc(r.effects.join(', '))}"><span class="ch-k">${esc(
+          r.name,
+        )}</span><b>${share(r)}</b><button type="button" class="ch-plus" disabled aria-label="Cộng điểm đạo vào ${esc(
+          r.name,
+        )}: sắp có">+</button></li>`,
     )
+    .join('');
+  const effects = s.pathRows
+    .filter((r) => r.on)
+    .map((r) => `<li><b>${esc(r.name)}</b>: ${esc(r.effects.join(', '))}</li>`)
+    .join('');
+  const roots = s.rootChips
+    .map((r, i) => `<li style="--el:${r.color}"><span class="ch-k">Linh căn ${i + 1}</span><b>${esc(r.name)}</b></li>`)
     .join('');
   const wp = s.weapon;
   const weapon = wp.bare
     ? `<p>Tay không. Tới thợ rèn Thạch Đại Ngưu ở Tuyết Khê Thôn để nhận vũ khí.</p>`
-    : `<p><b>${esc(wp.held)}</b>${wp.spare ? `<br><span class="ch-dim">Dự phòng: ${esc(wp.spare)}</span>` : ''}</p>${
-        wp.skills.length ? `<p class="ch-dim">Chiêu: ${esc(wp.skills.join(', '))}</p>` : ''
-      }`;
-  // thứ tự đọc trên điện thoại một cột: đầu, chỉ số, ba mạch, vũ khí, thành tích; màn rộng xếp lại bằng vùng lưới
-  return `<section class="ch-sec ch-head">${rows([
-    ['Đại lục', s.region],
-    ['Xuất thân', s.origin],
-    ['Đại đạo', s.paths],
-    ['Linh căn', s.roots],
-  ])}</section><section class="ch-sec ch-num"><h3>Chỉ số</h3>${rows(s.stats)}</section><section class="ch-sec ch-mach"><h3>Ba mạch</h3><ul class="ch-paths">${paths}</ul></section><section class="ch-sec ch-wp"><h3>Vũ khí</h3>${weapon}</section><section class="ch-sec ch-rec"><h3>Thành tích</h3>${rows(s.record)}</section>`;
+    : `${rows([
+        ['Đang cầm', wp.held],
+        ...(wp.spare ? [['Dự phòng', wp.spare] as [string, string]] : []),
+      ])}${wp.skills.length ? `<p class="ch-dim">Chiêu: ${esc(wp.skills.join(', '))}</p>` : ''}`;
+  return `<div class="ch-top"><p class="ch-name">${esc(s.name)}</p><p class="ch-realm">${esc(s.realm)}</p><p class="ch-dim">${esc(
+    `${s.origin} · ${s.paths} · ${s.region}`,
+  )}</p></div><div class="ch-bar" aria-hidden="true"><i></i><span>Tu vi: sắp có</span></div><p class="ch-note">Tu luyện, lên kỳ và đột phá: sắp có</p><ul class="ch-paths">${paths}</ul><p class="ch-pts">Điểm đạo: 0</p><ul class="ch-fx">${effects}</ul><ul class="ch-roots">${roots}</ul>${s.groups
+    .map((g) => group(g.title, g.rows))
+    .join('')}<section class="ch-sec"><h3>Vũ khí</h3>${weapon}</section>${group('Thành tích', s.record)}`;
 }
 
 function render(force = false) {
@@ -47,8 +61,6 @@ function render(force = false) {
     return;
   }
   const s = charSheet(game.p, getRecord());
-  $('#charName').textContent = s.name;
-  $('#charRealm').textContent = s.realm;
   const html = sheetHtml(s);
   if (force || html !== lastHtml) {
     lastHtml = html;

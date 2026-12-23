@@ -62,13 +62,16 @@ Nút "Chơi tiếp" luôn ở dưới cùng. T04 sau này thêm âm lượng, đ
 
 ## Bảng nhân vật
 
-Mở bằng C, ô đạo hiệu, hoặc nút Nhân vật. Đóng bằng C, Esc, nút Đóng. Không dừng game, như bản đồ lớn; bị đánh thì tự đóng.
+Mở bằng C, ô đạo hiệu, hoặc nút Nhân vật. Đóng bằng C, Esc, nút Đóng. Không dừng game, như bản đồ lớn.
+
+Sửa ngày 23/12 theo ý thầy: bảng là một cột dọc sát cạnh trái, rộng tối đa 360 điểm ảnh, cao hết màn, game vẫn thấy và chơi được bên phải (cách xếp thường gặp ở game võ hiệp; chỉ học cách xếp, màu, khung, chữ là của Linh Khư Ký). Trên máy tính bị đánh vẫn để mở để xem số đổi; trên máy cảm ứng bảng che cần di chuyển nên bị đánh thì tự đóng.
 
 | Phần | Nội dung |
 | --- | --- |
-| Đầu | Đạo hiệu, cảnh giới, đại lục, xuất thân, linh căn |
-| Ba mạch | Linh, Thể, Hồn. Mạch đã chọn hiện phần sức mạnh đang nhận và các chỉ số mạch đó nâng. Mạch chưa chọn hiện khóa. Chừa chỗ cho điểm đạo và thiên phú của T02 |
-| Chỉ số | Sinh lực, Linh lực, Công, Thủ, Bạo kích, Xuyên giáp, Giảm hồi chiêu, Hút sinh lực, Thưởng linh căn |
+| Đầu | Đạo hiệu, cảnh giới, xuất thân, đại đạo, đại lục. Thanh tu vi để trống, ghi sắp có |
+| Ba mạch | Ba ô Linh, Thể, Hồn cạnh nhau, mỗi ô có nút cộng điểm đạo (tắt cho tới T02). Mạch đã chọn hiện phần sức mạnh đang nhận, dưới ghi các chỉ số mạch đó nâng. Mạch chưa chọn mờ đi |
+| Linh căn | Mỗi linh căn một ô, tên tô màu hệ |
+| Chỉ số | Chia ba nhóm. Tấn công: Công, Bạo kích, Xuyên giáp, Giảm hồi chiêu, Thưởng linh căn. Phòng thủ: Sinh lực, Thủ. Hồi phục: Linh lực, Hút sinh lực |
 | Vũ khí | Món đang cầm, món dự phòng, các chiêu. Tay không thì ghi rõ và nhắc tới thợ rèn |
 | Thành tích | Số quái đã hạ, số trùm đã hạ, thời gian chơi |
 
@@ -97,7 +100,7 @@ Hiện chỉ cộng vào bản lưu khi trận `fight` kết thúc, đánh trong
 
 ## Nghiệm thu
 
-- [ ] C, ô đạo hiệu, nút Nhân vật đều mở bảng; C, Esc, Đóng đều đóng; bị đánh thì tự đóng.
+- [ ] C, ô đạo hiệu, nút Nhân vật đều mở bảng; C, Esc, Đóng đều đóng; máy cảm ứng bị đánh thì tự đóng, máy tính để mở.
 - [ ] Số trên bảng khớp `game.p` của trận đang chạy với 6 bộ nhân vật khác nhau (bài kiểm luật).
 - [ ] Đại đạo đầu là Thể thì hiện "Nhất Chuyển Sơ kỳ", còn lại "Luyện Khí Sơ kỳ".
 - [ ] Hạ quái trong thế giới, tải lại trang: số quái hạ còn nguyên, không cộng trùng khi tự lưu nhiều lần.
