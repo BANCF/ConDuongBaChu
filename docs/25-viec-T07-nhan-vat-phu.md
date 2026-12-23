@@ -1,6 +1,6 @@
 # T07: nhân vật phụ và hộp thoại
 
-Cần T06 và T13 xong trước (T13 cho giới tính để xưng hô). Đọc [23](23-the-gioi.md) và [09](09-noi-dung-truyen.md).
+Cần T20 và T13 xong trước (T13 cho giới tính để xưng hô). Đọc [23](23-the-gioi.md) và [09](09-noi-dung-truyen.md).
 
 ## Việc cần làm
 
@@ -13,6 +13,8 @@ Trong thôn có người. Lại gần, bấm một nút là nói chuyện đư�
 | Đứng, quay mặt, bấm được | `src/core/npcs.ts`, `src/render/npcs.ts` | |
 | Hộp thoại | `src/ui/dialogue.ts`, `index.html`, `main.css` | |
 | Bài kiểm | `cong-cu/test/luat/thoai.test.ts`, `cong-cu/test/hinh/thoai.spec.ts` | |
+
+T20 đã đóng gói `n/0` tới `n/15`, đã có `nguoi.ts` với 5 người và đã vẽ họ đứng trong khu. Việc này bổ sung cho đủ 18 người và làm phần nói chuyện, không làm lại phần đó.
 
 ## Dữ liệu và số liệu
 

@@ -21,8 +21,9 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | --- | --- | --- | --- | --- |
 | T13A | Thử hình nhân vật nữ và màu: gỡ đồ cầm sẵn, ba ảnh cho thầy duyệt. Chỉ công cụ và ảnh, không đổi game | | [29](29-viec-T13-ngoai-hinh.md), phần A | Chưa làm |
 | T06 | Khu nối nhau, cổng, bãi quái, bản đồ nhỏ | T01 | [24](24-viec-T06-khu-va-cong.md) | Chờ duyệt |
+| T20 | Map sống động, khung hình xa hơn, bản đồ nhỏ và lớn có chấm người, quái | T06 | [30](30-viec-T20-map-song-dong.md) | Chưa làm |
 | T13 | Ngoại hình: nam nữ, dáng, màu tóc, áo, da; bản thể Yêu tu | T06, T13A được duyệt | [29](29-viec-T13-ngoai-hinh.md), phần B | Chưa làm |
-| T07 | Nhân vật phụ và hộp thoại, xưng hô theo giới tính | T06, T13 | [25](25-viec-T07-nhan-vat-phu.md) | Chưa làm |
+| T07 | Nhân vật phụ và hộp thoại, xưng hô theo giới tính | T20, T13 | [25](25-viec-T07-nhan-vat-phu.md) | Chưa làm |
 | T02 | Tu vi, lên kỳ, chỉ số theo cảnh giới | T06 | [11](11-viec-T02-tu-vi-canh-gioi.md) | Chưa làm |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chưa làm |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chưa làm |
@@ -60,7 +61,8 @@ Xong khi 10 người thử kín cùng ở trong một thế giới cả buổi k
 | T04 | Cài đặt: âm lượng, độ rung, cỡ nút cảm ứng, đổi phím | T01 | Không | Chưa làm |
 | T09 | Rơi đồ, túi đồ, 8 ô trang bị, phẩm cấp | T14 | Tên trang bị | Chưa làm |
 | T10 | Vũ khí bản mệnh | T09 | Không | Chưa làm |
-| T11 | Thêm 1 tinh anh và 2 loại quái mỗi đại lục | T14 | Tên yêu thú | Chưa làm |
+| T11 | Thêm 1 tinh anh và 2 loại quái cho ba đại lục kia (Băng Thiên đã nằm trong T20) | T16 | Tên yêu thú | Chưa làm |
+| T21 | Bấm vào bản đồ lớn để tự đi, có tìm đường tránh vật cản | T20 | Không | Chưa làm |
 | T12 | Nhạc nền theo khu và lúc đánh trùm | T04 | Không | Chưa làm |
 | T19 | Bộ chiêu riêng cho từng bản thể Yêu tu: Hồ tộc, Hổ tộc, Xà tộc | T15 | Tên chiêu | Chưa làm |
 | T17 | Lỗi nhỏ của bản lưu hỏng, xem dưới | T01 | Không | Chưa làm |
