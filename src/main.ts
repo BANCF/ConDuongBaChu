@@ -12,18 +12,19 @@ import { REGIONS } from './data/regions';
 import { drawFrame } from './render/frame';
 import { createScene } from './render/scene';
 import { initText } from './render/text';
-import { cam, preloadGroundTexture, showRegion, toPxX, toPxY } from './render/view';
+import { cam, preloadGroundTexture, resize, showRegion, toPxX, toPxY } from './render/view';
 import { createOffAuth, createSupabaseAuth, type AuthPort, type AuthState } from './net/auth';
 import { isInAppBrowser, readNetConfig } from './net/config';
 import { cloneBuild, cloneSave, type SaveFile, type SlotId } from './save/schema';
 import { createSaveStore, type SaveStorage, type SaveStore } from './save/store';
 import './styles/main.css';
 import type { GameState } from './types';
+import { closeBigMap, drawBigMap, initBigMap, openBigMap } from './ui/ban-do';
 import { buildPads, drawHud, initHud } from './ui/hud';
 import { initInput } from './ui/input';
 import { hideLoginScreen, initLogin, showLoginScreen } from './ui/login';
 import { initMenu, openStage, renderMenu, setMenuSlotLabel, setMenuWriteError } from './ui/menu';
-import { drawMinimap, initMinimap, invalidateMinimap } from './ui/minimap';
+import { drawMinimap, initMinimap, invalidateMinimap, setMinimapOpenHandler } from './ui/minimap';
 import { hideSavesScreen, initSaves, setSavesAccount, showSavesScreen } from './ui/saves';
 import { enterGame, setScreenHooks, showResult } from './ui/screens';
 import { closeSignpost, initSignpost } from './ui/signpost';
@@ -203,6 +204,7 @@ function onFrame(dt: number) {
   drawFrame();
   drawHud();
   drawMinimap();
+  drawBigMap();
 }
 
 function isPlayingOrMaking(): boolean {
@@ -279,6 +281,7 @@ function syncZoneVisuals() {
     bossTitle.textContent = REGIONS[currentRegion()].boss[1];
   }
   showRegion();
+  resize();
   invalidateMinimap();
   cam.x = toPxX(game.p.x);
   cam.y = toPxY(game.p.y);
@@ -350,9 +353,11 @@ on('ready', boot);
 on('zone', handleZoneEntered);
 on('safe', () => persistActiveSave(true));
 on('prefetch', handleZonePrefetch);
+on('hurt', closeBigMap);
 on('mode', () => {
   flushPendingSaves();
   recordedGame = null;
+  closeBigMap();
   closeSignpost();
   hideLoginScreen();
   hideSavesScreen();
@@ -403,6 +408,10 @@ async function start() {
   initText();
   initHud();
   initMinimap();
+  initBigMap();
+  setMinimapOpenHandler(() => {
+    openBigMap();
+  });
   initSignpost();
   initInput();
   initLogin({

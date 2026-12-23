@@ -12,6 +12,16 @@ export const BANG_THIEN_ZONES: Record<ZoneId, Zone> = {
     spawn: { x: 640, y: 555 },
     gates: [{ id: 'dong', x: 1275, y: 530, to: 'bt_nguyen', at: 'tay' }],
     npcs: [],
+    folk: [],
+    places: [
+      { name: 'Từ đường', x: 640, y: 318 },
+      { name: 'Lò rèn', x: 815, y: 388 },
+      { name: 'Quán trà', x: 465, y: 388 },
+      { name: 'Nhà trọ', x: 392, y: 525 },
+      { name: 'Kho lúa', x: 418, y: 675 },
+      { name: 'Tửu lầu', x: 735, y: 745 },
+      { name: 'Bến cá', x: 520, y: 848 },
+    ],
     packs: [
       {
         id: 'bt_thon_soi',
@@ -86,6 +96,8 @@ export const BANG_THIEN_ZONES: Record<ZoneId, Zone> = {
       { id: 'dong', x: 1275, y: 530, to: 'bt_dong', at: 'tay' },
     ],
     npcs: [],
+    folk: [],
+    places: [],
     packs: [
       // 4 bãi Sương Nha Lang (5 con, Luyện Khí Sơ kỳ) ở nửa tây
       { id: 'bt_nguyen_soi_1', k: 'da', n: 5, x: 315, y: 235, r: 70, realm: 1, stage: 1, every: 25 },
@@ -135,6 +147,8 @@ export const BANG_THIEN_ZONES: Record<ZoneId, Zone> = {
       { id: 'dong', x: 1275, y: 410, to: 'bt_nhai', at: 'nam' },
     ],
     npcs: [],
+    folk: [],
+    places: [],
     packs: [
       // 5 bãi Huyễn Kính Yêu (4 con, Luyện Khí Hậu kỳ)
       { id: 'bt_dong_kinh_1', k: 'den', n: 4, x: 340, y: 245, r: 65, realm: 1, stage: 3, every: 25 },
@@ -183,6 +197,8 @@ export const BANG_THIEN_ZONES: Record<ZoneId, Zone> = {
     spawn: { x: 360, y: 440 },
     gates: [{ id: 'nam', x: 360, y: 495, to: 'bt_dong', at: 'dong' }],
     npcs: [],
+    folk: [],
+    places: [],
     packs: [
       {
         id: 'bt_nhai_ho',

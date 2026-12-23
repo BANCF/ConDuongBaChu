@@ -5,7 +5,18 @@ import { build, game, running, setRunning, startMode } from '../core/state';
 import { currentRegion } from '../core/world';
 import { REGIONS } from '../data/regions';
 import { WEAPONS } from '../data/weapons';
-import { cam, resize, showRegion, toPxX, toPxY } from '../render/view';
+import {
+  cam,
+  getZoomLevel,
+  getZoomOptions,
+  resize,
+  setZoomLevel,
+  showRegion,
+  toPxX,
+  toPxY,
+  type ZoomLevel,
+} from '../render/view';
+import { closeBigMap } from './ban-do';
 import { buildPads } from './hud';
 import { openStage, renderMenu } from './menu';
 
@@ -22,11 +33,11 @@ export function setScreenHooks(hooks: ScreenHooks) {
   screenHooks = hooks;
 }
 
-export function showPanel(h: string, p: string, bt: [string, () => void][], keys?: string[][]) {
+export function showPanel(h: string, p: string, bt: [string, () => void][], keys?: string[][], extraHtml = '') {
   setRunning(false);
   const o = $('#ov');
   o.hidden = false;
-  o.firstElementChild.innerHTML = `<h2>${h}</h2><p>${p}</p>${keys ? `<dl id="keys">${keys.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` : ''}<div class="btns">${bt.map((q, i) => `<button class="big${i ? ' alt' : ''}" data-i="${i}">${q[0]}</button>`).join('')}</div>`;
+  o.firstElementChild.innerHTML = `<h2>${h}</h2><p>${p}</p>${extraHtml}${keys ? `<dl id="keys">${keys.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` : ''}<div class="btns">${bt.map((q, i) => `<button class="big${i ? ' alt' : ''}" data-i="${i}">${q[0]}</button>`).join('')}</div>`;
   o.querySelectorAll('[data-i]').forEach((e) => (e.onclick = () => bt[e.dataset.i][1]()));
 }
 
@@ -36,6 +47,7 @@ export const resumeGame = () => {
 };
 
 export const backToMenu = () => {
+  closeBigMap();
   screenHooks.onBeforeLeavePlay?.();
   $('#game').hidden = true;
   $('#make').hidden = false;
@@ -66,7 +78,16 @@ export const togglePause = () => {
   if (!running) {
     return resumeGame();
   }
+  closeBigMap();
   screenHooks.onPause?.();
+  const zoomOpts = getZoomOptions();
+  const activeZoom = getZoomLevel();
+  const zoomHtml = `<div id="zoomRow"><span class="zoom-label">Khung hình</span><div class="zoom-btns" role="group" aria-label="Mức khung hình">${zoomOpts
+    .map(
+      (o) =>
+        `<button type="button" class="zoom-btn" data-zoom="${o.level}" aria-pressed="${o.level === activeZoom}">${o.label}</button>`,
+    )
+    .join('')}</div></div>`;
   showPanel(
     'Tạm dừng',
     WEAPONS[build.wp[0]].n + ' và ' + WEAPONS[build.wp[1]].n + '.',
@@ -98,9 +119,28 @@ export const togglePause = () => {
       ['Phím cách', 'Lướt né'],
       ['Q', 'Đổi vũ khí, khí ấn cũ bắn ra'],
       ['H', 'Hồi sinh lực'],
-      ['Esc', 'Tạm dừng'],
+      ['M', 'Bản đồ lớn'],
+      ['- / =', 'Thu xa hoặc phóng gần khung hình'],
+      ['Esc', 'Đóng bảng hoặc tạm dừng'],
     ],
+    zoomHtml,
   );
+  const o = $('#ov');
+  const syncZoomBtns = () => {
+    const cur = getZoomLevel();
+    o.querySelectorAll('[data-zoom]').forEach((btn: HTMLButtonElement) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.zoom === cur));
+    });
+  };
+  o.querySelectorAll('[data-zoom]').forEach((btn: HTMLButtonElement) => {
+    btn.onclick = () => {
+      const lv = btn.dataset.zoom as ZoomLevel | undefined;
+      if (lv) {
+        setZoomLevel(lv);
+        syncZoomBtns();
+      }
+    };
+  });
 };
 
 export function showResult() {

@@ -21,7 +21,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | --- | --- | --- | --- | --- |
 | T13A | Thử hình nhân vật nữ và màu: gỡ đồ cầm sẵn, ba ảnh cho thầy duyệt. Chỉ công cụ và ảnh, không đổi game | | [29](29-viec-T13-ngoai-hinh.md), phần A | Chưa làm |
 | T06 | Khu nối nhau, cổng, bãi quái, bản đồ nhỏ | T01 | [24](24-viec-T06-khu-va-cong.md) | Chờ duyệt |
-| T20 | Map sống động, khung hình xa hơn, bản đồ nhỏ và lớn có chấm người, quái | T06 | [30](30-viec-T20-map-song-dong.md) | Chưa làm |
+| T20 | Map sống động, khung hình xa hơn, bản đồ nhỏ và lớn có chấm người, quái | T06 | [30](30-viec-T20-map-song-dong.md) | Đang làm |
 | T13 | Ngoại hình: nam nữ, dáng, màu tóc, áo, da; bản thể Yêu tu | T06, T13A được duyệt | [29](29-viec-T13-ngoai-hinh.md), phần B | Chưa làm |
 | T07 | Nhân vật phụ và hộp thoại, xưng hô theo giới tính | T20, T13 | [25](25-viec-T07-nhan-vat-phu.md) | Chưa làm |
 | T02 | Tu vi, lên kỳ, chỉ số theo cảnh giới | T06 | [11](11-viec-T02-tu-vi-canh-gioi.md) | Chưa làm |

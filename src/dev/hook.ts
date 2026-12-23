@@ -8,8 +8,27 @@ import { skillSlots } from '../core/rules';
 import { build, game, setRunning, startMode } from '../core/state';
 import { stepGame } from '../core/step';
 import { world } from '../core/world';
-import { cam, dpr, getLoadedGroundKeys, hasWebGL, scene, toPxX, toPxY, zoom } from '../render/view';
+import {
+  cam,
+  dpr,
+  getLoadedGroundKeys,
+  getPreferredZoomLevel,
+  getZoomLevel,
+  getZoomOptions,
+  hasWebGL,
+  scene,
+  setZoomLevel,
+  stepZoomLevel,
+  toPxX,
+  toPxY,
+  viewH,
+  viewW,
+  zoom,
+} from '../render/view';
 import { castNow, castSlot } from '../skills';
+import { closeBigMap, getBigMapState, isBigMapOpen, openBigMap } from '../ui/ban-do';
+import { getZoneMapStats } from '../ui/ban-do-nen';
+import { getMinimapState } from '../ui/minimap';
 
 export function expose() {
   (window as any).T = {
@@ -33,6 +52,17 @@ export function expose() {
     seedSeals,
     spawnFoe,
     keys,
+    getZoomLevel,
+    getPreferredZoomLevel,
+    getZoomOptions,
+    setZoomLevel,
+    stepZoomLevel,
+    openBigMap,
+    closeBigMap,
+    isBigMapOpen,
+    getMinimapState,
+    getBigMapState,
+    getZoneMapStats,
     toScreen: (x: number, y: number) => ({
       x: ((toPxX(x) - (cam.sx ?? 0)) * zoom) / dpr,
       y: ((toPxY(y) - (cam.sy ?? 0)) * zoom) / dpr,
@@ -40,6 +70,16 @@ export function expose() {
     info: () => ({
       webgl: hasWebGL,
       fps: scene?.game.loop.actualFps,
+      zoom,
+      dpr,
+      viewW,
+      viewH,
+      camX: cam.sx ?? 0,
+      camY: cam.sy ?? 0,
+      zoomLevel: getZoomLevel(),
+      preferredZoom: getPreferredZoomLevel(),
+      zoomOptions: getZoomOptions(),
+      mapStats: getZoneMapStats(),
       groundKeys: getLoadedGroundKeys(),
       phaserGroundTextures: scene ? Object.keys(scene.textures.list).filter((k: string) => k.startsWith('g_')) : [],
       phaserTotalTextures: scene ? Object.keys(scene.textures.list).length : 0,

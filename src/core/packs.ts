@@ -11,7 +11,7 @@ import { UNIT, viewH, viewW } from '../render/view';
 export const AGGRO_R = 130;
 export const LEASH_R = 260;
 export const GATE_SAFE_R = 150;
-export const RESPAWN_HIDE_R = 200;
+export const RESPAWN_HIDE_R = 350;
 export const GATE_R = 34;
 export const GATE_STAND_T = 0.4;
 export const GATE_FADE_T = 0.25;
@@ -20,8 +20,8 @@ export const PREFETCH_R = 300;
 export const BOSS_OUT_RESET_T = 5.0;
 export const HOME_ZONE_ID: ZoneId = 'bt_thon';
 
-const REALM_NAMES = ['', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần'];
-const STAGE_NAMES = ['', 'Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Viên mãn'];
+export const REALM_NAMES = ['', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần'];
+export const STAGE_NAMES = ['', 'Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Viên mãn'];
 
 export function inSafeZone(pt: Point, zone: Zone | undefined = world.zone, pad = 0): boolean {
   if (!zone?.safe) {
@@ -120,7 +120,7 @@ function startRetreat(e: Foe): void {
 }
 
 function isPackInSight(pack: Pack, p: Point): boolean {
-  if (dist(pack, p) < RESPAWN_HIDE_R) {
+  if (dist(pack, p) < RESPAWN_HIDE_R + pack.r) {
     return true;
   }
   const halfW = Math.max(RESPAWN_HIDE_R, viewW / (2 * UNIT) + pack.r * 0.5);

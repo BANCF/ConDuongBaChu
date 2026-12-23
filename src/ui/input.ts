@@ -5,13 +5,22 @@ import { dodgeRoll, drinkPotion, swapWeapon } from '../core/hero-actions';
 import { keys, mouse, setHeldPads, setJoystick, setMouse } from '../core/input';
 import { autoAim, game, running, setAutoAim } from '../core/state';
 import { world } from '../core/world';
-import { resize, toWorld } from '../render/view';
+import { resize, stepZoomLevel, toWorld } from '../render/view';
+import { closeBigMap, isBigMapOpen, toggleBigMap } from './ban-do';
 import { placePads } from './hud';
 import { togglePause } from './screens';
 import { closeSignpost, findSignpostAt, isSignpostOpen, openSignpost } from './signpost';
 
 const TAP_MS = 250;
 const TAP_PX = 10;
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+}
 
 function handleSignpostTap(clientX: number, clientY: number): boolean {
   if (!game || game.mode !== 'world' || !running || !world.zone) {
@@ -46,6 +55,10 @@ export function initInput() {
       return;
     }
     if (e.code == 'Escape') {
+      if (isBigMapOpen()) {
+        closeBigMap();
+        return;
+      }
       if (isSignpostOpen()) {
         closeSignpost();
         return;
@@ -53,8 +66,31 @@ export function initInput() {
       togglePause();
       return;
     }
-    if (!running) {
+    if (!running || isTypingTarget(e.target)) {
       return;
+    }
+    if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.code == 'KeyM') {
+        if (!e.repeat && game.mode === 'world') {
+          e.preventDefault();
+          toggleBigMap();
+        }
+        return;
+      }
+      if (e.code == 'Minus' || e.code == 'NumpadSubtract') {
+        if (!e.repeat && !isBigMapOpen()) {
+          e.preventDefault();
+          stepZoomLevel(1);
+        }
+        return;
+      }
+      if (e.code == 'Equal' || e.code == 'NumpadAdd') {
+        if (!e.repeat && !isBigMapOpen()) {
+          e.preventDefault();
+          stepZoomLevel(-1);
+        }
+        return;
+      }
     }
     if (/^(Arrow|Space)/.test(e.code)) {
       e.preventDefault();
@@ -126,6 +162,20 @@ export function initInput() {
       }
     });
     z.addEventListener('contextmenu', (e) => e.preventDefault());
+    z.addEventListener(
+      'wheel',
+      (e) => {
+        if (!game || game.mode == 'menu' || !running || isBigMapOpen() || isSignpostOpen()) {
+          return;
+        }
+        if (Math.abs(e.deltaY) < 1) {
+          return;
+        }
+        e.preventDefault();
+        stepZoomLevel(e.deltaY > 0 ? 1 : -1);
+      },
+      { passive: false },
+    );
   }
   if (matchMedia('(pointer:coarse)').matches) {
     setTouch();

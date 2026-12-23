@@ -17,6 +17,43 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-23, T20 (đợt 1), Gemini Neon, Đang làm
+- Đã làm (đợt 1 / 3 — ba mức khung hình, bản đồ nhỏ mới, bản đồ lớn):
+  - **Ba mức khung hình** (`src/render/view.ts`, `src/render/frame.ts`, `src/ui/screens.ts`, `src/ui/input.ts`):
+    - Công thức 3 mức số nguyên `Gần` (`z`), `Vừa` (mặc định: `z = 2` giữ `2`, còn lại `round(z * 2 / 3)`), `Xa` (`max(1, floor(z / 2))`); gộp các mức trùng số nguyên (vd `1280×800` còn 2 mức `2` và `1`, `844×390 dpr 1` còn 1 mức `1`).
+    - Tự tăng mức phóng (`minZoomToFitBg`) khi khung lớn hơn ảnh nền ở bất kỳ chiều nào (đã kiểm `bt_nhai` `1536×1248` ở `1920×1080` mức xa nâng `1 -> 2` và ở `390×844 dpr 3` mức xa nâng `2 -> 3`); đồng thời kẹp camera trong `src/render/frame.ts` theo `[0, worldW - viewW]` và `[0, worldH - viewH]` để không bao giờ lộ mép ảnh nền.
+    - Đổi khung bằng lăn chuột trên `#hit` (không đổi khi đang cuộn bảng tạm dừng hay cột bên bản đồ lớn), phím `-`/`=`, và dòng `"Khung hình"` trong bảng tạm dừng (`#zoomRow`, nút cao `>= 44px`). Nhớ theo máy ở khóa `localStorage['lkk.khung']`, không ghi vào bản lưu nhân vật `lkk.o1..o3`. Màn chọn nhân vật giữ nguyên.
+    - Đổi `RESPAWN_HIDE_R` từ `200` lên `350` trong `src/core/packs.ts` (kèm kiểm khoảng cách `RESPAWN_HIDE_R + pack.r` để không quái nào hiện ra trong 350 đơn vị quanh người chơi, hiện dần trong `0,6` giây).
+  - **Kiểu dữ liệu và `places`** (`src/types.ts`, `src/data/the-gioi/bang-thien/khu.ts`):
+    - Khai báo `Folk`, `ZonePlace`, `ZoneNpc`, `OtherPlayer`, `loai?` (trên `Pack`/`Foe`), `others?` (trên `GameState`); để trống `npcs: []` và `folk: []` cho cả 4 khu ở đợt 1.
+    - Thêm `places` cho cả 4 khu: `bt_thon` có 7 nhà/công trình đang có trong `props` đúng tên `docs/09` (`Từ đường`, `Lò rèn`, `Quán trà`, `Nhà trọ`, `Kho lúa`, `Tửu lầu`, `Bến cá`); 3 khu còn lại để `places: []`.
+  - **Nền khu thu nhỏ dùng chung và Bản đồ nhỏ mới** (`src/ui/ban-do-nen.ts`, `src/ui/minimap.ts`, `index.html`, `src/styles/main.css`):
+    - Dựng một lần khi vào khu (`getZoneMapSurface`, tỷ lệ `0,8 px`/đơn vị logic từ ảnh nền thật + nhà/cây trong `props`), dùng chung cho cả bản đồ nhỏ và bản đồ lớn, giải phóng ngay backing store (`width = height = 0`) khi rời khu (`releaseZoneMapSurface`).
+    - Bản đồ nhỏ nhìn quanh người chơi (bề ngang `790` đơn vị logic, dừng ở bìa khu không lộ khoảng đen), trên cùng tên khu, dưới cùng tọa độ `(round(x/8), round(y/8))` và `"M: bản đồ lớn"` (`"Chạm: bản đồ lớn"` khi cảm ứng). Cỡ phần hình: `236×190` (`>= 1600`), `190×150` (`< 1600`), `120×80` (điện thoại ngang, cột chữ xếp bên trái canvas để cao tổng `84px` không đè nút chiêu `.sk`), điện thoại dọc giữ nút `"Bản đồ"` `#bMap`.
+    - Vẽ đủ 7 loại chấm đúng màu `docs/30` (mũi tên trắng người chơi, NPC `#ffd84a`, dân làng `#d9b23c`, quái `#ff5a4a` với đầu đàn/trùm to gấp rưỡi, cổng thoi `#78ecff` + mũi tên mép kèm tên khu khi ngoài tầm nhìn, nhiệm vụ `!` `#7dff8a`, người chơi khác `#6fb4ff`). Chạm `#minimapBox` chặn `pointerdown` (`stopPropagation` + `preventDefault`) không bị `#hit` hay `#stick` nuốt.
+  - **Bản đồ lớn** (`src/ui/ban-do.ts`, `src/core/damage.ts`, `src/main.ts`, `src/dev/hook.ts`):
+    - Mở bằng phím `M` (không chạy khi đang gõ trong ô nhập hay khi không ở mode `world`) hoặc bấm/chạm bản đồ nhỏ; đóng bằng `M`, `Esc` (ưu tiên đóng bản đồ lớn trước biển chỉ đường và bảng tạm dừng), nút `"Đóng"`, hoặc bấm nền ngoài.
+    - Game không dừng khi mở bản đồ lớn (vẫn đi được bằng phím); bị đánh ngoài vùng an toàn phát `emit('hurt')` (`src/core/damage.ts`) để tự đóng bản đồ lớn.
+    - Hiện cả khu, vòng vùng an toàn, đủ các chấm (dân làng không hiện chữ), nhãn tên cổng, NPC, nhà lớn (`places`), bãi quái lấy từ `REGIONS` và `Pack.realm`/`Pack.stage`. Thuật toán `placeMapLabels` dời chữ theo ưu tiên cổng -> người -> nhà -> bãi quái -> bạn, không đè nhau, không cắt mép ở cả 4 khu và 3 cỡ màn hình. Cột bên chú giải 6 màu + danh sách nhân vật (trạng thái trống khi chưa có NPC); điện thoại dọc tự chuyển cột bên xuống dưới bản đồ.
+  - **Bài kiểm mới** (không sửa bài kiểm cũ): `cong-cu/test/luat/ban-do.test.ts` (7 bài kiểm luật) và `cong-cu/test/hinh/ban-do.spec.ts` (4 bài kiểm trình duyệt ở `1920×1080`, `1280×800`, `844×390`, `390×844 dpr 3`). Chép 7 ảnh xem thử vào `../../xem-thu-map/T20-dot1/` và đã mở xem toàn bộ.
+  - Cập nhật `docs/08-lo-trinh-backlog.md` để T20 là **Đang làm**.
+- File chính: `src/types.ts`, `src/data/the-gioi/bang-thien/khu.ts`, `src/core/packs.ts`, `src/core/damage.ts`, `src/render/view.ts`, `src/render/frame.ts`, `src/ui/ban-do-nen.ts`, `src/ui/minimap.ts`, `src/ui/ban-do.ts`, `src/ui/screens.ts`, `src/ui/input.ts`, `src/main.ts`, `src/dev/hook.ts`, `index.html`, `src/styles/main.css`, `cong-cu/test/luat/ban-do.test.ts`, `cong-cu/test/hinh/ban-do.spec.ts`, `docs/08-lo-trinh-backlog.md`.
+- Số đo (Chrome qua Playwright, bản dựng cuối):
+  - Dựng hình bản đồ khu thu nhỏ (`< 60 ms`): `bt_thon` **1,5 ms**, `bt_nguyen` **1,0 ms**, `bt_dong` **0,5 ms**, `bt_nhai` **0,5 ms**.
+  - Qua lại `bt_thon <-> bt_nguyen` 20 lần (40 lượt đổi khu): số texture nền Phaser luôn `<= 2`, ảnh khu JS luôn `<= 2`, canvas bản đồ luôn đúng `1`, JS heap lượt 1 `21,29 MB` -> lượt 5 `24,40 MB` -> lượt 10 `22,31 MB` -> lượt 15 `22,38 MB` -> lượt 20 `24,45 MB` (dao động ổn định quanh chu kỳ GC, không tăng dần).
+  - Sai lệch vị trí chấm trên bản đồ nhỏ & bản đồ lớn: `< 0,5 px` theo công thức và khớp pixel màu thật trong bán kính `< 3 px` cho cổng, NPC giả, dân làng giả, quái, người chơi khác giả, người chơi.
+- Kiểm:
+  - `npm.cmd run kiem-tra`: xanh (`tsc --noEmit`, `prettier --check`, 11/11 file, **158/158 bài đạt**).
+  - `npm.cmd run can-bang`: xanh (4/4 bài đạt; chuỗi đòn 1 mục tiêu tb `53/40/42/55/52/41`, 4 mục tiêu tb `81/125/106/109/102/99`, vòng chiêu `kiem 104/235` tới `truong 107/259`, tỷ lệ thắng bot `97%` — khớp từng đơn vị với bảng cũ).
+  - `npm.cmd run test:hinh` (`CHROMIUM_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe"`, chạy riêng một mình): xanh (**39 passed, 2 skipped** trên mobile như cấu hình cũ; gồm 4/4 bài mới ở `ban-do.spec.ts` và toàn bộ 35 bài cũ nguyên vẹn). Đã mở xem đủ 7 ảnh trong `../../xem-thu-map/T20-dot1/` và ảnh bản đồ nhỏ `844×390` trong `test-results/`.
+  - Nghiệm thu Đợt 1 (`docs/30`): đạt 4/4 ô.
+- Tự quyết định:
+  - Gom các bãi quái cùng `(tên quái, realm, stage)` ở gần nhau (`<= 450` đơn vị) thành một nhãn trên bản đồ lớn và neo nhãn phía trên đỉnh bán kính bãi (`y - r`) để bản đồ không lặp 4–5 dòng chữ giống hệt nhau và không che chấm đỏ quái; từng con quái sống vẫn hiện đủ chấm đỏ riêng.
+  - Trên điện thoại ngang (`max-height: 560px`), xếp khối chữ bản đồ nhỏ (tên khu, tọa độ, `"Chạm: bản đồ lớn"`) bên trái canvas `120×80` và kéo `#top` lên `top: 4px` để tổng chiều cao hộp bản đồ chỉ `84px` (`y = 52..136px`), hoàn toàn không đè cụm nút chiêu `.sk` kể cả khi mở đủ 3 đại đạo (`s4/s5` ở `y = 136px`).
+  - Rút gọn tên khu cổng ngoài tầm nhìn trên bản đồ nhỏ về 2 chữ cuối khi vượt `44%` chiều rộng canvas (vd `"Hàn Uyên Tuyết Nguyên"` -> `"Tuyết Nguyên"`, khớp ảnh mẫu `7-ban-do-nho.png`) và đặt giới hạn `maxTextW` để không bị cắt trên khung `120×80`.
+  - Khi hai mức khung hình gộp cùng số nguyên, ưu tiên giữ nhãn `"Vừa"` để mức mặc định luôn nhất quán, còn giá trị ưa thích của người chơi (`preferredZoomLevel` lưu ở `lkk.khung`) vẫn giữ nguyên khi đi qua khu nhỏ (`bt_nhai`) rồi quay lại khu lớn (`bt_thon`).
+- Đề xuất, chờ thầy: kiểm đợt 1 và ảnh trong `../../xem-thu-map/T20-dot1/` trước khi sang đợt 2.
+
 ## 2026-12-23, T06 (sửa sau kiểm đợt 3), Gemini Neon, Chờ duyệt
 - Đã làm: sửa lỗi trên điện thoại chạm biển chỉ đường ở nửa trái màn hình bị vùng cần điều khiển `#stick` nuốt sự kiện và không mở bảng:
   - Tách chung hàm `handleSignpostTap(clientX, clientY)` trong `src/ui/input.ts` dùng cho cả `#hit` và `#stick` (không chép lại).

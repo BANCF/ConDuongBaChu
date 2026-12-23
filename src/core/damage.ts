@@ -5,6 +5,7 @@ import { sealCount } from '../combat/seals';
 import { playSound } from './audio';
 import { BODY_Y } from './constants';
 import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
+import { emit } from './events';
 import { isNarrow } from './env';
 import { headHeight } from './foes';
 import { clamp, dist, rand } from './math';
@@ -346,6 +347,7 @@ export function hurtHero(d: number) {
     return;
   }
   game.lastCombatT = game.t;
+  emit('hurt');
   d = (d * d) / (d + p.df * (p.form > 0 ? 1.2 : 1) * (p.steel > 0 ? 1.8 : 1));
   if (p.shieldHp > 0) {
     const u = Math.min(p.shieldHp, d);

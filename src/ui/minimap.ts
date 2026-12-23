@@ -1,38 +1,47 @@
-// Bản đồ nhỏ góc phải trên: hiện cổng, vùng an toàn, người chơi và chừa chỗ cho mục tiêu nhiệm vụ.
-import { WATER_MASK } from '../assets';
+// Bản đồ nhỏ góc phải trên: hình thật thu nhỏ quanh người chơi, chấm người/quái/cổng, bấm mở bản đồ lớn.
 import { $ } from '../core/env';
-import { checkGateNeed } from '../core/packs';
+import { clamp } from '../core/math';
 import { game } from '../core/state';
-import { world } from '../core/world';
-import { PAD_X, PAD_Y, UNIT, worldPxH, worldPxW } from '../render/view';
+import { getZone, world } from '../core/world';
 import type { MinimapMarker, Zone } from '../types';
+import { drawMapDots, getZoneMapSurface, releaseZoneMapSurface, type MapDotRecord } from './ban-do-nen';
 
-const HOUSE_PREFIXES = new Set([
-  'p/thall',
-  'p/tsmith',
-  'p/tteahouse',
-  'p/tinn',
-  'p/thut',
-  'p/thome',
-  'p/tbarn',
-  'p/tstable',
-  'p/ttavern',
-]);
+/** Bề ngang vùng nhìn logic quanh người chơi trên bản đồ nhỏ */
+export const MINIMAP_VIEW_W = 790;
 
 let wrapEl: HTMLElement | null = null;
 let toggleBtn: HTMLButtonElement | null = null;
 let boxEl: HTMLElement | null = null;
+let nameEl: HTMLElement | null = null;
+let coordEl: HTMLElement | null = null;
+let hintEl: HTMLElement | null = null;
 let canvasEl: HTMLCanvasElement | null = null;
 let ctx: CanvasRenderingContext2D | null = null;
 
 let extraMarkers: MinimapMarker[] = [];
 let openOnPortrait = false;
-let cacheKey = '';
-let cacheCanvas: HTMLCanvasElement | null = null;
 let lastLayoutKey = '';
+let onOpenBigMap: (() => void) | null = null;
+let lastState: {
+  zoneId: string;
+  cw: number;
+  ch: number;
+  vx: number;
+  vy: number;
+  scale: number;
+  dots: MapDotRecord[];
+} | null = null;
 
 export function setMinimapMarkers(markers: MinimapMarker[]): void {
   extraMarkers = markers;
+}
+
+export function setMinimapOpenHandler(handler: () => void): void {
+  onOpenBigMap = handler;
+}
+
+export function getMinimapState() {
+  return lastState;
 }
 
 function isPortraitPhone(): boolean {
@@ -43,14 +52,26 @@ function isCompactLandscape(): boolean {
   return window.innerHeight <= 560 && window.innerWidth > window.innerHeight;
 }
 
-function targetCanvasSize(): [number, number] {
-  if (isCompactLandscape()) {
-    return [96, 56];
+/** Cỡ phần hình bản đồ nhỏ theo docs/30: 236×190 (>=1600), 190×150 (<1600), 120×80 (điện thoại ngang). */
+export function targetMinimapSize(innerW = window.innerWidth, innerH = window.innerHeight): [number, number] {
+  if (innerH <= 560 && innerW > innerH) {
+    return [120, 80];
   }
-  if (isPortraitPhone()) {
-    return [144, 108];
+  if (innerW >= 1600) {
+    return [236, 190];
   }
-  return [156, 114];
+  return [190, 150];
+}
+
+/** Tính khung nhìn logic của bản đồ nhỏ quanh (px, py), dừng ở bìa khu để không lộ khoảng đen. */
+export function computeMinimapWindow(zone: Zone, px: number, py: number, cw: number, ch: number) {
+  const viewW0 = Math.min(MINIMAP_VIEW_W, zone.w);
+  const scale = Math.max(cw / viewW0, cw / zone.w, ch / zone.h);
+  const viewW = cw / scale;
+  const viewH = ch / scale;
+  const vx = clamp(px - viewW / 2, 0, Math.max(0, zone.w - viewW));
+  const vy = clamp(py - viewH / 2, 0, Math.max(0, zone.h - viewH));
+  return { vx, vy, viewW, viewH, scale };
 }
 
 function syncToggleUi(): void {
@@ -61,149 +82,76 @@ function syncToggleUi(): void {
   toggleBtn.hidden = !portrait;
   const open = !portrait || openOnPortrait;
   wrapEl.classList.toggle('open', open);
+  wrapEl.classList.toggle('compact', isCompactLandscape());
   toggleBtn.setAttribute('aria-expanded', String(open));
   toggleBtn.textContent = open ? 'Ẩn bản đồ' : 'Bản đồ';
 }
 
-/** Đặt bản đồ nhỏ luôn ngay dưới thanh nút #top để không đè Tự ngắm, Âm, Tạm dừng. */
+/** Đặt bản đồ nhỏ luôn ngay dưới thanh nút #top để không đè Tự ngắm, Âm, Tạm dừng hay nút chiêu. */
 export function placeMinimap(): void {
   if (!wrapEl || !canvasEl) {
     return;
   }
   syncToggleUi();
-  const [cw, ch] = targetCanvasSize();
+  const [cw, ch] = targetMinimapSize();
   if (canvasEl.width !== cw || canvasEl.height !== ch) {
     canvasEl.width = cw;
     canvasEl.height = ch;
-    cacheKey = '';
   }
   const topBar = $('#top') as HTMLElement | null;
   if (topBar) {
     const rect = topBar.getBoundingClientRect();
     if (rect.height > 0) {
-      wrapEl.style.top = `${Math.ceil(rect.bottom + 6)}px`;
+      const gap = isCompactLandscape() ? 4 : 6;
+      wrapEl.style.top = `${Math.ceil(rect.bottom + gap)}px`;
     }
   }
   lastLayoutKey = `${window.innerWidth}x${window.innerHeight}:${wrapEl.style.top}`;
-}
-
-function mapTransform(zone: Zone, cw: number, ch: number) {
-  const pad = 6;
-  const scale = Math.min((cw - pad * 2) / zone.w, (ch - pad * 2) / zone.h);
-  const ox = (cw - zone.w * scale) / 2;
-  const oy = (ch - zone.h * scale) / 2;
-  return { scale, ox, oy };
-}
-
-function buildZoneCache(zone: Zone, cw: number, ch: number): HTMLCanvasElement {
-  const bgKey = zone.bg ?? zone.id;
-  const wb = WATER_MASK[bgKey];
-  const key = `${zone.id}:${cw}x${ch}:${wb ? 1 : 0}`;
-  if (cacheCanvas && cacheKey === key) {
-    return cacheCanvas;
-  }
-  const off = document.createElement('canvas');
-  off.width = cw;
-  off.height = ch;
-  const g = off.getContext('2d');
-  if (!g) {
-    return off;
-  }
-  const dark = zone.amb !== undefined;
-  g.fillStyle = '#140f1e';
-  g.fillRect(0, 0, cw, ch);
-
-  const { scale, ox, oy } = mapTransform(zone, cw, ch);
-  const mw = zone.w * scale;
-  const mh = zone.h * scale;
-
-  // nền khu
-  g.fillStyle = dark ? '#1a2438' : '#35495e';
-  g.fillRect(ox, oy, mw, mh);
-
-  // mặt nạ nước (hồ băng, suối, cầu gỗ bắc qua)
-  if (wb) {
-    const pxW = worldPxW(zone.w);
-    const pxH = worldPxH(zone.h);
-    const cols = pxW >> 3;
-    const step = 2;
-    g.fillStyle = dark ? '#0f2c48' : '#20638c';
-    for (let py = Math.floor(oy); py < Math.ceil(oy + mh); py += step) {
-      const ly = (py - oy) / scale;
-      const Y = Math.floor(PAD_Y + ly * UNIT);
-      if (Y < 0 || Y >= pxH) {
-        continue;
-      }
-      const row = (Y >> 3) * cols;
-      for (let px = Math.floor(ox); px < Math.ceil(ox + mw); px += step) {
-        const lx = (px - ox) / scale;
-        const X = Math.floor(PAD_X + lx * UNIT);
-        if (X < 0 || X >= pxW) {
-          continue;
-        }
-        const idx = row + (X >> 3);
-        if ((wb[idx >> 3] >> (7 - (idx & 7))) & 1) {
-          g.fillRect(px, py, step, step);
-        }
-      }
-    }
-  }
-
-  // nhà trong thôn
-  g.fillStyle = '#8b745d';
-  for (const pr of zone.props) {
-    if (!HOUSE_PREFIXES.has(pr.f)) {
-      continue;
-    }
-    const sx = ox + pr.x * scale;
-    const sy = oy + pr.y * scale;
-    g.fillRect(Math.round(sx - 2.5), Math.round(sy - 2), 5, 4);
-  }
-
-  // vùng an toàn
-  if (zone.safe) {
-    const sx = ox + zone.safe.x * scale;
-    const sy = oy + zone.safe.y * scale;
-    const sr = zone.safe.r * scale;
-    g.beginPath();
-    g.arc(sx, sy, sr, 0, Math.PI * 2);
-    g.fillStyle = 'rgba(116, 212, 160, 0.22)';
-    g.fill();
-    g.lineWidth = 1.25;
-    g.strokeStyle = '#74d4a0';
-    g.stroke();
-  }
-
-  // viền khu
-  g.strokeStyle = '#8a6236';
-  g.lineWidth = 1;
-  g.strokeRect(ox + 0.5, oy + 0.5, mw - 1, mh - 1);
-
-  cacheCanvas = off;
-  cacheKey = key;
-  return off;
 }
 
 export function initMinimap(): void {
   wrapEl = $('#minimap') as HTMLElement | null;
   toggleBtn = $('#bMap') as HTMLButtonElement | null;
   boxEl = $('#minimapBox') as HTMLElement | null;
+  nameEl = $('#minimapName') as HTMLElement | null;
+  coordEl = $('#minimapCoord') as HTMLElement | null;
+  hintEl = $('#minimapHint') as HTMLElement | null;
   canvasEl = $('#minimapCv') as HTMLCanvasElement | null;
   ctx = canvasEl ? canvasEl.getContext('2d') : null;
 
   if (toggleBtn) {
+    toggleBtn.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+    });
     toggleBtn.onclick = (e) => {
       openOnPortrait = !openOnPortrait;
       syncToggleUi();
       (e.currentTarget as HTMLButtonElement).blur();
     };
   }
+  if (boxEl) {
+    // Chặn pointerdown không cho rơi xuống #hit hay #stick, rồi mở bản đồ lớn
+    boxEl.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      onOpenBigMap?.();
+    });
+    boxEl.addEventListener('keydown', (e) => {
+      if (e.code === 'Enter' || e.code === 'Space') {
+        e.preventDefault();
+        onOpenBigMap?.();
+      }
+    });
+  }
   window.addEventListener('resize', placeMinimap);
   placeMinimap();
 }
 
 export function invalidateMinimap(): void {
-  cacheKey = '';
+  releaseZoneMapSurface();
   placeMinimap();
 }
 
@@ -214,10 +162,12 @@ export function drawMinimap(): void {
   const active = !!game && game.mode === 'world' && !!world.zone;
   wrapEl.hidden = !active;
   if (!active || !world.zone) {
+    lastState = null;
     return;
   }
   const topBar = $('#top') as HTMLElement | null;
-  const expectedTop = topBar ? `${Math.ceil(topBar.getBoundingClientRect().bottom + 6)}px` : '';
+  const gap = isCompactLandscape() ? 4 : 6;
+  const expectedTop = topBar ? `${Math.ceil(topBar.getBoundingClientRect().bottom + gap)}px` : '';
   const layoutKey = `${window.innerWidth}x${window.innerHeight}:${expectedTop}`;
   if (layoutKey !== lastLayoutKey) {
     placeMinimap();
@@ -227,80 +177,44 @@ export function drawMinimap(): void {
   }
 
   const zone = world.zone;
+  if (nameEl && nameEl.textContent !== zone.name) {
+    nameEl.textContent = zone.name;
+  }
+  const coordText = `${Math.round(game.p.x / 8)}, ${Math.round(game.p.y / 8)}`;
+  if (coordEl && coordEl.textContent !== coordText) {
+    coordEl.textContent = coordText;
+  }
+  const touch = document.body.classList.contains('touch');
+  const hintText = touch ? 'Chạm: bản đồ lớn' : 'M: bản đồ lớn';
+  if (hintEl && hintEl.textContent !== hintText) {
+    hintEl.textContent = hintText;
+  }
+
   const cw = canvasEl.width;
   const ch = canvasEl.height;
-  const bg = buildZoneCache(zone, cw, ch);
+  const surf = getZoneMapSurface(zone);
+  const { vx, vy, viewW, viewH, scale } = computeMinimapWindow(zone, game.p.x, game.p.y, cw, ch);
+
+  ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, cw, ch);
-  ctx.drawImage(bg, 0, 0);
+  ctx.drawImage(surf.canvas, vx * surf.scale, vy * surf.scale, viewW * surf.scale, viewH * surf.scale, 0, 0, cw, ch);
 
-  const { scale, ox, oy } = mapTransform(zone, cw, ch);
+  const dots = drawMapDots(
+    ctx,
+    zone,
+    {
+      toX: (lx) => (lx - vx) * scale,
+      toY: (ly) => (ly - vy) * scale,
+      cw,
+      ch,
+    },
+    {
+      dotScale: cw <= 130 ? 0.85 : 1,
+      edgeGates: true,
+      getZoneName: (id) => getZone(id)?.name ?? id,
+      extraMarkers,
+    },
+  );
 
-  // cổng nối khu khác
-  for (const gate of zone.gates) {
-    const gx = ox + gate.x * scale;
-    const gy = oy + gate.y * scale;
-    const locked = checkGateNeed(gate.need) !== null;
-    ctx.save();
-    ctx.translate(gx, gy);
-    ctx.rotate(Math.PI / 4);
-    ctx.fillStyle = locked ? '#e2644e' : '#78ecff';
-    ctx.strokeStyle = '#140f1e';
-    ctx.lineWidth = 1.5;
-    ctx.fillRect(-3.5, -3.5, 7, 7);
-    ctx.strokeRect(-3.5, -3.5, 7, 7);
-    ctx.restore();
-  }
-
-  // mục tiêu nhiệm vụ / nhân vật phụ (chừa sẵn cho T07, T08)
-  const allMarkers = [...(game.markers ?? []), ...extraMarkers];
-  for (const m of allMarkers) {
-    const mx = ox + m.x * scale;
-    const my = oy + m.y * scale;
-    if (m.kind === 'quest') {
-      const pulse = 3 + Math.sin((game.t || 0) * 5) * 0.8;
-      ctx.save();
-      ctx.translate(mx, my);
-      ctx.rotate(Math.PI / 4);
-      ctx.fillStyle = m.color ?? '#ffd866';
-      ctx.strokeStyle = '#140f1e';
-      ctx.lineWidth = 1.25;
-      ctx.fillRect(-pulse, -pulse, pulse * 2, pulse * 2);
-      ctx.strokeRect(-pulse, -pulse, pulse * 2, pulse * 2);
-      ctx.restore();
-    } else if (m.kind === 'npc') {
-      ctx.beginPath();
-      ctx.arc(mx, my, 2.8, 0, Math.PI * 2);
-      ctx.fillStyle = m.color ?? '#72f2c8';
-      ctx.fill();
-      ctx.strokeStyle = '#140f1e';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.arc(mx, my, 3.2, 0, Math.PI * 2);
-      ctx.strokeStyle = m.color ?? '#e0b064';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-    }
-  }
-
-  // vị trí người chơi và hướng nhìn
-  const px = ox + game.p.x * scale;
-  const py = oy + game.p.y * scale;
-  const aim = game.p.aim || 0;
-  ctx.beginPath();
-  ctx.moveTo(px + Math.cos(aim) * 6.5, py + Math.sin(aim) * 6.5);
-  ctx.lineTo(px + Math.cos(aim + 2.3) * 3.5, py + Math.sin(aim + 2.3) * 3.5);
-  ctx.lineTo(px + Math.cos(aim - 2.3) * 3.5, py + Math.sin(aim - 2.3) * 3.5);
-  ctx.closePath();
-  ctx.fillStyle = '#e0b064';
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.arc(px, py, 3.2, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffffff';
-  ctx.fill();
-  ctx.strokeStyle = '#140f1e';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
+  lastState = { zoneId: zone.id, cw, ch, vx, vy, scale, dots };
 }

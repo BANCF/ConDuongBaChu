@@ -172,6 +172,8 @@ export interface Foe extends Point {
   retreat?: boolean;
   /** thời gian đã chạy về bãi để tránh kẹt vô hạn */
   retreatT?: number;
+  /** mã loại quái mở rộng (vd: đầu đàn soi_dau_dan từ đợt 3) */
+  loai?: string;
 }
 
 /** Mục tiêu có thể là quái thật hoặc một điểm trước mặt (none = 1) */
@@ -306,6 +308,39 @@ export interface MinimapMarker {
   label?: string;
 }
 
+/** Người chơi khác trong cùng khu (chừa sẵn cho O04) */
+export interface OtherPlayer extends Point {
+  id: string;
+  name?: string;
+}
+
+/** Dân làng, trẻ con hoặc thú chạy cảnh (chỉ vẽ và hiện chấm trên bản đồ) */
+export interface Folk {
+  art: string;
+  kind: 'dan' | 'tre' | 'thu';
+  path: [number, number][];
+  wait: [number, number];
+  shy?: number;
+}
+
+/** Nhà lớn hoặc địa điểm có tên hiện trên bản đồ lớn */
+export interface ZonePlace {
+  name: string;
+  x: number;
+  y: number;
+}
+
+/** Nhân vật có tên đặt trong khu */
+export interface ZoneNpc {
+  id: string;
+  x: number;
+  y: number;
+  need?: Need;
+  /** tên và vai trò (dùng khi hiện trên bản đồ lớn trước T07 hoặc trong bài kiểm) */
+  name?: string;
+  role?: string;
+}
+
 export interface GameState {
   mode: GameMode;
   t: number;
@@ -346,6 +381,8 @@ export interface GameState {
   inSafe?: boolean;
   /** điểm đánh dấu nhiệm vụ / nhân vật phụ hiện trên bản đồ nhỏ */
   markers?: MinimapMarker[];
+  /** người chơi khác trong khu (chừa sẵn cho O04) */
+  others?: OtherPlayer[];
   [k: string]: any;
 }
 
@@ -395,6 +432,8 @@ export interface Pack {
   scale?: number;
   /** giây để hồi lại một con */
   every: number;
+  /** mã loại quái mở rộng (đợt 3) */
+  loai?: string;
 }
 
 /** Cổng nối sang khu khác */
@@ -427,7 +466,9 @@ export interface Zone {
   /** chỗ hiện ra lần đầu */
   spawn: Point;
   gates: ZoneGate[];
-  npcs: { id: string; x: number; y: number; need?: Need }[];
+  npcs: ZoneNpc[];
+  folk: Folk[];
+  places: ZonePlace[];
   packs: Pack[];
   pickups: { item: string; x: number; y: number; every: number }[];
   spots: { id: string; x: number; y: number; r: number }[];

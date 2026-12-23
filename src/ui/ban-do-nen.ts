@@ -1,0 +1,459 @@
+// Dựng ảnh nền thật thu nhỏ của khu (dùng chung cho bản đồ nhỏ và bản đồ lớn) và vẽ chấm theo chuẩn docs/30.
+import { ATLAS, IMAGES } from '../assets';
+import { checkGateNeed } from '../core/packs';
+import { game } from '../core/state';
+import { world } from '../core/world';
+import { PAD_X, PAD_Y, UNIT } from '../render/view';
+import type { MinimapMarker, Zone } from '../types';
+
+export const MAP_SURFACE_SCALE = 0.8;
+
+export const MAP_COLORS = {
+  player: '#ffffff',
+  npc: '#ffd84a',
+  folk: '#d9b23c',
+  foe: '#ff5a4a',
+  gate: '#78ecff',
+  gateLocked: '#e2644e',
+  quest: '#7dff8a',
+  other: '#6fb4ff',
+  safe: '#7dff8a',
+  ink: '#140f1e',
+} as const;
+
+export interface ZoneMapSurface {
+  key: string;
+  zoneId: string;
+  canvas: HTMLCanvasElement;
+  w: number;
+  h: number;
+  scale: number;
+  buildMs: number;
+  propCount: number;
+}
+
+export interface MapDotRecord {
+  kind: 'player' | 'npc' | 'folk' | 'foe' | 'boss' | 'gate' | 'quest' | 'other';
+  id?: string;
+  x: number;
+  y: number;
+  mx: number;
+  my: number;
+  color: string;
+  radius: number;
+  inView: boolean;
+}
+
+export interface MapTransform {
+  toX: (lx: number) => number;
+  toY: (ly: number) => number;
+  cw: number;
+  ch: number;
+}
+
+export interface DrawDotsOptions {
+  /** Hệ số phóng cỡ chấm (1 cho bản đồ nhỏ, ~1.25 cho bản đồ lớn) */
+  dotScale?: number;
+  /** Có vẽ mũi tên chỉ cổng ngoài tầm nhìn không (chỉ bản đồ nhỏ) */
+  edgeGates?: boolean;
+  /** Hàm lấy tên khu đích để ghi cạnh mũi tên cổng ngoài tầm nhìn */
+  getZoneName?: (zoneId: string) => string;
+  extraMarkers?: MinimapMarker[];
+}
+
+let cachedSurface: ZoneMapSurface | null = null;
+let surfaceBuildCount = 0;
+let lastBuildMs = 0;
+
+/** Giải phóng canvas nền khu khi rời khu để bộ nhớ không tăng dần. */
+export function releaseZoneMapSurface(): void {
+  if (cachedSurface) {
+    cachedSurface.canvas.width = 0;
+    cachedSurface.canvas.height = 0;
+    cachedSurface = null;
+  }
+}
+
+export function getZoneMapStats() {
+  return {
+    cachedZoneId: cachedSurface?.zoneId ?? null,
+    cachedKey: cachedSurface?.key ?? null,
+    cachedSize: cachedSurface ? [cachedSurface.w, cachedSurface.h] : null,
+    lastBuildMs,
+    buildCount: surfaceBuildCount,
+  };
+}
+
+/** Dựng một lần ảnh khu thu nhỏ (ảnh nền + nhà, cây trong props); dùng chung cho bản đồ nhỏ và lớn. */
+export function getZoneMapSurface(zone: Zone): ZoneMapSurface {
+  const bgKey = zone.bg ?? zone.id;
+  const bgImg = IMAGES[bgKey];
+  const atlasImg = IMAGES.atlas;
+  const props = world.zone?.id === zone.id && world.props.length > 0 ? world.props : zone.props;
+  const key = `${zone.id}:${bgKey}:${bgImg ? 1 : 0}:${atlasImg ? 1 : 0}:${props.length}`;
+  if (cachedSurface && cachedSurface.key === key) {
+    return cachedSurface;
+  }
+
+  releaseZoneMapSurface();
+
+  const t0 = performance.now();
+  const scale = MAP_SURFACE_SCALE;
+  const cw = Math.max(1, Math.round(zone.w * scale));
+  const ch = Math.max(1, Math.round(zone.h * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = cw;
+  canvas.height = ch;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = zone.amb !== undefined ? '#162033' : '#2d3f52';
+    ctx.fillRect(0, 0, cw, ch);
+
+    if (bgImg) {
+      const srcW = Math.round(zone.w * UNIT);
+      const srcH = Math.round(zone.h * UNIT);
+      ctx.drawImage(bgImg, PAD_X, PAD_Y, srcW, srcH, 0, 0, cw, ch);
+    }
+
+    if (atlasImg && props.length > 0) {
+      const sorted = [...props].sort((a, b) => a.y - b.y);
+      const spriteScale = scale / UNIT;
+      for (const pr of sorted) {
+        const frame = ATLAS[pr.f];
+        if (!frame) {
+          continue;
+        }
+        const [fx, fy, fw, fh, ax, ay] = frame;
+        const dw = fw * spriteScale;
+        const dh = fh * spriteScale;
+        const px = pr.x * scale;
+        const py = pr.y * scale;
+        if (pr.fx) {
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.scale(-1, 1);
+          ctx.drawImage(atlasImg, fx, fy, fw, fh, -ax * spriteScale, -ay * spriteScale, dw, dh);
+          ctx.restore();
+        } else {
+          ctx.drawImage(atlasImg, fx, fy, fw, fh, px - ax * spriteScale, py - ay * spriteScale, dw, dh);
+        }
+      }
+    }
+
+    if (zone.amb !== undefined) {
+      ctx.fillStyle = 'rgba(12, 22, 42, 0.24)';
+      ctx.fillRect(0, 0, cw, ch);
+    }
+  }
+
+  const buildMs = Math.round((performance.now() - t0) * 100) / 100;
+  lastBuildMs = buildMs;
+  surfaceBuildCount += 1;
+  cachedSurface = {
+    key,
+    zoneId: zone.id,
+    canvas,
+    w: cw,
+    h: ch,
+    scale,
+    buildMs,
+    propCount: props.length,
+  };
+  return cachedSurface;
+}
+
+function drawCircleDot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string, strokeW = 1.2): void {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.strokeStyle = MAP_COLORS.ink;
+  ctx.lineWidth = strokeW;
+  ctx.stroke();
+}
+
+function drawGateDiamond(ctx: CanvasRenderingContext2D, x: number, y: number, half: number, fill: string): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = fill;
+  ctx.strokeStyle = MAP_COLORS.ink;
+  ctx.lineWidth = 1.5;
+  ctx.fillRect(-half, -half, half * 2, half * 2);
+  ctx.strokeRect(-half, -half, half * 2, half * 2);
+  ctx.restore();
+}
+
+function drawQuestBang(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number): void {
+  const topY = y - 10 * scale;
+  ctx.save();
+  ctx.font = `800 ${Math.round(13 * scale)}px "Be Vietnam Pro", system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = MAP_COLORS.ink;
+  ctx.strokeText('!', x, topY);
+  ctx.fillStyle = MAP_COLORS.quest;
+  ctx.fillText('!', x, topY);
+  ctx.restore();
+}
+
+function drawPlayerArrow(ctx: CanvasRenderingContext2D, x: number, y: number, aim: number, scale: number): void {
+  const s = 5.4 * scale;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(aim);
+  ctx.beginPath();
+  ctx.moveTo(s * 1.25, 0);
+  ctx.lineTo(-s * 0.85, s * 0.72);
+  ctx.lineTo(-s * 0.42, 0);
+  ctx.lineTo(-s * 0.85, -s * 0.72);
+  ctx.closePath();
+  ctx.fillStyle = MAP_COLORS.player;
+  ctx.fill();
+  ctx.strokeStyle = MAP_COLORS.ink;
+  ctx.lineWidth = 1.6;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  ctx.restore();
+}
+
+function shortGateLabel(ctx: CanvasRenderingContext2D, fullName: string, maxWidth: number): string {
+  if (ctx.measureText(fullName).width <= maxWidth) {
+    return fullName;
+  }
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length > 2) {
+    return parts.slice(-2).join(' ');
+  }
+  return fullName;
+}
+
+function drawEdgeGatePointer(
+  ctx: CanvasRenderingContext2D,
+  gx: number,
+  gy: number,
+  cw: number,
+  ch: number,
+  color: string,
+  destName: string,
+): void {
+  const cx = cw / 2;
+  const cy = ch / 2;
+  const dx = gx - cx;
+  const dy = gy - cy;
+  if (Math.hypot(dx, dy) < 1) {
+    return;
+  }
+  const margin = 8;
+  const rx = cw / 2 - margin;
+  const ry = ch / 2 - margin;
+  const tx = dx !== 0 ? rx / Math.abs(dx) : Infinity;
+  const ty = dy !== 0 ? ry / Math.abs(dy) : Infinity;
+  const t = Math.min(tx, ty);
+  const ex = cx + dx * t;
+  const ey = cy + dy * t;
+  const angle = Math.atan2(dy, dx);
+
+  ctx.save();
+  ctx.translate(ex, ey);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(5, 0);
+  ctx.lineTo(-4, 4);
+  ctx.lineTo(-4, -4);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.strokeStyle = MAP_COLORS.ink;
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  ctx.restore();
+
+  if (!destName || cw < 110) {
+    return;
+  }
+  ctx.save();
+  const fontSize = cw <= 130 ? 10 : 11;
+  ctx.font = `700 ${fontSize}px "Be Vietnam Pro", system-ui, sans-serif`;
+  const label = shortGateLabel(ctx, destName, cw * 0.44);
+  const pad = 4;
+  const maxTextW = Math.max(24, cw - pad * 2 - 14);
+  const tw = Math.min(ctx.measureText(label).width, maxTextW);
+  let lx = ex - Math.cos(angle) * 8 - tw / 2;
+  let ly = ey - Math.sin(angle) * 8;
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    lx = dx > 0 ? ex - 7 - tw : ex + 7;
+    ly = ey;
+  } else {
+    lx = ex - tw / 2;
+    ly = dy > 0 ? ey - 11 : ey + 11;
+  }
+  lx = Math.max(pad, Math.min(cw - pad - tw, lx));
+  ly = Math.max(10, Math.min(ch - 8, ly));
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = MAP_COLORS.ink;
+  ctx.strokeText(label, lx, ly, maxTextW);
+  ctx.fillStyle = color;
+  ctx.fillText(label, lx, ly, maxTextW);
+  ctx.restore();
+}
+
+/** Vẽ tất cả các chấm (dân làng, quái, người chơi khác, nhân vật có tên, nhiệm vụ, cổng, người chơi) theo đúng bảng docs/30. */
+export function drawMapDots(
+  ctx: CanvasRenderingContext2D,
+  zone: Zone,
+  tr: MapTransform,
+  opts: DrawDotsOptions = {},
+): MapDotRecord[] {
+  const ds = opts.dotScale ?? 1;
+  const records: MapDotRecord[] = [];
+  const inRect = (mx: number, my: number, pad = 2) => mx >= -pad && mx <= tr.cw + pad && my >= -pad && my <= tr.ch + pad;
+
+  // 1. Dân làng (vàng sẫm nhỏ)
+  for (let i = 0; i < (zone.folk?.length ?? 0); i++) {
+    const f = zone.folk[i];
+    const pt = f.path[0];
+    if (!pt) {
+      continue;
+    }
+    const mx = tr.toX(pt[0]);
+    const my = tr.toY(pt[1]);
+    const r = 2.2 * ds;
+    const vis = inRect(mx, my, 4);
+    if (vis) {
+      drawCircleDot(ctx, mx, my, r, MAP_COLORS.folk, 1);
+    }
+    records.push({ kind: 'folk', id: `folk_${i}`, x: pt[0], y: pt[1], mx, my, color: MAP_COLORS.folk, radius: r, inView: vis });
+  }
+
+  // 2. Quái đang sống (đỏ; đầu đàn và trùm to gấp rưỡi)
+  for (let i = 0; i < (game?.foes?.length ?? 0); i++) {
+    const e = game.foes[i];
+    if (e.dead || e.k === 'coc') {
+      continue;
+    }
+    const big = e.k === 'boss' || e.loai === 'soi_dau_dan';
+    const mx = tr.toX(e.x);
+    const my = tr.toY(e.y);
+    const r = (big ? 3.9 : 2.6) * ds;
+    const vis = inRect(mx, my, 6);
+    if (vis) {
+      drawCircleDot(ctx, mx, my, r, MAP_COLORS.foe, big ? 1.5 : 1.1);
+    }
+    records.push({
+      kind: big ? 'boss' : 'foe',
+      id: e.packId ?? `foe_${i}`,
+      x: e.x,
+      y: e.y,
+      mx,
+      my,
+      color: MAP_COLORS.foe,
+      radius: r,
+      inView: vis,
+    });
+  }
+
+  // 3. Người chơi khác (xanh dương, chừa cho O04)
+  for (const o of game?.others ?? []) {
+    const mx = tr.toX(o.x);
+    const my = tr.toY(o.y);
+    const r = 3.1 * ds;
+    const vis = inRect(mx, my, 6);
+    if (vis) {
+      drawCircleDot(ctx, mx, my, r, MAP_COLORS.other, 1.2);
+    }
+    records.push({ kind: 'other', id: o.id, x: o.x, y: o.y, mx, my, color: MAP_COLORS.other, radius: r, inView: vis });
+  }
+
+  // 4. Nhân vật có tên (vàng to)
+  for (const npc of zone.npcs ?? []) {
+    if (checkGateNeed(npc.need) !== null) {
+      continue;
+    }
+    const mx = tr.toX(npc.x);
+    const my = tr.toY(npc.y);
+    const r = 3.6 * ds;
+    const vis = inRect(mx, my, 6);
+    if (vis) {
+      drawCircleDot(ctx, mx, my, r, MAP_COLORS.npc, 1.3);
+    }
+    records.push({ kind: 'npc', id: npc.id, x: npc.x, y: npc.y, mx, my, color: MAP_COLORS.npc, radius: r, inView: vis });
+  }
+
+  // 5. Cổng (thoi xanh; ngoài tầm nhìn bản đồ nhỏ thì mũi tên ở mép kèm tên khu)
+  for (const gate of zone.gates) {
+    const mx = tr.toX(gate.x);
+    const my = tr.toY(gate.y);
+    const locked = checkGateNeed(gate.need) !== null;
+    const col = locked ? MAP_COLORS.gateLocked : MAP_COLORS.gate;
+    const half = 3.8 * ds;
+    const inside = mx >= 6 && mx <= tr.cw - 6 && my >= 6 && my <= tr.ch - 6;
+    if (inside) {
+      drawGateDiamond(ctx, mx, my, half, col);
+    } else if (opts.edgeGates) {
+      const destName = opts.getZoneName ? opts.getZoneName(gate.to) : gate.to;
+      drawEdgeGatePointer(ctx, mx, my, tr.cw, tr.ch, col, destName);
+    }
+    records.push({ kind: 'gate', id: gate.id, x: gate.x, y: gate.y, mx, my, color: col, radius: half, inView: inside });
+  }
+
+  // 6. Đánh dấu nhiệm vụ / mục tiêu (dấu ! xanh lá trên đầu chấm người)
+  const allMarkers = [...(game?.markers ?? []), ...(opts.extraMarkers ?? [])];
+  for (const m of allMarkers) {
+    const mx = tr.toX(m.x);
+    const my = tr.toY(m.y);
+    const vis = inRect(mx, my, 12);
+    if (vis) {
+      if (m.kind === 'quest') {
+        drawQuestBang(ctx, mx, my, ds);
+      } else if (m.kind === 'npc') {
+        drawCircleDot(ctx, mx, my, 3.6 * ds, m.color ?? MAP_COLORS.npc, 1.3);
+      } else {
+        ctx.beginPath();
+        ctx.arc(mx, my, 3.4 * ds, 0, Math.PI * 2);
+        ctx.strokeStyle = m.color ?? '#e0b064';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    }
+    records.push({
+      kind: m.kind === 'npc' ? 'npc' : 'quest',
+      id: m.label,
+      x: m.x,
+      y: m.y,
+      mx,
+      my,
+      color: m.kind === 'quest' ? MAP_COLORS.quest : (m.color ?? MAP_COLORS.npc),
+      radius: 3.6 * ds,
+      inView: vis,
+    });
+  }
+
+  // 7. Người chơi (mũi tên trắng xoay theo hướng nhìn)
+  if (game?.p) {
+    const mx = tr.toX(game.p.x);
+    const my = tr.toY(game.p.y);
+    const vis = inRect(mx, my, 10);
+    if (vis) {
+      drawPlayerArrow(ctx, mx, my, game.p.aim || 0, ds);
+    }
+    records.push({
+      kind: 'player',
+      id: 'hero',
+      x: game.p.x,
+      y: game.p.y,
+      mx,
+      my,
+      color: MAP_COLORS.player,
+      radius: 5.4 * ds,
+      inView: vis,
+    });
+  }
+
+  return records;
+}

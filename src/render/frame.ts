@@ -64,11 +64,24 @@ export function drawFrame() {
     const mb = isNarrow() ? 70 : 20;
     const worldW = worldPxW(world.w);
     const worldH = worldPxH(world.h);
-    X = worldW > viewW ? clamp(X, 40, worldW - viewW - 40) : (worldW - viewW) / 2;
-    Y = worldH > viewH ? clamp(Y, 30, worldH - viewH - 30 + mb) : (worldH - viewH) / 2;
+    const padX = Math.min(40, Math.max(0, Math.floor((worldW - viewW) / 2)));
+    const padY = Math.min(30, Math.max(0, Math.floor((worldH - viewH) / 2)));
+    const maxY = Math.max(padY, Math.min(worldH - viewH, worldH - viewH - 30 + mb));
+    X = worldW > viewW ? clamp(X, padX, Math.max(padX, worldW - viewW - padX)) : (worldW - viewW) / 2;
+    Y = worldH > viewH ? clamp(Y, padY, maxY) : (worldH - viewH) / 2;
   }
   X = Math.round(X + rand(-1, 1) * game.shake);
   Y = Math.round(Y + rand(-1, 1) * game.shake);
+  if (!menu) {
+    const worldW = worldPxW(world.w);
+    const worldH = worldPxH(world.h);
+    if (worldW >= viewW) {
+      X = clamp(X, 0, worldW - viewW);
+    }
+    if (worldH >= viewH) {
+      Y = clamp(Y, 0, worldH - viewH);
+    }
+  }
   cam.sx = X;
   cam.sy = Y;
   scene.cameras.main.setScroll(X, Y);

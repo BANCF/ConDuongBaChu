@@ -248,7 +248,139 @@ export function showRegion() {
   }
 }
 
+export const ZOOM_STORE_KEY = 'lkk.khung';
+
+export type ZoomLevel = 'gan' | 'vua' | 'xa';
+
+export interface ZoomOption {
+  level: ZoomLevel;
+  label: string;
+  zoom: number;
+}
+
+const ZOOM_LABELS: Record<ZoomLevel, string> = {
+  gan: 'Gần',
+  vua: 'Vừa',
+  xa: 'Xa',
+};
+
+export function calcBaseZoom(pixelW: number, pixelH: number, narrow: boolean): number {
+  const k = Math.min(pixelW, pixelH * 1.3) / (narrow ? 300 : 430);
+  return Math.max(1, Math.round(k));
+}
+
+export function rawZoomForLevel(baseZ: number, level: ZoomLevel): number {
+  if (level === 'gan') {
+    return Math.max(1, baseZ);
+  }
+  if (level === 'vua') {
+    return baseZ === 2 ? 2 : Math.max(1, Math.round((baseZ * 2) / 3));
+  }
+  return Math.max(1, Math.floor(baseZ / 2));
+}
+
+export function minZoomToFitBg(pixelW: number, pixelH: number, bgW: number, bgH: number): number {
+  let m = 1;
+  while (m < 16 && (Math.ceil(pixelW / m) > bgW || Math.ceil(pixelH / m) > bgH)) {
+    m++;
+  }
+  return m;
+}
+
+/** Tính danh sách mức khung hình khả dụng, tự nâng khi khung lớn hơn ảnh nền và gộp mức trùng số nguyên. */
+export function computeZoomOptions(pixelW: number, pixelH: number, narrow: boolean, bgW?: number, bgH?: number): ZoomOption[] {
+  const baseZ = calcBaseZoom(pixelW, pixelH, narrow);
+  const minZ = bgW && bgH ? minZoomToFitBg(pixelW, pixelH, bgW, bgH) : 1;
+  const byZoom = new Map<number, ZoomOption>();
+  // Ưu tiên giữ nhãn Vừa (mặc định) khi hai mức cho cùng mức phóng số nguyên
+  for (const level of ['vua', 'gan', 'xa'] as ZoomLevel[]) {
+    const z = Math.max(rawZoomForLevel(baseZ, level), minZ);
+    if (!byZoom.has(z)) {
+      byZoom.set(z, { level, label: ZOOM_LABELS[level], zoom: z });
+    }
+  }
+  return [...byZoom.values()].sort((a, b) => b.zoom - a.zoom);
+}
+
+export function resolveZoom(
+  pixelW: number,
+  pixelH: number,
+  narrow: boolean,
+  preferred: ZoomLevel,
+  bgW?: number,
+  bgH?: number,
+): { zoom: number; activeLevel: ZoomLevel; options: ZoomOption[] } {
+  const options = computeZoomOptions(pixelW, pixelH, narrow, bgW, bgH);
+  const baseZ = calcBaseZoom(pixelW, pixelH, narrow);
+  const minZ = bgW && bgH ? minZoomToFitBg(pixelW, pixelH, bgW, bgH) : 1;
+  const targetZ = Math.max(rawZoomForLevel(baseZ, preferred), minZ);
+  const matched = options.find((o) => o.zoom === targetZ) ?? options[0];
+  return { zoom: matched.zoom, activeLevel: matched.level, options };
+}
+
+function loadSavedZoomLevel(): ZoomLevel {
+  try {
+    const v = typeof localStorage !== 'undefined' ? localStorage.getItem(ZOOM_STORE_KEY) : null;
+    if (v === 'gan' || v === 'vua' || v === 'xa') {
+      return v;
+    }
+  } catch {}
+  return 'vua';
+}
+
+function saveZoomLevel(level: ZoomLevel): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(ZOOM_STORE_KEY, level);
+    }
+  } catch {}
+}
+
+let preferredZoomLevel: ZoomLevel = loadSavedZoomLevel();
+let activeZoomLevel: ZoomLevel = preferredZoomLevel;
+
 export let dpr = 1;
+
+export function getPreferredZoomLevel(): ZoomLevel {
+  return preferredZoomLevel;
+}
+
+export function getZoomLevel(): ZoomLevel {
+  return activeZoomLevel;
+}
+
+export function getZoomOptions(): ZoomOption[] {
+  const d = Math.min(3, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1);
+  const w = Math.round((typeof innerWidth === 'number' ? innerWidth : 1280) * d);
+  const h = Math.round((typeof innerHeight === 'number' ? innerHeight : 800) * d);
+  return computeZoomOptions(w, h, isNarrow(), worldPxW(world.w), worldPxH(world.h));
+}
+
+export function setZoomLevel(level: ZoomLevel): boolean {
+  const prevZoom = zoom;
+  const prevActive = activeZoomLevel;
+  preferredZoomLevel = level;
+  saveZoomLevel(level);
+  resize();
+  return zoom !== prevZoom || activeZoomLevel !== prevActive;
+}
+
+/** delta = -1 để phóng gần hơn, +1 để thu xa hơn. */
+export function stepZoomLevel(delta: -1 | 1): boolean {
+  const options = getZoomOptions();
+  if (options.length <= 1) {
+    return false;
+  }
+  const curIdx = Math.max(
+    0,
+    options.findIndex((o) => o.level === activeZoomLevel || o.zoom === zoom),
+  );
+  const nextIdx = Math.max(0, Math.min(options.length - 1, curIdx + delta));
+  if (nextIdx === curIdx) {
+    return false;
+  }
+  return setZoomLevel(options[nextIdx].level);
+}
 
 export function resize() {
   if (!scene) {
@@ -258,17 +390,18 @@ export function resize() {
   const w = Math.round(innerWidth * d);
   const h = Math.round(innerHeight * d);
   const menu = !game || game.mode == 'menu';
-  let k;
   if (menu) {
     const r = $('#stage').getBoundingClientRect();
-    k =
+    const k =
       r.width > 0 && r.height > 0
         ? Math.min((r.width * d) / 190, (r.height * d) / (isNarrow() ? 125 : 275))
         : Math.min(w, h * 1.3) / (isNarrow() ? 300 : 430);
+    zoom = Math.max(1, Math.round(k));
   } else {
-    k = Math.min(w, h * 1.3) / (isNarrow() ? 300 : 430);
+    const res = resolveZoom(w, h, isNarrow(), preferredZoomLevel, worldPxW(world.w), worldPxH(world.h));
+    zoom = res.zoom;
+    activeZoomLevel = res.activeLevel;
   }
-  zoom = Math.max(1, Math.round(k));
   viewW = Math.ceil(w / zoom);
   viewH = Math.ceil(h / zoom);
   scene.scale.resize(viewW, viewH);

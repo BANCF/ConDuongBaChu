@@ -1,0 +1,229 @@
+// Luật T20 đợt 1: ba mức khung hình, hồi quái 350 đơn vị, dữ liệu places/folk, bản đồ nhỏ và nhãn bản đồ lớn.
+import { describe, expect, it } from 'vitest';
+import { hurtHero, killFoe } from '../../../src/core/damage';
+import { on } from '../../../src/core/events';
+import { RESPAWN_HIDE_R, enterZone } from '../../../src/core/packs';
+import { game } from '../../../src/core/state';
+import { BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from '../../../src/data/the-gioi/bang-thien/khu';
+import { calcBaseZoom, computeZoomOptions, minZoomToFitBg, resolveZoom, worldPxH, worldPxW } from '../../../src/render/view';
+import { clusterPacksForLabels, formatPackLabel, placeMapLabels, type RawMapLabel } from '../../../src/ui/ban-do';
+import { computeMinimapWindow, targetMinimapSize } from '../../../src/ui/minimap';
+import { open, run } from '../san';
+
+describe('T20 đợt 1: ba mức khung hình', () => {
+  const thonBgW = worldPxW(BANG_THIEN_ZONES.bt_thon.w); // 2560
+  const thonBgH = worldPxH(BANG_THIEN_ZONES.bt_thon.h); // 2048
+  const nhaiBgW = worldPxW(BANG_THIEN_ZONES.bt_nhai.w); // 1536
+  const nhaiBgH = worldPxH(BANG_THIEN_ZONES.bt_nhai.h); // 1248
+
+  it('tính đúng 3 mức Gần / Vừa / Xa theo bảng docs/30', () => {
+    // 1920x1080 dpr 1 ở thôn: z = 3 -> Gần 3, Vừa 2, Xa 1
+    expect(calcBaseZoom(1920, 1080, false)).toBe(3);
+    expect(computeZoomOptions(1920, 1080, false, thonBgW, thonBgH).map((o) => [o.level, o.zoom])).toEqual([
+      ['gan', 3],
+      ['vua', 2],
+      ['xa', 1],
+    ]);
+    expect(resolveZoom(1920, 1080, false, 'vua', thonBgW, thonBgH).zoom).toBe(2);
+
+    // 390x844 dpr 3 (1170x2532) ở thôn: z = 4 -> Gần 4, Vừa 3, Xa 2
+    expect(calcBaseZoom(1170, 2532, true)).toBe(4);
+    expect(computeZoomOptions(1170, 2532, true, thonBgW, thonBgH).map((o) => [o.level, o.zoom])).toEqual([
+      ['gan', 4],
+      ['vua', 3],
+      ['xa', 2],
+    ]);
+    expect(resolveZoom(1170, 2532, true, 'vua', thonBgW, thonBgH).zoom).toBe(3);
+  });
+
+  it('gộp mức trùng số nguyên trên 1280x800 và tự nâng mức phóng ở Bạch Hổ Nhai để không lộ mép nền', () => {
+    // 1280x800 dpr 1: z = 2, Gần = 2 và Vừa = 2 gộp làm một -> chỉ 2 mức 2 và 1
+    expect(calcBaseZoom(1280, 800, false)).toBe(2);
+    expect(computeZoomOptions(1280, 800, false, thonBgW, thonBgH).map((o) => o.zoom)).toEqual([2, 1]);
+
+    // Bạch Hổ Nhai (1536x1248) ở 1920x1080 mức xa: zoom 1 cho viewW 1920 > 1536 -> phải nâng lên 2
+    expect(minZoomToFitBg(1920, 1080, nhaiBgW, nhaiBgH)).toBe(2);
+    const nhaiDesktop = computeZoomOptions(1920, 1080, false, nhaiBgW, nhaiBgH);
+    expect(nhaiDesktop.map((o) => o.zoom)).toEqual([3, 2]);
+    const xaDesktop = resolveZoom(1920, 1080, false, 'xa', nhaiBgW, nhaiBgH);
+    expect(xaDesktop.zoom).toBe(2);
+    expect(Math.ceil(1920 / xaDesktop.zoom)).toBeLessThanOrEqual(nhaiBgW);
+    expect(Math.ceil(1080 / xaDesktop.zoom)).toBeLessThanOrEqual(nhaiBgH);
+
+    // Bạch Hổ Nhai (1536x1248) ở điện thoại dọc 390x844 dpr 3 (1170x2532) mức xa: zoom 2 cho viewH 1266 > 1248 -> phải nâng lên 3
+    expect(minZoomToFitBg(1170, 2532, nhaiBgW, nhaiBgH)).toBe(3);
+    const nhaiPhone = computeZoomOptions(1170, 2532, true, nhaiBgW, nhaiBgH);
+    expect(nhaiPhone.map((o) => o.zoom)).toEqual([4, 3]);
+    const xaPhone = resolveZoom(1170, 2532, true, 'xa', nhaiBgW, nhaiBgH);
+    expect(xaPhone.zoom).toBe(3);
+    expect(Math.ceil(1170 / xaPhone.zoom)).toBeLessThanOrEqual(nhaiBgW);
+    expect(Math.ceil(2532 / xaPhone.zoom)).toBeLessThanOrEqual(nhaiBgH);
+  });
+});
+
+describe('T20 đợt 1: dữ liệu places/folk, hồi quái 350 và sự kiện hurt', () => {
+  it('places đủ nhà đang có trong props của thôn theo docs/09, 3 khu kia rỗng; npcs và folk rỗng ở đợt 1', () => {
+    const thon = BANG_THIEN_ZONES.bt_thon;
+    const expectedNames = ['Từ đường', 'Lò rèn', 'Quán trà', 'Nhà trọ', 'Kho lúa', 'Tửu lầu', 'Bến cá'];
+    expect(thon.places.map((p) => p.name)).toEqual(expectedNames);
+    for (const pl of thon.places) {
+      const hasProp = thon.props.some((pr) => pr.x === pl.x && pr.y === pl.y);
+      expect(hasProp, `${pl.name} phải ứng với một công trình trong props`).toBe(true);
+    }
+    for (const id of ['bt_nguyen', 'bt_dong', 'bt_nhai']) {
+      expect(BANG_THIEN_ZONES[id].places).toEqual([]);
+    }
+    for (const id of BANG_THIEN_ZONE_IDS) {
+      expect(BANG_THIEN_ZONES[id].npcs).toEqual([]);
+      expect(BANG_THIEN_ZONES[id].folk).toEqual([]);
+    }
+  });
+
+  it('quái hồi lại cách người chơi ít nhất 350 đơn vị và hiện dần trong 0,6 giây', () => {
+    expect(RESPAWN_HIDE_R).toBe(350);
+    open({ reg: 'tuyet' }, 'world', 31);
+    const pack = BANG_THIEN_ZONES.bt_thon.packs[0]; // (1110, 300), r = 60
+    for (const e of [...game.foes]) {
+      if (e.packId === pack.id) {
+        killFoe(e);
+      }
+    }
+    run(0.1);
+    expect(game.foes.filter((e) => e.packId === pack.id)).toHaveLength(0);
+
+    // Đứng cách tâm bãi 310 đơn vị (trước đây > 200 sẽ hồi, nay < 350 phải chưa hồi)
+    game.p.x = pack.x - 310;
+    game.p.y = pack.y;
+    run(26);
+    expect(game.foes.filter((e) => e.packId === pack.id)).toHaveLength(0);
+
+    // Đi ra ngoài 350 + pack.r (về spawn) -> hồi đủ số con, bắt đầu hiện dần 0,6 giây
+    game.p.x = BANG_THIEN_ZONES.bt_thon.spawn.x;
+    game.p.y = BANG_THIEN_ZONES.bt_thon.spawn.y;
+    run(1 / 60);
+    const spawned = game.foes.filter((e) => e.packId === pack.id);
+    expect(spawned).toHaveLength(pack.n);
+    for (const e of spawned) {
+      expect(e.born).toBeGreaterThan(0.5);
+      expect(e.born).toBeLessThanOrEqual(0.6);
+      expect(Math.hypot(e.x - game.p.x, e.y - game.p.y)).toBeGreaterThanOrEqual(350);
+    }
+    run(0.65);
+    for (const e of spawned) {
+      expect(e.born).toBeLessThanOrEqual(0);
+    }
+  });
+
+  it('bị đánh ngoài vùng an toàn phát sự kiện hurt để bản đồ lớn tự đóng', () => {
+    open({ reg: 'tuyet' }, 'world', 33);
+    let hurts = 0;
+    on('hurt', () => {
+      hurts += 1;
+    });
+    // Trong vùng an toàn: không mất máu, không phát hurt
+    hurtHero(30);
+    expect(hurts).toBe(0);
+
+    // Sang Tuyết Nguyên (ngoài vùng an toàn): bị đánh phát hurt
+    enterZone('bt_nguyen', null);
+    game.p.invulnT = 0;
+    hurtHero(20);
+    expect(hurts).toBe(1);
+  });
+});
+
+describe('T20 đợt 1: bản đồ nhỏ và chống đè nhãn bản đồ lớn', () => {
+  it('cỡ bản đồ nhỏ đúng 3 mức màn hình và khung nhìn không lộ khoảng đen ở bìa khu', () => {
+    expect(targetMinimapSize(1920, 1080)).toEqual([236, 190]);
+    expect(targetMinimapSize(1600, 900)).toEqual([236, 190]);
+    expect(targetMinimapSize(1280, 800)).toEqual([190, 150]);
+    expect(targetMinimapSize(844, 390)).toEqual([120, 80]);
+    expect(targetMinimapSize(390, 844)).toEqual([190, 150]);
+
+    for (const id of BANG_THIEN_ZONE_IDS) {
+      const z = BANG_THIEN_ZONES[id];
+      for (const [cw, ch] of [
+        [236, 190],
+        [190, 150],
+        [120, 80],
+      ]) {
+        for (const [px, py] of [
+          [0, 0],
+          [z.w, 0],
+          [0, z.h],
+          [z.w, z.h],
+          [z.spawn.x, z.spawn.y],
+        ]) {
+          const w = computeMinimapWindow(z, px, py, cw, ch);
+          expect(w.vx, `${id} vx`).toBeGreaterThanOrEqual(0);
+          expect(w.vy, `${id} vy`).toBeGreaterThanOrEqual(0);
+          expect(w.vx + w.viewW, `${id} vx+viewW`).toBeLessThanOrEqual(z.w + 0.01);
+          expect(w.vy + w.viewH, `${id} vy+viewH`).toBeLessThanOrEqual(z.h + 0.01);
+        }
+      }
+    }
+  });
+
+  it('nhãn bãi quái lấy từ REGIONS và Pack.realm/stage; dời nhãn không đè và không cắt mép ở mọi cỡ', () => {
+    expect(formatPackLabel(BANG_THIEN_ZONES.bt_thon, BANG_THIEN_ZONES.bt_thon.packs[0])).toBe('Sương Nha Lang, Luyện Khí Sơ kỳ');
+    expect(formatPackLabel(BANG_THIEN_ZONES.bt_nguyen, BANG_THIEN_ZONES.bt_nguyen.packs[4])).toBe(
+      'Hàn Thạch Khôi, Luyện Khí Trung kỳ',
+    );
+    expect(formatPackLabel(BANG_THIEN_ZONES.bt_dong, BANG_THIEN_ZONES.bt_dong.packs[0])).toBe('Huyễn Kính Yêu, Luyện Khí Hậu kỳ');
+    expect(formatPackLabel(BANG_THIEN_ZONES.bt_nhai, BANG_THIEN_ZONES.bt_nhai.packs[0])).toBe(
+      'Hàn Uyên Bạch Hổ, Luyện Khí Viên mãn',
+    );
+
+    const sizes: [number, number][] = [
+      [1100, 820],
+      [600, 320],
+      [350, 260],
+    ];
+    for (const id of BANG_THIEN_ZONE_IDS) {
+      const z = BANG_THIEN_ZONES[id];
+      for (const [cw, ch] of sizes) {
+        const sc = Math.min(cw / z.w, ch / z.h);
+        const mw = Math.round(z.w * sc);
+        const mh = Math.round(z.h * sc);
+        const raw: RawMapLabel[] = [];
+        const add = (lid: string, text: string, lx: number, ly: number, priority: number) => {
+          raw.push({
+            id: lid,
+            text,
+            ax: lx * sc,
+            ay: ly * sc,
+            w: Math.min(mw - 12, text.length * 7 + 8),
+            h: 16,
+            priority,
+            color: '#fff',
+          });
+        };
+        for (const g of z.gates) add(`g:${g.id}`, `Tới ${g.to}`, g.x, g.y, 1);
+        // Thêm 4 NPC giả đứng gần nhau để kiểm tra dời chữ
+        add('n:1', 'Hàn Bá Tùng', z.spawn.x - 15, z.spawn.y - 10, 2);
+        add('n:2', 'Tiểu Tuyết', z.spawn.x + 15, z.spawn.y - 8, 2);
+        add('n:3', 'Thạch Đại Ngưu', z.spawn.x + 12, z.spawn.y + 8, 2);
+        add('n:4', 'Bạch Tố Cầm', z.spawn.x - 12, z.spawn.y + 10, 2);
+        for (let i = 0; i < z.places.length; i++) add(`p:${i}`, z.places[i].name, z.places[i].x, z.places[i].y, 3);
+        for (const cl of clusterPacksForLabels(z)) add(`pk:${cl.id}`, cl.text, cl.x, cl.y, 4);
+        add('hero', 'Bạn', z.spawn.x, z.spawn.y, 5);
+
+        const placed = placeMapLabels(raw, mw, mh, 6, 2);
+        for (const lb of placed) {
+          expect(lb.x, `${id} ${lb.id} x>=0`).toBeGreaterThanOrEqual(0);
+          expect(lb.y, `${id} ${lb.id} y>=0`).toBeGreaterThanOrEqual(0);
+          expect(lb.x + lb.w, `${id} ${lb.id} right<=mw`).toBeLessThanOrEqual(mw);
+          expect(lb.y + lb.h, `${id} ${lb.id} bottom<=mh`).toBeLessThanOrEqual(mh);
+        }
+        for (let i = 0; i < placed.length; i++) {
+          for (let j = i + 1; j < placed.length; j++) {
+            const a = placed[i];
+            const b = placed[j];
+            const hit = a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+            expect(hit, `${id} (${mw}x${mh}): ${a.id} đè ${b.id}`).toBe(false);
+          }
+        }
+      }
+    }
+  });
+});
