@@ -5,19 +5,11 @@ import { build, game, heroName, running, setRunning, startMode } from '../core/s
 import { currentRegion } from '../core/world';
 import { REGIONS } from '../data/regions';
 import { WEAPONS } from '../data/weapons';
-import {
-  cam,
-  getZoomLevel,
-  getZoomOptions,
-  resize,
-  setZoomLevel,
-  showRegion,
-  toPxX,
-  toPxY,
-  type ZoomLevel,
-} from '../render/view';
+import { cam, resize, showRegion, toPxX, toPxY } from '../render/view';
 import { closeBigMap } from './ban-do';
+import { closeSettings, openSettings } from './cai-dat';
 import { buildPads } from './hud';
+import { closeCharPanel, syncWho } from './nhan-vat';
 
 export interface ScreenHooks {
   onBeforeLeavePlay?: () => void;
@@ -42,6 +34,7 @@ export function showPanel(h: string, p: string, bt: [string, () => void][], keys
 }
 
 export const resumeGame = () => {
+  closeSettings();
   $('#ov').hidden = true;
   setRunning(true);
 };
@@ -58,6 +51,7 @@ export function enterGame() {
   cam.x = toPxX(game.p.x);
   cam.y = toPxY(game.p.y);
   buildPads();
+  syncWho();
   wakeAudio();
 }
 
@@ -69,23 +63,16 @@ export const togglePause = () => {
     return resumeGame();
   }
   closeBigMap();
+  closeCharPanel();
   screenHooks.onPause?.();
-  const zoomOpts = getZoomOptions();
-  const activeZoom = getZoomLevel();
-  const zoomHtml = `<div id="zoomRow"><span class="zoom-label">Khung hình</span><div class="zoom-btns" role="group" aria-label="Mức khung hình">${zoomOpts
-    .map(
-      (o) =>
-        `<button type="button" class="zoom-btn" data-zoom="${o.level}" aria-pressed="${o.level === activeZoom}">${o.label}</button>`,
-    )
-    .join('')}</div></div>`;
   const armed = build.wp.length > 0;
   const holding = armed ? build.wp.map((w) => WEAPONS[w].n).join(' và ') : 'Tay không';
   const saveNote = screenHooks.hasSaveError?.() ? ' Máy không cho lưu. Hãy về chọn nhân vật để xuất file.' : '';
-  const actions: [string, () => void][] = [['Chơi tiếp', resumeGame]];
+  const extra: [string, () => void][] = [];
   if (game.mode != 'world') {
-    actions.push(['Về thế giới', () => screenHooks.onEnterWorld?.()]);
+    extra.push(['Về thế giới', () => screenHooks.onEnterWorld?.()]);
   } else if (armed) {
-    actions.push([
+    extra.push([
       'Ra sân luyện công',
       () => {
         screenHooks.onBeforeLeavePlay?.();
@@ -93,41 +80,11 @@ export const togglePause = () => {
       },
     ]);
   }
-  actions.push(['Về chọn nhân vật', () => screenHooks.onSwitchCharacter?.()]);
-  showPanel(
-    'Tạm dừng',
-    `${heroName ? heroName + '. ' : ''}${holding}.${saveNote}`,
-    actions,
-    [
-      ['WASD', 'Di chuyển'],
-      ['J, chuột trái', 'Đánh, giữ để ra hết chuỗi đòn'],
-      ['K, chuột phải', 'Trọng kích: giữ để tụ, thả để đánh'],
-      ['Lướt rồi J', 'Đòn sau lướt'],
-      ['1 đến 6', 'Chiêu: khởi, nối, hợp, xuất thân'],
-      ['Phím cách', 'Lướt né'],
-      ['Q', 'Đổi vũ khí, khí ấn cũ bắn ra'],
-      ['H', 'Hồi sinh lực'],
-      ['M', 'Bản đồ lớn'],
-      ['- / =', 'Thu xa hoặc phóng gần khung hình'],
-      ['Esc', 'Đóng bảng hoặc tạm dừng'],
-    ],
-    zoomHtml,
-  );
-  const o = $('#ov');
-  const syncZoomBtns = () => {
-    const cur = getZoomLevel();
-    o.querySelectorAll('[data-zoom]').forEach((btn: HTMLButtonElement) => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.zoom === cur));
-    });
-  };
-  o.querySelectorAll('[data-zoom]').forEach((btn: HTMLButtonElement) => {
-    btn.onclick = () => {
-      const lv = btn.dataset.zoom as ZoomLevel | undefined;
-      if (lv) {
-        setZoomLevel(lv);
-        syncZoomBtns();
-      }
-    };
+  openSettings({
+    line: `${heroName ? heroName + '. ' : ''}${holding}.${saveNote}`,
+    extra,
+    onResume: resumeGame,
+    onSwitchCharacter: () => screenHooks.onSwitchCharacter?.(),
   });
 };
 

@@ -40,9 +40,9 @@ Máy tính, 1280 × 800:
 └──────────────────────────────────────────────────────────────┘
 ```
 
-Điện thoại ngang, 844 × 390: như máy tính, hàng nút menu chỉ còn biểu tượng; cần di chuyển góc trái dưới, cụm chiêu góc phải dưới như hiện nay.
+Điện thoại ngang, 844 × 390 (cách chơi chính trên điện thoại, thầy chốt 23/12): như máy tính, hàng nút menu chỉ còn biểu tượng; cần di chuyển góc trái dưới, cụm chiêu góc phải dưới như hiện nay.
 
-Điện thoại dọc, 390 × 844: hàng menu gập thành một nút ☰ ở góc phải trên, bấm thì xổ xuống thành cột. Bản đồ nhỏ vẫn ẩn sau nút Bản đồ như T06.
+Điện thoại dọc, 390 × 844: hàng menu gập thành một nút Mục ở góc phải trên, bấm thì xổ xuống thành cột. Bản đồ nhỏ vẫn ẩn sau nút Bản đồ như T06. Vẫn chơi được, nhưng lúc vào trận hiện dòng "Xoay ngang màn hình để chơi" giữa màn, tự mờ sau 7 giây, không chặn thao tác.
 
 - **Ô đạo hiệu** góc trái trên, ngay trên thanh máu: đạo hiệu và cảnh giới. Bấm vào thì mở bảng nhân vật.
 - **Hàng nút menu** góc phải trên, ngay trên bản đồ nhỏ: Nhân vật (C), Túi đồ (B), Nhiệm vụ (T), Cài đặt (Esc). Túi đồ và Nhiệm vụ mờ, bấm thì báo "Sắp có" (T09, T08).

@@ -338,19 +338,19 @@ for (const s of SCREENS) {
         await expect(page.locator('#minimapBox')).toBeHidden();
         const btnBox = await page.locator('#bMap').boundingBox();
         expect(btnBox!.height).toBeGreaterThanOrEqual(44);
-        expect(await overlaps(page, '#top button, #bMap, .sk .ic')).toEqual([]);
+        expect(await overlaps(page, '#top button, #bWho, #bMap, .sk .ic')).toEqual([]);
         expect(await outside(page, '#top button, #bMap, #bars')).toEqual([]);
         // Bấm mở bản đồ nhỏ rồi kiểm không đè, sau đó đóng lại để xem toàn cảnh
         await page.locator('#bMap').tap();
         await expect(page.locator('#minimapBox')).toBeVisible();
-        expect(await overlaps(page, '#top button, #bMap, #minimapBox, .sk .ic')).toEqual([]);
+        expect(await overlaps(page, '#top button, #bWho, #bMap, #minimapBox, .sk .ic')).toEqual([]);
         expect(await outside(page, '#minimapBox')).toEqual([]);
         await page.locator('#bMap').tap();
         await expect(page.locator('#minimapBox')).toBeHidden();
       } else {
         await expect(page.locator('#bMap')).toBeHidden();
         await expect(page.locator('#minimapBox')).toBeVisible();
-        expect(await overlaps(page, '#top button, #minimapBox, .sk .ic')).toEqual([]);
+        expect(await overlaps(page, '#top button, #bWho, #minimapBox, .sk .ic')).toEqual([]);
         expect(await outside(page, '#top button, #minimapBox, #bars')).toEqual([]);
       }
 

@@ -1,13 +1,15 @@
 // Nối phím, chuột, cảm ứng vào core/input.
-import { setSoundOn, soundOn, wakeAudio } from '../core/audio';
+import { wakeAudio } from '../core/audio';
 import { $ } from '../core/env';
 import { dodgeRoll, drinkPotion, swapWeapon } from '../core/hero-actions';
 import { keys, mouse, setHeldPads, setJoystick, setMouse } from '../core/input';
-import { autoAim, game, running, setAutoAim } from '../core/state';
+import { game, running, setAutoAim } from '../core/state';
 import { world } from '../core/world';
 import { resize, stepZoomLevel, toWorld } from '../render/view';
 import { closeBigMap, isBigMapOpen, toggleBigMap } from './ban-do';
 import { placePads } from './hud';
+import { closeMenuList, initMenuBar, isMenuListOpen, soonNotice } from './menu-bar';
+import { closeCharPanel, initCharPanel, isCharPanelOpen, toggleCharPanel } from './nhan-vat';
 import { togglePause } from './screens';
 import { isSmithOpen, talkAction, tapSmith } from './tho-ren';
 import { closeSignpost, findSignpostAt, isSignpostOpen, openSignpost } from './signpost';
@@ -69,7 +71,6 @@ export const setTouch = () => {
   document.body.classList.add('touch');
   $('#stick').hidden = false;
   setAutoAim(true);
-  $('#bAim').hidden = true;
   placePads();
 };
 
@@ -90,6 +91,14 @@ export function initInput() {
         closeSignpost();
         return;
       }
+      if (isCharPanelOpen()) {
+        closeCharPanel();
+        return;
+      }
+      if (isMenuListOpen()) {
+        closeMenuList();
+        return;
+      }
       togglePause();
       return;
     }
@@ -99,6 +108,19 @@ export function initInput() {
     if (!e.ctrlKey && !e.metaKey && !e.altKey) {
       if (e.code == 'KeyE' && !e.repeat && talkAction()) {
         e.preventDefault();
+        return;
+      }
+      if (e.code == 'KeyC') {
+        if (!e.repeat) {
+          e.preventDefault();
+          toggleCharPanel();
+        }
+        return;
+      }
+      if (e.code == 'KeyB' || e.code == 'KeyT') {
+        if (!e.repeat) {
+          soonNotice(e.code == 'KeyB' ? 'bBag' : 'bQuest');
+        }
         return;
       }
       if (e.code == 'KeyM') {
@@ -297,20 +319,8 @@ export function initInput() {
     z.addEventListener('pointerup', up);
     z.addEventListener('pointercancel', up);
   }
-  $('#bPause').onclick = (e) => {
-    togglePause();
-    e.currentTarget.blur();
-  };
-  $('#bSnd').onclick = (e) => {
-    setSoundOn(!soundOn);
-    e.currentTarget.textContent = 'Âm: ' + (soundOn ? 'bật' : 'tắt');
-    e.currentTarget.blur();
-  };
-  $('#bAim').onclick = (e) => {
-    setAutoAim(!autoAim);
-    e.currentTarget.textContent = 'Tự ngắm: ' + (autoAim ? 'bật' : 'tắt');
-    e.currentTarget.blur();
-  };
+  initMenuBar();
+  initCharPanel();
   addEventListener('resize', resize);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && game && running && !game.over) {

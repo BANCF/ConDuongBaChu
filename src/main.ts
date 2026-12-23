@@ -19,6 +19,7 @@ import { checkName } from './save/name';
 import { cloneBuild, cloneSave, createDefaultBuild, createNewSave, type SaveFile, type SlotId } from './save/schema';
 import { createSaveStore, type SaveStorage, type SaveStore } from './save/store';
 import './styles/main.css';
+import { makeKillTally } from './core/kill-tally';
 import type { GameState } from './types';
 import { closeBigMap, drawBigMap, initBigMap, openBigMap } from './ui/ban-do';
 import { openNameDialog } from './ui/dialog';
@@ -26,9 +27,11 @@ import { buildPads, drawHud, initHud } from './ui/hud';
 import { initInput } from './ui/input';
 import { hideLoginScreen, initLogin, showLoginScreen } from './ui/login';
 import { initMenu, openMaking, openStage, setMenuWriteError } from './ui/menu';
+import { closeMenuList, paintMenuIcons } from './ui/menu-bar';
 import { drawMinimap, initMinimap, invalidateMinimap, setMinimapOpenHandler } from './ui/minimap';
 import { hideSavesScreen, initSaves, setSavesAccount, showSavesScreen } from './ui/saves';
 import { enterGame, setScreenHooks, showResult } from './ui/screens';
+import { closeCharPanel, drawCharPanel, setCharRecordSource } from './ui/nhan-vat';
 import { closeSignpost, initSignpost } from './ui/signpost';
 import { drawSmith, initSmith, resetSmith } from './ui/tho-ren';
 
@@ -45,6 +48,8 @@ let pendingPlaySeconds = 0;
 let worldDirty = false;
 let worldSaveClock = 0;
 let recordedGame: GameState | null = null;
+/** cộng số quái hạ trong thế giới vào bản lưu, mỗi con một lần (docs/31) */
+const tallyKills = makeKillTally();
 let initialNotice: { text: string; kind: 'info' | 'err' } | undefined;
 
 function getSafeLocalStorage(): SaveStorage | null {
@@ -77,6 +82,27 @@ function syncWorldPosition(): boolean {
   return false;
 }
 
+/** Cộng phần quái mới hạ trong thế giới vào bản lưu, không cộng trùng. Trả về true nếu có thêm. */
+function syncWorldKills(): boolean {
+  if (!activeSave || !game || game.mode !== 'world' || !tallyKills(game, activeSave.stats)) {
+    return false;
+  }
+  worldDirty = true;
+  return true;
+}
+
+/** Thành tích cho bảng nhân vật: phần đã lưu cộng phần chưa kịp lưu */
+function charRecord() {
+  syncWorldKills();
+  const extraK = game && game.mode !== 'world' ? game.kills : 0;
+  const extraB = game && game.mode !== 'world' ? game.bossKills : 0;
+  return {
+    kills: (activeSave?.stats.kills ?? 0) + extraK,
+    bossKills: (activeSave?.stats.bossKills ?? 0) + extraB,
+    playSeconds: (activeSave?.playSeconds ?? 0) + pendingPlaySeconds,
+  };
+}
+
 /** Vào thế giới bằng đúng nhân vật trong bản lưu. Ba đại lục chưa dựng xong thì tạm ở Băng Thiên. */
 function startSavedWorld() {
   if (activeSave) {
@@ -95,6 +121,7 @@ function persistActiveSave(force = false) {
     return;
   }
   syncWorldPosition();
+  syncWorldKills();
   // lần trước ghi hỏng thì lần này ghi lại dù không có gì mới
   if (!force && !worldDirty && pendingPlaySeconds <= 0 && !saveStore.hasWriteError()) {
     return;
@@ -232,7 +259,9 @@ function onFrame(dt: number) {
       worldSaveClock += dt;
       if (worldSaveClock >= 1.5) {
         worldSaveClock = 0;
-        if (syncWorldPosition()) {
+        const moved = syncWorldPosition();
+        const killed = syncWorldKills();
+        if (moved || killed) {
           persistActiveSave(false);
         }
       }
@@ -243,6 +272,7 @@ function onFrame(dt: number) {
   drawMinimap();
   drawBigMap();
   drawSmith();
+  drawCharPanel(dt);
 }
 
 function isPlayingOrMaking(): boolean {
@@ -389,15 +419,21 @@ on('ready', boot);
 on('zone', handleZoneEntered);
 on('safe', () => persistActiveSave(true));
 on('prefetch', handleZonePrefetch);
-on('hurt', closeBigMap);
+on('hurt', () => {
+  closeBigMap();
+  closeCharPanel();
+});
 on('mode', () => {
   flushPendingSaves();
   recordedGame = null;
   closeBigMap();
   closeSignpost();
+  closeCharPanel();
+  closeMenuList();
   hideLoginScreen();
   hideSavesScreen();
   enterGame();
+  paintMenuIcons();
   invalidateMinimap();
 });
 on('loadout', buildPads);
@@ -449,6 +485,7 @@ async function start() {
     openBigMap();
   });
   initSignpost();
+  setCharRecordSource(charRecord);
   initInput();
   initLogin({
     onSignIn: () => {

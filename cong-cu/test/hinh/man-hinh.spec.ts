@@ -85,7 +85,7 @@ for (const s of SCREENS) {
       // bắt đầu chạm để giao diện cảm ứng bật lên
       if (s.touch) await page.touchscreen.tap(60, s.height / 2);
       await page.waitForTimeout(300);
-      expect(await overlaps(page, '.sk .ic, #top button')).toEqual([]);
+      expect(await overlaps(page, '.sk .ic, #top button, #bWho')).toEqual([]);
       expect(await outside(page, '.sk, #top button, #bars')).toEqual([]);
       await page.screenshot({ path: info.outputPath('trong-tran.png') });
       expect(errors).toEqual([]);
@@ -120,7 +120,7 @@ test('tạm dừng, chơi tiếp, về màn chọn nhân vật', async ({ page }
   await openGame(page);
   await finishMaking(page);
   await page.keyboard.press('Escape');
-  await expect(page.locator('#ov h2')).toHaveText('Tạm dừng');
+  await expect(page.locator('#ov h2')).toHaveText('Cài đặt');
   await page.getByRole('button', { name: 'Chơi tiếp' }).click();
   await expect(page.locator('#ov')).toBeHidden();
   await page.keyboard.press('Escape');

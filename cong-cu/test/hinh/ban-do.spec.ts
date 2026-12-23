@@ -564,7 +564,8 @@ test.describe('dien-thoai-doc 390x844 dpr 3: khung hình mức xa ở Bạch H�
     expect(stThon.zoomOptions.map((o: any) => o.zoom)).toEqual([4, 3, 2]);
     await expectNoBgEdgeExposed(page, '390x844 dpr3 bt_thon vua');
 
-    // Đổi sang Xa (2) bằng bảng tạm dừng
+    // Đổi sang Xa (2) trong Cài đặt: điện thoại dọc phải mở Mục trước (docs/31)
+    await page.locator('#bMenu').tap();
     await page.locator('#bPause').tap();
     await expect(page.locator('#ov')).toBeVisible();
     await page.locator('#zoomRow [data-zoom="xa"]').tap();
