@@ -910,6 +910,9 @@ def make_bt_nguyen(seed=202):
             seg_dist(ux, uy, *px_xy(1130, 530), *px_xy(1170, 720)) / 38,
             seg_dist(ux, uy, *px_xy(1170, 720), *px_xy(1060, 905)) / 38,
             seg_dist(ux, uy, *px_xy(1140, 340), *px_xy(1130, 175)) / 38,
+            # lối từ phế tích lên cổng bắc sang Hàn Vụ Lâm (T24)
+            seg_dist(ux, uy, *px_xy(510, 255), *px_xy(560, 165)) / 40,
+            seg_dist(ux, uy, *px_xy(560, 165), *px_xy(594, 30)) / 40,
         ]
     )
     f = np.minimum.reduce([r_main, r_south, r_north]) + (n3 - 0.5) * 0.44 + (n2 - 0.5) * 0.22
@@ -1619,12 +1622,238 @@ def make_bc_bang_tinh(seed=505):
     return save_zone("bc_bang_tinh", a, wm, colors=128)
 
 
+# ---- T24 đợt 0: khu phụ Hàn Vụ Lâm và bí cảnh Tuyết Vực Kiếm Trủng
+LAM_TRAILS = [
+    [(600, 960), (598, 840), (548, 720), (458, 610), (432, 492), (492, 378), (596, 300), (616, 205), (600, 110)],
+    [(432, 492), (318, 452), (222, 388), (176, 276)],
+    [(548, 720), (690, 700)],
+    [(596, 300), (760, 318), (900, 300), (1040, 262)],
+]
+LAM_TREES = ("fir", "fir_to", "fir_nho", "pine", "pine_nho", "snag")
+
+
+def _zone_props(fname):
+    """Đọc danh sách vật (f, x, y) trong file dữ liệu khu để vẽ bóng tán hay quầng sáng lên nền."""
+    import re
+
+    src_path = os.path.join(G, "..", "..", "src", "data", "the-gioi", "bang-thien", fname)
+    with open(src_path, "r", encoding="utf-8") as fh:
+        txt = fh.read()
+    return [(f, int(x), int(y)) for f, x, y in re.findall(r"f:\s*'p/(\w+)'\s*,\s*x:\s*(\d+)\s*,\s*y:\s*(\d+)", txt)]
+
+
+def make_bt_lam(seed=606):
+    """Khu phụ Hàn Vụ Lâm: tuyết dưới tán thông, lối mòn tuyết nén, hồ băng nứt có lỗ nước đen, bóng tán cây đọc từ file khu."""
+    lw, lh = 1200, 960
+    pw, ph = round(lw * UNIT), round(lh * UNIT)
+    w, h = pw + 2 * OX, ph + 2 * OY
+    rs = np.random.RandomState(seed)
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    bay = np.tile(B4, (h // 4 + 1, w // 4 + 1))[:h, :w]
+    # tuyết dưới tán rừng tối và lạnh hơn Tuyết Nguyên một nấc; nước trong lỗ băng gần như đen
+    r = dict(
+        g=["#687f96", "#7c93a8", "#92a8ba", "#a7bbca"],
+        tuft="#566f86",
+        hi="#c2d3dd",
+        d=["#55677b", "#65788c", "#76899c"],
+        s=["#46536a", "#5d6b82", "#76869a", "#97a6b5"],
+        w=["#0f2236", "#163049", "#20405c", "#9ec6da"],
+        shore="#b8d4e2",
+        dot=["#c6d8e2", "#748ca2"],
+        moss="#a6bccb",
+    )
+    n1, n2, n3 = noise(rs, 200, 4, w, h), noise(rs, 70, 4, w, h), noise(rs, 28, 3, w, h)
+    g = np.array([hx(c) for c in r["g"]])
+    v = n1 * 0.55 + n2 * 0.45
+    v = (v - v.min()) / (v.max() - v.min())
+    t = np.clip((v - 0.5) * 1.5 + 0.5, 0, 0.999) * 3 + bay * 0.30 + 0.2
+    a = g[np.clip(t.astype(int), 0, 3)]
+
+    # lối mòn tuyết nén, uốn theo nhiễu cho mềm (khớp với công cụ rải cây)
+    ux = xx + (n1 - 0.5) * 90 + (n2 - 0.5) * 26
+    uy = yy + (n1 - 0.5) * 80 + (n2 - 0.5) * 24
+    f = np.full((h, w), 9.0)
+    for k, pts in enumerate(LAM_TRAILS):
+        wd = 50 if k == 0 else 40
+        for i in range(len(pts) - 1):
+            f = np.minimum(f, seg_dist(ux, uy, *px_xy(*pts[i]), *px_xy(*pts[i + 1])) / wd)
+    f = f + (n3 - 0.5) * 0.44 + (n2 - 0.5) * 0.22
+    dirt = f < 1.0
+    D = np.array([hx(c) for c in r["d"]])
+    td = np.clip(((n3 * 0.6 + n2 * 0.4) - 0.5) * 2 + 0.5, 0, 0.999) * 2 + bay * 0.45 + 0.3
+    a[dirt] = D[np.clip(td.astype(int), 0, 2)][dirt]
+    a[dirt & ~bin_erode(dirt, 2)] = D[0] * 0.8
+    a[dirt & ~np.roll(dirt, 2, 0)] = D[0] * 0.64
+    a[bin_dilate(dirt) & ~dirt] = hx(r["g"][3])
+
+    # hồ băng nứt: mặt băng đi được, chỉ các lỗ nước đen là nước
+    cx, cy = px_xy(870, 600)
+    e = np.hypot((xx - cx) / (215 * UNIT), (yy - cy) / (150 * UNIT)) + (n1 - 0.5) * 0.42 + (n2 - 0.5) * 0.2 + (n3 - 0.5) * 0.06
+    lake = e < 1.0
+    I = np.array([hx("#7b9fb6"), hx("#92b6ca"), hx("#a8c8da")])
+    ti = np.clip(((n3 * 0.5 + n2 * 0.5) - 0.5) * 2 + 0.5, 0, 0.999) * 2 + bay * 0.4 + 0.3
+    a[lake] = I[np.clip(ti.astype(int), 0, 2)][lake]
+    sheen = lake & (np.abs(((xx - yy * 0.55) % 180) - 90) < 5) & (n1 > 0.45)
+    a[sheen] = a[sheen] * 0.6 + hx("#d6ecf6") * 0.4
+    a[lake & (np.abs(n2 - 0.5) < 0.010)] = hx("#e0eef4")
+    a[lake & (np.abs(n3 - 0.45) < 0.008)] = hx("#5d8098")
+    rim = lake & ~bin_erode(lake, 3)
+    a[rim] = a[rim] * 0.55 + hx("#d2e2ea") * 0.45
+    a[bin_dilate(lake, 2) & ~lake] = hx("#5e7489")
+    wm = np.zeros((h, w), bool)
+    for hx_, hy_, rx_, ry_ in [(760, 555, 52, 30), (985, 690, 62, 34), (830, 708, 40, 24), (1000, 540, 44, 28), (720, 612, 30, 20)]:
+        qx, qy = px_xy(hx_, hy_)
+        wm |= np.hypot((xx - qx) / (rx_ * UNIT), (yy - qy) / (ry_ * UNIT)) + (n3 - 0.5) * 0.35 < 1.0
+    wm &= lake
+    wm = bin_open(bin_close(wm, 2), 2)
+    paint_water(a, wm, n3, bay, r, rs, shore_w=5, ice_cracks=False)
+
+    # nền đá cổ trước Bí Cảnh Môn Kiếm Trủng
+    paint_cavern_pad(a, wm, 600, 128, 92, ring_hex="#a6c8de")
+
+    # bóng tán thông và lá kim rụng dưới gốc (đọc vị trí cây trong bt-lam.ts)
+    shade = np.zeros((h, w), float)
+    needle = hx("#4c6176")
+    for kind, x, y in _zone_props("bt-lam.ts"):
+        if kind not in LAM_TREES:
+            continue
+        px_, py_ = px_xy(x, y)
+        big = 40.0 if kind == "fir_to" else 24.0 if kind.endswith("_nho") else 32.0
+        rad = int(big * 2.2)
+        x0, x1 = max(0, int(px_ - rad)), min(w, int(px_ + rad + 1))
+        y0, y1 = max(0, int(py_ - rad)), min(h, int(py_ + rad + 1))
+        dx = xx[y0:y1, x0:x1] - (px_ + 6)
+        dy = (yy[y0:y1, x0:x1] - (py_ + 4)) * 1.5
+        shade[y0:y1, x0:x1] += np.exp(-(dx * dx + dy * dy) / (2.0 * big * big))
+        for _ in range(14):
+            qx = int(px_ + rs.randint(-int(big), int(big) + 1))
+            qy = int(py_ + rs.randint(-int(big * 0.6), int(big * 0.6) + 1))
+            if 2 <= qx < w - 3 and 2 <= qy < h - 2 and not wm[qy, qx] and not lake[qy, qx]:
+                a[qy, qx : qx + 2] = needle
+    a = a * (1 - 0.30 * np.clip(shade, 0, 1.2)[..., None] / 1.2)
+
+    paint_tufts(a, rs, n2, n3, r, count=4200, dot_count=1600, mask=~dirt & ~wm & ~lake)
+    # gờ tuyết gió thổi dịu hơn Tuyết Nguyên: dưới tán rừng ít gió
+    drift = ~wm & ~lake & ~dirt & (np.abs(n2 - 0.68) < 0.022) & (n3 > 0.45)
+    a[drift] = a[drift] * 0.74 + hx("#c4d6e0") * 0.26
+    paint_footprints(
+        a,
+        wm,
+        [
+            [(590, 880), (560, 740), (470, 620)],
+            [(430, 480), (300, 440), (200, 300)],
+            [(560, 300), (612, 210), (600, 150)],
+        ],
+        col_hex="#4f647a",
+    )
+
+    ed = np.maximum(np.abs(xx - w / 2) - pw / 2, np.abs(yy - h / 2) - ph / 2)
+    dk = np.clip((ed + 20) / 190, 0, 1)[..., None] * 0.34
+    a = a * (1 - dk) + hx("#2c4258") * dk
+    return save_zone("bt_lam", a, wm, colors=160)
+
+
+def make_bc_kiem_trung(seed=707):
+    """Bí cảnh Tuyết Vực Kiếm Trủng: sân tuyết đêm quanh một gò mộ, kiếm cũ cắm đầy đất, vực tối bao quanh, lối nam ra cửa."""
+    lw, lh = 960, 720
+    pw, ph = round(lw * UNIT), round(lh * UNIT)
+    w, h = pw + 2 * OX, ph + 2 * OY
+    rs = np.random.RandomState(seed)
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    bay = np.tile(B4, (h // 4 + 1, w // 4 + 1))[:h, :w]
+    r = dict(
+        g=["#161e2e", "#1c2638", "#232f45", "#2b3952"],
+        tuft="#141b29",
+        hi="#8aa6c4",
+        d=["#5d6f88", "#6b7e97", "#7b8ea6"],
+        s=["#3a465c", "#4a5870", "#5d6c84", "#7a8aa2"],
+        w=["#080e1a", "#0c1626", "#132036", "#56708e"],
+        shore="#46586f",
+        dot=["#a8bcd4", "#56688a"],
+        moss="#4e6078",
+    )
+    n1, n2, n3 = noise(rs, 180, 4, w, h), noise(rs, 60, 4, w, h), noise(rs, 26, 3, w, h)
+    g = np.array([hx(c) for c in r["g"]])
+    v = n1 * 0.55 + n2 * 0.45
+    v = (v - v.min()) / (v.max() - v.min())
+    a = g[np.clip((np.clip((v - 0.5) * 1.4 + 0.5, 0, 0.999) * 3 + bay * 0.3 + 0.2).astype(int), 0, 3)]
+
+    # sân tuyết bầu dục tâm (480, 360), bán trục 390 x 270, thêm lối nam ra cửa
+    cx, cy = px_xy(480, 360)
+    e = np.hypot((xx - cx) / (390 * UNIT), (yy - cy) / (270 * UNIT)) + (n2 - 0.5) * 0.10 + (n3 - 0.5) * 0.05
+    gx0, _ = px_xy(420, 0)
+    gx1, gy0 = px_xy(540, 560)
+    _, gy1 = px_xy(0, 690)
+    lane = (xx > gx0) & (xx < gx1) & (yy > gy0) & (yy < gy1)
+    floor = (e < 1.0) | lane
+    wm = bin_open(bin_close(~floor, 3), 3)
+    floor = ~wm
+    D = np.array([hx(c) for c in r["d"]])
+    td = np.clip(((n3 * 0.6 + n2 * 0.4) - 0.5) * 1.8 + 0.5, 0, 0.999) * 2 + bay * 0.38 + 0.3
+    a[floor] = D[np.clip(td.astype(int), 0, 2)][floor]
+    # đá lộ qua tuyết, vết gió
+    rock = floor & (n2 < 0.30) & (n3 > 0.45)
+    a[rock] = a[rock] * 0.55 + hx("#3e4a5e") * 0.45
+    vein = floor & (np.abs(n2 - 0.62) < 0.006)
+    a[vein] = a[vein] * 0.5 + hx("#a8bcd2") * 0.5
+    paint_water(a, wm, n3, bay, r, rs, shore_w=6, ice_cracks=False)
+
+    # gò mộ giữa sân: vòng đá, đất tối, phù văn xanh bạc; chỗ Kiếm Hồn cổ hiện ra
+    paint_cavern_pad(a, wm, 480, 330, 130, ring_hex="#b8cce4")
+    mx, my = px_xy(480, 322)
+    mound = np.hypot((xx - mx) / (62 * UNIT), (yy - my) / (40 * UNIT)) + (n3 - 0.5) * 0.12
+    a[mound < 1.0] = hx("#3a4456") * 0.7 + a[mound < 1.0] * 0.3
+    a[(mound < 1.0) & (mound > 0.86)] = hx("#596780")
+    a[(mound < 0.5) & (np.abs(n2 - 0.5) < 0.02)] = hx("#7d93b4")
+    # bệ đá dưới bốn kiếm bia
+    for sx, sy in [(330, 240), (630, 240), (330, 440), (630, 440)]:
+        paint_cavern_pad(a, wm, sx, sy, 34, ring_hex="#8fb0d0")
+
+    # kiếm cũ cắm khắp nơi: lưỡi xám, chuôi tối, bóng đổ, tuyết đọng trên chuôi
+    blade = hx("#9aa8b8")
+    blade_hi = hx("#d0dae4")
+    hilt = hx("#3a3030")
+    guard = hx("#6e6252")
+    for _ in range(170):
+        lx = rs.uniform(60, 900)
+        ly = rs.uniform(70, 650)
+        if np.hypot((lx - 480) / 150, (ly - 330) / 110) < 1.0 or (abs(lx - 480) < 70 and ly > 540):
+            continue
+        if any(np.hypot(lx - sx, ly - sy) < 52 for sx, sy in [(330, 240), (630, 240), (330, 440), (630, 440)]):
+            continue
+        px_, py_ = map(int, px_xy(lx, ly))
+        if not (8 <= px_ < w - 8 and 40 <= py_ < h - 4) or wm[py_, px_]:
+            continue
+        L = rs.randint(16, 27)
+        lean = rs.choice([-1, 0, 0, 1])
+        a[py_ : py_ + 3, px_ - 5 : px_ + 8] = a[py_ : py_ + 3, px_ - 5 : px_ + 8] * 0.55 + hx("#141c2a") * 0.45
+        for j in range(L):
+            X = px_ + (lean * j) // 6
+            Y = py_ - j
+            a[Y, X] = blade * 0.8
+            a[Y, X + 1] = blade_hi if j < L - 5 else blade
+            a[Y, X + 2] = blade * 0.7
+        top = py_ - L
+        X = px_ + (lean * L) // 6
+        a[top : top + 2, X - 4 : X + 7] = guard
+        a[top - 6 : top, X : X + 3] = hilt
+        a[top - 7 : top - 5, X : X + 3] = hx("#e4eef6")
+
+    paint_tufts(a, rs, n2, n3, r, count=700, dot_count=1500, mask=floor)
+    ed = np.maximum(np.abs(xx - w / 2) - pw / 2, np.abs(yy - h / 2) - ph / 2)
+    dk = np.clip((ed + 40) / 180, 0, 1)[..., None] * 0.5
+    a = a * (1 - dk) + hx("#070b14") * dk
+    return save_zone("bc_kiem_trung", a, wm, colors=128)
+
+
 ZONES = {
     "bt_thon": make_bt_thon,
     "bt_nguyen": make_bt_nguyen,
     "bt_dong": make_bt_dong,
     "bt_nhai": make_bt_nhai,
     "bc_bang_tinh": make_bc_bang_tinh,
+    "bt_lam": make_bt_lam,
+    "bc_kiem_trung": make_bc_kiem_trung,
 }
 
 

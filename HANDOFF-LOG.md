@@ -17,6 +17,13 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T24 đợt 0 (Hàn Vụ Lâm, Tuyết Vực Kiếm Trủng) và đo vũ khí kiếm, Claude, Chờ duyệt
+- Đã làm: khu phụ Hàn Vụ Lâm (`bt_lam`, 1200 × 960, sương mù quanh người chơi, hồ băng có lỗ nước, 36 quái theo 8 bãi) nối với cổng bắc Tuyết Nguyên (cổng dời về phế tích, mở thêm lối mòn, bỏ 3 cây trên lối). Bí cảnh Tuyết Vực Kiếm Trủng (`bc_kiem_trung`): phá 4 Kiếm Bia, mỗi bia vỡ gọi một đợt Kiếm Hồn, trùm Kiếm Hồn cổ phóng kiếm theo vạch đỏ (dưới nửa máu phóng ba vạch), rương 5 tới 7 món. Quái mới: Vụ Ảnh Linh Hồ, Sương Tùng Yêu, Kiếm Bia, Kiếm Hồn, Kiếm Hồn cổ. Khu có cờ `side`: nhãn cổng sang khu phụ nhường chỗ trên bản đồ nhỏ.
+- File chính: `src/data/the-gioi/bang-thien/bt-lam.ts`, `bc-kiem-trung.ts`, `src/core/bi-canh.ts` (bia, trùm phóng kiếm), `src/render/suong.ts`, `cong-cu/hinh/tao-nen.py` (`make_bt_lam`, `make_bc_kiem_trung`).
+- Kiểm: `kiem-tra` 254/254; `can-bang` 5 tệp xanh, bài mới `kiem-trung.test.ts` (bot không né: Viên mãn 7/8, Hậu kỳ 4/8, thắng trong 57 tới 82 giây, thua đều ở trùm); `khu-phu.spec.ts` 3 cỡ, đã xem ảnh sương và Kiếm Bia. Mặt nạ nước `bt_nguyen` không đổi byte nào.
+- Đo kiếm (bot 10 phút ở Tuyết Nguyên, ba hạt): kiếm hạ trung bình 359 con, năm vũ khí còn lại 292 (kiếm hơn 23%), lên Trung kỳ sớm hơn khoảng 1,5 phút. Phần hơn đến từ chiêu lan Cửu Tiêu Kiếm Lạc (28% sát thương) và vòng sen kiếm Kiếm Liên Thịnh Phóng (25%). Bảng `can-bang` một mục tiêu và bốn mục tiêu của kiếm vẫn ở giữa hoặc thấp, nên chưa giảm. Đề xuất nếu thầy thấy kiếm farm quá nhanh: thu bán kính vòng sen từ khoảng 96 về 80.
+- Chưa làm: U Nguyên (4 khu, 2 bí cảnh) để đợt sau.
+
 ## 2026-12-23, T28 (bí cảnh mẫu Băng Tinh Quật), Claude, Chờ duyệt
 - Đã làm: Bí Cảnh Môn ở Tuyết Nguyên (760, 860) cần Luyện Khí Trung kỳ và 1 Bí cảnh lệnh Băng Thiên; khu `bc_bang_tinh` có cờ `instance`, nền tự sinh; giờ đếm 3 phút, ba đợt quái, Băng Tinh Thủ Vệ đập sàn; rương 4 tới 6 món T02, đầy đan điền, lần đầu trả 1 lệnh, ghi kỷ lục; thua, gục hay hết giờ thì về cạnh cửa; tinh anh rơi lệnh 20%, trùm chắc 1; quái bí cảnh tu vi gấp 1,5, không rơi lẻ, không thiền khi còn quái; dòng trạng thái trên màn, số lệnh trong bảng nhân vật; tải lại trang trong bí cảnh thì đứng ở cửa.
 - File chính: `src/core/bi-canh.ts`, `src/data/bi-canh.ts`, `src/data/the-gioi/bang-thien/bc-bang-tinh.ts`, `cong-cu/hinh/tao-nen.py` (`make_bc_bang_tinh`).

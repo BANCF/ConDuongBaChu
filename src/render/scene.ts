@@ -12,6 +12,7 @@ import {
   scene,
   setActiveGroundKey,
   setGLow,
+  setFog,
   setGRays,
   setGTop,
   setGround,
@@ -46,6 +47,30 @@ export function createScene() {
       .graphics()
       .setDepth(DEPTH_TOP + 290)
       .setBlendMode(1),
+  );
+  // vòng sương Hàn Vụ Lâm: giữa trong suốt, ra mép dày dần, góc phủ kín (màu xanh xám lạnh)
+  // vẽ vào canvas trước rồi mới đưa vào Phaser, để GPU nhận đúng ảnh đã vẽ
+  const cv = document.createElement('canvas');
+  cv.width = 256;
+  cv.height = 256;
+  const ctx = cv.getContext('2d');
+  if (ctx) {
+    const gr = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    gr.addColorStop(0, 'rgba(180,196,210,0)');
+    gr.addColorStop(0.55, 'rgba(180,196,210,0)');
+    gr.addColorStop(0.68, 'rgba(180,196,210,0.3)');
+    gr.addColorStop(0.8, 'rgba(180,196,210,0.66)');
+    gr.addColorStop(0.92, 'rgba(180,196,210,0.82)');
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, 256, 256);
+  }
+  scene.textures.addCanvas('suong', cv);
+  setFog(
+    scene.add.graphics().setDepth(DEPTH_TOP + 150),
+    scene.add
+      .image(0, 0, 'suong')
+      .setDepth(DEPTH_TOP + 150)
+      .setVisible(false),
   );
   if (hasWebGL) {
     scene.lights.enable().setAmbientColor(0xffffff);

@@ -12,6 +12,8 @@ Mọi file trong `public/assets/` phải có tên ở đây ✔. Không có dòn
 | `bt_thon.png`, `bt_nguyen.png`, `bt_dong.png`, `bt_nhai.png` | Nền bốn khu Băng Thiên, tự sinh bằng `cong-cu/hinh/tao-nen.py` | Của dự án |
 | `bt_thon.nuoc.bin`, `bt_nguyen.nuoc.bin`, `bt_dong.nuoc.bin`, `bt_nhai.nuoc.bin` | Mặt nạ ô nước và vực bốn khu Băng Thiên, cùng công cụ | Của dự án |
 | `bc_bang_tinh.png`, `bc_bang_tinh.nuoc.bin` | Nền và mặt nạ vực của bí cảnh Băng Tinh Quật (T28), tự sinh bằng `cong-cu/hinh/tao-nen.py` | Của dự án |
+| `bt_lam.png`, `bt_lam.nuoc.bin` | Nền và mặt nạ lỗ nước của khu phụ Hàn Vụ Lâm (T24), tự sinh bằng `cong-cu/hinh/tao-nen.py` | Của dự án |
+| `bc_kiem_trung.png`, `bc_kiem_trung.nuoc.bin` | Nền và mặt nạ vực của bí cảnh Tuyết Vực Kiếm Trủng (T24), tự sinh bằng `cong-cu/hinh/tao-nen.py` | Của dự án |
 
 Tác giả Jade Pass ghi rõ hình gốc được vẽ có AI hỗ trợ. Khi giới thiệu game phải nói đúng như vậy.
 

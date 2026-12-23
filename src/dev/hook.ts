@@ -15,6 +15,7 @@ import { getFolkLivePositions } from '../render/dan-lang';
 import {
   cam,
   dpr,
+  fogImg,
   getLoadedGroundKeys,
   getPreferredZoomLevel,
   getZoomLevel,
@@ -47,6 +48,28 @@ export function expose() {
     },
     get prog() {
       return prog;
+    },
+    /** vòng sương Hàn Vụ Lâm đang hiện không */
+    get fogOn() {
+      return !!fogImg?.visible;
+    },
+    get fogInfo() {
+      const f = fogImg;
+      return f
+        ? {
+            v: f.visible,
+            x: f.x,
+            y: f.y,
+            sx: f.scaleX,
+            sy: f.scaleY,
+            d: f.depth,
+            a: f.alpha,
+            w: f.width,
+            h: f.height,
+            key: f.texture?.key,
+            cam: [cam.sx, cam.sy],
+          }
+        : null;
     },
     addLinhKhi,
     isMeditating,

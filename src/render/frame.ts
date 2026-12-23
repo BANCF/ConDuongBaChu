@@ -14,6 +14,7 @@ import { drawFoe } from './foes';
 import { drawHero } from './hero';
 import { drawSeals } from './seals';
 import { drawShot } from './shots';
+import { drawFog } from './suong';
 import { drawText } from './text';
 import {
   DEPTH_TOP,
@@ -597,6 +598,7 @@ export function drawFrame() {
       );
     }
   }
+  drawFog(RT);
   if (r.pk == 'ember') {
     drawSprite('glow', (X + viewW / 2 - PAD_X) / UNIT, (Y + viewH - PAD_Y) / UNIT, {
       sx: viewW / 90,

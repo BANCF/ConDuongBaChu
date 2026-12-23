@@ -45,18 +45,36 @@ function ensureMasks() {
 }
 
 describe('T20 đợt 3: dữ liệu quái mới, hình trong atlas và hàm đếm nhiệm vụ', () => {
-  it('src/data/quai.ts đủ 7 loại (thêm Băng Tinh Thủ Vệ của T28), đủ khung đi/đánh/bị thương/chết trong atlas và lấy đúng tên + hình ưu tiên theo loai', () => {
-    const keys = ['tuyet_vien', 'u_hon', 'thach_su', 'ngo_cong', 'soi_dau_dan', 'bach_ho', 'bang_tinh_thu_ve'];
+  it('src/data/quai.ts đủ 12 loại (Băng Tinh Thủ Vệ của T28, quái Hàn Vụ Lâm và Kiếm Trủng của T24), đủ khung trong atlas và lấy đúng tên + hình ưu tiên theo loai', () => {
+    const keys = [
+      'tuyet_vien',
+      'u_hon',
+      'thach_su',
+      'ngo_cong',
+      'soi_dau_dan',
+      'bach_ho',
+      'bang_tinh_thu_ve',
+      'vu_ho',
+      'tung_yeu',
+      'kiem_bia',
+      'kiem_hon',
+      'kiem_hon_co',
+    ];
     expect(Object.keys(QUAI).sort()).toEqual([...keys].sort());
 
     for (const id of keys) {
       const q = QUAI[id];
       expect(q.tv, `${id} có tu vi tv`).toBeGreaterThan(0);
-      const isBoss = q.base === 'boss';
-      const frames = isBoss ? 5 : 6;
-      const prefix = isBoss ? 'b/' : 'm/';
-      for (let i = 0; i < frames; i++) {
-        expect(ATLAS[`${prefix}${q.sprite}/${i}`], `${id} khung ${i}`).toBeDefined();
+      if (q.art) {
+        // vẽ bằng một khung đơn (kiếm bia, phi kiếm): khung đó phải có trong atlas
+        expect(ATLAS[q.art], `${id} khung ${q.art}`).toBeDefined();
+      } else {
+        const isBoss = q.base === 'boss';
+        const frames = isBoss ? 5 : 6;
+        const prefix = isBoss ? 'b/' : 'm/';
+        for (let i = 0; i < frames; i++) {
+          expect(ATLAS[`${prefix}${q.sprite}/${i}`], `${id} khung ${i}`).toBeDefined();
+        }
       }
       expect(foeDisplayName({ k: q.base, loai: id }, 'tuyet')).toBe(q.name);
       const info = foeSpriteInfo({ k: q.base, loai: id }, 'tuyet');

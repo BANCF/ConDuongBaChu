@@ -32,6 +32,14 @@ export interface QuaiSpec {
   shadowS: number;
   headH: number;
   elite?: boolean;
+  /** nhuộm màu nhân cho hình mượn (vd: Sương Tùng Yêu mượn cây, nhuộm xanh băng) */
+  tint?: string;
+  /** cỡ vẽ, mặc định 1 */
+  scale?: number;
+  /** vẽ bằng một khung hình đơn thay cho bộ khung m/ (vd: kiếm bia 'p/stele', kiếm hồn 'fly') */
+  art?: string;
+  /** khung đơn xoay theo hướng lao (phi kiếm) */
+  aim?: boolean;
 }
 
 /** Cột băng trong sân Bạch Hổ Nhai: bị trùm húc vỡ, mọc lại sau 40 giây */
@@ -575,8 +583,12 @@ export interface Zone {
   bg?: string;
   /** màu ánh sáng nền riêng cho khu tối (vd: hang động), bỏ trống thì dùng theo đại lục */
   amb?: number;
+  /** sương mù: bán kính nhìn rõ quanh người (đơn vị logic), ngoài đó sương dày dần (T24, Hàn Vụ Lâm) */
+  fog?: number;
   /** bí cảnh: khu riêng có giờ đếm, đợt quái, rương (T28) */
   instance?: boolean;
+  /** khu phụ (T24): nhãn cổng dẫn tới khu này nhường chỗ trên bản đồ nhỏ như Bí Cảnh Môn */
+  side?: boolean;
   /** vùng an toàn: quái không vào, không đánh nhau */
   safe?: { x: number; y: number; r: number };
   /** mặt cầu vẽ sẵn trên nền: không rải sỏi, cỏ, đá đè lên */
