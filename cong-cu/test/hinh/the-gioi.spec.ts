@@ -391,5 +391,177 @@ for (const s of SCREENS) {
 
       expect(errors).toEqual([]);
     });
+
+    if (s.touch) {
+      test('chạm biển ở 4 khu kể cả nửa trái mở bảng, chạm ngoài biển đóng bảng, kéo cần từ biển không mở bảng', async ({
+        page,
+      }) => {
+        const errors = await openBangThienWorld(page, true);
+        // Bảo đảm chế độ cảm ứng (#stick) đã bật
+        await expect(page.locator('#stick')).toBeVisible();
+
+        const cases: {
+          zone: string;
+          player: { x: number; y: number };
+          sign: { x: number; y: number };
+          zoneName: string;
+          destText: string;
+          expectInStick: boolean;
+        }[] = [
+          {
+            zone: 'bt_thon',
+            player: { x: 905, y: 520 },
+            sign: { x: 935, y: 482 },
+            zoneName: 'Tuyết Khê Thôn',
+            destText: 'Hàn Uyên Tuyết Nguyên',
+            expectInStick: false,
+          },
+          {
+            zone: 'bt_nguyen',
+            player: { x: 240, y: 465 },
+            sign: { x: 195, y: 476 },
+            zoneName: 'Hàn Uyên Tuyết Nguyên',
+            destText: 'Băng Phách Động',
+            expectInStick: true,
+          },
+          {
+            zone: 'bt_dong',
+            player: { x: 245, y: 345 },
+            sign: { x: 190, y: 355 },
+            zoneName: 'Băng Phách Động',
+            destText: 'Bạch Hổ Nhai',
+            expectInStick: true,
+          },
+          {
+            zone: 'bt_nhai',
+            player: { x: 360, y: 440 },
+            sign: { x: 305, y: 455 },
+            zoneName: 'Bạch Hổ Nhai',
+            destText: 'Băng Phách Động',
+            expectInStick: true,
+          },
+        ];
+
+        const waitSignPos = async (sx: number, sy: number) => {
+          await page.waitForTimeout(350);
+          let prev = await page.evaluate(({ x, y }) => (window as any).T.toScreen(x, y), { x: sx, y: sy });
+          for (let i = 0; i < 12; i++) {
+            await page.waitForTimeout(80);
+            const cur = await page.evaluate(({ x, y }) => (window as any).T.toScreen(x, y), { x: sx, y: sy });
+            if (
+              Math.hypot(cur.x - prev.x, cur.y - prev.y) < 1 &&
+              cur.x > 12 &&
+              cur.x < s.width - 12 &&
+              cur.y > 12 &&
+              cur.y < s.height - 12
+            ) {
+              return cur;
+            }
+            prev = cur;
+          }
+          return prev;
+        };
+
+        let leftStickTested = 0;
+        for (const c of cases) {
+          await page.evaluate(
+            ({ zone, player }) => {
+              const T = (window as any).T;
+              T.enterZone(zone, null, '', player);
+              T.game.p.hp = T.game.p.max;
+            },
+            { zone: c.zone, player: c.player },
+          );
+          await waitZoneReady(page, c.zone);
+          const pt = await waitSignPos(c.sign.x, c.sign.y);
+
+          if (c.expectInStick) {
+            expect(pt.x, `biển ${c.zone} phải ở nửa trái màn hình`).toBeLessThan(s.width / 2);
+            const hitId = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id ?? '', { x: pt.x, y: pt.y });
+            expect(hitId, `biển ${c.zone} phải nằm trong vùng #stick`).toBe('stick');
+            leftStickTested++;
+          }
+
+          await page.touchscreen.tap(pt.x, pt.y);
+          await expect(page.locator('#signBox'), `mở bảng ở ${c.zone}`).toBeVisible();
+          await expect(page.locator('#signTitle')).toContainText(c.zoneName);
+          await expect(page.locator('#signList')).toContainText(c.destText);
+
+          // Bảng đang mở: chạm nhanh vào vùng #stick ngoài biển (và ngoài bảng) thì đóng bảng
+          const closeX = 40;
+          const closeY = s.height - 40;
+          const closeHitId = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id ?? '', {
+            x: closeX,
+            y: closeY,
+          });
+          expect(closeHitId).toBe('stick');
+          await page.touchscreen.tap(closeX, closeY);
+          await expect(page.locator('#signBox'), `đóng bảng ở ${c.zone}`).toBeHidden();
+        }
+        expect(leftStickTested).toBeGreaterThanOrEqual(3);
+
+        // Kéo cần điều khiển bắt đầu từ đúng chỗ có biển ở bt_nguyen: nhân vật đi, bảng không mở
+        await page.evaluate(() => {
+          const T = (window as any).T;
+          T.enterZone('bt_nguyen', null, '', { x: 240, y: 465 });
+          T.game.p.hp = T.game.p.max;
+        });
+        await waitZoneReady(page, 'bt_nguyen');
+        const dragStart = await waitSignPos(195, 476);
+        const startHitId = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id ?? '', {
+          x: dragStart.x,
+          y: dragStart.y,
+        });
+        expect(startHitId).toBe('stick');
+
+        const beforePos = await page.evaluate(() => {
+          const T = (window as any).T;
+          return { x: T.game.p.x, y: T.game.p.y };
+        });
+        const cdp = await page.context().newCDPSession(page);
+        try {
+          // Giữ yên quá 250 ms ngay trên biển cũng không mở bảng
+          await cdp.send('Input.dispatchTouchEvent', {
+            type: 'touchStart',
+            touchPoints: [{ x: Math.round(dragStart.x), y: Math.round(dragStart.y), id: 1 }],
+          });
+          await page.waitForTimeout(320);
+          await cdp.send('Input.dispatchTouchEvent', {
+            type: 'touchEnd',
+            touchPoints: [],
+          });
+          await expect(page.locator('#signBox'), 'giữ lâu trên biển không được mở bảng').toBeHidden();
+
+          // Kéo cần từ đúng chỗ có biển: nhân vật đi, bảng không mở
+          await cdp.send('Input.dispatchTouchEvent', {
+            type: 'touchStart',
+            touchPoints: [{ x: Math.round(dragStart.x), y: Math.round(dragStart.y), id: 1 }],
+          });
+          for (let step = 1; step <= 6; step++) {
+            await cdp.send('Input.dispatchTouchEvent', {
+              type: 'touchMove',
+              touchPoints: [{ x: Math.round(dragStart.x + step * 8), y: Math.round(dragStart.y), id: 1 }],
+            });
+            await page.waitForTimeout(35);
+          }
+          await page.waitForTimeout(160);
+          await cdp.send('Input.dispatchTouchEvent', {
+            type: 'touchEnd',
+            touchPoints: [],
+          });
+        } finally {
+          await cdp.detach();
+        }
+
+        const afterPos = await page.evaluate(() => {
+          const T = (window as any).T;
+          return { x: T.game.p.x, y: T.game.p.y };
+        });
+        expect(afterPos.x - beforePos.x, 'kéo cần sang phải từ biển phải làm nhân vật đi').toBeGreaterThan(10);
+        await expect(page.locator('#signBox'), 'kéo cần từ biển không được mở bảng').toBeHidden();
+
+        expect(errors).toEqual([]);
+      });
+    }
   });
 }

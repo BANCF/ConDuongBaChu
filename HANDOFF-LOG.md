@@ -17,6 +17,19 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-23, T06 (sửa sau kiểm đợt 3), Gemini Neon, Chờ duyệt
+- Đã làm: sửa lỗi trên điện thoại chạm biển chỉ đường ở nửa trái màn hình bị vùng cần điều khiển `#stick` nuốt sự kiện và không mở bảng:
+  - Tách chung hàm `handleSignpostTap(clientX, clientY)` trong `src/ui/input.ts` dùng cho cả `#hit` và `#stick` (không chép lại).
+  - Trong `#stick`: đo thời gian chạm (`performance.now() - downAt <= 250 ms`) và khoảng xê dịch lớn nhất (`maxDist < 10 px`); nếu nhấc tay (`pointerup`) thỏa cả hai thì gọi `handleSignpostTap(ox, oy)` để mở bảng khi trúng biển hoặc đóng bảng đang mở khi chạm ngoài biển. Giữ lâu quá 250 ms, kéo cần điều khiển hoặc `pointercancel` thì không mở/đóng bảng. Thêm `e.preventDefault()` khi nhận chạm để tránh sự kiện `click` giả lập sau `touchend` vô tình bấm trúng nút `#bSignClose`.
+  - Bổ sung bài kiểm cảm ứng vào `cong-cu/test/hinh/the-gioi.spec.ts` cho cả `844×390` và `390×844`: chạm thật bằng `page.touchscreen.tap()` vào biển ở cả 4 khu (`bt_thon`, `bt_nguyen`, `bt_dong`, `bt_nhai`, trong đó 3 khu biển nằm ở nửa trái trong vùng `#stick`) xác nhận bảng mở đúng tên khu và đích; chạm nhanh vùng `#stick` ngoài biển thì đóng bảng; giữ lâu (> 250 ms) và kéo cần điều khiển (`Input.dispatchTouchEvent`) bắt đầu ngay tại chỗ có biển thì nhân vật đi và bảng không mở.
+- File chính: `src/ui/input.ts`, `cong-cu/test/hinh/the-gioi.spec.ts`.
+- Kiểm:
+  - `npm.cmd run kiem-tra`: xanh (`tsc --noEmit`, `prettier --check`, 10/10 file, **151/151 bài đạt**).
+  - `npm.cmd run can-bang`: xanh (4/4 bài đạt; chuỗi đòn 1 mục tiêu tb `53/40/42/55/52/41`, 4 mục tiêu tb `81/125/106/109/102/99`, vòng chiêu `kiem 104/235` tới `truong 107/259`, tỷ lệ thắng bot `97%` — khớp bảng cũ).
+  - `npm.cmd run test:hinh` (`CHROMIUM_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe"`): xanh (**35 passed, 2 skipped** trên mobile như cấu hình cũ; gồm cả 2 bài kiểm cảm ứng mới trên `844×390` và `390×844`). Đã mở xem ảnh chụp trong `test-results/`.
+- Tự quyết định: gọi `e.preventDefault()` trên `pointerdown` của `#stick` (và khi chạm trúng biển trên `#hit`) để chặn sự kiện `click` tương thích sau `touchend` tránh đóng nhầm nếu `#bSignClose` hiện đúng vị trí vừa chạm.
+- Đề xuất, chờ thầy: duyệt T06 trên nhánh `viec/T06-khu-va-cong` rồi gộp vào `main`.
+
 ## 2026-12-23, T06 (đợt 3, hoàn tất), Gemini Neon, Chờ duyệt
 - Đã làm (đợt 3 / 3 — hoàn tất T06):
   - Bản đồ nhỏ `src/ui/minimap.ts` đặt góc phải trên ngay dưới `#top` (tự bám `#top.getBoundingClientRect().bottom + 6`, tuyệt đối không đè các nút "Tự ngắm", "Âm", "Tạm dừng" hay cụm nút `.sk`); ở điện thoại dọc (`390×844`) ẩn sau nút `"Bản đồ"` (`#bMap`, cao `>= 44px`); hiển thị nền khu, mặt nạ nước/cầu gỗ, nhà trong thôn, vùng an toàn, cổng (xanh lam khi mở, đỏ cam khi bị khóa `need`), người chơi + hướng ngắm, và chừa sẵn `MinimapMarker` (`game.markers` + `setMinimapMarkers`) cho mục tiêu nhiệm vụ/NPC sau này.

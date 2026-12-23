@@ -10,6 +10,25 @@ import { placePads } from './hud';
 import { togglePause } from './screens';
 import { closeSignpost, findSignpostAt, isSignpostOpen, openSignpost } from './signpost';
 
+const TAP_MS = 250;
+const TAP_PX = 10;
+
+function handleSignpostTap(clientX: number, clientY: number): boolean {
+  if (!game || game.mode !== 'world' || !running || !world.zone) {
+    return false;
+  }
+  const pt = toWorld(clientX, clientY);
+  if (findSignpostAt(world.zone, pt)) {
+    wakeAudio();
+    openSignpost(world.zone);
+    return true;
+  }
+  if (isSignpostOpen()) {
+    closeSignpost();
+  }
+  return false;
+}
+
 export const setTouch = () => {
   if (document.body.classList.contains('touch')) {
     return;
@@ -78,19 +97,12 @@ export function initInput() {
       });
     });
     z.addEventListener('pointerdown', (e) => {
-      if (game && game.mode === 'world' && running && world.zone) {
-        const isPrimary = e.pointerType == 'touch' || (e.pointerType == 'mouse' && e.button == 0);
-        if (isPrimary) {
-          const pt = toWorld(e.clientX, e.clientY);
-          if (findSignpostAt(world.zone, pt)) {
-            wakeAudio();
-            openSignpost(world.zone);
-            return;
-          }
-          if (isSignpostOpen()) {
-            closeSignpost();
-          }
+      const isPrimary = e.pointerType == 'touch' || (e.pointerType == 'mouse' && e.button == 0);
+      if (isPrimary && handleSignpostTap(e.clientX, e.clientY)) {
+        if (e.pointerType == 'touch') {
+          e.preventDefault();
         }
+        return;
       }
       if (e.pointerType == 'mouse') {
         wakeAudio();
@@ -131,17 +143,22 @@ export function initInput() {
     const z = $('#stick');
     const b = z.children[0];
     const i = z.children[1];
-    let id = null;
-    let ox;
-    let oy;
+    let id: number | null = null;
+    let ox = 0;
+    let oy = 0;
+    let downAt = 0;
+    let maxDist = 0;
     z.addEventListener('pointerdown', (e) => {
       if (id !== null) {
         return;
       }
+      e.preventDefault();
       id = e.pointerId;
       const r = z.getBoundingClientRect();
       ox = e.clientX;
       oy = e.clientY;
+      downAt = performance.now();
+      maxDist = 0;
       b.hidden = i.hidden = false;
       for (const q of [b, i]) {
         q.style.left = ox - r.left + 'px';
@@ -160,8 +177,11 @@ export function initInput() {
       if (e.pointerId !== id) {
         return;
       }
-      let x = (e.clientX - ox) / 46;
-      let y = (e.clientY - oy) / 46;
+      const dx = e.clientX - ox;
+      const dy = e.clientY - oy;
+      maxDist = Math.max(maxDist, Math.hypot(dx, dy));
+      let x = dx / 46;
+      let y = dy / 46;
       const l = Math.hypot(x, y);
       if (l > 1) {
         x /= l;
@@ -175,13 +195,18 @@ export function initInput() {
       i.style.left = ox - r.left + x * 46 + 'px';
       i.style.top = oy - r.top + y * 46 + 'px';
     });
-    const up = (e) => {
+    const up = (e: PointerEvent) => {
       if (e.pointerId !== id) {
         return;
       }
+      const dist = Math.max(maxDist, Math.hypot(e.clientX - ox, e.clientY - oy));
+      const dt = performance.now() - downAt;
       id = null;
       setJoystick(null);
       b.hidden = i.hidden = true;
+      if (e.type === 'pointerup' && dt <= TAP_MS && dist < TAP_PX) {
+        handleSignpostTap(ox, oy);
+      }
     };
     z.addEventListener('pointerup', up);
     z.addEventListener('pointercancel', up);
