@@ -4,6 +4,28 @@ import { expect, test, type Page } from '@playwright/test';
 async function openBangThienWorld(page: Page, touch = false) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  // Theo dõi mọi cỡ chữ (px CSS) được vẽ lên hai canvas bản đồ (#minimapCv, #bigMapCv)
+  await page.addInitScript(() => {
+    const log: { id: string; px: number; font: string }[] = [];
+    (window as any).__mapFonts = log;
+    const desc = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'font');
+    if (desc?.set) {
+      Object.defineProperty(CanvasRenderingContext2D.prototype, 'font', {
+        configurable: true,
+        get: desc.get,
+        set(val: string) {
+          const cid = (this as CanvasRenderingContext2D).canvas?.id;
+          if (cid === 'minimapCv' || cid === 'bigMapCv') {
+            const m = /(\d+(?:\.\d+)?)px/.exec(String(val));
+            if (m) {
+              log.push({ id: cid, px: Number(m[1]), font: String(val) });
+            }
+          }
+          desc.set!.call(this, val);
+        },
+      });
+    }
+  });
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await page.goto('/?thu');
   await page.waitForSelector('body.ready');
@@ -20,6 +42,18 @@ async function openBangThienWorld(page: Page, touch = false) {
   await page.waitForSelector('#game:not([hidden])');
   await waitZoneReady(page, 'bt_thon', 260, !touch);
   return errors;
+}
+
+/** Khẳng định mọi chữ đã vẽ lên #minimapCv và #bigMapCv đều >= 13px CSS theo docs/03. */
+async function expectMapCanvasFontsAtLeast13(page: Page, label: string) {
+  const res = await page.evaluate(() => {
+    const log = ((window as any).__mapFonts ?? []) as { id: string; px: number; font: string }[];
+    const bad = log.filter((x) => x.px < 13);
+    const ids = Array.from(new Set(log.map((x) => x.id)));
+    return { count: log.length, bad, ids };
+  });
+  expect(res.count, `${label}: phải ghi nhận chữ trên canvas bản đồ`).toBeGreaterThan(0);
+  expect(res.bad, `${label}: không cỡ chữ nào trên canvas bản đồ dưới 13px`).toEqual([]);
 }
 
 async function waitZoneReady(page: Page, zoneId: string, settleMs = 260, requireMap = true) {
@@ -226,15 +260,31 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
   await page.waitForTimeout(300);
   await expectNoBgEdgeExposed(page, '1920 bt_thon xa bottom-right');
 
-  // Đổi khung hình bằng phím '=' -> Vừa (2), lăn chuột lên trên khung game -> Gần (3)
+  // Đổi khung hình bằng phím '=' -> Vừa (2) rồi '=' -> Gần (3), kiểm lăn chuột nhanh nhiều phát (vuốt bàn di) chỉ đổi 1 mức trong 200ms
   await page.keyboard.press('Equal');
   await page.waitForTimeout(120);
   expect(await page.evaluate(() => (window as any).T.info().zoom)).toBe(2);
+  await page.keyboard.press('Equal');
+  await page.waitForTimeout(120);
+  expect(await page.evaluate(() => (window as any).T.info().zoom)).toBe(3);
 
   await page.mouse.move(960, 540);
+  // Từ 3 (Gần), bắn 6 sự kiện lăn xuống liên tiếp trong cùng khung: nếu không chặn sẽ nhảy hết 3 -> 2 -> 1; có chặn 200ms phải dừng ở 2
+  const zoomAfterBurst = await page.evaluate(() => {
+    const hit = document.getElementById('hit')!;
+    for (let i = 0; i < 6; i++) {
+      hit.dispatchEvent(new WheelEvent('wheel', { deltaY: 60, cancelable: true }));
+    }
+    return (window as any).T.info().zoom;
+  });
+  expect(zoomAfterBurst, 'vuốt nhanh nhiều phát chỉ đổi 1 mức (3 -> 2)').toBe(2);
+  // Sau 250ms, lăn lên trên khung game -> về lại 3 (Gần)
+  await page.waitForTimeout(250);
   await page.mouse.wheel(0, -180);
   await page.waitForTimeout(120);
   expect(await page.evaluate(() => (window as any).T.info().zoom)).toBe(3);
+
+  await expectMapCanvasFontsAtLeast13(page, '1920x1080');
 
   // Mở Tạm dừng: lăn chuột trên bảng tạm dừng KHÔNG đổi khung, đổi bằng nút "Khung hình" sang Xa (1) rồi sang Gần (3) để kiểm nhớ mức sau tải lại
   await page.keyboard.press('Escape');
@@ -475,6 +525,7 @@ test('1280x800: chấm bản đồ nhỏ/lớn đúng vị trí < 3px (kèm NPC/
   if (memSamples[0] > 0) {
     expect(memSamples[memSamples.length - 1] - memSamples[0], 'JS heap không tăng dần sau 20 lượt').toBeLessThan(12);
   }
+  await expectMapCanvasFontsAtLeast13(page, '1280x800');
   expect(errors).toEqual([]);
 });
 
@@ -510,6 +561,7 @@ test.describe('dien-thoai-ngang 844x390: bản đồ nhỏ 120x80, chạm mở b
     expect(closeBox!.height).toBeGreaterThanOrEqual(44);
     await page.locator('#bBigMapClose').tap();
     await expect(page.locator('#bigMap')).toBeHidden();
+    await expectMapCanvasFontsAtLeast13(page, '844x390');
     expect(errors).toEqual([]);
   });
 });
@@ -548,6 +600,12 @@ test.describe('dien-thoai-doc 390x844 dpr 3: khung hình mức xa ở Bạch H�
     await page.locator('#bMap').tap();
     await expect(page.locator('#minimapBox')).toBeVisible();
     await expect(page.locator('#minimapHint')).toHaveText('Chạm: bản đồ lớn');
+    // Bản đồ nhỏ phải nhân devicePixelRatio (tối đa 2) trên màn dpr 3, cỡ CSS giữ nguyên 190x150
+    const miniHiDpi = await page.evaluate(() => {
+      const cv = document.querySelector('#minimapCv') as HTMLCanvasElement;
+      return { w: cv.width, h: cv.height, cw: cv.clientWidth, ch: cv.clientHeight };
+    });
+    expect(miniHiDpi).toEqual({ w: 380, h: 300, cw: 190, ch: 150 });
     await page.locator('#minimapBox').tap();
     await expect(page.locator('#bigMap')).toBeVisible();
 
@@ -574,6 +632,7 @@ test.describe('dien-thoai-doc 390x844 dpr 3: khung hình mức xa ở Bạch H�
 
     await page.locator('#bBigMapClose').tap();
     await expect(page.locator('#bigMap')).toBeHidden();
+    await expectMapCanvasFontsAtLeast13(page, '390x844');
     expect(errors).toEqual([]);
   });
 });

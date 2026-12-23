@@ -6,7 +6,7 @@ import { game, running } from '../core/state';
 import { getZone, world } from '../core/world';
 import { REGIONS } from '../data/regions';
 import type { Pack, RegionId, Zone } from '../types';
-import { MAP_COLORS, drawMapDots, getZoneMapSurface, type MapDotRecord } from './ban-do-nen';
+import { MAP_COLORS, MIN_MAP_FONT_PX, drawMapDots, getZoneMapSurface, type MapDotRecord } from './ban-do-nen';
 
 const CONTINENT_NAMES: Record<RegionId, string> = {
   tuyet: 'Băng Thiên Đại Lục',
@@ -26,6 +26,8 @@ export interface RawMapLabel {
   priority: number;
   color: string;
   prefer?: 'above' | 'below' | 'auto';
+  /** Khi màn nhỏ quá chật không tìm được chỗ trống, nhãn tùy chọn (nhà phụ) có thể ẩn thay vì đè chữ khác */
+  optional?: boolean;
 }
 
 export interface PlacedMapLabel extends RawMapLabel {
@@ -42,6 +44,8 @@ export interface BigMapState {
   mw: number;
   mh: number;
   scale: number;
+  fontSize: number;
+  fontSizes: number[];
   dots: MapDotRecord[];
   labels: PlacedMapLabel[];
 }
@@ -59,11 +63,19 @@ let open = false;
 let lastNpcKey = '';
 let lastBigMapState: BigMapState | null = null;
 
-/** Tạo nhãn bãi quái từ REGIONS và Pack.realm, Pack.stage. */
-export function formatPackLabel(zone: Zone, pack: Pack): string {
+/** Cỡ chữ (px CSS) trên bản đồ lớn, luôn tuân chuẩn tối thiểu 13px ở docs/03. */
+export function bigMapFontSize(cw: number): number {
+  return Math.max(MIN_MAP_FONT_PX, cw < 720 ? 13 : 14);
+}
+
+/** Tạo nhãn bãi quái từ REGIONS và Pack.realm, Pack.stage; short = true bỏ cảnh giới khi màn nhỏ. */
+export function formatPackLabel(zone: Zone, pack: Pack, short = false): string {
   const reg = REGIONS[zone.region];
   const foeName =
     pack.k === 'boss' ? reg.boss[1] : pack.k === 'truc' || pack.k === 'den' || pack.k === 'da' ? reg.foe[pack.k][1] : pack.k;
+  if (short) {
+    return foeName;
+  }
   const rName = REALM_NAMES[pack.realm] ?? `Cảnh giới ${pack.realm}`;
   const sName = STAGE_NAMES[pack.stage] ?? `Tầng ${pack.stage}`;
   return `${foeName}, ${rName} ${sName}`;
@@ -73,6 +85,7 @@ export function formatPackLabel(zone: Zone, pack: Pack): string {
 export function clusterPacksForLabels(
   zone: Zone,
   maxLinkDist = 450,
+  short = false,
 ): { id: string; text: string; x: number; y: number; topY: number }[] {
   const packs = zone.packs;
   const visited = new Array(packs.length).fill(false);
@@ -81,7 +94,7 @@ export function clusterPacksForLabels(
     if (visited[i]) {
       continue;
     }
-    const label = formatPackLabel(zone, packs[i]);
+    const label = formatPackLabel(zone, packs[i], short);
     const queue = [i];
     visited[i] = true;
     const members: Pack[] = [];
@@ -93,7 +106,7 @@ export function clusterPacksForLabels(
         if (visited[j]) {
           continue;
         }
-        if (formatPackLabel(zone, packs[j]) !== label) {
+        if (formatPackLabel(zone, packs[j], short) !== label) {
           continue;
         }
         if (Math.hypot(packs[j].x - cur.x, packs[j].y - cur.y) <= maxLinkDist) {
@@ -175,8 +188,8 @@ export function placeMapLabels(items: RawMapLabel[], cw: number, ch: number, pad
     // Quét lưới toàn bản đồ nếu vùng quanh điểm neo đã quá chật
     if (!chosen) {
       let bestDist = Infinity;
-      const stepX = Math.max(8, Math.floor(cw / 32));
-      const stepY = Math.max(8, Math.floor(ch / 24));
+      const stepX = Math.max(6, Math.floor(cw / 40));
+      const stepY = Math.max(6, Math.floor(ch / 30));
       for (let gy = minY; gy <= maxY; gy += stepY) {
         for (let gx = minX; gx <= maxX; gx += stepX) {
           if (!freeAt(gx, gy)) {
@@ -189,6 +202,10 @@ export function placeMapLabels(items: RawMapLabel[], cw: number, ch: number, pad
           }
         }
       }
+    }
+
+    if (!chosen && raw.optional) {
+      continue;
     }
 
     const [fx, fy] = chosen ?? above;
@@ -339,10 +356,14 @@ export function drawBigMap(): void {
 
   ctx.save();
   ctx.scale(dpr, dpr);
-  ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, cw, ch);
 
   const surf = getZoneMapSurface(zone);
+  const downscale = bw < surf.w || bh < surf.h;
+  ctx.imageSmoothingEnabled = downscale;
+  if (downscale) {
+    ctx.imageSmoothingQuality = 'high';
+  }
   ctx.drawImage(surf.canvas, 0, 0, surf.w, surf.h, 0, 0, cw, ch);
 
   // Vòng vùng an toàn trên bản đồ lớn
@@ -357,6 +378,7 @@ export function drawBigMap(): void {
     ctx.stroke();
   }
 
+  const fontSizes: number[] = [];
   const dotScale = cw < 420 ? 0.95 : 1.25;
   const dots = drawMapDots(
     ctx,
@@ -367,12 +389,14 @@ export function drawBigMap(): void {
       cw,
       ch,
     },
-    { dotScale, edgeGates: false },
+    { dotScale, edgeGates: false, fontsOut: fontSizes },
   );
 
   // Dựng danh sách nhãn: cổng (1) -> người (2) -> nhà lớn (3) -> bãi quái (4) -> bạn (5)
-  const fontSize = cw < 420 ? 11 : cw < 720 ? 12 : 14;
-  const labelH = fontSize + 4;
+  const fontSize = bigMapFontSize(cw);
+  const compact = cw < 560 || ch < 360;
+  const labelH = fontSize + 3;
+  fontSizes.push(fontSize);
   ctx.font = `700 ${fontSize}px "Be Vietnam Pro", system-ui, sans-serif`;
 
   const rawLabels: RawMapLabel[] = [];
@@ -384,17 +408,19 @@ export function drawBigMap(): void {
     priority: number,
     color: string,
     prefer: 'above' | 'below' | 'auto' = 'above',
+    optional = false,
   ) => {
-    const w = Math.ceil(ctx!.measureText(text).width) + 6;
-    rawLabels.push({ id, text, ax, ay, w, h: labelH, priority, color, prefer });
+    const w = Math.ceil(ctx!.measureText(text).width) + 8;
+    rawLabels.push({ id, text, ax, ay, w, h: labelH, priority, color, prefer, optional });
   };
 
   for (const gate of zone.gates) {
     const dest = getZone(gate.to);
     const locked = checkGateNeed(gate.need) !== null;
+    const destName = dest ? dest.name : gate.to;
     pushLabel(
       `gate:${gate.id}`,
-      `Tới ${dest ? dest.name : gate.to}`,
+      compact ? destName : `Tới ${destName}`,
       gate.x * scale,
       gate.y * scale,
       1,
@@ -412,30 +438,30 @@ export function drawBigMap(): void {
 
   for (let i = 0; i < (zone.places?.length ?? 0); i++) {
     const pl = zone.places[i];
-    // Đẩy neo chữ lên gần nóc nhà (tọa độ prop là chân nhà) để không che thân nhà
-    pushLabel(`place:${i}`, pl.name, pl.x * scale, (pl.y - 28) * scale, 3, '#f3ead8', 'above');
+    // Đẩy neo chữ lên gần nóc nhà (tọa độ prop là chân nhà) để không che thân nhà; màn nhỏ thì ẩn bớt nếu hết chỗ
+    pushLabel(`place:${i}`, pl.name, pl.x * scale, (pl.y - 28) * scale, 3, '#f3ead8', 'above', compact);
   }
 
-  for (const cl of clusterPacksForLabels(zone)) {
+  for (const cl of clusterPacksForLabels(zone, 450, compact)) {
     // Neo phía trên đỉnh vòng bán kính bãi để chữ không che chấm đỏ của quái
     pushLabel(`pack:${cl.id}`, cl.text, cl.x * scale, cl.topY * scale, 4, '#ff9d90', 'above');
   }
 
   pushLabel('hero', 'Bạn', game.p.x * scale, game.p.y * scale, 5, '#ffffff', 'below');
 
-  const placed = placeMapLabels(rawLabels, cw, ch, 6, 3);
+  const placed = placeMapLabels(rawLabels, cw, ch, 6, compact ? 2 : 3);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
   ctx.lineWidth = 3.5;
 
   for (const lb of placed) {
-    const tx = lb.x + 3;
+    const tx = lb.x + 4;
     const ty = lb.y + lb.h / 2;
     ctx.strokeStyle = MAP_COLORS.ink;
-    ctx.strokeText(lb.text, tx, ty, lb.w - 4);
+    ctx.strokeText(lb.text, tx, ty, lb.w - 6);
     ctx.fillStyle = lb.color;
-    ctx.fillText(lb.text, tx, ty, lb.w - 4);
+    ctx.fillText(lb.text, tx, ty, lb.w - 6);
   }
 
   ctx.restore();
@@ -449,6 +475,8 @@ export function drawBigMap(): void {
     mw: cw,
     mh: ch,
     scale,
+    fontSize,
+    fontSizes,
     dots,
     labels: placed,
   };

@@ -13,6 +13,26 @@ import { closeSignpost, findSignpostAt, isSignpostOpen, openSignpost } from './s
 
 const TAP_MS = 250;
 const TAP_PX = 10;
+export const WHEEL_ZOOM_COOLDOWN_MS = 200;
+
+/** Giới hạn tốc độ đổi khung hình bằng lăn chuột / bàn di: mỗi 200 ms chỉ cho đổi tối đa một mức. */
+export function createWheelZoomLimiter(cooldownMs = WHEEL_ZOOM_COOLDOWN_MS) {
+  let lastAt = -Infinity;
+  return {
+    canStep(nowMs: number): boolean {
+      if (nowMs - lastAt < cooldownMs) {
+        return false;
+      }
+      lastAt = nowMs;
+      return true;
+    },
+    touch(nowMs: number): void {
+      if (nowMs > lastAt) {
+        lastAt = nowMs;
+      }
+    },
+  };
+}
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
@@ -162,6 +182,7 @@ export function initInput() {
       }
     });
     z.addEventListener('contextmenu', (e) => e.preventDefault());
+    const wheelLimiter = createWheelZoomLimiter(WHEEL_ZOOM_COOLDOWN_MS);
     z.addEventListener(
       'wheel',
       (e) => {
@@ -172,7 +193,11 @@ export function initInput() {
           return;
         }
         e.preventDefault();
+        if (!wheelLimiter.canStep(performance.now())) {
+          return;
+        }
         stepZoomLevel(e.deltaY > 0 ? 1 : -1);
+        wheelLimiter.touch(performance.now());
       },
       { passive: false },
     );

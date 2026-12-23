@@ -7,6 +7,7 @@ import { PAD_X, PAD_Y, UNIT } from '../render/view';
 import type { MinimapMarker, Zone } from '../types';
 
 export const MAP_SURFACE_SCALE = 0.8;
+export const MIN_MAP_FONT_PX = 13;
 
 export const MAP_COLORS = {
   player: '#ffffff',
@@ -59,6 +60,8 @@ export interface DrawDotsOptions {
   /** Hàm lấy tên khu đích để ghi cạnh mũi tên cổng ngoài tầm nhìn */
   getZoneName?: (zoneId: string) => string;
   extraMarkers?: MinimapMarker[];
+  /** Ghi lại các cỡ chữ (px CSS) đã vẽ để kiểm chuẩn >= 13px */
+  fontsOut?: number[];
 }
 
 let cachedSurface: ZoneMapSurface | null = null;
@@ -107,7 +110,9 @@ export function getZoneMapSurface(zone: Zone): ZoneMapSurface {
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    ctx.imageSmoothingEnabled = false;
+    // Thu nhỏ nền và props (tỉ lệ 0.5) phải bật làm mịn để tránh lấm tấm, vỡ vạch gạch
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.fillStyle = zone.amb !== undefined ? '#162033' : '#2d3f52';
     ctx.fillRect(0, 0, cw, ch);
 
@@ -186,10 +191,12 @@ function drawGateDiamond(ctx: CanvasRenderingContext2D, x: number, y: number, ha
   ctx.restore();
 }
 
-function drawQuestBang(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number): void {
+function drawQuestBang(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, fonts?: number[]): void {
   const topY = y - 10 * scale;
+  const fontSize = Math.max(MIN_MAP_FONT_PX, Math.round(13 * scale));
+  fonts?.push(fontSize);
   ctx.save();
-  ctx.font = `800 ${Math.round(13 * scale)}px "Be Vietnam Pro", system-ui, sans-serif`;
+  ctx.font = `800 ${fontSize}px "Be Vietnam Pro", system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 3;
@@ -201,20 +208,21 @@ function drawQuestBang(ctx: CanvasRenderingContext2D, x: number, y: number, scal
 }
 
 function drawPlayerArrow(ctx: CanvasRenderingContext2D, x: number, y: number, aim: number, scale: number): void {
-  const s = 5.4 * scale;
+  // Mũi tên dài khoảng 14px CSS trên bản đồ nhỏ, viền tối 2 để nổi rõ trên nền gạch
+  const len = Math.max(13, Math.round(14 * scale));
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(aim);
   ctx.beginPath();
-  ctx.moveTo(s * 1.25, 0);
-  ctx.lineTo(-s * 0.85, s * 0.72);
-  ctx.lineTo(-s * 0.42, 0);
-  ctx.lineTo(-s * 0.85, -s * 0.72);
+  ctx.moveTo(len * 0.58, 0);
+  ctx.lineTo(-len * 0.42, len * 0.39);
+  ctx.lineTo(-len * 0.18, 0);
+  ctx.lineTo(-len * 0.42, -len * 0.39);
   ctx.closePath();
   ctx.fillStyle = MAP_COLORS.player;
   ctx.fill();
   ctx.strokeStyle = MAP_COLORS.ink;
-  ctx.lineWidth = 1.6;
+  ctx.lineWidth = 2;
   ctx.lineJoin = 'round';
   ctx.stroke();
   ctx.restore();
@@ -239,6 +247,7 @@ function drawEdgeGatePointer(
   ch: number,
   color: string,
   destName: string,
+  fonts?: number[],
 ): void {
   const cx = cw / 2;
   const cy = ch / 2;
@@ -276,11 +285,12 @@ function drawEdgeGatePointer(
     return;
   }
   ctx.save();
-  const fontSize = cw <= 130 ? 10 : 11;
+  const fontSize = MIN_MAP_FONT_PX;
+  fonts?.push(fontSize);
   ctx.font = `700 ${fontSize}px "Be Vietnam Pro", system-ui, sans-serif`;
-  const label = shortGateLabel(ctx, destName, cw * 0.44);
   const pad = 4;
   const maxTextW = Math.max(24, cw - pad * 2 - 14);
+  const label = shortGateLabel(ctx, destName, Math.min(maxTextW, cw * 0.58));
   const tw = Math.min(ctx.measureText(label).width, maxTextW);
   let lx = ex - Math.cos(angle) * 8 - tw / 2;
   let ly = ey - Math.sin(angle) * 8;
@@ -289,10 +299,10 @@ function drawEdgeGatePointer(
     ly = ey;
   } else {
     lx = ex - tw / 2;
-    ly = dy > 0 ? ey - 11 : ey + 11;
+    ly = dy > 0 ? ey - 12 : ey + 12;
   }
   lx = Math.max(pad, Math.min(cw - pad - tw, lx));
-  ly = Math.max(10, Math.min(ch - 8, ly));
+  ly = Math.max(10, Math.min(ch - 10, ly));
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 3;
@@ -397,7 +407,7 @@ export function drawMapDots(
       drawGateDiamond(ctx, mx, my, half, col);
     } else if (opts.edgeGates) {
       const destName = opts.getZoneName ? opts.getZoneName(gate.to) : gate.to;
-      drawEdgeGatePointer(ctx, mx, my, tr.cw, tr.ch, col, destName);
+      drawEdgeGatePointer(ctx, mx, my, tr.cw, tr.ch, col, destName, opts.fontsOut);
     }
     records.push({ kind: 'gate', id: gate.id, x: gate.x, y: gate.y, mx, my, color: col, radius: half, inView: inside });
   }
@@ -410,7 +420,7 @@ export function drawMapDots(
     const vis = inRect(mx, my, 12);
     if (vis) {
       if (m.kind === 'quest') {
-        drawQuestBang(ctx, mx, my, ds);
+        drawQuestBang(ctx, mx, my, ds, opts.fontsOut);
       } else if (m.kind === 'npc') {
         drawCircleDot(ctx, mx, my, 3.6 * ds, m.color ?? MAP_COLORS.npc, 1.3);
       } else {
@@ -450,7 +460,7 @@ export function drawMapDots(
       mx,
       my,
       color: MAP_COLORS.player,
-      radius: 5.4 * ds,
+      radius: Math.max(13, Math.round(14 * ds)) / 2,
       inView: vis,
     });
   }

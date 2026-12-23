@@ -26,10 +26,12 @@ let lastState: {
   zoneId: string;
   cw: number;
   ch: number;
+  dpr: number;
   vx: number;
   vy: number;
   scale: number;
   dots: MapDotRecord[];
+  fontSizes: number[];
 } | null = null;
 
 export function setMinimapMarkers(markers: MinimapMarker[]): void {
@@ -94,10 +96,15 @@ export function placeMinimap(): void {
   }
   syncToggleUi();
   const [cw, ch] = targetMinimapSize();
-  if (canvasEl.width !== cw || canvasEl.height !== ch) {
-    canvasEl.width = cw;
-    canvasEl.height = ch;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const bw = Math.round(cw * dpr);
+  const bh = Math.round(ch * dpr);
+  if (canvasEl.width !== bw || canvasEl.height !== bh) {
+    canvasEl.width = bw;
+    canvasEl.height = bh;
   }
+  canvasEl.style.width = `${cw}px`;
+  canvasEl.style.height = `${ch}px`;
   const topBar = $('#top') as HTMLElement | null;
   if (topBar) {
     const rect = topBar.getBoundingClientRect();
@@ -106,7 +113,7 @@ export function placeMinimap(): void {
       wrapEl.style.top = `${Math.ceil(rect.bottom + gap)}px`;
     }
   }
-  lastLayoutKey = `${window.innerWidth}x${window.innerHeight}:${wrapEl.style.top}`;
+  lastLayoutKey = `${window.innerWidth}x${window.innerHeight}:${dpr}:${wrapEl.style.top}`;
 }
 
 export function initMinimap(): void {
@@ -168,7 +175,8 @@ export function drawMinimap(): void {
   const topBar = $('#top') as HTMLElement | null;
   const gap = isCompactLandscape() ? 4 : 6;
   const expectedTop = topBar ? `${Math.ceil(topBar.getBoundingClientRect().bottom + gap)}px` : '';
-  const layoutKey = `${window.innerWidth}x${window.innerHeight}:${expectedTop}`;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const layoutKey = `${window.innerWidth}x${window.innerHeight}:${dpr}:${expectedTop}`;
   if (layoutKey !== lastLayoutKey) {
     placeMinimap();
   }
@@ -190,14 +198,30 @@ export function drawMinimap(): void {
     hintEl.textContent = hintText;
   }
 
-  const cw = canvasEl.width;
-  const ch = canvasEl.height;
+  const [cw, ch] = targetMinimapSize();
+  const bw = Math.round(cw * dpr);
+  const bh = Math.round(ch * dpr);
+  if (canvasEl.width !== bw || canvasEl.height !== bh) {
+    canvasEl.width = bw;
+    canvasEl.height = bh;
+    canvasEl.style.width = `${cw}px`;
+    canvasEl.style.height = `${ch}px`;
+  }
   const surf = getZoneMapSurface(zone);
   const { vx, vy, viewW, viewH, scale } = computeMinimapWindow(zone, game.p.x, game.p.y, cw, ch);
+  const srcW = viewW * surf.scale;
+  const srcH = viewH * surf.scale;
+  const downscale = bw < srcW || bh < srcH;
+  const fontSizes: number[] = [];
 
-  ctx.imageSmoothingEnabled = false;
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cw, ch);
-  ctx.drawImage(surf.canvas, vx * surf.scale, vy * surf.scale, viewW * surf.scale, viewH * surf.scale, 0, 0, cw, ch);
+  ctx.imageSmoothingEnabled = downscale;
+  if (downscale) {
+    ctx.imageSmoothingQuality = 'high';
+  }
+  ctx.drawImage(surf.canvas, vx * surf.scale, vy * surf.scale, srcW, srcH, 0, 0, cw, ch);
 
   const dots = drawMapDots(
     ctx,
@@ -213,8 +237,10 @@ export function drawMinimap(): void {
       edgeGates: true,
       getZoneName: (id) => getZone(id)?.name ?? id,
       extraMarkers,
+      fontsOut: fontSizes,
     },
   );
+  ctx.restore();
 
-  lastState = { zoneId: zone.id, cw, ch, vx, vy, scale, dots };
+  lastState = { zoneId: zone.id, cw, ch, dpr, vx, vy, scale, dots, fontSizes };
 }

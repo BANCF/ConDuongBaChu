@@ -6,7 +6,9 @@ import { RESPAWN_HIDE_R, enterZone } from '../../../src/core/packs';
 import { game } from '../../../src/core/state';
 import { BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from '../../../src/data/the-gioi/bang-thien/khu';
 import { calcBaseZoom, computeZoomOptions, minZoomToFitBg, resolveZoom, worldPxH, worldPxW } from '../../../src/render/view';
-import { clusterPacksForLabels, formatPackLabel, placeMapLabels, type RawMapLabel } from '../../../src/ui/ban-do';
+import { bigMapFontSize, clusterPacksForLabels, formatPackLabel, placeMapLabels, type RawMapLabel } from '../../../src/ui/ban-do';
+import { MIN_MAP_FONT_PX, drawMapDots } from '../../../src/ui/ban-do-nen';
+import { WHEEL_ZOOM_COOLDOWN_MS, createWheelZoomLimiter } from '../../../src/ui/input';
 import { computeMinimapWindow, targetMinimapSize } from '../../../src/ui/minimap';
 import { open, run } from '../san';
 
@@ -225,5 +227,95 @@ describe('T20 đợt 1: bản đồ nhỏ và chống đè nhãn bản đồ l�
         }
       }
     }
+  });
+
+  it('mọi cỡ chữ vẽ trên hai canvas bản đồ đều >= 13px CSS, rút chữ ở màn nhỏ, và lăn chuột chặn 200ms', () => {
+    expect(MIN_MAP_FONT_PX).toBe(13);
+    for (const cw of [120, 190, 236, 350, 420, 600, 720, 1100, 1600]) {
+      expect(bigMapFontSize(cw), `bigMapFontSize(${cw})`).toBeGreaterThanOrEqual(13);
+    }
+
+    // Nhãn quái rút gọn bỏ cảnh giới khi màn nhỏ
+    expect(formatPackLabel(BANG_THIEN_ZONES.bt_thon, BANG_THIEN_ZONES.bt_thon.packs[0], true)).toBe('Sương Nha Lang');
+    expect(formatPackLabel(BANG_THIEN_ZONES.bt_nhai, BANG_THIEN_ZONES.bt_nhai.packs[0], true)).toBe('Hàn Uyên Bạch Hổ');
+
+    // Ghi lại mọi ctx.font khi drawMapDots vẽ cổng ngoài tầm nhìn và dấu ! nhiệm vụ ở mọi cỡ nhỏ
+    open({ reg: 'tuyet' }, 'world', 35);
+    const zone = BANG_THIEN_ZONES.bt_thon;
+    const seenFonts: number[] = [];
+    const parseFontPx = (f: string) => {
+      const m = /(\d+(?:\.\d+)?)px/.exec(f);
+      return m ? Number(m[1]) : 0;
+    };
+    const fakeCtx = {
+      _font: '',
+      get font() {
+        return this._font;
+      },
+      set font(v: string) {
+        this._font = v;
+        const px = parseFontPx(v);
+        if (px > 0) seenFonts.push(px);
+      },
+      save() {},
+      restore() {},
+      translate() {},
+      rotate() {},
+      beginPath() {},
+      moveTo() {},
+      lineTo() {},
+      closePath() {},
+      arc() {},
+      fill() {},
+      stroke() {},
+      fillRect() {},
+      strokeRect() {},
+      strokeText() {},
+      fillText() {},
+      measureText(t: string) {
+        return { width: t.length * 7.5 };
+      },
+    } as unknown as CanvasRenderingContext2D;
+
+    for (const [cw, ch, ds] of [
+      [120, 80, 0.85],
+      [190, 150, 1],
+      [236, 190, 1],
+      [350, 260, 0.95],
+    ]) {
+      const fontsOut: number[] = [];
+      const win = computeMinimapWindow(zone, 400, 500, cw, ch);
+      drawMapDots(
+        fakeCtx,
+        zone,
+        { toX: (lx) => (lx - win.vx) * win.scale, toY: (ly) => (ly - win.vy) * win.scale, cw, ch },
+        {
+          dotScale: ds,
+          edgeGates: true,
+          getZoneName: () => 'Hàn Uyên Tuyết Nguyên',
+          extraMarkers: [{ x: 420, y: 500, kind: 'quest', label: 'bt1' }],
+          fontsOut,
+        },
+      );
+      expect(fontsOut.length).toBeGreaterThan(0);
+      for (const px of fontsOut) {
+        expect(px, `fontsOut ${cw}x${ch}`).toBeGreaterThanOrEqual(13);
+      }
+    }
+    expect(seenFonts.length).toBeGreaterThan(0);
+    for (const px of seenFonts) {
+      expect(px, 'ctx.font px').toBeGreaterThanOrEqual(13);
+    }
+
+    // Lăn chuột / bàn di: mỗi 200ms chỉ cho đổi tối đa một mức (kể cả khi resize mất thời gian)
+    expect(WHEEL_ZOOM_COOLDOWN_MS).toBe(200);
+    const limiter = createWheelZoomLimiter(200);
+    expect(limiter.canStep(1000)).toBe(true);
+    limiter.touch(1260);
+    expect(limiter.canStep(1265)).toBe(false);
+    expect(limiter.canStep(1459)).toBe(false);
+    expect(limiter.canStep(1460)).toBe(true);
+    expect(limiter.canStep(1500)).toBe(false);
+    expect(limiter.canStep(1660)).toBe(true);
   });
 });
