@@ -36,6 +36,46 @@ Tên khu theo [09](09-noi-dung-truyen.md). Cảnh vật theo cột "Cảnh vật
 - Nhân vật phụ ở khu 1 đặt đúng chỗ theo [09](09-noi-dung-truyen.md) nhưng chưa có lời thoại nhiệm vụ (nhiệm vụ làm ở T16).
 - Người tạo nhân vật chọn đại lục nào thì tỉnh dậy ở khu 1 của đại lục đó. Hiện tại mọi người đều về Băng Thiên; xong việc này thì chọn đại lục có tác dụng thật.
 
+## Khu phụ (thầy cho tự đặt, 23/12)
+
+Ngoài 4 khu chính, mỗi đại lục có thêm một khu phụ cho người muốn đổi chỗ luyện. Khu phụ nối với khu 2 hoặc khu 3, cùng dải cảnh giới, có quái riêng và một Bí Cảnh Môn.
+
+| Đại lục | Khu phụ | Nối với | Dải cảnh giới | Cảnh vật, luật riêng |
+| --- | --- | --- | --- | --- |
+| Băng Thiên | Hàn Vụ Lâm (`bt_lam`) | Tuyết Nguyên | Trung kỳ | Rừng thông phủ sương băng, tầm nhìn ngắn, hồ băng nứt |
+| U Nguyên | Mê Vụ Chiểu (`un_chieu`) | Cổ Mộc Khư | Hậu kỳ | Đầm sương độc: đứng lâu trong vũng tím mất máu dần |
+| Hoàng Sa | Phong Thực Thạch Lâm (`hs_thach`) | Xích Sa Viêm Cốc | Trung kỳ | Rừng cột đá gió mài, lốc cát đi ngang đẩy người |
+| Hải Châu | Lưu Huỳnh Tiêu Đảo (`hc_dao`) | Trầm Chu Loan | Hậu kỳ | Đảo núi lửa nhỏ, khe dung nham, đá nóng |
+
+## Bí cảnh
+
+Bí cảnh là một khu nhỏ chỉ một người vào, có giờ đếm, đánh xong thì mở rương. Đây là chỗ lấy nhiều món T02 một lúc và chỗ thử tay khó nhất trước khi gặp trùm khu 4.
+
+**Luật chung**
+
+- **Cửa vào:** Bí Cảnh Môn, một cổng đá có vòng sáng đặt trong khu thường. Bước vào cần 1 **Bí cảnh lệnh** của đại lục đó. Tinh anh rơi lệnh 20%, trùm khu 4 rơi chắc 1. Không dùng giờ thật, nên không cần đồng hồ máy chủ.
+- **Bên trong:** một khu cỡ khoảng 960 × 720, dùng đúng khuôn `Zone` có thêm cờ `instance`, không có cổng nối. Vào là bắt đầu đếm giờ (mặc định 5 phút), góc trên hiện giờ còn lại và đợt đang đánh.
+- **Thua:** hết giờ hoặc gục thì về đứng cạnh Bí Cảnh Môn, mất lệnh, giữ tu vi và món đã nhặt.
+- **Thắng:** mở Rương Bí Cảnh: 4 tới 6 món T02 theo các mạch đã chọn, một luồng linh khí đầy đan điền, và lần đầu qua được thêm 1 lệnh. Quái trong bí cảnh cho tu vi gấp 1,5 nhưng không rơi lẻ.
+- **Không ngồi thiền** trong bí cảnh khi còn quái.
+- **Bản lưu:** `secrets: Record<string, number>` ghi số giây nhanh nhất mỗi bí cảnh, `items.lenh: Partial<Record<đại lục, number>>`.
+
+**Tám bí cảnh**
+
+| Đại lục | Bí cảnh | Cửa ở | Dải | Luật riêng | Cuối |
+| --- | --- | --- | --- | --- | --- |
+| Băng Thiên | Băng Tinh Quật | Tuyết Nguyên | Trung kỳ | 3 đợt quái băng; sàn băng làm trượt khi lướt | Băng Tinh Thủ Vệ, tinh anh lớn đập sàn thành vòng băng |
+| Băng Thiên | Tuyết Vực Kiếm Trủng | Hàn Vụ Lâm | Viên mãn | Phá 4 kiếm bia quanh mộ, mỗi bia gọi một đợt kiếm hồn bay | Kiếm Hồn cổ, phóng kiếm theo hàng |
+| U Nguyên | Vạn Đằng Mê Lộ | Thanh Lam Trúc Hải | Trung kỳ | Lối dây leo chia ngả; nhặt đủ 3 linh quả để mở cửa giữa | Đằng Yêu, rễ trồi từ đất theo đường thẳng |
+| U Nguyên | Huyết Nguyệt Lâm | Mê Vụ Chiểu | Viên mãn | Sống qua 3 phút; mỗi phút trăng đỏ hơn, quái nhanh hơn | Không trùm; sống tới cuối là thắng |
+| Hoàng Sa | Sa Táng Địa Cung | Trầm Sa Cổ Thành | Hậu kỳ | Hành lang có bẫy cát lún; giẫm phiến đá để tắt bẫy | Thi Vương bọc vải, gọi xác khô |
+| Hoàng Sa | Hỏa Linh Hạp | Phong Thực Thạch Lâm | Viên mãn | Cột lửa phun theo nhịp, báo trước bằng vạch đỏ trên đất | Hỏa Linh hợp từ ba đốm lửa, đánh tan thì tách lại |
+| Hải Châu | Thận Lâu Hải Cung | Thương Lãng Vân Đảo | Hậu kỳ | Bọt khí trôi lên hồi sinh lực; nước dâng thu hẹp sân | Ảnh Long, rồng ảo chỉ đánh trúng khi hiện rõ |
+| Hải Châu | Cự Kình Cốt Động | Lưu Huỳnh Tiêu Đảo | Viên mãn | Đi trong bộ xương cá voi khổng lồ; xương sườn chắn đạn | Cốt Kình Hồn, lao từ đầu hang tới cuối hang |
+
+- Tên bí cảnh, trùm, luật đều tự đặt cho game này. Hình dùng lại sprite Jade Pass đã có, đổi màu và cỡ; nền vẽ bằng `tao-nen.py` như khu thường.
+- Làm **Băng Tinh Quật trước** làm mẫu cho toàn bộ cơ chế (cửa, lệnh, giờ đếm, đợt, rương, bản lưu), ngay sau T02. Các bí cảnh khác làm cùng đợt đại lục của nó.
+
 ## Bản đồ thế giới
 
 Thêm thẻ "Thế giới" vào bản đồ lớn (phím M), cạnh thẻ "Khu này".
@@ -57,9 +97,10 @@ Thêm thẻ "Thế giới" vào bản đồ lớn (phím M), cạnh thẻ "Khu n
 
 | Đợt | Việc | Ghi chú |
 | --- | --- | --- |
-| 1 | U Nguyên 4 khu | Rừng và đêm, gần Băng Thiên nhất về cách vẽ nền |
-| 2 | Hoàng Sa 4 khu | Cần thêm cách vẽ cát, cồn, thành cổ |
-| 3 | Hải Châu 4 khu | Cần thêm biển nhiều, cầu ván, xác thuyền |
+| 0 | Bí cảnh mẫu Băng Tinh Quật, khu phụ Hàn Vụ Lâm và Tuyết Vực Kiếm Trủng | Dựng xong cơ chế bí cảnh trên Băng Thiên đã có |
+| 1 | U Nguyên 4 khu, Mê Vụ Chiểu, hai bí cảnh | Rừng và đêm, gần Băng Thiên nhất về cách vẽ nền |
+| 2 | Hoàng Sa 4 khu, Phong Thực Thạch Lâm, hai bí cảnh | Cần thêm cách vẽ cát, cồn, thành cổ |
+| 3 | Hải Châu 4 khu, Lưu Huỳnh Tiêu Đảo, hai bí cảnh | Cần thêm biển nhiều, cầu ván, xác thuyền |
 | 4 | Bản đồ thế giới và truyền tống | Làm khi đã có ít nhất hai đại lục |
 
 Mỗi đợt nghiệm thu như T06 và T20: đi thông 4 khu bằng bot, ảnh 3 cỡ màn hình, khung hình trên 55 lần mỗi giây ở khu đông nhất, nền khu trong Phaser tối đa 2, không vật nào đè lối đi.

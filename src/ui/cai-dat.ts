@@ -2,6 +2,7 @@
 import { setSoundOn, soundOn } from '../core/audio';
 import { $ } from '../core/env';
 import { autoAim, setAutoAim, setRunning } from '../core/state';
+import { autoRefine, setAutoRefine } from '../core/thien';
 import { getZoomLevel, getZoomOptions, setZoomLevel, type ZoomLevel } from '../render/view';
 
 export type SettingsTab = 'chung' | 'phim' | 'khac';
@@ -25,6 +26,7 @@ const KEYS: [string, string][] = [
   ['Q', 'Đổi vũ khí, khí ấn cũ bắn ra'],
   ['H', 'Hồi sinh lực'],
   ['E', 'Nói chuyện'],
+  ['V', 'Ngồi thiền hoặc đứng dậy'],
   ['C', 'Bảng nhân vật'],
   ['M', 'Bản đồ lớn'],
   ['- / =', 'Thu xa hoặc phóng gần khung hình'],
@@ -36,6 +38,21 @@ const TABS: [SettingsTab, string][] = [
   ['phim', 'Phím'],
   ['khac', 'Khác'],
 ];
+
+/** Tự luyện hóa khi thiền: nhớ trên máy này */
+const AUTO_REFINE_KEY = 'lkk.tuLuyenHoa';
+
+function loadAutoRefine() {
+  try {
+    const v = localStorage.getItem(AUTO_REFINE_KEY);
+    if (v !== null) {
+      setAutoRefine(v === '1');
+    }
+  } catch {
+    // không có bộ nhớ trình duyệt thì giữ mặc định
+  }
+}
+loadAutoRefine();
 
 let current: SettingsOptions | null = null;
 let tab: SettingsTab = 'chung';
@@ -56,7 +73,7 @@ function bodyHtml(t: SettingsTab): string {
     touch
       ? ''
       : `<div class="opt-row"><span>Tự ngắm</span><button type="button" class="opt-sw" id="optAim" aria-pressed="${autoAim}">${onOff(autoAim)}</button></div>`
-  }<div class="opt-row"><span>Âm thanh</span><button type="button" class="opt-sw" id="optSnd" aria-pressed="${soundOn}">${onOff(soundOn)}</button></div></div><div id="zoomRow"><span class="zoom-label">Khung hình</span><div class="zoom-btns" role="group" aria-label="Mức khung hình">${getZoomOptions()
+  }<div class="opt-row"><span>Tự luyện hóa khi thiền</span><button type="button" class="opt-sw" id="optRefine" aria-pressed="${autoRefine}">${onOff(autoRefine)}</button></div><div class="opt-row"><span>Âm thanh</span><button type="button" class="opt-sw" id="optSnd" aria-pressed="${soundOn}">${onOff(soundOn)}</button></div></div><div id="zoomRow"><span class="zoom-label">Khung hình</span><div class="zoom-btns" role="group" aria-label="Mức khung hình">${getZoomOptions()
     .map(
       (o) =>
         `<button type="button" class="zoom-btn" data-zoom="${o.level}" aria-pressed="${o.level === zoom}">${o.label}</button>`,
@@ -71,6 +88,19 @@ function wireBody(box: HTMLElement) {
       setAutoAim(!autoAim);
       aim.textContent = onOff(autoAim);
       aim.setAttribute('aria-pressed', String(autoAim));
+    };
+  }
+  const refine = box.querySelector('#optRefine') as HTMLButtonElement | null;
+  if (refine) {
+    refine.onclick = () => {
+      setAutoRefine(!autoRefine);
+      refine.textContent = onOff(autoRefine);
+      refine.setAttribute('aria-pressed', String(autoRefine));
+      try {
+        localStorage.setItem(AUTO_REFINE_KEY, autoRefine ? '1' : '0');
+      } catch {
+        // bỏ qua
+      }
     };
   }
   const snd = box.querySelector('#optSnd') as HTMLButtonElement | null;

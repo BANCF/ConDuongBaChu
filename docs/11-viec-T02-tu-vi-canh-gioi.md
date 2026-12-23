@@ -51,7 +51,9 @@ Lên kỳ: hồi đầy sinh lực, vòng sáng màu linh căn thứ nhất, ch�
 
 ## 2. Tu vi từ quái, theo chênh lệch
 
-Tu vi một con: `gốc(bậc của quái) × (1 + 0,12 × (kỳ của quái − 1)) × loại × chênh lệch × linh căn × xuất thân`.
+Tu vi một con: `gốc(bậc của quái) × (1 + 0,12 × (kỳ của quái − 1)) × loại × chênh lệch × linh căn × xuất thân × nhịp`.
+
+- **Nhịp** = 1/3 (`KILL_PACE`). Bot đo ngày 23/12 dọn bầy bằng chiêu đánh lan, hạ khoảng 27 con mỗi phút; với gốc nguyên bản thì Luyện Khí Sơ kỳ tới Viên mãn chỉ mất 9 tới 17 phút. Hạ còn 1/3 để về khoảng 35 tới 50 phút. Cột gốc trong bảng trên giữ nguyên để dễ đối chiếu.
 
 - **Loại:** quái thường 1, tinh anh 3, trùm 10.
 - **Linh căn:** 1 linh căn 100%, 2 là 85%, 3 là 72%.
@@ -94,17 +96,18 @@ Tu vi một con: `gốc(bậc của quái) × (1 + 0,12 × (kỳ của quái −
 | Hồn | Yêu hồn, mang hệ của quái | Bạo kích +1 điểm %, Xuyên giáp +2%, Giảm hồi chiêu +1% (tối đa 40% cả thảy) |
 
 - Phần nâng theo tầng cộng **thêm** vào phần mạch có sẵn khi chọn đại đạo (`PATH_SHARE` giữ nguyên).
-- **Tỉ lệ rơi một món:** quái thường 8%, tinh anh 35%, trùm chắc chắn 2 món. Nhân thêm cột tỉ lệ rơi ở bảng chênh lệch. Quái xám từ −4 không rơi.
-- **Đảm bảo rơi:** 15 con liền không rơi thì con thứ 16 chắc chắn rơi (chỉ tính quái chưa xám).
+- **Tỉ lệ rơi một món:** quái thường 2,5%, tinh anh 12%, trùm chắc chắn 2 món (hạ từ 8% và 35% cùng lúc với nhịp tu vi, xem kiểm số). Nhân thêm cột tỉ lệ rơi ở bảng chênh lệch. Quái xám từ −4 không rơi.
+- **Đảm bảo rơi:** 50 con liền không rơi thì con thứ 51 chắc chắn rơi (chỉ tính quái chưa xám).
 - **Rơi món gì:** chọn ngẫu nhiên đều trong các mạch nhân vật đã chọn. Người tu một mạch nhận toàn món của mạch đó, người tu ba mạch nhận chia ba. Nhờ vậy tổng số tầng như nhau dù tu mấy mạch.
 - Món rơi là một viên sáng trên đất, tự hút vào người khi đi gần 60 đơn vị, hiện chữ "+1 Yêu hồn (Băng)".
 - **Luyện hóa:** chỉ khi đang thiền. Ở bảng nhân vật, nút "+" của mạch sáng lên khi có món và chưa chạm trần; bấm thì luyện 1 tầng mất 3 giây. Bật "Tự luyện hóa" trong Cài đặt thì đang thiền tự luyện lần lượt.
-- **Tầng cần:** mỗi tầng tốn số món bằng bậc cảnh giới (Luyện Khí 1 món, Trúc Cơ 2, ...).
+- **Tầng cần:** mỗi tầng tốn 3 món nhân bậc cảnh giới (Luyện Khí 3 món, Trúc Cơ 6, ...).
+- **Tự luyện hóa** chọn mạch đang ít tầng nhất trong số mạch luyện được, để người tu nhiều mạch lên đều.
 - **Trần tầng:** tổng tầng của cả ba mạch không quá `3 × (kyIndex + 1) + 5 × (bậc − 1)`. Luyện Khí Sơ kỳ được 3 tầng, Trung kỳ 6, Viên mãn 12, Trúc Cơ Sơ kỳ 20. Món thừa giữ lại chờ lên kỳ.
 - **Thiên phú:** mỗi 10 tầng trong một mạch mở một thiên phú của mạch đó. Thiết kế thiên phú làm ở việc riêng sau T02; T02 chỉ hiện "Thiên phú: sắp có" khi chạm mốc.
 - Yêu hồn có hệ ngũ hành. T02 chỉ đếm tổng; hệ dùng cho khảm hồn vào vũ khí (T10).
 
-Kiểm số: Luyện Khí Sơ kỳ cần 600 tu vi, nửa từ nhiệm vụ, nửa từ quái tức khoảng 30 con cùng kỳ. 30 × 8% = 2,4 món, cộng đảm bảo rơi, ra khoảng 3 món mỗi kỳ, khớp trần 3 tầng mỗi kỳ.
+Kiểm số (sửa sau khi đo bằng bot 23/12): Luyện Khí Sơ kỳ cần 600 tu vi, một con cùng kỳ cho 10/3 nên cần khoảng 180 con nếu chỉ đánh quái. Tỉ lệ 2,5% cộng đảm bảo rơi thành thực tế khoảng 3,5% mỗi con, ra khoảng 6 món mỗi kỳ, tức 2 tầng. Tinh anh và trùm bù phần còn lại cho đủ trần 3 tầng mỗi kỳ. Khi có nhiệm vụ (T08) thì cần ít con hơn, món dư giữ lại cho lúc lên kỳ.
 
 ## 5. Bảng nhân vật và màn chơi
 
@@ -117,7 +120,7 @@ Kiểm số: Luyện Khí Sơ kỳ cần 600 tu vi, nửa từ nhiệm vụ, n�
 ## 6. Quái và bãi
 
 - Cảnh giới quái lấy từ `Pack.realm`, `Pack.stage` như hiện có, không chạy theo người chơi. Chế độ `fight` cũ theo người chơi lúc vào trận.
-- **Sói đang quá yếu:** đo lại ở Luyện Khí Sơ kỳ với hệ số mới, chỉnh `scale` của bãi sói Tuyết Nguyên để một con sói chịu được 3 tới 4 đòn thường.
+- **Sói bìa thôn quá yếu:** `scale` cũ 0,5 làm tay không hạ 3 con chỉ mất 9 tới 16 giây. Đổi thành 1,3: bot tay không, không né hạ 3 con trong 20,7 tới 35,7 giây, mất tối đa 56% sinh lực, khớp docs/27 (20 tới 45 giây, dưới 60%). Bài đo `cong-cu/test/can-bang/soi-thon.test.ts`.
 - Bãi có `scale` thì nhân thêm vào sinh lực, công và tu vi nhận được.
 - Chữ nổi sát thương ở cảnh giới cao tới hàng nghìn: viết gọn `12,4k`.
 
@@ -141,7 +144,7 @@ Hàm nâng từ 3: giữ nguyên cảnh giới và tu vi, mọi số mới bằn
 - [ ] Quái thấp hơn 4 kỳ trở lên cho 0 tu vi và không rơi gì.
 - [ ] 40% vào thẳng, 60% vào đan điền; đan điền đầy thì phần thừa mất, chữ báo hiện đúng một lần.
 - [ ] Thiền: không ngồi được khi có quái để ý trong 160 đơn vị hoặc vừa bị đánh; đứt khi đi, ra chiêu, bị đánh; linh tuyền nhanh gấp đôi; Ma tu chậm 30%.
-- [ ] Rơi đồ: 10.000 con giả lập cho tỉ lệ trong khoảng 7,5% tới 9,5% kể cả đảm bảo rơi; không bao giờ quá 15 con liền không rơi; người tu ba mạch nhận mỗi loại khoảng một phần ba.
+- [ ] Rơi đồ: 10.000 con giả lập cho tỉ lệ trong khoảng 3,2% tới 3,8% (2,5% gốc cộng đảm bảo rơi, kỳ vọng 3,48%); không bao giờ quá 50 con liền không rơi; người tu ba mạch nhận mỗi loại khoảng một phần ba.
 - [ ] Luyện hóa chỉ khi đang thiền, đúng giá món theo bậc, không vượt trần tầng.
 - [ ] Lên kỳ đúng lúc, phần dư chuyển sang kỳ sau, một lần nhận nhiều vẫn lên được nhiều kỳ; Viên mãn đầy thì đứng yên.
 - [ ] Tải lại trang còn nguyên tu vi, linh khí, món, tầng. Bản lưu version 3 mở được.

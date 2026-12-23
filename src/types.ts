@@ -218,6 +218,11 @@ export interface Foe extends Point {
   /** boss nổi giận khi dưới nửa sinh lực */
   rg?: number;
   n?: number;
+  /** cảnh giới và kỳ của quái, tính tu vi và rơi đồ (docs/11) */
+  realm?: number;
+  stage?: number;
+  /** hệ số của bãi, nhân vào tu vi nhận được */
+  scale?: number;
   /** mã bãi quái (chế độ world) */
   packId?: string;
   /** tâm bãi để tính bỏ cuộc và quay về (chế độ world) */
@@ -460,8 +465,6 @@ export interface GameState {
   lastCombatT?: number;
   /** mã khu sắp tới cần nạp trước ngầm */
   prefetchZone?: ZoneId | null;
-  /** cảnh giới hiện tại của người chơi (dùng kiểm need cổng; mặc định [1, 1]) */
-  realm?: [number, number];
   /** mã nhiệm vụ đã xong / đang làm (dùng kiểm need cổng) */
   questsDone?: string[];
   questsActive?: string[];

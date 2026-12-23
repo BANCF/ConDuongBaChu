@@ -1,5 +1,6 @@
 // Một bước mô phỏng 1/60 giây. Không vẽ gì ở đây.
 import type { Foe } from '../types';
+import { stepThien } from './thien';
 import { heroAttack } from '../combat/attack';
 import { elementVerb } from '../combat/element-verbs';
 import { boomFx, burstFx } from '../combat/fx';
@@ -82,6 +83,7 @@ export function stepGame(dt: number) {
   if (p.swing && (p.swing.t += dt) > p.swing.d) {
     p.swing = null;
   }
+  stepThien(dt);
   const fading = !!game.travel?.fade && (game.travel.fade.phase === 'out' || !!game.travel.loading);
   const m =
     game.over || fading

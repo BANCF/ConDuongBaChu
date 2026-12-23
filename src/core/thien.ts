@@ -1,0 +1,262 @@
+// Ngồi thiền (phím V): hấp thu linh khí trong đan điền thành tu vi, luyện hóa món rơi vào ba mạch (docs/11).
+import { ELEMENTS } from '../data/elements';
+import { LINH_TUYEN_MUL, ORIGIN_RATE, REFINE_SEC, THIEN_FOE_R, THIEN_FULL_SEC, THIEN_HURT_SEC } from '../data/tu-vi';
+import { ringFx } from '../combat/fx';
+import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+import type { PathId } from '../types';
+import { playSound } from './audio';
+import { addFx, addSparks, floatText } from './effects';
+import { emit, on } from './events';
+import { heldPads, joystick, keys, mouse, moveInput } from './input';
+import { resetFullNotice } from './loot';
+import { TAU, dist, rand } from './math';
+import { absorbLinhKhi, canRefine, danDienCap, prog, refineOnce, waitingBreakthrough } from './progress';
+import { refreshHeroStats } from './rules';
+import { build, game } from './state';
+import { world } from './world';
+import { realmName } from './char-sheet';
+
+/** Đang luyện mạch nào và còn bao lâu */
+interface Refining {
+  path: PathId;
+  t: number;
+}
+
+interface ThienState {
+  t: number;
+  refining: Refining | null;
+}
+
+let st: ThienState | null = null;
+let lastHurtT = -99;
+/** Tự luyện hóa khi thiền (Cài đặt) */
+export let autoRefine = true;
+
+export function setAutoRefine(v: boolean) {
+  autoRefine = v;
+}
+
+export const isMeditating = () => !!st && !!game;
+
+on('hurt', () => {
+  if (game) {
+    lastHurtT = game.t;
+  }
+  stopThien('Bị đánh, đứt thiền');
+});
+on('mode', () => {
+  st = null;
+  lastHurtT = -99;
+});
+on('levelup', () => levelUpFx());
+
+/** Lý do không ngồi được; null là ngồi được */
+export function whyCannotMeditate(): string | null {
+  if (!game || game.mode != 'world' || game.over) {
+    return 'Chỉ ngồi thiền được ngoài thế giới';
+  }
+  if (game.travel?.fade || game.travel?.loading) {
+    return 'Đang đi qua cổng';
+  }
+  if (game.t - lastHurtT < THIEN_HURT_SEC) {
+    return 'Vừa bị đánh, chưa tĩnh tâm được';
+  }
+  const p = game.p;
+  if (game.foes.some((e) => !e.dead && e.aggro && !e.retreat && dist(e, p) < THIEN_FOE_R)) {
+    return 'Có yêu thú đang nhìn mình';
+  }
+  return null;
+}
+
+export const canMeditate = () => whyCannotMeditate() == null;
+
+export function startThien(): boolean {
+  const why = whyCannotMeditate();
+  if (why) {
+    if (game) {
+      floatText(game.p.x, game.p.y - 56, why, '#c3b6a4', 0.9);
+    }
+    return false;
+  }
+  st = { t: 0, refining: null };
+  const p = game.p;
+  p.vx = 0;
+  p.vy = 0;
+  ringFx(p.x, p.y, 34, '#8fd0ff', 0.6, 0);
+  playSound('magic_cast', 0.7, 0.3);
+  emit('thien');
+  return true;
+}
+
+export function stopThien(why?: string) {
+  if (!st) {
+    return;
+  }
+  st = null;
+  if (why && game) {
+    floatText(game.p.x, game.p.y - 56, why, '#c3b6a4', 0.9);
+  }
+  emit('thien');
+}
+
+export function toggleThien() {
+  if (st) {
+    stopThien();
+  } else {
+    startThien();
+  }
+}
+
+/** Người chơi đứng trong vòng linh tuyền của khu đang đứng */
+export function atLinhTuyen(): boolean {
+  const z = world.zone;
+  return !!z?.spots?.some((s) => s.id.startsWith('linh_tuyen') && dist(s, game.p) <= s.r);
+}
+
+/** Tốc độ luyện hóa linh khí mỗi giây */
+export function absorbRate(): number {
+  const org = ORIGIN_RATE[build.org]?.thien ?? 1;
+  return (danDienCap() / THIEN_FULL_SEC) * org * (atLinhTuyen() ? LINH_TUYEN_MUL : 1);
+}
+
+/** Bấm "+" trên bảng nhân vật: bắt đầu luyện một tầng mạch này */
+export function requestRefine(path: PathId): boolean {
+  if (!st || st.refining || !canRefine(path, build.path)) {
+    return false;
+  }
+  st.refining = { path, t: REFINE_SEC };
+  emit('thien');
+  return true;
+}
+
+export const refiningPath = () => st?.refining?.path ?? null;
+
+function wantsToAct() {
+  const m = moveInput();
+  if (Math.hypot(m.x, m.y) > 0.1 || joystick) {
+    return 'move';
+  }
+  if (keys.KeyJ || keys.KeyK || keys.KeyQ || keys.KeyH || keys.Space || mouse.down || mouse.r) {
+    return 'act';
+  }
+  if (Object.values(heldPads).some(Boolean)) {
+    return 'act';
+  }
+  for (let i = 0; i < 6; i++) {
+    if (keys['Digit' + (i + 1)] || keys['Numpad' + (i + 1)] || heldPads['s' + i]) {
+      return 'act';
+    }
+  }
+  return null;
+}
+
+/** Gọi mỗi khung trước khi nhân vật di chuyển */
+export function stepThien(dt: number) {
+  if (!st || !game) {
+    return;
+  }
+  if (game.mode != 'world' || game.over || game.travel?.fade) {
+    stopThien();
+    return;
+  }
+  if (wantsToAct()) {
+    stopThien();
+    return;
+  }
+  st.t += dt;
+  const p = game.p;
+  // hồi như trong vùng an toàn
+  p.hp = Math.min(p.max, p.hp + p.max * 0.15 * dt);
+  p.mp = Math.min(100, p.mp + 26 * dt);
+  if (!waitingBreakthrough()) {
+    const before = prog.linhKhi;
+    absorbLinhKhi(absorbRate() * dt);
+    if (before >= danDienCap() && prog.linhKhi < danDienCap()) {
+      resetFullNotice();
+    }
+  }
+  stepRefine(dt);
+  if (rand() < dt * 18) {
+    swirlMote();
+  }
+}
+
+function stepRefine(dt: number) {
+  if (!st) {
+    return;
+  }
+  if (!st.refining && autoRefine) {
+    // ưu tiên mạch đang ít tầng nhất để người tu nhiều mạch lên đều
+    const next = (build.path as PathId[]).filter((q) => canRefine(q, build.path)).sort((a, b) => prog.mach[a] - prog.mach[b])[0];
+    if (next) {
+      st.refining = { path: next, t: REFINE_SEC };
+    }
+  }
+  const r = st.refining;
+  if (!r) {
+    return;
+  }
+  r.t -= dt;
+  if (r.t > 0) {
+    return;
+  }
+  st.refining = null;
+  if (refineOnce(r.path, build.path)) {
+    refreshHeroStats();
+    const p = game.p;
+    const c = r.path == 'linh' ? '#ffd36a' : r.path == 'the' ? '#ff5a5a' : '#b08cff';
+    const name = r.path == 'linh' ? 'Linh' : r.path == 'the' ? 'Thể' : 'Hồn';
+    ringFx(p.x, p.y, 40, c, 0.7, 0);
+    addSparks(p.x, p.y - 16, c, 24, 110, { up: 40 });
+    floatText(p.x, p.y - 62, `Mạch ${name} tầng ${prog.mach[r.path]}`, c, 1.2);
+    playSound('unlock', 1, 0.5);
+  }
+}
+
+/** Một hạt linh khí bay xoáy vào người */
+function swirlMote() {
+  const p = game.p;
+  const a0 = rand(TAU);
+  const R = rand(40, 64);
+  const c = rand() < 0.5 ? '#8fd0ff' : ELEMENTS[build.root[0]].c;
+  addFx({
+    l: 1.1,
+    lay: 1,
+    draw() {
+      const k = this.t / this.l;
+      const a = a0 + k * 4;
+      const r = R * (1 - k);
+      const x = p.x + Math.cos(a) * r;
+      const y = p.y - 16 + Math.sin(a) * r * 0.5;
+      drawSprite('glow', x, y, { s: 0.08, t: c, a: 0.9 * Math.sin(k * Math.PI), add: 1, d: DEPTH_TOP + 120 });
+    },
+  });
+}
+
+/** Vẽ vòng sáng dưới chân khi đang thiền */
+export function drawThien() {
+  if (!st || !game) {
+    return;
+  }
+  const p = game.p;
+  const k = 0.6 + 0.4 * Math.sin(st.t * 2.4);
+  const c = atLinhTuyen() ? '#a8f0ff' : '#8fd0ff';
+  gfx.ring(0, c, p.x, p.y + 2, 26, 11, 2, 0.55 * k);
+  gfx.ring(0, '#ffffff', p.x, p.y + 2, 18, 7, 1, 0.35 * k);
+  gfx.glow(p.x, p.y - 14, 34, c, 0.25 * k);
+}
+
+/** Lên kỳ: hồi đầy, vòng sáng màu linh căn thứ nhất, chữ cảnh giới mới */
+export function levelUpFx() {
+  if (!game) {
+    return;
+  }
+  refreshHeroStats(true);
+  const p = game.p;
+  const c = ELEMENTS[build.root[0]].c;
+  ringFx(p.x, p.y, 70, c, 0.9, 0);
+  ringFx(p.x, p.y, 46, '#ffffff', 0.6, 1);
+  addSparks(p.x, p.y - 20, c, 40, 160, { up: 60 });
+  floatText(p.x, p.y - 74, realmName(build.path[0], prog.realm, prog.stage), '#f4d873', 1.6);
+  playSound('level_up', 1, 0.7);
+}

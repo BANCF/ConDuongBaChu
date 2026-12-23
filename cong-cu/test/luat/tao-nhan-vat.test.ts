@@ -58,11 +58,13 @@ describe('bản lưu version 3', () => {
     expect(res.ok && res.value.name).toBe('Vân Hạc');
   });
 
-  it('version 2 nâng lên 3 giữ nguyên mọi thứ, tên để trống chờ đặt', () => {
-    const { name, ...rest } = createNewSave(1000, { ...createDefaultBuild(), wp: ['dao', 'cung'] });
-    const res = migrateSave({ ...rest, version: 2 });
+  it('version 2 nâng lên bản hiện tại giữ nguyên mọi thứ, tên để trống chờ đặt', () => {
+    const { name, progress, ...rest } = createNewSave(1000, { ...createDefaultBuild(), wp: ['dao', 'cung'] });
+    const old = { realm: progress.realm, stage: progress.stage, exp: progress.exp, failStreak: progress.failStreak };
+    const res = migrateSave({ ...rest, progress: old, version: 2 });
     expect(res.status).toBe('ok');
-    if (res.status === 'ok') expect(res.save).toEqual({ ...rest, version: 3, name: '' });
+    // bản 4 (T02) bù linh khí, món, tầng mạch bằng 0
+    if (res.status === 'ok') expect(res.save).toEqual({ ...rest, progress, version: 4, name: '' });
   });
 
   it('tên sai dạng thì từ chối; tên mới bị cấm về sau không làm hỏng bản lưu', () => {

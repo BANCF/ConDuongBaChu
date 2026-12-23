@@ -9,7 +9,8 @@ import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
 import { emit } from './events';
 import { isNarrow } from './env';
 import { foeSpriteInfo, headHeight } from './foes';
-import { clamp, dist, rand } from './math';
+import { clamp, dist, rand, shortNum } from './math';
+import { onFoeKilled } from './loot';
 import { inSafeZone, notifyFoeDied, promoteChaserOnHit, respawnAtVillage } from './packs';
 import { heldWeapon } from './rules';
 import { build, game } from './state';
@@ -38,7 +39,7 @@ export const healHero = (v: number) => {
   const h = Math.min(v, p.max - p.hp);
   p.hp += h;
   if (h >= 2) {
-    floatText(p.x, p.y - 32, '+' + Math.round(h), '#9fe58a');
+    floatText(p.x, p.y - 32, '+' + shortNum(h), '#9fe58a');
   }
 };
 
@@ -57,7 +58,7 @@ export function applyDamage(e: Foe, d: number, c = '#fff', big?: boolean) {
   e.hp -= d;
   e.flash = 0.1;
   game.dmgLog.push([game.t, d]);
-  floatText(e.x, e.y - headHeight(e) + 4, Math.round(d), c, big ? 1.5 : 1);
+  floatText(e.x, e.y - headHeight(e) + 4, shortNum(d), c, big ? 1.5 : 1);
   if (e.k != 'coc' && e.hp <= 0) {
     killFoe(e);
   }
@@ -71,6 +72,7 @@ export function killFoe(e: Foe) {
     game.bossKills++;
   }
   notifyFoeDied(e);
+  onFoeKilled(e);
   const R = REGIONS[currentRegion()];
   const info = foeSpriteInfo(e);
   const f = `${info.prefix}${info.sprite}/${b ? 4 : 5}`;
@@ -375,7 +377,7 @@ export function hurtHero(d: number) {
   addSparks(p.x, p.y - BODY_Y, '#ff5a42', 8, 130, {
     b: 1,
   });
-  floatText(p.x, p.y - 30, '-' + Math.round(d), '#ff8b78', 1.1);
+  floatText(p.x, p.y - 30, '-' + shortNum(d), '#ff8b78', 1.1);
   if (p.hp <= 0) {
     p.hp = 0;
     if (game.mode == 'world') {

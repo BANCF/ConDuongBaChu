@@ -1,5 +1,6 @@
 // Bãi quái thế giới mở, bỏ cuộc, hồi bãi, vùng an toàn, qua cổng và tỉnh lại ở thôn (docs/23, docs/24).
 import type { Foe, Need, Pack, Point, Zone, ZoneGate, ZoneId } from '../types';
+import { prog } from './progress';
 import { playSound } from './audio';
 import { initIcePillars, resetBachHoFight, stepIcePillars } from './bach-ho';
 import { emit } from './events';
@@ -84,7 +85,9 @@ export function checkGateNeed(need?: Need): string | null {
   }
   if (need.realm) {
     const [reqR, reqS] = need.realm;
-    const [curR, curS] = game?.realm ?? [1, 1];
+    // cảnh giới thật của nhân vật (T02)
+    const curR = prog.realm;
+    const curS = prog.stage;
     if (curR < reqR || (curR === reqR && curS < reqS)) {
       const rName = REALM_NAMES[reqR] ?? `cảnh giới ${reqR}`;
       const sName = STAGE_NAMES[reqS] ?? `tầng ${reqS}`;
@@ -270,11 +273,12 @@ function spawnOneFromPack(pack: Pack, zone: Zone, isRespawn: boolean): Foe | nul
     return null;
   }
   const sc = pack.scale ?? 1;
-  const e = spawnFoe(pack.k, pt.x, pt.y, pack.loai);
+  const e = spawnFoe(pack.k, pt.x, pt.y, pack.loai, [pack.realm, pack.stage]);
   if (sc !== 1) {
     e.hp = Math.round(e.hp * sc);
     e.max = e.hp;
     e.at = Math.round(e.at * sc);
+    e.scale = sc;
   }
   e.born = isRespawn ? (pack.k === 'boss' ? 0.6 : RESPAWN_BORN_T) : 0;
   e.bornDur = e.born || 0.6;

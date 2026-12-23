@@ -17,6 +17,14 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-23, T02 (tu vi, đan điền, ngồi thiền, ba mạch), Claude, Chờ duyệt
+- Đã làm: tu vi từ quái theo chênh lệch kỳ, 40% vào thẳng và 60% thành linh khí; đan điền; ngồi thiền phím V và nút Thiền; Yêu đan, Tinh huyết, Yêu hồn rơi có đảm bảo rơi; luyện tầng ba mạch khi thiền, Tự luyện hóa trong Cài đặt; thanh tu vi và linh khí trên HUD, bảng nhân vật chạy thật; nhãn tên và cảnh giới trên đầu quái tô màu theo chênh lệch; số sát thương gọn `12,4k`; quái nhân hệ số cảnh giới; bản lưu version 4.
+- File chính: `src/data/tu-vi.ts`, `src/core/progress.ts`, `src/core/loot.ts`, `src/core/thien.ts`, `src/ui/thien-nut.ts`, `src/save/schema.ts`, `src/save/migrate.ts`.
+- Kiểm: `npm test` 237/237, `can-bang` 6/6 (thêm `soi-thon.test.ts`; bài Bạch Hổ đặt bot ở Viên mãn cho đúng thiết kế), `test:hinh` đạt hết sau khi sửa số version 3 thành 4 ở `tao-nhan-vat.spec.ts`, `the-gioi.spec.ts`; thêm `tu-vi.spec.ts` 5/5.
+- Tự quyết định, thầy đã đồng ý 23/12: bot đo hạ khoảng 27 con mỗi phút nên tu vi mỗi con nhân 1/3 (`KILL_PACE`), rơi 2,5% và 12%, đảm bảo rơi sau 50 con, mỗi tầng 3 món nhân bậc. Trước khi chỉnh, bot từ Sơ kỳ tới Viên mãn mất 9,3 tới 17,1 phút. Sói bìa thôn `scale` 0,5 thành 1,3.
+- Sửa kèm: Tự luyện hóa chọn mạch ít tầng nhất (trước dồn hết vào mạch đầu).
+- Còn: số đo nhịp sau khi chỉnh ghi ở mục sau.
+
 ## 2026-12-23, T22 (bảng nhân vật, gom nút vào Cài đặt), Claude, Chờ duyệt
 - Nhánh `viec/T22-bang-nhan-vat`, tách từ `main` sau khi gộp T15 và T13A (`6f6b532`).
 - Đã làm: bảng nhân vật mở bằng phím C, ô đạo hiệu trên thanh máu hoặc nút Nhân vật (`src/ui/nhan-vat.ts`, `src/core/char-sheet.ts`); tên cảnh giới theo đại đạo đầu, Thể tu giữ thang Chuyển (`src/data/realms.ts`); hàng nút góc phải trên còn Nhân vật, Túi đồ, Nhiệm vụ, Cài đặt, có biểu tượng (`src/ui/menu-bar.ts`); bỏ ba nút Tự ngắm, Âm, Tạm dừng, đưa vào Cài đặt ba thẻ Chung, Phím, Khác (`src/ui/cai-dat.ts`); số quái hạ trong thế giới giờ được lưu, không đếm trùng (`src/core/kill-tally.ts`).

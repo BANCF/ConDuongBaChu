@@ -1,12 +1,13 @@
 // Đo cân bằng Hàn Uyên Bạch Hổ 36 bộ nhân vật: bot không né (< 15%) và bot biết né trễ 0,25s (60–90%, trung vị 2–4 phút).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { WATER_MASK } from '../../../src/assets';
 import { BACH_HO_ARENA_CX, BACH_HO_ARENA_CY, isPointInDangerZone } from '../../../src/core/bach-ho';
 import { dodgeRoll, drinkPotion } from '../../../src/core/hero-actions';
 import { keys } from '../../../src/core/input';
 import { enterZone } from '../../../src/core/packs';
+import { defaultProgress, setProgress } from '../../../src/core/progress';
 import { skillSlots } from '../../../src/core/rules';
 import { game } from '../../../src/core/state';
 import { world } from '../../../src/core/world';
@@ -114,6 +115,8 @@ function runBachHoTrial(
   dodge: boolean,
 ): { win: boolean; sec: number } {
   ensureNhaiMask();
+  // T02: Bạch Hổ ở bãi Luyện Khí Viên mãn, người chơi tới đây cũng ở Viên mãn (chưa tính tầng mạch)
+  setProgress({ ...defaultProgress(), stage: 4 });
   open({ reg: 'tuyet', org, path, root, wp }, 'world', seed);
   enterZone('bt_nhai', null, '', { x: 550, y: 470 });
   const p = game.p;
@@ -207,6 +210,7 @@ function median(nums: number[]): number {
 }
 
 describe('cân bằng Hàn Uyên Bạch Hổ', () => {
+  afterAll(() => setProgress(defaultProgress()));
   it('36 bộ nhân vật: bot không né thắng < 15%, bot biết né (trễ 0,25s) thắng 60–90% và trung vị 2–4 phút', () => {
     const orgs: OriginId[] = ['tien', 'ma', 'yeu'];
     const roots: ElementId[][] = [['hoa', 'loi'], ['bang', 'thuy'], ['kim', 'phong', 'tho'], ['moc']];

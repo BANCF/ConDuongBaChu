@@ -16,10 +16,19 @@ import { cam, preloadGroundTexture, resize, showRegion, toPxX, toPxY } from './r
 import { createOffAuth, createSupabaseAuth, type AuthPort, type AuthState } from './net/auth';
 import { isInAppBrowser, readNetConfig } from './net/config';
 import { checkName } from './save/name';
-import { cloneBuild, cloneSave, createDefaultBuild, createNewSave, type SaveFile, type SlotId } from './save/schema';
+import {
+  cloneBuild,
+  cloneProgressSave,
+  cloneSave,
+  createDefaultBuild,
+  createNewSave,
+  type SaveFile,
+  type SlotId,
+} from './save/schema';
 import { createSaveStore, type SaveStorage, type SaveStore } from './save/store';
 import './styles/main.css';
 import { makeKillTally } from './core/kill-tally';
+import { defaultProgress, prog, setProgress } from './core/progress';
 import type { GameState } from './types';
 import { closeBigMap, drawBigMap, initBigMap, openBigMap } from './ui/ban-do';
 import { openNameDialog } from './ui/dialog';
@@ -31,7 +40,8 @@ import { closeMenuList, paintMenuIcons } from './ui/menu-bar';
 import { drawMinimap, initMinimap, invalidateMinimap, setMinimapOpenHandler } from './ui/minimap';
 import { hideSavesScreen, initSaves, setSavesAccount, showSavesScreen } from './ui/saves';
 import { enterGame, setScreenHooks, showResult } from './ui/screens';
-import { closeCharPanel, drawCharPanel, setCharRecordSource } from './ui/nhan-vat';
+import { closeCharPanel, drawCharPanel, setCharRecordSource, syncWho } from './ui/nhan-vat';
+import { drawThienButton } from './ui/thien-nut';
 import { closeSignpost, initSignpost } from './ui/signpost';
 import { drawSmith, initSmith, resetSmith } from './ui/tho-ren';
 
@@ -122,6 +132,7 @@ function persistActiveSave(force = false) {
   }
   syncWorldPosition();
   syncWorldKills();
+  activeSave.progress = cloneProgressSave(prog);
   // lần trước ghi hỏng thì lần này ghi lại dù không có gì mới
   if (!force && !worldDirty && pendingPlaySeconds <= 0 && !saveStore.hasWriteError()) {
     return;
@@ -172,6 +183,7 @@ function leaveCharacter() {
   resetSmith();
   activeSlot = null;
   activeSave = null;
+  setProgress(defaultProgress());
   makingSlot = null;
   setHeroName('');
   openStage();
@@ -190,6 +202,7 @@ function playSlot(slot: SlotId, save: SaveFile) {
   makingSlot = null;
   activeSlot = slot;
   activeSave = cloneSave(save);
+  setProgress(save.progress);
   recordedGame = null;
   pendingPlaySeconds = 0;
   saveStore.setActiveSlot(slot);
@@ -273,6 +286,7 @@ function onFrame(dt: number) {
   drawBigMap();
   drawSmith();
   drawCharPanel(dt);
+  drawThienButton();
 }
 
 function isPlayingOrMaking(): boolean {
@@ -419,6 +433,15 @@ on('ready', boot);
 on('zone', handleZoneEntered);
 on('safe', () => persistActiveSave(true));
 on('prefetch', handleZonePrefetch);
+// tu vi, món, tầng đổi thì lần tự lưu kế tiếp ghi lại; lên kỳ và luyện tầng thì ghi ngay
+on('progress', () => {
+  worldDirty = true;
+});
+on('levelup', () => {
+  syncWho();
+  persistActiveSave(true);
+});
+on('mach', () => persistActiveSave(true));
 on('hurt', () => {
   closeBigMap();
   // bảng nhân vật nằm sát cạnh trái: máy tính để mở xem số đổi khi đánh, cảm ứng thì đóng vì che cần di chuyển

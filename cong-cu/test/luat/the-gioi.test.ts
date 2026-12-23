@@ -22,6 +22,7 @@ import { FOES } from '../../../src/data/foes';
 import { BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from '../../../src/data/the-gioi/bang-thien/khu';
 import { PAD_X, PAD_Y, UNIT, toPxX, toPxY, worldPxH, worldPxW } from '../../../src/render/view';
 import { migrateSave } from '../../../src/save/migrate';
+import { defaultProgress, prog, setProgress } from '../../../src/core/progress';
 import { SAVE_VERSION, createNewSave, validateSave } from '../../../src/save/schema';
 import type { Zone } from '../../../src/types';
 import { ROOT, open, run } from '../san';
@@ -59,7 +60,7 @@ describe('thế giới Băng Thiên', () => {
     }
     expect(ZONES.bt_thon.safe?.r).toBe(430);
     expect(ZONES.bt_thon.packs).toHaveLength(1);
-    expect(ZONES.bt_thon.packs[0]).toMatchObject({ k: 'da', n: 3, scale: 0.5 });
+    expect(ZONES.bt_thon.packs[0]).toMatchObject({ k: 'da', n: 3, scale: 1.3 });
     // Tuyết Nguyên đợt 3: 60 con (4x7 sói, 3x5 khôi, 3x2 tuyết viên, 2x5 u hồn, 1 lang vương)
     expect(ZONES.bt_nguyen.packs).toHaveLength(13);
     expect(ZONES.bt_nguyen.packs.reduce((s, p) => s + p.n, 0)).toBe(60);
@@ -186,8 +187,8 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
     expect(world.h).toBe(1060);
     expect(inSafeZone(game.p, world.zone)).toBe(true);
     expect(game.foes).toHaveLength(3);
-    expect(game.foes[0].max).toBe(Math.round(FOES.da.hp * 0.5));
-    expect(game.foes[0].at).toBe(Math.round(FOES.da.at * 0.5));
+    expect(game.foes[0].max).toBe(Math.round(FOES.da.hp * 1.3));
+    expect(game.foes[0].at).toBe(Math.round(FOES.da.at * 1.3));
     for (const e of game.foes) {
       for (const g of world.zone!.gates) {
         expect(Math.hypot(e.x - g.x, e.y - g.y)).toBeGreaterThanOrEqual(GATE_SAFE_R);
@@ -338,17 +339,18 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
       run(0.8);
       expect(world.zone?.id).toBe('bt_thon');
       expect(game.zoneNotice?.text).toContain('Trúc Cơ');
-      // đạt cảnh giới thì qua được
-      game.realm = [2, 1];
+      // đạt cảnh giới thì qua được (cảnh giới thật nằm ở tiến trình tu luyện, T02)
+      prog.realm = 2;
       run(GATE_STAND_T + GATE_FADE_T + 0.15);
       expect(world.zone?.id).toBe('bt_nguyen');
     } finally {
       delete gate.need;
+      setProgress(defaultProgress());
     }
   });
 
-  it('bản lưu version 1 nâng lên version 3: đứng ở Tuyết Khê Thôn, chưa có tên, không mất vũ khí hay số trận', () => {
-    expect(SAVE_VERSION).toBe(3);
+  it('bản lưu version 1 nâng lên version hiện tại: đứng ở Tuyết Khê Thôn, chưa có tên, không mất vũ khí hay số trận', () => {
+    expect(SAVE_VERSION).toBe(4);
     const v1 = {
       version: 1,
       createdAt: 1700000000000,
@@ -367,7 +369,10 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
     const res = migrateSave(v1);
     expect(res.status).toBe('ok');
     if (res.status === 'ok') {
-      expect(res.save.version).toBe(3);
+      expect(res.save.version).toBe(4);
+      // giữ cảnh giới và tu vi cũ, các phần của T02 bắt đầu từ 0
+      expect(res.save.progress).toMatchObject({ realm: 1, stage: 2, exp: 350, failStreak: 1, linhKhi: 0, dropPity: 0 });
+      expect(res.save.progress.mach).toEqual({ linh: 0, the: 0, hon: 0 });
       expect(res.save.name).toBe('');
       expect(res.save.world).toEqual({
         zone: 'bt_thon',

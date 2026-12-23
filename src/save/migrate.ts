@@ -1,5 +1,5 @@
 // Nâng bản lưu từ phiên bản cũ lên phiên bản hiện tại (mỗi hàm nâng từ n lên n+1).
-import { SAVE_VERSION, createDefaultWorld, isRecord, validateSave, type SaveFile } from './schema';
+import { SAVE_VERSION, createDefaultProgress, createDefaultWorld, isRecord, validateSave, type SaveFile } from './schema';
 
 export type MigrateResult =
   { status: 'ok'; save: SaveFile } | { status: 'future'; version: number } | { status: 'corrupt'; reason: string };
@@ -17,6 +17,14 @@ export const MIGRATORS: Record<number, Migrator> = {
     ...data,
     version: 3,
     name: '',
+  }),
+  // Tu vi, linh khí, món rơi, ba mạch từ bản 4 (T02). Giữ nguyên cảnh giới và tu vi đã có.
+  3: (data) => ({
+    ...data,
+    version: 4,
+    progress: isRecord(data.progress)
+      ? { ...createDefaultProgress(), ...data.progress, items: createDefaultProgress().items, mach: createDefaultProgress().mach }
+      : data.progress,
   }),
 };
 

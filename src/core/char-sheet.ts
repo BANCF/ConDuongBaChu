@@ -5,7 +5,9 @@ import { REALM_NAMES, STAGE_NAMES } from '../data/realms';
 import { REGIONS } from '../data/regions';
 import { SKILLS } from '../data/skills';
 import { WEAPONS } from '../data/weapons';
+import { ITEM_NAMES, MACH_ITEM, MACH_STEP } from '../data/tu-vi';
 import type { Hero, PathId } from '../types';
+import { canRefine, danDienCap, expNeed, itemCount, machCap, machTotal, prog, refineCost, waitingBreakthrough } from './progress';
 import { heldWeapon, skillSlots, spareWeapon } from './rules';
 import { build, heroName } from './state';
 
@@ -25,6 +27,27 @@ export interface SheetPath {
   share: number;
   /** "Công +18%" ... */
   effects: string[];
+  /** số tầng đã luyện, món đang có, tên món */
+  tang: number;
+  items: number;
+  itemName: string;
+  /** "Công +5%" do tầng mang lại */
+  tangFx: string;
+  canRefine: boolean;
+}
+
+export interface SheetTuVi {
+  exp: number;
+  need: number;
+  linhKhi: number;
+  cap: number;
+  /** Viên mãn đầy, chờ đột phá */
+  waiting: boolean;
+  /** tên kỳ kế tiếp */
+  next: string;
+  machTotal: number;
+  machCap: number;
+  cost: number;
 }
 
 export interface CharSheet {
@@ -37,6 +60,7 @@ export interface CharSheet {
   /** linh căn theo thứ tự, kèm màu hệ */
   rootChips: { name: string; color: string }[];
   pathRows: SheetPath[];
+  tuVi: SheetTuVi;
   /** chỉ số chia nhóm Tấn công, Phòng thủ, Hồi phục */
   groups: { title: string; rows: [string, string][] }[];
   weapon: { held: string; spare: string | null; skills: string[]; bare: boolean };
@@ -77,6 +101,14 @@ const PATH_EFFECTS: Record<PathId, [string, number][]> = {
   ],
 };
 
+/** Phần tầng mạch mang lại, theo MACH_STEP */
+const TANG_FX: Record<PathId, (n: number) => string> = {
+  linh: (n) => `Công ${signed(MACH_STEP.linh.atk * n)}`,
+  the: (n) => `Sinh lực ${signed(MACH_STEP.the.max * n)}, Thủ ${signed(MACH_STEP.the.df * n)}`,
+  hon: (n) =>
+    `Bạo kích ${signed(MACH_STEP.hon.crit * n)}, Xuyên giáp ${signed(MACH_STEP.hon.pen * n)}, Giảm hồi chiêu ${signed(MACH_STEP.hon.cooldownCut * n)}`,
+};
+
 export function playTime(sec: number): string {
   const m = Math.floor(sec / 60);
   if (m < 1) {
@@ -97,19 +129,37 @@ export function charSheet(p: Hero, rec: SheetRecord): CharSheet {
       on,
       share,
       effects: PATH_EFFECTS[id].map(([n, k]) => `${n} ${signed(k * (on ? s : 1))}`),
+      tang: prog.mach[id],
+      items: itemCount(MACH_ITEM[id]),
+      itemName: ITEM_NAMES[MACH_ITEM[id]],
+      tangFx: TANG_FX[id](prog.mach[id]),
+      canRefine: canRefine(id, build.path),
     };
   });
+  const nextStage = prog.stage < 4 ? realmName(build.path[0], prog.realm, prog.stage + 1) : 'đột phá';
+  const tuVi: SheetTuVi = {
+    exp: prog.exp,
+    need: expNeed(),
+    linhKhi: prog.linhKhi,
+    cap: danDienCap(),
+    waiting: waitingBreakthrough(),
+    next: nextStage,
+    machTotal: machTotal(),
+    machCap: machCap(),
+    cost: refineCost(),
+  };
   const w = heldWeapon();
   const spare = spareWeapon();
   return {
     name: heroName || 'Vô danh',
-    realm: realmName(build.path[0]),
+    realm: realmName(build.path[0], prog.realm, prog.stage),
     region: REGIONS[build.reg].dl,
     origin: ORIGINS[build.org].n,
     paths: build.path.map((q) => PATHS[q].n).join(', '),
     roots: build.root.map((r) => ELEMENTS[r].n).join(', '),
     rootChips: build.root.map((r) => ({ name: ELEMENTS[r].n, color: ELEMENTS[r].c })),
     pathRows,
+    tuVi,
     groups: [
       {
         title: 'Tấn công',

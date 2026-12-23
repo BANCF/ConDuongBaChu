@@ -7,6 +7,7 @@ import { applyDamage, hurtHero } from './damage';
 import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
 import { TAU, angleTo, dist, rand } from './math';
 import { keepOutOfSanctuaries } from './packs';
+import { prog, realmFactor } from './progress';
 import { game } from './state';
 import { collide, currentRegion, walkTo } from './world';
 import { ELEMENTS } from '../data/elements';
@@ -62,12 +63,16 @@ export function foeSpriteInfo(e: { k: FoeKind; loai?: string }, regionId: Region
   };
 }
 
-export function spawnFoe(k: FoeKind, x: number, y: number, loai?: string): Foe {
+/** rs: cảnh giới và kỳ của quái; bỏ trống thì theo người chơi (chế độ đánh đợt cũ) */
+export function spawnFoe(k: FoeKind, x: number, y: number, loai?: string, rs?: [number, number]): Foe {
   const spec = loai ? QUAI[loai] : undefined;
   const baseK: FoeKind = spec ? spec.base : k;
   const f = FOES[baseK];
-  const maxHp = spec ? (spec.hp ?? Math.round(f.hp * spec.hpMul)) : f.hp;
-  const atk = spec ? (spec.at ?? Math.round(f.at * spec.atMul)) : f.at;
+  const [realm, stage] = rs ?? [prog.realm, prog.stage];
+  // cọc gỗ không theo cảnh giới
+  const rf = baseK == 'coc' ? 1 : realmFactor(realm, stage);
+  const maxHp = Math.round((spec ? (spec.hp ?? Math.round(f.hp * spec.hpMul)) : f.hp) * rf);
+  const atk = Math.round((spec ? (spec.at ?? Math.round(f.at * spec.atMul)) : f.at) * rf);
   const sp = spec ? f.sp * spec.spMul : f.sp;
   const rad = spec ? spec.r : f.r;
   const e: Foe = {
@@ -79,7 +84,9 @@ export function spawnFoe(k: FoeKind, x: number, y: number, loai?: string): Foe {
     hp: maxHp,
     max: maxHp,
     at: atk,
-    df: f.df,
+    df: f.df * rf,
+    realm,
+    stage,
     r: rad,
     sp,
     t: rand(1, 2),

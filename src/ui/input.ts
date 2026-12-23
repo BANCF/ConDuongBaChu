@@ -8,6 +8,8 @@ import { world } from '../core/world';
 import { resize, stepZoomLevel, toWorld } from '../render/view';
 import { closeBigMap, isBigMapOpen, toggleBigMap } from './ban-do';
 import { placePads } from './hud';
+import { toggleThien } from '../core/thien';
+import { initThienButton } from './thien-nut';
 import { closeMenuList, initMenuBar, isMenuListOpen, soonNotice } from './menu-bar';
 import { closeCharPanel, initCharPanel, isCharPanelOpen, toggleCharPanel } from './nhan-vat';
 import { togglePause } from './screens';
@@ -114,6 +116,13 @@ export function initInput() {
         if (!e.repeat) {
           e.preventDefault();
           toggleCharPanel();
+        }
+        return;
+      }
+      if (e.code == 'KeyV') {
+        if (!e.repeat && game.mode === 'world') {
+          e.preventDefault();
+          toggleThien();
         }
         return;
       }
@@ -321,6 +330,7 @@ export function initInput() {
   }
   initMenuBar();
   initCharPanel();
+  initThienButton();
   addEventListener('resize', resize);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && game && running && !game.over) {

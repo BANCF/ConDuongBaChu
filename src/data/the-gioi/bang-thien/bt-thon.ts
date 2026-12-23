@@ -402,10 +402,12 @@ export const BT_THON: Zone = {
     { name: 'Tửu lầu', x: 726, y: 742 },
     { name: 'Bến cá', x: 520, y: 848 },
   ],
-  packs: [{ id: 'bt_thon_soi', k: 'da', n: 3, x: 1110, y: 300, r: 60, realm: 1, stage: 1, scale: 0.5, every: 15, nep: 'dao' }],
+  packs: [{ id: 'bt_thon_soi', k: 'da', n: 3, x: 1110, y: 300, r: 60, realm: 1, stage: 1, scale: 1.3, every: 15, nep: 'dao' }],
   pickups: [],
   spots: [
     { id: 'bien_chi_duong', x: 935, y: 492, r: 36 },
+    // giếng giữa thôn là linh tuyền: ngồi thiền ở đây nhanh gấp đôi (docs/11)
+    { id: 'linh_tuyen', x: 640, y: 500, r: 56 },
     { id: 'ben_bang', x: 520, y: 825, r: 42 },
   ],
   props: [
