@@ -25,10 +25,10 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T22 | Bảng nhân vật (phím C), gom nút vào Cài đặt, tên cảnh giới theo đại đạo, lưu số quái hạ trong thế giới | T15 đợt 1 | [31](31-viec-T22-bang-nhan-vat.md) | Xong |
 | T13 | Ngoại hình: nam nữ, dáng, màu tóc, áo, da; bản thể Yêu tu | T06, T13A được duyệt | [29](29-viec-T13-ngoai-hinh.md), phần B | Chưa làm |
 | T07 | Nhân vật phụ và hộp thoại, xưng hô theo giới tính | T20, T13 | [25](25-viec-T07-nhan-vat-phu.md) | Chưa làm |
-| T02 | Tu vi từ quái theo chênh lệch cảnh giới, linh khí và ngồi thiền (phím V), ba mạch lớn bằng Yêu đan, Tinh huyết, Yêu hồn (bỏ điểm đạo, thầy chốt 23/12/2026) | T22 | [11](11-viec-T02-tu-vi-canh-gioi.md) | Chờ duyệt |
+| T02 | Tu vi từ quái theo chênh lệch cảnh giới, linh khí và ngồi thiền (phím V), ba mạch lớn bằng Yêu đan, Tinh huyết, Yêu hồn (bỏ điểm đạo, thầy chốt 23/12/2026) | T22 | [11](11-viec-T02-tu-vi-canh-gioi.md) | Xong (thầy thử 24/12/2026) |
 | T23 | Hiệu ứng chiêu đẹp hơn: lớp sáng, vòng phù văn, hình theo hệ, chế độ Gọn cho máy yếu | | [33](33-tinh-nang-bo-sung.md) mục 1 | Chưa làm |
 | T24 | Mở rộng thế giới: U Nguyên, Hoàng Sa, Hải Châu mỗi nơi 4 khu, thêm 4 khu phụ, bản đồ thế giới, truyền tống. Gộp luôn T11 | T02 | [32](32-mo-rong-the-gioi.md) | Chưa làm |
-| T28 | Bí cảnh: cửa, Bí cảnh lệnh, giờ đếm, đợt quái, rương; mẫu Băng Tinh Quật rồi đủ 8 bí cảnh theo từng đại lục | T02 | [32](32-mo-rong-the-gioi.md) mục Bí cảnh | Chờ duyệt bản mẫu Băng Tinh Quật |
+| T28 | Bí cảnh: cửa, Bí cảnh lệnh, giờ đếm, đợt quái, rương; mẫu Băng Tinh Quật rồi đủ 8 bí cảnh theo từng đại lục | T02 | [32](32-mo-rong-the-gioi.md) mục Bí cảnh | Đang làm: mẫu Băng Tinh Quật xong (thầy thử 24/12/2026), còn 7 bí cảnh |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chưa làm |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Đợt 2 đề xuất mở chiêu bằng thuần thục vũ khí, xem [33](33-tinh-nang-bo-sung.md) mục 3 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Đang làm |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chưa làm |
