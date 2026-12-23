@@ -7,7 +7,7 @@ export const BT_DONG: Zone = {
   region: 'tuyet',
   w: 1360,
   h: 820,
-  amb: 0x3b4d70,
+  amb: 0x708cb8,
   spawn: { x: 145, y: 410 },
   gates: [
     { id: 'tay', x: 85, y: 410, to: 'bt_nguyen', at: 'dong' },

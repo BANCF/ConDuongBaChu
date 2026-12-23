@@ -980,6 +980,20 @@ def make_bt_nguyen(seed=202):
     return save_zone("bt_nguyen", a, wm, colors=160)
 
 
+def _load_bt_dong_glow_props():
+    """Đọc tọa độ tinh thạch, cột băng, nấm, linh chi, rêu từ bt-dong.ts để vẽ quầng sáng nền khớp 100%."""
+    import re
+
+    src_path = os.path.join(G, "..", "..", "src", "data", "the-gioi", "bang-thien", "bt-dong.ts")
+    with open(src_path, "r", encoding="utf-8") as fh:
+        txt = fh.read()
+    pat = re.compile(r"f:\s*'p/(quartz|cot_bang|mushroom|lingzhi|moss)'\s*,\s*x:\s*(\d+)\s*,\s*y:\s*(\d+)")
+    out = []
+    for kind, xs, ys in pat.findall(txt):
+        out.append((kind, int(xs), int(ys)))
+    return out
+
+
 def make_bt_dong(seed=303):
     lw, lh = 1360, 820
     pw, ph = round(lw * UNIT), round(lh * UNIT)
@@ -987,16 +1001,17 @@ def make_bt_dong(seed=303):
     rs = np.random.RandomState(seed)
     yy, xx = np.mgrid[0:h, 0:w].astype(float)
     bay = np.tile(B4, (h // 4 + 1, w // 4 + 1))[:h, :w]
+    # Bảng màu hang băng nâng độ sáng nền vừa đủ nhìn rõ lối đi, đá, quái mà vẫn giữ không khí hang sâu
     r = dict(
-        g=["#121a2a", "#192439", "#22324c", "#2c4060"],
-        tuft="#0e1624",
-        hi="#466b8e",
-        d=["#1b273c", "#24344f", "#2e4363"],
-        s=["#182235", "#23324c", "#324768", "#4b6990"],
-        w=["#102b46", "#1a4468", "#2b6891", "#7fd4ee"],
-        shore="#3b5b7a",
-        dot=["#6fc9e8", "#3d5e80"],
-        moss="#2c4a6b",
+        g=["#1e2c44", "#273a58", "#32496d", "#3e5a82"],
+        tuft="#182438",
+        hi="#5c8ab0",
+        d=["#2a3c59", "#354c6f", "#425e86"],
+        s=["#263652", "#344a6e", "#46638c", "#6286b2"],
+        w=["#143658", "#20527c", "#347ba8", "#8ee0f6"],
+        shore="#4b7094",
+        dot=["#7ed6f2", "#4c7298"],
+        moss="#38647d",
     )
     n1, n2, n3 = noise(rs, 200, 4, w, h), noise(rs, 68, 4, w, h), noise(rs, 28, 3, w, h)
     g = np.array([hx(c) for c in r["g"]])
@@ -1019,12 +1034,12 @@ def make_bt_dong(seed=303):
     D = np.array([hx(c) for c in r["d"]])
     td = np.clip(((n3 * 0.6 + n2 * 0.4) - 0.5) * 1.8 + 0.5, 0, 0.999) * 2 + bay * 0.38 + 0.3
     a[floor] = D[np.clip(td.astype(int), 0, 2)][floor]
-    a[floor & ~bin_erode(floor, 3)] = D[0] * 0.76
+    a[floor & ~bin_erode(floor, 3)] = D[0] * 0.78
     # mạch băng mảnh và vân đá nứt tự nhiên trên sàn hang động
     ice_vein = floor & (np.abs(n2 - 0.5) < 0.013)
-    a[ice_vein] = hx("#5896b8")
+    a[ice_vein] = hx("#6cb2d4")
     rock_crack = floor & (np.abs(n3 - 0.48) < 0.009)
-    a[rock_crack] = hx("#111928")
+    a[rock_crack] = hx("#1a2538")
 
     # Chỉ rải phiến đá cổ quanh 2 bệ đá cổ (bỏ lát gạch đều khắp hang)
     S = np.array([hx(c) for c in r["s"]])
@@ -1048,41 +1063,62 @@ def make_bt_dong(seed=303):
     wm = bin_open(bin_close(wm, 3), 3)
     paint_water(a, wm, n3, bay, r, rs, shore_w=5, ice_cracks=True)
 
-    # Quầng sáng vẽ sẵn dịu mắt quanh rừng tinh thạch, bệ đá cổ và nấm/rêu phát sáng (giảm tải đèn động WebGL!)
-    crystals_cyan = [
-        (195, 195), (260, 182), (480, 175), (540, 192), (680, 215), (815, 185),
-        (1060, 195), (1120, 202), (1215, 250), (1165, 335),
-        (255, 625), (545, 635), (840, 632), (1110, 610), (1230, 600),
-        (465, 345), (535, 495), (835, 340), (855, 488),
-        (170, 575), (320, 365), (655, 575), (1030, 445),
-    ]
-    crystals_violet = [
-        (262, 176), (538, 186), (1108, 198), (272, 636), (572, 642), (846, 638), (1122, 616),
-    ]
-    glow_c = np.zeros((h, w), float)
-    for lx, ly in crystals_cyan:
+    # Quầng sáng vẽ sẵn hắt xuống sàn quanh MỌI tinh thạch, cột băng, nấm, linh chi, rêu (tím, lam, lục)
+    glow_rgb = np.zeros((h, w, 3), float)
+    glow_props = _load_bt_dong_glow_props()
+    # Bệ đá cổ cũng có quầng băng lam dịu
+    glow_extras = [("cot_bang", 680, 222), ("cot_bang", 1166, 330)]
+    for kind, lx, ly in glow_props + glow_extras:
         cx_, cy_ = px_xy(lx, ly)
-        glow_c = np.maximum(glow_c, np.exp(-((xx - cx_) ** 2 + (yy - cy_) ** 2) / (2 * 125**2)))
-    glow_v = np.zeros((h, w), float)
-    for lx, ly in crystals_violet:
-        cx_, cy_ = px_xy(lx, ly)
-        glow_v = np.maximum(glow_v, np.exp(-((xx - cx_) ** 2 + (yy - cy_) ** 2) / (2 * 88**2)))
-    a = a + glow_c[..., None] * hx("#44a8dc") * 0.44 + glow_v[..., None] * hx("#8458d6") * 0.24
+        if kind == "quartz":
+            is_cyan = ((lx * 3 + ly) % 5) < 2
+            col = hx("#4ac8f8") if is_cyan else hx("#a46af2")
+            sig = 58.0 if is_cyan else 54.0
+            amp = 0.42 if is_cyan else 0.44
+        elif kind == "cot_bang":
+            col = hx("#4ec6f5")
+            sig = 76.0
+            amp = 0.36
+        elif kind == "mushroom":
+            col = hx("#40dcc8")
+            sig = 38.0
+            amp = 0.38
+        elif kind == "lingzhi":
+            col = hx("#c872f2")
+            sig = 38.0
+            amp = 0.38
+        else:  # moss
+            col = hx("#46d680")
+            sig = 34.0
+            amp = 0.32
+        rad = int(sig * 2.8)
+        x0, x1 = max(0, int(cx_ - rad)), min(w, int(cx_ + rad + 1))
+        y0, y1 = max(0, int(cy_ - rad)), min(h, int(cy_ + rad + 1))
+        if x1 <= x0 or y1 <= y0:
+            continue
+        dx = xx[y0:y1, x0:x1] - cx_
+        dy = (yy[y0:y1, x0:x1] - cy_) * 1.15
+        g_loc = amp * np.exp(-(dx * dx + dy * dy) / (2.0 * sig * sig))
+        glow_rgb[y0:y1, x0:x1] += g_loc[..., None] * col
+
+    # Nén mềm quầng cộng dồn để nhiều cụm sát nhau hắt màu rực rỡ mà không cháy trắng
+    glow_soft = 112.0 * (1.0 - np.exp(-glow_rgb / 112.0))
+    a = np.minimum(218.0, a + glow_soft)
 
     # nền đá cổ khắc vòng băng và vết xe mỏ bỏ lại (không đụng wm)
     paint_cavern_pad(a, wm, 680, 222, 68)
     paint_cavern_pad(a, wm, 1165, 338, 56)
-    paint_cart_tracks(a, wm, [(150, 425), (235, 495), (275, 522), (312, 545)], "#152032", half_gauge=5.5)
-    paint_cart_tracks(a, wm, [(725, 320), (792, 245), (826, 226), (868, 212)], "#152032", half_gauge=5.5)
+    paint_cart_tracks(a, wm, [(150, 425), (235, 495), (275, 522), (312, 545)], "#1c2a42", half_gauge=5.5)
+    paint_cart_tracks(a, wm, [(725, 320), (792, 245), (826, 226), (868, 212)], "#1c2a42", half_gauge=5.5)
 
     # tinh thể sáng nhỏ và đốm rêu phát sáng rải trên sàn đá
     paint_tufts(a, rs, n2, n3, r, count=2400, dot_count=2600, mask=~wm)
 
-    # tường hang tối sâu dần ra rìa
+    # tường hang tối sâu dần ra rìa (nhẹ tay để không tối đen ở mép khung)
     ed = np.maximum(np.abs(xx - w / 2) - pw / 2, np.abs(yy - h / 2) - ph / 2)
-    dk = np.clip((ed + 40) / 180, 0, 1)[..., None] * 0.62
-    a = a * (1 - dk) + hx("#090e1a") * dk
-    return save_zone("bt_dong", a, wm, colors=144)
+    dk = np.clip((ed + 40) / 180, 0, 1)[..., None] * 0.42
+    a = a * (1 - dk) + hx("#0f1728") * dk
+    return save_zone("bt_dong", a, wm, colors=160)
 
 
 def make_bt_nhai(seed=404):
@@ -1271,25 +1307,41 @@ def make_bt_nhai(seed=404):
     )
     a[ice_lip_edge] = hx("#2a3a4f")
 
-    # --- 4. Vách núi dựng đứng phía BẮC cao hơn sân + Cửa hang hổ lớn (rộng ~196 px, vòm đá, nhũ băng như răng, tối dần vào trong)
-    # Khối núi bắc ôm gọn lấy lưng phía bắc của thềm hang và vai sân đấu (không thò cánh ngang lơ lửng ra vực)
+    # --- 4. Vách núi dựng đứng phía BẮC cao hơn sân + Cửa hang hổ lớn (hai vai dốc lởm chởm nối liền vào vách sân, không cạnh cắt dọc)
     nw_x0, _ = px_xy(550, 154)
-    nw_half_w = 178 * UNIT
-    dx_nw = (xx - nw_x0) / nw_half_w
-    ridge_profile = (
-        166.0 * np.exp(-((dx_nw / 0.72) ** 2))
-        + 44.0 * np.exp(-(((dx_nw + 0.44) / 0.22) ** 2))
-        + 40.0 * np.exp(-(((dx_nw - 0.46) / 0.22) ** 2))
-        + (n2 - 0.5) * 32.0
-        + (n3 - 0.5) * 14.0
+    has_land_col = land.any(axis=0)
+    land_top_1d = np.where(has_land_col, np.argmax(land, axis=0).astype(float), float(h))
+    # Đường chân vách bắc bám khít theo mép bắc thực tế của mỏm đá land, uốn cong xuống hai vai sân
+    land_top_2d = land_top_1d[None, :]
+    nw_span = 238.0 * UNIT
+    dx_nw = (xx - nw_x0) / nw_span
+    # Đường bao giảm mượt về đúng 0 ở mép vai (|dx_nw| -> 0.98), tuyệt đối không cắt thẳng đứng
+    nw_env = np.clip(1.0 - (np.abs(dx_nw) / 0.98) ** 2, 0.0, 1.0) ** 1.45
+    nw_jagged_env = np.clip(nw_env * 1.5, 0.0, 1.0)
+    n2_ridge = n2[int(round(north_wall_base_y)), :]
+    n3_ridge = n3[int(round(north_wall_base_y)), :]
+    jagged_1d = (
+        (n2_ridge - 0.5) * 34.0
+        + (n3_ridge - 0.5) * 18.0
+        + np.sin(np.arange(w) * 0.055) * 9.0
+        + np.sin(np.arange(w) * 0.13 + 1.1) * 5.0
     )
-    # Chân vách bắc cong ôm xuống vai sân đấu ở hai bên để gắn liền vào khối núi
-    nw_bot_y = north_cut + 18.0 + (dx_nw ** 2) * 86.0
-    nw_top_y = north_cut - np.maximum(0.0, ridge_profile)
-    nw_mask = wm & (np.abs(dx_nw) < 0.96) & (yy >= nw_top_y) & (yy <= nw_bot_y) & (ridge_profile > 16.0)
-    nw_rel_y = np.clip((yy - nw_top_y) / np.maximum(20.0, nw_bot_y - nw_top_y), 0.0, 1.0)
+    ridge_profile = nw_env * (
+        168.0 * np.exp(-((dx_nw / 0.58) ** 2))
+        + 68.0 * np.exp(-(((dx_nw + 0.42) / 0.22) ** 2))
+        + 62.0 * np.exp(-(((dx_nw - 0.44) / 0.22) ** 2))
+        + 36.0 * np.exp(-(((dx_nw + 0.72) / 0.18) ** 2))
+        + 34.0 * np.exp(-(((dx_nw - 0.72) / 0.18) ** 2))
+    ) + nw_jagged_env * jagged_1d[None, :]
+    ridge_profile = np.maximum(0.0, ridge_profile)
 
-    # Bề mặt vách bắc dựng đứng: thớ đá dọc, ánh sáng trên-trái, gờ ngang và mũ tuyết trên đỉnh
+    # Đỉnh núi hạ dần theo sườn lởm chởm tới khi chạm đúng mép vai của sân (ridge_profile -> 0)
+    nw_bot_y = land_top_2d + 4.0
+    nw_top_y = land_top_2d - ridge_profile
+    nw_mask = wm & has_land_col[None, :] & (yy >= nw_top_y) & (yy <= nw_bot_y) & (ridge_profile > 1.5)
+    nw_rel_y = np.clip((yy - nw_top_y) / np.maximum(14.0, nw_bot_y - nw_top_y), 0.0, 1.0)
+
+    # Bề mặt vách bắc dựng đứng: thớ đá dọc, ánh sáng trên-trái, gờ ngang và mũ tuyết tan dần ra hai vai
     nw_col_wave = np.sin(xx * 0.085 + n2 * 3.8) + 0.45 * np.sin(xx * 0.21 + n3 * 2.5)
     nw_lit = (nw_col_wave > 0.05) | (dx_nw < -0.15)
     nw_crev = (np.abs(nw_col_wave + 0.7) < 0.22) | (np.abs(n3 - 0.49) < 0.015)
@@ -1298,12 +1350,10 @@ def make_bt_nhai(seed=404):
     nw_wall = np.where(nw_crev[..., None], hx("#263447"), nw_wall)
     nw_wall = nw_wall * (1.06 - 0.30 * nw_rel_y[..., None])
     nw_wall = np.where(nw_ledge[..., None], np.minimum(195.0, nw_wall * 1.18 + 10.0), nw_wall)
-    # Hai vai vách bắc mờ dần vào bóng vực ở mép ngoài
-    shoulder_fade = np.clip((np.abs(dx_nw) - 0.72) / 0.24, 0.0, 1.0)
-    nw_wall = nw_wall * (1.0 - shoulder_fade[..., None] * 0.65) + hx("#101b2d") * (shoulder_fade[..., None] * 0.65)
-    # Tuyết phủ dọc sống đỉnh vách bắc
-    nw_snow = nw_mask & (nw_rel_y < 0.20 + (n3 - 0.5) * 0.12) & (np.abs(dx_nw) < 0.85)
-    nw_outline = nw_mask & (yy < nw_top_y + 3.0)
+    # Tuyết phủ dọc sống đỉnh vách bắc, mỏng dần và tan tự nhiên khi sườn hạ thấp xuống hai vai sân
+    snow_cap_frac = np.clip((ridge_profile - 18.0) / 95.0, 0.0, 1.0) * (0.19 + (n3 - 0.5) * 0.10)
+    nw_snow = nw_mask & (nw_rel_y < snow_cap_frac) & (ridge_profile > 22.0)
+    nw_outline = nw_mask & (~bin_erode(nw_mask, 2)) & (yy < nw_bot_y - 4.0)
     a[nw_mask] = np.clip(nw_wall[nw_mask], 14, 205)
     a[nw_snow] = np.where((n3[nw_snow] > 0.45)[:, None], hx("#bccfd9"), hx("#99b3c4"))
     a[nw_outline] = hx("#233144")

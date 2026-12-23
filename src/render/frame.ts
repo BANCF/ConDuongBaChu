@@ -399,19 +399,32 @@ export function drawFrame() {
           }
         }
       } else if (q.l === 2) {
-        // Tinh thạch băng lam trong Băng Phách Động: phần lớn dùng quầng vẽ sẵn trên nền, chỉ vài cụm lớn (q.dyn) bật đèn động & glow
-        if (!q.dyn) {
-          return;
-        }
-        gh = 20;
-        lcol = 0x6ce0ff;
+        // Mọi cụm tinh thạch và cột băng trong Băng Phách Động đều có quầng cộng sáng tím/lam (chỉ cụm q.dyn mới thêm đèn động)
+        const isCyan = q.f === 'p/cot_bang' || !!q.dyn || (((Math.round(q.x) * 3 + Math.round(q.y)) % 5) + 5) % 5 < 2;
+        gh = q.f === 'p/cot_bang' ? 24 : 16;
+        lcol = isCyan ? 0x5cd8ff : 0xb474ff;
         lr = 124 * fl;
-        gr = 24 * fl;
-        ga = 0.44;
-        lint = 2.3;
+        gr = (q.f === 'p/cot_bang' ? 30 : q.dyn ? 26 : 21) * fl;
+        ga = q.dyn ? 0.5 : isCyan ? 0.38 : 0.42;
+        lint = 2.1;
       } else if (q.l === 3) {
-        // Nấm và rêu phát sáng dùng quầng vẽ sẵn trên nền để giữ khung hình cao trong động
-        return;
+        // Mọi nấm sáng, linh chi, rêu sáng đều có quầng cộng sáng lam/tím/lục (không thêm đèn động)
+        if (q.f === 'p/mushroom') {
+          gh = 8;
+          lcol = 0x4ae6d4;
+          gr = 15 * fl;
+          ga = 0.38;
+        } else if (q.f === 'p/lingzhi') {
+          gh = 8;
+          lcol = 0xd27cff;
+          gr = 15 * fl;
+          ga = 0.38;
+        } else {
+          gh = 4;
+          lcol = 0x54e686;
+          gr = 14 * fl;
+          ga = 0.32;
+        }
       }
 
       gfx.glow(lx, q.y, gr, lcol, ga, gh);

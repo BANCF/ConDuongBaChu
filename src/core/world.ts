@@ -359,8 +359,8 @@ function buildZoneMap(zone: Zone) {
       if (!isDark || pr.light) {
         entry.dyn = 1;
       }
-    } else if (isDark && pr.f === 'p/quartz') {
-      // Trong Băng Phách Động, phần lớn tinh thạch dùng quầng vẽ sẵn + glow; chỉ vài cụm lớn (light: true) dùng đèn động WebGL
+    } else if (isDark && (pr.f === 'p/quartz' || pr.f === 'p/cot_bang')) {
+      // Trong Băng Phách Động, mọi tinh thạch và cột băng đều phát quầng sáng vẽ sẵn; chỉ vài cụm lớn (light: true) thêm đèn động WebGL
       entry.l = 2;
       if (pr.light) {
         entry.dyn = 1;
@@ -482,9 +482,11 @@ function buildZoneMap(zone: Zone) {
         continue;
       }
       if (far(X, Y, ed < 20 ? 54 : 46)) {
-        put(pick(borderPool), X, Y, ed < 8 ? (isDark ? 11 : 8) : 0, {
+        const picked = pick(borderPool);
+        put(picked, X, Y, ed < 8 ? (isDark ? 11 : 8) : 0, {
           t: isDark ? 0 : 1,
           fx: q() < 0.5,
+          ...(isDark && picked === 'quartz' ? { l: 2 } : {}),
         });
       }
     }
