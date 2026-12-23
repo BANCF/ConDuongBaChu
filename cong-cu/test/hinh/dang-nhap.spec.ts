@@ -1,5 +1,6 @@
 // Bài kiểm trình duyệt cho màn mở đầu đăng nhập Google (dùng AuthPort giả qua VITE_GIA_LAP=1).
 import { expect, test, type Page } from '@playwright/test';
+import { finishMaking } from './chung';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false },
@@ -101,12 +102,9 @@ test('đăng nhập -> reload còn phiên -> vào trận rồi về còn phiên 
   // Vào trận rồi quay về vẫn còn phiên
   await page.locator('#slot-1 [data-act="play"]').click();
   await page.waitForSelector('#make:not([hidden])');
-  await page.locator('#bFight').click();
-  await page.waitForSelector('#game:not([hidden])');
+  await finishMaking(page);
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Đổi build' }).click();
-  await page.waitForSelector('#make:not([hidden])');
-  await page.locator('#bSlots').click();
+  await page.getByRole('button', { name: 'Về chọn nhân vật' }).click();
   await expect(page.locator('#accountName')).toHaveText('Lâm Phong');
 
   // Đăng xuất rồi tải lại thì về màn mở đầu

@@ -1,7 +1,25 @@
 // Số liệu từng nhịp của chuỗi đòn thường.
-import type { ComboStep, WeaponId } from '../types';
+import type { ComboStep, HeldId } from '../types';
 
-export const COMBOS: Record<WeaponId, ComboStep[]> = {
+export const COMBOS: Record<HeldId, ComboStep[]> = {
+  // Tay không của nhân vật mới: ba cú đấm, không khí ấn, không chiêu
+  tay: [
+    {
+      duration: 0.34,
+      coef: 0.42,
+      frames: [5, 7, 7, 7],
+    },
+    {
+      duration: 0.34,
+      coef: 0.42,
+      frames: [8, 8, 7, 7],
+    },
+    {
+      duration: 0.34,
+      coef: 0.7,
+      frames: [5, 5, 7, 7],
+    },
+  ],
   kiem: [
     {
       duration: 0.3,

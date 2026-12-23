@@ -12,6 +12,12 @@ export const MIGRATORS: Record<number, Migrator> = {
     version: 2,
     world: createDefaultWorld(),
   }),
+  // Có đạo hiệu từ bản 3. Nhân vật cũ giữ nguyên đồ, đặt tên ở lần vào game kế tiếp.
+  2: (data) => ({
+    ...data,
+    version: 3,
+    name: '',
+  }),
 };
 
 export function migrateSave(

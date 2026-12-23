@@ -7,7 +7,7 @@ import { dodgeRoll, drinkPotion, swapWeapon } from '../core/hero-actions';
 import { heldPads, setHeldPads } from '../core/input';
 import { clamp } from '../core/math';
 import { inSafeZone } from '../core/packs';
-import { rootAt, skillElement, skillSlots } from '../core/rules';
+import { heldWeapon, rootAt, skillElement, skillSlots, spareWeapon } from '../core/rules';
 import { build, game } from '../core/state';
 import { currentRegion, world } from '../core/world';
 import { COMBOS } from '../data/combos';
@@ -17,6 +17,7 @@ import { HEAVY_ICON, WEAPON_ICON } from '../data/icons';
 import { REGIONS } from '../data/regions';
 import { SKILLS } from '../data/skills';
 import { HEAVY_TEXT, SEAL_INFO, WEAPONS } from '../data/weapons';
+import type { WeaponId } from '../types';
 import { makeIcon, skillIcon } from './icons';
 
 export let padButtons: any = [];
@@ -25,14 +26,21 @@ export function buildPads() {
   const p = game.p;
   const f = p.form > 0;
   const ks = skillSlots().map((k, i) => (f && i == 0 ? 'leap' : k));
-  const w = build.wp[p.weaponIdx];
-  const w2 = build.wp[p.weaponIdx ^ 1];
-  const L = [
-    ['atk', 'J', f ? makeIcon('i/claw', 'hoa') : makeIcon(WEAPON_ICON[w], build.root[0]), f ? 'Vuốt hồ' : WEAPONS[w].t],
-    ...(f ? [] : [['hv', 'K', makeIcon(HEAVY_ICON[w][0], rootAt(1), HEAVY_ICON[w][1], HEAVY_ICON[w][2]), HEAVY_TEXT[w][0]]]),
+  const w = heldWeapon();
+  const w2 = spareWeapon();
+  const L: any[] = [
+    [
+      'atk',
+      'J',
+      f ? makeIcon('i/claw', 'hoa') : makeIcon(WEAPON_ICON[w == 'tay' ? 'quyen' : w], w == 'tay' ? null : build.root[0]),
+      f ? 'Vuốt hồ' : w == 'tay' ? 'Tay không' : WEAPONS[w].t,
+    ],
+    ...(f || w == 'tay'
+      ? []
+      : [['hv', 'K', makeIcon(HEAVY_ICON[w][0], rootAt(1), HEAVY_ICON[w][1], HEAVY_ICON[w][2]), HEAVY_TEXT[w][0]]]),
     ...ks.map((k, i) => ['s' + i, i + 1, skillIcon(k, skillElement(k)), SKILLS[k].n]),
     ['dash', '␣', makeIcon('i/boot', 'phong'), 'Lướt né'],
-    ['swap', 'Q', makeIcon(WEAPON_ICON[w2], null), 'Đổi: ' + WEAPONS[w2].t],
+    ...(w2 ? [['swap', 'Q', makeIcon(WEAPON_ICON[w2], null), 'Đổi: ' + WEAPONS[w2].t]] : []),
     ['pot', 'H', makeIcon('i/potion', 'moc'), 'Hồi sinh lực'],
   ];
   $('#pad').innerHTML = L.map(
@@ -102,7 +110,7 @@ export function drawHud() {
       const k = p.form > 0 && i == 0 ? 'leap' : ks[i];
       t = p.cd[k] || 0;
       m = SKILLS[k].cd * (1 - p.cooldownCut) * (game.mode == 'train' ? 0.5 : 1);
-      no = p.mp < SKILLS[k].mp || (p.form > 0 && k != 'leap') || (k.endsWith('_h') && sealCount(build.wp[p.weaponIdx]) < 3);
+      no = p.mp < SKILLS[k].mp || (p.form > 0 && k != 'leap') || (k.endsWith('_h') && sealCount(heldWeapon() as WeaponId) < 3);
     } else if (q.id == 'dash') {
       t = p.dodgeT;
       m = 1.1;
@@ -130,10 +138,11 @@ export function drawHud() {
     );
     q.el.classList.toggle('no', no);
   }
-  const ow = build.wp[p.weaponIdx];
-  const on = sealCount(ow);
+  const ow = heldWeapon();
+  const on = ow == 'tay' ? 0 : sealCount(ow);
   const ok2 = ow + on;
-  if (padButtons.seals !== ok2) {
+  $('#ob').hidden = ow == 'tay';
+  if (ow != 'tay' && padButtons.seals !== ok2) {
     padButtons.seals = ok2;
     $('#ob').innerHTML =
       `<img src="${makeIcon(SEAL_INFO[ow].ic, rootAt(0), ow == 'thuong' ? 0.7 : ow == 'dao' ? 0.8 : 1, ow == 'kiem' || ow == 'thuong' || ow == 'dao' ? -0.8 : 0)}" alt=""><b>${SEAL_INFO[ow].n}</b>${Array.from(

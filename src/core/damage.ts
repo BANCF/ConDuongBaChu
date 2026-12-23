@@ -11,6 +11,7 @@ import { isNarrow } from './env';
 import { foeSpriteInfo, headHeight } from './foes';
 import { clamp, dist, rand } from './math';
 import { inSafeZone, notifyFoeDied, promoteChaserOnHit, respawnAtVillage } from './packs';
+import { heldWeapon } from './rules';
 import { build, game } from './state';
 import { currentRegion, world } from './world';
 import { ELEMENTS, REACTIONS } from '../data/elements';
@@ -122,7 +123,7 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   if (o.sk) {
     d *= p.rootBonus * (1 + 0.1 * p.link);
   }
-  if (build.wp[p.weaponIdx] == 'quyen') {
+  if (heldWeapon() == 'quyen') {
     d *= 1 + 0.03 * sealCount('quyen');
   }
   for (const q of game.seals) {

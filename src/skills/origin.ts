@@ -1,5 +1,5 @@
 // Chiêu của ba xuất thân và chiêu khi ở yêu hình.
-import type { Foe, SkillCast } from '../types';
+import type { Foe, SkillCast, WeaponId } from '../types';
 import { boomFx, clawFx, ringFx } from '../combat/fx';
 import { SEAL_MAX, ensureSeals, sealCount } from '../combat/seals';
 import { playSound } from '../core/audio';
@@ -8,14 +8,18 @@ import { healHero, hitFoe } from '../core/damage';
 import { addFx, addSparks, shakeScreen } from '../core/effects';
 import { emit } from '../core/events';
 import { TAU, dist } from '../core/math';
-import { build, game } from '../core/state';
+import { heldWeapon } from '../core/rules';
+import { game } from '../core/state';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+
+// chiêu xuất thân chỉ ra được khi đã có vũ khí nên ở đây không bao giờ là tay không
+const heldSealWeapon = () => heldWeapon() as WeaponId;
 
 export const ORIGIN_SKILLS: Record<string, SkillCast> = {
   // ===== XUẤT THÂN =====
   tien(el, c, a, T) {
     const p = game.p;
-    const w = build.wp[p.weaponIdx];
+    const w = heldSealWeapon();
     healHero(p.max * 0.2);
     p.haste = 5;
     for (const k in p.cd) {
@@ -82,7 +86,7 @@ export const ORIGIN_SKILLS: Record<string, SkillCast> = {
   },
   yeu() {
     const p = game.p;
-    p.form = 9 + 0.5 * sealCount(build.wp[p.weaponIdx]);
+    p.form = 9 + 0.5 * sealCount(heldSealWeapon());
     boomFx(p.x, p.y, 44, 'hoa');
     addSparks(p.x, p.y - BODY_Y, '#fff3dc', 26, 180);
     shakeScreen(6);
@@ -106,7 +110,7 @@ export const ORIGIN_SKILLS: Record<string, SkillCast> = {
       d: 0.3,
       a,
     };
-    ensureSeals(build.wp[p.weaponIdx], Math.min(SEAL_MAX, sealCount(build.wp[p.weaponIdx]) + 1), T);
+    ensureSeals(heldSealWeapon(), Math.min(SEAL_MAX, sealCount(heldSealWeapon()) + 1), T);
     addFx({
       l: 0.24,
       up() {

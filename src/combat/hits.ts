@@ -5,7 +5,8 @@ import { hitFoe } from '../core/damage';
 import { shakeScreen } from '../core/effects';
 import { reducedMotion } from '../core/env';
 import { TAU, angleDiff, angleTo, dist } from '../core/math';
-import { build, game } from '../core/state';
+import { heldWeapon } from '../core/rules';
+import { game } from '../core/state';
 
 export function foxStrike(dir: number, rg: number, arc: number, co: number, el: ElementId, o: HitOptions = {}) {
   const p = game.p;
@@ -99,7 +100,7 @@ export function onHitFeel(h: Foe[], o: HitOptions) {
   if (o.quake) {
     shakeScreen(o.quake);
   }
-  if (build.wp[p.weaponIdx] == 'quyen') {
+  if (heldWeapon() == 'quyen') {
     p.streak = Math.min(10, p.streak + 1);
     p.streakT = 1.4;
   }

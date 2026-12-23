@@ -3,8 +3,8 @@ import { sealsOf, swordAt } from '../combat/seals';
 import { BODY_Y } from '../core/constants';
 import { addSparks } from '../core/effects';
 import { TAU, rand } from '../core/math';
-import { rootAt } from '../core/rules';
-import { build, game, running } from '../core/state';
+import { heldWeapon, rootAt } from '../core/rules';
+import { game, running } from '../core/state';
 import { ELEMENTS } from '../data/elements';
 import { DEPTH_TOP, drawSprite, gfx, toPxY } from './view';
 
@@ -27,7 +27,7 @@ export function drawSeals() {
     const x = o.x;
     const y = o.y;
     if (o.w == 'kiem') {
-      if (o.off > T || build.wp[p.weaponIdx] != 'kiem') {
+      if (o.off > T || heldWeapon() != 'kiem') {
         continue;
       }
       const q = swordAt(o);
@@ -136,7 +136,7 @@ export function drawSeals() {
       if (!i) {
         gfx.ring(0, c, e.x, e.y, R + 2, (R + 2) * 0.6, 1.2, 0.7 * k);
       }
-    } else if (o.w == 'quyen' && build.wp[p.weaponIdx] == 'quyen') {
+    } else if (o.w == 'quyen' && heldWeapon() == 'quyen') {
       const l = sealsOf('quyen');
       const i = l.indexOf(o);
       const z = -T * 3 + (i * TAU) / l.length;

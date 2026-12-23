@@ -1,19 +1,17 @@
 // Bài kiểm hình T20 đợt 2: dân làng đi chuyển chấm bản đồ theo vị trí thật, tên NPC vàng trong 160, trần 22 đèn động và hiệu năng 20 người giả.
 import { expect, test, type Page } from '@playwright/test';
+import { playHero, seedHero } from './chung';
 
 async function openBangThien(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await seedHero(page);
   await page.goto('/?thu');
   await page.waitForSelector('body.ready');
   await page.waitForFunction('window.T');
   await page.waitForSelector('#saves:not([hidden])');
-  await page.locator('#slot-1 [data-act="play"]').click();
-  await page.waitForSelector('#make:not([hidden])');
-  await page.locator('#o-reg-tuyet').click();
-  await page.locator('#bFight').click();
-  await page.waitForSelector('#game:not([hidden])');
+  await playHero(page);
   await page.waitForFunction(
     () => {
       const T = (window as any).T;

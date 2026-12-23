@@ -3,7 +3,7 @@ import { $ } from '../core/env';
 import { foeDisplayName, headHeight } from '../core/foes';
 import { clamp, dist } from '../core/math';
 import { checkGateNeed } from '../core/packs';
-import { game } from '../core/state';
+import { game, heroName } from '../core/state';
 import { getZone, world } from '../core/world';
 import { NPCS } from '../data/the-gioi/nguoi';
 import { getNpcLivePosition } from './dan-lang';
@@ -72,6 +72,29 @@ export function drawText() {
       textCtx.strokeText(name, x, y);
       textCtx.fillStyle = '#ffd84a';
       textCtx.fillText(name, x, y);
+    }
+    // Dấu chấm than trên đầu người đang có việc cho mình
+    textCtx.font = `800 ${Math.round(24 * dpr)}px "Be Vietnam Pro",system-ui,sans-serif`;
+    for (const m of game.markers ?? []) {
+      if (m.kind !== 'quest') {
+        continue;
+      }
+      const x = (toPxX(m.x) - cam.sx) * zoom;
+      const y = (toPxY(m.y - 38) - cam.sy) * zoom;
+      textCtx.globalAlpha = 1;
+      textCtx.strokeText('!', x, y);
+      textCtx.fillStyle = '#7dff8a';
+      textCtx.fillText('!', x, y);
+    }
+    textCtx.font = `700 ${Math.round(14 * dpr)}px "Be Vietnam Pro",system-ui,sans-serif`;
+    // Đạo hiệu trên đầu nhân vật của mình
+    if (heroName && !game.over) {
+      const x = (toPxX(game.p.x) - cam.sx) * zoom;
+      const y = (toPxY(game.p.y - 31) - cam.sy) * zoom;
+      textCtx.globalAlpha = 0.92;
+      textCtx.strokeText(heroName, x, y);
+      textCtx.fillStyle = '#ffffff';
+      textCtx.fillText(heroName, x, y);
     }
     // Tên quái mở rộng / đầu đàn (lấy từ src/data/quai.ts) và chữ "Choáng" trên đầu Bạch Hổ khi húc cột
     // Mỗi loại quái thường chỉ hiện tên cho con gần nhất (trừ đầu đàn và con đang mất máu) để chữ không chồng rối

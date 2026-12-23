@@ -347,8 +347,8 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
     }
   });
 
-  it('bản lưu version 1 nâng lên version 2: đứng ở Tuyết Khê Thôn, không mất vũ khí hay số trận', () => {
-    expect(SAVE_VERSION).toBe(2);
+  it('bản lưu version 1 nâng lên version 3: đứng ở Tuyết Khê Thôn, chưa có tên, không mất vũ khí hay số trận', () => {
+    expect(SAVE_VERSION).toBe(3);
     const v1 = {
       version: 1,
       createdAt: 1700000000000,
@@ -367,7 +367,8 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
     const res = migrateSave(v1);
     expect(res.status).toBe('ok');
     if (res.status === 'ok') {
-      expect(res.save.version).toBe(2);
+      expect(res.save.version).toBe(3);
+      expect(res.save.name).toBe('');
       expect(res.save.world).toEqual({
         zone: 'bt_thon',
         x: ZONES.bt_thon.spawn.x,
@@ -378,7 +379,7 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
       expect(res.save.playSeconds).toBe(420);
     }
 
-    // Kiểm chặt khuôn world ở version 2
+    // Kiểm chặt khuôn world
     const base = createNewSave(1000);
     expect(validateSave({ ...base, world: undefined }).ok).toBe(false);
     expect(validateSave({ ...base, world: { zone: 'constructor', x: 100, y: 100 } }).ok).toBe(false);

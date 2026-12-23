@@ -5,6 +5,8 @@ export type OriginId = 'tien' | 'ma' | 'yeu';
 export type PathId = 'linh' | 'the' | 'hon';
 export type ElementId = 'kim' | 'moc' | 'thuy' | 'hoa' | 'tho' | 'bang' | 'phong' | 'loi';
 export type WeaponId = 'kiem' | 'dao' | 'thuong' | 'quyen' | 'cung' | 'truong';
+/** Thứ đang cầm: một vũ khí, hoặc 'tay' khi chưa có món nào */
+export type HeldId = WeaponId | 'tay';
 /** truc = áp sát, den = bắn xa, da = húc, coc = cọc gỗ luyện công */
 export type FoeKind = 'truc' | 'den' | 'da' | 'boss' | 'coc';
 export type FoeHabit = 'dao' | 'ngu' | 'canh';
@@ -82,7 +84,7 @@ export interface Build {
   /** 1 đến 3 linh căn, thứ tự có ý nghĩa: xem docs/04-he-chieu-thuc.md */
   root: ElementId[];
   /** đúng 2 vũ khí */
-  wp: [WeaponId, WeaponId] | WeaponId[];
+  wp: WeaponId[];
 }
 
 export interface Swing {
@@ -136,7 +138,7 @@ export interface Hero extends Point {
   weaponIdx: number;
   /** nhịp kế tiếp của chuỗi đòn */
   step: number;
-  comboWeapon?: WeaponId;
+  comboWeapon?: HeldId;
   last?: number;
   attackT: number;
   castT: number;
@@ -639,6 +641,11 @@ export interface SkillInfo {
 export interface Region {
   n: string;
   d: string;
+  /** tên đại lục và cảnh vật theo truyện: docs/09-noi-dung-truyen.md */
+  dl: string;
+  dlD: string;
+  /** đã dựng thế giới nên chọn được lúc tạo nhân vật */
+  mo: boolean;
   /** màu ánh sáng nền và màu đèn */
   amb: number;
   lamp: number;

@@ -7,7 +7,8 @@ import { healHero } from './damage';
 import { addSparks } from './effects';
 import { emit } from './events';
 import { moveInput } from './input';
-import { build, game } from './state';
+import { heldWeapon, spareWeapon } from './rules';
+import { game } from './state';
 
 export const dodgeRoll = () => {
   const p = game.p;
@@ -40,14 +41,15 @@ export const dodgeRoll = () => {
 
 export const swapWeapon = () => {
   const p = game.p;
-  if (p.form > 0 || game.over) {
+  const w0 = heldWeapon();
+  const w1 = spareWeapon();
+  if (p.form > 0 || game.over || w0 == 'tay' || !w1) {
     return;
   }
   p.charging = null;
   p.step = 0;
-  const w0 = build.wp[p.weaponIdx];
   p.weaponIdx ^= 1;
-  swapBurst(w0, build.wp[p.weaponIdx]);
+  swapBurst(w0, w1);
   p.attackT = Math.max(p.attackT, 0.12);
   p.swing = null;
   p.combo = 0;

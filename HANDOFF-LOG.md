@@ -17,6 +17,22 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-23, T15 (đợt 1: đặt tên, khóa nhân vật, tay không), Claude, Chờ duyệt
+- Thầy bảo kéo phần này lên làm sớm, trước T13, T07, T08. Nhánh `viec/T15-tao-nhan-vat`, tách từ T20 đợt 3 (`1bb4579`).
+- Đã làm:
+  - **Tạo nhân vật** (`src/ui/menu.ts`): đạo hiệu, đại lục, xuất thân, đại đạo, linh căn. Hỏi lại một lần rồi mới ghi vào ô. Bỏ chọn vũ khí. Ba đại lục chưa dựng hiện "Sắp mở".
+  - **Khóa**: "Chơi tiếp" vào thẳng thế giới. Bỏ "Đổi build", thay bằng "Về chọn nhân vật".
+  - **Đạo hiệu** (`src/save/name.ts`, `src/data/ten-cam.ts`): luật theo docs/15. Trùng tên mới chỉ so trong 3 ô trên máy.
+  - **Bản lưu `version` 3**: thêm `name`, `build.wp` dài 0 tới 2. Nhân vật cũ giữ nguyên đồ, đặt tên một lần khi mở. Nhân vật cũ ở đại lục chưa mở thì tạm ở Băng Thiên, mã đại lục không đổi.
+  - **Tay không** (`src/combat/combos.ts`, `src/data/combos.ts`): số theo docs/27. Các chỗ đọc món đang cầm đi qua `heldWeapon()`.
+  - **Thợ rèn Thạch Đại Ngưu** (`src/ui/tho-ren.ts`): dấu `!`, phím E hoặc nút, xem chiêu, đánh thử ở sân luyện công, nhận 1 trong 6 món rồi khóa.
+- Kiểm: `kiem-tra` 207/207, `can-bang` 5/5 và giống bảng cũ từng dòng. `test:hinh` 43 đạt, 2 bỏ qua (thêm `tao-nhan-vat.spec.ts`, 3 cỡ màn hình).
+- Khác docs/27, chờ thầy:
+  - Nhận vũ khí là có đủ chiêu của món đó và bình hồi máu có sẵn từ đầu. Mở dần theo nhiệm vụ và tu vi cần T08, T02.
+  - Tay không hạ 3 sói bìa thôn trong 9 tới 14 giây, mất tối đa 5% máu. docs/27 muốn 20 tới 45 giây; sói thôn đang yếu, chưa chỉnh.
+  - T13 phần B phải nâng bản lưu lên `version` 4, không phải 3. docs/27 và docs/29 chưa sửa.
+- Đợt 2 (O02): nhân vật vẫn nằm trên máy, chưa gắn với tài khoản Google.
+
 ## 2026-12-23, T20 (đợt 3: quái đông, quái mới, Bạch Hổ ba giai đoạn), Gemini Neon viết, Claude làm nốt, Chờ duyệt
 - Anti (Gemini Neon) viết phần lớn rồi hết hạn mức lúc 14:57. Thầy bảo Claude làm nốt: kiểm lại, sửa, đo, chụp ảnh, ghi log.
 - Đã làm:

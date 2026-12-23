@@ -1,10 +1,13 @@
 // Màn chọn 3 ô lưu, xuất và nhập file, báo lỗi hỏng, hỏi xác nhận bằng hộp thoại của game.
 import { $ } from '../core/env';
 import { ORIGINS, PATHS } from '../data/builds';
+import { REGIONS } from '../data/regions';
+import { BANG_THIEN_ZONES } from '../data/the-gioi/bang-thien/khu';
 import { WEAPONS } from '../data/weapons';
 import type { Account } from '../net/auth';
 import { MAX_IMPORT_BYTES, createNewSave, type SaveFile, type SlotId } from '../save/schema';
 import { corruptFileName, parseImportText, type SaveStore, type SlotState } from '../save/store';
+import { openConfirmDialog } from './dialog';
 import { originFace } from './menu';
 
 export interface SaveUiCallbacks {
@@ -109,61 +112,15 @@ function currentFocusTarget(): FocusTarget | null {
   return { slot: slotNum as SlotId, act: btn.dataset.act };
 }
 
-function openConfirmDialog(
-  title: string,
-  body: string,
-  confirmLabel: string,
-  cancelLabel: string,
-  onConfirm: () => void,
-  returnFocus?: FocusTarget,
-) {
-  const dlg = $('#saveDlg') as HTMLDialogElement;
-  const titleEl = $('#saveDlgTitle') as HTMLElement;
-  const bodyEl = $('#saveDlgBody') as HTMLElement;
-  const btnsEl = $('#saveDlgBtns') as HTMLElement;
-
-  let confirmed = false;
-  titleEl.textContent = title;
-  bodyEl.textContent = body;
-  btnsEl.innerHTML = '';
-
-  const cancelBtn = document.createElement('button');
-  cancelBtn.type = 'button';
-  cancelBtn.className = 'big alt';
-  cancelBtn.textContent = cancelLabel;
-  cancelBtn.onclick = () => dlg.close();
-
-  const confirmBtn = document.createElement('button');
-  confirmBtn.type = 'button';
-  confirmBtn.className = 'big';
-  confirmBtn.textContent = confirmLabel;
-  confirmBtn.onclick = () => {
-    confirmed = true;
-    dlg.close();
-    onConfirm();
-  };
-
-  dlg.addEventListener(
-    'close',
-    () => {
-      if (!confirmed && returnFocus) {
-        focusTargetButton(returnFocus);
-      }
-    },
-    { once: true },
-  );
-
-  btnsEl.appendChild(cancelBtn);
-  btnsEl.appendChild(confirmBtn);
-  dlg.showModal();
-  cancelBtn.focus();
-}
-
 function describeSave(save: SaveFile): string {
   const org = ORIGINS[save.build.org].n;
   const paths = save.build.path.map((p) => PATHS[p].n).join(', ');
-  return `${org} (${paths}), đã chơi ${formatPlayTime(save.playSeconds)}`;
+  const who = save.name ? `${save.name}, ` : '';
+  return `${who}${org} (${paths}), đã chơi ${formatPlayTime(save.playSeconds)}`;
 }
+
+/** Chữ người chơi gõ hoặc nhập từ file, không cho lọt vào HTML */
+const safeText = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function slotCardHtml(state: SlotState, isActive: boolean): string {
   const { slot } = state;
@@ -176,15 +133,17 @@ function slotCardHtml(state: SlotState, isActive: boolean): string {
     const { save } = state;
     const orgName = ORIGINS[save.build.org].n;
     const pathNames = save.build.path.map((p) => PATHS[p].n).join(', ');
-    const w1 = WEAPONS[save.build.wp[0]].n;
-    const w2 = WEAPONS[save.build.wp[1]].n;
+    const weapons = save.build.wp.map((w) => `<b>${WEAPONS[w].n}</b>`).join(', ') || '<b>Tay không</b>';
+    const { wins, losses } = save.stats;
     body =
-      `<div class="slot-hero"><img src="${originFace(save.build.org)}" alt=""><div><b>${orgName}</b><span>${pathNames}</span></div></div>` +
+      `<div class="slot-hero"><img src="${originFace(save.build.org)}" alt=""><div><b>${save.name ? safeText(save.name) : 'Chưa đặt tên'}</b><span>${orgName}, ${pathNames}</span></div></div>` +
       `<ul class="slot-meta">` +
-      `<li>Vũ khí: <b>${w1}</b>, <b>${w2}</b></li>` +
+      `<li>Quê: <b>${REGIONS[save.build.reg].dl}</b></li>` +
+      `<li>Đang ở: <b>${BANG_THIEN_ZONES[save.world.zone].name}</b></li>` +
+      `<li>Vũ khí: ${weapons}</li>` +
       `<li>Thời gian chơi: <b>${formatPlayTime(save.playSeconds)}</b></li>` +
       `<li>Gần nhất: <b>${formatLastPlayed(save.updatedAt)}</b></li>` +
-      `<li>Thắng <b>${save.stats.wins}</b> · Bại <b>${save.stats.losses}</b></li>` +
+      (wins + losses > 0 ? `<li>Thắng <b>${wins}</b> · Bại <b>${losses}</b></li>` : '') +
       `</ul>`;
     btns =
       `<button type="button" class="${primaryClass}" data-act="play">Chơi tiếp</button>` +
@@ -344,7 +303,7 @@ function handleAction(slot: SlotId, act: string) {
         setNotice({ text: `Đã xóa ô lưu ${slot}.`, kind: 'info' });
         renderSaves({ slot, act: 'play' });
       },
-      { slot, act: 'delete' },
+      () => focusTargetButton({ slot, act: 'delete' }),
     );
     return;
   }
@@ -393,7 +352,7 @@ function handleAction(slot: SlotId, act: string) {
         setNotice({ text: `Ô lưu ${slot} đã sẵn sàng tạo nhân vật mới.`, kind: 'info' });
         renderSaves({ slot, act: 'play' });
       },
-      { slot, act: 'reset-corrupt' },
+      () => focusTargetButton({ slot, act: 'reset-corrupt' }),
     );
     return;
   }
@@ -461,7 +420,7 @@ async function handleImportFile(file: File) {
     'Ghi đè ô lưu',
     'Giữ ô cũ',
     commitImport,
-    { slot, act: 'import' },
+    () => focusTargetButton({ slot, act: 'import' }),
   );
 }
 

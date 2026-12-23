@@ -26,7 +26,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T07 | Nhân vật phụ và hộp thoại, xưng hô theo giới tính | T20, T13 | [25](25-viec-T07-nhan-vat-phu.md) | Chưa làm |
 | T02 | Tu vi, lên kỳ, chỉ số theo cảnh giới | T06 | [11](11-viec-T02-tu-vi-canh-gioi.md) | Chưa làm |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chưa làm |
-| T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chưa làm |
+| T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Đang làm |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chưa làm |
 | T16 | Chương đầu: U Nguyên, Hoàng Sa, Hải Châu | T14 | viết khi tới lượt, nội dung ở [09](09-noi-dung-truyen.md) | Chưa làm |
 | T03 | Đột phá và Thiên Kiếp lên Trúc Cơ | T14 | [12](12-viec-T03-thien-kiep.md) | Chưa làm |

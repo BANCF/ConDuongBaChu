@@ -1,7 +1,7 @@
 // Bảng tạm dừng, kết quả, chuyển màn.
 import { wakeAudio } from '../core/audio';
 import { $ } from '../core/env';
-import { build, game, running, setRunning, startMode } from '../core/state';
+import { build, game, heroName, running, setRunning, startMode } from '../core/state';
 import { currentRegion } from '../core/world';
 import { REGIONS } from '../data/regions';
 import { WEAPONS } from '../data/weapons';
@@ -18,12 +18,12 @@ import {
 } from '../render/view';
 import { closeBigMap } from './ban-do';
 import { buildPads } from './hud';
-import { openStage, renderMenu } from './menu';
 
 export interface ScreenHooks {
   onBeforeLeavePlay?: () => void;
   onPause?: () => void;
   onEnterWorld?: () => void;
+  onSwitchCharacter?: () => void;
   hasSaveError?: () => boolean;
 }
 
@@ -44,16 +44,6 @@ export function showPanel(h: string, p: string, bt: [string, () => void][], keys
 export const resumeGame = () => {
   $('#ov').hidden = true;
   setRunning(true);
-};
-
-export const backToMenu = () => {
-  closeBigMap();
-  screenHooks.onBeforeLeavePlay?.();
-  $('#game').hidden = true;
-  $('#make').hidden = false;
-  document.body.classList.remove('play');
-  openStage();
-  renderMenu();
 };
 
 export function enterGame() {
@@ -88,28 +78,26 @@ export const togglePause = () => {
         `<button type="button" class="zoom-btn" data-zoom="${o.level}" aria-pressed="${o.level === activeZoom}">${o.label}</button>`,
     )
     .join('')}</div></div>`;
+  const armed = build.wp.length > 0;
+  const holding = armed ? build.wp.map((w) => WEAPONS[w].n).join(' và ') : 'Tay không';
+  const saveNote = screenHooks.hasSaveError?.() ? ' Máy không cho lưu. Hãy về chọn nhân vật để xuất file.' : '';
+  const actions: [string, () => void][] = [['Chơi tiếp', resumeGame]];
+  if (game.mode != 'world') {
+    actions.push(['Về thế giới', () => screenHooks.onEnterWorld?.()]);
+  } else if (armed) {
+    actions.push([
+      'Ra sân luyện công',
+      () => {
+        screenHooks.onBeforeLeavePlay?.();
+        startMode('train');
+      },
+    ]);
+  }
+  actions.push(['Về chọn nhân vật', () => screenHooks.onSwitchCharacter?.()]);
   showPanel(
     'Tạm dừng',
-    WEAPONS[build.wp[0]].n + ' và ' + WEAPONS[build.wp[1]].n + '.',
-    [
-      ['Chơi tiếp', resumeGame],
-      ['Đổi build', backToMenu],
-      [
-        game.mode == 'train' ? (build.reg === 'tuyet' ? 'Bước vào thế giới' : 'Vào trận') : 'Ra sân luyện công',
-        () => {
-          if (game.mode == 'train') {
-            if (build.reg === 'tuyet' && screenHooks.onEnterWorld) {
-              screenHooks.onEnterWorld();
-            } else {
-              startMode(build.reg === 'tuyet' ? 'world' : 'fight');
-            }
-          } else {
-            screenHooks.onBeforeLeavePlay?.();
-            startMode('train');
-          }
-        },
-      ],
-    ],
+    `${heroName ? heroName + '. ' : ''}${holding}.${saveNote}`,
+    actions,
     [
       ['WASD', 'Di chuyển'],
       ['J, chuột trái', 'Đánh, giữ để ra hết chuỗi đòn'],
@@ -154,8 +142,8 @@ export function showResult() {
       saveNote,
     [
       ['Đánh lại', () => startMode('fight')],
-      ['Đổi build', backToMenu],
-      ['Ra sân luyện công', () => startMode('train')],
+      ['Về thế giới', () => screenHooks.onEnterWorld?.()],
+      ['Về chọn nhân vật', () => screenHooks.onSwitchCharacter?.()],
     ],
   );
 }

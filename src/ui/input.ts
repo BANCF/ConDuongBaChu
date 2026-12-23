@@ -9,6 +9,7 @@ import { resize, stepZoomLevel, toWorld } from '../render/view';
 import { closeBigMap, isBigMapOpen, toggleBigMap } from './ban-do';
 import { placePads } from './hud';
 import { togglePause } from './screens';
+import { isSmithOpen, talkAction, tapSmith } from './tho-ren';
 import { closeSignpost, findSignpostAt, isSignpostOpen, openSignpost } from './signpost';
 
 const TAP_MS = 250;
@@ -47,6 +48,9 @@ function handleSignpostTap(clientX: number, clientY: number): boolean {
     return false;
   }
   const pt = toWorld(clientX, clientY);
+  if (tapSmith(pt)) {
+    return true;
+  }
   if (findSignpostAt(world.zone, pt)) {
     wakeAudio();
     openSignpost(world.zone);
@@ -74,6 +78,9 @@ export function initInput() {
     if (!game || game.mode == 'menu') {
       return;
     }
+    if (isSmithOpen()) {
+      return;
+    }
     if (e.code == 'Escape') {
       if (isBigMapOpen()) {
         closeBigMap();
@@ -90,6 +97,10 @@ export function initInput() {
       return;
     }
     if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.code == 'KeyE' && !e.repeat && talkAction()) {
+        e.preventDefault();
+        return;
+      }
       if (e.code == 'KeyM') {
         if (!e.repeat && game.mode === 'world') {
           e.preventDefault();

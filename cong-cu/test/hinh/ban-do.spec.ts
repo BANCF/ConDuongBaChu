@@ -1,5 +1,6 @@
 // Bài kiểm hình T20 đợt 1: ba mức khung hình, bản đồ nhỏ mới, bản đồ lớn, cảm ứng, hiệu năng và ảnh xem thử.
 import { expect, test, type Page } from '@playwright/test';
+import { playHero, seedHero } from './chung';
 
 async function openBangThienWorld(page: Page, touch = false) {
   const errors: string[] = [];
@@ -27,19 +28,12 @@ async function openBangThienWorld(page: Page, touch = false) {
     }
   });
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await seedHero(page);
   await page.goto('/?thu');
   await page.waitForSelector('body.ready');
   await page.waitForFunction('window.T');
   await page.waitForSelector('#saves:not([hidden])');
-  await page.locator('#slot-1 [data-act="play"]').click();
-  await page.waitForSelector('#make:not([hidden])');
-  await page.locator('#o-reg-tuyet').click();
-  if (touch) {
-    await page.locator('#bFight').tap();
-  } else {
-    await page.locator('#bFight').click();
-  }
-  await page.waitForSelector('#game:not([hidden])');
+  await playHero(page);
   await waitZoneReady(page, 'bt_thon', 260, !touch);
   return errors;
 }
@@ -307,10 +301,7 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
   expect(await page.evaluate(() => localStorage.getItem('lkk.khung'))).toBe('gan');
   await page.reload();
   await page.waitForSelector('#saves:not([hidden])');
-  await page.locator('#slot-1 [data-act="play"]').click();
-  await page.waitForSelector('#make:not([hidden])');
-  await page.locator('#bFight').click();
-  await page.waitForSelector('#game:not([hidden])');
+  await playHero(page);
   await waitZoneReady(page, 'bt_thon');
   expect(await page.evaluate(() => (window as any).T.info().zoom)).toBe(3);
 

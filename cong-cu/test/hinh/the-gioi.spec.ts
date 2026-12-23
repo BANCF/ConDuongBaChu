@@ -1,5 +1,6 @@
 // Bài kiểm trình duyệt cho thế giới Băng Thiên: đi đủ cổng, tải lại giữ chỗ đứng, biển chỉ đường, bản đồ nhỏ và ảnh 4 khu ở 3 cỡ.
 import { expect, test, type Page } from '@playwright/test';
+import { playHero, seedHero } from './chung';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false, portrait: false },
@@ -11,19 +12,12 @@ async function openBangThienWorld(page: Page, touch = false) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await seedHero(page);
   await page.goto('/?thu');
   await page.waitForSelector('body.ready');
   await page.waitForFunction('window.T');
   await page.waitForSelector('#saves:not([hidden])');
-  await page.locator('#slot-1 [data-act="play"]').click();
-  await page.waitForSelector('#make:not([hidden])');
-  await page.locator('#o-reg-tuyet').click();
-  if (touch) {
-    await page.locator('#bFight').tap();
-  } else {
-    await page.locator('#bFight').click();
-  }
-  await page.waitForSelector('#game:not([hidden])');
+  await playHero(page);
   await waitZoneReady(page, 'bt_thon');
   return errors;
 }
@@ -274,7 +268,7 @@ test('tải lại trang giữa Tuyết Nguyên vẫn đứng đúng chỗ; bản
     return { zone: T.world.zone.id, x: T.game.p.x, y: T.game.p.y };
   });
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('lkk.o1') || 'null'));
-  expect(stored.version).toBe(2);
+  expect(stored.version).toBe(3);
   expect(stored.world.zone).toBe('bt_nguyen');
   expect(Math.abs(stored.world.x - beforePos.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(stored.world.y - beforePos.y)).toBeLessThanOrEqual(1);
@@ -282,10 +276,7 @@ test('tải lại trang giữa Tuyết Nguyên vẫn đứng đúng chỗ; bản
   // Tải lại trang, vào lại ô 1 -> phải đứng đúng chỗ cũ ở bt_nguyen
   await page.reload();
   await page.waitForSelector('#saves:not([hidden])');
-  await page.locator('#slot-1 [data-act="play"]').click();
-  await page.waitForSelector('#make:not([hidden])');
-  await page.locator('#bFight').click();
-  await page.waitForSelector('#game:not([hidden])');
+  await playHero(page);
   await waitZoneReady(page, 'bt_nguyen');
 
   const afterPos = await page.evaluate(() => {
@@ -317,8 +308,9 @@ test('tải lại trang giữa Tuyết Nguyên vẫn đứng đúng chỗ; bản
   await expect(page.locator('#slot-2')).toContainText('Cung');
   await expect(page.locator('#slot-2')).toContainText('Thắng 4');
   await page.locator('#slot-2 [data-act="play"]').click();
-  await page.waitForSelector('#make:not([hidden])');
-  await page.locator('#bFight').click();
+  // nhân vật cũ chưa có đạo hiệu: đặt một lần rồi vào thẳng thế giới
+  await page.locator('#renameInput').fill('Mặc Vũ');
+  await page.getByRole('button', { name: 'Lấy tên này' }).click();
   await page.waitForSelector('#game:not([hidden])');
   await waitZoneReady(page, 'bt_thon');
   const v1Opened = await page.evaluate(() => {

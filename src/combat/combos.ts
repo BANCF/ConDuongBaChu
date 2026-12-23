@@ -9,11 +9,53 @@ import { addShield, hitArea } from '../core/damage';
 import { addFx, addShot, later } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
 import { clamp } from '../core/math';
-import { game } from '../core/state';
+import { build, game } from '../core/state';
 import { ELEMENTS } from '../data/elements';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 
 export const COMBO_MOVES = {
+  tay: [
+    function (a, el, c, co) {
+      barePunch(a, co, 4);
+      playSound('swing', 1.5, 0.3);
+    },
+    function (a, el, c, co) {
+      barePunch(a, co, -4);
+      playSound('swing', 1.6, 0.3);
+    },
+    // cú thứ ba sáng màu linh căn đầu tiên và khác nhau theo đại đạo đầu tiên
+    function (a, el, c, co) {
+      const way = build.path[0];
+      lunge(a, 90);
+      later(0.07, () => {
+        const p = game.p;
+        const o = {
+          knockback: way == 'the' ? 150 : 50,
+          stop: 0.045,
+          quake: 2,
+          noReact: 1,
+          st: 0,
+        };
+        const h = way == 'linh' ? hitLine(a, 66, 10, co, el, o) : hitArc(a, 26, 1.7, co, el, o);
+        fistFX(a, el, 22, 0.7);
+        if (way == 'linh') {
+          for (const i of [0, 1, 2]) {
+            later(i * 0.04, () =>
+              ringFx(p.x + Math.cos(a) * (28 + i * 17), heroBodyY() + Math.sin(a) * (28 + i * 17), 8 + i * 3, c, 0.2),
+            );
+          }
+        } else if (way == 'the' && h.length) {
+          addShield(p.max * 0.05, 3);
+          ringFx(p.x, p.y, 20, c, 0.3, 0);
+        } else if (way == 'hon') {
+          for (const e of h) {
+            e.slow = Math.max(e.slow, 1);
+          }
+        }
+      });
+      playSound('swing', 0.9, 0.4);
+    },
+  ],
   kiem: [
     function (a, el, c, co) {
       lunge(a, 50);
@@ -418,6 +460,17 @@ export const COMBO_MOVES = {
       playSound('magic_cast', 0.8, 0.4);
     },
   ],
+};
+
+/** Cú đấm thường của tay không: không mang linh căn */
+const barePunch = (a: number, co: number, side: number) => {
+  const p = game.p;
+  lunge(a, 40);
+  hitArc(a, 26, 1.5, co, null, {
+    knockback: 20,
+    stop: 0.02,
+  });
+  ringFx(p.x + Math.cos(a) * 20 - Math.sin(a) * side, heroBodyY() + Math.sin(a) * 20 + Math.cos(a) * side, 7, '#f3ead8', 0.14);
 };
 
 export const looseArrow = (a: number, el: ElementId, co: number, o: Partial<Shot> = {}) => {

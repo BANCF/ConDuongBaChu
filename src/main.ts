@@ -5,7 +5,7 @@ import { $ } from './core/env';
 import { on } from './core/events';
 import { clamp } from './core/math';
 import { GATE_FADE_T, refreshZoneMap } from './core/packs';
-import { build, game, running, setBuild, setRunning, startMode } from './core/state';
+import { build, game, running, setBuild, setHeroName, setRunning, startMode } from './core/state';
 import { stepGame } from './core/step';
 import { currentRegion, getZone, world } from './core/world';
 import { REGIONS } from './data/regions';
@@ -15,19 +15,22 @@ import { initText } from './render/text';
 import { cam, preloadGroundTexture, resize, showRegion, toPxX, toPxY } from './render/view';
 import { createOffAuth, createSupabaseAuth, type AuthPort, type AuthState } from './net/auth';
 import { isInAppBrowser, readNetConfig } from './net/config';
-import { cloneBuild, cloneSave, type SaveFile, type SlotId } from './save/schema';
+import { checkName } from './save/name';
+import { cloneBuild, cloneSave, createDefaultBuild, createNewSave, type SaveFile, type SlotId } from './save/schema';
 import { createSaveStore, type SaveStorage, type SaveStore } from './save/store';
 import './styles/main.css';
 import type { GameState } from './types';
 import { closeBigMap, drawBigMap, initBigMap, openBigMap } from './ui/ban-do';
+import { openNameDialog } from './ui/dialog';
 import { buildPads, drawHud, initHud } from './ui/hud';
 import { initInput } from './ui/input';
 import { hideLoginScreen, initLogin, showLoginScreen } from './ui/login';
-import { initMenu, openStage, renderMenu, setMenuSlotLabel, setMenuWriteError } from './ui/menu';
+import { initMenu, openMaking, openStage, setMenuWriteError } from './ui/menu';
 import { drawMinimap, initMinimap, invalidateMinimap, setMinimapOpenHandler } from './ui/minimap';
 import { hideSavesScreen, initSaves, setSavesAccount, showSavesScreen } from './ui/saves';
 import { enterGame, setScreenHooks, showResult } from './ui/screens';
 import { closeSignpost, initSignpost } from './ui/signpost';
+import { drawSmith, initSmith, resetSmith } from './ui/tho-ren';
 
 let accumulator = 0;
 let saveStore: SaveStore | null = null;
@@ -36,11 +39,11 @@ let booted = false;
 let choseGuest = false;
 let activeSlot: SlotId | null = null;
 let activeSave: SaveFile | null = null;
+/** Ô đang tạo nhân vật dở, chưa ghi gì */
+let makingSlot: SlotId | null = null;
 let pendingPlaySeconds = 0;
-let buildDirty = false;
 let worldDirty = false;
 let worldSaveClock = 0;
-let buildSaveTimer: number | null = null;
 let recordedGame: GameState | null = null;
 let initialNotice: { text: string; kind: 'info' | 'err' } | undefined;
 
@@ -74,7 +77,11 @@ function syncWorldPosition(): boolean {
   return false;
 }
 
+/** Vào thế giới bằng đúng nhân vật trong bản lưu. Ba đại lục chưa dựng xong thì tạm ở Băng Thiên. */
 function startSavedWorld() {
+  if (activeSave) {
+    setBuild(activeSave.build);
+  }
   const w = activeSave?.world;
   if (w && getZone(w.zone)) {
     startMode('world', w.zone, { x: w.x, y: w.y });
@@ -88,16 +95,13 @@ function persistActiveSave(force = false) {
     return;
   }
   syncWorldPosition();
-  if (!force && !buildDirty && !worldDirty && pendingPlaySeconds <= 0) {
+  // lần trước ghi hỏng thì lần này ghi lại dù không có gì mới
+  if (!force && !worldDirty && pendingPlaySeconds <= 0 && !saveStore.hasWriteError()) {
     return;
   }
   if (pendingPlaySeconds > 0) {
     activeSave.playSeconds += pendingPlaySeconds;
     pendingPlaySeconds = 0;
-  }
-  if (buildDirty) {
-    activeSave.build = cloneBuild(build);
-    buildDirty = false;
   }
   worldDirty = false;
   worldSaveClock = 0;
@@ -107,26 +111,7 @@ function persistActiveSave(force = false) {
 }
 
 function flushPendingSaves() {
-  if (buildSaveTimer !== null) {
-    window.clearTimeout(buildSaveTimer);
-    buildSaveTimer = null;
-  }
   persistActiveSave(false);
-}
-
-function scheduleBuildSave() {
-  if (!activeSave) {
-    return;
-  }
-  buildDirty = true;
-  activeSave.build = cloneBuild(build);
-  if (buildSaveTimer !== null) {
-    window.clearTimeout(buildSaveTimer);
-  }
-  buildSaveTimer = window.setTimeout(() => {
-    buildSaveTimer = null;
-    persistActiveSave(true);
-  }, 500);
 }
 
 function recordBattleResultIfNeeded() {
@@ -144,33 +129,85 @@ function recordBattleResultIfNeeded() {
   persistActiveSave(true);
 }
 
-function enterSlot(slot: SlotId, save: SaveFile, created: boolean) {
-  if (!saveStore) {
-    return;
-  }
+/** Đạo hiệu của các ô khác trên máy này, để không đặt trùng */
+function takenNames(except: SlotId): string[] {
+  return (saveStore?.readAllSlots() ?? []).flatMap((s) =>
+    s.status === 'ok' && s.slot !== except && s.save.name ? [s.save.name] : [],
+  );
+}
+
+/** Rời nhân vật đang chơi: lưu nốt, tắt mọi bảng, dừng game */
+function leaveCharacter() {
+  recordBattleResultIfNeeded();
   flushPendingSaves();
-  activeSlot = slot;
-  activeSave = cloneSave(save);
-  recordedGame = null;
-  saveStore.setActiveSlot(slot);
-  if (created) {
-    activeSave.updatedAt = Date.now();
-    saveStore.writeSlot(slot, activeSave);
-  }
-  setBuild(activeSave.build);
-  hideSavesScreen();
-  $('#make').hidden = false;
-  setMenuSlotLabel(slot);
-  syncWriteWarning();
-  renderMenu();
+  closeBigMap();
+  closeSignpost();
+  resetSmith();
+  activeSlot = null;
+  activeSave = null;
+  makingSlot = null;
+  setHeroName('');
   openStage();
+  setRunning(false);
 }
 
 function openSavesPicker() {
-  recordBattleResultIfNeeded();
-  flushPendingSaves();
-  setRunning(false);
+  leaveCharacter();
   showSavesScreen();
+}
+
+function playSlot(slot: SlotId, save: SaveFile) {
+  if (!saveStore) {
+    return;
+  }
+  makingSlot = null;
+  activeSlot = slot;
+  activeSave = cloneSave(save);
+  recordedGame = null;
+  pendingPlaySeconds = 0;
+  saveStore.setActiveSlot(slot);
+  setHeroName(save.name);
+  resetSmith();
+  startSavedWorld();
+}
+
+function createCharacter(name: string) {
+  if (!saveStore || makingSlot === null) {
+    return;
+  }
+  const slot = makingSlot;
+  const save = createNewSave(Date.now(), build, name);
+  saveStore.writeSlot(slot, save);
+  playSlot(slot, save);
+}
+
+/** Ô trống thì tạo nhân vật; ô đã có thì vào thẳng game. Nhân vật cũ chưa có tên phải đặt tên trước. */
+function enterSlot(slot: SlotId, save: SaveFile, created: boolean) {
+  leaveCharacter();
+  if (created) {
+    makingSlot = slot;
+    setBuild(createDefaultBuild());
+    hideSavesScreen();
+    syncWriteWarning();
+    openMaking();
+    return;
+  }
+  if (save.name) {
+    playSlot(slot, save);
+    return;
+  }
+  const land = REGIONS[save.build.reg];
+  openNameDialog(
+    'Nhân vật này được tạo từ trước khi có đạo hiệu. Đặt một lần, sau này không đổi được.' +
+      (land.mo ? '' : ` ${land.dl} chưa mở nên nhân vật tạm ở ${REGIONS.tuyet.dl}.`),
+    (raw) => checkName(raw, takenNames(slot)),
+    (name) => {
+      const named = { ...cloneSave(save), name, updatedAt: Date.now() };
+      saveStore?.writeSlot(slot, named);
+      playSlot(slot, named);
+    },
+    () => showSavesScreen(),
+  );
 }
 
 function onFrame(dt: number) {
@@ -205,6 +242,7 @@ function onFrame(dt: number) {
   drawHud();
   drawMinimap();
   drawBigMap();
+  drawSmith();
 }
 
 function isPlayingOrMaking(): boolean {
@@ -241,9 +279,7 @@ function syncAuthScreen(state: AuthState) {
     return;
   }
   if (isPlayingOrMaking()) {
-    recordBattleResultIfNeeded();
-    flushPendingSaves();
-    setRunning(false);
+    leaveCharacter();
   }
   showLoginScreen(state);
 }
@@ -431,9 +467,25 @@ async function start() {
     getPageUrl: () => window.location.href,
   });
   initMenu({
-    onBuildChange: scheduleBuildSave,
-    onSwitchSlot: openSavesPicker,
-    onStartWorld: startSavedWorld,
+    onBack: openSavesPicker,
+    checkName: (raw) => checkName(raw, makingSlot === null ? [] : takenNames(makingSlot)),
+    onCreate: createCharacter,
+  });
+  initSmith({
+    onTake: (w) => {
+      setBuild({ ...build, wp: [w] });
+      game.p.weaponIdx = 0;
+      if (activeSave) {
+        activeSave.build = cloneBuild(build);
+        persistActiveSave(true);
+      }
+    },
+    onTry: (w) => {
+      flushPendingSaves();
+      setBuild({ ...build, wp: [w] });
+      startMode('train');
+    },
+    onEndTry: startSavedWorld,
   });
   initSaves(saveStore, {
     onSelectSlot: enterSlot,
@@ -451,6 +503,7 @@ async function start() {
     },
     onPause: flushPendingSaves,
     onEnterWorld: startSavedWorld,
+    onSwitchCharacter: openSavesPicker,
     hasSaveError: () => !!saveStore?.hasWriteError(),
   });
   new Phaser.Game({

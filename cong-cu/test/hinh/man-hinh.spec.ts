@@ -1,5 +1,6 @@
 // Mở game thật trong trình duyệt: không lỗi, không tràn, nút không đè. Ảnh chụp nằm ở test-results/.
 import { expect, test, type Page } from '@playwright/test';
+import { finishMaking } from './chung';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false },
@@ -69,9 +70,7 @@ for (const s of SCREENS) {
 
     test('trong trận', async ({ page }, info) => {
       await openGame(page);
-      if (s.touch) await page.locator('#bFight').tap();
-      else await page.locator('#bFight').click();
-      await page.waitForSelector('#game:not([hidden])');
+      await finishMaking(page);
       // đủ 3 đại đạo là lúc nhiều nút nhất
       await page.evaluate(() => {
         const T = (window as any).T;
@@ -117,15 +116,20 @@ for (const s of SCREENS) {
   });
 }
 
-test('tạm dừng, chơi tiếp, về màn tạo nhân vật', async ({ page }) => {
+test('tạm dừng, chơi tiếp, về màn chọn nhân vật', async ({ page }) => {
   await openGame(page);
-  await page.locator('#bFight').click();
+  await finishMaking(page);
   await page.keyboard.press('Escape');
   await expect(page.locator('#ov h2')).toHaveText('Tạm dừng');
   await page.getByRole('button', { name: 'Chơi tiếp' }).click();
   await expect(page.locator('#ov')).toBeHidden();
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Đổi build' }).click();
-  await expect(page.locator('#make')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Đổi build' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Về chọn nhân vật' }).click();
+  await expect(page.locator('#saves')).toBeVisible();
+  // Esc ở màn chọn không được làm game chạy lại phía sau
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#saves')).toBeVisible();
+  expect(await page.evaluate(() => (window as any).T.game.mode)).toBe('menu');
   expect(errors).toEqual([]);
 });

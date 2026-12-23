@@ -6,8 +6,8 @@ import { hitFoe } from '../core/damage';
 import { addShot, floatText, later } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
 import { TAU, clamp, dist, rand } from '../core/math';
-import { rootAt } from '../core/rules';
-import { build, game } from '../core/state';
+import { heldWeapon, rootAt } from '../core/rules';
+import { game } from '../core/state';
 import { world } from '../core/world';
 import { ELEMENTS } from '../data/elements';
 
@@ -136,7 +136,7 @@ export function stepSeals(dt: number) {
     }
   }
   game.seals = game.seals.filter((o) => o.t > 0);
-  const l = build.wp[p.weaponIdx] == 'kiem' && game.mode != 'menu' ? sealsOf('kiem').filter((o) => !(o.off > game.t)) : [];
+  const l = heldWeapon() == 'kiem' && game.mode != 'menu' ? sealsOf('kiem').filter((o) => !(o.off > game.t)) : [];
   if (l.length && game.t > (p.fly || 0)) {
     const e = nearestFoe(p, 95);
     if (e) {

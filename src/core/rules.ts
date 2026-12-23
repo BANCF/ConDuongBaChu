@@ -1,5 +1,5 @@
 // Công thức chỉ số nhân vật và quy tắc chia linh căn cho từng chiêu.
-import type { PathId, WeaponId } from '../types';
+import type { HeldId, PathId, WeaponId } from '../types';
 import { build, game } from './state';
 import { ORIGINS, PATH_SHARE } from '../data/builds';
 
@@ -22,7 +22,17 @@ export function heroStats() {
 /** Khởi, các chiêu nối theo đại đạo, hợp, xuất thân */
 export const skillsOf = (w: WeaponId) => [w + '_k', ...build.path.map((p) => w + '_' + p), w + '_h', ORIGINS[build.org].sk];
 
-export const skillSlots = () => skillsOf(build.wp[game ? game.p.weaponIdx : 0]);
+/** Món đang cầm. Chưa có vũ khí thì là tay không. */
+export const heldWeapon = (): HeldId => build.wp[game ? game.p.weaponIdx : 0] ?? 'tay';
+
+/** Món còn lại để đổi sang, không có thì null */
+export const spareWeapon = (): WeaponId | null => (build.wp.length > 1 ? build.wp[game ? game.p.weaponIdx ^ 1 : 1] : null);
+
+/** Các ô chiêu của món đang cầm. Tay không thì chưa có chiêu nào. */
+export const skillSlots = (): string[] => {
+  const w = heldWeapon();
+  return w == 'tay' ? [] : skillsOf(w);
+};
 
 // chiêu mở và chiêu cuối theo linh căn 1; chiêu đại đạo lần lượt theo linh căn 2, 3
 export const skillElement = (k: string) => {

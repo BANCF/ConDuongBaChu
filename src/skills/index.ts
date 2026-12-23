@@ -4,8 +4,8 @@ import { sealCount } from '../combat/seals';
 import { floatText } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
 import { angleTo } from '../core/math';
-import { rootAt, skillElement, skillSlots } from '../core/rules';
-import { autoAim, build, game } from '../core/state';
+import { heldWeapon, rootAt, skillElement, skillSlots } from '../core/rules';
+import { autoAim, game } from '../core/state';
 import { ELEMENTS } from '../data/elements';
 import { SKILLS } from '../data/skills';
 import { SEAL_INFO } from '../data/weapons';
@@ -56,7 +56,7 @@ export function castSlot(i: number) {
     return;
   }
   const D = SKILLS[k];
-  const w = build.wp[p.weaponIdx];
+  const w = heldWeapon();
   if ((p.cd[k] || 0) > 0) {
     return;
   }
@@ -66,7 +66,7 @@ export function castSlot(i: number) {
       floatText(p.x, p.y - 34, s, '#9fd0f2');
     }
   };
-  if (k.endsWith('_h') && sealCount(w) < 3) {
+  if (w != 'tay' && k.endsWith('_h') && sealCount(w) < 3) {
     return say('cần 3 ' + SEAL_INFO[w].n.toLowerCase());
   }
   if (p.mp < D.mp) {

@@ -5,8 +5,9 @@ import { REGIONS } from '../data/regions';
 import { BANG_THIEN_ZONES } from '../data/the-gioi/bang-thien/khu';
 import { WEAPONS } from '../data/weapons';
 import type { Build, ElementId, OriginId, PathId, RegionId, WeaponId, ZoneId } from '../types';
+import { checkNameForm } from './name';
 
-export const SAVE_VERSION = 2 as const;
+export const SAVE_VERSION = 3 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
@@ -36,6 +37,8 @@ export interface SaveFile {
   createdAt: number;
   updatedAt: number;
   playSeconds: number;
+  /** Đạo hiệu. Để trống là nhân vật tạo từ trước khi có phần đặt tên. */
+  name: string;
   build: Build;
   progress: SaveProgress;
   stats: SaveStats;
@@ -61,13 +64,14 @@ export function cloneWorld(w: SaveWorld): SaveWorld {
   };
 }
 
+/** Nhân vật mới: chỉ có đại lục, xuất thân, đại đạo, linh căn. Vũ khí nhận trong game. */
 export function createDefaultBuild(): Build {
   return {
-    reg: 'truc',
+    reg: 'tuyet',
     org: 'tien',
     path: ['linh'],
-    root: ['hoa', 'loi'],
-    wp: ['kiem', 'truong'],
+    root: ['hoa'],
+    wp: [],
   };
 }
 
@@ -77,7 +81,7 @@ export function cloneBuild(b: Build): Build {
     org: b.org,
     path: [...b.path],
     root: [...b.root],
-    wp: [b.wp[0], b.wp[1]],
+    wp: [...b.wp],
   };
 }
 
@@ -87,6 +91,7 @@ export function cloneSave(s: SaveFile): SaveFile {
     createdAt: s.createdAt,
     updatedAt: s.updatedAt,
     playSeconds: s.playSeconds,
+    name: s.name,
     build: cloneBuild(s.build),
     progress: {
       realm: s.progress.realm,
@@ -104,12 +109,13 @@ export function cloneSave(s: SaveFile): SaveFile {
   };
 }
 
-export function createNewSave(now = Date.now(), initialBuild?: Build): SaveFile {
+export function createNewSave(now = Date.now(), initialBuild?: Build, name = ''): SaveFile {
   return {
     version: SAVE_VERSION,
     createdAt: now,
     updatedAt: now,
     playSeconds: 0,
+    name,
     build: initialBuild ? cloneBuild(initialBuild) : createDefaultBuild(),
     progress: {
       realm: 1,
@@ -194,7 +200,7 @@ export function validateBuild(raw: unknown): ValidationResult<Build> {
   if ('error' in rootRes) {
     return rootRes;
   }
-  const wpRes = validateUniqueList(raw.wp, WEAPONS, 2, 2, 'vũ khí');
+  const wpRes = validateUniqueList(raw.wp, WEAPONS, 0, 2, 'vũ khí');
   if ('error' in wpRes) {
     return wpRes;
   }
@@ -205,7 +211,7 @@ export function validateBuild(raw: unknown): ValidationResult<Build> {
       org: raw.org as OriginId,
       path: pathRes.value as PathId[],
       root: rootRes.value as ElementId[],
-      wp: [wpRes.value[0] as WeaponId, wpRes.value[1] as WeaponId],
+      wp: wpRes.value as WeaponId[],
     },
   };
 }
@@ -241,6 +247,15 @@ export function validateSave(raw: unknown): ValidationResult<SaveFile> {
   if (!isNonNegFinite(raw.createdAt) || !isNonNegFinite(raw.updatedAt) || !isNonNegFinite(raw.playSeconds)) {
     return { ok: false, error: 'Thời gian lưu hoặc thời gian chơi không hợp lệ.' };
   }
+  if (typeof raw.name !== 'string') {
+    return { ok: false, error: 'Thiếu đạo hiệu của nhân vật.' };
+  }
+  if (raw.name !== '') {
+    const nameRes = checkNameForm(raw.name);
+    if (nameRes.ok === false || nameRes.name !== raw.name) {
+      return { ok: false, error: 'Đạo hiệu trong bản lưu không hợp lệ.' };
+    }
+  }
   const buildRes = validateBuild(raw.build);
   if ('error' in buildRes) {
     return buildRes;
@@ -273,6 +288,7 @@ export function validateSave(raw: unknown): ValidationResult<SaveFile> {
       createdAt: raw.createdAt,
       updatedAt: raw.updatedAt,
       playSeconds: raw.playSeconds,
+      name: raw.name,
       build: cloneBuild(buildRes.value),
       progress: {
         realm,

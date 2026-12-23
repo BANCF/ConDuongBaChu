@@ -1,5 +1,6 @@
 // Bài kiểm trình duyệt cho màn chọn ô lưu, tự lưu, xuất/nhập, bản hỏng, lỗi ghi.
 import { expect, test, type Page } from '@playwright/test';
+import { finishMaking } from './chung';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false },
@@ -80,9 +81,8 @@ test('tạo nhân vật ở ô 1, thắng trận, tải lại trang vẫn còn; 
   await page.locator('#slot-1 [data-act="play"]').click();
   await page.waitForSelector('#make:not([hidden])');
   await page.locator('#o-org-ma').click();
-  await page.waitForTimeout(700);
-  await page.locator('#bFight').click();
-  await page.waitForSelector('#game:not([hidden])');
+  await finishMaking(page);
+  await page.evaluate(() => (window as any).T.startMode('fight'));
 
   // Thắng trận nhưng dừng trước mốc 1,4s rồi kích visibilitychange ẩn trang
   await page.evaluate(() => {
@@ -126,18 +126,22 @@ test('3 ô độc lập, đổi ô lưu qua lại không lẫn dữ liệu; bỏ
   await openSaves(page);
   await page.locator('#slot-1 [data-act="play"]').click();
   await page.locator('#o-org-ma').click();
-  await page.waitForTimeout(650);
-  await page.locator('#bSlots').click();
+  await finishMaking(page, 'Vân Hạc');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Về chọn nhân vật' }).click();
   await page.waitForSelector('#saves:not([hidden])');
 
   await page.locator('#slot-2 [data-act="play"]').click();
   await page.locator('#o-org-yeu').click();
-  await page.waitForTimeout(650);
-  await page.locator('#bFight').click();
+  // tên của ô 1 thì ô 2 không dùng lại được, kể cả khác hoa thường
+  await page.locator('#nameInput').fill('vân hạc');
+  await page.locator('#bCreate').click();
+  await expect(page.locator('#nameErr')).toContainText('đã có nhân vật khác dùng');
+  await finishMaking(page, 'Mặc Vũ');
+  await page.evaluate(() => (window as any).T.startMode('fight'));
   await page.waitForTimeout(600);
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Đổi build' }).click();
-  await page.locator('#bSlots').click();
+  await page.getByRole('button', { name: 'Về chọn nhân vật' }).click();
 
   const o1 = await page.evaluate(() => JSON.parse(localStorage.getItem('lkk.o1') || 'null'));
   const o2 = await page.evaluate(() => JSON.parse(localStorage.getItem('lkk.o2') || 'null'));
@@ -148,7 +152,7 @@ test('3 ô độc lập, đổi ô lưu qua lại không lẫn dữ liệu; bỏ
   expect(o2.playSeconds).toBeGreaterThan(0);
 });
 
-test('chuyển khóa lkk cũ và không sinh lại khóa lkk khi vào màn tạo nhân vật (Bẫy 1)', async ({ page }) => {
+test('chuyển khóa lkk cũ và không sinh lại khóa lkk khi vào chơi (Bẫy 1)', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('lkk', JSON.stringify({ reg: 'dao', org: 'yeu', path: ['the'], root: ['bang'], wp: ['dao', 'cung'] }));
   });
@@ -156,8 +160,18 @@ test('chuyển khóa lkk cũ và không sinh lại khóa lkk khi vào màn tạo
   expect(await page.evaluate(() => localStorage.getItem('lkk'))).toBeNull();
   await expect(page.locator('#slot-1')).toContainText('Yêu tu');
   await page.locator('#slot-1 [data-act="play"]').click();
-  await page.waitForSelector('#make:not([hidden])');
+  // nhân vật cũ ở đại lục chưa mở: báo tạm ở Băng Thiên, giữ nguyên đồ
+  await expect(page.locator('#saveDlg')).toContainText('Hải Châu Đại Lục chưa mở');
+  await page.locator('#renameInput').fill('x');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#renameErr')).toContainText('2 đến 16');
+  await page.locator('#renameInput').fill('Mặc Vũ');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#game:not([hidden])');
   expect(await page.evaluate(() => localStorage.getItem('lkk'))).toBeNull();
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('lkk.o1')!));
+  expect(kept.name).toBe('Mặc Vũ');
+  expect(kept.build).toEqual({ reg: 'dao', org: 'yeu', path: ['the'], root: ['bang'], wp: ['dao', 'cung'] });
 });
 
 test('bản lưu hỏng giữ lại .hong, tải về được; bản version lớn hơn nhắc tải lại trang', async ({ page }) => {
@@ -296,14 +310,16 @@ test('giả lập setItem ném lỗi: game vẫn chơi và có dòng báo; ghi l
   await expect(page.locator('#makeWarn')).toBeVisible();
   await expect(page.locator('#makeWarn')).toContainText('Máy không cho lưu. Xuất file để giữ nhân vật.');
 
-  // Khôi phục lưu được: đổi nhân vật để ghi lại ô 1 -> cảnh báo tự tắt
+  // Tạo khi máy chưa lưu được: vẫn chơi được, bảng tạm dừng có báo
+  await finishMaking(page);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#ov')).toContainText('Máy không cho lưu');
+
+  // Khôi phục lưu được: về chọn nhân vật thì ghi lại ô 1 -> cảnh báo tự tắt
   await page.evaluate(() => {
     (window as any).__failSave = false;
   });
-  await page.locator('#o-org-ma').click();
-  await page.waitForTimeout(700);
-  await expect(page.locator('#makeWarn')).toBeHidden();
-  await page.locator('#bSlots').click();
+  await page.getByRole('button', { name: 'Về chọn nhân vật' }).click();
   await page.waitForSelector('#saves:not([hidden])');
   await expect(page.locator('#saveWarn')).toBeHidden();
 });
@@ -354,7 +370,7 @@ test('dùng màn chọn ô chỉ bằng bàn phím và giữ đúng tiêu điể
   await expect(page.locator('#slot-1 [data-act="delete"]')).toBeFocused();
 
   // Vào màn tạo nhân vật bằng Enter
-  await page.locator('#slot-1 [data-act="play"]').focus();
+  await page.locator('#slot-2 [data-act="play"]').focus();
   await page.keyboard.press('Enter');
   await page.waitForSelector('#make:not([hidden])');
 });

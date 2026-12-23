@@ -10,8 +10,8 @@ import { hitArea } from '../core/damage';
 import { later, shakeScreen } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
 import { angleTo, dist } from '../core/math';
-import { rootAt } from '../core/rules';
-import { autoAim, build, game } from '../core/state';
+import { heldWeapon, rootAt } from '../core/rules';
+import { autoAim, game } from '../core/state';
 import { COMBOS } from '../data/combos';
 import { ELEMENTS } from '../data/elements';
 
@@ -23,7 +23,8 @@ export function heroAttack() {
   p.buf = 0;
   const el = rootAt(0);
   const c = ELEMENTS[el].c;
-  const T = pickTarget(build.wp[p.weaponIdx] == 'cung' || build.wp[p.weaponIdx] == 'truong' ? 190 : 130);
+  const w = heldWeapon();
+  const T = pickTarget(w == 'cung' || w == 'truong' ? 190 : 130);
   if (autoAim && !T.none) {
     p.aim = angleTo(p, T);
   }
@@ -62,13 +63,12 @@ export function heroAttack() {
     playSound('slash', 1.4, 0.35);
     return;
   }
-  const w = build.wp[p.weaponIdx];
   const C = COMBOS[w];
   if (p.comboWeapon != w || game.t > (p.last || 0) + 0.75) {
     p.step = 0;
   }
   p.comboWeapon = w;
-  if (p.after > 0) {
+  if (p.after > 0 && w != 'tay') {
     p.after = 0;
     p.step = 1;
     p.attackT = 0.38;
@@ -96,7 +96,7 @@ export function heroAttack() {
     jump: s.jump,
   };
   COMBO_MOVES[w][p.step](a, el, c, s.coef);
-  if (p.step == C.length - 1) {
+  if (p.step == C.length - 1 && w != 'tay') {
     later(w == 'dao' ? 0.34 : w == 'truong' ? 0.28 : w == 'cung' ? 0.3 : 0.2, () => {
       const X = w == 'truong' || w == 'cung' ? T.x : p.x + Math.cos(a) * (w == 'thuong' ? 66 : 32);
       const Y = w == 'truong' || w == 'cung' ? T.y : p.y + Math.sin(a) * (w == 'thuong' ? 66 : 32);

@@ -8,11 +8,11 @@ import { heroStats } from './rules';
 import { buildMap, mapObstacles, world } from './world';
 
 export let build: Build = {
-  reg: 'truc',
+  reg: 'tuyet',
   org: 'tien',
   path: ['linh'],
-  root: ['hoa', 'loi'],
-  wp: ['kiem', 'truong'],
+  root: ['hoa'],
+  wp: [],
 };
 
 /** Sao chép sâu lựa chọn nhân vật để các ô lưu không lẫn mảng với nhau. */
@@ -21,7 +21,14 @@ export function setBuild(next: Build) {
   build.org = next.org;
   build.path = [...next.path];
   build.root = [...next.root];
-  build.wp = [next.wp[0], next.wp[1]];
+  build.wp = [...next.wp];
+}
+
+/** Đạo hiệu của nhân vật đang chơi, hiện trên đầu */
+export let heroName = '';
+
+export function setHeroName(name: string) {
+  heroName = name;
 }
 
 export let game: GameState = null;

@@ -26,7 +26,7 @@
     <h1>Linh Khư Ký</h1>
     <div id="accountBar" hidden><span id="accountName"></span><button type="button" id="bSignOut">Đăng xuất</button></div>
    </div>
-   <p class="hint">Chọn một ô lưu để tiếp tục hoặc tạo nhân vật mới. Tiến trình được tự lưu trên máy này.</p>
+   <p class="hint">Chọn nhân vật để chơi tiếp, hoặc tạo nhân vật mới ở ô trống. Tiến trình được tự lưu trên máy này.</p>
   </header>
   <div id="saveWarn" class="save-warn" role="status" aria-live="polite" hidden>Máy không cho lưu. Xuất file để giữ nhân vật.</div>
   <div id="saveMsg" role="status" aria-live="polite" hidden></div>
@@ -37,23 +37,22 @@
 <div id="make" hidden>
  <div id="stage"><h1>Linh Khư Ký</h1><div id="who"></div></div>
  <div id="opts">
-  <div id="slotBar"><span id="slotTag">Ô lưu 1</span><button type="button" id="bSlots">Đổi ô lưu</button></div>
+  <div id="slotBar"><span id="slotTag">Tạo nhân vật mới</span><button type="button" id="bBack">Quay lại</button></div>
   <div id="makeWarn" class="save-warn" role="status" aria-live="polite" hidden>Máy không cho lưu. Xuất file để giữ nhân vật.</div>
   <div id="list">
-   <section><h2>Nơi khởi đầu</h2><p class="hint">Đổi cảnh vật, quái và boss trấn vùng.</p><div class="row" id="regs"></div></section>
-   <section><h2>Xuất thân</h2><p class="hint">Mỗi xuất thân có pháp y và một chiêu nuôi khí ấn riêng.</p><div class="row" id="orgs"></div></section>
-   <section><h2>Đại đạo</h2><p class="hint">Mỗi đường cho mỗi vũ khí một chiêu nối riêng. Chỉ tu 1 đường thì chiêu hợp mạnh hơn 30%.</p><div class="row t" id="paths"></div></section>
-   <section><h2>Linh căn</h2><p class="hint">Chọn 1–3. Cái thứ nhất nhập vào chuỗi đòn, chiêu khởi và chiêu hợp. Cái thứ hai, thứ ba vào trọng kích, đòn sau lướt và chiêu nối. Chiêu hợp nổ đủ mọi linh căn.</p><div class="row s" id="roots"></div></section>
-   <section><h2>Vũ khí</h2><p class="hint">Mang 2 món, đổi được giữa trận. Bấm món thứ ba thì món chọn trước rời ra.</p><div class="row" id="weps"></div></section>
-   <section><h2>Bộ chiêu của bạn</h2><p class="hint">Chiêu khởi và đòn kết tạo khí ấn, đánh thường nạp linh lực. Chiêu nối dùng khí ấn đang có. Chiêu hợp cần từ 3 khí ấn, cho nổ hết. Đổi vũ khí giữa chừng thì khí ấn cũ bắn ra, một nửa chuyển sang món mới. Bấm vào từng dòng để xem múa thử.</p><div id="hop"></div><ul id="rx"></ul></section>
+   <section><h2><label for="nameInput">Đạo hiệu</label></h2><p class="hint" id="nameHint">Từ 2 đến 16 ký tự. Người chơi khác sẽ thấy tên này.</p><input type="text" id="nameInput" class="name-input" maxlength="32" autocomplete="off" spellcheck="false" aria-describedby="nameHint nameErr"><p id="nameErr" class="name-err" role="alert" hidden></p></section>
+   <section><h2>Đại lục</h2><p class="hint">Quê của nhân vật: thôn đầu tiên và nhiệm vụ theo đại lục này.</p><div class="row" id="regs"></div></section>
+   <section><h2>Xuất thân</h2><p class="hint">Mỗi xuất thân có màu áo và một chiêu riêng.</p><div class="row" id="orgs"></div></section>
+   <section><h2>Đại đạo</h2><p class="hint">Chọn 1 đến 3. Mỗi đường thêm một chiêu cho vũ khí sau này. Chỉ tu 1 đường thì chiêu mạnh nhất tăng 30%.</p><div class="row t" id="paths"></div></section>
+   <section><h2>Linh căn</h2><p class="hint">Chọn 1 đến 3. Cái thứ nhất nhập vào đòn đánh thường, cái thứ hai và thứ ba vào trọng kích và các chiêu nối.</p><div class="row s" id="roots"></div><ul id="rx"></ul></section>
    <button id="bCred">Nguồn hình, âm thanh và giấy phép</button>
   </div>
-  <div id="go"><button class="big alt" id="bTrain">Sân luyện công</button><button class="big" id="bFight">Bước vào thế giới</button></div>
+  <div id="go"><button type="button" class="big" id="bCreate">Tạo nhân vật</button></div>
  </div>
 </div>
 <div id="game" hidden>
  <div id="hit"></div><div id="stick" hidden><b hidden></b><i hidden></i></div>
- <div class="hud" id="bars"><div class="bar" id="hp"><i></i><u></u></div><div class="bar" id="mp"><i></i><u></u></div><div class="bar" id="sh"><i></i></div><div id="ob"></div><div id="inf"></div></div>
+ <div class="hud" id="bars"><div class="bar" id="hp"><i></i><u></u></div><div class="bar" id="mp"><i></i><u></u></div><div class="bar" id="sh"><i></i></div><div id="ob"></div><div id="inf"></div><div id="goal" hidden></div></div>
  <div class="hud" id="boss" hidden><b></b><div class="bar"><i></i><s class="boss-tick" style="left:65%"></s><s class="boss-tick" style="left:30%"></s></div></div>
  <div class="hud" id="top"><button id="bAim">Tự ngắm: bật</button><button id="bSnd">Âm: bật</button><button id="bPause">Tạm dừng</button></div>
  <div class="hud" id="minimap" hidden><button type="button" id="bMap" aria-expanded="false" aria-controls="minimapBox">Bản đồ</button><div id="minimapBox" role="button" tabindex="0" aria-label="Mở bản đồ lớn"><div id="minimapMeta"><div id="minimapName"></div><div id="minimapFoot"><span id="minimapCoord"></span><span id="minimapHint">M: bản đồ lớn</span></div></div><canvas id="minimapCv" width="190" height="150"></canvas></div></div>
@@ -86,9 +85,13 @@
   </div>
  </div>
  <div class="hud" id="signBox" hidden role="dialog" aria-labelledby="signTitle"><h3 id="signTitle">Biển chỉ đường</h3><ul id="signList"></ul><button type="button" id="bSignClose">Đóng</button></div>
- <div class="hud" id="mid"></div><div class="hud" id="pad"></div><div id="fade" hidden></div><div id="ov" hidden><div></div></div>
+ <button type="button" class="hud" id="bTalk" hidden></button><div class="hud" id="mid"></div><div class="hud" id="pad"></div><div id="fade" hidden></div><div id="ov" hidden><div></div></div>
 </div>
-<dialog id="saveDlg"><h2 id="saveDlgTitle"></h2><p id="saveDlgBody"></p><div class="btns" id="saveDlgBtns"></div></dialog>
+<dialog id="saveDlg"><h2 id="saveDlgTitle"></h2><p id="saveDlgBody"></p><div id="saveDlgField"></div><div class="btns" id="saveDlgBtns"></div></dialog>
+<dialog id="smithDlg" aria-labelledby="smithTitle"><h2 id="smithTitle"></h2><p id="smithRole"></p>
+<div id="smithScroll"><p>“Tay không mà ra đồng tuyết thì nộp mạng cho sói! Lò của ta còn sáu món, cứ chọn một món hợp tay mà cầm.”</p>
+<div class="row" id="smithWeps"></div></div>
+<div class="btns"><button type="button" class="big alt" id="bSmithLater">Để sau</button><button type="button" class="big alt" id="bSmithTry">Đánh thử</button><button type="button" class="big" id="bSmithTake">Nhận món này</button></div></dialog>
 <dialog id="cred"><h2>Nguồn và giấy phép</h2>
 <p><b>Hình nhân vật, quái, phép, cảnh vật, icon:</b> <a href="https://github.com/Wanghl-WHU/JadePass-Godot" target="_blank" rel="noopener">Jade Pass</a>, giấy phép MIT, tác giả ghi là vẽ có AI hỗ trợ. Bản này ghép vũ khí, đổi màu theo xuất thân và theo 8 hệ. Nền đất bốn vùng, hư ảnh rồng và khí tức tự dựng thêm.</p>
 <p><b>Âm thanh:</b> <a href="https://github.com/psy88620/game-assets" target="_blank" rel="noopener">game-assets</a> và Kenney, CC0.</p>

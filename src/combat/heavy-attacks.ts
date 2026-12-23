@@ -9,14 +9,16 @@ import { hitArea, hitFoe } from '../core/damage';
 import { addFx, addShot, later, shakeScreen } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
 import { TAU, angleDiff, angleTo, dist, rand } from '../core/math';
-import { rootAt } from '../core/rules';
-import { autoAim, build, game } from '../core/state';
+import { heldWeapon, rootAt } from '../core/rules';
+import { autoAim, game } from '../core/state';
 import { ELEMENTS } from '../data/elements';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 
 export function stepCharge(dt: number) {
   const p = game.p;
-  if (game.over || p.form > 0) {
+  const w = heldWeapon();
+  // tay không chưa có trọng kích
+  if (game.over || p.form > 0 || w == 'tay') {
     p.charging = null;
     return;
   }
@@ -30,7 +32,6 @@ export function stepCharge(dt: number) {
     return;
   }
   const q = p.charging;
-  const w = build.wp[p.weaponIdx];
   const el = rootAt(1);
   const c = ELEMENTS[el].c;
   const T = pickTarget();

@@ -1,11 +1,12 @@
 // Chọn khung hình nhân vật theo hướng và động tác.
 import type { Hero } from '../types';
+import { heldWeapon } from '../core/rules';
 import { build, game } from '../core/state';
 
 export const weaponAway = () => game.shots.some((o) => o.k == 'spr') || game.whirl > game.t;
 
 export const heroFrame = (p, r, i) =>
-  `h/${weaponAway() ? 'quyen' : build.wp[p.weaponIdx]}/${build.org}/${i == 12 || i == 13 ? 0 : r}/${i}`;
+  `h/${weaponAway() || heldWeapon() == 'tay' ? 'quyen' : heldWeapon()}/${build.org}/${i == 12 || i == 13 ? 0 : r}/${i}`;
 
 export function heroPose(p: Hero) {
   const T = game.t;
@@ -31,7 +32,7 @@ export function heroPose(p: Hero) {
     const f = p.swing.fr || [5, 6, 7, 8];
     i = f[Math.min(f.length - 1, Math.floor((p.swing.t / p.swing.d) * f.length))];
   } else if (p.charging) {
-    i = build.wp[p.weaponIdx] == 'kiem' || build.wp[p.weaponIdx] == 'dao' ? 6 : 5;
+    i = heldWeapon() == 'kiem' || heldWeapon() == 'dao' ? 6 : 5;
   } else if (p.dash) {
     i = 2;
   } else if (p.moving) {

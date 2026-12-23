@@ -5,6 +5,9 @@ export const REGIONS: Record<RegionId, Region> = {
   tuyet: {
     n: 'Hàn Uyên Tuyết Nguyên',
     d: 'Đồng tuyết, hồ băng',
+    dl: 'Băng Thiên Đại Lục',
+    dlD: 'Tuyết trắng, hồ băng',
+    mo: true,
     amb: 0xd8e4f8,
     lamp: 0xffb45e,
     p: '#ffffff',
@@ -23,6 +26,9 @@ export const REGIONS: Record<RegionId, Region> = {
   truc: {
     n: 'Thanh Lam Trúc Hải',
     d: 'Rừng trúc, sương sớm',
+    dl: 'U Nguyên Đại Lục',
+    dlD: 'Hoang nguyên, cổ thụ',
+    mo: false,
     amb: 0xe8f6dc,
     lamp: 0xffcf7a,
     p: '#b8dc78',
@@ -41,6 +47,9 @@ export const REGIONS: Record<RegionId, Region> = {
   viem: {
     n: 'Xích Sa Viêm Cốc',
     d: 'Cát đỏ, sông lửa',
+    dl: 'Hoàng Sa Đại Lục',
+    dlD: 'Sa mạc mênh mông',
+    mo: false,
     amb: 0xf6d2c4,
     lamp: 0xff8a3c,
     p: '#ffb35c',
@@ -59,6 +68,9 @@ export const REGIONS: Record<RegionId, Region> = {
   dao: {
     n: 'Thương Lãng Vân Đảo',
     d: 'Đảo giữa biển, hoa rơi',
+    dl: 'Hải Châu Đại Lục',
+    dlD: 'Biển lớn, quần đảo',
+    mo: false,
     amb: 0xeadcde,
     lamp: 0xffc08a,
     p: '#ffc4d2',

@@ -24,6 +24,7 @@ import {
   slotKey,
   type SaveStorage,
 } from '../../../src/save/store';
+import type { Build } from '../../../src/types';
 import { open } from '../san';
 
 function makeMemoryStorage(initial: Record<string, string> = {}) {
@@ -60,7 +61,11 @@ describe('kiểm khuôn bản lưu (schema)', () => {
     expect(validateBuild({ ...createDefaultBuild(), org: '__proto__' }).ok).toBe(false);
     expect(validateBuild({ ...createDefaultBuild(), wp: ['kiem', 'kiem'] }).ok).toBe(false);
     expect(validateBuild({ ...createDefaultBuild(), wp: ['kiem', 'sung'] }).ok).toBe(false);
-    expect(validateBuild({ ...createDefaultBuild(), wp: ['kiem'] }).ok).toBe(false);
+    expect(validateBuild({ ...createDefaultBuild(), wp: ['kiem', 'dao', 'cung'] }).ok).toBe(false);
+    // nhân vật mới tay không, rồi có một món, rồi hai món
+    for (const wp of [[], ['kiem'], ['kiem', 'dao']]) {
+      expect(validateBuild({ ...createDefaultBuild(), wp }).ok).toBe(true);
+    }
     expect(validateBuild({ ...createDefaultBuild(), root: ['kim', 'moc', 'thuy', 'hoa', 'tho'] }).ok).toBe(false);
     expect(validateBuild({ ...createDefaultBuild(), path: ['linh', 'the', 'hon', 'linh'] }).ok).toBe(false);
     expect(validateBuild({ ...createDefaultBuild(), path: ['linh', 'linh'] }).ok).toBe(false);
@@ -84,7 +89,7 @@ describe('kiểm khuôn bản lưu (schema)', () => {
   });
 
   it('sao chép sâu để các ô không lẫn mảng dữ liệu (Bẫy 2)', () => {
-    const b = createDefaultBuild();
+    const b: Build = { reg: 'truc', org: 'tien', path: ['linh'], root: ['hoa', 'loi'], wp: ['kiem', 'truong'] };
     const copy = cloneBuild(b);
     copy.path.push('the');
     copy.root[0] = 'bang';
@@ -112,6 +117,7 @@ describe('nâng cấp bản lưu (migrate)', () => {
         createdAt: d.createdAt,
         updatedAt: d.updatedAt,
         playSeconds: Number(d.playSeconds) + Number(d.bonus),
+        name: d.name,
         build: d.build,
         progress: d.progress,
         stats: d.stats,
