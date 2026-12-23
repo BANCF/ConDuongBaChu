@@ -1,5 +1,8 @@
 // Bãi quái thế giới mở, bỏ cuộc, hồi bãi, vùng an toàn, qua cổng và tỉnh lại ở thôn (docs/23, docs/24).
 import type { Foe, Need, Pack, Point, Zone, ZoneGate, ZoneId } from '../types';
+import { REGIONS } from '../data/regions';
+import { realmName } from './char-sheet';
+import { prog } from './progress';
 import { playSound } from './audio';
 import { initIcePillars, resetBachHoFight, stepIcePillars } from './bach-ho';
 import { emit } from './events';
@@ -23,9 +26,6 @@ export const ZONE_BANNER_T = 2.0;
 export const PREFETCH_R = 300;
 export const BOSS_OUT_RESET_T = 5.0;
 export const HOME_ZONE_ID: ZoneId = 'bt_thon';
-
-export const REALM_NAMES = ['', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần'];
-export const STAGE_NAMES = ['', 'Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Viên mãn'];
 
 export function inSafeZone(pt: Point, zone: Zone | undefined = world.zone, pad = 0): boolean {
   if (!zone?.safe) {
@@ -84,12 +84,15 @@ export function checkGateNeed(need?: Need): string | null {
   }
   if (need.realm) {
     const [reqR, reqS] = need.realm;
-    const [curR, curS] = game?.realm ?? [1, 1];
+    // cảnh giới thật của nhân vật (T02)
+    const curR = prog.realm;
+    const curS = prog.stage;
     if (curR < reqR || (curR === reqR && curS < reqS)) {
-      const rName = REALM_NAMES[reqR] ?? `cảnh giới ${reqR}`;
-      const sName = STAGE_NAMES[reqS] ?? `tầng ${reqS}`;
-      return `Cần đạt ${rName} ${sName} để qua cổng này.`;
+      return `Cần đạt ${realmName(build.path[0], reqR, reqS)} để qua cổng này.`;
     }
+  }
+  if (need.lenh && (prog.lenh[need.lenh] ?? 0) < 1) {
+    return `Cần 1 Bí cảnh lệnh ${REGIONS[need.lenh].dl.replace(' Đại Lục', '')} để vào. Tinh anh và trùm có thể rơi lệnh.`;
   }
   if (need.done) {
     const done = game?.questsDone ?? [];
@@ -270,11 +273,12 @@ function spawnOneFromPack(pack: Pack, zone: Zone, isRespawn: boolean): Foe | nul
     return null;
   }
   const sc = pack.scale ?? 1;
-  const e = spawnFoe(pack.k, pt.x, pt.y, pack.loai);
+  const e = spawnFoe(pack.k, pt.x, pt.y, pack.loai, [pack.realm, pack.stage]);
   if (sc !== 1) {
     e.hp = Math.round(e.hp * sc);
     e.max = e.hp;
     e.at = Math.round(e.at * sc);
+    e.scale = sc;
   }
   e.born = isRespawn ? (pack.k === 'boss' ? 0.6 : RESPAWN_BORN_T) : 0;
   e.bornDur = e.born || 0.6;
@@ -409,21 +413,19 @@ export function respawnAtVillage(): void {
   if (p.potions < maxPot) {
     p.potions = maxPot;
   }
+  // gục trong bí cảnh thì bị đẩy ra cạnh Bí Cảnh Môn (T28), ngoài ra tỉnh lại ở thôn
+  const out = world.zone?.instance ? world.zone.gates[0] : undefined;
+  const to = out ? out.to : HOME_ZONE_ID;
+  const at = out ? out.at : null;
+  const sub = out ? 'Bị đẩy ra khỏi bí cảnh' : 'Tỉnh lại ở thôn';
   game.travel = {
     gateId: null,
     standT: 0,
-    fade: {
-      phase: 'in',
-      t: 0,
-      d: GATE_FADE_T,
-      to: HOME_ZONE_ID,
-      at: null,
-      subtitle: 'Tỉnh lại ở thôn',
-    },
+    fade: { phase: 'in', t: 0, d: GATE_FADE_T, to, at, subtitle: sub },
     lockGateId: null,
     loading: false,
   };
-  enterZone(HOME_ZONE_ID, null, 'Tỉnh lại ở thôn');
+  enterZone(to, at, sub);
 }
 
 export function stepPacks(dt: number): void {

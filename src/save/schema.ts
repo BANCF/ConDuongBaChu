@@ -7,7 +7,7 @@ import { WEAPONS } from '../data/weapons';
 import type { Build, ElementId, OriginId, PathId, RegionId, WeaponId, ZoneId } from '../types';
 import { checkNameForm } from './name';
 
-export const SAVE_VERSION = 3 as const;
+export const SAVE_VERSION = 4 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
@@ -17,6 +17,46 @@ export interface SaveProgress {
   stage: number;
   exp: number;
   failStreak: number;
+  /** Từ bản 4 (T02, docs/11) */
+  linhKhi: number;
+  items: { yeuDan: number; tinhHuyet: number; yeuHon: Partial<Record<ElementId, number>> };
+  mach: Record<PathId, number>;
+  dropPity: number;
+  /** Từ T28 (docs/32), bản lưu 4 thiếu thì lấy rỗng */
+  lenh: Partial<Record<RegionId, number>>;
+  secrets: Record<string, number>;
+}
+
+export const MAX_SAVE_REALM = 8;
+
+export function createDefaultProgress(): SaveProgress {
+  return {
+    realm: 1,
+    stage: 1,
+    exp: 0,
+    failStreak: 0,
+    linhKhi: 0,
+    items: { yeuDan: 0, tinhHuyet: 0, yeuHon: {} },
+    mach: { linh: 0, the: 0, hon: 0 },
+    dropPity: 0,
+    lenh: {},
+    secrets: {},
+  };
+}
+
+export function cloneProgressSave(p: SaveProgress): SaveProgress {
+  return {
+    realm: p.realm,
+    stage: p.stage,
+    exp: p.exp,
+    failStreak: p.failStreak,
+    linhKhi: p.linhKhi,
+    items: { yeuDan: p.items.yeuDan, tinhHuyet: p.items.tinhHuyet, yeuHon: { ...p.items.yeuHon } },
+    mach: { linh: p.mach.linh, the: p.mach.the, hon: p.mach.hon },
+    dropPity: p.dropPity,
+    lenh: { ...p.lenh },
+    secrets: { ...p.secrets },
+  };
 }
 
 export interface SaveStats {
@@ -93,12 +133,7 @@ export function cloneSave(s: SaveFile): SaveFile {
     playSeconds: s.playSeconds,
     name: s.name,
     build: cloneBuild(s.build),
-    progress: {
-      realm: s.progress.realm,
-      stage: s.progress.stage,
-      exp: s.progress.exp,
-      failStreak: s.progress.failStreak,
-    },
+    progress: cloneProgressSave(s.progress),
     stats: {
       wins: s.stats.wins,
       losses: s.stats.losses,
@@ -117,12 +152,7 @@ export function createNewSave(now = Date.now(), initialBuild?: Build, name = '')
     playSeconds: 0,
     name,
     build: initialBuild ? cloneBuild(initialBuild) : createDefaultBuild(),
-    progress: {
-      realm: 1,
-      stage: 1,
-      exp: 0,
-      failStreak: 0,
-    },
+    progress: createDefaultProgress(),
     stats: {
       wins: 0,
       losses: 0,
@@ -237,6 +267,64 @@ export function validateWorld(raw: unknown): ValidationResult<SaveWorld> {
   };
 }
 
+function validateProgress(raw: Record<string, unknown>): ValidationResult<SaveProgress> {
+  const { realm, stage, exp, failStreak, linhKhi, items, mach, dropPity, lenh = {}, secrets = {} } = raw;
+  if (!isPosInt(realm) || !isPosInt(stage) || realm > MAX_SAVE_REALM || stage > 4) {
+    return { ok: false, error: 'Cảnh giới hoặc tầng tu luyện không hợp lệ.' };
+  }
+  if (!isNonNegFinite(exp) || !isNonNegInt(failStreak)) {
+    return { ok: false, error: 'Tu vi hoặc số lần đột phá hỏng không hợp lệ.' };
+  }
+  if (!isNonNegFinite(linhKhi) || !isNonNegInt(dropPity)) {
+    return { ok: false, error: 'Linh khí trong đan điền không hợp lệ.' };
+  }
+  if (!isRecord(items) || !isNonNegInt(items.yeuDan) || !isNonNegInt(items.tinhHuyet) || !isRecord(items.yeuHon)) {
+    return { ok: false, error: 'Món rơi trong bản lưu không hợp lệ.' };
+  }
+  const yeuHon: Partial<Record<ElementId, number>> = {};
+  for (const [el, n] of Object.entries(items.yeuHon)) {
+    if (!Object.hasOwn(ELEMENTS, el) || !isNonNegInt(n)) {
+      return { ok: false, error: 'Yêu hồn trong bản lưu không hợp lệ.' };
+    }
+    yeuHon[el as ElementId] = n;
+  }
+  if (!isRecord(mach) || !isNonNegInt(mach.linh) || !isNonNegInt(mach.the) || !isNonNegInt(mach.hon)) {
+    return { ok: false, error: 'Tầng ba mạch không hợp lệ.' };
+  }
+  if (!isRecord(lenh) || !isRecord(secrets)) {
+    return { ok: false, error: 'Bí cảnh lệnh hoặc kỷ lục bí cảnh không hợp lệ.' };
+  }
+  const lenhOk: Partial<Record<RegionId, number>> = {};
+  for (const [r, n] of Object.entries(lenh)) {
+    if (!Object.hasOwn(REGIONS, r) || !isNonNegInt(n)) {
+      return { ok: false, error: 'Bí cảnh lệnh không hợp lệ.' };
+    }
+    lenhOk[r as RegionId] = n;
+  }
+  const secretsOk: Record<string, number> = {};
+  for (const [id, sec] of Object.entries(secrets)) {
+    if (!/^[a-z_]{1,40}$/.test(id) || !isNonNegFinite(sec)) {
+      return { ok: false, error: 'Kỷ lục bí cảnh không hợp lệ.' };
+    }
+    secretsOk[id] = sec;
+  }
+  return {
+    ok: true,
+    value: {
+      realm,
+      stage,
+      exp,
+      failStreak,
+      linhKhi,
+      items: { yeuDan: items.yeuDan, tinhHuyet: items.tinhHuyet, yeuHon },
+      mach: { linh: mach.linh, the: mach.the, hon: mach.hon },
+      dropPity,
+      lenh: lenhOk,
+      secrets: secretsOk,
+    },
+  };
+}
+
 export function validateSave(raw: unknown): ValidationResult<SaveFile> {
   if (!isRecord(raw)) {
     return { ok: false, error: 'Dữ liệu bản lưu phải là đối tượng JSON.' };
@@ -263,12 +351,9 @@ export function validateSave(raw: unknown): ValidationResult<SaveFile> {
   if (!isRecord(raw.progress)) {
     return { ok: false, error: 'Thiếu hoặc sai phần tiến trình tu luyện.' };
   }
-  const { realm, stage, exp, failStreak } = raw.progress;
-  if (!isPosInt(realm) || !isPosInt(stage)) {
-    return { ok: false, error: 'Cảnh giới hoặc tầng tu luyện phải là số nguyên dương.' };
-  }
-  if (!isNonNegFinite(exp) || !isNonNegInt(failStreak)) {
-    return { ok: false, error: 'Tu vi hoặc số lần đột phá hỏng không hợp lệ.' };
+  const progRes = validateProgress(raw.progress);
+  if ('error' in progRes) {
+    return progRes;
   }
   if (!isRecord(raw.stats)) {
     return { ok: false, error: 'Thiếu hoặc sai phần thống kê chiến đấu.' };
@@ -290,12 +375,7 @@ export function validateSave(raw: unknown): ValidationResult<SaveFile> {
       playSeconds: raw.playSeconds,
       name: raw.name,
       build: cloneBuild(buildRes.value),
-      progress: {
-        realm,
-        stage,
-        exp,
-        failStreak,
-      },
+      progress: progRes.value,
       stats: {
         wins,
         losses,

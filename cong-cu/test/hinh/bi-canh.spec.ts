@@ -1,0 +1,75 @@
+// Bài kiểm trình duyệt T28: Bí Cảnh Môn ở Tuyết Nguyên, vào Băng Tinh Quật, dòng trạng thái, đợt quái, ba cỡ màn hình.
+import { expect, test, type Page } from '@playwright/test';
+import { fullSave, playHero, seedHero } from './chung';
+
+const SCREENS = [
+  { name: 'may-tinh', width: 1280, height: 800, touch: false },
+  { name: 'dien-thoai-ngang', width: 844, height: 390, touch: true },
+  { name: 'dien-thoai-doc', width: 390, height: 844, touch: true },
+];
+
+async function openWorld(page: Page) {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await seedHero(page, fullSave());
+  await page.goto('/?thu');
+  await page.waitForSelector('body.ready');
+  await page.waitForFunction('window.T');
+  await page.waitForSelector('#saves:not([hidden])');
+  await playHero(page);
+  await page.waitForFunction(() => (window as any).T?.world?.zone?.id && !(window as any).T.game?.travel?.loading);
+  return errors;
+}
+
+async function goZone(page: Page, zone: string, gate: string) {
+  await page.evaluate(([z, g]) => (window as any).T.enterZone(z, g), [zone, gate]);
+  await page.waitForFunction((z) => (window as any).T.world.zone.id === z && !(window as any).T.game.travel?.loading, zone);
+  await page.waitForTimeout(300);
+}
+
+const overlaps = (page: Page, selector: string) =>
+  page.evaluate((sel) => {
+    const boxes = [...document.querySelectorAll(sel)]
+      .map((e) => ({ id: e.id || e.className, r: e.getBoundingClientRect() }))
+      .filter((b) => b.r.width);
+    const bad: string[] = [];
+    boxes.forEach((a, i) =>
+      boxes.slice(i + 1).forEach((b) => {
+        const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+        const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+        if (w > 4 && h > 4) bad.push(`${a.id} đè ${b.id}`);
+      }),
+    );
+    return bad;
+  }, selector);
+
+for (const s of SCREENS) {
+  test.describe(`bí cảnh ${s.name}`, () => {
+    test.use({ viewport: { width: s.width, height: s.height }, hasTouch: s.touch, isMobile: s.touch });
+
+    test('Bí Cảnh Môn, vào Băng Tinh Quật mất 1 lệnh, dòng trạng thái không đè nút', async ({ page }, info) => {
+      const errors = await openWorld(page);
+      await page.evaluate(() => {
+        const p = (window as any).T.prog;
+        p.stage = 2;
+        p.lenh = { tuyet: 1 };
+      });
+      await goZone(page, 'bt_nguyen', 'bc_bang_tinh');
+      await page.screenshot({ path: info.outputPath('bi-canh-mon.png') });
+      await goZone(page, 'bc_bang_tinh', 'ra');
+      expect(await page.evaluate(() => (window as any).T.prog.lenh.tuyet)).toBe(0);
+      const bar = page.locator('#secretBar');
+      await expect(bar).toBeVisible();
+      await expect(bar).toContainText('Băng Tinh Quật');
+      await expect(bar).toContainText('Đợt 1 / 3', { timeout: 4000 });
+      const r = (await bar.boundingBox())!;
+      expect(r.x).toBeGreaterThanOrEqual(0);
+      expect(r.x + r.width).toBeLessThanOrEqual(s.width);
+      expect(await overlaps(page, '#secretBar, #top button, #bars, #minimapBox, .sk')).toEqual([]);
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: info.outputPath('bi-canh-dot-1.png') });
+      expect(errors).toEqual([]);
+    });
+  });
+}

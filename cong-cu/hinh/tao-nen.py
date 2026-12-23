@@ -1543,11 +1543,88 @@ def make_bt_nhai(seed=404):
     return save_zone("bt_nhai", a, wm, colors=155)
 
 
+def make_bc_bang_tinh(seed=505):
+    """Bí cảnh Băng Tinh Quật (T28): sân băng bầu dục giữa vực băng, vòng phù văn giữa sân, lối cửa ra phía nam."""
+    import re
+
+    lw, lh = 960, 720
+    pw, ph = round(lw * UNIT), round(lh * UNIT)
+    w, h = pw + 2 * OX, ph + 2 * OY
+    rs = np.random.RandomState(seed)
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    bay = np.tile(B4, (h // 4 + 1, w // 4 + 1))[:h, :w]
+    r = dict(
+        g=["#1a2740", "#223354", "#2b4068", "#35507c"],
+        tuft="#182438",
+        hi="#6aa4cc",
+        d=["#3a5b84", "#46699a", "#5479ad"],
+        s=["#2c4266", "#3a5680", "#4c6c9a", "#6a8ec0"],
+        w=["#0c2440", "#123658", "#1d5682", "#6fc6ea"],
+        shore="#5d8cb8",
+        dot=["#9ee4fa", "#6a96c4"],
+        moss="#3c6a8a",
+    )
+    n1, n2, n3 = noise(rs, 180, 4, w, h), noise(rs, 60, 4, w, h), noise(rs, 26, 3, w, h)
+    g = np.array([hx(c) for c in r["g"]])
+    v = n1 * 0.55 + n2 * 0.45
+    v = (v - v.min()) / (v.max() - v.min())
+    a = g[np.clip((np.clip((v - 0.5) * 1.4 + 0.5, 0, 0.999) * 3 + bay * 0.3 + 0.2).astype(int), 0, 3)]
+
+    # sân băng: bầu dục tâm (480, 380) bán trục 380 x 270, mép gợn; thêm lối nam tới cửa ra
+    cx, cy = px_xy(480, 380)
+    e = np.hypot((xx - cx) / (380 * UNIT), (yy - cy) / (270 * UNIT)) + (n2 - 0.5) * 0.10 + (n3 - 0.5) * 0.05
+    gx0, _ = px_xy(420, 0)
+    gx1, gy0 = px_xy(540, 560)
+    _, gy1 = px_xy(0, 690)
+    lane = (xx > gx0) & (xx < gx1) & (yy > gy0) & (yy < gy1)
+    floor = (e < 1.0) | lane
+    wm = ~floor
+    wm = bin_open(bin_close(wm, 3), 3)
+    floor = ~wm
+    D = np.array([hx(c) for c in r["d"]])
+    td = np.clip(((n3 * 0.6 + n2 * 0.4) - 0.5) * 1.8 + 0.5, 0, 0.999) * 2 + bay * 0.38 + 0.3
+    a[floor] = D[np.clip(td.astype(int), 0, 2)][floor]
+    # vân băng nứt và mặt băng bóng loáng
+    a[floor & (np.abs(n2 - 0.5) < 0.012)] = hx("#a6e2f6")
+    a[floor & (np.abs(n3 - 0.47) < 0.008)] = hx("#2a4466")
+    sheen = floor & (np.abs(((xx - yy * 0.6) % 220) - 110) < 6) & (n1 > 0.5)
+    a[sheen] = a[sheen] * 0.6 + hx("#cfefff") * 0.4
+    paint_water(a, wm, n3, bay, r, rs, shore_w=6, ice_cracks=True)
+
+    # vòng phù văn giữa sân (chỗ trùm hiện) và vòng rương phía bắc
+    paint_cavern_pad(a, wm, 480, 330, 150, ring_hex="#8fdcf8")
+    paint_cavern_pad(a, wm, 480, 250, 52, ring_hex="#f4d873")
+
+    # quầng sáng quanh tinh thạch và cột băng đọc từ file khu
+    src_path = os.path.join(G, "..", "..", "src", "data", "the-gioi", "bang-thien", "bc-bang-tinh.ts")
+    with open(src_path, "r", encoding="utf-8") as fh:
+        txt = fh.read()
+    glow_rgb = np.zeros((h, w, 3), float)
+    for kind, xs, ys in re.findall(r"f:\s*'p/(quartz|icicle|cot_bang)'\s*,\s*x:\s*(\d+)\s*,\s*y:\s*(\d+)", txt):
+        px_, py_ = px_xy(int(xs), int(ys))
+        col = hx("#a46af2") if kind == "quartz" and int(xs) % 3 == 0 else hx("#4ac8f8")
+        sig, amp = (70.0, 0.4) if kind == "cot_bang" else (52.0, 0.42)
+        rad = int(sig * 2.8)
+        x0, x1 = max(0, int(px_ - rad)), min(w, int(px_ + rad + 1))
+        y0, y1 = max(0, int(py_ - rad)), min(h, int(py_ + rad + 1))
+        dx = xx[y0:y1, x0:x1] - px_
+        dy = (yy[y0:y1, x0:x1] - py_) * 1.15
+        glow_rgb[y0:y1, x0:x1] += (amp * np.exp(-(dx * dx + dy * dy) / (2.0 * sig * sig)))[..., None] * col
+    a = np.minimum(222.0, a + 112.0 * (1.0 - np.exp(-glow_rgb / 112.0)))
+
+    paint_tufts(a, rs, n2, n3, r, count=900, dot_count=1800, mask=floor)
+    ed = np.maximum(np.abs(xx - w / 2) - pw / 2, np.abs(yy - h / 2) - ph / 2)
+    dk = np.clip((ed + 40) / 180, 0, 1)[..., None] * 0.5
+    a = a * (1 - dk) + hx("#0a1222") * dk
+    return save_zone("bc_bang_tinh", a, wm, colors=128)
+
+
 ZONES = {
     "bt_thon": make_bt_thon,
     "bt_nguyen": make_bt_nguyen,
     "bt_dong": make_bt_dong,
     "bt_nhai": make_bt_nhai,
+    "bc_bang_tinh": make_bc_bang_tinh,
 }
 
 

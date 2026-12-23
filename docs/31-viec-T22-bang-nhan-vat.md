@@ -7,7 +7,7 @@ Làm trên nhánh `viec/T22-bang-nhan-vat`, tách từ `main` (`6f6b532`). Đọ
 - Cần một bảng chỉ số nhân vật như các game khác.
 - Các nút trên màn hình gọn lại, đưa vào Cài đặt. Game phải chơi được cả trên web lẫn trên điện thoại; bản web đang ổn.
 - Cảnh giới một thang: Luyện Khí tới Độ Kiếp, mỗi đại cảnh giới 4 kỳ. **Thang Thể tu (Nhất Chuyển…) giữ nguyên**: cùng bậc, cùng sức mạnh, chỉ khác tên. Ai chọn đại đạo đầu tiên là Thể thì hiện tên Thể tu.
-- Không cộng điểm tự do. Lên kỳ được điểm đạo, cộng vào ba mạch Linh, Thể, Hồn đã chọn. Phần này làm ở T02; T22 chỉ chừa chỗ.
+- Không cộng điểm tự do. Lên kỳ được điểm đạo, cộng vào ba mạch Linh, Thể, Hồn đã chọn. Phần này làm ở T02; T22 chỉ chừa chỗ. (Sau đó thầy đổi: bỏ điểm đạo, ba mạch lớn bằng thứ rơi từ yêu thú, xem [11](11-viec-T02-tu-vi-canh-gioi.md). Nút "+" trên bảng giữ nguyên, dùng để luyện hóa.)
 
 ## Việc cần làm
 

@@ -740,6 +740,55 @@ h3 {
 #sh i {
   background: #f0cf82;
 }
+/* Tu vi (vàng) và linh khí trong đan điền (vạch lam dưới đáy), docs/11 */
+#xp {
+  height: 8px;
+}
+#xp[hidden] {
+  display: none;
+}
+#xp i {
+  background: linear-gradient(#f4d873, #b8862c);
+}
+#lk {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: #8fd0ff;
+  transform-origin: 0 0;
+  transform: scaleX(0);
+}
+#lk.full {
+  background: #c8f0ff;
+  box-shadow: 0 0 6px #8fd0ff;
+  animation: lkFull 1.2s ease-in-out infinite alternate;
+}
+@keyframes lkFull {
+  to {
+    opacity: 0.55;
+  }
+}
+#bThien {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 188px);
+  min-height: 48px;
+  padding: 0 22px;
+  background: #24476a;
+  box-shadow: inset 0 0 0 2px #8fd0ff;
+  color: #fff;
+  font-weight: 800;
+  z-index: 6;
+}
+.touch #bThien {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 318px);
+}
+#bThien[aria-pressed='true'] {
+  background: #4a231f;
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
 #ob {
   display: flex;
   align-items: center;
@@ -1800,7 +1849,22 @@ dialog pre {
   position: absolute;
   inset: 1px auto 1px 1px;
   width: 0;
+  max-width: calc(100% - 2px);
   background: linear-gradient(#e0b064, #a8742c);
+}
+.ch-bar.lk i {
+  background: linear-gradient(#8fd0ff, #3d7fb8);
+}
+.ch-bar.lk.full {
+  box-shadow:
+    inset 0 0 0 1px #8fd0ff,
+    0 0 8px #8fd0ff88;
+}
+.ch-path.busy {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.ch-tang {
+  color: var(--gold);
 }
 .ch-bar span {
   position: relative;
@@ -1809,7 +1873,8 @@ dialog pre {
   font-size: 13px;
   font-weight: 700;
   line-height: 18px;
-  color: var(--soft);
+  color: #fff4dc;
+  text-shadow: 0 1px 0 #000c;
 }
 .ch-note {
   margin: 3px 0 10px;
@@ -2016,6 +2081,9 @@ dialog pre {
 }
 /* Điện thoại ngang: nút menu chỉ còn biểu tượng */
 @media (max-height: 560px) and (orientation: landscape) {
+  .touch #bThien {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+  }
   #ov > div {
     padding: 12px 18px;
   }
@@ -2102,5 +2170,35 @@ dialog pre {
 @media (prefers-reduced-motion: reduce) {
   .touch #rotateHint {
     animation-timing-function: steps(1, end);
+  }
+}
+
+/* Bí cảnh (T28): dòng tên, đợt, giờ còn lại ở giữa mép trên */
+#secretBar {
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(env(safe-area-inset-top, 0px) + 54px);
+  padding: 6px 16px;
+  background: rgba(20, 28, 48, 0.85);
+  box-shadow: inset 0 0 0 1px #8fd0ff;
+  border-radius: 6px;
+  color: #e8f6ff;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 6;
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #secretBar {
+    top: calc(env(safe-area-inset-top, 0px) + 40px);
+    font-size: 13px;
+  }
+}
+/* điện thoại dọc: cụm thanh máu chiếm góc trên, dời dòng bí cảnh xuống dưới nó */
+@media (orientation: portrait) and (max-width: 600px) {
+  #secretBar {
+    top: calc(env(safe-area-inset-top, 0px) + 206px);
+    font-size: 13px;
   }
 }

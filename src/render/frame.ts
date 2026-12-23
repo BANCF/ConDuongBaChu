@@ -1,5 +1,7 @@
 // Vẽ một khung: camera, cảnh, nhân vật, dân làng, thú, hiệu ứng và không khí của vùng.
 import { isNarrow, reducedMotion } from '../core/env';
+import { drawThien } from '../core/thien';
+import { drawSecret } from '../core/bi-canh';
 import { clamp, rand } from '../core/math';
 import { GATE_R, GATE_STAND_T, checkGateNeed } from '../core/packs';
 import { game, running } from '../core/state';
@@ -504,6 +506,8 @@ export function drawFrame() {
     }
   }
   if (!game.hideP) {
+    drawSecret();
+    drawThien();
     drawAura(p);
     drawHero(p);
   }

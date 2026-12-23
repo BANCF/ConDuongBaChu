@@ -1,6 +1,7 @@
 // Chữ nổi, vẽ ở độ phân giải thật của màn hình để dễ đọc.
 import { $ } from '../core/env';
 import { foeDisplayName, headHeight } from '../core/foes';
+import { foeClass, foeTag } from '../core/loot';
 import { clamp, dist } from '../core/math';
 import { checkGateNeed } from '../core/packs';
 import { game, heroName } from '../core/state';
@@ -37,9 +38,11 @@ export function drawText() {
       if (!dest) {
         continue;
       }
+      // trong bí cảnh: cửa ra ghi rõ là bỏ cuộc, đặt dưới chân để không đè tên nhân vật (T28)
+      const inSecret = !!world.zone.instance;
       const x = (toPxX(g.x) - cam.sx) * zoom;
-      const y = (toPxY(g.y - 26) - cam.sy) * zoom;
-      const label = `→ ${dest.name}`;
+      const y = (toPxY(g.y + (inSecret ? 22 : -26)) - cam.sy) * zoom;
+      const label = inSecret ? 'Cửa ra (bỏ cuộc)' : `→ ${dest.name}`;
       textCtx.globalAlpha = 0.92;
       textCtx.strokeText(label, x, y);
       textCtx.fillStyle = '#dff7ff';
@@ -117,9 +120,10 @@ export function drawText() {
       if (e.k === 'boss') {
         continue;
       }
-      const isElite = e.loai === 'soi_dau_dan';
+      // Tên và cảnh giới hiện khi quái để ý mình hoặc bị đánh trúng; tinh anh luôn hiện (docs/11)
+      const isElite = foeClass(e) === 'tinhAnh';
       const maxD = isElite ? 220 : 140;
-      if (!isElite && !e.loai && e.hp >= e.max && !e.aggro) {
+      if (!isElite && e.hp >= e.max && !e.aggro) {
         continue;
       }
       if (dist(game.p, e) > maxD) {
@@ -132,11 +136,13 @@ export function drawText() {
       shownNormalName.add(name);
       const x = (toPxX(e.x) - cam.sx) * zoom;
       const y = (toPxY(e.y - headHeight(e) - 8) - cam.sy) * zoom;
+      const tag = foeTag(e);
+      const label = game.mode === 'world' ? `${name} · ${tag.realm}` : name;
       textCtx.font = `${isElite ? 800 : 600} ${Math.round((isElite ? 14 : 13) * dpr)}px "Be Vietnam Pro",system-ui,sans-serif`;
       textCtx.globalAlpha = isElite ? 0.96 : 0.9;
-      textCtx.strokeText(name, x, y);
-      textCtx.fillStyle = isElite ? '#ff9f7a' : '#f3e5dc';
-      textCtx.fillText(name, x, y);
+      textCtx.strokeText(label, x, y);
+      textCtx.fillStyle = tag.color;
+      textCtx.fillText(label, x, y);
     }
     textCtx.globalAlpha = 1;
   }

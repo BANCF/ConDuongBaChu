@@ -1,0 +1,40 @@
+// Bí cảnh mẫu Băng Tinh Quật (T28, docs/32): sân băng hình bầu dục giữa vực băng, ba đợt quái rồi Băng Tinh Thủ Vệ.
+import type { Zone } from '../../../types';
+
+export const BC_BANG_TINH: Zone = {
+  id: 'bc_bang_tinh',
+  name: 'Băng Tinh Quật',
+  region: 'tuyet',
+  instance: true,
+  w: 960,
+  h: 720,
+  amb: 0x7894c4,
+  spawn: { x: 480, y: 600 },
+  // cửa ra: bước vào là bỏ cuộc, về lại Bí Cảnh Môn ở Tuyết Nguyên
+  gates: [{ id: 'ra', x: 480, y: 628, to: 'bt_nguyen', at: 'bc_bang_tinh' }],
+  npcs: [],
+  folk: [],
+  places: [],
+  packs: [],
+  pickups: [],
+  spots: [{ id: 'ruong', x: 480, y: 250, r: 30 }],
+  props: [
+    { f: 'p/quartz', x: 830, y: 380, r: 10, light: true },
+    { f: 'p/icicle', x: 803, y: 474, r: 10 },
+    { f: 'p/quartz', x: 727, y: 553, r: 10 },
+    { f: 'p/quartz', x: 233, y: 553, r: 10 },
+    { f: 'p/icicle', x: 157, y: 474, r: 10 },
+    { f: 'p/quartz', x: 130, y: 380, r: 10, light: true },
+    { f: 'p/icicle', x: 157, y: 286, r: 10 },
+    { f: 'p/quartz', x: 233, y: 207, r: 10 },
+    { f: 'p/icicle', x: 346, y: 154, r: 10 },
+    { f: 'p/quartz', x: 480, y: 135, r: 10, light: true },
+    { f: 'p/icicle', x: 614, y: 154, r: 10 },
+    { f: 'p/quartz', x: 727, y: 207, r: 10 },
+    { f: 'p/icicle', x: 803, y: 286, r: 10 },
+    { f: 'p/cot_bang', x: 330, y: 300, r: 12, light: true },
+    { f: 'p/cot_bang', x: 630, y: 300, r: 12, light: true },
+    { f: 'p/cot_bang', x: 330, y: 470, r: 12, light: true },
+    { f: 'p/cot_bang', x: 630, y: 470, r: 12, light: true },
+  ],
+};

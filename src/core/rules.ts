@@ -2,21 +2,45 @@
 import type { HeldId, PathId, WeaponId } from '../types';
 import { build, game } from './state';
 import { ORIGINS, PATH_SHARE } from '../data/builds';
+import { COOLDOWN_CAP, MACH_STEP } from '../data/tu-vi';
+import { prog, realmFactor } from './progress';
 
 export function heroStats() {
   const s = PATH_SHARE[build.path.length];
   const h = (p) => (build.path.includes(p) ? s : 0);
   const o = build.org;
+  // cảnh giới nhân sinh lực, công, thủ; tầng mạch cộng thêm phần trăm (docs/11)
+  const rf = realmFactor(prog.realm, prog.stage);
+  const m = prog.mach;
   return {
-    max: 200 * (1 - 0.1 * h('linh') + 0.22 * h('the') - 0.04 * h('hon') + (o == 'ma' ? -0.08 : o == 'yeu' ? 0.02 : 0)),
-    atk: 20 * (1 + 0.18 * h('linh') - 0.04 * h('the') + (o == 'ma' ? 0.1 : 0)),
-    df: 10 * (1 + 0.35 * h('the')),
-    crit: 0.1 + 0.15 * h('hon'),
-    cooldownCut: 0.2 * h('hon'),
-    pen: 0.3 * h('hon'),
+    max:
+      200 *
+      rf *
+      (1 -
+        0.1 * h('linh') +
+        0.22 * h('the') -
+        0.04 * h('hon') +
+        (o == 'ma' ? -0.08 : o == 'yeu' ? 0.02 : 0) +
+        MACH_STEP.the.max * m.the),
+    atk: 20 * rf * (1 + 0.18 * h('linh') - 0.04 * h('the') + (o == 'ma' ? 0.1 : 0) + MACH_STEP.linh.atk * m.linh),
+    df: 10 * rf * (1 + 0.35 * h('the') + MACH_STEP.the.df * m.the),
+    crit: 0.1 + 0.15 * h('hon') + MACH_STEP.hon.crit * m.hon,
+    cooldownCut: Math.min(COOLDOWN_CAP, 0.2 * h('hon') + MACH_STEP.hon.cooldownCut * m.hon),
+    pen: 0.3 * h('hon') + MACH_STEP.hon.pen * m.hon,
     lifesteal: o == 'ma' ? 0.012 : 0,
     rootBonus: [0, 1, 1.06, 1.12][build.root.length],
   };
+}
+
+/** Lên kỳ hoặc luyện thêm tầng: đặt lại chỉ số, giữ tỉ lệ sinh lực đang có */
+export function refreshHeroStats(full = false) {
+  if (!game) {
+    return;
+  }
+  const p = game.p;
+  const ratio = p.max > 0 ? p.hp / p.max : 1;
+  Object.assign(p, heroStats());
+  p.hp = full ? p.max : Math.max(1, ratio * p.max);
 }
 
 /** Khởi, các chiêu nối theo đại đạo, hợp, xuất thân */

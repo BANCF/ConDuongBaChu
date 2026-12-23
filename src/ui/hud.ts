@@ -1,5 +1,7 @@
 // Thanh máu, linh lực, khí ấn và hàng nút chiêu.
 import { SEAL_MAX, sealCount } from '../combat/seals';
+import { danDienCap, expNeed, prog } from '../core/progress';
+import { secretStatus } from '../core/bi-canh';
 import { wakeAudio } from '../core/audio';
 import { $ } from '../core/env';
 import { foeDisplayName } from '../core/foes';
@@ -98,6 +100,23 @@ export function drawHud() {
   b('#hp', p.hp / p.max);
   b('#mp', p.mp / 100);
   b('#sh', p.shieldHp / (p.max * 0.6));
+  const xpBar = $('#xp') as HTMLElement;
+  xpBar.hidden = game.mode != 'world';
+  if (game.mode == 'world') {
+    b('#xp', prog.exp / expNeed());
+    // linh khí trong đan điền: vạch lam chạy cùng thanh, sáng lên khi đầy
+    const lk = $('#lk') as HTMLElement;
+    const r = clamp(prog.linhKhi / Math.max(1, danDienCap()), 0, 1);
+    lk.style.transform = `scaleX(${r})`;
+    lk.classList.toggle('full', r >= 1);
+  }
+  // bí cảnh: tên, đợt, giờ còn lại (T28)
+  const sb = $('#secretBar') as HTMLElement;
+  const st = game.mode == 'world' ? secretStatus() : null;
+  sb.hidden = !st;
+  if (st) {
+    setText(sb, st);
+  }
   setText($('#hp u'), Math.min(Math.round(p.max), Math.ceil(p.hp)) + ' / ' + Math.round(p.max));
   setText($('#mp u'), Math.floor(p.mp) + ' / 100');
   const ks = skillSlots();

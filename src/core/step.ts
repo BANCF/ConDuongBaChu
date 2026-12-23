@@ -1,5 +1,6 @@
 // Một bước mô phỏng 1/60 giây. Không vẽ gì ở đây.
 import type { Foe } from '../types';
+import { stepThien } from './thien';
 import { heroAttack } from '../combat/attack';
 import { elementVerb } from '../combat/element-verbs';
 import { boomFx, burstFx } from '../combat/fx';
@@ -15,6 +16,7 @@ import { nearestFoe, spawnFoe, stepFoe } from './foes';
 import { heldPads, keys, mouse, moveInput } from './input';
 import { TAU, angleTo, clamp, rand } from './math';
 import { stepPacks } from './packs';
+import { stepSecret } from './bi-canh';
 import { autoAim, game } from './state';
 import { collide, walkTo, world } from './world';
 import { WAVES } from '../data/foes';
@@ -82,6 +84,7 @@ export function stepGame(dt: number) {
   if (p.swing && (p.swing.t += dt) > p.swing.d) {
     p.swing = null;
   }
+  stepThien(dt);
   const fading = !!game.travel?.fade && (game.travel.fade.phase === 'out' || !!game.travel.loading);
   const m =
     game.over || fading
@@ -377,5 +380,6 @@ export function stepGame(dt: number) {
     }
   } else if (game.mode == 'world') {
     stepPacks(dt);
+    stepSecret(dt);
   }
 }

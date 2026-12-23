@@ -27,7 +27,7 @@ Người chơi đi lại tự do trong một đại lục gồm bốn khu nối 
 
 | Khu | Cỡ, đơn vị | Ảnh nền, điểm ảnh | Có gì |
 | --- | --- | --- | --- |
-| `bt_thon` Tuyết Khê Thôn | 1360 × 1060 | 2560 × 2048 | Vùng an toàn bán kính 330 ở giữa, 8 tới 12 nhà, giếng, lò rèn, bến băng. Một bãi 3 Sương Nha Lang `scale` 0,5 ở bìa đông |
+| `bt_thon` Tuyết Khê Thôn | 1360 × 1060 | 2560 × 2048 | Vùng an toàn bán kính 330 ở giữa, 8 tới 12 nhà, giếng, lò rèn, bến băng. Một bãi 3 Sương Nha Lang `scale` 1,3 ở bìa đông (T02 chỉnh từ 0,5 để tay không hạ 3 con mất 20 tới 45 giây) |
 | `bt_nguyen` Hàn Uyên Tuyết Nguyên | 1360 × 1060 | 2560 × 2048 | 7 bãi: 4 bãi Sương Nha Lang (5 con), 3 bãi Hàn Thạch Khôi (3 con). Hồ băng chắn đường, cầu gỗ |
 | `bt_dong` Băng Phách Động | 1360 × 820 | 2560 × 1664 | 5 bãi Huyễn Kính Yêu (4 con). Tối, chỉ sáng quanh đèn và người |
 | `bt_nhai` Bạch Hổ Nhai | 720 × 560 | 1536 × 1248 | Trùm. Dùng lại nền `tuyet.png` hiện có |

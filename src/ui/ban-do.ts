@@ -1,7 +1,8 @@
 // Bản đồ lớn cả khu: mở bằng M hoặc chạm bản đồ nhỏ, game vẫn chạy, bị đánh tự đóng.
 import { $ } from '../core/env';
 import { clamp } from '../core/math';
-import { REALM_NAMES, STAGE_NAMES, checkGateNeed } from '../core/packs';
+import { realmName } from '../core/char-sheet';
+import { checkGateNeed } from '../core/packs';
 import { game, running } from '../core/state';
 import { getZone, world } from '../core/world';
 import { QUAI } from '../data/quai';
@@ -85,9 +86,7 @@ export function formatPackLabel(zone: Zone, pack: Pack, short = false): string {
   if (short) {
     return foeName;
   }
-  const rName = REALM_NAMES[pack.realm] ?? `Cảnh giới ${pack.realm}`;
-  const sName = STAGE_NAMES[pack.stage] ?? `Tầng ${pack.stage}`;
-  return `${foeName}, ${rName} ${sName}`;
+  return `${foeName}, ${realmName(undefined, pack.realm, pack.stage)}`;
 }
 
 /** Gom các bãi cùng loại quái & cảnh giới ở gần nhau thành một nhãn tại trung tâm cụm để bản đồ gọn, không lặp chữ. */
@@ -447,14 +446,17 @@ export function drawBigMap(): void {
     const dest = getZone(gate.to);
     const locked = checkGateNeed(gate.need) !== null;
     const destName = dest ? dest.name : gate.to;
+    // Bí Cảnh Môn (T28): ghi "Bí cảnh ...", xếp sau cùng; bản đồ nhỏ quá thì nhường chỗ
+    const secret = !!dest?.instance;
     pushLabel(
       `gate:${gate.id}`,
-      compact ? destName : `Tới ${destName}`,
+      secret ? `Bí cảnh ${destName}` : compact ? destName : `Tới ${destName}`,
       gate.x * scale,
       gate.y * scale,
-      1,
+      secret ? 6 : 1,
       locked ? '#ffb098' : MAP_COLORS.gate,
-      'below',
+      secret ? 'above' : 'below',
+      secret && compact,
     );
   }
 

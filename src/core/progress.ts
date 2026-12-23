@@ -1,0 +1,260 @@
+// Tu vi, cảnh giới, linh khí trong đan điền, món rơi và tầng ba mạch (docs/11). Chỉ luật, không vẽ.
+import {
+  DAN_DIEN_SHARE,
+  DIFF_TABLE,
+  DIRECT_SHARE,
+  DROP_BOSS,
+  DROP_PITY,
+  DROP_RATE,
+  EXP_NEED,
+  KILL_BASE,
+  KILL_KIND,
+  KILL_PACE,
+  KILL_STAGE_STEP,
+  MACH_CAP_PER_KY,
+  MACH_CAP_PER_REALM,
+  MACH_ITEM,
+  ORIGIN_RATE,
+  REFINE_ITEMS_PER_REALM,
+  ROOT_RATE,
+} from '../data/tu-vi';
+import type { ElementId, PathId, RegionId } from '../types';
+import { REGIONS } from '../data/regions';
+import { emit } from './events';
+import { rand } from './math';
+
+export type ItemKind = 'yeuDan' | 'tinhHuyet' | 'yeuHon';
+
+export interface Progress {
+  realm: number;
+  stage: number;
+  exp: number;
+  failStreak: number;
+  linhKhi: number;
+  items: { yeuDan: number; tinhHuyet: number; yeuHon: Partial<Record<ElementId, number>> };
+  mach: Record<PathId, number>;
+  dropPity: number;
+  /** Bí cảnh lệnh theo vùng (T28, docs/32) */
+  lenh: Partial<Record<RegionId, number>>;
+  /** số giây nhanh nhất mỗi bí cảnh đã qua */
+  secrets: Record<string, number>;
+}
+
+export const MAX_REALM = EXP_NEED.length;
+
+export function defaultProgress(): Progress {
+  return {
+    realm: 1,
+    stage: 1,
+    exp: 0,
+    failStreak: 0,
+    linhKhi: 0,
+    items: { yeuDan: 0, tinhHuyet: 0, yeuHon: {} },
+    mach: { linh: 0, the: 0, hon: 0 },
+    dropPity: 0,
+    lenh: {},
+    secrets: {},
+  };
+}
+
+export function cloneProgress(p: Progress): Progress {
+  return {
+    ...p,
+    items: { yeuDan: p.items.yeuDan, tinhHuyet: p.items.tinhHuyet, yeuHon: { ...p.items.yeuHon } },
+    mach: { ...p.mach },
+    lenh: { ...p.lenh },
+    secrets: { ...p.secrets },
+  };
+}
+
+/** Tiến trình của nhân vật đang chơi */
+export const prog: Progress = defaultProgress();
+
+export function setProgress(p: Progress) {
+  Object.assign(prog, cloneProgress(p));
+}
+
+/** Kỳ đánh số liền: Luyện Khí Sơ kỳ là 0, Độ Kiếp Viên mãn là 31 */
+export const kyIndex = (realm: number, stage: number) => (realm - 1) * 4 + (stage - 1);
+
+/** Hệ số chỉ số của người và quái */
+export const realmFactor = (realm: number, stage: number) => 2.2 ** (realm - 1) * (1 + 0.18 * (stage - 1));
+
+export const expNeed = (realm = prog.realm, stage = prog.stage) => EXP_NEED[realm - 1][stage - 1];
+
+/** Viên mãn đầy tu vi thì chờ đột phá (T03) */
+export const waitingBreakthrough = () => prog.stage == 4 && prog.exp >= expNeed();
+
+export const danDienCap = () => Math.round(expNeed() * DAN_DIEN_SHARE);
+
+/** Dòng trong bảng chênh lệch, d ngoài khoảng thì lấy đầu mút */
+export function diffRow(d: number) {
+  const k = Math.max(-4, Math.min(4, Math.round(d)));
+  return DIFF_TABLE.find((r) => r.d == k)!;
+}
+
+export type FoeClass = keyof typeof KILL_KIND;
+
+export interface KillInfo {
+  realm: number;
+  stage: number;
+  cls: FoeClass;
+  /** sinh lực và công đã nhân theo bãi */
+  scale?: number;
+}
+
+export interface Who {
+  org: string;
+  roots: number;
+}
+
+/** Chênh lệch kỳ giữa quái và người đang chơi */
+export const kyDiff = (k: KillInfo) => kyIndex(k.realm, k.stage) - kyIndex(prog.realm, prog.stage);
+
+/** Tu vi một con (chưa chia phần vào thẳng và linh khí) */
+export function killExp(k: KillInfo, who: Who): number {
+  const base = KILL_BASE[Math.min(k.realm, KILL_BASE.length) - 1] * (1 + KILL_STAGE_STEP * (k.stage - 1));
+  const org = ORIGIN_RATE[who.org]?.kill ?? 1;
+  return base * KILL_KIND[k.cls] * diffRow(kyDiff(k)).exp * ROOT_RATE[who.roots] * org * (k.scale ?? 1) * KILL_PACE;
+}
+
+/** Cộng tu vi; đủ thì lên kỳ, phần dư sang kỳ sau. Trả về số kỳ đã lên. */
+export function gainExp(n: number): number {
+  if (n <= 0) {
+    return 0;
+  }
+  prog.exp += n;
+  let ups = 0;
+  while (prog.exp >= expNeed()) {
+    if (prog.stage == 4) {
+      // Viên mãn: chờ đột phá, tu vi đứng yên
+      prog.exp = expNeed();
+      break;
+    }
+    prog.exp -= expNeed();
+    prog.stage++;
+    ups++;
+  }
+  if (ups) {
+    prog.linhKhi = Math.min(prog.linhKhi, danDienCap());
+    emit('levelup');
+  }
+  emit('progress');
+  return ups;
+}
+
+/** Cho linh khí vào đan điền. Trả về phần bay mất vì đầy. */
+export function addLinhKhi(n: number): number {
+  const cap = danDienCap();
+  const room = Math.max(0, cap - prog.linhKhi);
+  const put = Math.min(room, n);
+  prog.linhKhi += put;
+  emit('progress');
+  return n - put;
+}
+
+export const chosenPaths = (paths: PathId[]) => paths.filter((p) => p in MACH_ITEM);
+
+/** Món rơi khi một con chết: kind theo mạch đã chọn, ngẫu nhiên đều */
+export function rollDrops(k: KillInfo, paths: PathId[]): ItemKind[] {
+  const mul = diffRow(kyDiff(k)).drop;
+  if (mul <= 0 || !paths.length) {
+    return [];
+  }
+  const pick = (): ItemKind => MACH_ITEM[paths[Math.floor(rand(paths.length))]];
+  if (k.cls == 'trum') {
+    prog.dropPity = 0;
+    return Array.from({ length: DROP_BOSS }, pick);
+  }
+  const rate = (k.cls == 'tinhAnh' ? DROP_RATE.tinhAnh : DROP_RATE.thuong) * mul;
+  if (prog.dropPity >= DROP_PITY || rand() < rate) {
+    prog.dropPity = 0;
+    return [pick()];
+  }
+  prog.dropPity++;
+  return [];
+}
+
+export function addItem(kind: ItemKind, el?: ElementId | null) {
+  if (kind == 'yeuHon') {
+    const e = el ?? 'kim';
+    prog.items.yeuHon[e] = (prog.items.yeuHon[e] ?? 0) + 1;
+  } else {
+    prog.items[kind]++;
+  }
+  emit('progress');
+}
+
+export const itemCount = (kind: ItemKind) =>
+  kind == 'yeuHon' ? Object.values(prog.items.yeuHon).reduce((a, b) => a + (b ?? 0), 0) : prog.items[kind];
+
+function takeItems(kind: ItemKind, n: number) {
+  if (kind != 'yeuHon') {
+    prog.items[kind] -= n;
+    return;
+  }
+  // dùng Yêu hồn hệ nhiều nhất trước
+  let left = n;
+  const bag = prog.items.yeuHon;
+  while (left > 0) {
+    const el = (Object.keys(bag) as ElementId[]).sort((a, b) => (bag[b] ?? 0) - (bag[a] ?? 0))[0];
+    bag[el]!--;
+    if (!bag[el]) {
+      delete bag[el];
+    }
+    left--;
+  }
+}
+
+export const machTotal = () => prog.mach.linh + prog.mach.the + prog.mach.hon;
+
+/** Tổng tầng tối đa của ba mạch ở kỳ hiện tại */
+export const machCap = () => MACH_CAP_PER_KY * (kyIndex(prog.realm, prog.stage) + 1) + MACH_CAP_PER_REALM * (prog.realm - 1);
+
+/** Mỗi tầng tốn số món bằng bậc cảnh giới */
+export const refineCost = () => REFINE_ITEMS_PER_REALM * prog.realm;
+
+export function canRefine(path: PathId, paths: PathId[]): boolean {
+  return paths.includes(path) && machTotal() < machCap() && itemCount(MACH_ITEM[path]) >= refineCost();
+}
+
+/** Luyện một tầng (không kiểm thiền; thien.ts kiểm) */
+export function refineOnce(path: PathId, paths: PathId[]): boolean {
+  if (!canRefine(path, paths)) {
+    return false;
+  }
+  takeItems(MACH_ITEM[path], refineCost());
+  prog.mach[path]++;
+  emit('mach');
+  emit('progress');
+  return true;
+}
+
+/** Linh khí luyện hóa thành tu vi. Trả về phần đã dùng. */
+export function absorbLinhKhi(n: number): number {
+  if (waitingBreakthrough()) {
+    return 0;
+  }
+  const used = Math.min(prog.linhKhi, n);
+  if (used <= 0) {
+    return 0;
+  }
+  prog.linhKhi -= used;
+  gainExp(used);
+  return used;
+}
+
+/** Chia tu vi của một con: phần vào thẳng và phần thành linh khí */
+export function splitKill(exp: number) {
+  return { direct: exp * DIRECT_SHARE, linhKhi: exp * (1 - DIRECT_SHARE) };
+}
+
+/** Bí cảnh lệnh (T28) */
+export const lenhCount = (r: RegionId) => prog.lenh[r] ?? 0;
+
+export function addLenh(r: RegionId, n = 1) {
+  prog.lenh[r] = lenhCount(r) + n;
+  emit('progress');
+}
+
+export const lenhName = (r: RegionId) => `Bí cảnh lệnh ${REGIONS[r].dl.replace(' Đại Lục', '')}`;

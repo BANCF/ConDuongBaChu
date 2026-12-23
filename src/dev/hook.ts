@@ -5,9 +5,11 @@ import { emit } from '../core/events';
 import { spawnFoe } from '../core/foes';
 import { keys } from '../core/input';
 import { enterZone } from '../core/packs';
+import { addLinhKhi, prog } from '../core/progress';
 import { skillSlots } from '../core/rules';
 import { build, game, setRunning, startMode } from '../core/state';
 import { stepGame } from '../core/step';
+import { isMeditating, startThien, stopThien } from '../core/thien';
 import { world } from '../core/world';
 import { getFolkLivePositions } from '../render/dan-lang';
 import {
@@ -43,6 +45,13 @@ export function expose() {
     get world() {
       return world;
     },
+    get prog() {
+      return prog;
+    },
+    addLinhKhi,
+    isMeditating,
+    startThien,
+    stopThien,
     setBuild: (b: any) => Object.assign(build, b),
     startMode,
     emit,
