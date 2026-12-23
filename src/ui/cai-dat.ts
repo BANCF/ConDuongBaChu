@@ -1,0 +1,153 @@
+// Cài đặt (docs/31): thay bảng Tạm dừng. Ba thẻ Chung, Phím, Khác; Chơi tiếp và Về chọn nhân vật luôn ở dưới.
+import { setSoundOn, soundOn } from '../core/audio';
+import { $ } from '../core/env';
+import { autoAim, setAutoAim, setRunning } from '../core/state';
+import { getZoomLevel, getZoomOptions, setZoomLevel, type ZoomLevel } from '../render/view';
+
+export type SettingsTab = 'chung' | 'phim' | 'khac';
+
+export interface SettingsOptions {
+  /** dòng dưới tiêu đề: đạo hiệu, vũ khí, cảnh báo lưu */
+  line: string;
+  /** các nút trong thẻ Khác */
+  extra: [string, () => void][];
+  onResume: () => void;
+  onSwitchCharacter: () => void;
+}
+
+const KEYS: [string, string][] = [
+  ['WASD', 'Di chuyển'],
+  ['J, chuột trái', 'Đánh, giữ để ra hết chuỗi đòn'],
+  ['K, chuột phải', 'Trọng kích: giữ để tụ, thả để đánh'],
+  ['Lướt rồi J', 'Đòn sau lướt'],
+  ['1 đến 6', 'Chiêu: khởi, nối, hợp, xuất thân'],
+  ['Phím cách', 'Lướt né'],
+  ['Q', 'Đổi vũ khí, khí ấn cũ bắn ra'],
+  ['H', 'Hồi sinh lực'],
+  ['E', 'Nói chuyện'],
+  ['C', 'Bảng nhân vật'],
+  ['M', 'Bản đồ lớn'],
+  ['- / =', 'Thu xa hoặc phóng gần khung hình'],
+  ['Esc', 'Đóng bảng hoặc mở Cài đặt'],
+];
+
+const TABS: [SettingsTab, string][] = [
+  ['chung', 'Chung'],
+  ['phim', 'Phím'],
+  ['khac', 'Khác'],
+];
+
+let current: SettingsOptions | null = null;
+let tab: SettingsTab = 'chung';
+
+const onOff = (v: boolean) => (v ? 'Bật' : 'Tắt');
+
+function bodyHtml(t: SettingsTab): string {
+  if (t == 'phim') {
+    return `<dl id="keys">${KEYS.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+  }
+  if (t == 'khac') {
+    const extra = current?.extra ?? [];
+    return `<div class="btns">${extra.map((q, i) => `<button type="button" class="big alt" data-x="${i}">${q[0]}</button>`).join('')}<button type="button" class="big alt" id="optCred">Nguồn hình, âm thanh và giấy phép</button></div>`;
+  }
+  const touch = document.body.classList.contains('touch');
+  const zoom = getZoomLevel();
+  return `<div class="opt-list">${
+    touch
+      ? ''
+      : `<div class="opt-row"><span>Tự ngắm</span><button type="button" class="opt-sw" id="optAim" aria-pressed="${autoAim}">${onOff(autoAim)}</button></div>`
+  }<div class="opt-row"><span>Âm thanh</span><button type="button" class="opt-sw" id="optSnd" aria-pressed="${soundOn}">${onOff(soundOn)}</button></div></div><div id="zoomRow"><span class="zoom-label">Khung hình</span><div class="zoom-btns" role="group" aria-label="Mức khung hình">${getZoomOptions()
+    .map(
+      (o) =>
+        `<button type="button" class="zoom-btn" data-zoom="${o.level}" aria-pressed="${o.level === zoom}">${o.label}</button>`,
+    )
+    .join('')}</div></div>`;
+}
+
+function wireBody(box: HTMLElement) {
+  const aim = box.querySelector('#optAim') as HTMLButtonElement | null;
+  if (aim) {
+    aim.onclick = () => {
+      setAutoAim(!autoAim);
+      aim.textContent = onOff(autoAim);
+      aim.setAttribute('aria-pressed', String(autoAim));
+    };
+  }
+  const snd = box.querySelector('#optSnd') as HTMLButtonElement | null;
+  if (snd) {
+    snd.onclick = () => {
+      setSoundOn(!soundOn);
+      snd.textContent = onOff(soundOn);
+      snd.setAttribute('aria-pressed', String(soundOn));
+    };
+  }
+  box.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((btn) => {
+    btn.onclick = () => {
+      const lv = btn.dataset.zoom as ZoomLevel | undefined;
+      if (!lv) {
+        return;
+      }
+      setZoomLevel(lv);
+      const cur = getZoomLevel();
+      box.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.zoom === cur));
+      });
+    };
+  });
+  box.querySelectorAll<HTMLButtonElement>('[data-x]').forEach((btn) => {
+    btn.onclick = () => current?.extra[+btn.dataset.x!]?.[1]();
+  });
+  const cred = box.querySelector('#optCred') as HTMLButtonElement | null;
+  if (cred) {
+    cred.onclick = () => ($('#cred') as HTMLDialogElement).showModal();
+  }
+}
+
+function showTab(t: SettingsTab) {
+  tab = t;
+  const o = $('#ov') as HTMLElement;
+  o.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => {
+    const on = b.dataset.tab === t;
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+  });
+  const body = o.querySelector('#setBody') as HTMLElement;
+  body.innerHTML = bodyHtml(t);
+  wireBody(body);
+}
+
+export function isSettingsOpen(): boolean {
+  return !!current && !$('#ov').hidden;
+}
+
+export function openSettings(opts: SettingsOptions, start: SettingsTab = tab) {
+  current = opts;
+  setRunning(false);
+  const o = $('#ov') as HTMLElement;
+  o.hidden = false;
+  o.firstElementChild.innerHTML = `<h2>Cài đặt</h2><p>${opts.line}</p><div class="set-tabs" role="tablist" aria-label="Các thẻ cài đặt">${TABS.map(
+    ([id, n]) => `<button type="button" role="tab" data-tab="${id}" aria-controls="setBody">${n}</button>`,
+  ).join(
+    '',
+  )}</div><div id="setBody" role="tabpanel"></div><div class="btns set-foot"><button type="button" class="big" id="optResume">Chơi tiếp</button><button type="button" class="big alt" id="optLeave">Về chọn nhân vật</button></div>`;
+  o.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => {
+    b.onclick = () => showTab(b.dataset.tab as SettingsTab);
+    b.onkeydown = (e) => {
+      if (e.code != 'ArrowLeft' && e.code != 'ArrowRight') {
+        return;
+      }
+      const i = TABS.findIndex(([id]) => id === tab);
+      const next = TABS[(i + (e.code == 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length][0];
+      showTab(next);
+      (o.querySelector(`[data-tab="${next}"]`) as HTMLButtonElement).focus();
+    };
+  });
+  ($('#optResume') as HTMLButtonElement).onclick = () => current?.onResume();
+  ($('#optLeave') as HTMLButtonElement).onclick = () => current?.onSwitchCharacter();
+  showTab(start);
+  ($('#optResume') as HTMLButtonElement).focus({ preventScroll: true });
+}
+
+export function closeSettings() {
+  current = null;
+}

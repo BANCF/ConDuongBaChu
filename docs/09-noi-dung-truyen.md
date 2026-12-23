@@ -17,6 +17,7 @@ Cột "Nguồn" dùng ba chữ:
 - Bỏ toàn bộ nội dung 18+.
 - Lúc tạo nhân vật chọn: đại lục, xuất thân, đại đạo, linh căn, và ngoại hình (giới tính, dáng, màu tóc, màu áo, màu da). Yêu tu chọn thêm bản thể. Vũ khí và mọi thứ khác chơi mới có. Thầy chốt phần ngoại hình ngày 22/12/2026, xem mục dưới.
 - Tên vũ khí dùng từ Hán Việt: ý cảnh, uy lực, loại binh khí. Ví dụ Thái Hư Lưu Quang Kiếm.
+- **Thầy chốt ngày 23/12/2026:** cảnh giới một thang, Luyện Khí tới Độ Kiếp, mỗi đại cảnh giới 4 kỳ (Sơ kỳ, Trung kỳ, Hậu kỳ, Viên mãn). Thể tu giữ thang riêng về tên (Nhất Chuyển tới Bát Chuyển), cùng bậc thì cùng sức mạnh; tên theo đại đạo đầu tiên của nhân vật. Không cộng điểm tự do: lên kỳ được điểm đạo, cộng vào các mạch Linh, Thể, Hồn đã chọn (T02).
 
 ## Ngoại hình và bản thể
 

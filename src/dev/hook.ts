@@ -1,6 +1,7 @@
 // Cửa sổ window.T cho bài test hình ảnh và để thử nhanh trong Console khi chạy npm run dev.
 import { IMAGES, WATER_MASK } from '../assets';
 import { seedSeals } from '../combat/seals';
+import { emit } from '../core/events';
 import { spawnFoe } from '../core/foes';
 import { keys } from '../core/input';
 import { enterZone } from '../core/packs';
@@ -44,6 +45,7 @@ export function expose() {
     },
     setBuild: (b: any) => Object.assign(build, b),
     startMode,
+    emit,
     enterZone,
     setRunning,
     stepGame,

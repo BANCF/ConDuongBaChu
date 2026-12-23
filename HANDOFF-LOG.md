@@ -17,6 +17,16 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-23, T22 (bảng nhân vật, gom nút vào Cài đặt), Claude, Chờ duyệt
+- Nhánh `viec/T22-bang-nhan-vat`, tách từ `main` sau khi gộp T15 và T13A (`6f6b532`).
+- Đã làm: bảng nhân vật mở bằng phím C, ô đạo hiệu trên thanh máu hoặc nút Nhân vật (`src/ui/nhan-vat.ts`, `src/core/char-sheet.ts`); tên cảnh giới theo đại đạo đầu, Thể tu giữ thang Chuyển (`src/data/realms.ts`); hàng nút góc phải trên còn Nhân vật, Túi đồ, Nhiệm vụ, Cài đặt, có biểu tượng (`src/ui/menu-bar.ts`); bỏ ba nút Tự ngắm, Âm, Tạm dừng, đưa vào Cài đặt ba thẻ Chung, Phím, Khác (`src/ui/cai-dat.ts`); số quái hạ trong thế giới giờ được lưu, không đếm trùng (`src/core/kill-tally.ts`).
+- Điện thoại: thầy chốt chơi ngang. Ngang thì hàng nút chỉ còn biểu tượng, Cài đặt thu gọn và hàng Chơi tiếp luôn thấy. Dọc vẫn chơi được: hàng nút gập vào nút Mục, lúc vào trận hiện dòng "Xoay ngang màn hình để chơi" tự mờ sau 7 giây.
+- Kiểm: `kiem-tra` 219/219, `can-bang` 5/5 không đổi, `test:hinh` 50 đạt 2 bỏ qua (thêm `nhan-vat.spec.ts` 7 bài). Bài cũ sửa theo giao diện mới: tiêu đề "Tạm dừng" thành "Cài đặt", thêm `#bWho` vào kiểm đè nút, điện thoại dọc phải chạm Mục trước khi chạm Cài đặt. Không nới khung số nào. Ảnh 3 cỡ ở `BUILD/Conduongbachu/anh-T22/`, ngoài kho.
+- Tự quyết định: chuyển hàm `realmName` sang `core/` vì luật kiến trúc cấm hàm trong `data/`; thêm `emit` vào `window.T` để bài kiểm giả bị đánh.
+- Sửa sau khi thầy xem: bảng nhân vật thành cột dọc sát cạnh trái, chỉ số chia nhóm Tấn công, Phòng thủ, Hồi phục, ba ô mạch có nút cộng điểm đạo (tắt), ô linh căn tô màu. Máy tính bị đánh vẫn để mở. `test:hinh` chạy lại 50 đạt 2 bỏ qua.
+- Chưa kiểm: điện thoại thật, Safari.
+- Đề xuất, chờ thầy: sau khi duyệt thì viết lại gói việc T02 (tu vi, điểm đạo); bản cài lên điện thoại (PWA khóa ngang) làm thành việc riêng.
+
 ## 2026-12-23, T15 (đợt 1: đặt tên, khóa nhân vật, tay không), Claude, Chờ duyệt
 - Thầy bảo kéo phần này lên làm sớm, trước T13, T07, T08. Nhánh `viec/T15-tao-nhan-vat`, tách từ T20 đợt 3 (`1bb4579`).
 - Đã làm:

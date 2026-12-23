@@ -55,6 +55,8 @@ Lên một đại cảnh giới thì mạnh gấp 2,2 lần; lên một kỳ th�
 | 14 | Tiên Tôn | Thể Tôn | Yêu Tôn |
 | 15 | Tiên Đế | Thể Đế | Yêu Đế |
 
+Thầy chốt ngày 23/12/2026: bản đầu đi tới bậc 8. Linh tu và Thể tu là **cùng một bậc, cùng sức mạnh**, chỉ khác tên; nhân vật hiện tên theo đại đạo đầu tiên. Hồn tu dùng tên Linh tu. Sức mạnh chia vào ba mạch Linh, Thể, Hồn bằng điểm đạo, xem [31](31-viec-T22-bang-nhan-vat.md).
+
 Bậc 1–12 chia Sơ kỳ, Trung kỳ, Hậu kỳ, Viên mãn. Bậc 13–15 chia Giả, Đại, Địa, Thiên. Wiki độc giả còn nhắc Thánh Cảnh và Đạo Cảnh ở phần sau, nên cần hỏi tác giả thang đầy đủ.
 
 ### Chỉ số gốc trước khi tính đại đạo và xuất thân
