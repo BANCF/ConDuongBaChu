@@ -222,8 +222,8 @@ test('bot đi đủ mọi cổng từ thôn tới nhai rồi về, không kẹt;
   await walkWaypoints(
     page,
     [
-      [360, 430],
-      [360, 495],
+      [550, 740],
+      [550, 825],
     ],
     16,
   );
@@ -384,7 +384,7 @@ for (const s of SCREENS) {
       // Ảnh 4: Bạch Hổ Nhai
       await page.evaluate(() => {
         const T = (window as any).T;
-        T.enterZone('bt_nhai', null, '', { x: 360, y: 390 });
+        T.enterZone('bt_nhai', null, '', { x: 550, y: 500 });
       });
       await waitZoneReady(page, 'bt_nhai');
       await page.screenshot({ path: info.outputPath('bt-nhai.png') });
@@ -434,8 +434,8 @@ for (const s of SCREENS) {
           },
           {
             zone: 'bt_nhai',
-            player: { x: 360, y: 440 },
-            sign: { x: 305, y: 455 },
+            player: { x: 550, y: 770 },
+            sign: { x: 495, y: 780 },
             zoneName: 'Bạch Hổ Nhai',
             destText: 'Băng Phách Động',
             expectInStick: true,

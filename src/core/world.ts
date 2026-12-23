@@ -1,5 +1,5 @@
 // Sinh bản đồ, vật cản, nước và va chạm.
-import type { Point, RegionId, World, Zone, ZoneId } from '../types';
+import type { Point, RegionId, SpatialGrid, World, Zone, ZoneId } from '../types';
 import { WATER_MASK } from '../assets';
 import { clamp } from './math';
 import { build } from './state';
@@ -13,7 +13,13 @@ const HOUSE_SPRITES = new Set([
   'p/tteahouse',
   'p/tinn',
   'p/thut',
+  'p/thut_tuyet',
+  'p/thut_nau',
+  'p/thut_xam',
   'p/thome',
+  'p/thome_nau',
+  'p/thome_xam',
+  'p/thome_do',
   'p/tbarn',
   'p/tstable',
   'p/ttavern',
@@ -36,20 +42,61 @@ const STALL_SPRITES = new Set(['p/tfood', 'p/tfish', 'p/tcloth', 'p/tawning', 'p
 
 const SWAY_SPRITES = new Set(['p/vbanner', 'p/vlantern']);
 
-const CHIMNEY_SPRITES = new Set(['p/thut', 'p/thome', 'p/tinn', 'p/tsmith', 'p/tteahouse', 'p/ttavern']);
+const CHIMNEY_SPRITES = new Set([
+  'p/thut',
+  'p/thut_tuyet',
+  'p/thut_nau',
+  'p/thut_xam',
+  'p/thome',
+  'p/thome_nau',
+  'p/thome_xam',
+  'p/thome_do',
+  'p/tinn',
+  'p/tsmith',
+  'p/tteahouse',
+  'p/ttavern',
+]);
 
 const TREE_SPRITES = new Set([
   'p/fir',
+  'p/fir_nho',
+  'p/fir_to',
   'p/snag',
   'p/pear',
   'p/bamboo',
   'p/pine',
+  'p/pine_nho',
   'p/banyan',
   'p/maple',
   'p/peach',
   'p/willow',
   'p/ginkgo',
 ]);
+
+const GLOW_FLORA_SPRITES = new Set(['p/mushroom', 'p/lingzhi', 'p/moss']);
+
+const GRID_CELL = 128;
+
+function buildSpatialGrid(w: number, h: number, props: any[], deco: any[], water: any[]): SpatialGrid {
+  const cols = Math.max(1, Math.ceil(w / GRID_CELL));
+  const rows = Math.max(1, Math.ceil(h / GRID_CELL));
+  const total = cols * rows;
+  const gProps: any[][] = Array.from({ length: total }, () => []);
+  const gDeco: any[][] = Array.from({ length: total }, () => []);
+  const gWater: any[][] = Array.from({ length: total }, () => []);
+  const putInto = (arr: any[], buckets: any[][]) => {
+    for (let i = 0; i < arr.length; i++) {
+      const o = arr[i];
+      const cx = clamp(Math.floor(o.x / GRID_CELL), 0, cols - 1);
+      const cy = clamp(Math.floor(o.y / GRID_CELL), 0, rows - 1);
+      buckets[cy * cols + cx].push(o);
+    }
+  };
+  putInto(props, gProps);
+  putInto(deco, gDeco);
+  putInto(water, gWater);
+  return { cell: GRID_CELL, cols, rows, props: gProps, deco: gDeco, water: gWater };
+}
 
 export const getZone = (id: ZoneId): Zone | undefined => BANG_THIEN_ZONES[id];
 
@@ -250,6 +297,7 @@ export function buildMap(zone?: Zone) {
   // nước chặn đường đi
   world.wet = (x, y) => isW(toPxX(x) | 0, toPxY(y) | 0);
   world.block = build.reg != 'tuyet';
+  world.grid = buildSpatialGrid(w, h, world.props, world.deco, world.water);
 }
 
 function buildZoneMap(zone: Zone) {
@@ -303,11 +351,22 @@ function buildZoneMap(zone: Zone) {
       y: pr.y,
       r: pr.r,
     };
+    if (pr.fx) {
+      entry.fx = true;
+    }
     if (pr.f === 'p/lamp' || pr.f === 'p/vlantern' || pr.f === 'p/vcamp') {
       entry.l = 1;
+      if (!isDark || pr.light) {
+        entry.dyn = 1;
+      }
     } else if (isDark && pr.f === 'p/quartz') {
-      // Trong Băng Phách Động, cụm tinh thạch là nguồn sáng băng lam chính
+      // Trong Băng Phách Động, phần lớn tinh thạch dùng quầng vẽ sẵn + glow; chỉ vài cụm lớn (light: true) dùng đèn động WebGL
       entry.l = 2;
+      if (pr.light) {
+        entry.dyn = 1;
+      }
+    } else if (isDark && GLOW_FLORA_SPRITES.has(pr.f)) {
+      entry.l = 3;
     }
     if (HOUSE_SPRITES.has(pr.f)) {
       entry.big = 1;
@@ -382,7 +441,7 @@ function buildZoneMap(zone: Zone) {
         return true;
       }
     }
-    if (zone.id === 'bt_thon' && lx >= 270 && lx <= 400 && ly >= 642 && ly <= 754) {
+    if (zone.id === 'bt_thon' && lx >= 246 && lx <= 354 && ly >= 642 && ly <= 758) {
       return true;
     }
     for (const npc of zone.npcs ?? []) {
@@ -408,24 +467,26 @@ function buildZoneMap(zone: Zone) {
   const borderPool = isDark ? ['boulder', 'icicle', 'quartz', 'cairn'] : r.tree;
   const perimRatio = (w + h) / (720 + 560);
   const maxBorder = zone.props.length + Math.round(135 * perimRatio);
-  // cây và đá viền sinh dọc rìa khu, không đè lên đường, cổng, nhà, bãi quái
-  for (let k = 0; k < Math.round(1600 * perimRatio) && world.props.length < maxBorder; k++) {
-    const X = q() * worldW;
-    const Y = 60 + q() * (worldH - 40);
-    const ed = Math.max(Math.abs(X - cx) - playW / 2, Math.abs(Y - cy) - playH / 2);
-    if (ed < -26 || wet(X, Y)) {
-      continue;
-    }
-    const lx = (X - PAD_X) / UNIT;
-    const ly = (Y - PAD_Y) / UNIT;
-    if (blocked(lx, ly)) {
-      continue;
-    }
-    if (far(X, Y, ed < 20 ? 54 : 46)) {
-      put(pick(borderPool), X, Y, ed < 8 ? (isDark ? 11 : 8) : 0, {
-        t: isDark ? 0 : 1,
-        fx: q() < 0.5,
-      });
+  // cây và đá viền sinh dọc rìa khu, không đè lên đường, cổng, nhà, bãi quái (Bạch Hổ Nhai là mỏm núi đá nên không rải cây viền)
+  if (zone.id !== 'bt_nhai') {
+    for (let k = 0; k < Math.round(1600 * perimRatio) && world.props.length < maxBorder; k++) {
+      const X = q() * worldW;
+      const Y = 60 + q() * (worldH - 40);
+      const ed = Math.max(Math.abs(X - cx) - playW / 2, Math.abs(Y - cy) - playH / 2);
+      if (ed < -26 || wet(X, Y)) {
+        continue;
+      }
+      const lx = (X - PAD_X) / UNIT;
+      const ly = (Y - PAD_Y) / UNIT;
+      if (blocked(lx, ly)) {
+        continue;
+      }
+      if (far(X, Y, ed < 20 ? 54 : 46)) {
+        put(pick(borderPool), X, Y, ed < 8 ? (isDark ? 11 : 8) : 0, {
+          t: isDark ? 0 : 1,
+          fx: q() < 0.5,
+        });
+      }
     }
   }
   const smallDeco = r.deco.filter((d) => !BIG_DECO.has(d));
@@ -460,6 +521,7 @@ function buildZoneMap(zone: Zone) {
   }
   world.wet = (x, y) => isW(toPxX(x) | 0, toPxY(y) | 0);
   world.block = true;
+  world.grid = buildSpatialGrid(w, h, world.props, world.deco, world.water);
 }
 
 export const BIG_DECO = new Set([

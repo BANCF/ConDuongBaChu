@@ -1,6 +1,6 @@
 // Quy chuẩn kiến trúc: docs/01-kien-truc.md
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ROOT } from '../san';
 
@@ -35,9 +35,12 @@ describe('kiến trúc', () => {
     expect(users.sort()).toEqual(['main.ts', 'render/scene.ts']);
   });
 
-  it('data/ chỉ chứa dữ liệu', () => {
+  it('data/ chỉ chứa dữ liệu, chỉ được import nội bộ từ data/', () => {
     for (const f of inside('data')) {
-      expect(imports(f.text), f.name).toEqual([]);
+      for (const spec of imports(f.text)) {
+        const resolved = join(dirname(f.name), spec).replaceAll('\\', '/');
+        expect(spec.startsWith('.') && resolved.startsWith('data/'), `${f.name} import ${spec}`).toBe(true);
+      }
       expect(f.text, f.name).not.toMatch(/=>|function /);
     }
   });

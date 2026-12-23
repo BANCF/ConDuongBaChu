@@ -15,8 +15,10 @@ import { open, run } from '../san';
 describe('T20 đợt 1: ba mức khung hình', () => {
   const thonBgW = worldPxW(BANG_THIEN_ZONES.bt_thon.w); // 2560
   const thonBgH = worldPxH(BANG_THIEN_ZONES.bt_thon.h); // 2048
-  const nhaiBgW = worldPxW(BANG_THIEN_ZONES.bt_nhai.w); // 1536
-  const nhaiBgH = worldPxH(BANG_THIEN_ZONES.bt_nhai.h); // 1248
+  const smallBgW = worldPxW(720); // 1536 (cỡ sân đấu cũ)
+  const smallBgH = worldPxH(560); // 1248
+  const nhaiBgW = worldPxW(BANG_THIEN_ZONES.bt_nhai.w); // 2144 (1100 x 900 mới)
+  const nhaiBgH = worldPxH(BANG_THIEN_ZONES.bt_nhai.h); // 1792
 
   it('tính đúng 3 mức Gần / Vừa / Xa theo bảng docs/30', () => {
     // 1920x1080 dpr 1 ở thôn: z = 3 -> Gần 3, Vừa 2, Xa 1
@@ -38,26 +40,29 @@ describe('T20 đợt 1: ba mức khung hình', () => {
     expect(resolveZoom(1170, 2532, true, 'vua', thonBgW, thonBgH).zoom).toBe(3);
   });
 
-  it('gộp mức trùng số nguyên trên 1280x800 và tự nâng mức phóng ở Bạch Hổ Nhai để không lộ mép nền', () => {
+  it('gộp mức trùng số nguyên trên 1280x800, tự nâng mức phóng khi nền nhỏ và khớp cỡ mới của Bạch Hổ Nhai', () => {
     // 1280x800 dpr 1: z = 2, Gần = 2 và Vừa = 2 gộp làm một -> chỉ 2 mức 2 và 1
     expect(calcBaseZoom(1280, 800, false)).toBe(2);
     expect(computeZoomOptions(1280, 800, false, thonBgW, thonBgH).map((o) => o.zoom)).toEqual([2, 1]);
 
-    // Bạch Hổ Nhai (1536x1248) ở 1920x1080 mức xa: zoom 1 cho viewW 1920 > 1536 -> phải nâng lên 2
-    expect(minZoomToFitBg(1920, 1080, nhaiBgW, nhaiBgH)).toBe(2);
-    const nhaiDesktop = computeZoomOptions(1920, 1080, false, nhaiBgW, nhaiBgH);
-    expect(nhaiDesktop.map((o) => o.zoom)).toEqual([3, 2]);
+    // Nền nhỏ 1536x1248: 1920x1080 mức xa phải nâng lên 2, 390x844 dpr 3 mức xa phải nâng lên 3
+    expect(minZoomToFitBg(1920, 1080, smallBgW, smallBgH)).toBe(2);
+    expect(computeZoomOptions(1920, 1080, false, smallBgW, smallBgH).map((o) => o.zoom)).toEqual([3, 2]);
+    expect(minZoomToFitBg(1170, 2532, smallBgW, smallBgH)).toBe(3);
+    expect(computeZoomOptions(1170, 2532, true, smallBgW, smallBgH).map((o) => o.zoom)).toEqual([4, 3]);
+
+    // Bạch Hổ Nhai cỡ mới 1100x900 (2144x1792): 1920x1080 đủ cả 3 mức [3,2,1], 390x844 dpr 3 đủ [4,3,2], không lộ mép
+    expect(minZoomToFitBg(1920, 1080, nhaiBgW, nhaiBgH)).toBe(1);
+    expect(computeZoomOptions(1920, 1080, false, nhaiBgW, nhaiBgH).map((o) => o.zoom)).toEqual([3, 2, 1]);
     const xaDesktop = resolveZoom(1920, 1080, false, 'xa', nhaiBgW, nhaiBgH);
-    expect(xaDesktop.zoom).toBe(2);
+    expect(xaDesktop.zoom).toBe(1);
     expect(Math.ceil(1920 / xaDesktop.zoom)).toBeLessThanOrEqual(nhaiBgW);
     expect(Math.ceil(1080 / xaDesktop.zoom)).toBeLessThanOrEqual(nhaiBgH);
 
-    // Bạch Hổ Nhai (1536x1248) ở điện thoại dọc 390x844 dpr 3 (1170x2532) mức xa: zoom 2 cho viewH 1266 > 1248 -> phải nâng lên 3
-    expect(minZoomToFitBg(1170, 2532, nhaiBgW, nhaiBgH)).toBe(3);
-    const nhaiPhone = computeZoomOptions(1170, 2532, true, nhaiBgW, nhaiBgH);
-    expect(nhaiPhone.map((o) => o.zoom)).toEqual([4, 3]);
+    expect(minZoomToFitBg(1170, 2532, nhaiBgW, nhaiBgH)).toBe(2);
+    expect(computeZoomOptions(1170, 2532, true, nhaiBgW, nhaiBgH).map((o) => o.zoom)).toEqual([4, 3, 2]);
     const xaPhone = resolveZoom(1170, 2532, true, 'xa', nhaiBgW, nhaiBgH);
-    expect(xaPhone.zoom).toBe(3);
+    expect(xaPhone.zoom).toBe(2);
     expect(Math.ceil(1170 / xaPhone.zoom)).toBeLessThanOrEqual(nhaiBgW);
     expect(Math.ceil(2532 / xaPhone.zoom)).toBeLessThanOrEqual(nhaiBgH);
   });

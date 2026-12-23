@@ -222,7 +222,7 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
   for (const [zId, pos, file] of [
     ['bt_nguyen', { x: 645, y: 530 }, 'tuyet-nguyen-vua-1920x1080.png'],
     ['bt_dong', { x: 480, y: 410 }, 'dong-vua-1920x1080.png'],
-    ['bt_nhai', { x: 360, y: 390 }, 'nhai-vua-1920x1080.png'],
+    ['bt_nhai', { x: 550, y: 500 }, 'nhai-vua-1920x1080.png'],
   ] as const) {
     await page.evaluate(
       ({ id, p }) => {
@@ -242,11 +242,11 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
     await expect(page.locator('#ov')).toBeHidden();
   }
 
-  // Kiểm Bạch Hổ Nhai (1536x1248) ở 1920x1080 khi chọn mức xa: zoom phải giữ >= 2, không lộ mép
+  // Kiểm Bạch Hổ Nhai (cỡ mới 1100x900 = 2144x1792) ở 1920x1080 mức xa: zoom 1 vừa khít không lộ mép
   await page.evaluate(() => (window as any).T.setZoomLevel('xa'));
   await page.waitForTimeout(150);
   const nhaiXa = await expectNoBgEdgeExposed(page, '1920 bt_nhai xa');
-  expect(nhaiXa.zoom).toBe(2);
+  expect(nhaiXa.zoom).toBe(1);
 
   // Quay về thôn: mức ưa thích vẫn là 'xa' -> zoom phải về 1, không lộ mép ở cả 4 góc
   await page.evaluate(() => (window as any).T.enterZone('bt_thon', null, '', { x: 80, y: 90 }));
@@ -582,11 +582,11 @@ test.describe('dien-thoai-doc 390x844 dpr 3: khung hình mức xa ở Bạch H�
     await page.getByRole('button', { name: 'Chơi tiếp' }).tap();
     await expect(page.locator('#ov')).toBeHidden();
 
-    // Sang Bạch Hổ Nhai (1536x1248) khi đang ở mức Xa: phải tự nâng lên zoom 3 để không lộ mép dọc
-    await page.evaluate(() => (window as any).T.enterZone('bt_nhai', null, '', { x: 360, y: 490 }));
+    // Sang Bạch Hổ Nhai (2144x1792) khi đang ở mức Xa trên 390x844 dpr 3: zoom 2 vừa khít không lộ mép
+    await page.evaluate(() => (window as any).T.enterZone('bt_nhai', null, '', { x: 550, y: 770 }));
     await waitZoneReady(page, 'bt_nhai', 200, false);
     const stNhai = await expectNoBgEdgeExposed(page, '390x844 dpr3 bt_nhai xa');
-    expect(stNhai.zoom).toBe(3);
+    expect(stNhai.zoom).toBe(2);
 
     // Quay về thôn, bấm nút "Bản đồ" -> hiện bản đồ nhỏ -> chạm bản đồ nhỏ -> mở bản đồ lớn
     await page.evaluate(() => (window as any).T.enterZone('bt_thon', null));

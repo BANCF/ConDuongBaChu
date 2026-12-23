@@ -4,7 +4,7 @@ import type { ElementId, Hero } from '../types';
 import { reducedMotion } from '../core/env';
 import { TAU, clamp } from '../core/math';
 import { build, game } from '../core/state';
-import { AURA_STYLE, DRAGON_COUNT } from '../data/aura';
+import { AURA_ENABLED, AURA_STYLE, DRAGON_COUNT } from '../data/aura';
 import { ELEMENTS } from '../data/elements';
 import { DEPTH_TOP, UNIT, drawSprite, gfx, toPxY } from './view';
 
@@ -164,6 +164,9 @@ function drawQi(p: Hero, a0: number) {
 }
 
 export function drawAura(p: Hero) {
+  if (!AURA_ENABLED) {
+    return;
+  }
   tick();
   const k = aura.heat;
   if (k < 0.02 || p.dead) {

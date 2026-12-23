@@ -9,8 +9,8 @@ Mọi file trong `public/assets/` phải có tên ở đây ✔. Không có dòn
 | `atlas.png`, `atlas.json` | Đóng gói từ [Jade Pass](https://github.com/Wanghl-WHU/JadePass-Godot), bản `902be87` ngày 18/12/2026: ghép vũ khí vào tay, đổi màu theo xuất thân và 8 linh căn; nhà, quầy chợ, sân khấu, chòi canh và công trình làng từ `jade-pass/town/` (`home`, `hut`, `inn`, `smith`, `barn`, `tavern`, `teahouse`, `stable`, `awning`, `cloth`, `fish`, `food`, `stage`, `lookout`, `fort`, `wall`, ...) và `jade-pass/village/` (`dock`, `sign`, `well`, `plank`, `basket`, `bench`, `cart`, `hay`, `mill`, `table`, `wheel`, ...); 16 dân làng từ `jade-pass/locals/` (`n/0`..`n/15`) và 25 thú từ `jade-pass/spirits/` (`s/0`..`s/24`). Mũi tên, tia đâm, quầng sáng, bóng do `dong-goi-atlas.py` tự vẽ. Hư ảnh rồng và khí tức do `rong.py` tự vẽ | MIT, bắt buộc kèm thông báo bản quyền |
 | `tuyet.png`, `truc.png`, `viem.png`, `dao.png` | Tự sinh bằng `cong-cu/hinh/tao-nen.py` | Của dự án |
 | `tuyet.nuoc.bin`, `truc.nuoc.bin`, `viem.nuoc.bin`, `dao.nuoc.bin` | Mặt nạ ô nước, cùng công cụ | Của dự án |
-| `bt_thon.png`, `bt_nguyen.png`, `bt_dong.png` | Nền ba khu Băng Thiên, tự sinh bằng `cong-cu/hinh/tao-nen.py` | Của dự án |
-| `bt_thon.nuoc.bin`, `bt_nguyen.nuoc.bin`, `bt_dong.nuoc.bin` | Mặt nạ ô nước ba khu Băng Thiên, cùng công cụ | Của dự án |
+| `bt_thon.png`, `bt_nguyen.png`, `bt_dong.png`, `bt_nhai.png` | Nền bốn khu Băng Thiên, tự sinh bằng `cong-cu/hinh/tao-nen.py` | Của dự án |
+| `bt_thon.nuoc.bin`, `bt_nguyen.nuoc.bin`, `bt_dong.nuoc.bin`, `bt_nhai.nuoc.bin` | Mặt nạ ô nước và vực bốn khu Băng Thiên, cùng công cụ | Của dự án |
 
 Tác giả Jade Pass ghi rõ hình gốc được vẽ có AI hỗ trợ. Khi giới thiệu game phải nói đúng như vậy.
 

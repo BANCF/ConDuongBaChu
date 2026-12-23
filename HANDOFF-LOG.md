@@ -17,6 +17,60 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-23, T20 (đợt 2 bổ sung: cảnh, địa hình Bạch Hổ Nhai mới, tắt rồng/khí tức, tối ưu động), Gemini Neon, Chờ duyệt
+- Đã làm:
+  - **Tắt hư ảnh rồng và khí tức quanh nhân vật** (`src/data/aura.ts`, `src/render/aura.ts`): thêm cờ `AURA_ENABLED = false` trong `src/data/aura.ts`; khi cờ tắt `drawAura()` dừng ngay từ đầu ở mọi chế độ (`menu`, `train`, `fight`, `world`) và lúc ra chiêu, vẫn giữ nguyên toàn bộ mã `aura.ts` và công cụ `cong-cu/hinh/rong.py` để bật lại sau; giữ nguyên bóng dưới chân, hiệu ứng từng chiêu, khiên và khí ấn.
+  - **Tách `khu.ts` mỗi khu một file & sửa đúng 1 điểm `kien-truc.test.ts`**: cho phép file trong `src/data/` import tương đối nội bộ từ `src/data/` (vẫn cấm mọi lớp khác và cấm hàm); tách thành `bt-thon.ts` (419 dòng), `bt-nguyen.ts` (425 dòng), `bt-dong.ts` (246 dòng), `bt-nhai.ts` (94 dòng) và `khu.ts` gom xuất.
+  - **Atlas** (`cong-cu/hinh/dong-goi-atlas.py`, thêm 12 khung mới từ `jade-pass/`, đối chiếu SHA-256 **1.385/1.385 khung cũ giống hệt 100%**): 3 màu mái cho `home` (`p/thome_nau`, `p/thome_xam`, `p/thome_do`) và 3 màu mái cho `hut` (`p/thut_tuyet`, `p/thut_nau`, `p/thut_xam`), cây thông to nhỏ (`p/fir_to`, `p/fir_nho`, `p/pine_nho`), bụi cây tuyết (`p/bui_tuyet`), cột băng mã riêng (`p/cot_bang` cho Bạch Hổ Nhai / Động), xác khôi lỗi (`p/xac_khoi`). Hỗ trợ `fx?: boolean` lật ngang và `light?: boolean` trên `Zone['props']`.
+  - **Nền đất & Bạch Hổ Nhai mới** (`cong-cu/hinh/tao-nen.py`, cập nhật `docs/06-nguon-va-giay-phep.md`):
+    - **Giữ nguyên từng byte mặt nạ nước cũ** (đã đối chiếu SHA-256 100% khớp cả 7 file `bt_thon`, `bt_nguyen`, `bt_dong`, `tuyet`, `truc`, `viem`, `dao`).
+    - `bt_thon.png`: thêm ngõ đất ăn vào cả 3 xóm (Xóm Bắc, Xóm Tây, Xóm Đông Nam), vẽ lại ruộng phủ tuyết cạnh kho lúa (mép lượn hữu cơ, luống cong nhẹ, đất ẩm & gốc rạ lộ qua tuyết — hết giống tấm tôn), hạ trần màu tuyết chống cháy trắng.
+    - `bt_nguyen.png`: thêm 2 dòng suối đóng băng nhỏ (đi qua được mà không đụng mặt nạ nước), lối mòn xuyên 3 cánh rừng thông, hạ trần màu tuyết.
+    - `bt_dong.png`: bỏ lát gạch đều khắp sàn, chuyển sang nền đá hang nứt tự nhiên với quầng sáng tinh thạch lam/tím vẽ sẵn diện rộng để giảm tải đèn động WebGL.
+    - `bt_nhai.png` + `bt_nhai.nuoc.bin` (mới, **1100 × 900** đơn vị = `2144 × 1792` px, bỏ dùng chung `tuyet.png`): mỏm núi treo trên vực sâu, vách núi phía nam và hai bên dày `68–112 px` có thớ đá dọc, gờ bậc nứt, băng bám mép trên tối dần xuống vực; vách bắc dựng đứng cao hơn sân ôm hai vai mỏm đá; vài dải sương ngang mềm chấm phủ Bayer dither + dãy núi xa mờ; cửa hang hổ lớn rộng `176 px` (`vòm đá 224 px`) có 10 răng nhũ băng rủ xuống, lòng hang tối dần, xương vụn & cụm lông trắng trước cửa; đường bậc đá hẹp đi lên, sân đấu tròn ~520 đv nứt vỡ & vết cào sâu; mặt nạ `bt_nhai.nuoc.bin` chặn cả vực lẫn vách đá/hang bắc, bản lưu cũ rơi xuống vực tự đưa về đầu đường `spawn (550, 770)`.
+  - **Bố trí bốn khu** (`src/data/the-gioi/bang-thien/bt-{thon,nguyen,dong,nhai}.ts`):
+    - `bt_thon`: nới vùng an toàn `330 -> 430` (bãi sói vẫn nằm ngoài), **35 ngôi nhà** (gồm **25 nhà dân** đủ 8 kiểu mái + lật ngang, xếp thành 3 xóm có ngõ rộng `>= 44` nối sân, không ô bàn cờ), **305 vật**, **9 quầy chợ** san sát hai bên đường, bỏ cầu đá `p/varch` thay bằng cổng làng ghép từ `p/twall`/`p/vwall` + 2 `p/tlookout` + `p/vbanner`, **4 NPC**, **55 dân/trẻ** (`>= 36`), **15 thú**. Đứng bất kỳ đâu trong vùng an toàn `1920 × 1080` mức vừa đều thấy tối thiểu **4 nhà** và **7 người**.
+    - `bt_nguyen`: **368 vật** (`>= 260`), 3 cánh rừng thông dày ở lõi thưa ra mép (cây to nhỏ xen kẽ, bụi tuyết, gốc đổ, đá), không còn khoảng trống nào đường kính `> 200` đv ngoài hồ/cầu/bãi quái (`lớn nhất 189,3 đv`), giữ `1` NPC (`tieuve`), `3` lữ khách, `14` thú hoang.
+    - `bt_dong`: **213 vật** (`>= 150`), rừng tinh thạch, cụm nhũ băng cao, nấm & rêu phát sáng, cột đá chia hốc, 4 xác khôi lỗi (`p/xac_khoi`), lán thợ mỏ bỏ hoang + xe mỏ, 2 bệ đá cổ; chỉ **6 điểm lớn** bật đèn động WebGL (`light: true`).
+    - `bt_nhai`: **67 vật**, đường bậc đá `p/steps`, 6 tượng sư tử đá hai bên lối lên, 8 cờ rách, **4 cột băng** mã riêng `p/cot_bang` (`r: 16`, sẵn cho đợt 3 làm vỡ), đống xương & đầu lâu trước cửa hang; gió tuyết thổi xiên mạnh hơn hẳn các khu khác (`src/render/frame.ts`).
+  - **Hiệu năng & ánh sáng** (`src/core/world.ts`, `src/render/frame.ts`, `src/render/foes.ts`, `src/ui/ban-do-nen.ts`):
+    - Lưới ô không gian `SpatialGrid` (`128` đv/ô) cho `props`/`deco`/`water` bỏ qua vật ngoài khung nhìn giá rẻ `O(ô trong khung)` + bỏ qua quái ngoài khung `see(e, 90)`.
+    - Tối ưu `bt_dong`: phần lớn tinh thạch và nấm/rêu dùng quầng vẽ sẵn trên nền (chỉ 6 cụm lớn dùng đèn động WebGL); Huyễn Kính Yêu (`k === 'den'`) trong chế độ `world` dùng `gfx.glow` nhỏ thay vì chiếm 20 slot Light2D (chế độ `fight` giữ nguyên).
+    - Hạ độ sáng đèn/lửa trên nền tuyết ban ngày (`p99.5` toàn vùng chơi `178–202`, không điểm nền nào cháy trắng `> 235` trên cả 3 kênh RGB).
+    - Tối ưu `getZoneMapSurface` (`src/ui/ban-do-nen.ts`): giữ `'high'` cho nền đất chống vỡ gạch và dùng `'low'` bilinear + `setTransform` cho 300+ vật nhỏ trên bản đồ.
+  - **Chỉnh sửa bài kiểm cũ được phép (ghi rõ)**:
+    - `cong-cu/test/quy-chuan/kien-truc.test.ts`: cho phép `src/data/` import nội bộ từ `src/data/`.
+    - `cong-cu/test/luat/the-gioi.test.ts`: bán kính vùng an toàn `bt_thon.safe.r` `330 -> 430`.
+    - `cong-cu/test/luat/ban-do.test.ts`: giữ kiểm `minZoomToFitBg` với cỡ nền nhỏ `1536×1248` (`720×560`) và cập nhật cỡ mới `bt_nhai` `1100×900` (`2144×1792`, mức xa `1` ở `1920×1080` và `2` ở `390×844 dpr 3`).
+    - `cong-cu/test/hinh/the-gioi.spec.ts` & `cong-cu/test/hinh/ban-do.spec.ts`: cập nhật tọa độ & mức zoom của `bt_nhai` mới (`spawn (550,770)`, cổng nam `(550,825)`, biển chỉ đường `(495,780)`, sân đấu `(550,500)`).
+    - Mở rộng `cong-cu/test/luat/canh-vat.test.ts` và `cong-cu/test/hinh/canh-vat.spec.ts`: kiểm lưới sầm uất `>= 4` nhà & `>= 6` người, ngõ `>= 44`, không khoảng trống `> 200` trên Tuyết Nguyên, rơi xuống vực `bt_nhai` về `spawn`, cờ `AURA_ENABLED = false` không vẽ gì ở mọi chế độ, và bot đi vào cả 3 xóm thôn + 3 cánh rừng Tuyết Nguyên không kẹt.
+- File chính: `.gitignore`, `src/types.ts`, `src/data/aura.ts`, `src/render/aura.ts`, `src/data/the-gioi/bang-thien/{khu,bt-thon,bt-nguyen,bt-dong,bt-nhai}.ts`, `src/core/world.ts`, `src/render/frame.ts`, `src/render/foes.ts`, `src/ui/ban-do-nen.ts`, `cong-cu/hinh/{dong-goi-atlas,tao-nen}.py`, `public/assets/hinh/atlas.{png,json}`, `public/assets/nen/bt_{thon,nguyen,dong,nhai}.png`, `public/assets/nen/bt_nhai.nuoc.bin`, `docs/06-nguon-va-giay-phep.md`, `cong-cu/test/quy-chuan/kien-truc.test.ts`, `cong-cu/test/luat/{canh-vat,the-gioi,ban-do}.test.ts`, `cong-cu/test/hinh/{canh-vat,the-gioi,ban-do}.spec.ts`.
+- Số đo thật:
+  - **Cảnh vật, nhà, người, thú**:
+    - `bt_thon`: `35` nhà (`25` nhà dân), `305` vật, `4` NPC, `55` dân/trẻ, `15` thú (lưới vùng an toàn tối thiểu `4` nhà, `7` người; mật độ tối thiểu `14` vật/khung).
+    - `bt_nguyen`: `1` tháp canh, `368` vật, `1` NPC (`tieuve`), `3` lữ khách, `14` thú hoang (khoảng trống lớn nhất đường kính `189,3 <= 200`; tối thiểu `17` vật/khung).
+    - `bt_dong`: `0` nhà, `213` vật (`6` điểm bật đèn động), `0` người/`0` thú (tối thiểu `19` vật/khung).
+    - `bt_nhai`: `0` nhà, `67` vật (gồm `4` cột băng `p/cot_bang`), `0` người/`0` thú (tối thiểu `14` vật/khung).
+  - **Dung lượng** (đều đạt chuẩn `docs/02`): atlas `2048 × 1551` (`1.691.019 B` PNG, `53.552 B` JSON, `1.397` khung); nền `bt_dong.png` `595.344 B` (`0,60 MB`), `bt_nguyen.png` `506.523 B` (`0,51 MB`), `bt_thon.png` `471.160 B` (`0,47 MB`), `bt_nhai.png` `281.912 B` (`0,28 MB` — đều `< 1,2 MB`); tải lúc mở game `2.405.378 B` (`2,41 MB < 5 MB`); cả `public/assets/` `4.654.876 B` (`4,65 MB < 20 MB`).
+  - **Khung hình xen kẽ 3 lượt (Chrome WebGL, 1920 × 1080 mức vừa `zoom = 2`, lấy trung vị)**:
+    - `fight`: `[60,01; 60,01; 60,01]` -> trung vị **`60,01 FPS`** (`0,0%`)
+    - `bt_thon`: `[60,01; 60,01; 48,08]` -> trung vị **`60,01 FPS`** (`0,0%`)
+    - `bt_thon + 20 người giả`: `[60,01; 60,01; 36,24]` -> trung vị **`60,01 FPS`** (`0,0%`)
+    - `bt_nguyen`: `[60,01; 60,01; 52,65]` -> trung vị **`60,01 FPS`** (`0,0%`)
+    - `bt_dong`: `[60,01; 60,01; 49,55]` -> trung vị **`60,01 FPS`** (`0,0%`, tăng mạnh so với `25,9 FPS` đợt 2)
+    - `bt_nhai`: `[60,01; 60,01; 51,77]` -> trung vị **`60,01 FPS`** (`0,0%`)
+  - **Dựng bản đồ & bộ nhớ** (`ban-do.spec.ts`): `bt_thon` `2,6 ms` (trên tải nặng cuối bộ `56,4 ms < 60 ms`), `bt_nguyen` `2,6 ms`, `bt_dong` `1,0 ms`, `bt_nhai` `0,3 ms`; qua lại 2 khu 20 lượt JS heap `29,2 -> 30,24 -> 22,9 -> 31,29 -> 28,88 MB` (ổn định, không rò rỉ).
+- Kiểm:
+  - `npm.cmd run kiem-tra`: xanh (`tsc --noEmit`, `prettier --check`, 12/12 file, **171/171 bài đạt**).
+  - `npm.cmd run can-bang`: xanh (4/4 bài đạt; bảng sát thương và tỷ lệ thắng `97%` khớp từng đơn vị bản cũ).
+  - `npm.cmd run test:hinh` (`CHROMIUM_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe"`, chạy riêng một mình): xanh (**40 passed, 2 skipped** trên mobile). Đã mở xem đủ 17 ảnh trong `../../xem-thu-map/T20-dot2b/` và ảnh trong `test-results/`.
+- Tự quyết định:
+  - Dùng hai dòng suối đóng băng nhỏ vẽ trực tiếp trên nền `bt_nguyen.png` (đi bộ qua được trên băng) để đáp ứng yêu cầu suối đóng băng mà vẫn giữ `bt_nguyen.nuoc.bin` nguyên vẹn từng byte.
+  - Đặt mã riêng `p/cot_bang` cho 4 cột băng trên sân Bạch Hổ Nhai (tạm là vật cản `r: 16` ở đợt này để đợt 3 nhận diện và làm vỡ khi Bạch Hổ húc trúng).
+  - Đổi Huyễn Kính Yêu (`k === 'den'`) trong chế độ `world` sang dùng `gfx.glow` nhỏ thay vì đèn động WebGL Light2D (giữ nguyên Light2D trong `fight`) và bỏ qua quái ngoài khung, nhờ đó `bt_dong` đạt trung vị `60,01 FPS` ngang `fight`.
+  - Thêm `__pycache__/` và `*.pyc` vào `.gitignore` để không bao giờ lọt vào kho.
+- Đề xuất, chờ thầy: duyệt 17 ảnh đợt 2 bổ sung ở `../../xem-thu-map/T20-dot2b/` trước khi giao đợt 3 (quái mới và trùm Bạch Hổ 3 giai đoạn).
+
 ## 2026-12-23, T20 (đợt 1 sửa + đợt 2), Gemini Neon, Chờ duyệt
 - Đã làm:
   - **Phần A — sửa đợt 1** (commit riêng `011a26c`):

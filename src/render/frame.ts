@@ -82,16 +82,6 @@ const SMOKE_OPT: SpriteOptions = { s: 1.1, t: 0xe6eff6, a: 0.24, d: DEPTH_TOP + 
 const EMBER_OPT: SpriteOptions = { s: 0.45, t: 0xffb357, a: 0.85, add: 1, d: DEPTH_TOP + 140, z: 0 };
 const SNOW_OPT: SpriteOptions = { sx: 0.5, sy: 0.5, t: '#ffffff', a: 0.8, add: 0, d: DEPTH_TOP + 300 };
 
-// Vết cào của Bạch Hổ quanh đài trùm và lối vào ở Bạch Hổ Nhai (x, y, góc)
-const CLAW_MARKS: readonly [number, number, number][] = [
-  [318, 224, -0.45],
-  [404, 232, 0.52],
-  [352, 294, 0.18],
-  [298, 344, -0.35],
-  [422, 346, 0.36],
-  [360, 412, -0.14],
-];
-
 let lastFrameRt = 0;
 
 function resetFootprints(zoneKey: string, px: number, py: number): void {
@@ -173,36 +163,6 @@ function updateAndDrawFootprints(dt: number, isSnowGround: boolean, X: number, Y
   }
 }
 
-function drawNhaiClawMarks(X: number, Y: number): void {
-  if (game.mode !== 'world' || world.zone?.id !== 'bt_nhai') {
-    return;
-  }
-  for (let i = 0; i < CLAW_MARKS.length; i++) {
-    const [cx, cy, ang] = CLAW_MARKS[i];
-    const px = toPxX(cx);
-    const py = toPxY(cy);
-    if (px < X - 50 || px > X + viewW + 50 || py < Y - 50 || py > Y + viewH + 50) {
-      continue;
-    }
-    const ca = Math.cos(ang);
-    const sa = Math.sin(ang);
-    const nx = -sa;
-    const ny = ca;
-    for (let k = -1; k <= 1; k++) {
-      const off = k * 7;
-      const half = k === 0 ? 18 : 14;
-      const x0 = px - ca * half + nx * off;
-      const y0 = py - sa * half + ny * off;
-      const x1 = px + ca * half + nx * off;
-      const y1 = py + sa * half + ny * off;
-      gLow.lineStyle(2.5, 0x3b4d63, 0.55);
-      gLow.lineBetween(x0, y0, x1, y1);
-      gLow.lineStyle(1, 0xdbe9f2, 0.45);
-      gLow.lineBetween(x0 + nx, y0 + ny, x1 + nx, y1 + ny);
-    }
-  }
-}
-
 export function drawFrame() {
   const p = game.p;
   const r = REGIONS[currentRegion()];
@@ -275,27 +235,72 @@ export function drawFrame() {
     }
   }
 
-  // vết cào Bạch Hổ Nhai và dấu chân trên tuyết 4 giây (nằm dưới chân, không tính vào 22 đèn động)
-  drawNhaiClawMarks(X, Y);
+  // dấu chân trên tuyết 4 giây (nằm dưới chân, không tính vào 22 đèn động)
   updateAndDrawFootprints(dtFrame, r.pk === 'snow' && !darkZone, X, Y);
 
-  for (let i = 0; i < world.water.length; i++) {
-    const q = world.water[i];
-    if (see(q)) {
-      WATER_OPT.z = Math.sin(RT * 1.3 + q.x) * 1;
-      drawSprite(q.f, q.x, q.y, WATER_OPT);
+  // Tận dụng lưới ô không gian world.grid để bỏ qua vật ngoài khung nhìn rất rẻ (O(ô trong khung))
+  const grid = world.grid;
+  let gc0 = 0;
+  let gc1 = -1;
+  let gr0 = 0;
+  let gr1 = -1;
+  if (grid) {
+    const lx0 = (X - 96 - PAD_X) / UNIT;
+    const lx1 = (X + viewW + 96 - PAD_X) / UNIT;
+    const ly0 = (Y - 36 - PAD_Y) / UNIT;
+    const ly1 = (Y + viewH + 145 - PAD_Y) / UNIT;
+    gc0 = clamp(Math.floor(lx0 / grid.cell), 0, grid.cols - 1);
+    gc1 = clamp(Math.floor(lx1 / grid.cell), 0, grid.cols - 1);
+    gr0 = clamp(Math.floor(ly0 / grid.cell), 0, grid.rows - 1);
+    gr1 = clamp(Math.floor(ly1 / grid.cell), 0, grid.rows - 1);
+  }
+
+  if (grid) {
+    for (let gy = gr0; gy <= gr1; gy++) {
+      const rowOff = gy * grid.cols;
+      for (let gx = gc0; gx <= gc1; gx++) {
+        const wCell = grid.water[rowOff + gx];
+        for (let i = 0; i < wCell.length; i++) {
+          const q = wCell[i];
+          if (see(q)) {
+            WATER_OPT.z = Math.sin(RT * 1.3 + q.x) * 1;
+            drawSprite(q.f, q.x, q.y, WATER_OPT);
+          }
+        }
+        const dCell = grid.deco[rowOff + gx];
+        for (let i = 0; i < dCell.length; i++) {
+          const q = dCell[i];
+          if (see(q)) {
+            DECO_OPT.fx = q.fx;
+            drawSprite(q.f, q.x, q.y, DECO_OPT);
+          }
+        }
+      }
+    }
+  } else {
+    for (let i = 0; i < world.water.length; i++) {
+      const q = world.water[i];
+      if (see(q)) {
+        WATER_OPT.z = Math.sin(RT * 1.3 + q.x) * 1;
+        drawSprite(q.f, q.x, q.y, WATER_OPT);
+      }
+    }
+    for (let i = 0; i < world.deco.length; i++) {
+      const q = world.deco[i];
+      if (see(q)) {
+        DECO_OPT.fx = q.fx;
+        drawSprite(q.f, q.x, q.y, DECO_OPT);
+      }
     }
   }
-  for (let i = 0; i < world.deco.length; i++) {
-    const q = world.deco[i];
-    if (see(q)) {
-      DECO_OPT.fx = q.fx;
-      drawSprite(q.f, q.x, q.y, DECO_OPT);
-    }
-  }
+
+  const snowWorld = game.mode === 'world' && r.pk === 'snow' && !darkZone;
   if (darkZone) {
-    gfx.light(p.x, p.y - 8, 120, 0xfff0d8, 2.4);
-    gfx.glow(p.x, p.y - 10, 26, 0xffe4b8, 0.22);
+    gfx.light(p.x, p.y - 8, 120, 0xfff0d8, 2.2);
+    gfx.glow(p.x, p.y - 10, 24, 0xffe4b8, 0.2);
+  } else if (snowWorld) {
+    // Trên nền tuyết sáng của thế giới mở, hạ nhẹ đèn quanh nhân vật để giữ vân tuyết không cháy trắng
+    gfx.light(p.x, p.y - 8, 66, 0xffe8c6, 0.05);
   } else {
     gfx.light(p.x, p.y - 8, menu ? 95 : 78, 0xfff0d8, r.pk == 'snow' ? 0.12 : 0.34);
   }
@@ -314,7 +319,7 @@ export function drawFrame() {
       const pulse = 0.85 + 0.15 * Math.sin(RT * 3.4 + g.x);
       gfx.ell(0, col, g.x, g.y, GATE_R * 0.92, GATE_R * 0.62, locked ? 0.12 : 0.16 * pulse);
       gfx.ring(0, col, g.x, g.y, GATE_R, GATE_R * 0.68, 2, locked ? 0.55 : 0.85 * pulse);
-      gfx.light(g.x, g.y - 6, 54, locked ? 0xd98a4e : 0x7ae3ff, darkZone ? 1.5 : 0.7);
+      gfx.light(g.x, g.y - 6, 50, locked ? 0xd98a4e : 0x7ae3ff, darkZone ? 1.4 : snowWorld ? 0.22 : 0.7);
       if (tr && tr.gateId === g.id && tr.standT > 0) {
         const kk = clamp(tr.standT / GATE_STAND_T, 0, 1);
         gfx.ell(0, '#c8f8ff', g.x, g.y, GATE_R * kk, GATE_R * 0.68 * kk, 0.38);
@@ -322,12 +327,11 @@ export function drawFrame() {
     }
   }
 
-  // Vẽ cảnh vật trong khung và gom ứng viên đèn động để lấy 22 cái gần khung nhất
+  // Vẽ cảnh vật trong khung và gom ứng viên đèn động để lấy tối đa 22 cái gần khung nhất
   let candCount = 0;
-  for (let i = 0; i < world.props.length; i++) {
-    const q = world.props[i];
+  const drawOneProp = (q: any) => {
     if (!see(q)) {
-      continue;
+      return;
     }
     if (q.r || q.t) {
       PROP_SH_OPT.sx = q.big ? 2.3 : q.stall ? 1.55 : q.t ? 1.25 : 0.8;
@@ -359,64 +363,59 @@ export function drawFrame() {
       }
     }
 
-    // Nguồn sáng (đèn đá, đèn lồng, lửa trại, hoặc tinh thạch phát sáng trong Băng Phách Động)
+    // Nguồn sáng (đèn đá, đèn lồng, lửa trại, tinh thạch và nấm/rêu phát sáng)
     if (q.l) {
-      const fl = reducedMotion ? 1 : 1 + Math.sin(RT * 7 + q.x) * 0.06 + Math.sin(RT * 17 + q.y) * 0.04;
+      const fl = reducedMotion ? 1 : 1 + Math.sin(RT * 7 + q.x) * 0.05 + Math.sin(RT * 17 + q.y) * 0.03;
       let lx = q.x;
       let ly = q.y - 6;
-      let lr = (darkZone ? 98 : 66) * fl;
-      let lcol = r.lamp;
-      let lint = darkZone ? 2.6 : 2;
+      let lr = (darkZone ? 96 : snowWorld ? 48 : 66) * fl;
+      let lcol = snowWorld ? 0xe09438 : r.lamp;
+      let lint = darkZone ? 2.4 : snowWorld ? 0.38 : 2;
       let gh = 25;
-      let gr = (darkZone ? 22 : 17) * fl;
-      let ga = darkZone ? 0.56 : 0.42;
+      let gr = (darkZone ? 22 : snowWorld ? 13 : 17) * fl;
+      let ga = darkZone ? 0.52 : snowWorld ? 0.18 : 0.42;
 
       if (q.f === 'p/vlantern') {
         gh = 38;
         lx = q.x + (q.fx ? -5 : 5);
+        if (snowWorld) {
+          gr = 11 * fl;
+          ga = 0.16;
+        }
       } else if (q.f === 'p/vcamp') {
         gh = 14;
-        lcol = 0xff9a44;
-        lr = 76 * fl;
-        gr = 24 * fl;
-        ga = 0.52;
-        lint = 2.3;
+        lcol = snowWorld ? 0xe07824 : 0xff9a44;
+        lr = (snowWorld ? 56 : 76) * fl;
+        gr = (snowWorld ? 16 : 24) * fl;
+        ga = snowWorld ? 0.22 : 0.52;
+        lint = snowWorld ? 0.46 : 2.3;
         if (!reducedMotion) {
           for (let s = 0; s < 3; s++) {
             const cyc = (RT * 0.9 + s * 0.33 + q.x * 0.05) % 1;
             EMBER_OPT.z = 10 + cyc * 24;
-            EMBER_OPT.a = (1 - cyc) * 0.85;
+            EMBER_OPT.a = (1 - cyc) * 0.82;
             EMBER_OPT.s = 0.35 + (1 - cyc) * 0.2;
             drawSprite('px', q.x + Math.sin(RT * 5 + s * 2.2) * 4, q.y, EMBER_OPT);
           }
         }
       } else if (q.l === 2) {
-        // Tinh thạch băng lam trong Băng Phách Động
+        // Tinh thạch băng lam trong Băng Phách Động: phần lớn dùng quầng vẽ sẵn trên nền, chỉ vài cụm lớn (q.dyn) bật đèn động & glow
+        if (!q.dyn) {
+          return;
+        }
         gh = 20;
         lcol = 0x6ce0ff;
-        lr = 106 * fl;
-        gr = 28 * fl;
-        ga = 0.54;
-        lint = 2.5;
+        lr = 124 * fl;
+        gr = 24 * fl;
+        ga = 0.44;
+        lint = 2.3;
+      } else if (q.l === 3) {
+        // Nấm và rêu phát sáng dùng quầng vẽ sẵn trên nền để giữ khung hình cao trong động
+        return;
       }
 
       gfx.glow(lx, q.y, gr, lcol, ga, gh);
-      // Ban ngày sáng chỉ bật đèn động WebGL cho nguồn sáng chính; trong hang tối gom cặp tinh thạch sát nhau (<70 đv) dùng chung 1 đèn động
-      let needDynLight = darkZone || q.f !== 'p/vlantern';
-      if (needDynLight && q.l === 2) {
-        lr = 118 * fl;
-        for (let k = 0; k < candCount; k++) {
-          const prev = lightCands[k];
-          if (prev.color === lcol) {
-            const dx = prev.x - lx;
-            const dy = prev.y - ly;
-            if (dx * dx + dy * dy < 70 * 70) {
-              needDynLight = false;
-              break;
-            }
-          }
-        }
-      }
+      const needDynLight = darkZone ? !!q.dyn : q.f !== 'p/vlantern' && q.l === 1;
       if (needDynLight && candCount < MAX_LIGHT_CANDS) {
         const slot = lightCands[candCount++];
         slot.x = lx;
@@ -428,6 +427,22 @@ export function drawFrame() {
         const ddy = ly - camMidY;
         slot.dist2 = ddx * ddx + ddy * ddy;
       }
+    }
+  };
+
+  if (grid) {
+    for (let gy = gr0; gy <= gr1; gy++) {
+      const rowOff = gy * grid.cols;
+      for (let gx = gc0; gx <= gc1; gx++) {
+        const pCell = grid.props[rowOff + gx];
+        for (let i = 0; i < pCell.length; i++) {
+          drawOneProp(pCell[i]);
+        }
+      }
+    }
+  } else {
+    for (let i = 0; i < world.props.length; i++) {
+      drawOneProp(world.props[i]);
     }
   }
 
@@ -470,7 +485,10 @@ export function drawFrame() {
   }
   drawSeals();
   for (let i = 0; i < game.foes.length; i++) {
-    drawFoe(game.foes[i]);
+    const e = game.foes[i];
+    if (see(e, 90)) {
+      drawFoe(e);
+    }
   }
   if (!game.hideP) {
     drawAura(p);
@@ -495,8 +513,9 @@ export function drawFrame() {
       add: q.b ? 0 : 1,
     });
   }
-  // không khí của vùng (tắt tuyết rơi khi máy bật "giảm chuyển động" theo docs/30)
-  const n = reducedMotion ? 0 : darkZone ? 18 : r.pk == 'snow' ? 70 : 40;
+  // không khí của vùng (tắt tuyết rơi khi máy bật "giảm chuyển động" theo docs/30; Bạch Hổ Nhai gió tuyết mạnh hơn hẳn)
+  const nhaiStorm = game.mode === 'world' && world.zone?.id === 'bt_nhai';
+  const n = reducedMotion ? 0 : darkZone ? 18 : nhaiStorm ? 128 : r.pk == 'snow' ? 70 : 40;
   for (let i = 0; i < n; i++) {
     const z = 1 + (i % 3);
     const kk = i * 97.3;
@@ -505,6 +524,10 @@ export function drawFrame() {
     if (r.pk == 'ember') {
       x = kk * 3 + Math.sin(RT + i) * 14;
       y = -kk * 5 - RT * 17 * z;
+    } else if (nhaiStorm) {
+      // Gió núi thổi tuyết quét xiên mạnh qua Bạch Hổ Nhai
+      x = kk * 3 + RT * 54 * z + Math.sin(RT * 3.2 + i) * 12;
+      y = kk * 5 + RT * 36 * z;
     } else {
       x = kk * 3 + RT * (r.pk == 'snow' ? 11 : 15) * z + Math.sin(RT * 1.4 + i) * 9;
       y = kk * 5 + RT * (r.pk == 'snow' ? 24 : 16) * z;
@@ -512,11 +535,19 @@ export function drawFrame() {
     x = ((((x - X * (0.6 + z * 0.2)) % (viewW + 20)) + viewW + 20) % (viewW + 20)) - 10;
     y = ((((y - Y * (0.6 + z * 0.2)) % (viewH + 20)) + viewH + 20) % (viewH + 20)) - 10;
     const f = r.pk;
-    SNOW_OPT.sx = f == 'snow' ? (z > 2 ? 0.5 : 0.25) : Math.sin(RT * 3 + i) > 0 ? 0.75 : 0.5;
-    SNOW_OPT.sy = f == 'snow' ? (z > 2 ? 0.5 : 0.25) : Math.sin(RT * 3 + i) > 0 ? 0.25 : 0.5;
-    SNOW_OPT.t = r.p;
-    SNOW_OPT.a = f == 'ember' ? 0.5 + 0.5 * Math.sin(RT * 5 + i) : 0.8;
-    SNOW_OPT.add = f == 'ember';
+    if (nhaiStorm) {
+      SNOW_OPT.sx = z > 1 ? 1.15 : 0.7;
+      SNOW_OPT.sy = 0.28;
+      SNOW_OPT.t = '#d8ebf5';
+      SNOW_OPT.a = z > 2 ? 0.76 : 0.56;
+      SNOW_OPT.add = 0;
+    } else {
+      SNOW_OPT.sx = f == 'snow' ? (z > 2 ? 0.5 : 0.25) : Math.sin(RT * 3 + i) > 0 ? 0.75 : 0.5;
+      SNOW_OPT.sy = f == 'snow' ? (z > 2 ? 0.5 : 0.25) : Math.sin(RT * 3 + i) > 0 ? 0.25 : 0.5;
+      SNOW_OPT.t = r.p;
+      SNOW_OPT.a = f == 'ember' ? 0.5 + 0.5 * Math.sin(RT * 5 + i) : 0.8;
+      SNOW_OPT.add = f == 'ember';
+    }
     drawSprite('px', (x + X - PAD_X) / UNIT, (y + Y - PAD_Y) / UNIT, SNOW_OPT);
   }
   if (!reducedMotion && r.pk != 'ember' && r.pk != 'snow') {

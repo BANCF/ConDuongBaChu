@@ -1,6 +1,9 @@
 // Khí tức và hư ảnh rồng quanh nhân vật. Chỉ để nhìn, không ảnh hưởng sát thương.
 import type { AuraStyle, ElementId } from '../types';
 
+/** Tắt mặc định theo yêu cầu thầy Bằng (đợt 2 bổ sung) để khỏi rối mắt; giữ nguyên mã để bật lại sau */
+export const AURA_ENABLED = false;
+
 /** Số rồng theo số linh căn: đơn linh căn 2 con cùng màu, song 2 con, tam 3 con */
 export const DRAGON_COUNT = [0, 2, 2, 3];
 

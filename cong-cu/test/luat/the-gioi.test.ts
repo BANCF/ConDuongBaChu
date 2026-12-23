@@ -47,7 +47,7 @@ describe('thế giới Băng Thiên', () => {
       expect(z.w).toBeGreaterThan(0);
       expect(z.h).toBeGreaterThan(0);
     }
-    expect(ZONES.bt_thon.safe?.r).toBe(330);
+    expect(ZONES.bt_thon.safe?.r).toBe(430);
     expect(ZONES.bt_thon.packs).toHaveLength(1);
     expect(ZONES.bt_thon.packs[0]).toMatchObject({ k: 'da', n: 3, scale: 0.5 });
     expect(ZONES.bt_nguyen.packs).toHaveLength(7);

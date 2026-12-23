@@ -411,6 +411,68 @@ for (
     add("p/v" + n, im, im.width / 2, im.height - 4)
 for n in "bamboo hall temple pavilion library turret home hut inn smith barn tavern teahouse stable".split():
     add("p/t" + n, L(f"town/{n}.png"), 64, 124)
+# Biến thể 3 màu mái cho nhà dân home và hut (đợt 2 bổ sung) để các xóm không giống hệt nhau
+def hue_region(im, rules, y_max=None):
+    a = np.array(im).astype(float) / 255
+    rgb = a[..., :3]
+    mx = rgb.max(-1)
+    mn = rgb.min(-1)
+    d = mx - mn + 1e-9
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
+    s = np.where(mx > 0, d / (mx + 1e-9), 0)
+    h = np.where(d < 1e-6, 0, h)
+    out = rgb.copy()
+    ymask = np.ones(a.shape[:2], bool)
+    if y_max is not None:
+        ymask[y_max:, :] = False
+    for lo, hi, smin, vmin, nh, sm, vm in rules:
+        M = ((h >= lo) & (h <= hi)) if lo < hi else ((h >= lo) | (h <= hi))
+        M &= (s >= smin) & (mx >= vmin) & (a[..., 3] > 0) & ymask
+        for y, x in zip(*np.nonzero(M)):
+            out[y, x] = colorsys.hsv_to_rgb(nh / 360, min(1, s[y, x] * sm), min(1, mx[y, x] * vm))
+    a[..., :3] = out
+    return Image.fromarray((a * 255 + 0.5).astype("uint8"))
+
+
+def scale_pixel(im, sx, sy=None):
+    if sy is None:
+        sy = sx
+    b = s2x(s2x(im))
+    w = max(1, round(im.width * sx))
+    h = max(1, round(im.height * sy))
+    return b.resize((w, h), Image.NEAREST)
+
+
+_home_im = L("town/home.png")
+add("p/thome_nau", hue_region(_home_im, [(155, 230, 0.18, 0.14, 24, 0.88, 0.96)], y_max=96), 64, 124)
+add("p/thome_xam", hue_region(_home_im, [(155, 230, 0.18, 0.14, 214, 0.30, 0.92)], y_max=96), 64, 124)
+add("p/thome_do", hue_region(_home_im, [(155, 230, 0.18, 0.14, 354, 0.78, 0.85)], y_max=96), 64, 124)
+
+_hut_im = L("town/hut.png")
+add("p/thut_tuyet", hue_region(_hut_im, [(16, 62, 0.20, 0.20, 206, 0.24, 0.98)], y_max=84), 64, 124)
+add("p/thut_nau", hue_region(_hut_im, [(16, 62, 0.20, 0.20, 20, 0.85, 0.66)], y_max=84), 64, 124)
+add("p/thut_xam", hue_region(_hut_im, [(16, 62, 0.20, 0.20, 214, 0.26, 0.74)], y_max=84), 64, 124)
+
+# Cây thông to nhỏ xen kẽ, bụi cây tuyết, cột băng (Bạch Hổ Nhai / Động) và xác khôi lỗi (Động)
+_fir_sm = scale_pixel(L("flora/fir.png"), 0.70)
+add("p/fir_nho", _fir_sm, _fir_sm.width / 2, _fir_sm.height - 3)
+_pine_sm = scale_pixel(L("flora/pine.png"), 0.70)
+add("p/pine_nho", _pine_sm, _pine_sm.width / 2, _pine_sm.height - 3)
+_fir_big = scale_pixel(L("flora/fir.png"), 1.25)
+add("p/fir_to", _fir_big, _fir_big.width / 2, _fir_big.height - 5)
+
+_berry_snow = hue_region(L("flora/berry.png"), [(55, 160, 0.18, 0.22, 198, 0.28, 1.04)], y_max=48)
+add("p/bui_tuyet", _berry_snow, _berry_snow.width / 2, _berry_snow.height - 4)
+
+_ice_col = scale_pixel(L("mountain/icicle.png"), 1.25, 1.52)
+_ice_col = hue_region(_ice_col, [(100, 185, 0.12, 0.20, 198, 1.15, 1.02)])
+add("p/cot_bang", _ice_col, _ice_col.width / 2, _ice_col.height - 6)
+
+_golem_dead = rot(cells(L("wild/wildA4.png"), 64, 64)[0][0], 72, 0.92)
+_golem_dead = hue_region(_golem_dead, [(0, 359, 0.05, 0.10, 212, 0.38, 0.68)])
+add("p/xac_khoi", _golem_dead, _golem_dead.width / 2, _golem_dead.height - 6)
+
 for n in "awning cell cloth command fish food fort lookout mill stage wall".split():
     im = L(f"town/{n}.png")
     add("p/t" + n, im, im.width / 2, im.height - 4)

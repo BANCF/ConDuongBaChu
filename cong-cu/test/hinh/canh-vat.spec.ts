@@ -151,5 +151,150 @@ test('đợt 2: chấm dân làng theo vị trí thật, tên NPC vàng <= 160, 
   });
   expect(labelOk).toBe('ok');
   await page.keyboard.press('Escape');
+
+  // 5. Bot đi thật vào cả 3 xóm trong thôn (Xóm Bắc, Xóm Tây, Xóm Đông Nam) và cả 3 cánh rừng Tuyết Nguyên không kẹt
+  const walkRes = await page.evaluate(() => {
+    const T = (window as any).T;
+    const clearKeys = () => {
+      delete T.keys.KeyW;
+      delete T.keys.KeyS;
+      delete T.keys.KeyA;
+      delete T.keys.KeyD;
+    };
+    const walkPts = (pts: [number, number][]) => {
+      for (const [tx, ty] of pts) {
+        let best = Math.hypot(T.game.p.x - tx, T.game.p.y - ty);
+        let stale = 0;
+        for (let step = 0; step < 60 * 14; step++) {
+          T.game.p.hp = T.game.p.max;
+          const dx = tx - T.game.p.x;
+          const dy = ty - T.game.p.y;
+          if (Math.hypot(dx, dy) <= 22) break;
+          clearKeys();
+          if (dx > 8) T.keys.KeyD = 1;
+          else if (dx < -8) T.keys.KeyA = 1;
+          if (dy > 8) T.keys.KeyS = 1;
+          else if (dy < -8) T.keys.KeyW = 1;
+          T.stepGame(1 / 60);
+          const nd = Math.hypot(tx - T.game.p.x, ty - T.game.p.y);
+          if (nd < best - 1) {
+            best = nd;
+            stale = 0;
+          } else if (++stale > 120) {
+            clearKeys();
+            return `kẹt ở ${T.world.zone?.id} tại (${Math.round(T.game.p.x)},${Math.round(T.game.p.y)}) khi tới (${tx},${ty})`;
+          }
+        }
+      }
+      clearKeys();
+      return 'ok';
+    };
+
+    // Thôn: Xóm Bắc -> Xóm Tây -> Xóm Đông Nam
+    T.game.p.x = 640;
+    T.game.p.y = 555;
+    let r = walkPts([
+      [532, 425],
+      [532, 310],
+      [575, 215],
+      [445, 210],
+      [580, 215],
+      [755, 200],
+      [870, 235],
+      [870, 345],
+      [705, 530],
+      [555, 530],
+      [445, 415],
+      [322, 415],
+      [322, 525],
+      [326, 610],
+      [445, 560],
+      [640, 560],
+      [690, 685],
+      [835, 725],
+      [905, 755],
+      [845, 835],
+      [735, 835],
+    ]);
+    if (r !== 'ok') return r;
+    return 'ok';
+  });
+  expect(walkRes, 'bot vào được mọi xóm trong thôn không kẹt').toBe('ok');
+
+  // Sang Tuyết Nguyên (đợi nạp xong nền và mặt nạ nước) rồi đi bộ qua 3 cánh rừng
+  await page.evaluate(() => {
+    (window as any).T.enterZone('bt_nguyen', null, '', { x: 248, y: 520 });
+  });
+  await page.waitForFunction(
+    () => {
+      const T = (window as any).T;
+      return (
+        T?.world?.zone?.id === 'bt_nguyen' &&
+        !T.game?.travel?.loading &&
+        !T.game?.travel?.fade &&
+        T.info()?.phaserGroundTextures?.includes('g_bt_nguyen')
+      );
+    },
+    undefined,
+    { timeout: 15000 },
+  );
+  const walkNguyen = await page.evaluate(() => {
+    const T = (window as any).T;
+    const clearKeys = () => {
+      delete T.keys.KeyW;
+      delete T.keys.KeyS;
+      delete T.keys.KeyA;
+      delete T.keys.KeyD;
+    };
+    const pts: [number, number][] = [
+      [315, 480],
+      [315, 340],
+      [210, 210],
+      [345, 138],
+      [210, 215],
+      [315, 340],
+      [315, 530],
+      [230, 545],
+      [195, 725],
+      [255, 905],
+      [410, 910],
+      [465, 805],
+      [790, 805],
+      [1075, 805],
+      [1155, 710],
+      [1065, 650],
+      [1055, 530],
+      [1055, 345],
+      [1120, 195],
+    ];
+    for (const [tx, ty] of pts) {
+      let best = Math.hypot(T.game.p.x - tx, T.game.p.y - ty);
+      let stale = 0;
+      for (let step = 0; step < 60 * 14; step++) {
+        T.game.p.hp = T.game.p.max;
+        const dx = tx - T.game.p.x;
+        const dy = ty - T.game.p.y;
+        if (Math.hypot(dx, dy) <= 22) break;
+        clearKeys();
+        if (dx > 8) T.keys.KeyD = 1;
+        else if (dx < -8) T.keys.KeyA = 1;
+        if (dy > 8) T.keys.KeyS = 1;
+        else if (dy < -8) T.keys.KeyW = 1;
+        T.stepGame(1 / 60);
+        const nd = Math.hypot(tx - T.game.p.x, ty - T.game.p.y);
+        if (nd < best - 1) {
+          best = nd;
+          stale = 0;
+        } else if (++stale > 120) {
+          clearKeys();
+          return `kẹt ở bt_nguyen tại (${Math.round(T.game.p.x)},${Math.round(T.game.p.y)}) khi tới (${tx},${ty})`;
+        }
+      }
+    }
+    clearKeys();
+    return 'ok';
+  });
+  expect(walkNguyen, 'bot vào được cả 3 cánh rừng Tuyết Nguyên không kẹt').toBe('ok');
+
   expect(errors).toEqual([]);
 });

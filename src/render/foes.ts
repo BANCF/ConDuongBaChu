@@ -73,7 +73,11 @@ export function drawFoe(e: Foe) {
     gfx.light(e.x, e.y - 20, 86, ELEMENTS[R.el].c, e.rg ? 1.1 : 0.6);
   }
   if (e.k == 'den') {
-    gfx.light(e.x, e.y - 14, 34, '#ff9a4e', 0.7);
+    if (game.mode === 'world') {
+      gfx.glow(e.x, e.y - 14, 14, '#ff9a4e', 0.24);
+    } else {
+      gfx.light(e.x, e.y - 14, 34, '#ff9a4e', 0.7);
+    }
   }
   if (e.frozen > 0) {
     drawSprite('sp/bang/2', e.x, e.y + 2, {

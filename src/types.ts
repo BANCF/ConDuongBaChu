@@ -386,6 +386,15 @@ export interface GameState {
   [k: string]: any;
 }
 
+export interface SpatialGrid {
+  cell: number;
+  cols: number;
+  rows: number;
+  props: any[][];
+  deco: any[][];
+  water: any[][];
+}
+
 export interface World {
   /** kích thước logic của khu hiện tại */
   w: number;
@@ -397,6 +406,8 @@ export interface World {
   props: any[];
   deco: any[];
   water: any[];
+  /** lưới ô không gian để bỏ qua vật ngoài khung nhìn nhanh */
+  grid?: SpatialGrid;
   sp?: [number, number, number, number][];
   /** vật cản tròn; null khi ở màn tạo nhân vật */
   obs?: any[] | null;
@@ -472,7 +483,7 @@ export interface Zone {
   packs: Pack[];
   pickups: { item: string; x: number; y: number; every: number }[];
   spots: { id: string; x: number; y: number; r: number }[];
-  props: { f: string; x: number; y: number; r: number }[];
+  props: { f: string; x: number; y: number; r: number; fx?: boolean; light?: boolean }[];
 }
 
 export interface SpriteOptions {
