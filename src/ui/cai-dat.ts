@@ -1,4 +1,5 @@
 // Cài đặt (docs/31): thay bảng Tạm dừng. Ba thẻ Chung, Phím, Khác; Chơi tiếp và Về chọn nhân vật luôn ở dưới.
+import { fxLite, setFxLite } from '../combat/vfx';
 import { setSoundOn, soundOn } from '../core/audio';
 import { $ } from '../core/env';
 import { autoAim, setAutoAim, setRunning } from '../core/state';
@@ -39,6 +40,32 @@ const TABS: [SettingsTab, string][] = [
   ['khac', 'Khác'],
 ];
 
+/** Hiệu ứng chiêu Đầy đủ hay Gọn: nhớ trên máy này khi người chơi tự chọn (T23) */
+const FX_KEY = 'lkk.hieuUng';
+
+/** Người chơi đã tự chọn chế độ hiệu ứng chưa; chưa chọn thì máy yếu được tự chuyển sang Gọn */
+export function fxChosen(): boolean {
+  try {
+    return localStorage.getItem(FX_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function loadFxMode() {
+  try {
+    const v = localStorage.getItem(FX_KEY);
+    if (v !== null) {
+      setFxLite(v === 'gon');
+    }
+  } catch {
+    // giữ mặc định Đầy đủ
+  }
+}
+loadFxMode();
+
+const fxLabel = () => (fxLite ? 'Gọn' : 'Đầy đủ');
+
 /** Tự luyện hóa khi thiền: nhớ trên máy này */
 const AUTO_REFINE_KEY = 'lkk.tuLuyenHoa';
 
@@ -73,7 +100,7 @@ function bodyHtml(t: SettingsTab): string {
     touch
       ? ''
       : `<div class="opt-row"><span>Tự ngắm</span><button type="button" class="opt-sw" id="optAim" aria-pressed="${autoAim}">${onOff(autoAim)}</button></div>`
-  }<div class="opt-row"><span>Tự luyện hóa khi thiền</span><button type="button" class="opt-sw" id="optRefine" aria-pressed="${autoRefine}">${onOff(autoRefine)}</button></div><div class="opt-row"><span>Âm thanh</span><button type="button" class="opt-sw" id="optSnd" aria-pressed="${soundOn}">${onOff(soundOn)}</button></div></div><div id="zoomRow"><span class="zoom-label">Khung hình</span><div class="zoom-btns" role="group" aria-label="Mức khung hình">${getZoomOptions()
+  }<div class="opt-row"><span>Tự luyện hóa khi thiền</span><button type="button" class="opt-sw" id="optRefine" aria-pressed="${autoRefine}">${onOff(autoRefine)}</button></div><div class="opt-row"><span>Âm thanh</span><button type="button" class="opt-sw" id="optSnd" aria-pressed="${soundOn}">${onOff(soundOn)}</button></div><div class="opt-row"><span>Hiệu ứng chiêu</span><button type="button" class="opt-sw" id="optFx" aria-pressed="${!fxLite}">${fxLabel()}</button></div></div><div id="zoomRow"><span class="zoom-label">Khung hình</span><div class="zoom-btns" role="group" aria-label="Mức khung hình">${getZoomOptions()
     .map(
       (o) =>
         `<button type="button" class="zoom-btn" data-zoom="${o.level}" aria-pressed="${o.level === zoom}">${o.label}</button>`,
@@ -98,6 +125,19 @@ function wireBody(box: HTMLElement) {
       refine.setAttribute('aria-pressed', String(autoRefine));
       try {
         localStorage.setItem(AUTO_REFINE_KEY, autoRefine ? '1' : '0');
+      } catch {
+        // bỏ qua
+      }
+    };
+  }
+  const fx = box.querySelector('#optFx') as HTMLButtonElement | null;
+  if (fx) {
+    fx.onclick = () => {
+      setFxLite(!fxLite);
+      fx.textContent = fxLabel();
+      fx.setAttribute('aria-pressed', String(!fxLite));
+      try {
+        localStorage.setItem(FX_KEY, fxLite ? 'gon' : 'day');
       } catch {
         // bỏ qua
       }

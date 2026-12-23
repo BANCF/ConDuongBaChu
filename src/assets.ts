@@ -1,8 +1,18 @@
 // Nạp hình, nền đất, vùng nước và âm thanh trước khi mở game.
 // Bản một file (npm run build:mot-file) nhét sẵn dữ liệu vào window.__TAI_NGUYEN__ nên không cần tải.
-import type { AtlasFrame, RegionId } from './types';
+import type { AtlasFrame, RegionId, VfxAnim } from './types';
 
 export const ATLAS: Record<string, AtlasFrame> = {};
+/** Khung hiệu ứng chiêu ở vfx.png (tên bắt đầu bằng v/) và nhịp từng hiệu ứng */
+export const VFX_FRAMES: Record<string, AtlasFrame> = {};
+export const VFX_ANIM: Record<string, VfxAnim> = {};
+
+/** Nạp vfx.json đã đọc thành chữ */
+export function readVfx(text: string): void {
+  const j = JSON.parse(text);
+  Object.assign(VFX_FRAMES, j.f);
+  Object.assign(VFX_ANIM, j.a);
+}
 /** Bit 1 = ô nước 8x8 điểm ảnh, xem core/world.ts */
 export const WATER_MASK: Record<string, Uint8Array> = {};
 export const IMAGES: Record<string, HTMLImageElement> = {};
@@ -100,6 +110,8 @@ export async function loadAssets(): Promise<void> {
   const jobs: Promise<unknown>[] = [
     bytes('hinh/atlas.json').then((b) => Object.assign(ATLAS, JSON.parse(new TextDecoder().decode(b)))),
     image('hinh/atlas.png').then((i) => (IMAGES.atlas = i)),
+    bytes('hinh/vfx.json').then((b) => readVfx(new TextDecoder().decode(b))),
+    image('hinh/vfx.png').then((i) => (IMAGES.vfx = i)),
   ];
   for (const r of REGION_IDS) {
     jobs.push(image(`nen/${r}.png`).then((i) => (IMAGES[r] = i)));

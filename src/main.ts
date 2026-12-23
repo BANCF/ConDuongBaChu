@@ -1,5 +1,6 @@
 // Điểm khởi động: nạp tài nguyên, nối sự kiện, nối lớp lưu và chạy vòng lặp 60 bước/giây.
 import { exitSpot } from './core/bi-canh';
+import { meterFrame, setFxLite } from './combat/vfx';
 import * as Phaser from 'phaser';
 import { IMAGES, WATER_MASK, loadAssets, loadZoneAssets } from './assets';
 import { $ } from './core/env';
@@ -32,6 +33,7 @@ import { makeKillTally } from './core/kill-tally';
 import { defaultProgress, prog, setProgress } from './core/progress';
 import type { GameState } from './types';
 import { closeBigMap, drawBigMap, initBigMap, openBigMap } from './ui/ban-do';
+import { fxChosen } from './ui/cai-dat';
 import { openNameDialog } from './ui/dialog';
 import { buildPads, drawHud, initHud } from './ui/hud';
 import { initInput } from './ui/input';
@@ -258,6 +260,10 @@ function onFrame(dt: number) {
   dt = Math.min(0.05, dt / 1000);
   if (!game) {
     return;
+  }
+  // máy chạy dưới 50 khung mỗi giây mà người chơi chưa tự chọn thì chuyển hiệu ứng sang Gọn (T23)
+  if (running && meterFrame(dt) && !fxChosen()) {
+    setFxLite(true);
   }
   if (running) {
     if (game.mode !== 'menu' && !game.over) {
