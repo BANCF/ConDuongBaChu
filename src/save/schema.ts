@@ -2,12 +2,14 @@
 import { ORIGINS, PATHS } from '../data/builds';
 import { ELEMENTS } from '../data/elements';
 import { REGIONS } from '../data/regions';
+import { ARTS } from '../data/cong-phap';
+import { SKILLS } from '../data/skills';
 import { BANG_THIEN_ZONES } from '../data/the-gioi/bang-thien/khu';
 import { WEAPONS } from '../data/weapons';
 import type { Build, ElementId, OriginId, PathId, RegionId, WeaponId, ZoneId } from '../types';
 import { checkNameForm } from './name';
 
-export const SAVE_VERSION = 4 as const;
+export const SAVE_VERSION = 5 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
@@ -25,6 +27,17 @@ export interface SaveProgress {
   /** Từ T28 (docs/32), bản lưu 4 thiếu thì lấy rỗng */
   lenh: Partial<Record<RegionId, number>>;
   secrets: Record<string, number>;
+  /** Từ bản 5 (T29, docs/35): thuần thục vũ khí, số lần dùng chiêu, công pháp */
+  mastery: Partial<Record<WeaponId, number>>;
+  skillXp: Record<string, number>;
+  arts: SaveArts;
+}
+
+export interface SaveArts {
+  known: Record<string, { t: number; x: number }>;
+  chu: string | null;
+  phu: [string | null, string | null];
+  boss: string[];
 }
 
 export const MAX_SAVE_REALM = 8;
@@ -41,6 +54,9 @@ export function createDefaultProgress(): SaveProgress {
     dropPity: 0,
     lenh: {},
     secrets: {},
+    mastery: {},
+    skillXp: {},
+    arts: { known: {}, chu: null, phu: [null, null], boss: [] },
   };
 }
 
@@ -56,6 +72,14 @@ export function cloneProgressSave(p: SaveProgress): SaveProgress {
     dropPity: p.dropPity,
     lenh: { ...p.lenh },
     secrets: { ...p.secrets },
+    mastery: { ...p.mastery },
+    skillXp: { ...p.skillXp },
+    arts: {
+      known: Object.fromEntries(Object.entries(p.arts.known).map(([k, v]) => [k, { t: v.t, x: v.x }])),
+      chu: p.arts.chu,
+      phu: [p.arts.phu[0], p.arts.phu[1]],
+      boss: [...p.arts.boss],
+    },
   };
 }
 
@@ -267,6 +291,62 @@ export function validateWorld(raw: unknown): ValidationResult<SaveWorld> {
   };
 }
 
+/** Thuần thục, số lần dùng chiêu, công pháp (T29). Mã lạ thì bỏ qua, không làm hỏng cả bản lưu. */
+function validateGrowth(raw: Record<string, unknown>): ValidationResult<Pick<SaveProgress, 'mastery' | 'skillXp' | 'arts'>> {
+  const { mastery = {}, skillXp = {}, arts = {} } = raw;
+  if (!isRecord(mastery) || !isRecord(skillXp) || !isRecord(arts)) {
+    return { ok: false, error: 'Thuần thục vũ khí hoặc công pháp không hợp lệ.' };
+  }
+  const m: Partial<Record<WeaponId, number>> = {};
+  for (const [w, n] of Object.entries(mastery)) {
+    if (!isNonNegFinite(n)) {
+      return { ok: false, error: 'Điểm thuần thục vũ khí không hợp lệ.' };
+    }
+    if (Object.hasOwn(WEAPONS, w)) {
+      m[w as WeaponId] = n;
+    }
+  }
+  const sx: Record<string, number> = {};
+  for (const [k, n] of Object.entries(skillXp)) {
+    if (!isNonNegInt(n)) {
+      return { ok: false, error: 'Số lần dùng chiêu không hợp lệ.' };
+    }
+    if (Object.hasOwn(SKILLS, k)) {
+      sx[k] = n;
+    }
+  }
+  const { known = {}, chu = null, phu = [null, null], boss = [] } = arts;
+  if (!isRecord(known) || !Array.isArray(phu) || phu.length != 2 || !Array.isArray(boss)) {
+    return { ok: false, error: 'Công pháp trong bản lưu không hợp lệ.' };
+  }
+  const kn: Record<string, { t: number; x: number }> = {};
+  for (const [id, v] of Object.entries(known)) {
+    if (!isRecord(v) || !isPosInt(v.t) || !isNonNegFinite(v.x) || v.t > 9) {
+      return { ok: false, error: 'Tầng công pháp không hợp lệ.' };
+    }
+    if (Object.hasOwn(ARTS, id)) {
+      kn[id] = { t: v.t, x: v.x };
+    }
+  }
+  const slot = (v: unknown) => (typeof v == 'string' && Object.hasOwn(kn, v) ? v : null);
+  const p0 = slot(phu[0]);
+  const p1 = slot(phu[1]);
+  const c = slot(chu);
+  return {
+    ok: true,
+    value: {
+      mastery: m,
+      skillXp: sx,
+      arts: {
+        known: kn,
+        chu: c,
+        phu: [p0 != c ? p0 : null, p1 != c && p1 != p0 ? p1 : null],
+        boss: boss.filter((b): b is string => typeof b == 'string' && /^[a-z_]{1,40}$/.test(b)),
+      },
+    },
+  };
+}
+
 function validateProgress(raw: Record<string, unknown>): ValidationResult<SaveProgress> {
   const { realm, stage, exp, failStreak, linhKhi, items, mach, dropPity, lenh = {}, secrets = {} } = raw;
   if (!isPosInt(realm) || !isPosInt(stage) || realm > MAX_SAVE_REALM || stage > 4) {
@@ -308,9 +388,14 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
     }
     secretsOk[id] = sec;
   }
+  const growth = validateGrowth(raw);
+  if ('error' in growth) {
+    return growth;
+  }
   return {
     ok: true,
     value: {
+      ...growth.value,
       realm,
       stage,
       exp,

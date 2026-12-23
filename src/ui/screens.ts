@@ -10,6 +10,7 @@ import { closeBigMap } from './ban-do';
 import { closeSettings, openSettings } from './cai-dat';
 import { buildPads } from './hud';
 import { closeBag } from './hanh-trang';
+import { closeArts } from './tu-luyen';
 import { closeCharPanel, syncWho } from './nhan-vat';
 
 export interface ScreenHooks {
@@ -66,6 +67,7 @@ export const togglePause = () => {
   closeBigMap();
   closeCharPanel();
   closeBag();
+  closeArts();
   screenHooks.onPause?.();
   const armed = build.wp.length > 0;
   const holding = armed ? build.wp.map((w) => WEAPONS[w].n).join(' và ') : 'Tay không';

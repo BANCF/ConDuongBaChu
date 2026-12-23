@@ -120,7 +120,8 @@ export function atLinhTuyen(): boolean {
 /** Tốc độ luyện hóa linh khí mỗi giây */
 export function absorbRate(): number {
   const org = ORIGIN_RATE[build.org]?.thien ?? 1;
-  return (danDienCap() / THIEN_FULL_SEC) * org * (atLinhTuyen() ? LINH_TUYEN_MUL : 1);
+  // công pháp tăng tốc độ thiền (T29)
+  return (danDienCap() / THIEN_FULL_SEC) * org * (atLinhTuyen() ? LINH_TUYEN_MUL : 1) * (game.p.thienMul ?? 1);
 }
 
 /** Bấm "+" trên bảng nhân vật: bắt đầu luyện một tầng mạch này */

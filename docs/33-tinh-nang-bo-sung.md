@@ -33,7 +33,7 @@ Thầy thích phần vẽ chiêu của game tham khảo. Hiện chiêu của mì
 
 Xem [32](32-mo-rong-the-gioi.md): U Nguyên, Hoàng Sa, Hải Châu mỗi nơi 4 khu, rồi bản đồ thế giới và truyền tống.
 
-### 3. Thuần thục vũ khí (gộp vào T15 đợt 2)
+### 3. Thuần thục vũ khí (xong ở T29, xem [35](35-viec-T29-vu-ky-cong-phap.md))
 
 - Mỗi loại vũ khí (Kiếm, Đao, Thương, Quyền, Cung, Trượng) có thanh thuần thục riêng. Hạ quái khi đang cầm loại đó thì thanh tăng, theo cùng bảng chênh lệch cảnh giới của T02.
 - Tầng thuần thục mở chiêu: tầng 1 có chiêu khởi, tầng 2 chiêu đại đạo đầu, tầng 3 chiêu đại đạo thứ hai và thứ ba, tầng 4 chiêu cuối (Hợp).
@@ -59,7 +59,7 @@ Xem [32](32-mo-rong-the-gioi.md): U Nguyên, Hoàng Sa, Hải Châu mỗi nơi 4
 
 Đã có trong backlog. Làm sau khi có bản đồ thế giới để dùng chung phần tìm đường.
 
-### 8. Bảng kỹ năng (phím K)
+### 8. Bảng kỹ năng (gộp vào T29: thẻ Vũ kỹ của bảng Tu luyện, phím P)
 
 Xem chiêu của từng vũ khí: tên, mô tả, hệ, hồi chiêu, đã mở hay chưa, tầng thuần thục cần. Chỉ để đọc ở bản này.
 

@@ -2,8 +2,7 @@
 import type { Target } from '../types';
 import { sealCount } from '../combat/seals';
 import { castCircle, playVfx, screenFlash } from '../combat/vfx';
-import { shakeScreen } from '../core/effects';
-import { floatText } from '../core/effects';
+import { floatText, setSkillCtx, shakeScreen } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
 import { angleTo } from '../core/math';
 import { heldWeapon, rootAt, skillElement, skillSlots } from '../core/rules';
@@ -11,6 +10,8 @@ import { autoAim, build, game } from '../core/state';
 import { BODY_Y } from '../core/constants';
 import { ELEMENTS } from '../data/elements';
 import { SKILLS } from '../data/skills';
+import { MASTERY_TIERS, SKILL_XP_RANGE } from '../data/cong-phap';
+import { gainSkillXp, skillCdMul, skillMpMul, skillNeedTier, skillOpen } from '../core/vu-ky';
 import { ULT_FLASH } from '../data/vfx';
 import { SEAL_INFO } from '../data/weapons';
 import { CUNG_SKILLS } from './cung';
@@ -50,7 +51,12 @@ export function castNow(k: string, T: Target) {
     playVfx('chop_sang', p.x, p.y - BODY_Y, { el, rad: 34, v: 1.4, glow: 30 });
     shakeScreen(5);
   }
-  SKILL_CAST[k](el, ELEMENTS[el].c, p.aim, T);
+  const was = setSkillCtx(k);
+  try {
+    SKILL_CAST[k](el, ELEMENTS[el].c, p.aim, T);
+  } finally {
+    setSkillCtx(was);
+  }
   game.casts = (game.casts || 0) + 1;
 }
 
@@ -81,18 +87,26 @@ export function castSlot(i: number) {
       floatText(p.x, p.y - 34, s, '#9fd0f2');
     }
   };
+  // chưa lĩnh ngộ (T29): báo cần tầng thuần thục nào
+  if (!skillOpen(k, w == 'tay' ? undefined : w)) {
+    return say(`chưa lĩnh ngộ: cần ${MASTERY_TIERS[skillNeedTier(k) - 1].n}`);
+  }
   if (w != 'tay' && k.endsWith('_h') && sealCount(w) < 3) {
     return say('cần 3 ' + SEAL_INFO[w].n.toLowerCase());
   }
-  if (p.mp < D.mp) {
+  const mp = D.mp * skillMpMul(k);
+  if (p.mp < mp) {
     return say('thiếu linh lực');
   }
-  const T = pickTarget(200);
+  const T = pickTarget(SKILL_XP_RANGE);
   if (autoAim && !T.none) {
     p.aim = angleTo(p, T);
   }
-  p.mp -= D.mp;
-  p.cd[k] = D.cd * (1 - p.cooldownCut) * (game.mode == 'train' ? 0.5 : 1);
+  p.mp -= mp;
+  p.cd[k] = D.cd * (1 - p.cooldownCut) * skillCdMul(k) * (game.mode == 'train' ? 0.5 : 1);
+  if (game.mode == 'world' && !T.none) {
+    gainSkillXp(k);
+  }
   p.charging = null;
   // nối chiêu khác nhau trong 4 giây: mỗi nối thêm 10%, tối đa 3
   if (p.linkT > 0 && p.lastSkill != k) {

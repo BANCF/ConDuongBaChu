@@ -14,10 +14,19 @@ export const floatText = (x: number, y: number, s: string | number, c = '#fff', 
     t: 0,
   });
 
+/** Chiêu đang sinh ra hiệu ứng và đạn (T29): đòn trúng về sau vẫn biết thuộc chiêu nào để tính cảnh giới vũ kỹ */
+export let skillCtx: string | null = null;
+export const setSkillCtx = (k: string | null) => {
+  const old = skillCtx;
+  skillCtx = k;
+  return old;
+};
+
 export const addFx = (o: Effect & ThisType<any>) => (
   game.fx.push({
     t: 0,
     lay: 1,
+    ctx: skillCtx,
     ...o,
   }),
   o
@@ -57,6 +66,7 @@ export const addShot = (o: Partial<Shot>) =>
     co: 1,
     pierce: 0,
     seen: new Set<Foe>(),
+    ctx: skillCtx,
     ...o,
   } as Shot);
 

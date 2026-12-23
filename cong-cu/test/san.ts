@@ -6,6 +6,8 @@ import { keys } from '../../src/core/input';
 import { spawnFoe } from '../../src/core/foes';
 import { build, game, setRunning, startMode } from '../../src/core/state';
 import { stepGame } from '../../src/core/step';
+import { prog } from '../../src/core/progress';
+import { MASTERY_OLD_SAVE } from '../../src/data/cong-phap';
 import type { Build, ElementId, GameMode, WeaponId } from '../../src/types';
 
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -33,6 +35,8 @@ export function seed(n: number) {
 export function open(b: Partial<Build>, mode: GameMode = 'train', n = 1) {
   seed(n);
   Object.assign(build, { reg: 'truc', org: 'tien', path: ['linh'], root: ['hoa'], wp: ['kiem', 'dao'] }, b);
+  // nhân vật dựng sẵn là nhân vật mở hết chiêu như trước T29 (docs/35): vũ khí đang có ở Đại thành
+  for (const w of build.wp) prog.mastery[w] = Math.max(prog.mastery[w] ?? 0, MASTERY_OLD_SAVE);
   startMode(mode);
   setRunning(false);
   release();

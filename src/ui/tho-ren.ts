@@ -1,4 +1,5 @@
 // Thợ rèn trong thôn tặng món vũ khí đầu tiên: chỉ đường, nút nói chuyện, bảng chọn và đánh thử.
+import { guideText } from '../core/chi-dan';
 import { playSound } from '../core/audio';
 import { $ } from '../core/env';
 import { emit } from '../core/events';
@@ -138,7 +139,13 @@ export function drawSmith() {
   syncMarker();
   const need = needsWeapon();
   const goal = $('#goal') as HTMLElement;
-  goal.hidden = !need;
+  // có vũ khí rồi thì dòng này thành chỉ dẫn việc kế tiếp (T30)
+  const guide = need ? null : guideText(document.body.classList.contains('touch'));
+  goal.hidden = !need && !guide;
+  goal.classList.toggle('guide', !!guide);
+  if (guide) {
+    setText(goal, guide);
+  }
   if (need) {
     const { name } = NPCS[SMITH_ID];
     setText(

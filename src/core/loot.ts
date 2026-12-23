@@ -4,7 +4,7 @@ import { QUAI } from '../data/quai';
 import { REGIONS } from '../data/regions';
 import { realmName } from './char-sheet';
 import { LENH_ELITE_RATE } from '../data/bi-canh';
-import { DROP_MAGNET_R, ITEM_COLORS, ITEM_NAMES } from '../data/tu-vi';
+import { DROP_MAGNET_R, ITEM_COLORS, ITEM_NAMES, KILL_KIND } from '../data/tu-vi';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import type { ElementId, Foe } from '../types';
 import { addFx, addSparks, floatText } from './effects';
@@ -26,7 +26,11 @@ import {
   type ItemKind,
   type KillInfo,
 } from './progress';
+import { dropScroll, rollArtDrop } from './bi-kip';
+import { heldWeapon } from './rules';
 import { build, game } from './state';
+import { pushNews } from './tin';
+import { gainMastery } from './vu-ky';
 import { currentRegion } from './world';
 
 /** Đã báo "đan điền đầy" cho lần đầy này chưa */
@@ -52,7 +56,19 @@ export function onFoeKilled(e: Foe) {
     return;
   }
   const k = killInfoOf(e);
-  const exp = killExp(k, { org: build.org, roots: build.root.length });
+  // công pháp tăng tu vi từ quái (T29)
+  const exp = killExp(k, { org: build.org, roots: build.root.length }) * (game.p.expMul ?? 1);
+  // thuần thục vũ khí đang cầm: thường 1, tinh anh 3, trùm 10, theo độ chênh như tu vi (T29)
+  const w = heldWeapon();
+  if (w != 'tay') {
+    gainMastery(w, KILL_KIND[k.cls] * diffRow(kyDiff(k)).exp);
+  }
+  if (exp > 0) {
+    const art = rollArtDrop(e.loai, k.cls != 'thuong');
+    if (art) {
+      dropScroll(e.x, e.y, art);
+    }
+  }
   if (exp > 0) {
     const { direct, linhKhi } = splitKill(exp);
     if (addLinhKhi(linhKhi) > 0) {
@@ -75,6 +91,7 @@ export function onFoeKilled(e: Foe) {
     const r = currentRegion();
     addLenh(r);
     floatText(e.x, e.y - 56, `+1 ${lenhName(r)}`, '#f4d873', 1.1);
+    pushNews(`Nhận ${lenhName(r)}`, '#f4d873');
     addSparks(e.x, e.y - 20, '#f4d873', 14, 90);
   }
 }
@@ -119,6 +136,7 @@ export function dropOrb(x: number, y: number, kind: ItemKind, el: ElementId) {
           addItem(kind, el);
           const name = kind == 'yeuHon' ? `${ITEM_NAMES.yeuHon} (${ELEMENTS[el].n})` : ITEM_NAMES[kind];
           floatText(p.x, p.y - 58, `+1 ${name}`, c, 1);
+          pushNews(`Nhặt ${name}`, c);
           addSparks(p.x, p.y - 14, c, 10, 70);
           this.t = this.l;
         }

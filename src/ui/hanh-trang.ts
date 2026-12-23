@@ -9,6 +9,7 @@ import { WEAPON_ICON } from '../data/icons';
 import { WEAPONS } from '../data/weapons';
 import type { WeaponId } from '../types';
 import { cropArt, makeIcon } from './icons';
+import { closeArts } from './tu-luyen';
 
 let open = false;
 let query = '';
@@ -99,6 +100,7 @@ export function openBag() {
   if (!game || game.mode == 'menu') {
     return;
   }
+  closeArts();
   open = true;
   $('#bagPanel').hidden = false;
   $('#bBag')?.setAttribute('aria-expanded', 'true');

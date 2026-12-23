@@ -6,7 +6,7 @@ import { GROUND_D, mixTone, playVfx } from '../combat/vfx';
 import { playSound } from './audio';
 import { BACH_HO_PILLAR_BONUS } from './bach-ho';
 import { BODY_Y } from './constants';
-import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
+import { addFx, addSparks, floatText, later, shakeScreen, skillCtx } from './effects';
 import { emit } from './events';
 import { isNarrow } from './env';
 import { foeSpriteInfo, headHeight } from './foes';
@@ -14,6 +14,7 @@ import { clamp, dist, rand, shortNum } from './math';
 import { onFoeKilled } from './loot';
 import { inSafeZone, notifyFoeDied, promoteChaserOnHit, respawnAtVillage } from './packs';
 import { heldWeapon } from './rules';
+import { masteryHitMul, skillDmgMul } from './vu-ky';
 import { build, game } from './state';
 import { currentRegion, world } from './world';
 import { ELEMENTS, REACTIONS } from '../data/elements';
@@ -132,6 +133,13 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   }
   if (o.sk) {
     d *= p.rootBonus * (1 + 0.1 * p.link);
+    // cảnh giới vũ kỹ của chiêu sinh ra đòn này, công pháp tăng chiêu (T29)
+    d *= skillDmgMul(skillCtx) * (p.skillMul ?? 1);
+  } else {
+    d *= masteryHitMul(heldWeapon()) * (p.comboMul ?? 1);
+  }
+  if (el && p.elMul?.[el]) {
+    d *= 1 + p.elMul[el]!;
   }
   if (heldWeapon() == 'quyen') {
     d *= 1 + 0.03 * sealCount('quyen');

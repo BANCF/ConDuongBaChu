@@ -31,6 +31,9 @@ import { createSaveStore, type SaveStorage, type SaveStore } from './save/store'
 import './styles/main.css';
 import { makeKillTally } from './core/kill-tally';
 import { defaultProgress, prog, setProgress } from './core/progress';
+import { grantStarterArt } from './core/cong-phap';
+import { realmName } from './core/char-sheet';
+import { clearNews, pushNews } from './core/tin';
 import type { GameState } from './types';
 import { closeBigMap, drawBigMap, initBigMap, openBigMap } from './ui/ban-do';
 import { fxChosen } from './ui/cai-dat';
@@ -44,6 +47,7 @@ import { drawMinimap, initMinimap, invalidateMinimap, setMinimapOpenHandler } fr
 import { hideSavesScreen, initSaves, setSavesAccount, showSavesScreen } from './ui/saves';
 import { enterGame, setScreenHooks, showResult } from './ui/screens';
 import { closeBag, drawBag } from './ui/hanh-trang';
+import { closeArts, drawArts } from './ui/tu-luyen';
 import { closeCharPanel, drawCharPanel, setCharRecordSource, syncWho } from './ui/nhan-vat';
 import { drawThienButton } from './ui/thien-nut';
 import { closeSignpost, initSignpost } from './ui/signpost';
@@ -231,6 +235,7 @@ function createCharacter(name: string) {
 /** Ô trống thì tạo nhân vật; ô đã có thì vào thẳng game. Nhân vật cũ chưa có tên phải đặt tên trước. */
 function enterSlot(slot: SlotId, save: SaveFile, created: boolean) {
   leaveCharacter();
+  clearNews();
   if (created) {
     makingSlot = slot;
     setBuild(createDefaultBuild());
@@ -298,6 +303,7 @@ function onFrame(dt: number) {
   drawSmith();
   drawCharPanel(dt);
   drawBag(dt);
+  drawArts(dt);
   drawThienButton();
 }
 
@@ -451,24 +457,29 @@ on('progress', () => {
 });
 on('levelup', () => {
   syncWho();
+  pushNews(`Đột phá ${realmName(build.path[0], prog.realm, prog.stage)}`, '#ffd36a');
   persistActiveSave(true);
 });
 on('mach', () => persistActiveSave(true));
+on('arts', () => persistActiveSave(true));
 on('hurt', () => {
   closeBigMap();
   // bảng nhân vật nằm sát cạnh trái: máy tính để mở xem số đổi khi đánh, cảm ứng thì đóng vì che cần di chuyển
   if (document.body.classList.contains('touch')) {
     closeCharPanel();
     closeBag();
+    closeArts();
   }
 });
 on('mode', () => {
   flushPendingSaves();
+  clearNews();
   recordedGame = null;
   closeBigMap();
   closeSignpost();
   closeCharPanel();
   closeBag();
+  closeArts();
   closeMenuList();
   hideLoginScreen();
   hideSavesScreen();
@@ -552,6 +563,9 @@ async function start() {
     onTake: (w) => {
       setBuild({ ...build, wp: [w] });
       game.p.weaponIdx = 0;
+      // vũ khí đầu tiên kèm công pháp nhập môn (T29)
+      prog.mastery[w] ??= 0;
+      grantStarterArt();
       if (activeSave) {
         activeSave.build = cloneBuild(build);
         persistActiveSave(true);
