@@ -80,7 +80,7 @@ Mỗi đại lục bốn khu nối tiếp: chỗ ở an toàn, đồng hoang, n�
 
 Cả 16 tên: Tự đặt. Bốn tên ở cột Khu 2 đã có trong game từ trước. Tên quái và trùm giữ như `src/data/regions.ts`.
 
-Quái thêm ở Băng Thiên từ việc [T20](30-viec-T20-map-song-dong.md), đều Tự đặt: Hàn Sơn Tuyết Viên, Băng Nguyên U Hồn, Trấn Động Thạch Sư, Sương Nha Lang Vương.
+Quái thêm ở Băng Thiên từ việc [T20](30-viec-T20-map-song-dong.md), đều Tự đặt: Hàn Sơn Tuyết Viên, Băng Nguyên U Hồn, Trấn Động Thạch Sư, Hàn Tủy Ngô Công, Sương Nha Lang Vương.
 
 Tên nhà ở Tuyết Khê Thôn, hiện trên bản đồ lớn, đều Tự đặt: Từ đường, Lò rèn, Quán trà, Nhà trọ, Chợ, Sân khấu, Kho lúa, Tửu lầu, Bến cá.
 

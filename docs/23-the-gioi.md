@@ -58,7 +58,7 @@ type Need = { quest?: string; done?: string; realm?: [number, number] };
 | Cảnh giới của quái | cố định theo bãi, **không** chạy theo người chơi. Quay lại bãi cũ thì thấy mình mạnh |
 | Quái để ý | người chơi vào trong 130 đơn vị, hoặc bị đánh trúng |
 | Quái bỏ cuộc | cách bãi quá 260 đơn vị, hoặc người chơi vào vùng an toàn: chạy về, hồi đầy |
-| Quái hồi lại | sau `every` giây, không hiện ra trong 350 đơn vị quanh người chơi (trước T20 là 200) |
+| Quái hồi lại | sau `every` giây, hồi từng con, không hiện ra trong 160 đơn vị quanh người chơi, chi tiết ở [30](30-viec-T20-map-song-dong.md) |
 | Trùm | ở khu 4, có vòng bắt đầu trận. Ra khỏi vòng 5 giây thì trận đặt lại. Hạ rồi thì 5 phút sau đánh lại được |
 | Hồi sinh lực | ngoài trận 5 giây thì mỗi giây hồi 4%. Trong vùng an toàn mỗi giây 15% |
 | Bình | đầy lại khi vào vùng an toàn |

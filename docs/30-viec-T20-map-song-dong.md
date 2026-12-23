@@ -156,3 +156,82 @@ Cả ba đợt: `npm run kiem-tra` và `npm run test:hinh` xanh.
 - Mỗi file trong `src/` dưới 750 dòng. `khu.ts` sẽ quá dài thì tách mỗi khu một file.
 - Thêm hình thì thêm dòng vào [06](06-nguon-va-giay-phep.md).
 - Ngoài phạm vi: nói chuyện, nhiệm vụ, tự đi, nhạc, ngày đêm, ba đại lục kia (T16 làm theo khuôn này).
+
+## Thầy xem ảnh đợt 2, 23/12/2026
+
+Thầy bảo: thôn phải có nhà dân, sầm uất hơn; Tuyết Nguyên và động thêm cây cối, cảnh vật, quái nhiều hơn; Bạch Hổ yếu quá, làm mạnh lên, sửa cả địa hình quanh trùm. Phần này thay cho chỗ nào ở trên nói khác.
+
+### Đợt 2 bổ sung: cảnh
+
+| Khu | Phải có thêm |
+| --- | --- |
+| Tuyết Khê Thôn | Từ 26 ngôi nhà (nay 11), trong đó ít nhất 15 nhà dân, xếp thành ba xóm có ngõ: xóm bắc sau Từ đường, xóm tây cạnh Nhà trọ, xóm đông nam sau Tửu lầu. Mỗi nhà dân có sân riêng: hàng rào, củi, rơm, chum, phơi đồ, gia súc. Từ 36 dân làng. Chợ kín hai bên đường, quầy san sát |
+| Hàn Uyên Tuyết Nguyên | Từ 260 vật. Ba cánh rừng thông dày có lối xuyên qua, bụi cây tuyết, gốc đổ, tảng đá, dòng suối đóng băng nhỏ. Không còn khoảng trắng nào rộng quá 200 đơn vị, trừ mặt hồ và bãi quái |
+| Băng Phách Động | Từ 150 vật. Rừng tinh thạch, cụm nhũ băng cao, nấm và rêu phát sáng, cột đá chia động thành các hốc, xác khôi lỗi, lán thợ mỏ bỏ hoang |
+| Bạch Hổ Nhai | Làm lại, xem mục dưới |
+
+- Vùng an toàn của thôn nới từ 330 lên 430 để ôm hết các xóm. Bãi sói vẫn ở ngoài.
+- Nhà dân chỉ có hai dáng (`home`, `hut`), nên công cụ đóng gói làm thêm 3 màu mái cho mỗi dáng, kèm lật ngang, để các xóm không giống nhau.
+- Cổng đông của thôn: bỏ cầu đá nằm trên đất liền, thay bằng cổng làng ghép từ tường, chòi canh, cờ.
+- Đèn, lửa trên nền tuyết đang cháy trắng cả mảng. Hạ độ sáng để còn thấy vân tuyết: không điểm nền nào vượt 235 trên 255 ở cả ba màu.
+- Ruộng cạnh kho lúa trông như tấm tôn. Vẽ lại: mép lượn, luống cong nhẹ, gốc rạ lộ qua tuyết.
+
+- **Tắt hư ảnh rồng và khí tức quanh nhân vật** ở mọi chế độ: thầy thấy rối mắt, sau này thêm lại. Giữ mã, có cờ bật lại.
+
+### Bạch Hổ Nhai: địa hình mới
+
+Bỏ nền `tuyet.png` dùng chung, làm nền riêng `bt_nhai.png`, khu **1100 × 900** đơn vị. Sân cũ `tuyet` cho chế độ `fight` giữ nguyên.
+
+- Mỏm núi treo giữa vực: quanh sân là vách đá và vực sâu có mây trôi, không đi vào được (dùng chung mặt nạ với nước).
+- Từ cổng nam đi lên một con đường hẹp có bậc đá, hai hàng tượng sư tử, cờ rách, rồi mới tới sân.
+- Sân đấu tròn rộng khoảng 520 đơn vị, nền nứt vỡ, vết cào lớn. Phía bắc là hang ổ của Bạch Hổ: cửa hang, xương chất đống.
+- Bốn **cột băng** trong sân, là vật cản dùng được khi đánh trùm.
+- Gió tuyết mạnh hơn hẳn các khu khác.
+- Bản lưu đang đứng ở nhai mà tọa độ cũ rơi xuống vực thì đưa về đầu đường.
+
+### Đợt 3 bổ sung: quái đông hơn
+
+Trần mỗi khu là **70** con thay cho 40.
+
+| Khu | Bãi và số con | Tổng |
+| --- | --- | --- |
+| Tuyết Nguyên | Sương Nha Lang 4 bãi × 7; Hàn Thạch Khôi 3 × 5; Hàn Sơn Tuyết Viên 3 × 2; Băng Nguyên U Hồn 2 × 5; Sương Nha Lang Vương 1 | 60 |
+| Băng Phách Động | Huyễn Kính Yêu 5 × 6; Trấn Động Thạch Sư 3 × 2; Hàn Tủy Ngô Công 2 × 4 | 44 |
+| Tuyết Khê Thôn | giữ nguyên 3 con sói gầy | 3 |
+
+- Hàn Tủy Ngô Công (Tự đặt), mã `ngo_cong`, hình `wild/wildB4`, mượn hành vi `da`, sinh lực × 0,7, công × 0,9, tốc độ × 1,4.
+- **Hồi từng con**, không đợi cả bãi chết: con nào chết thì 15 giây sau có con khác. Được hiện trong tầm nhìn, cách mọi người chơi ít nhất 160 đơn vị, chui lên từ tuyết trong 0,8 giây, lúc đó chưa đánh và chưa bị đánh. Lý do: khu đông người chơi mà bắt quái hồi ngoài tầm nhìn thì bãi trống mãi. Luật 350 đơn vị ở đợt 1 bỏ.
+- Cùng lúc tối đa **8** con đuổi một người chơi. Con thứ 9 để ý thì đứng gầm gừ, chờ có chỗ.
+
+### Hàn Uyên Bạch Hổ
+
+Nay 2.900 sinh lực, người chơi gây khoảng 110 tới 170 mỗi giây, nên trận chỉ dài nửa phút. Chỉ đổi con trong thế giới (`loai: 'bach_ho'` trong `quai.ts`), trùm của chế độ `fight` giữ nguyên để `can-bang` không đổi.
+
+| Thứ | Cũ | Mới, số khởi điểm |
+| --- | --- | --- |
+| Sinh lực | 2.900 | 12.000 |
+| Công | 32 | 44 |
+| Cỡ hình | 1 | 1,5 lần, làm sẵn trong công cụ đóng gói |
+| Trận dài | khoảng 30 giây | 2 tới 4 phút |
+
+Ba giai đoạn, đổi ở 65% và 30% sinh lực. Mỗi lần đổi: gầm, đẩy lùi người chơi, 1,5 giây không nhận sát thương.
+
+| Giai đoạn | Đòn |
+| --- | --- |
+| 1 | Ba đòn cũ: giậm băng, tỏa đạn, lao húc. Thêm **vuốt quét** hình quạt phía trước khi người chơi đứng sát |
+| 2 | Lao húc 2 lần liền. Thêm **vòng gai băng** khép từ ngoài vào, chừa một khe để thoát. Gọi 2 con Sương Nha Lang, một lần |
+| 3 | Lao húc 3 lần liền, nhịp nghỉ ngắn đi 30%. Thêm **bão tuyết**: 6 vùng băng rơi liên tiếp quanh sân |
+
+- **Húc trúng cột băng thì cột vỡ, Bạch Hổ choáng 2,5 giây và nhận thêm 30% sát thương.** Cột mọc lại sau 40 giây. Đây là cách đánh khôn, người chơi tự khám phá.
+- Đòn nào cũng có vùng đỏ báo trước, ít nhất 0,85 giây theo [02](02-chuan-my-thuat.md). Không đòn nào một phát lấy quá 35% sinh lực đầy.
+- Chỉnh số tới khi đạt: bot đứng im đánh, không né thắng dưới 15% số trận; bot biết bước ra khỏi vùng đỏ thắng từ 60% tới 90%, trận dài 2 tới 4 phút. Đo 36 bộ nhân vật như `can-bang`, để trong file kiểm riêng `cong-cu/test/can-bang/bach-ho.test.ts`, ghi bảng vào `HANDOFF-LOG.md`.
+- T02, T14, T15 đổi sức người chơi thì đo lại bảng này.
+
+### Nghiệm thu thêm
+
+- [ ] Đếm đủ số nhà, vật, người, quái như các bảng trên.
+- [ ] Bot đi từ thôn tới nhai rồi về, vào được mọi xóm và cả ba cánh rừng, không kẹt.
+- [ ] Đủ 70 quái trong khu và 20 người giả: khung hình không thấp hơn bản T06 quá 10% ở mức vừa.
+- [ ] Hạ một con: 15 giây sau có con khác, không hiện sát người. Không bao giờ quá 8 con cùng đuổi.
+- [ ] Bạch Hổ đạt hai mức thắng ở trên; đổi giai đoạn đúng một lần mỗi mốc; ra khỏi vòng thì trận đặt lại đủ máu, đủ cột, hết sói gọi thêm.
+- [ ] `can-bang` cũ không lệch một đơn vị.
