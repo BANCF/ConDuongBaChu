@@ -75,7 +75,8 @@ Khuôn bản lưu tăng `version` một bậc ở mỗi việc có đổi, kèm 
 | T13 | `build.look`, `build.beast`, xem [29](29-viec-T13-ngoai-hinh.md). `version` 5 |
 | T08 | `quests: { active: Record<string, number[]>; done: string[] }`, `items: Record<string, number>`, `systemPoints`, `stones` |
 | T15 | `unlocks: string[]`, `build.wp` dài 0 tới 2, `name`. Đã làm: `version` 3 |
-| T02 | tu vi, bậc, kỳ, điểm đạo đã cộng vào từng mạch: `version` 4 |
+| T02 | linh khí trong đan điền, Yêu đan, Tinh huyết, Yêu hồn, số tầng từng mạch, đếm đảm bảo rơi: `version` 4, xem [11](11-viec-T02-tu-vi-canh-gioi.md) |
+| T24 | `gates`: các Truyền Tống Trận đã kích hoạt, xem [32](32-mo-rong-the-gioi.md) |
 
 Nhân vật tạo từ trước thì giữ nguyên hai vũ khí, `unlocks` đủ hết, đặt ở khu 1 của vùng đã chọn, nhiệm vụ bắt đầu từ việc số 1.
 
