@@ -696,6 +696,11 @@ def make_bt_nguyen(seed=202):
     bulge = 1.0 + 0.25 * np.exp(-((yy - OY - 240 * UNIT) / 220) ** 2)
     half_w = (158 * pinch * bulge) + (n1 - 0.5) * 80 + (n2 - 0.5) * 28
     wm = np.abs(xx - mid_x) < half_w
+    # bảo đảm bờ khô nối liền hai đầu cầu (không hở khe nước ở đầu cầu)
+    bx_l, _ = px_xy(614, 0)
+    bx_r, _ = px_xy(748, 0)
+    wm &= ~((np.abs(yy - by1) < 44 * UNIT) & ((xx < bx_l) | (xx > bx_r)))
+    wm &= ~((np.abs(yy - by2) < 40 * UNIT) & ((xx < bx_l) | (xx > bx_r)))
     wm = bin_open(bin_close(wm, 3), 3)
     paint_water(a, wm, n3, bay, r, rs, shore_w=7, ice_cracks=True)
 

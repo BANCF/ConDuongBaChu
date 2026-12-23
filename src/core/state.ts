@@ -1,5 +1,5 @@
 // Trạng thái chung: build của người chơi và ván đang chạy (game).
-import type { Build, GameMode, GameState, ZoneId } from '../types';
+import type { Build, GameMode, GameState, Point, ZoneId } from '../types';
 import { STAGE_X, STAGE_Y } from './constants';
 import { emit } from './events';
 import { spawnFoe } from './foes';
@@ -94,13 +94,13 @@ export function newGame(mode: GameMode) {
   };
 }
 
-export function startMode(mode: GameMode, zoneId?: ZoneId) {
+export function startMode(mode: GameMode, zoneId?: ZoneId, pos?: Point) {
   newGame(mode);
   if (mode == 'world') {
     game.packs = [];
     game.lastCombatT = -99;
     game.travel = { gateId: null, standT: 0, lockGateId: null };
-    enterZone(zoneId ?? HOME_ZONE_ID, null);
+    enterZone(zoneId ?? HOME_ZONE_ID, null, '', pos);
     running = true;
     emit('mode');
     return;

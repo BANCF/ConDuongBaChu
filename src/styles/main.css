@@ -731,6 +731,86 @@ h3 {
   font-size: 14px;
   font-weight: 600;
 }
+#minimap {
+  right: max(12px, env(safe-area-inset-right, 0px));
+  top: calc(env(safe-area-inset-top, 0px) + 60px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+#bMap {
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 0 12px;
+  background: #1d1624e6;
+  box-shadow: inset 0 0 0 1px #8a6236;
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+}
+#minimapBox {
+  background: var(--lac);
+  box-shadow:
+    inset 0 0 0 1px #8a6236,
+    0 0 0 1px var(--ink);
+  padding: 2px;
+  line-height: 0;
+}
+#minimap:not(.open) #minimapBox {
+  display: none;
+}
+#minimapCv {
+  display: block;
+}
+#signBox {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 122px);
+  width: min(360px, calc(100vw - 24px));
+  background: var(--lac);
+  color: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--gold);
+  padding: 14px 16px;
+  z-index: 5;
+  text-shadow: none;
+}
+#signTitle {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--gold);
+}
+#signList {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+#signList b {
+  color: var(--gold);
+}
+#signList small {
+  color: var(--soft);
+  font-size: 13px;
+}
+#bSignClose {
+  width: 100%;
+  min-height: 44px;
+  background: var(--lac2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+}
+#bSignClose:hover {
+  background: #362a3a;
+}
 #mid {
   left: 0;
   right: 0;
@@ -992,8 +1072,11 @@ dialog pre {
   }
 }
 @media (max-width: 760px) {
+  #boss {
+    top: calc(env(safe-area-inset-top, 0px) + 112px);
+  }
   #mid {
-    top: calc(env(safe-area-inset-top, 0px) + 150px);
+    top: calc(env(safe-area-inset-top, 0px) + 162px);
   }
   #mid small {
     display: none;
@@ -1050,8 +1133,11 @@ dialog pre {
   }
 }
 @media (max-height: 560px) {
+  #signBox {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  }
   #mid {
-    top: calc(env(safe-area-inset-top, 0px) + 64px);
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
     font-size: 17px;
   }
   .sk span {

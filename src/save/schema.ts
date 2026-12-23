@@ -2,10 +2,11 @@
 import { ORIGINS, PATHS } from '../data/builds';
 import { ELEMENTS } from '../data/elements';
 import { REGIONS } from '../data/regions';
+import { BANG_THIEN_ZONES } from '../data/the-gioi/bang-thien/khu';
 import { WEAPONS } from '../data/weapons';
-import type { Build, ElementId, OriginId, PathId, RegionId, WeaponId } from '../types';
+import type { Build, ElementId, OriginId, PathId, RegionId, WeaponId, ZoneId } from '../types';
 
-export const SAVE_VERSION = 1 as const;
+export const SAVE_VERSION = 2 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
@@ -24,6 +25,12 @@ export interface SaveStats {
   bossKills: number;
 }
 
+export interface SaveWorld {
+  zone: ZoneId;
+  x: number;
+  y: number;
+}
+
 export interface SaveFile {
   version: typeof SAVE_VERSION;
   createdAt: number;
@@ -32,9 +39,27 @@ export interface SaveFile {
   build: Build;
   progress: SaveProgress;
   stats: SaveStats;
+  world: SaveWorld;
 }
 
 export type ValidationResult<T> = { ok: true; value: T } | { ok: false; error: string };
+
+export function createDefaultWorld(): SaveWorld {
+  const home = BANG_THIEN_ZONES.bt_thon;
+  return {
+    zone: home.id,
+    x: home.spawn.x,
+    y: home.spawn.y,
+  };
+}
+
+export function cloneWorld(w: SaveWorld): SaveWorld {
+  return {
+    zone: w.zone,
+    x: w.x,
+    y: w.y,
+  };
+}
 
 export function createDefaultBuild(): Build {
   return {
@@ -75,6 +100,7 @@ export function cloneSave(s: SaveFile): SaveFile {
       kills: s.stats.kills,
       bossKills: s.stats.bossKills,
     },
+    world: cloneWorld(s.world),
   };
 }
 
@@ -97,6 +123,7 @@ export function createNewSave(now = Date.now(), initialBuild?: Build): SaveFile 
       kills: 0,
       bossKills: 0,
     },
+    world: createDefaultWorld(),
   };
 }
 
@@ -183,6 +210,27 @@ export function validateBuild(raw: unknown): ValidationResult<Build> {
   };
 }
 
+export function validateWorld(raw: unknown): ValidationResult<SaveWorld> {
+  if (!isRecord(raw)) {
+    return { ok: false, error: 'Thiếu hoặc sai vị trí trong thế giới.' };
+  }
+  if (!hasOwnKey(BANG_THIEN_ZONES, raw.zone)) {
+    return { ok: false, error: 'Mã khu trong thế giới không hợp lệ.' };
+  }
+  const z = BANG_THIEN_ZONES[raw.zone];
+  if (!isNonNegFinite(raw.x) || !isNonNegFinite(raw.y) || raw.x > z.w || raw.y > z.h) {
+    return { ok: false, error: 'Tọa độ trong khu không hợp lệ.' };
+  }
+  return {
+    ok: true,
+    value: {
+      zone: raw.zone as ZoneId,
+      x: raw.x,
+      y: raw.y,
+    },
+  };
+}
+
 export function validateSave(raw: unknown): ValidationResult<SaveFile> {
   if (!isRecord(raw)) {
     return { ok: false, error: 'Dữ liệu bản lưu phải là đối tượng JSON.' };
@@ -214,6 +262,10 @@ export function validateSave(raw: unknown): ValidationResult<SaveFile> {
   if (!isNonNegInt(wins) || !isNonNegInt(losses) || !isNonNegInt(kills) || !isNonNegInt(bossKills)) {
     return { ok: false, error: 'Chỉ số thống kê phải là số nguyên không âm.' };
   }
+  const worldRes = validateWorld(raw.world);
+  if ('error' in worldRes) {
+    return worldRes;
+  }
   return {
     ok: true,
     value: {
@@ -234,6 +286,7 @@ export function validateSave(raw: unknown): ValidationResult<SaveFile> {
         kills,
         bossKills,
       },
+      world: cloneWorld(worldRes.value),
     },
   };
 }

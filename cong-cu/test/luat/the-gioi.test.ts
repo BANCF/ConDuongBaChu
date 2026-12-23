@@ -4,12 +4,15 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ATLAS } from '../../../src/assets';
 import { hurtHero, killFoe } from '../../../src/core/damage';
+import { on } from '../../../src/core/events';
 import { GATE_FADE_T, GATE_SAFE_R, GATE_STAND_T, checkGateNeed, enterZone, inSafeZone } from '../../../src/core/packs';
 import { game } from '../../../src/core/state';
-import { world } from '../../../src/core/world';
+import { buildMap, world } from '../../../src/core/world';
 import { FOES } from '../../../src/data/foes';
 import { BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from '../../../src/data/the-gioi/bang-thien/khu';
 import { PAD_X, PAD_Y, UNIT, toPxX, toPxY, worldPxH, worldPxW } from '../../../src/render/view';
+import { migrateSave } from '../../../src/save/migrate';
+import { SAVE_VERSION, createNewSave, validateSave } from '../../../src/save/schema';
 import type { Zone } from '../../../src/types';
 import { ROOT, open, run } from '../san';
 
@@ -134,6 +137,24 @@ describe('thế giới Băng Thiên', () => {
         expect(inBounds(pr.x, pr.y), `${z.id} vật ${pr.f} (${pr.x},${pr.y}) trong biên`).toBe(true);
         expect(wet(pr.x, pr.y), `${z.id} vật ${pr.f} (${pr.x},${pr.y}) trên nước`).toBe(false);
       }
+    }
+  });
+
+  it('không còn ván đè cầu gỗ và không có vật hay đồ trang trí nào nằm trên mặt cầu ở bt_nguyen', () => {
+    const z = ZONES.bt_nguyen;
+    expect(z.props.some((pr) => pr.f === 'p/vplank')).toBe(false);
+    expect(z.bridges).toEqual([
+      { x0: 606, x1: 756, y: 530, r: 32 },
+      { x0: 606, x1: 756, y: 805, r: 28 },
+    ]);
+    buildMap(z);
+    const onBridge = (x: number, y: number) =>
+      (z.bridges ?? []).some((br) => x >= br.x0 && x <= br.x1 && Math.abs(y - br.y) <= br.r);
+    for (const pr of world.props) {
+      expect(onBridge(pr.x, pr.y), `vật ${pr.f} (${pr.x}, ${pr.y}) đè lên cầu gỗ`).toBe(false);
+    }
+    for (const dc of world.deco) {
+      expect(onBridge(dc.x, dc.y), `đồ trang trí ${dc.f} (${dc.x}, ${dc.y}) đè lên cầu gỗ`).toBe(false);
     }
   });
 });
@@ -301,5 +322,75 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
     } finally {
       delete gate.need;
     }
+  });
+
+  it('bản lưu version 1 nâng lên version 2: đứng ở Tuyết Khê Thôn, không mất vũ khí hay số trận', () => {
+    expect(SAVE_VERSION).toBe(2);
+    const v1 = {
+      version: 1,
+      createdAt: 1700000000000,
+      updatedAt: 1700000100000,
+      playSeconds: 420,
+      build: {
+        reg: 'tuyet',
+        org: 'ma',
+        path: ['linh', 'the'],
+        root: ['bang', 'loi'],
+        wp: ['dao', 'cung'],
+      },
+      progress: { realm: 1, stage: 2, exp: 350, failStreak: 1 },
+      stats: { wins: 5, losses: 2, kills: 48, bossKills: 3 },
+    };
+    const res = migrateSave(v1);
+    expect(res.status).toBe('ok');
+    if (res.status === 'ok') {
+      expect(res.save.version).toBe(2);
+      expect(res.save.world).toEqual({
+        zone: 'bt_thon',
+        x: ZONES.bt_thon.spawn.x,
+        y: ZONES.bt_thon.spawn.y,
+      });
+      expect(res.save.build.wp).toEqual(['dao', 'cung']);
+      expect(res.save.stats).toEqual({ wins: 5, losses: 2, kills: 48, bossKills: 3 });
+      expect(res.save.playSeconds).toBe(420);
+    }
+
+    // Kiểm chặt khuôn world ở version 2
+    const base = createNewSave(1000);
+    expect(validateSave({ ...base, world: undefined }).ok).toBe(false);
+    expect(validateSave({ ...base, world: { zone: 'constructor', x: 100, y: 100 } }).ok).toBe(false);
+    expect(validateSave({ ...base, world: { zone: 'bt_khong_co', x: 100, y: 100 } }).ok).toBe(false);
+    expect(validateSave({ ...base, world: { zone: 'bt_nguyen', x: -1, y: 500 } }).ok).toBe(false);
+    expect(validateSave({ ...base, world: { zone: 'bt_nguyen', x: 1400, y: 500 } }).ok).toBe(false);
+    expect(validateSave({ ...base, world: { zone: 'bt_nguyen', x: 420, y: Number.NaN } }).ok).toBe(false);
+    expect(validateSave({ ...base, world: { zone: 'bt_nguyen', x: 420, y: 530 } }).ok).toBe(true);
+  });
+
+  it('khôi phục đúng vị trí khi vào lại khu và phát sự kiện safe khi bước vào vùng an toàn', () => {
+    open({ reg: 'tuyet' }, 'world', 21);
+    enterZone('bt_nguyen', null, '', { x: 430, y: 530 });
+    expect(world.zone?.id).toBe('bt_nguyen');
+    expect(game.p.x).toBe(430);
+    expect(game.p.y).toBe(530);
+
+    // Khôi phục ngay trên cổng tây của bt_nguyen: khóa cổng để không bị nảy ngược về thôn
+    const westGate = ZONES.bt_nguyen.gates.find((g) => g.id === 'tay')!;
+    enterZone('bt_nguyen', null, '', { x: westGate.x, y: westGate.y });
+    run(1);
+    expect(world.zone?.id).toBe('bt_nguyen');
+
+    // Bước từ ngoài vào trong vùng an toàn ở thôn phát sự kiện 'safe'
+    let safeEvents = 0;
+    on('safe', () => {
+      safeEvents += 1;
+    });
+    enterZone('bt_thon', null, '', { x: 1080, y: 530 });
+    expect(game.inSafe).toBe(false);
+    game.p.x = ZONES.bt_thon.spawn.x;
+    game.p.y = ZONES.bt_thon.spawn.y;
+    run(0.1);
+    expect(safeEvents).toBe(1);
+    run(0.5);
+    expect(safeEvents).toBe(1);
   });
 });

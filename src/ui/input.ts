@@ -4,9 +4,11 @@ import { $ } from '../core/env';
 import { dodgeRoll, drinkPotion, swapWeapon } from '../core/hero-actions';
 import { keys, mouse, setHeldPads, setJoystick, setMouse } from '../core/input';
 import { autoAim, game, running, setAutoAim } from '../core/state';
-import { resize } from '../render/view';
+import { world } from '../core/world';
+import { resize, toWorld } from '../render/view';
 import { placePads } from './hud';
 import { togglePause } from './screens';
+import { closeSignpost, findSignpostAt, isSignpostOpen, openSignpost } from './signpost';
 
 export const setTouch = () => {
   if (document.body.classList.contains('touch')) {
@@ -25,6 +27,10 @@ export function initInput() {
       return;
     }
     if (e.code == 'Escape') {
+      if (isSignpostOpen()) {
+        closeSignpost();
+        return;
+      }
       togglePause();
       return;
     }
@@ -72,6 +78,20 @@ export function initInput() {
       });
     });
     z.addEventListener('pointerdown', (e) => {
+      if (game && game.mode === 'world' && running && world.zone) {
+        const isPrimary = e.pointerType == 'touch' || (e.pointerType == 'mouse' && e.button == 0);
+        if (isPrimary) {
+          const pt = toWorld(e.clientX, e.clientY);
+          if (findSignpostAt(world.zone, pt)) {
+            wakeAudio();
+            openSignpost(world.zone);
+            return;
+          }
+          if (isSignpostOpen()) {
+            closeSignpost();
+          }
+        }
+      }
       if (e.pointerType == 'mouse') {
         wakeAudio();
         setMouse({

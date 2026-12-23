@@ -1,12 +1,18 @@
 // Nâng bản lưu từ phiên bản cũ lên phiên bản hiện tại (mỗi hàm nâng từ n lên n+1).
-import { SAVE_VERSION, isRecord, validateSave, type SaveFile } from './schema';
+import { SAVE_VERSION, createDefaultWorld, isRecord, validateSave, type SaveFile } from './schema';
 
 export type MigrateResult =
   { status: 'ok'; save: SaveFile } | { status: 'future'; version: number } | { status: 'corrupt'; reason: string };
 
 export type Migrator = (data: Record<string, unknown>) => Record<string, unknown>;
 
-export const MIGRATORS: Record<number, Migrator> = {};
+export const MIGRATORS: Record<number, Migrator> = {
+  1: (data) => ({
+    ...data,
+    version: 2,
+    world: createDefaultWorld(),
+  }),
+};
 
 export function migrateSave(
   raw: unknown,

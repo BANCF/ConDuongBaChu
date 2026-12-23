@@ -39,6 +39,17 @@ export function drawText() {
       textCtx.fillStyle = '#dff7ff';
       textCtx.fillText(label, x, y);
     }
+    for (const pr of world.zone.props) {
+      if (pr.f !== 'p/vsign' || dist(game.p, pr) > 120) {
+        continue;
+      }
+      const x = (toPxX(pr.x) - cam.sx) * zoom;
+      const y = (toPxY(pr.y - 26) - cam.sy) * zoom;
+      textCtx.globalAlpha = 0.9;
+      textCtx.strokeText('Biển chỉ đường', x, y);
+      textCtx.fillStyle = '#f3ead8';
+      textCtx.fillText('Biển chỉ đường', x, y);
+    }
     textCtx.globalAlpha = 1;
   }
   for (const t of game.texts) {

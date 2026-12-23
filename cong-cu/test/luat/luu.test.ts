@@ -7,6 +7,7 @@ import { game } from '../../../src/core/state';
 import { migrateSave, type Migrator } from '../../../src/save/migrate';
 import {
   MAX_IMPORT_BYTES,
+  SAVE_VERSION,
   cloneBuild,
   createDefaultBuild,
   createNewSave,
@@ -97,7 +98,8 @@ describe('kiểm khuôn bản lưu (schema)', () => {
 describe('nâng cấp bản lưu (migrate)', () => {
   it('từ chối bản lưu mới hơn game và bản hỏng', () => {
     const save = createNewSave(100);
-    expect(migrateSave({ ...save, version: 2 })).toEqual({ status: 'future', version: 2 });
+    const futureVer = SAVE_VERSION + 1;
+    expect(migrateSave({ ...save, version: futureVer })).toEqual({ status: 'future', version: futureVer });
     expect(migrateSave({ ...save, version: 0 }).status).toBe('corrupt');
     expect(migrateSave(null).status).toBe('corrupt');
   });
@@ -106,16 +108,17 @@ describe('nâng cấp bản lưu (migrate)', () => {
     const migrators: Record<number, Migrator> = {
       1: (d) => ({ ...d, version: 2, bonus: 1 }),
       2: (d) => ({
-        version: 1,
+        version: SAVE_VERSION,
         createdAt: d.createdAt,
         updatedAt: d.updatedAt,
         playSeconds: Number(d.playSeconds) + Number(d.bonus),
         build: d.build,
         progress: d.progress,
         stats: d.stats,
+        world: d.world,
       }),
     };
-    const v1 = createNewSave(100);
+    const v1 = { ...createNewSave(100), version: 1 };
     const res = migrateSave(v1, migrators, 3);
     expect(res.status).toBe('ok');
     if (res.status === 'ok') {

@@ -161,6 +161,7 @@ export function openStage() {
 export interface MenuCallbacks {
   onBuildChange?: () => void;
   onSwitchSlot?: () => void;
+  onStartWorld?: () => void;
 }
 
 export function initMenu(callbacks?: MenuCallbacks) {
@@ -214,6 +215,16 @@ export function initMenu(callbacks?: MenuCallbacks) {
   });
   $('#bSlots').onclick = () => callbacks?.onSwitchSlot?.();
   $('#bTrain').onclick = () => startMode('train');
-  $('#bFight').onclick = () => startMode(build.reg === 'tuyet' ? 'world' : 'fight');
+  $('#bFight').onclick = () => {
+    if (build.reg === 'tuyet') {
+      if (callbacks?.onStartWorld) {
+        callbacks.onStartWorld();
+      } else {
+        startMode('world');
+      }
+    } else {
+      startMode('fight');
+    }
+  };
   $('#bCred').onclick = () => $('#cred').showModal();
 }

@@ -3,7 +3,7 @@ import type { Foe, Need, Pack, Point, Zone, ZoneGate, ZoneId } from '../types';
 import { playSound } from './audio';
 import { emit } from './events';
 import { spawnFoe } from './foes';
-import { TAU, dist, rand } from './math';
+import { TAU, clamp, dist, rand } from './math';
 import { build, game } from './state';
 import { buildMap, getZone, mapObstacles, world } from './world';
 import { UNIT, viewH, viewW } from '../render/view';
@@ -198,6 +198,10 @@ export function refreshZoneMap(zone: Zone): void {
   }
   buildMap(zone);
   world.obs = mapObstacles();
+  if (world.wet?.(game.p.x, game.p.y)) {
+    game.p.x = zone.spawn.x;
+    game.p.y = zone.spawn.y;
+  }
   for (const e of game.foes) {
     if (!e.dead && e.home && world.wet?.(e.x, e.y)) {
       e.x = e.home.x;
@@ -206,8 +210,8 @@ export function refreshZoneMap(zone: Zone): void {
   }
 }
 
-/** Chuyển sang khu mới, đặt người chơi đúng cổng đối ứng (hoặc spawn nếu atGateId = null). */
-export function enterZone(zoneId: ZoneId, atGateId: string | null, subtitle = ''): Zone {
+/** Chuyển sang khu mới, đặt người chơi đúng cổng đối ứng, tọa độ khôi phục (pos), hoặc spawn. */
+export function enterZone(zoneId: ZoneId, atGateId: string | null, subtitle = '', pos?: Point): Zone {
   const dest = getZone(zoneId) ?? getZone(HOME_ZONE_ID)!;
   buildMap(dest);
   world.obs = mapObstacles();
@@ -224,6 +228,16 @@ export function enterZone(zoneId: ZoneId, atGateId: string | null, subtitle = ''
   if (destGate) {
     p.x = destGate.x;
     p.y = destGate.y;
+  } else if (pos) {
+    const cx = clamp(pos.x, 40, dest.w - 40);
+    const cy = clamp(pos.y, 70, dest.h - 36);
+    if (world.wet?.(cx, cy)) {
+      p.x = dest.spawn.x;
+      p.y = dest.spawn.y;
+    } else {
+      p.x = cx;
+      p.y = cy;
+    }
   } else {
     p.x = dest.spawn.x;
     p.y = dest.spawn.y;
@@ -234,13 +248,15 @@ export function enterZone(zoneId: ZoneId, atGateId: string | null, subtitle = ''
   p.swing = null;
   p.charging = null;
   p.invulnT = Math.max(p.invulnT, 0.5);
+  const nearGate = destGate ?? (pos ? dest.gates.find((g) => dist(p, g) <= GATE_R + 10) : undefined);
   game.travel = {
     gateId: null,
     standT: 0,
     fade: game.travel?.fade,
-    lockGateId: destGate ? destGate.id : null,
+    lockGateId: nearGate ? nearGate.id : null,
     loading: false,
   };
+  game.inSafe = inSafeZone(p, dest);
   initPacks(dest);
   game.zoneBanner = {
     name: dest.name,
@@ -378,6 +394,12 @@ export function stepPacks(dt: number): void {
   }
 
   const playerSafe = inSafeZone(p, z);
+  if (playerSafe && !game.inSafe) {
+    game.inSafe = true;
+    emit('safe');
+  } else if (!playerSafe && game.inSafe) {
+    game.inSafe = false;
+  }
   const playerGateSafe = nearAnyGate(p, z, GATE_SAFE_R);
   const bossRing = z.spots.find((s) => s.id === 'vong_tram');
   const packMap = new Map((game.packs ?? []).map((pr) => [pr.pack.id, pr]));

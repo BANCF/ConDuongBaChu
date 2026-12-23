@@ -352,8 +352,13 @@ function buildZoneMap(zone: Zone) {
         return true;
       }
     }
+    for (const br of zone.bridges ?? []) {
+      if (lx >= br.x0 - 20 && lx <= br.x1 + 20 && Math.abs(ly - br.y) < br.r + 20) {
+        return true;
+      }
+    }
     for (const pr of zone.props) {
-      const clearance = HOUSE_SPRITES.has(pr.f) ? 86 : pr.f === 'p/vplank' ? 76 : Math.max(40, pr.r + 34);
+      const clearance = HOUSE_SPRITES.has(pr.f) ? 86 : Math.max(40, pr.r + 34);
       if (Math.hypot(lx - pr.x, ly - pr.y) < clearance) {
         return true;
       }

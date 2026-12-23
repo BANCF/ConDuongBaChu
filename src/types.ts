@@ -297,6 +297,15 @@ export interface ZoneNotice {
   t: number;
 }
 
+/** Điểm đánh dấu trên bản đồ nhỏ (chừa cho mục tiêu nhiệm vụ, nhân vật phụ ở T07/T08) */
+export interface MinimapMarker {
+  x: number;
+  y: number;
+  kind: 'quest' | 'npc' | 'spot';
+  color?: string;
+  label?: string;
+}
+
 export interface GameState {
   mode: GameMode;
   t: number;
@@ -333,6 +342,10 @@ export interface GameState {
   /** mã nhiệm vụ đã xong / đang làm (dùng kiểm need cổng) */
   questsDone?: string[];
   questsActive?: string[];
+  /** đang đứng trong vùng an toàn hay không (để bắt lúc bước vào vùng an toàn) */
+  inSafe?: boolean;
+  /** điểm đánh dấu nhiệm vụ / nhân vật phụ hiện trên bản đồ nhỏ */
+  markers?: MinimapMarker[];
   [k: string]: any;
 }
 
@@ -409,6 +422,8 @@ export interface Zone {
   amb?: number;
   /** vùng an toàn: quái không vào, không đánh nhau */
   safe?: { x: number; y: number; r: number };
+  /** mặt cầu vẽ sẵn trên nền: không rải sỏi, cỏ, đá đè lên */
+  bridges?: { x0: number; x1: number; y: number; r: number }[];
   /** chỗ hiện ra lần đầu */
   spawn: Point;
   gates: ZoneGate[];

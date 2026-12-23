@@ -76,6 +76,10 @@ export const BANG_THIEN_ZONES: Record<ZoneId, Zone> = {
     region: 'tuyet',
     w: 1360,
     h: 1060,
+    bridges: [
+      { x0: 606, x1: 756, y: 530, r: 32 },
+      { x0: 606, x1: 756, y: 805, r: 28 },
+    ],
     spawn: { x: 145, y: 530 },
     gates: [
       { id: 'tay', x: 85, y: 530, to: 'bt_thon', at: 'dong' },
@@ -96,11 +100,6 @@ export const BANG_THIEN_ZONES: Record<ZoneId, Zone> = {
     pickups: [],
     spots: [{ id: 'bien_chi_duong', x: 195, y: 486, r: 36 }],
     props: [
-      // cầu gỗ bắc qua hồ băng ở giữa và lối nam
-      { f: 'p/vplank', x: 660, y: 530, r: 0 },
-      { f: 'p/vplank', x: 702, y: 530, r: 0 },
-      { f: 'p/vplank', x: 660, y: 805, r: 0 },
-      { f: 'p/vplank', x: 702, y: 805, r: 0 },
       // biển chỉ đường và đèn hai đầu cầu
       { f: 'p/vsign', x: 195, y: 486, r: 8 },
       { f: 'p/lamp', x: 585, y: 488, r: 7 },
@@ -115,7 +114,7 @@ export const BANG_THIEN_ZONES: Record<ZoneId, Zone> = {
       { f: 'p/fir', x: 845, y: 165, r: 10 },
       { f: 'p/fir', x: 1185, y: 205, r: 10 },
       { f: 'p/snag', x: 1180, y: 875, r: 9 },
-      { f: 'p/cairn', x: 380, y: 530, r: 11 },
+      { f: 'p/cairn', x: 355, y: 445, r: 11 },
       { f: 'p/icicle', x: 845, y: 390, r: 11 },
       { f: 'p/icicle', x: 855, y: 670, r: 11 },
       { f: 'p/boulder', x: 1125, y: 395, r: 13 },
@@ -152,14 +151,14 @@ export const BANG_THIEN_ZONES: Record<ZoneId, Zone> = {
     props: [
       // đèn động soi sáng lối đi
       { f: 'p/vsign', x: 190, y: 365, r: 8 },
-      { f: 'p/lamp', x: 215, y: 410, r: 7 },
+      { f: 'p/lamp', x: 215, y: 462, r: 7 },
       { f: 'p/lamp', x: 465, y: 350, r: 7 },
       { f: 'p/lamp', x: 525, y: 485, r: 7 },
       { f: 'p/lamp', x: 680, y: 280, r: 7 },
       { f: 'p/lamp', x: 680, y: 540, r: 7 },
       { f: 'p/lamp', x: 840, y: 350, r: 7 },
       { f: 'p/lamp', x: 850, y: 485, r: 7 },
-      { f: 'p/lamp', x: 1145, y: 410, r: 7 },
+      { f: 'p/lamp', x: 1145, y: 362, r: 7 },
       // tinh thể băng, nhũ băng, tảng đá
       { f: 'p/quartz', x: 255, y: 170, r: 12 },
       { f: 'p/quartz', x: 550, y: 195, r: 12 },
@@ -169,8 +168,8 @@ export const BANG_THIEN_ZONES: Record<ZoneId, Zone> = {
       { f: 'p/icicle', x: 590, y: 650, r: 11 },
       { f: 'p/icicle', x: 825, y: 645, r: 11 },
       { f: 'p/icicle', x: 1120, y: 615, r: 11 },
-      { f: 'p/boulder', x: 530, y: 405, r: 13 },
-      { f: 'p/boulder', x: 830, y: 415, r: 13 },
+      { f: 'p/boulder', x: 535, y: 295, r: 13 },
+      { f: 'p/boulder', x: 825, y: 555, r: 13 },
     ],
   },
 

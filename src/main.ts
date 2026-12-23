@@ -3,8 +3,9 @@ import * as Phaser from 'phaser';
 import { IMAGES, WATER_MASK, loadAssets, loadZoneAssets } from './assets';
 import { $ } from './core/env';
 import { on } from './core/events';
+import { clamp } from './core/math';
 import { GATE_FADE_T, refreshZoneMap } from './core/packs';
-import { build, game, running, setBuild, setRunning } from './core/state';
+import { build, game, running, setBuild, setRunning, startMode } from './core/state';
 import { stepGame } from './core/step';
 import { currentRegion, getZone, world } from './core/world';
 import { REGIONS } from './data/regions';
@@ -22,8 +23,10 @@ import { buildPads, drawHud, initHud } from './ui/hud';
 import { initInput } from './ui/input';
 import { hideLoginScreen, initLogin, showLoginScreen } from './ui/login';
 import { initMenu, openStage, renderMenu, setMenuSlotLabel, setMenuWriteError } from './ui/menu';
+import { drawMinimap, initMinimap, invalidateMinimap } from './ui/minimap';
 import { hideSavesScreen, initSaves, setSavesAccount, showSavesScreen } from './ui/saves';
 import { enterGame, setScreenHooks, showResult } from './ui/screens';
+import { closeSignpost, initSignpost } from './ui/signpost';
 
 let accumulator = 0;
 let saveStore: SaveStore | null = null;
@@ -34,6 +37,8 @@ let activeSlot: SlotId | null = null;
 let activeSave: SaveFile | null = null;
 let pendingPlaySeconds = 0;
 let buildDirty = false;
+let worldDirty = false;
+let worldSaveClock = 0;
 let buildSaveTimer: number | null = null;
 let recordedGame: GameState | null = null;
 let initialNotice: { text: string; kind: 'info' | 'err' } | undefined;
@@ -53,11 +58,36 @@ function syncWriteWarning() {
   setMenuWriteError(saveStore.hasWriteError());
 }
 
+function syncWorldPosition(): boolean {
+  if (!activeSave || !game || game.mode !== 'world' || !world.zone) {
+    return false;
+  }
+  const z = world.zone;
+  const nx = Math.round(clamp(game.p.x, 0, z.w) * 10) / 10;
+  const ny = Math.round(clamp(game.p.y, 0, z.h) * 10) / 10;
+  if (activeSave.world.zone !== z.id || activeSave.world.x !== nx || activeSave.world.y !== ny) {
+    activeSave.world = { zone: z.id, x: nx, y: ny };
+    worldDirty = true;
+    return true;
+  }
+  return false;
+}
+
+function startSavedWorld() {
+  const w = activeSave?.world;
+  if (w && getZone(w.zone)) {
+    startMode('world', w.zone, { x: w.x, y: w.y });
+    return;
+  }
+  startMode('world');
+}
+
 function persistActiveSave(force = false) {
   if (!saveStore || activeSlot === null || !activeSave) {
     return;
   }
-  if (!force && !buildDirty && pendingPlaySeconds <= 0) {
+  syncWorldPosition();
+  if (!force && !buildDirty && !worldDirty && pendingPlaySeconds <= 0) {
     return;
   }
   if (pendingPlaySeconds > 0) {
@@ -68,6 +98,8 @@ function persistActiveSave(force = false) {
     activeSave.build = cloneBuild(build);
     buildDirty = false;
   }
+  worldDirty = false;
+  worldSaveClock = 0;
   activeSave.updatedAt = Date.now();
   saveStore.writeSlot(activeSlot, activeSave);
   syncWriteWarning();
@@ -158,9 +190,19 @@ function onFrame(dt: number) {
         stepGame(1 / 60);
       }
     }
+    if (game.mode === 'world' && world.zone && !game.travel?.fade) {
+      worldSaveClock += dt;
+      if (worldSaveClock >= 1.5) {
+        worldSaveClock = 0;
+        if (syncWorldPosition()) {
+          persistActiveSave(false);
+        }
+      }
+    }
   }
   drawFrame();
   drawHud();
+  drawMinimap();
 }
 
 function isPlayingOrMaking(): boolean {
@@ -237,6 +279,7 @@ function syncZoneVisuals() {
     bossTitle.textContent = REGIONS[currentRegion()].boss[1];
   }
   showRegion();
+  invalidateMinimap();
   cam.x = toPxX(game.p.x);
   cam.y = toPxY(game.p.y);
 }
@@ -245,6 +288,9 @@ function handleZoneEntered() {
   if (!game || game.mode !== 'world' || !world.zone) {
     return;
   }
+  closeSignpost();
+  invalidateMinimap();
+  persistActiveSave(true);
   const z = world.zone;
   const bgKey = z.bg ?? z.id;
   if (IMAGES[bgKey] && WATER_MASK[bgKey]) {
@@ -302,13 +348,16 @@ function handleZonePrefetch() {
 
 on('ready', boot);
 on('zone', handleZoneEntered);
+on('safe', () => persistActiveSave(true));
 on('prefetch', handleZonePrefetch);
 on('mode', () => {
   flushPendingSaves();
   recordedGame = null;
+  closeSignpost();
   hideLoginScreen();
   hideSavesScreen();
   enterGame();
+  invalidateMinimap();
 });
 on('loadout', buildPads);
 on('over', () => {
@@ -324,6 +373,11 @@ document.addEventListener('visibilitychange', () => {
 });
 
 window.addEventListener('pagehide', () => {
+  recordBattleResultIfNeeded();
+  flushPendingSaves();
+});
+
+window.addEventListener('beforeunload', () => {
   recordBattleResultIfNeeded();
   flushPendingSaves();
 });
@@ -348,6 +402,8 @@ async function start() {
   authPort.onChange(syncAuthScreen);
   initText();
   initHud();
+  initMinimap();
+  initSignpost();
   initInput();
   initLogin({
     onSignIn: () => {
@@ -368,6 +424,7 @@ async function start() {
   initMenu({
     onBuildChange: scheduleBuildSave,
     onSwitchSlot: openSavesPicker,
+    onStartWorld: startSavedWorld,
   });
   initSaves(saveStore, {
     onSelectSlot: enterSlot,
@@ -384,6 +441,7 @@ async function start() {
       flushPendingSaves();
     },
     onPause: flushPendingSaves,
+    onEnterWorld: startSavedWorld,
     hasSaveError: () => !!saveStore?.hasWriteError(),
   });
   new Phaser.Game({

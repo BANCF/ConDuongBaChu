@@ -12,6 +12,7 @@ import { openStage, renderMenu } from './menu';
 export interface ScreenHooks {
   onBeforeLeavePlay?: () => void;
   onPause?: () => void;
+  onEnterWorld?: () => void;
   hasSaveError?: () => boolean;
 }
 
@@ -74,7 +75,18 @@ export const togglePause = () => {
       ['Đổi build', backToMenu],
       [
         game.mode == 'train' ? (build.reg === 'tuyet' ? 'Bước vào thế giới' : 'Vào trận') : 'Ra sân luyện công',
-        () => startMode(game.mode == 'train' ? (build.reg === 'tuyet' ? 'world' : 'fight') : 'train'),
+        () => {
+          if (game.mode == 'train') {
+            if (build.reg === 'tuyet' && screenHooks.onEnterWorld) {
+              screenHooks.onEnterWorld();
+            } else {
+              startMode(build.reg === 'tuyet' ? 'world' : 'fight');
+            }
+          } else {
+            screenHooks.onBeforeLeavePlay?.();
+            startMode('train');
+          }
+        },
       ],
     ],
     [
