@@ -304,12 +304,62 @@ for n, p in dict(
     ogre="wild/wildA3",
     octo="wild/wildB0",
     boar="wild/wildB1",
+    tuyet_vien="wild/wildB2",
+    u_hon="wild/wildA2",
+    ngo_cong="wild/wildB4",
 ).items():
     strip("m/" + n, p + ".png", 64, 64, 32, 60)
 for n in ("fox", "demon", "jiangshi"):
     strip("m/" + n, n + "_motion.png", 48, 48, 24, 44)
+strip("m/thach_su", "lion_motion.png", 48, 48, 24, 44)
 for i, n in enumerate(["long", "tuoc", "ho", "quy", "atula"]):
     strip("b/" + n, f"wild/lords{i}.png", 112, 112, 56, 106)
+
+
+def scale_pixel(im, sx, sy=None):
+    if sy is None:
+        sy = sx
+    b = s2x(s2x(im))
+    w = max(1, round(im.width * sx))
+    h = max(1, round(im.height * sy))
+    return b.resize((w, h), Image.NEAREST)
+
+
+# Sương Nha Lang Vương: đổi màu lông sang băng lam sẫm / bạc ánh tím cho nổi bật so với sói thường, phóng 1,5 lần bằng s2x
+def recolor_wolf_king(im):
+    a = np.array(im).astype(float) / 255
+    rgb = a[..., :3]
+    mx = rgb.max(-1)
+    mn = rgb.min(-1)
+    d = mx - mn + 1e-9
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
+    s = np.where(mx > 0, d / (mx + 1e-9), 0)
+    h = np.where(d < 1e-6, 0, h)
+    out = rgb.copy()
+    alpha = a[..., 3] > 0
+    for y, x in zip(*np.nonzero(alpha)):
+        if s[y, x] < 0.20 and mx[y, x] > 0.25:
+            # Lông xám/trắng -> ánh bạc băng lam sắc lạnh
+            out[y, x] = colorsys.hsv_to_rgb(208 / 360, min(1, s[y, x] * 1.4 + 0.16), min(1, mx[y, x] * 1.06))
+        elif 10 <= h[y, x] <= 65 and s[y, x] >= 0.20:
+            # Lông nâu/vàng -> tím băng đậm uy nghi
+            out[y, x] = colorsys.hsv_to_rgb(236 / 360, min(1, s[y, x] * 1.15), min(1, mx[y, x] * 0.92))
+        elif 160 <= h[y, x] <= 260 and s[y, x] >= 0.18:
+            # Bờm lam -> sáng rực lam băng
+            out[y, x] = colorsys.hsv_to_rgb(194 / 360, min(1, s[y, x] * 1.25), min(1, mx[y, x] * 1.12))
+    a[..., :3] = out
+    return Image.fromarray((a * 255 + 0.5).astype("uint8"))
+
+
+for i, c in enumerate(cells(L("wild/bard3.png"), 64, 64)[0]):
+    im_wk = scale_pixel(recolor_wolf_king(c), 1.5)
+    add(f"m/soi_dau_dan/{i}", im_wk, 48, 90)
+
+# Hàn Uyên Bạch Hổ thế giới: phóng 1,5 lần bằng s2x, giữ nguyên b/ho cho chế độ fight
+for i, c in enumerate(cells(L("wild/lords2.png"), 112, 112)[0]):
+    im_bh = scale_pixel(c, 1.5)
+    add(f"b/bach_ho/{i}", im_bh, 84, 159)
 # ---- phép 8 hệ
 EL = {
     "kim": ("#f4d873", "#a8842c"),
@@ -433,15 +483,6 @@ def hue_region(im, rules, y_max=None):
             out[y, x] = colorsys.hsv_to_rgb(nh / 360, min(1, s[y, x] * sm), min(1, mx[y, x] * vm))
     a[..., :3] = out
     return Image.fromarray((a * 255 + 0.5).astype("uint8"))
-
-
-def scale_pixel(im, sx, sy=None):
-    if sy is None:
-        sy = sx
-    b = s2x(s2x(im))
-    w = max(1, round(im.width * sx))
-    h = max(1, round(im.height * sy))
-    return b.resize((w, h), Image.NEAREST)
 
 
 _home_im = L("town/home.png")
@@ -604,3 +645,14 @@ for i, k in enumerate(["quyen", "truong"]):
             o.paste(im, (j * CW * 2, (i * 3 + r) * (CH - 20) * 2 - 30), im)
 o.save(KIEM + "chk2.png")
 L("arms/bow.png").resize((256, 256), 0).save(KIEM + "bow.png")
+# Ảnh kiểm các loại quái mới và Bạch Hổ 1,5x
+qm = Image.new("RGB", (180 * 6, 100 * 5 + 180), (42, 56, 74))
+rows_m = ["m/tuyet_vien", "m/u_hon", "m/thach_su", "m/ngo_cong", "m/soi_dau_dan"]
+for ri, prefix in enumerate(rows_m):
+    for ci in range(6):
+        im_c = F[f"{prefix}/{ci}"][0]
+        qm.paste(im_c, (ci * 180 + (180 - im_c.width) // 2, ri * 100 + (100 - im_c.height)), im_c)
+for ci in range(5):
+    im_c = F[f"b/bach_ho/{ci}"][0]
+    qm.paste(im_c, (ci * 180 + (180 - im_c.width) // 2, 5 * 100 + (180 - im_c.height)), im_c)
+qm.save(KIEM + "quai-moi.png")

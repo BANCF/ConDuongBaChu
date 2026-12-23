@@ -12,7 +12,9 @@ export const BT_NHAI: Zone = {
   npcs: [],
   folk: [],
   places: [],
-  packs: [{ id: 'bt_nhai_ho', k: 'boss', n: 1, x: 550, y: 295, r: 50, realm: 1, stage: 4, every: 300 }],
+  packs: [
+    { id: 'bt_nhai_ho', k: 'boss', loai: 'bach_ho', n: 1, x: 550, y: 295, r: 50, realm: 1, stage: 4, every: 300, nep: 'canh' },
+  ],
   pickups: [],
   spots: [
     { id: 'vong_tram', x: 550, y: 415, r: 235 },

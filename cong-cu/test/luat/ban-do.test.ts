@@ -1,8 +1,8 @@
-// Luật T20 đợt 1: ba mức khung hình, hồi quái 350 đơn vị, dữ liệu places/folk, bản đồ nhỏ và nhãn bản đồ lớn.
+// Luật T20 đợt 1 & đợt 3: ba mức khung hình, hồi từng con 160 đơn vị / 0,8s, dữ liệu places/folk, bản đồ nhỏ và nhãn bản đồ lớn.
 import { describe, expect, it } from 'vitest';
 import { hurtHero, killFoe } from '../../../src/core/damage';
 import { on } from '../../../src/core/events';
-import { RESPAWN_HIDE_R, enterZone } from '../../../src/core/packs';
+import { RESPAWN_BORN_T, RESPAWN_EACH_T, RESPAWN_MIN_DIST, enterZone } from '../../../src/core/packs';
 import { game } from '../../../src/core/state';
 import { BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from '../../../src/data/the-gioi/bang-thien/khu';
 import { calcBaseZoom, computeZoomOptions, minZoomToFitBg, resolveZoom, worldPxH, worldPxW } from '../../../src/render/view';
@@ -86,8 +86,10 @@ describe('T20 đợt 1: dữ liệu places/folk, hồi quái 350 và sự kiện
     expect(BANG_THIEN_ZONES.bt_nhai.npcs).toEqual([]);
   });
 
-  it('quái hồi lại cách người chơi ít nhất 350 đơn vị và hiện dần trong 0,6 giây', () => {
-    expect(RESPAWN_HIDE_R).toBe(350);
+  it('quái hồi từng con sau 15 giây, cách người chơi ít nhất 160 đơn vị và chui lên trong 0,8 giây', () => {
+    expect(RESPAWN_MIN_DIST).toBe(160);
+    expect(RESPAWN_EACH_T).toBe(15);
+    expect(RESPAWN_BORN_T).toBe(0.8);
     open({ reg: 'tuyet' }, 'world', 31);
     const pack = BANG_THIEN_ZONES.bt_thon.packs[0]; // (1110, 300), r = 60
     for (const e of [...game.foes]) {
@@ -98,24 +100,24 @@ describe('T20 đợt 1: dữ liệu places/folk, hồi quái 350 và sự kiện
     run(0.1);
     expect(game.foes.filter((e) => e.packId === pack.id)).toHaveLength(0);
 
-    // Đứng cách tâm bãi 310 đơn vị (trước đây > 200 sẽ hồi, nay < 350 phải chưa hồi)
-    game.p.x = pack.x - 310;
+    // Đứng cách tâm bãi 80 đơn vị: mọi điểm trong bãi bán kính 60 đều < 140 < 160 -> phải đợi
+    game.p.x = pack.x - 80;
     game.p.y = pack.y;
-    run(26);
+    run(16);
     expect(game.foes.filter((e) => e.packId === pack.id)).toHaveLength(0);
 
-    // Đi ra ngoài 350 + pack.r (về spawn) -> hồi đủ số con, bắt đầu hiện dần 0,6 giây
-    game.p.x = BANG_THIEN_ZONES.bt_thon.spawn.x;
-    game.p.y = BANG_THIEN_ZONES.bt_thon.spawn.y;
+    // Lùi ra cách tâm bãi 200 đơn vị -> vẫn trong tầm nhìn nhưng bãi có chỗ >= 160, hồi đủ và chui lên 0,8s
+    game.p.x = pack.x - 200;
+    game.p.y = pack.y;
     run(1 / 60);
     const spawned = game.foes.filter((e) => e.packId === pack.id);
     expect(spawned).toHaveLength(pack.n);
     for (const e of spawned) {
-      expect(e.born).toBeGreaterThan(0.5);
-      expect(e.born).toBeLessThanOrEqual(0.6);
-      expect(Math.hypot(e.x - game.p.x, e.y - game.p.y)).toBeGreaterThanOrEqual(350);
+      expect(e.born).toBeGreaterThan(0.7);
+      expect(e.born).toBeLessThanOrEqual(0.8);
+      expect(Math.hypot(e.x - game.p.x, e.y - game.p.y)).toBeGreaterThanOrEqual(RESPAWN_MIN_DIST);
     }
-    run(0.65);
+    run(0.85);
     for (const e of spawned) {
       expect(e.born).toBeLessThanOrEqual(0);
     }

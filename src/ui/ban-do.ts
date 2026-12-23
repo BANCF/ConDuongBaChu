@@ -4,6 +4,7 @@ import { clamp } from '../core/math';
 import { REALM_NAMES, STAGE_NAMES, checkGateNeed } from '../core/packs';
 import { game, running } from '../core/state';
 import { getZone, world } from '../core/world';
+import { QUAI } from '../data/quai';
 import { REGIONS } from '../data/regions';
 import { NPCS } from '../data/the-gioi/nguoi';
 import { getNpcLivePosition } from '../render/dan-lang';
@@ -70,11 +71,17 @@ export function bigMapFontSize(cw: number): number {
   return Math.max(MIN_MAP_FONT_PX, cw < 720 ? 13 : 14);
 }
 
-/** Tạo nhãn bãi quái từ REGIONS và Pack.realm, Pack.stage; short = true bỏ cảnh giới khi màn nhỏ. */
+/** Tạo nhãn bãi quái từ QUAI/REGIONS và Pack.realm, Pack.stage; short = true bỏ cảnh giới khi màn nhỏ. */
 export function formatPackLabel(zone: Zone, pack: Pack, short = false): string {
   const reg = REGIONS[zone.region];
   const foeName =
-    pack.k === 'boss' ? reg.boss[1] : pack.k === 'truc' || pack.k === 'den' || pack.k === 'da' ? reg.foe[pack.k][1] : pack.k;
+    pack.loai && QUAI[pack.loai]
+      ? QUAI[pack.loai].name
+      : pack.k === 'boss'
+        ? reg.boss[1]
+        : pack.k === 'truc' || pack.k === 'den' || pack.k === 'da'
+          ? reg.foe[pack.k][1]
+          : pack.k;
   if (short) {
     return foeName;
   }
@@ -195,6 +202,24 @@ export function placeMapLabels(items: RawMapLabel[], cw: number, ch: number, pad
       for (let gy = minY; gy <= maxY; gy += stepY) {
         for (let gx = minX; gx <= maxX; gx += stepX) {
           if (!freeAt(gx, gy)) {
+            continue;
+          }
+          const d = Math.hypot(gx + w / 2 - raw.ax, gy + h / 2 - raw.ay);
+          if (d < bestDist) {
+            bestDist = d;
+            chosen = [gx, gy];
+          }
+        }
+      }
+    }
+
+    // Màn rất nhỏ quá chật: quét mịn hơn với gap = 0 (vẫn bảo đảm không đè nhau)
+    if (!chosen) {
+      let bestDist = Infinity;
+      const freeTight = (x: number, y: number) => placed.every((p) => !boxesOverlap(x, y, w, h, p.x, p.y, p.w, p.h, 0));
+      for (let gy = minY; gy <= maxY; gy += 2) {
+        for (let gx = minX; gx <= maxX; gx += 4) {
+          if (!freeTight(gx, gy)) {
             continue;
           }
           const d = Math.hypot(gx + w / 2 - raw.ax, gy + h / 2 - raw.ay);

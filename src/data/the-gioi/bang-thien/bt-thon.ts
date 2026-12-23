@@ -402,7 +402,7 @@ export const BT_THON: Zone = {
     { name: 'Tửu lầu', x: 726, y: 742 },
     { name: 'Bến cá', x: 520, y: 848 },
   ],
-  packs: [{ id: 'bt_thon_soi', k: 'da', n: 3, x: 1110, y: 300, r: 60, realm: 1, stage: 1, scale: 0.5, every: 25 }],
+  packs: [{ id: 'bt_thon_soi', k: 'da', n: 3, x: 1110, y: 300, r: 60, realm: 1, stage: 1, scale: 0.5, every: 15, nep: 'dao' }],
   pickups: [],
   spots: [
     { id: 'bien_chi_duong', x: 935, y: 492, r: 36 },

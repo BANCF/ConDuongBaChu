@@ -1139,6 +1139,20 @@ h3 {
 #boss i {
   background: #e2a53a;
 }
+#boss .boss-tick {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-1px);
+  background: #fff4dc;
+  box-shadow: 0 0 0 1px rgba(20, 15, 30, 0.9);
+  pointer-events: none;
+}
+#boss.phased .boss-tick {
+  display: block;
+}
 #pad {
   right: max(16px, env(safe-area-inset-right, 0px));
   left: max(16px, env(safe-area-inset-left, 0px));

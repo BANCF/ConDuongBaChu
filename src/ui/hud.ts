@@ -2,6 +2,7 @@
 import { SEAL_MAX, sealCount } from '../combat/seals';
 import { wakeAudio } from '../core/audio';
 import { $ } from '../core/env';
+import { foeDisplayName } from '../core/foes';
 import { dodgeRoll, drinkPotion, swapWeapon } from '../core/hero-actions';
 import { heldPads, setHeldPads } from '../core/input';
 import { clamp } from '../core/math';
@@ -184,8 +185,11 @@ export function drawHud() {
     }
   }
   const bo = game.foes.find((e) => e.k == 'boss');
-  $('#boss').hidden = !bo;
+  const bossEl = $('#boss');
+  bossEl.hidden = !bo;
   if (bo) {
+    setText($('#boss b'), foeDisplayName(bo));
+    bossEl.classList.toggle('phased', bo.loai === 'bach_ho');
     b('#boss', bo.hp / bo.max);
   }
 }

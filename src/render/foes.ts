@@ -1,5 +1,6 @@
 // Vẽ quái, boss và dấu trạng thái trên đầu.
 import type { Foe, SpriteOptions } from '../types';
+import { foeSpriteInfo } from '../core/foes';
 import { game } from '../core/state';
 import { currentRegion } from '../core/world';
 import { ELEMENTS } from '../data/elements';
@@ -26,8 +27,10 @@ export function drawFoe(e: Foe) {
   }
   const B0 = e.k == 'boss';
   const R = REGIONS[currentRegion()];
-  const f = B0 ? R.boss[0] : R.foe[e.k][0];
-  const born = e.born > 0 ? 1 - e.born / 0.6 : 1;
+  const info = foeSpriteInfo(e);
+  const f = info.sprite;
+  const bornDur = e.bornDur || 0.6;
+  const born = e.born > 0 ? Math.max(0, Math.min(1, 1 - e.born / bornDur)) : 1;
   let i;
   let z = 0;
   if (B0) {
@@ -44,11 +47,19 @@ export function drawFoe(e: Foe) {
   if (f == 'jiangshi' && i == 1) {
     z = 5;
   }
+  // Chui lên từ tuyết/đất trong 0,8 giây: dịch nhẹ từ dưới lên kèm vòng bụi băng
+  if (born < 1) {
+    z -= (1 - born) * 14;
+    gfx.ell(0, '#c8e4f0', e.x, e.y + 2, (e.r + 6) * (0.6 + 0.5 * born), (e.r + 4) * 0.48, 0.35 * (1 - born));
+  } else if (e.waitChase && !st) {
+    // Con chờ ngoài nhóm 8 nhún gầm gừ
+    z += Math.abs(Math.sin(e.ph * 6)) * 2.5;
+  }
   drawSprite('sh', e.x, e.y, {
     d: 20,
     a: 0.42 * born,
-    s: B0 ? 1.75 : 0.8,
-    sy: B0 ? 1.5 : 0.8,
+    s: info.shadowS,
+    sy: B0 ? info.shadowS * 0.85 : info.shadowS,
   });
   const o: SpriteOptions = {
     fx: L,
@@ -59,38 +70,47 @@ export function drawFoe(e: Foe) {
   };
   if (e.flash > 0.03) {
     o.fill = '#ffffff';
+  } else if ((e.invulnT ?? 0) > 0) {
+    o.t = Math.floor(T * 14) % 2 ? '#c8f8ff' : '#8fd8ff';
   } else if ((e.st == 'win' || e.st == 'aim') && Math.floor(e.t * 13) % 2) {
-    o.t = '#ff7a5c';
+    // Bạch Hổ chớp hồng nhạt để vẫn ra hổ trắng
+    o.t = e.loai === 'bach_ho' ? '#ffc4b4' : '#ff7a5c';
   } else if (e.frozen > 0) {
     o.t = '#8fd8ff';
   } else if (e.slow > 0) {
     o.t = '#b8dcff';
   } else if (e.rg) {
-    o.t = '#ffb8a0';
+    o.t = e.loai === 'bach_ho' ? '#ffe6de' : '#ffb8a0';
   }
-  drawSprite((B0 ? 'b/' : 'm/') + f + '/' + i, e.x, e.y + (B0 ? 6 : 2), o);
+  drawSprite(info.prefix + f + '/' + i, e.x, e.y + (B0 ? 6 : 2), o);
+  if ((e.invulnT ?? 0) > 0) {
+    gfx.ring(0, '#b2eef6', e.x, e.y, e.r + 14, (e.r + 14) * 0.72, 2.5, 0.75);
+  }
   if (B0) {
-    gfx.light(e.x, e.y - 20, 86, ELEMENTS[R.el].c, e.rg ? 1.1 : 0.6);
+    gfx.light(e.x, e.y - 20, e.loai === 'bach_ho' ? 112 : 86, ELEMENTS[R.el].c, e.rg ? 1.1 : 0.6);
   }
   if (e.k == 'den') {
+    const glowCol = e.loai === 'u_hon' ? '#7fd8ff' : '#ff9a4e';
     if (game.mode === 'world') {
-      gfx.glow(e.x, e.y - 14, 14, '#ff9a4e', 0.24);
+      gfx.glow(e.x, e.y - 14, 14, glowCol, 0.24);
     } else {
-      gfx.light(e.x, e.y - 14, 34, '#ff9a4e', 0.7);
+      gfx.light(e.x, e.y - 14, 34, glowCol, 0.7);
     }
   }
   if (e.frozen > 0) {
+    const freezeScale = e.loai === 'bach_ho' ? 1.25 : e.loai === 'soi_dau_dan' ? 0.92 : B0 ? 0.9 : 0.62;
     drawSprite('sp/bang/2', e.x, e.y + 2, {
-      s: 0.62,
+      s: freezeScale,
       a: 0.75,
     });
   }
-  const H = B0 ? 64 : f == 'jiangshi' || f == 'demon' ? 30 : 33;
+  const H = info.headH;
   if (e.stun > 0 && !(e.frozen > 0)) {
+    const starR = e.loai === 'bach_ho' ? 16 : e.loai === 'soi_dau_dan' ? 12 : 9;
     for (let j = 0; j < 3; j++) {
       const q = T * 6 + j * 2.1;
-      drawSprite('px', e.x + Math.cos(q) * 9, e.y - H + Math.sin(q) * 3, {
-        s: 0.5,
+      drawSprite('px', e.x + Math.cos(q) * starR, e.y - H + Math.sin(q) * 3, {
+        s: e.loai === 'bach_ho' ? 0.75 : 0.5,
         t: '#ffe07a',
         d: DEPTH_TOP + 30,
       });
@@ -100,13 +120,15 @@ export function drawFoe(e: Foe) {
     gfx.glow(e.x, e.y, 12, '#ff7a2c', 0.35, 12);
   }
   drawFoeMarks(e, H + z / UNIT);
-  if (!B0 && e.hp < e.max) {
+  if (!B0 && (e.hp < e.max || info.elite)) {
+    const barW = info.elite ? 38 : 26;
+    const half = Math.round(barW / 2);
     gTop.fillStyle(0x140f1e, 0.9);
-    const a = Math.round(toPxX(e.x)) - 13;
-    const b = Math.round(toPxY(e.y)) + 6;
-    gTop.fillRect(a, b, 26, 4);
-    gTop.fillStyle(0xe0452e, 1);
-    gTop.fillRect(a + 1, b + 1, Math.max(0, Math.round((24 * e.hp) / e.max)), 2);
+    const a = Math.round(toPxX(e.x)) - half;
+    const b = Math.round(toPxY(e.y)) + (info.elite ? 8 : 6);
+    gTop.fillRect(a, b, barW, info.elite ? 5 : 4);
+    gTop.fillStyle(info.elite ? 0xff7b42 : 0xe0452e, 1);
+    gTop.fillRect(a + 1, b + 1, Math.max(0, Math.round(((barW - 2) * e.hp) / e.max)), info.elite ? 3 : 2);
   }
 }
 

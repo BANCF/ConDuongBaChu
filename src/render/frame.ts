@@ -330,7 +330,7 @@ export function drawFrame() {
   // Vẽ cảnh vật trong khung và gom ứng viên đèn động để lấy tối đa 22 cái gần khung nhất
   let candCount = 0;
   const drawOneProp = (q: any) => {
-    if (!see(q)) {
+    if (q.broken || !see(q)) {
       return;
     }
     if (q.r || q.t) {
@@ -499,7 +499,7 @@ export function drawFrame() {
   drawSeals();
   for (let i = 0; i < game.foes.length; i++) {
     const e = game.foes[i];
-    if (see(e, 90)) {
+    if (see(e, 120)) {
       drawFoe(e);
     }
   }

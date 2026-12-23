@@ -5,7 +5,17 @@ import { describe, expect, it } from 'vitest';
 import { ATLAS } from '../../../src/assets';
 import { hurtHero, killFoe } from '../../../src/core/damage';
 import { on } from '../../../src/core/events';
-import { GATE_FADE_T, GATE_SAFE_R, GATE_STAND_T, checkGateNeed, enterZone, inSafeZone } from '../../../src/core/packs';
+import {
+  GATE_FADE_T,
+  GATE_SAFE_R,
+  GATE_STAND_T,
+  RESPAWN_BORN_T,
+  RESPAWN_EACH_T,
+  RESPAWN_MIN_DIST,
+  checkGateNeed,
+  enterZone,
+  inSafeZone,
+} from '../../../src/core/packs';
 import { game } from '../../../src/core/state';
 import { buildMap, world } from '../../../src/core/world';
 import { FOES } from '../../../src/data/foes';
@@ -50,13 +60,22 @@ describe('thế giới Băng Thiên', () => {
     expect(ZONES.bt_thon.safe?.r).toBe(430);
     expect(ZONES.bt_thon.packs).toHaveLength(1);
     expect(ZONES.bt_thon.packs[0]).toMatchObject({ k: 'da', n: 3, scale: 0.5 });
-    expect(ZONES.bt_nguyen.packs).toHaveLength(7);
-    expect(ZONES.bt_nguyen.packs.filter((p) => p.k === 'da' && p.n === 5)).toHaveLength(4);
-    expect(ZONES.bt_nguyen.packs.filter((p) => p.k === 'truc' && p.n === 3)).toHaveLength(3);
-    expect(ZONES.bt_dong.packs).toHaveLength(5);
-    expect(ZONES.bt_dong.packs.every((p) => p.k === 'den' && p.n === 4)).toBe(true);
+    // Tuyết Nguyên đợt 3: 60 con (4x7 sói, 3x5 khôi, 3x2 tuyết viên, 2x5 u hồn, 1 lang vương)
+    expect(ZONES.bt_nguyen.packs).toHaveLength(13);
+    expect(ZONES.bt_nguyen.packs.reduce((s, p) => s + p.n, 0)).toBe(60);
+    expect(ZONES.bt_nguyen.packs.filter((p) => p.k === 'da' && !p.loai && p.n === 7)).toHaveLength(4);
+    expect(ZONES.bt_nguyen.packs.filter((p) => p.k === 'truc' && !p.loai && p.n === 5)).toHaveLength(3);
+    expect(ZONES.bt_nguyen.packs.filter((p) => p.loai === 'tuyet_vien' && p.n === 2)).toHaveLength(3);
+    expect(ZONES.bt_nguyen.packs.filter((p) => p.loai === 'u_hon' && p.n === 5)).toHaveLength(2);
+    expect(ZONES.bt_nguyen.packs.filter((p) => p.loai === 'soi_dau_dan' && p.n === 1)).toHaveLength(1);
+    // Băng Phách Động đợt 3: 44 con (5x6 huyễn kính, 3x2 thạch sư, 2x4 ngô công)
+    expect(ZONES.bt_dong.packs).toHaveLength(10);
+    expect(ZONES.bt_dong.packs.reduce((s, p) => s + p.n, 0)).toBe(44);
+    expect(ZONES.bt_dong.packs.filter((p) => p.k === 'den' && !p.loai && p.n === 6)).toHaveLength(5);
+    expect(ZONES.bt_dong.packs.filter((p) => p.loai === 'thach_su' && p.n === 2)).toHaveLength(3);
+    expect(ZONES.bt_dong.packs.filter((p) => p.loai === 'ngo_cong' && p.n === 4)).toHaveLength(2);
     expect(ZONES.bt_nhai.packs).toHaveLength(1);
-    expect(ZONES.bt_nhai.packs[0]).toMatchObject({ k: 'boss', n: 1 });
+    expect(ZONES.bt_nhai.packs[0]).toMatchObject({ k: 'boss', loai: 'bach_ho', n: 1 });
   });
 
   it('mỗi cổng đều có cổng đối ứng và mọi khu tới được từ khu 1', () => {
@@ -229,25 +248,29 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
     expect(wolf.retreat).toBe(true);
   });
 
-  it('dọn sạch bãi thì hồi lại sau every giây (25s), không hiện ra trong tầm nhìn người chơi', () => {
+  it('hạ một con thì hồi từng con sau 15 giây, cách người chơi ít nhất 160 đơn vị và chui lên 0,8 giây', () => {
     open({ reg: 'tuyet' }, 'world', 11);
     const pack = ZONES.bt_thon.packs[0];
-    // đứng ngay cạnh bãi và dọn sạch 3 con sói
-    game.p.x = pack.x - 40;
+    // Đứng ngay tâm bãi và hạ 1 con sói (2 con còn lại vẫn sống)
+    game.p.x = pack.x;
     game.p.y = pack.y;
-    for (const e of [...game.foes]) {
-      if (e.packId === pack.id) killFoe(e);
-    }
+    const first = game.foes.find((e) => e.packId === pack.id)!;
+    killFoe(first);
     run(0.1);
-    expect(game.foes.filter((e) => e.packId === pack.id)).toHaveLength(0);
-    // qua 26 giây nhưng người chơi vẫn đứng ngay tại bãi -> chưa được hồi lại
-    run(26);
-    expect(game.foes.filter((e) => e.packId === pack.id)).toHaveLength(0);
-    // người chơi đi về giữa thôn (ngoài tầm nhìn > 200 đơn vị) -> hồi lại đủ 3 con
+    expect(game.foes.filter((e) => e.packId === pack.id)).toHaveLength(pack.n - 1);
+    // Đứng ngay tâm bãi (bán kính bãi 60 < 160 nên bãi không còn chỗ nào cách >= 160) qua 16 giây -> phải đợi
+    run(RESPAWN_EACH_T + 1);
+    expect(game.foes.filter((e) => e.packId === pack.id)).toHaveLength(pack.n - 1);
+    // Đi về giữa thôn (> 160 đơn vị) -> hồi lại đúng 1 con mới với born = 0,8 giây
     game.p.x = ZONES.bt_thon.spawn.x;
     game.p.y = ZONES.bt_thon.spawn.y;
-    run(0.2);
-    expect(game.foes.filter((e) => e.packId === pack.id)).toHaveLength(pack.n);
+    run(1 / 60);
+    const alive = game.foes.filter((e) => e.packId === pack.id);
+    expect(alive).toHaveLength(pack.n);
+    const reborn = alive.find((e) => e.born > 0)!;
+    expect(reborn).toBeDefined();
+    expect(reborn.born).toBeGreaterThan(RESPAWN_BORN_T - 0.1);
+    expect(Math.hypot(reborn.x - game.p.x, reborn.y - game.p.y)).toBeGreaterThanOrEqual(RESPAWN_MIN_DIST);
   });
 
   it('gục ở chế độ world thì tỉnh ở thôn, đầy máu, không mất gì, không dùng endGame', () => {

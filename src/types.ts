@@ -7,7 +7,61 @@ export type ElementId = 'kim' | 'moc' | 'thuy' | 'hoa' | 'tho' | 'bang' | 'phong
 export type WeaponId = 'kiem' | 'dao' | 'thuong' | 'quyen' | 'cung' | 'truong';
 /** truc = áp sát, den = bắn xa, da = húc, coc = cọc gỗ luyện công */
 export type FoeKind = 'truc' | 'den' | 'da' | 'boss' | 'coc';
+export type FoeHabit = 'dao' | 'ngu' | 'canh';
 export type GameMode = 'menu' | 'train' | 'fight' | 'world';
+
+/** Thông số loại quái mở rộng trong src/data/quai.ts */
+export interface QuaiSpec {
+  name: string;
+  sprite: string;
+  base: 'truc' | 'den' | 'da' | 'boss';
+  hpMul: number;
+  atMul: number;
+  spMul: number;
+  /** ghi đè sinh lực, công cố định (vd: trùm thế giới) */
+  hp?: number;
+  at?: number;
+  r: number;
+  /** tu vi thưởng (hệ số/giá trị cho T02 đọc) */
+  tv: number;
+  /** mã đếm nhiệm vụ (Sương Nha Lang Vương tính là 'da' = Sương Nha Lang) */
+  countAs: string;
+  /** tỉ lệ bóng, chiều cao đầu (đơn vị logic), có phải đầu đàn/trùm không */
+  shadowS: number;
+  headH: number;
+  elite?: boolean;
+}
+
+/** Cột băng trong sân Bạch Hổ Nhai: bị trùm húc vỡ, mọc lại sau 40 giây */
+export interface IcePillar {
+  prop: any;
+  x: number;
+  y: number;
+  r: number;
+  broken: boolean;
+  respawnT: number;
+}
+
+/** Vùng đỏ báo trước đang hiện trên sân của Bạch Hổ (dùng chung cho vẽ, sát thương và bot né) */
+export interface DangerZone {
+  id: number;
+  kind: 'circle' | 'fan' | 'line' | 'ring_gap';
+  x: number;
+  y: number;
+  /** thời điểm xuất hiện trên mặt đất và tổng thời gian báo trước */
+  createdAt: number;
+  endAt: number;
+  r: number;
+  /** góc hướng (quạt, dải lao, hoặc hướng khe thoát vòng gai băng) */
+  a?: number;
+  /** nửa góc mở quạt hoặc nửa góc khe thoát */
+  arc?: number;
+  /** chiều dài và nửa bề rộng cho dải lao húc */
+  len?: number;
+  halfW?: number;
+  /** bán kính lõi cho vòng gai băng */
+  innerR?: number;
+}
 
 /** [x, y, rộng, cao, neo x, neo y] trong public/assets/hinh/atlas.png */
 export type AtlasFrame = [number, number, number, number, number, number];
@@ -174,6 +228,36 @@ export interface Foe extends Point {
   retreatT?: number;
   /** mã loại quái mở rộng (vd: đầu đàn soi_dau_dan từ đợt 3) */
   loai?: string;
+  /** nếp sống khi chưa thấy người (đợt 3) */
+  nep?: FoeHabit;
+  /** bán kính bãi quái để đi dạo trong bãi */
+  packR?: number;
+  /** tổng thời gian chui lên/hiện dần (0,6 hoặc 0,8 giây) */
+  bornDur?: number;
+  /** đang chờ chỗ ngoài nhóm 8 con đuổi: đứng gầm gừ quanh mép */
+  waitChase?: boolean;
+  /** mốc thời gian gần nhất bị người chơi đánh trúng (ưu tiên vào nhóm 8) */
+  hitByPlayerT?: number;
+  /** điểm đích đi dạo trong bãi */
+  patrolPt?: Point;
+  /** thời gian dừng nghỉ giữa hai lượt đi dạo */
+  patrolWait?: number;
+  /** bộ đếm bước tính thưa cho quái ở xa người chơi */
+  farTick?: number;
+  /** giai đoạn của Bạch Hổ (1, 2, 3) */
+  phase?: number;
+  /** thời gian không nhận sát thương khi đổi giai đoạn (1,5 giây) */
+  invulnT?: number;
+  /** thời gian choáng do húc cột băng (đủ 2,5 giây, nhận +30% sát thương) */
+  pillarStun?: number;
+  /** số cú lao húc nối tiếp còn lại của Bạch Hổ */
+  chargeLeft?: number;
+  /** đã gọi 2 con sói ở giai đoạn 2 chưa */
+  summonedWolves?: boolean;
+  /** sói được Bạch Hổ gọi thêm (xóa khi đặt lại trận) */
+  summonedByBoss?: boolean;
+  /** thế hệ trận của Bạch Hổ để hủy hẹn giờ cũ khi đặt lại trận */
+  fightGen?: number;
 }
 
 /** Mục tiêu có thể là quái thật hoặc một điểm trước mặt (none = 1) */
@@ -261,11 +345,13 @@ export interface Effect {
 
 export interface PackRuntime {
   pack: Pack;
-  /** thời gian đếm ngược hồi lại bãi sau khi bị dọn sạch, giây */
+  /** thời gian đếm ngược hồi lại bãi trùm sau khi bị hạ, giây */
   respawnT: number;
   cleared: boolean;
   /** thời gian người chơi ra khỏi vòng trùm, giây */
   bossOutT: number;
+  /** đồng hồ hồi từng con cho quái thường (15 giây sau khi chết) */
+  pendingRespawns: number[];
 }
 
 export interface TravelFade {
@@ -383,6 +469,10 @@ export interface GameState {
   markers?: MinimapMarker[];
   /** người chơi khác trong khu (chừa sẵn cho O04) */
   others?: OtherPlayer[];
+  /** bốn cột băng phá được trên sân Bạch Hổ Nhai */
+  icePillars?: IcePillar[];
+  /** vùng đỏ báo trước của Bạch Hổ đang hiện trên mặt đất */
+  dangerZones?: DangerZone[];
   [k: string]: any;
 }
 
@@ -445,6 +535,8 @@ export interface Pack {
   every: number;
   /** mã loại quái mở rộng (đợt 3) */
   loai?: string;
+  /** nếp sống khi chưa thấy người (đợt 3) */
+  nep?: FoeHabit;
 }
 
 /** Cổng nối sang khu khác */

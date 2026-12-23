@@ -17,6 +17,37 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-23, T20 (đợt 3: quái đông, quái mới, Bạch Hổ ba giai đoạn), Gemini Neon viết, Claude làm nốt, Chờ duyệt
+- Anti (Gemini Neon) viết phần lớn rồi hết hạn mức lúc 14:57. Thầy bảo Claude làm nốt: kiểm lại, sửa, đo, chụp ảnh, ghi log.
+- Đã làm:
+  - **Cảnh** (`8b8e5f0`): động sáng hơn, tinh thạch, nấm, rêu có quầng sáng vẽ sẵn; vách hai bên hang hổ hạ dần thành sườn núi.
+  - **Quái** (`src/data/quai.ts`, `src/core/packs.ts`, `src/core/foes.ts`): 5 loại mới, Tuyết Nguyên 60 con, động 44, thôn 3. Hồi từng con sau 15 giây, cách người từ 160 đơn vị, chui lên 0,8 giây. Tối đa 8 con đuổi một người. Ba nếp sống `dao`, `ngu`, `canh`. `foeQuestCountKey` cho biết mỗi loại đếm là gì khi làm nhiệm vụ.
+  - **Bạch Hổ** (`src/core/bach-ho.ts`): ba giai đoạn, đổi ở 65% và 30%; vuốt quét, vòng gai băng, gọi sói, bão tuyết, lao húc liền; húc cột băng thì vỡ cột, choáng 2,5 giây, nhận thêm 30%. Trùm của `fight` không đổi.
+- Claude sửa sau khi kiểm code của Anti:
+  - Vuốt quét báo trước 1 giây thay cho 0,85, tầm 90 thay cho 96: người cầm kiếm, thương đang vung dở không kịp ra khỏi vùng đỏ.
+  - Dải đỏ của lao húc rộng và dài bằng đúng chỗ ăn đòn (trước đó trúng cả ngoài dải).
+  - Bạch Hổ không ra khỏi sân đấu; trước đó lao húc liền có thể đưa nó xuống đường bậc đá.
+  - Rời nhai giữa trận thì hủy mọi đòn đang hẹn giờ, không nổ ở khu khác.
+  - Lúc ra đòn chớp hồng nhạt thay cho cam, để vẫn ra hổ trắng.
+- Số cuối của Bạch Hổ: **19.500 sinh lực, 80 công** (khởi điểm trong docs/30 là 12.000 và 44). Mỗi đòn chặn trần 34,5% sinh lực đầy. Đo 36 bộ nhân vật, `bach-ho.test.ts`, khoảng 37 giây:
+
+  | Vũ khí | Không né, thắng | Biết né, thắng | Trận thắng, trung vị |
+  | --- | --- | --- | --- |
+  | Kiếm | 0/6 | 3/6 | 253 giây |
+  | Đao | 0/6 | 4/6 | 237 giây |
+  | Thương | 0/6 | 3/6 | 293 giây |
+  | Quyền | 1/6 | 6/6 | 227 giây |
+  | Cung | 1/6 | 6/6 | 130 giây |
+  | Trượng | 0/6 | 6/6 | 215 giây |
+  | Tổng | 2/36 (6%) | 28/36 (78%) | 212 giây |
+
+- Kiểm: `kiem-tra` 185/185. `can-bang` 5/5, bảng cũ giống hệt từng dòng so với `b0a0e07`. `test:hinh`: 40 đạt, 2 bỏ qua, chạy chia nhóm (`the-gioi`; `dang-nhap`, `luu`, `man-hinh`; rồi `ban-do`, `canh-vat` riêng vì có đo thời gian).
+- Bài kiểm cũ đã sửa, đúng luật docs/30 thay: `ban-do.test.ts` (hồi quái 350 thành 160, 0,6 thành 0,8 giây), `the-gioi.test.ts` (hồi cả bãi thành hồi từng con, số con mỗi bãi).
+- Atlas 2048 × 1591, 1,83 MB: 1.397 khung cũ không đổi điểm ảnh nào, thêm 35 khung.
+- Khung hình, 1920 × 1080, mức vừa, tắt đồng bộ màn hình, Intel UHD 630, 5 lượt xen kẽ, trung vị (thấp nhất): `fight` 86,5 (73,2); thôn cộng 20 người 105,0 (90,2); Tuyết Nguyên 60 quái cộng 20 người 70,9 (66,1); động 127,4 (124,3); nhai 78,5 (78,1).
+- Chưa đạt: Tuyết Nguyên lúc đông nhất chậm hơn `fight` 18%, quá ngưỡng 10%. Vẫn trên 60 khung hình mỗi giây. Số của `fight` dao động mạnh giữa các lượt (73 tới 182) nên phép so này chỉ để tham khảo.
+- Ảnh: `BUILD/Conduongbachu/xem-thu-map/T20-dot3/`, 16 tấm.
+
 ## 2026-12-23, T20 (đợt 2 bổ sung: cảnh, địa hình Bạch Hổ Nhai mới, tắt rồng/khí tức, tối ưu động), Gemini Neon, Chờ duyệt
 - Đã làm:
   - **Tắt hư ảnh rồng và khí tức quanh nhân vật** (`src/data/aura.ts`, `src/render/aura.ts`): thêm cờ `AURA_ENABLED = false` trong `src/data/aura.ts`; khi cờ tắt `drawAura()` dừng ngay từ đầu ở mọi chế độ (`menu`, `train`, `fight`, `world`) và lúc ra chiêu, vẫn giữ nguyên toàn bộ mã `aura.ts` và công cụ `cong-cu/hinh/rong.py` để bật lại sau; giữ nguyên bóng dưới chân, hiệu ứng từng chiêu, khiên và khí ấn.

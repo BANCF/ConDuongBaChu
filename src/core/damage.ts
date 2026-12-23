@@ -3,13 +3,14 @@ import type { ElementId, Foe, HitOptions } from '../types';
 import { boltFx, burstFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
 import { sealCount } from '../combat/seals';
 import { playSound } from './audio';
+import { BACH_HO_PILLAR_BONUS } from './bach-ho';
 import { BODY_Y } from './constants';
 import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
 import { emit } from './events';
 import { isNarrow } from './env';
-import { headHeight } from './foes';
+import { foeSpriteInfo, headHeight } from './foes';
 import { clamp, dist, rand } from './math';
-import { inSafeZone, respawnAtVillage } from './packs';
+import { inSafeZone, notifyFoeDied, promoteChaserOnHit, respawnAtVillage } from './packs';
 import { build, game } from './state';
 import { currentRegion, world } from './world';
 import { ELEMENTS, REACTIONS } from '../data/elements';
@@ -49,7 +50,7 @@ export const addShield = (v: number, t: number) => {
 
 /** Trừ máu trực tiếp, đã qua công thức */
 export function applyDamage(e: Foe, d: number, c = '#fff', big?: boolean) {
-  if (e.dead) {
+  if (e.dead || (e.invulnT ?? 0) > 0) {
     return;
   }
   e.hp -= d;
@@ -68,8 +69,10 @@ export function killFoe(e: Foe) {
   if (b) {
     game.bossKills++;
   }
+  notifyFoeDied(e);
   const R = REGIONS[currentRegion()];
-  const f = b ? 'b/' + R.boss[0] + '/4' : 'm/' + R.foe[e.k][0] + '/5';
+  const info = foeSpriteInfo(e);
+  const f = `${info.prefix}${info.sprite}/${b ? 4 : 5}`;
   const L = game.p.x < e.x;
   const x = e.x;
   const y = e.y;
@@ -98,17 +101,20 @@ export function killFoe(e: Foe) {
 
 /** Đòn trúng: công thức sát thương, chí mạng, trạng thái, phản ứng */
 export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions = {}) {
-  if (e.dead || e.born > 0 || e.retreat) {
+  if (e.dead || e.born > 0 || e.retreat || (e.invulnT ?? 0) > 0) {
     return;
   }
   const p = game.p;
   game.lastCombatT = game.t;
-  if (e.home && !e.aggro && !inSafeZone(p, world.zone)) {
-    e.aggro = true;
+  if (e.home && !inSafeZone(p, world.zone)) {
+    promoteChaserOnHit(e);
   }
   const a = p.atk * (p.rage > 0 ? 1.35 : 1) * (p.form > 0 ? 1.3 : 1);
   const pen = Math.min(0.85, p.pen + (e.sunder > 0 ? 0.5 : 0) + (el == 'kim' ? 0.12 : 0));
   let d = (a * co * a) / (a + e.df * (1 - pen));
+  if (e.loai === 'bach_ho' && (e.pillarStun ?? 0) > 0) {
+    d *= BACH_HO_PILLAR_BONUS;
+  }
   const cr = o.crit || rand() < p.crit + (el == 'loi' ? 0.08 : 0);
   if (cr) {
     d *= 1.5;

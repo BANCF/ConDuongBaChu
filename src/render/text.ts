@@ -1,5 +1,6 @@
 // Chữ nổi, vẽ ở độ phân giải thật của màn hình để dễ đọc.
 import { $ } from '../core/env';
+import { foeDisplayName, headHeight } from '../core/foes';
 import { clamp, dist } from '../core/math';
 import { checkGateNeed } from '../core/packs';
 import { game } from '../core/state';
@@ -70,6 +71,48 @@ export function drawText() {
       textCtx.globalAlpha = 0.96;
       textCtx.strokeText(name, x, y);
       textCtx.fillStyle = '#ffd84a';
+      textCtx.fillText(name, x, y);
+    }
+    // Tên quái mở rộng / đầu đàn (lấy từ src/data/quai.ts) và chữ "Choáng" trên đầu Bạch Hổ khi húc cột
+    // Mỗi loại quái thường chỉ hiện tên cho con gần nhất (trừ đầu đàn và con đang mất máu) để chữ không chồng rối
+    const shownNormalName = new Set<string>();
+    const nearFoes = game.foes
+      .filter((e) => !e.dead && e.k !== 'coc' && e.born <= 0)
+      .sort((a, b) => dist(game.p, a) - dist(game.p, b));
+    for (const e of nearFoes) {
+      if (e.loai === 'bach_ho' && (e.pillarStun ?? 0) > 0) {
+        const x = (toPxX(e.x) - cam.sx) * zoom;
+        const y = (toPxY(e.y - headHeight(e) - 10) - cam.sy) * zoom;
+        textCtx.font = `800 ${Math.round(18 * dpr)}px "Be Vietnam Pro",system-ui,sans-serif`;
+        textCtx.globalAlpha = 0.98;
+        textCtx.strokeText('Choáng', x, y);
+        textCtx.fillStyle = '#ffe07a';
+        textCtx.fillText('Choáng', x, y);
+        textCtx.font = `700 ${Math.round(14 * dpr)}px "Be Vietnam Pro",system-ui,sans-serif`;
+        continue;
+      }
+      if (e.k === 'boss') {
+        continue;
+      }
+      const isElite = e.loai === 'soi_dau_dan';
+      const maxD = isElite ? 220 : 140;
+      if (!isElite && !e.loai && e.hp >= e.max && !e.aggro) {
+        continue;
+      }
+      if (dist(game.p, e) > maxD) {
+        continue;
+      }
+      const name = foeDisplayName(e);
+      if (!isElite && e.hp >= e.max && shownNormalName.has(name)) {
+        continue;
+      }
+      shownNormalName.add(name);
+      const x = (toPxX(e.x) - cam.sx) * zoom;
+      const y = (toPxY(e.y - headHeight(e) - 8) - cam.sy) * zoom;
+      textCtx.font = `${isElite ? 800 : 600} ${Math.round((isElite ? 14 : 13) * dpr)}px "Be Vietnam Pro",system-ui,sans-serif`;
+      textCtx.globalAlpha = isElite ? 0.96 : 0.9;
+      textCtx.strokeText(name, x, y);
+      textCtx.fillStyle = isElite ? '#ff9f7a' : '#f3e5dc';
       textCtx.fillText(name, x, y);
     }
     textCtx.globalAlpha = 1;

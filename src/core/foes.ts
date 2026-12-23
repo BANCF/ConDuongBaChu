@@ -1,7 +1,8 @@
 // Sinh quái, chọn mục tiêu, AI quái và boss.
-import type { Foe, FoeKind, Point } from '../types';
+import type { Foe, FoeKind, Point, RegionId } from '../types';
 import { boomFx, burstFx, clawFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
 import { playSound } from './audio';
+import { keepBachHoInArena, stepBachHo } from './bach-ho';
 import { applyDamage, hurtHero } from './damage';
 import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
 import { TAU, angleTo, dist, rand } from './math';
@@ -10,23 +11,77 @@ import { game } from './state';
 import { collide, currentRegion, walkTo } from './world';
 import { ELEMENTS } from '../data/elements';
 import { FOES } from '../data/foes';
+import { QUAI } from '../data/quai';
 import { REGIONS } from '../data/regions';
 import { gfx } from '../render/view';
 
-export function spawnFoe(k: FoeKind, x: number, y: number): Foe {
-  const f = FOES[k];
+/** Tra mã loại dùng khi đếm nhiệm vụ (vd: Sương Nha Lang Vương đếm là 'da' = Sương Nha Lang). */
+export function foeQuestCountKey(e: { k: FoeKind; loai?: string }): string {
+  if (e.loai && QUAI[e.loai]) {
+    return QUAI[e.loai].countAs;
+  }
+  return e.k;
+}
+
+/** Lấy tên hiển thị của quái (ưu tiên dữ liệu loai trong src/data/quai.ts, sau mới theo vùng). */
+export function foeDisplayName(e: { k: FoeKind; loai?: string }, regionId: RegionId = currentRegion()): string {
+  if (e.loai && QUAI[e.loai]) {
+    return QUAI[e.loai].name;
+  }
+  const r = REGIONS[regionId];
+  if (e.k === 'boss') {
+    return r.boss[1];
+  }
+  if (e.k === 'truc' || e.k === 'den' || e.k === 'da') {
+    return r.foe[e.k][1];
+  }
+  return FOES[e.k].n;
+}
+
+/** Lấy thông tin hình, bóng và chiều cao đầu của quái (ưu tiên loai trước, vùng sau). */
+export function foeSpriteInfo(e: { k: FoeKind; loai?: string }, regionId: RegionId = currentRegion()) {
+  const isBoss = e.k === 'boss';
+  if (e.loai && QUAI[e.loai]) {
+    const q = QUAI[e.loai];
+    return {
+      prefix: (isBoss ? 'b/' : 'm/') as 'b/' | 'm/',
+      sprite: q.sprite,
+      shadowS: q.shadowS,
+      headH: q.headH,
+      elite: !!q.elite,
+    };
+  }
+  const r = REGIONS[regionId];
+  const sp = isBoss ? r.boss[0] : e.k === 'coc' ? 'vdummy' : r.foe[e.k][0];
+  return {
+    prefix: (isBoss ? 'b/' : 'm/') as 'b/' | 'm/',
+    sprite: sp,
+    shadowS: isBoss ? 1.75 : 0.8,
+    headH: isBoss ? 64 : sp === 'jiangshi' || sp === 'demon' ? 30 : 33,
+    elite: isBoss,
+  };
+}
+
+export function spawnFoe(k: FoeKind, x: number, y: number, loai?: string): Foe {
+  const spec = loai ? QUAI[loai] : undefined;
+  const baseK: FoeKind = spec ? spec.base : k;
+  const f = FOES[baseK];
+  const maxHp = spec ? (spec.hp ?? Math.round(f.hp * spec.hpMul)) : f.hp;
+  const atk = spec ? (spec.at ?? Math.round(f.at * spec.atMul)) : f.at;
+  const sp = spec ? f.sp * spec.spMul : f.sp;
+  const rad = spec ? spec.r : f.r;
   const e: Foe = {
-    k,
+    k: baseK,
     x,
     y,
     vx: 0,
     vy: 0,
-    hp: f.hp,
-    max: f.hp,
-    at: f.at,
+    hp: maxHp,
+    max: maxHp,
+    at: atk,
     df: f.df,
-    r: f.r,
-    sp: f.sp,
+    r: rad,
+    sp,
     t: rand(1, 2),
     st: 'go',
     flash: 0,
@@ -38,9 +93,16 @@ export function spawnFoe(k: FoeKind, x: number, y: number): Foe {
     sunder: 0,
     strikeT: 0,
     ph: rand(9),
-    born: k == 'coc' ? 0 : 0.6,
+    born: baseK == 'coc' ? 0 : 0.6,
     reactT: 0,
   };
+  if (loai && spec) {
+    e.loai = loai;
+    if (loai === 'bach_ho') {
+      e.phase = 1;
+      e.fightGen = 0;
+    }
+  }
   game.foes.push(e);
   return e;
 }
@@ -48,8 +110,9 @@ export function spawnFoe(k: FoeKind, x: number, y: number): Foe {
 export const nearestFoe = (o: Point, r = 1e9, ex?: Foe) => {
   let b = null;
   let bd = r;
+  const isWorld = game.mode === 'world';
   for (const e of game.foes) {
-    if (!e.dead && !e.retreat && e !== ex) {
+    if (!e.dead && !e.retreat && !(isWorld && e.born > 0) && e !== ex) {
       const d = dist(o, e) - e.r;
       if (d < bd) {
         bd = d;
@@ -60,7 +123,12 @@ export const nearestFoe = (o: Point, r = 1e9, ex?: Foe) => {
   return b;
 };
 
-export const headHeight = (e: Foe) => (e.k == 'boss' ? 62 : 32);
+export const headHeight = (e: Foe) => {
+  if (e.loai && QUAI[e.loai]) {
+    return QUAI[e.loai].headH;
+  }
+  return e.k == 'boss' ? 62 : 32;
+};
 
 export const pickTarget = (r = 175) =>
   nearestFoe(game.p, r) || {
@@ -115,6 +183,18 @@ export function stepFoe(e: Foe, dt: number) {
     return;
   }
   if (e.home) {
+    // Quái ở xa người chơi khi chưa vào trận thì tính thưa mỗi 4 bước để giữ khung hình cao khi khu có 60 con
+    if (!e.aggro && !e.retreat && e.k !== 'boss' && e.burn <= 0 && e.stun <= 0) {
+      const ddx = e.x - p.x;
+      const ddy = e.y - p.y;
+      if (ddx * ddx + ddy * ddy > 460 * 460) {
+        e.farTick = ((e.farTick ?? 0) + 1) & 3;
+        if (e.farTick !== 0) {
+          return;
+        }
+        dt *= 4;
+      }
+    }
     if (e.retreat) {
       const ha = angleTo(e, e.home);
       walkTo(e, e.x + Math.cos(ha) * e.sp * 1.6 * dt, e.y + Math.sin(ha) * e.sp * 1.6 * dt);
@@ -134,6 +214,7 @@ export function stepFoe(e: Foe, dt: number) {
         e.retreat = false;
         e.retreatT = 0;
         e.aggro = false;
+        e.waitChase = false;
         e.st = 'go';
         e.t = rand(1, 2);
       }
@@ -145,12 +226,111 @@ export function stepFoe(e: Foe, dt: number) {
       e.vy *= 0.88;
       if (e.stun > 0) {
         e.stun -= dt;
+      } else if (e.k !== 'boss') {
+        const habit = e.nep ?? 'dao';
+        if (habit === 'ngu') {
+          e.ph += dt * 0.22;
+        } else if (habit === 'canh') {
+          e.ph += dt * 0.45;
+          const dh = dist(e, e.home);
+          const guardR = Math.min(34, (e.packR ?? 50) * 0.6);
+          if (dh > guardR) {
+            const ha = angleTo(e, e.home);
+            walkTo(e, e.x + Math.cos(ha) * e.sp * 0.35 * dt, e.y + Math.sin(ha) * e.sp * 0.35 * dt);
+          }
+        } else {
+          // Nếp 'dao': đi vòng quanh trong bãi, thỉnh thoảng dừng
+          if ((e.patrolWait ?? 0) > 0) {
+            e.patrolWait = (e.patrolWait ?? 0) - dt;
+            e.ph += dt * 0.35;
+          } else {
+            const pr = Math.max(24, (e.packR ?? 55) * 0.85);
+            if (!e.patrolPt || dist(e, e.patrolPt) < 12) {
+              const ang = rand(TAU);
+              const rr = Math.sqrt(rand()) * pr;
+              e.patrolPt = { x: e.home.x + Math.cos(ang) * rr, y: e.home.y + Math.sin(ang) * rr };
+              e.patrolWait = rand(1.2, 3.0);
+            } else {
+              const pa = angleTo(e, e.patrolPt);
+              const spd = e.sp * 0.36;
+              walkTo(e, e.x + Math.cos(pa) * spd * dt, e.y + Math.sin(pa) * spd * dt);
+              e.ph += dt * 0.85;
+            }
+          }
+        }
+        // Tách nhẹ các quái trong bãi không chồng đúng lên nhau
+        for (const o of game.foes) {
+          if (o !== e && !o.dead && o.k !== 'boss') {
+            const dx = e.x - o.x;
+            const dy = e.y - o.y;
+            const k = e.r + o.r + 3;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < k * k && d2 > 0.01) {
+              const q = Math.sqrt(d2);
+              e.x += (dx / q) * (k - q) * 0.25;
+              e.y += (dy / q) * (k - q) * 0.25;
+            }
+          }
+        }
+      } else {
+        e.ph += dt * 0.4;
       }
-      e.ph += dt * 0.4;
       collide(e, e.r);
       keepOutOfSanctuaries(e);
       return;
     }
+    // Con thứ 9 trở đi đang chờ chỗ vào nhóm 8: đứng gầm gừ quanh mép, không đứng im như tượng
+    if (e.waitChase && e.k !== 'boss') {
+      walkTo(e, e.x + e.vx * dt, e.y + e.vy * dt);
+      e.vx *= 0.88;
+      e.vy *= 0.88;
+      if (e.stun > 0) {
+        e.stun -= dt;
+      } else {
+        const s = e.slow > 0 ? 0.5 : 1;
+        const d = dist(e, p);
+        const a = angleTo(e, p);
+        e.st = 'go';
+        e.ph += dt * s * 1.35;
+        const ringMin = 108;
+        const ringMax = 148;
+        let ma = a + (Math.PI / 2) * (Math.sin(e.ph * 0.9) >= 0 ? 1 : -1);
+        let mv = e.sp * 0.55;
+        if (d < ringMin) {
+          ma = a + Math.PI;
+          mv = e.sp * 0.72;
+        } else if (d > ringMax) {
+          ma = a;
+          mv = e.sp * 0.68;
+        }
+        walkTo(e, e.x + Math.cos(ma) * mv * s * dt, e.y + Math.sin(ma) * mv * s * dt);
+      }
+      for (const o of game.foes) {
+        if (o !== e && !o.dead && o.k !== 'boss') {
+          const dx = e.x - o.x;
+          const dy = e.y - o.y;
+          const k = e.r + o.r + 4;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < k * k && d2 > 0.01) {
+            const q = Math.sqrt(d2);
+            e.x += (dx / q) * (k - q) * 0.32;
+            e.y += (dy / q) * (k - q) * 0.32;
+          }
+        }
+      }
+      collide(e, e.r);
+      keepOutOfSanctuaries(e);
+      return;
+    }
+  }
+  // Hàn Uyên Bạch Hổ (thế giới) tách riêng sang src/core/bach-ho.ts; trùm của fight giữ nguyên 100%
+  if (e.loai === 'bach_ho') {
+    stepBachHo(e, dt);
+    keepBachHoInArena(e);
+    if (e.home) {
+      keepOutOfSanctuaries(e);
+    }
+    return;
   }
   walkTo(e, e.x + e.vx * dt, e.y + e.vy * dt);
   e.vx *= 0.88;

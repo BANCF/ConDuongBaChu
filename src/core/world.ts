@@ -102,7 +102,7 @@ export const getZone = (id: ZoneId): Zone | undefined => BANG_THIEN_ZONES[id];
 
 export const currentRegion = (): RegionId => (world.zone ? world.zone.region : build.reg);
 
-export const mapObstacles = () => world.props.filter((q) => q.r);
+export const mapObstacles = () => world.props.filter((q) => q.r && !q.broken);
 
 /** Di chuyển nhưng không bước xuống nước */
 export function walkTo(o: Point, x: number, y: number) {

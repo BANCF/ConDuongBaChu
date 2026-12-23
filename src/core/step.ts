@@ -232,7 +232,12 @@ export function stepGame(dt: number) {
         });
       }
       for (const e of game.foes) {
-        if (!e.dead && !o.seen.has(e) && Math.hypot(e.x - o.x, (e.y - (e.k == 'boss' ? 22 : BODY_Y) - o.y) * 0.85) < e.r + o.r) {
+        if (
+          !e.dead &&
+          !(game.mode === 'world' && e.born > 0) &&
+          !o.seen.has(e) &&
+          Math.hypot(e.x - o.x, (e.y - (e.k == 'boss' ? 22 : BODY_Y) - o.y) * 0.85) < e.r + o.r
+        ) {
           o.seen.add(e);
           if (o.mark && !e.dead) {
             addSeal('cung', e.x, e.y, {
