@@ -38,9 +38,11 @@ export function drawText() {
       if (!dest) {
         continue;
       }
+      // trong bí cảnh: cửa ra ghi rõ là bỏ cuộc, đặt dưới chân để không đè tên nhân vật (T28)
+      const inSecret = !!world.zone.instance;
       const x = (toPxX(g.x) - cam.sx) * zoom;
-      const y = (toPxY(g.y - 26) - cam.sy) * zoom;
-      const label = `→ ${dest.name}`;
+      const y = (toPxY(g.y + (inSecret ? 22 : -26)) - cam.sy) * zoom;
+      const label = inSecret ? 'Cửa ra (bỏ cuộc)' : `→ ${dest.name}`;
       textCtx.globalAlpha = 0.92;
       textCtx.strokeText(label, x, y);
       textCtx.fillStyle = '#dff7ff';

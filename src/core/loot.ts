@@ -3,6 +3,7 @@ import { ELEMENTS } from '../data/elements';
 import { QUAI } from '../data/quai';
 import { REGIONS } from '../data/regions';
 import { realmName } from './char-sheet';
+import { LENH_ELITE_RATE } from '../data/bi-canh';
 import { DROP_MAGNET_R, ITEM_COLORS, ITEM_NAMES } from '../data/tu-vi';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import type { ElementId, Foe } from '../types';
@@ -11,11 +12,13 @@ import { emit } from './events';
 import { TAU, dist, rand } from './math';
 import {
   addItem,
+  addLenh,
   addLinhKhi,
   gainExp,
   diffRow,
   killExp,
   kyDiff,
+  lenhName,
   prog,
   rollDrops,
   splitKill,
@@ -58,9 +61,21 @@ export function onFoeKilled(e: Foe) {
     floatText(e.x, e.y - 40, `+${Math.max(1, Math.round(exp))} tu vi`, '#f4d873', 0.8);
     gainExp(direct);
   }
+  // quái trong bí cảnh không rơi lẻ, phần thưởng nằm trong rương (T28)
+  if (e.secret) {
+    return;
+  }
   const el: ElementId = REGIONS[currentRegion()]?.el ?? 'kim';
   for (const kind of rollDrops(k, build.path)) {
     dropOrb(e.x + rand(-10, 10), e.y + rand(-6, 6), kind, el);
+  }
+  // Bí cảnh lệnh: tinh anh 20%, trùm chắc 1, chỉ khi quái chưa xám
+  const cls = foeClass(e);
+  if (exp > 0 && (cls == 'trum' || (cls == 'tinhAnh' && rand() < LENH_ELITE_RATE))) {
+    const r = currentRegion();
+    addLenh(r);
+    floatText(e.x, e.y - 56, `+1 ${lenhName(r)}`, '#f4d873', 1.1);
+    addSparks(e.x, e.y - 20, '#f4d873', 14, 90);
   }
 }
 

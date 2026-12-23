@@ -6,8 +6,20 @@ import { REGIONS } from '../data/regions';
 import { SKILLS } from '../data/skills';
 import { WEAPONS } from '../data/weapons';
 import { ITEM_NAMES, MACH_ITEM, MACH_STEP } from '../data/tu-vi';
-import type { Hero, PathId } from '../types';
-import { canRefine, danDienCap, expNeed, itemCount, machCap, machTotal, prog, refineCost, waitingBreakthrough } from './progress';
+import type { Hero, PathId, RegionId } from '../types';
+import {
+  canRefine,
+  danDienCap,
+  expNeed,
+  itemCount,
+  lenhCount,
+  lenhName,
+  machCap,
+  machTotal,
+  prog,
+  refineCost,
+  waitingBreakthrough,
+} from './progress';
 import { heldWeapon, skillSlots, spareWeapon } from './rules';
 import { build, heroName } from './state';
 
@@ -48,6 +60,8 @@ export interface SheetTuVi {
   machTotal: number;
   machCap: number;
   cost: number;
+  /** Bí cảnh lệnh các vùng đang có, dạng "Bí cảnh lệnh Băng Thiên: 2" (T28) */
+  lenh: string[];
 }
 
 export interface CharSheet {
@@ -146,6 +160,7 @@ export function charSheet(p: Hero, rec: SheetRecord): CharSheet {
     next: nextStage,
     machTotal: machTotal(),
     machCap: machCap(),
+    lenh: (Object.keys(prog.lenh) as RegionId[]).filter((r) => lenhCount(r) > 0).map((r) => `${lenhName(r)}: ${lenhCount(r)}`),
     cost: refineCost(),
   };
   const w = heldWeapon();

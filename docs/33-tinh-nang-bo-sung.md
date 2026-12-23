@@ -71,3 +71,19 @@ Trò chuyện, tổ đội, đạo hữu, bang hội, bảng xếp hạng, sự 
 
 - Tự động đánh: game là game hành động, tự đánh làm mất phần chơi chính và khiến học sinh treo máy.
 - Nạp tiền, gói ưu đãi, rương mua bằng tiền, mã quà tặng bán ra ngoài.
+
+## Nguồn hình hiệu ứng chiêu để xem thêm (thầy hỏi 23/12)
+
+Chưa tải gì. Mỗi gói phải đọc tận giấy phép trong gói trước khi tải, rồi ghi vào `docs/06` như mọi nguồn khác. Chỉ nhận CC0 hoặc giấy phép cho dùng trong game có bán mà không bắt buộc bán kèm.
+
+| Gói | Nơi | Có gì | Giấy phép ghi trên trang |
+| --- | --- | --- | --- |
+| PVFX Foundry, PVFX Foundry Thirteen (nerijs) | itch.io | Hiệu ứng đánh, nguyên tố, phòng thủ, trạng thái, cổng, nước | CC0 |
+| Free Pixel Effects (cs5475) | GitHub, kho Godot | 12 vụ nổ, 10 tia chạm, 8 phép, 16 tới 64 px, 6 bộ màu, có JSON khung | Hai câu trái nhau (CC0 và "không bán lại"), phải đọc tệp LICENSE |
+| Magic sparks/attacks for the DEVS (tornadogames) | itch.io | Tia phép, đòn phép, có bản pixel | CC0 |
+| Gothicvania Magic Pack 9 (ansimuz) | OpenGameArt | Phép 64 × 64, 6 tới 12 khung | CC0 |
+| Pixel FX Pack | OpenGameArt | Hiệu ứng làm bằng Pixel Fx Designer | CC0 |
+| Kenney | kenney.nl | Hạt, khói, tia; đã dùng tiếng của Kenney | CC0 |
+
+Không dùng: gói ghi CC-BY khi chưa sẵn chỗ ghi công trong game, gói trả tiền, và mọi hình cắt từ game khác (kể cả Bát Hoang Lục). Hiệu ứng của Bát Hoang Lục chỉ để học cách xếp lớp: lõi sáng, viền màu hệ, vụn bay, vòng phù văn dưới chân. Phần này làm ở T23.
+

@@ -4,7 +4,7 @@ import { WATER_MASK } from '../assets';
 import { clamp } from './math';
 import { build } from './state';
 import { REGIONS } from '../data/regions';
-import { BANG_THIEN_ZONES } from '../data/the-gioi/bang-thien/khu';
+import { BANG_THIEN_SECRET_ZONES, BANG_THIEN_ZONES } from '../data/the-gioi/bang-thien/khu';
 import { PAD_X, PAD_Y, UNIT, toPxX, toPxY, worldPxH, worldPxW } from '../render/view';
 
 const HOUSE_SPRITES = new Set([
@@ -98,7 +98,7 @@ function buildSpatialGrid(w: number, h: number, props: any[], deco: any[], water
   return { cell: GRID_CELL, cols, rows, props: gProps, deco: gDeco, water: gWater };
 }
 
-export const getZone = (id: ZoneId): Zone | undefined => BANG_THIEN_ZONES[id];
+export const getZone = (id: ZoneId): Zone | undefined => BANG_THIEN_ZONES[id] ?? BANG_THIEN_SECRET_ZONES[id];
 
 export const currentRegion = (): RegionId => (world.zone ? world.zone.region : build.reg);
 

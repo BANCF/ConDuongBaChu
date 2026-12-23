@@ -68,6 +68,21 @@ export const QUAI: Record<string, QuaiSpec> = {
     headH: 48,
     elite: true,
   },
+  // Trùm bí cảnh Băng Tinh Quật (T28): mượn hình Thạch Sư, đập sàn thành vòng băng
+  bang_tinh_thu_ve: {
+    name: 'Băng Tinh Thủ Vệ',
+    sprite: 'thach_su',
+    base: 'da',
+    hpMul: 7,
+    atMul: 1.6,
+    spMul: 0.7,
+    r: 15,
+    tv: 3,
+    countAs: 'bang_tinh_thu_ve',
+    shadowS: 1.4,
+    headH: 46,
+    elite: true,
+  },
   bach_ho: {
     name: 'Hàn Uyên Bạch Hổ',
     sprite: 'bach_ho',

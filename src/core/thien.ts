@@ -10,6 +10,7 @@ import { emit, on } from './events';
 import { heldPads, joystick, keys, mouse, moveInput } from './input';
 import { resetFullNotice } from './loot';
 import { TAU, dist, rand } from './math';
+import { secretBusy } from './bi-canh';
 import { absorbLinhKhi, canRefine, danDienCap, prog, refineOnce, waitingBreakthrough } from './progress';
 import { refreshHeroStats } from './rules';
 import { build, game } from './state';
@@ -57,6 +58,9 @@ export function whyCannotMeditate(): string | null {
   }
   if (game.travel?.fade || game.travel?.loading) {
     return 'Đang đi qua cổng';
+  }
+  if (secretBusy()) {
+    return 'Trong bí cảnh còn quái, chưa ngồi thiền được';
   }
   if (game.t - lastHurtT < THIEN_HURT_SEC) {
     return 'Vừa bị đánh, chưa tĩnh tâm được';

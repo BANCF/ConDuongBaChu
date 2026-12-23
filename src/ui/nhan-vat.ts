@@ -81,7 +81,7 @@ export function sheetHtml(s: CharSheet, meditating = false): string {
     t.linhKhi,
   )} / ${num(t.cap)}</span></div><p class="ch-note">${
     meditating ? 'Đang thiền: linh khí đang hóa thành tu vi' : 'Ngồi thiền (V) để hóa linh khí thành tu vi'
-  }</p><ul class="ch-paths">${paths}</ul><p class="ch-pts">Tầng ba mạch: ${t.machTotal} / ${t.machCap}</p><ul class="ch-fx">${effects}</ul><ul class="ch-roots">${roots}</ul>${s.groups
+  }</p><ul class="ch-paths">${paths}</ul><p class="ch-pts">Tầng ba mạch: ${t.machTotal} / ${t.machCap}</p>${t.lenh.map((x) => `<p class="ch-pts">${x}</p>`).join('')}<ul class="ch-fx">${effects}</ul><ul class="ch-roots">${roots}</ul>${s.groups
     .map((g) => group(g.title, g.rows))
     .join('')}<section class="ch-sec"><h3>Vũ khí</h3>${weapon}</section>${group('Thành tích', s.record)}`;
 }

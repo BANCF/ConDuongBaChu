@@ -16,6 +16,7 @@ import { nearestFoe, spawnFoe, stepFoe } from './foes';
 import { heldPads, keys, mouse, moveInput } from './input';
 import { TAU, angleTo, clamp, rand } from './math';
 import { stepPacks } from './packs';
+import { stepSecret } from './bi-canh';
 import { autoAim, game } from './state';
 import { collide, walkTo, world } from './world';
 import { WAVES } from '../data/foes';
@@ -379,5 +380,6 @@ export function stepGame(dt: number) {
     }
   } else if (game.mode == 'world') {
     stepPacks(dt);
+    stepSecret(dt);
   }
 }

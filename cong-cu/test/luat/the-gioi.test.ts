@@ -19,7 +19,7 @@ import {
 import { game } from '../../../src/core/state';
 import { buildMap, world } from '../../../src/core/world';
 import { FOES } from '../../../src/data/foes';
-import { BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from '../../../src/data/the-gioi/bang-thien/khu';
+import { BANG_THIEN_SECRET_ZONES, BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from '../../../src/data/the-gioi/bang-thien/khu';
 import { PAD_X, PAD_Y, UNIT, toPxX, toPxY, worldPxH, worldPxW } from '../../../src/render/view';
 import { migrateSave } from '../../../src/save/migrate';
 import { defaultProgress, prog, setProgress } from '../../../src/core/progress';
@@ -27,7 +27,8 @@ import { SAVE_VERSION, createNewSave, validateSave } from '../../../src/save/sch
 import type { Zone } from '../../../src/types';
 import { ROOT, open, run } from '../san';
 
-const ZONES: Record<string, Zone> = BANG_THIEN_ZONES;
+// khu chính và bí cảnh (T28): cổng Bí Cảnh Môn dẫn vào khu bí cảnh
+const ZONES: Record<string, Zone> = { ...BANG_THIEN_ZONES, ...BANG_THIEN_SECRET_ZONES };
 const ZONE_LIST = BANG_THIEN_ZONE_IDS.map((id) => ZONES[id]);
 
 function readPngSize(rel: string): [number, number] {
@@ -80,7 +81,7 @@ describe('thế giới Băng Thiên', () => {
   });
 
   it('mỗi cổng đều có cổng đối ứng và mọi khu tới được từ khu 1', () => {
-    for (const z of ZONE_LIST) {
+    for (const z of [...ZONE_LIST, ...Object.values(BANG_THIEN_SECRET_ZONES)]) {
       for (const g of z.gates) {
         const dest = ZONES[g.to];
         expect(dest, `${z.id}.${g.id} -> ${g.to}`).toBeDefined();

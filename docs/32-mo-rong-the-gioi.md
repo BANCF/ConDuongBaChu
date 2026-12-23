@@ -54,11 +54,13 @@ Bí cảnh là một khu nhỏ chỉ một người vào, có giờ đếm, đá
 **Luật chung**
 
 - **Cửa vào:** Bí Cảnh Môn, một cổng đá có vòng sáng đặt trong khu thường. Bước vào cần 1 **Bí cảnh lệnh** của đại lục đó. Tinh anh rơi lệnh 20%, trùm khu 4 rơi chắc 1. Không dùng giờ thật, nên không cần đồng hồ máy chủ.
-- **Bên trong:** một khu cỡ khoảng 960 × 720, dùng đúng khuôn `Zone` có thêm cờ `instance`, không có cổng nối. Vào là bắt đầu đếm giờ (mặc định 5 phút), góc trên hiện giờ còn lại và đợt đang đánh.
+- **Bên trong:** một khu cỡ khoảng 960 × 720, dùng đúng khuôn `Zone` có thêm cờ `instance`. Chỉ có một cửa ra dẫn về Bí Cảnh Môn; bước vào cửa ra giữa chừng là bỏ cuộc. Vào là bắt đầu đếm giờ (Băng Tinh Quật 3 phút), giữa mép trên hiện tên, đợt đang đánh và giờ còn lại. Tải lại trang khi đang trong bí cảnh thì đứng ở Bí Cảnh Môn.
 - **Thua:** hết giờ hoặc gục thì về đứng cạnh Bí Cảnh Môn, mất lệnh, giữ tu vi và món đã nhặt.
 - **Thắng:** mở Rương Bí Cảnh: 4 tới 6 món T02 theo các mạch đã chọn, một luồng linh khí đầy đan điền, và lần đầu qua được thêm 1 lệnh. Quái trong bí cảnh cho tu vi gấp 1,5 nhưng không rơi lẻ.
 - **Không ngồi thiền** trong bí cảnh khi còn quái.
-- **Bản lưu:** `secrets: Record<string, number>` ghi số giây nhanh nhất mỗi bí cảnh, `items.lenh: Partial<Record<đại lục, number>>`.
+- **Bản lưu:** trong `progress` thêm `lenh: Partial<Record<RegionId, number>>` (lệnh theo vùng, mã vùng cũ như `tuyet`) và `secrets: Record<string, number>` (số giây nhanh nhất). Vẫn là version 4 vì T02 chưa phát hành; bản 4 thiếu hai trường này thì lấy rỗng.
+- **Đã làm ở bản mẫu (23/12):** Bí Cảnh Môn ở Tuyết Nguyên (760, 860), cần Luyện Khí Trung kỳ; ba đợt quái và Băng Tinh Thủ Vệ đập sàn (vòng báo đỏ 1,1 giây, dưới nửa máu thì vòng to hơn và đập dày hơn); rương; lệnh rơi; nhãn trên bản đồ lớn. **Chưa làm:** sàn băng trượt khi lướt.
+- **Số đo bot không né (`can-bang/bi-canh.test.ts`):** Trung kỳ thắng 4/8, Hậu kỳ 6/8, Viên mãn 8/8; lượt thắng mất 50 tới 80 giây. Lượt thua đều thua ở Thủ Vệ.
 
 **Tám bí cảnh**
 

@@ -221,6 +221,12 @@ export interface Foe extends Point {
   /** cảnh giới và kỳ của quái, tính tu vi và rơi đồ (docs/11) */
   realm?: number;
   stage?: number;
+  /** quái của bí cảnh (T28): không rơi lẻ, Thủ Vệ có giờ đập sàn và giờ đứng yên */
+  secret?: boolean;
+  slamT?: number;
+  holdT?: number;
+  holdX?: number;
+  holdY?: number;
   /** hệ số của bãi, nhân vào tu vi nhận được */
   scale?: number;
   /** mã bãi quái (chế độ world) */
@@ -515,6 +521,8 @@ export type ZoneId = string;
 
 /** Điều kiện mở khóa cổng hoặc hiện nhân vật phụ */
 export type Need = {
+  /** cần 1 Bí cảnh lệnh của vùng này, bước vào thì mất (T28) */
+  lenh?: RegionId;
   quest?: string;
   done?: string;
   realm?: [number, number];
@@ -567,6 +575,8 @@ export interface Zone {
   bg?: string;
   /** màu ánh sáng nền riêng cho khu tối (vd: hang động), bỏ trống thì dùng theo đại lục */
   amb?: number;
+  /** bí cảnh: khu riêng có giờ đếm, đợt quái, rương (T28) */
+  instance?: boolean;
   /** vùng an toàn: quái không vào, không đánh nhau */
   safe?: { x: number; y: number; r: number };
   /** mặt cầu vẽ sẵn trên nền: không rải sỏi, cỏ, đá đè lên */

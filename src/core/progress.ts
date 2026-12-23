@@ -18,7 +18,8 @@ import {
   REFINE_ITEMS_PER_REALM,
   ROOT_RATE,
 } from '../data/tu-vi';
-import type { ElementId, PathId } from '../types';
+import type { ElementId, PathId, RegionId } from '../types';
+import { REGIONS } from '../data/regions';
 import { emit } from './events';
 import { rand } from './math';
 
@@ -33,6 +34,10 @@ export interface Progress {
   items: { yeuDan: number; tinhHuyet: number; yeuHon: Partial<Record<ElementId, number>> };
   mach: Record<PathId, number>;
   dropPity: number;
+  /** Bí cảnh lệnh theo vùng (T28, docs/32) */
+  lenh: Partial<Record<RegionId, number>>;
+  /** số giây nhanh nhất mỗi bí cảnh đã qua */
+  secrets: Record<string, number>;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -47,6 +52,8 @@ export function defaultProgress(): Progress {
     items: { yeuDan: 0, tinhHuyet: 0, yeuHon: {} },
     mach: { linh: 0, the: 0, hon: 0 },
     dropPity: 0,
+    lenh: {},
+    secrets: {},
   };
 }
 
@@ -55,6 +62,8 @@ export function cloneProgress(p: Progress): Progress {
     ...p,
     items: { yeuDan: p.items.yeuDan, tinhHuyet: p.items.tinhHuyet, yeuHon: { ...p.items.yeuHon } },
     mach: { ...p.mach },
+    lenh: { ...p.lenh },
+    secrets: { ...p.secrets },
   };
 }
 
@@ -239,3 +248,13 @@ export function absorbLinhKhi(n: number): number {
 export function splitKill(exp: number) {
   return { direct: exp * DIRECT_SHARE, linhKhi: exp * (1 - DIRECT_SHARE) };
 }
+
+/** Bí cảnh lệnh (T28) */
+export const lenhCount = (r: RegionId) => prog.lenh[r] ?? 0;
+
+export function addLenh(r: RegionId, n = 1) {
+  prog.lenh[r] = lenhCount(r) + n;
+  emit('progress');
+}
+
+export const lenhName = (r: RegionId) => `Bí cảnh lệnh ${REGIONS[r].dl.replace(' Đại Lục', '')}`;

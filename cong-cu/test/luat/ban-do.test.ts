@@ -195,7 +195,7 @@ describe('T20 đợt 1: bản đồ nhỏ và chống đè nhãn bản đồ l�
         const mw = Math.round(z.w * sc);
         const mh = Math.round(z.h * sc);
         const raw: RawMapLabel[] = [];
-        const add = (lid: string, text: string, lx: number, ly: number, priority: number) => {
+        const add = (lid: string, text: string, lx: number, ly: number, priority: number, optional = false) => {
           raw.push({
             id: lid,
             text,
@@ -205,9 +205,15 @@ describe('T20 đợt 1: bản đồ nhỏ và chống đè nhãn bản đồ l�
             h: 16,
             priority,
             color: '#fff',
+            optional,
           });
         };
-        for (const g of z.gates) add(`g:${g.id}`, `Tới ${g.to}`, g.x, g.y, 1);
+        const compact = mw < 560 || mh < 360;
+        for (const g of z.gates) {
+          // cổng Bí Cảnh Môn (T28) như ui/ban-do.ts: xếp sau cùng, bản đồ nhỏ thì được nhường chỗ
+          const secret = g.to.startsWith('bc_');
+          add(`g:${g.id}`, secret ? `Bí cảnh ${g.to}` : `Tới ${g.to}`, g.x, g.y, secret ? 6 : 1, secret && compact);
+        }
         // Thêm 4 NPC giả đứng gần nhau để kiểm tra dời chữ
         add('n:1', 'Hàn Bá Tùng', z.spawn.x - 15, z.spawn.y - 10, 2);
         add('n:2', 'Tiểu Tuyết', z.spawn.x + 15, z.spawn.y - 8, 2);

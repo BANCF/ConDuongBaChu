@@ -15,6 +15,8 @@ export const BT_NGUYEN: Zone = {
   gates: [
     { id: 'tay', x: 85, y: 530, to: 'bt_thon', at: 'dong' },
     { id: 'dong', x: 1275, y: 530, to: 'bt_dong', at: 'tay' },
+    // Bí Cảnh Môn (T28): cần 1 Bí cảnh lệnh Băng Thiên và Luyện Khí Trung kỳ
+    { id: 'bc_bang_tinh', x: 760, y: 860, to: 'bc_bang_tinh', at: 'ra', need: { lenh: 'tuyet', realm: [1, 2] } },
   ],
   npcs: [{ id: 'tieuve', name: 'Tiêu Vệ', role: 'Lính tuần của Băng Huyền Đế Quốc', x: 548, y: 494 }],
   folk: [
@@ -164,6 +166,8 @@ export const BT_NGUYEN: Zone = {
   spots: [{ id: 'bien_chi_duong', x: 195, y: 486, r: 36 }],
   props: [
     { f: 'p/vsign', x: 195, y: 486, r: 8 },
+    { f: 'p/cot_bang', x: 722, y: 842, r: 9, light: true },
+    { f: 'p/cot_bang', x: 798, y: 842, r: 9, light: true },
     { f: 'p/lamp', x: 104, y: 482, r: 7 },
     { f: 'p/lamp', x: 104, y: 578, r: 7 },
     { f: 'p/lamp', x: 1256, y: 482, r: 7 },

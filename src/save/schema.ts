@@ -22,6 +22,9 @@ export interface SaveProgress {
   items: { yeuDan: number; tinhHuyet: number; yeuHon: Partial<Record<ElementId, number>> };
   mach: Record<PathId, number>;
   dropPity: number;
+  /** Từ T28 (docs/32), bản lưu 4 thiếu thì lấy rỗng */
+  lenh: Partial<Record<RegionId, number>>;
+  secrets: Record<string, number>;
 }
 
 export const MAX_SAVE_REALM = 8;
@@ -36,6 +39,8 @@ export function createDefaultProgress(): SaveProgress {
     items: { yeuDan: 0, tinhHuyet: 0, yeuHon: {} },
     mach: { linh: 0, the: 0, hon: 0 },
     dropPity: 0,
+    lenh: {},
+    secrets: {},
   };
 }
 
@@ -49,6 +54,8 @@ export function cloneProgressSave(p: SaveProgress): SaveProgress {
     items: { yeuDan: p.items.yeuDan, tinhHuyet: p.items.tinhHuyet, yeuHon: { ...p.items.yeuHon } },
     mach: { linh: p.mach.linh, the: p.mach.the, hon: p.mach.hon },
     dropPity: p.dropPity,
+    lenh: { ...p.lenh },
+    secrets: { ...p.secrets },
   };
 }
 
@@ -261,7 +268,7 @@ export function validateWorld(raw: unknown): ValidationResult<SaveWorld> {
 }
 
 function validateProgress(raw: Record<string, unknown>): ValidationResult<SaveProgress> {
-  const { realm, stage, exp, failStreak, linhKhi, items, mach, dropPity } = raw;
+  const { realm, stage, exp, failStreak, linhKhi, items, mach, dropPity, lenh = {}, secrets = {} } = raw;
   if (!isPosInt(realm) || !isPosInt(stage) || realm > MAX_SAVE_REALM || stage > 4) {
     return { ok: false, error: 'Cảnh giới hoặc tầng tu luyện không hợp lệ.' };
   }
@@ -284,6 +291,23 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
   if (!isRecord(mach) || !isNonNegInt(mach.linh) || !isNonNegInt(mach.the) || !isNonNegInt(mach.hon)) {
     return { ok: false, error: 'Tầng ba mạch không hợp lệ.' };
   }
+  if (!isRecord(lenh) || !isRecord(secrets)) {
+    return { ok: false, error: 'Bí cảnh lệnh hoặc kỷ lục bí cảnh không hợp lệ.' };
+  }
+  const lenhOk: Partial<Record<RegionId, number>> = {};
+  for (const [r, n] of Object.entries(lenh)) {
+    if (!Object.hasOwn(REGIONS, r) || !isNonNegInt(n)) {
+      return { ok: false, error: 'Bí cảnh lệnh không hợp lệ.' };
+    }
+    lenhOk[r as RegionId] = n;
+  }
+  const secretsOk: Record<string, number> = {};
+  for (const [id, sec] of Object.entries(secrets)) {
+    if (!/^[a-z_]{1,40}$/.test(id) || !isNonNegFinite(sec)) {
+      return { ok: false, error: 'Kỷ lục bí cảnh không hợp lệ.' };
+    }
+    secretsOk[id] = sec;
+  }
   return {
     ok: true,
     value: {
@@ -295,6 +319,8 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
       items: { yeuDan: items.yeuDan, tinhHuyet: items.tinhHuyet, yeuHon },
       mach: { linh: mach.linh, the: mach.the, hon: mach.hon },
       dropPity,
+      lenh: lenhOk,
+      secrets: secretsOk,
     },
   };
 }
