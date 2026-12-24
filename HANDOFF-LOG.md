@@ -17,6 +17,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-25, T39 và T40, Claude, Chờ duyệt
+- Đã làm: T39 gia nhập 22 nơi (tông môn, gia tộc, học phủ, tộc, quân đội, 4 phe phản diện có điều kiện khó), 22 công pháp trấn phái kèm thần thông, việc treo, công, bậc, kho; bản lưu lên 13. T40 nhân vật nét hơn: dựng lại khung đứng của hiệp khách từ khung thế thủ, chấm lại mắt cho mọi dáng, thêm viền tối và nâng tương phản lúc ghép ảnh.
+- File chính: `src/data/tong-mon.ts`, `src/core/tong-mon.ts`, `src/skills/than-thong-mon*.ts`, `src/ui/trang-tong-mon.ts`, `src/save/tong-mon.ts`; `src/render/got-net.ts`, `cong-cu/hinh/dung_yen.py`. Tài liệu `docs/46`, `docs/47`.
+- Kiểm: `luat` lượt đầy đủ 697 đạt 1 trượt (bài mới viết sai cách đọc atlas), sửa xong chạy lại riêng các file liên quan 71/71; `can-bang`, `quy-chuan`, `csdl` đều đạt; Playwright `tong-mon`, `than-thong`, `ngoai-hinh` 22 đạt. Các lượt này chạy trước khi đặt lại nhánh lên `4571ade`, GitHub chạy lại toàn bộ sau khi đẩy.
+- Lưu ý: dấu ảnh cũ trong `ngoai-hinh.test.ts` phải đổi một lần vì ảnh nhân vật cố ý vẽ lại (thầy chê mờ so với game khác).
+
 ## 2026-12-25, sửa hàng thẻ trên điện thoại cầm dọc (nhánh T35 bước 2), Claude, Chờ duyệt
 - Lỗi: trên điện thoại cầm dọc, hàng thẻ đầu cuốn sách (Nhân vật, Túi đồ, Vũ kỹ...) bị ép dẹp còn 5 điểm, gần như không bấm được. GitHub bắt được, máy dựng không bắt được vì cú bấm vẫn rơi trúng vệt mỏng.
 - Đã sửa: `#sachThe` giữ nguyên cao (`flex: none`). Phép đo bố cục chung của mọi trang sách có thêm "hàng thẻ cao dưới 44 là lỗi"; chạy trên bản cũ thì báo đỏ đúng chỗ.
