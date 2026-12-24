@@ -17,6 +17,17 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T28 (sáu bí cảnh còn lại, đủ tám nơi), Claude, Chờ duyệt
+- Đã làm: thêm sáu bí cảnh, mỗi nơi một luật riêng và một trùm. Vạn Đằng Mê Lộ: hái ba linh quả mở cửa giữa, Vạn Niên Đằng Yêu mọc rễ. Huyết Nguyệt Lâm: trụ ba phút, mỗi phút trăng đỏ hơn. Sa Táng Địa Cung: hố cát lún, giẫm phiến đá để tắt, Trầm Sa Thi Vương. Hỏa Linh Hạp: khe đất phun lửa có vạch báo, Địa Tâm Hỏa Linh. Thận Lâu Hải Cung: bọt khí hồi sinh lực, nước dâng thu hẹp sân, Thận Lâu Ảnh Long có bóng giả. Cự Kình Cốt Động: xương sườn chắn đạn, Cốt Kình Hồn lao dọc động.
+- Thêm: vạch máu trùm dưới dòng trạng thái; đang đánh dở thì phải đứng 1,6 giây ở cổng ra mới rời, có câu nhắc; sàn băng ở Băng Tinh Quật làm trượt khi lướt.
+- File chính: `src/data/bi-canh-moi.ts`, `src/core/bi-canh*.ts`, `src/render/bi-canh.ts`, `cong-cu/hinh/khu_bi_canh.py`, `ve_trum.py`.
+- Bot né chậm 0,4 giây, không trang bị, thắng trên 8 lượt (kỳ khuyên dùng rồi Viên mãn): Vạn Đằng 4 và 8; Huyết Nguyệt 8; Sa Táng 6 và 8; Hỏa Linh 8; Thận Lâu 7 và 8; Cự Kình 6. Lượt thắng 36 tới 108 giây, Huyết Nguyệt luôn 180 giây.
+- Kiểm: `kiem-tra` 525/525 (thêm `luat/bi-canh-moi`, 32 bài). `can-bang` 25/25. Bài hình: nhóm chung 128 đạt, 2 bỏ qua như cũ; nhóm đo 10/10; đã mở ảnh cả sáu nơi, chép ở `BUILD/Conduongbachu/anh-T28/`.
+- Sửa bài kiểm vì luật đổi thật: danh sách quái (`quai-va-bach-ho`); trần cả thư mục `public/assets/` 20 MB lên 35 MB (docs/02, docs/24), vì thầy giao thế giới hoành tráng, người chơi chỉ tải khu đang đứng và khu kế bên.
+- Sửa bot đo chương đầu: bấm hướng gần nhất trong tám hướng (trước đây đi chéo rồi kẹt vào khúc gỗ ở Đăng Hỏa Trại), bước ra khỏi vòng cổng đang khóa. Bài hình trượt ngưng tụ chờ nút hiện rồi mới bấm E.
+- Sửa lỗi thật: hàm tìm đường bỏ mất điểm đầu khi người đứng sát vách; quái bí cảnh bị đẩy vào vách thì trở lại chỗ đất vừa đứng.
+- Tự đặt: tên trùm và quái ghi ở docs/09.
+
 ## 2026-12-24, T03 (đột phá và Thiên Kiếp lên Trúc Cơ), Claude, Chờ duyệt
 - Đã làm: Luyện Khí Viên mãn đủ tu vi thì lên Vấn Kiếp Đài bằng cổng đá ở khu 1 của mỗi đại lục, vào vòng giữa đài bấm E mở bảng Đột phá (tỉ lệ, trúng một tia mất bao nhiêu, trượt thì mất gì). Bấm Ngưng tụ: 2,2 giây gom linh khí rồi mới biết thành hay trượt. Thành thì Thiên Kiếp giáng 3 đợt sét trong 60 giây (Ma tu 5 đợt), vòng đỏ dưới đất báo trước; qua hết thì lên Trúc Cơ Sơ kỳ. Trượt hoặc gục thì mất một phần tu vi, lần sau tỉ lệ cao hơn, không mất đồ. Linh căn Lôi bị sét đánh nhẹ hơn một phần năm.
 - File chính: `src/core/thien-kiep.ts`, `src/data/thien-kiep.ts`, `src/types-kiep.ts`, `src/render/thien-kiep.ts`, `src/ui/thien-kiep.ts`, `src/styles/thien-kiep.css`, `src/data/the-gioi/van-kiep.ts`, `cong-cu/hinh/khu_kiep.py`.
