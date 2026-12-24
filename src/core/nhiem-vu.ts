@@ -10,6 +10,7 @@ import { addDan } from './dan-duoc';
 import { addSparks, floatText } from './effects';
 import { emit, on } from './events';
 import { foeQuestCountKey } from './foes';
+import { WILD_REALM, wildClosed } from './giang-ho';
 import { dist, rand } from './math';
 import { addLenh, gainExp, prog } from './progress';
 import { addCoin, addTinhThach, addYeuCot, dropThing } from './roi';
@@ -46,10 +47,11 @@ export const chapterDone = (r: RegionId = build.reg) =>
 export const weaponOpen = () => isDone('*2');
 
 /** Việc của đại lục khác chỉ mở khi đã xong chương của đại lục mình */
-const landOpen = (q: Quest) => !q.vung || q.vung == build.reg || chapterDone();
+const landOpen = (q: Quest) =>
+  q.vung == 'giua' ? prog.realm >= WILD_REALM && !wildClosed() : !q.vung || q.vung == build.reg || chapterDone();
 
 export const canOffer = (q: Quest): boolean =>
-  !isDone(q.id) && !isActive(q.id) && landOpen(q) && (q.sau ?? []).every((s) => prog.nv.done.includes(real(s)));
+  !isDone(q.id) && !isActive(q.id) && landOpen(q) && (q.sau ?? []).every(isDone) && (!q.sauMot || q.sauMot.some(isDone));
 
 /** Mục tiêu thật của một việc. Đơn linh căn, hoặc cặp linh căn không có phản ứng, thì việc phản ứng đổi thành đòn kết. */
 export function goalsOf(q: Quest): Goal[] {
@@ -277,8 +279,22 @@ on('levelup', checkRealm);
 /** Món nhiệm vụ này đang có việc cần không */
 export const itemWanted = (item: string) => openGoals((g) => g.t == 'collect' && g.item == item).length > 0;
 
+/** Vật trong khu đổi hình khi việc của nó xong tới bước đã hẹn */
+function swapProps() {
+  const d = world.zone?.doi;
+  if (d && (isDone(d.viec) || (isActive(d.viec) && questStep(d.viec) >= d.buoc))) {
+    for (const o of world.props) {
+      if (o.f == d.f) {
+        o.f = d.thanh;
+      }
+    }
+  }
+}
+on('quest', swapProps);
+
 /** Khu đang đứng: dựng lại các món nhiệm vụ nằm trên đất */
 export function initPickups() {
+  swapProps();
   game.nhat = (world.zone?.pickups ?? []).map((k) => ({ ...k, t: 0 }));
 }
 

@@ -1,6 +1,6 @@
 // Kiểu dữ liệu của thế giới: khu, cổng, bãi quái, người đứng trong khu (docs/23). Dùng qua types.ts.
 import type { FoeHabit, FoeKind, Point, RegionId } from './types';
-import type { QuestSpan } from './types-nv';
+import type { PropSwap, QuestSpan } from './types-nv';
 
 /** Mã định danh một khu trong thế giới (vd: 'bt_thon', 'bt_nguyen', 'bt_dong', 'bt_nhai') */
 export type ZoneId = string;
@@ -58,7 +58,7 @@ export interface ZoneGate {
 
 /** Một chỗ địa hình nguy hiểm, vòng dẹt theo mặt đất */
 export interface TerrainTrap extends Point {
-  k: 'doc' | 'lun' | 'loc' | 'lua' | 'ho' | 'trieu';
+  k: 'doc' | 'lun' | 'loc' | 'lua' | 'ho' | 'trieu' | 'to';
   r: number;
   /** đi qua đi lại quanh chỗ của nó, xa nhất chừng này theo ngang và dọc (lốc cát) */
   di?: [number, number];
@@ -96,6 +96,8 @@ export interface Zone {
   far?: boolean;
   /** khu hiểm: ít quái hơn nhưng con nào cũng Viên mãn, có tinh anh giữ của (T35 bước 2) */
   hiem?: boolean;
+  /** linh khí mỏng (Hiểm Địa Tứ Lục): thiền và hồi linh lực chậm một nửa, bù lại tu vi từ yêu thú nhiều hơn */
+  mong?: boolean;
   /** vùng an toàn: quái không vào, không đánh nhau */
   safe?: { x: number; y: number; r: number };
   /** cây đá sinh ở viền khu và cỏ hoa nhỏ rải trong khu; bỏ trống thì theo đại lục (T24) */
@@ -122,6 +124,8 @@ export interface Zone {
   /** lua: ngọn đèn phải thắp cho việc này, thắp rồi thì cháy mãi; cao: ngọn lửa cách đất mấy điểm ảnh */
   spots: { id: string; x: number; y: number; r: number; lua?: string; cao?: number }[];
   props: { f: string; x: number; y: number; r: number; fx?: boolean; light?: boolean }[];
+  /** vật đổi hình theo nhiệm vụ, lấy từ QUEST_PLACES */
+  doi?: PropSwap;
 }
 
 /** Dân làng, trẻ con hoặc thú chạy cảnh (chỉ vẽ và hiện chấm trên bản đồ) */

@@ -127,6 +127,25 @@ Cả 12 tên: Tự đặt, đã dò không trùng tên nào trong truyện. Chuy
 - Hoàng Sa: Kim Giáp Sa Binh, Trấn Đô Thạch Sư, Lưu Ly Kính Linh, Lưu Ly Tinh Hạt, Hỏa Ngục Quỷ Binh, Địa Hỏa Cự Trư, **Lưu Ly Kính Vương**.
 - Hải Châu: Long Cung Cổ Vệ, Hải Để Ngô Công, Mê Vụ Ảnh Yêu, Vụ Đảo Bạch Viên, Trầm Hải Oán Hồn, Vô Đáy Cự Chương, **Mê Vụ Thụ Vương**.
 
+### Các khu của chương ba (T35 bước 3)
+
+**Hiểm Địa Tứ Lục** là tên của truyện (chương 395): vùng hoang giữa bốn đại lục, vô số hung thú, linh khí mỏng, về sau bị Huyết Linh Tông chiếm. Năm khu bên trong đều Tự đặt, đã dò không trùng tên nào trong truyện:
+
+| Khu | Cảnh giới | Trông ra sao | Chúa vùng |
+| --- | --- | --- | --- |
+| Đoạn Lộ Dịch Trạm | An toàn | Trạm nghỉ của đoàn buôn, bốn góc trạm bốn kiểu trời | Không |
+| Vạn Ti Khô Lâm | Kim Đan Sơ kỳ | Rừng cây chết phủ tơ nhện | Thiên Ti Thù Mẫu |
+| Táng Cốt Cổ Đạo | Kim Đan Trung kỳ | Đường đá cũ nối bốn đại lục, hai bên là xương | Trấn Lộ Cốt Soái |
+| Xích Chướng Đại Trạch | Kim Đan Hậu kỳ | Đầm đỏ, nấm khổng lồ, sương độc | Xích Lân Xà Hậu |
+| Phùng Thiên Đài | Kim Đan Viên mãn, khu hiểm | Đài đá giữa mây tím, trên đài có khe trời | Lục Tý Thạch Tướng |
+
+Quái, đều Tự đặt:
+
+- Vạn Ti Khô Lâm: Khô Lâm Tri Thù, Thiết Dực Độc Phong, Khô Mộc Lão Yêu.
+- Táng Cốt Cổ Đạo: Cổ Đạo Cốt Binh, Cốt Dực Phi Yêu, Thực Cốt Hoang Lang.
+- Xích Chướng Đại Trạch: Xích Lân Xà Yêu, Chướng Khí Cô Yêu, Trạch Để Ngô Công.
+- Phùng Thiên Đài: Phùng Đài Thạch Vệ, Khích Trung Du Ảnh, Đài Hạ Hổ Vệ.
+
 Tên nhà ở bốn thành lớn, đều Tự đặt. Thành nào cũng có Lò rèn, Tàng Kinh Các, Đa Bảo Các, Nhà trọ, Quán trà. Riêng từng thành: Hàn Nguyệt Thành có Phủ thành chủ, Tửu lầu, Sân khấu, Hàn Nguyệt Miếu, Chuồng ngựa, Vọng Tuyết Tháp, Kho lương; Dạ Lan Thành có Phủ thành chủ, Dạ Lan Tửu Lầu, Sân khấu đèn, Miếu Trường Minh, Chuồng ngựa, Tháp Đèn, Cối xay nước; Kim Ô Thành có Kim Ô Điện, Tửu lầu, Sân đấu vật, Thái Dương Miếu, Chuồng lạc đà, Vọng Nhật Tháp, Đình ốc đảo; Trấn Hải Thành có Phủ thành chủ, Vọng Hải Lâu, Sân khấu, Hải Thần Miếu, Chuồng ngựa, Vọng Triều Tháp, Cối xay nước.
 
 Đan dược bán ở Đa Bảo Các từ việc [T34](38-viec-T32-kinh-te.md), đều Tự đặt: Hồi Xuân Đan, Thanh Linh Đan, Tật Phong Đan, Bạo Linh Đan, Thạch Phu Đan, Tụ Linh Đan.
@@ -232,7 +251,11 @@ Cột Hình là số file trong `cong-cu/hinh/nguon/jade-pass/locals/`.
 | `thienhaibao` | Thiên Hải Bảo | Trấn Hải Thành | Chưởng quầy Đa Bảo Các, họ hàng Thiên Vạn Bảo (T35) | Món nào cũng có chuyện kể | khách quý | 11 |
 | `thuyenlaodai` | Thuyền lão đại | Trấn Hải Thành | Chủ đội thuyền buôn, mất năm chiếc (T35) | Kiệm lời, tính tiền kỹ | cậu/cô | 15 |
 | `hainghenhphong` | Hải Nghênh Phong | Trấn Hải Thành | Tiếp dẫn tông môn Hải Châu (T39) | Xởi lởi, thuộc giờ con nước | bằng hữu | 13 |
-| `aotim` | Khách áo tím | Khu 4 của cả bốn đại lục, rồi khu cuối của chương hai | Người biết về Huyết tinh | Bí ẩn, không nói tên | tiểu tu sĩ | 14 |
+| `doanlaonhi` | Đoạn lão nhị | Đoạn Lộ Dịch Trạm | Chưởng quầy Đa Bảo Các (T35 bước 3) | Thèm mật, cả đời chưa biết lão đại là ai | khách quan | 11 |
+| `lothietnuong` | Lỗ Thiết Nương | Đoạn Lộ Dịch Trạm | Thợ rèn, em út của Lỗ Trường Phúc và Lỗ Hải (T35 bước 3) | Nói to, gõ một lần là xong | cậu/cô | 2 |
+| `khongvotu` | Khổng Vô Tự | Đoạn Lộ Dịch Trạm | Giữ Tàng Kinh Các (T35 bước 3) | Đọc sách bằng đầu ngón tay | tiểu hữu | 0 |
+| `tietcuu` | Tiết Cửu | Đoạn Lộ Dịch Trạm | Người đưa thư (T35 bước 3) | Chạy nhanh, hay làm rơi đồ | anh/chị | 7 |
+| `aotim` | Khách áo tím | Khu 4 của cả bốn đại lục, khu cuối của chương hai, rồi Đoạn Lộ Dịch Trạm | Người biết về Huyết tinh | Bí ẩn, không nói tên | tiểu tu sĩ | 14 |
 
 Hai người nói không đứng trong khu, đều Tự đặt: **Người đoàn buôn** (trong tháp Trầm Sa Cổ Thành, việc `hs5`), **Nhật ký Vọng Quy** (cuốn nhật ký ở xác thuyền Vọng Quy, việc `hc5`; Vọng Quy là tên thuyền của chồng Triệu Tam Nương). Con sói nhỏ của Tiểu Mai tên **Tiểu Bạch**.
 
@@ -309,6 +332,21 @@ Mỗi đại lục 6 nhiệm vụ, làm lần lượt. Tu vi thưởng: 60, 120,
 | `hc9` | Keo san hô | Thuyền lão đại | Lấy 8 cục keo san hô từ San Hô Thụ Yêu | Con chương lớn ôm cột sét mà ngủ |
 | `hc10` | Kẻ hứng sét | Triều Thiên Lan | Hạ Lôi Minh Chương Vương, gặp khách áo tím | Nó hứng sét quật xuống trận, tia trượt mới trúng thuyền |
 
+### Chương ba, từ Kim Đan, ở Hiểm Địa Tứ Lục (T35 bước 3)
+
+Đều Tự đặt. Sáu việc nối nhau, tu vi thưởng 760, 900, 1.050, 1.200, 1.350, 1.600. Phá xong trận máu ở **một** đại lục bất kỳ là nhận được, vì ba trận kia đã có người khác phá. Bốn trận vỡ nên cửa không mở, nhưng trời giữa bốn đại lục còn hở một khe; cả chương là chuyện vá cái khe đó. Lời thoại ở `src/data/the-gioi/chuong-hai/hiem-dia.ts`.
+
+| Mã | Tên | Giao, trả | Phải làm | Chuyện gì xảy ra |
+| --- | --- | --- | --- | --- |
+| `tl1` | Cửa chưa mở, khe đã hở | Khách áo tím | Tìm chỗ tơ giăng lên trời, hỏi Khổng Vô Tự | Sách nói vá được: chỉ không đứt, kim không cong, tay không run |
+| `tl2` | Chỉ không đứt | Lỗ Thiết Nương | Lấy 10 cuộn tơ nhện, hạ Thiên Ti Thù Mẫu | Trong ổ nhện có túi thư thất lạc của trạm |
+| `tl3` | Người gác đường chưa hết ca | Khổng Vô Tự, trả Lỗ Thiết Nương | Hạ 12 Cổ Đạo Cốt Binh, rồi Trấn Lộ Cốt Soái | Vị tướng nghe đoàn cuối đã qua thì đưa một nhánh xương làm kim |
+| `tl4` | Mật rắn đỏ | Đoạn lão nhị | Lấy 8 túi mật rắn, hạ Xích Lân Xà Hậu | Đáy đầm có rãnh đỏ chảy từ Phùng Thiên Đài |
+| `tl5` | Bốn gói không đề tên | Tiết Cửu, trả khách áo tím | Tìm gói dính tuyết, gói có lá chùa, gói nóng rẫy, gói mặn mùi biển | Bốn kẻ từng giữ bốn trận gửi tới bốn cái ghim |
+| `tl6` | Vá trời | Khách áo tím | Lên Kim Đan Hậu kỳ, hạ Lục Tý Thạch Tướng, khâu khe | Tượng giơ tay để giữ trời chứ không phải chào. Khe trời đã khâu |
+
+**Không động tới truyện:** đường khâu chỉ giữ "đủ lâu"; khách áo tím nói chuyện về sau có người của về sau. Tới Luyện Hư Trung kỳ, vùng này vẫn thành Huyết Hoàng Địa như truyện, đường vào đóng tới Độ Kiếp Sơ kỳ. Lời thoại không nhắc tên Lạc Nam hay Huyết Hoàng Địa. Khách áo tím để lộ tấm thẻ gỗ còn một chữ "Cơ", người đọc truyện sẽ đoán ra Thiên Cơ Điện; game không nói thẳng.
+
 ### Nhiệm vụ phụ và Hệ Thống giao
 
 - **Phụ:** mỗi đại lục 3 việc, mỗi việc 140 tu vi, đều Tự đặt:
@@ -327,6 +365,14 @@ Mỗi đại lục 6 nhiệm vụ, làm lần lượt. Tu vi thưởng: 60, 120,
 | `hcp1` | Vỏ ốc xanh | Tiểu Ốc | Nhặt 6 vỏ ốc xanh ở Vân Đảo |
 | `hcp2` | Túi mực | Hà Vân Cửu | Lấy 5 túi mực từ Tử Hải Chương Yêu |
 | `hcp3` | Trang sách trôi | Mặc Hải Sinh | Nhặt 6 trang sách ở Trầm Chu Loan |
+
+Ở Hiểm Địa Tứ Lục có ba việc phụ từ Kim Đan, mỗi việc 520 tới 560 tu vi, đều Tự đặt:
+
+| Mã | Tên | Giao | Phải làm |
+| --- | --- | --- | --- |
+| `tlp1` | Ba cột mốc đổ | Tiết Cửu | Dựng lại ba cột mốc ở rừng khô, đường đá, đầm đỏ |
+| `tlp2` | Bánh ăn với mật | Đoạn lão nhị | Lấy 8 thỏi mật sắt từ Thiết Dực Độc Phong |
+| `tlp3` | Sách không chữ | Khổng Vô Tự | Lấy 8 trang giấy trắng từ Cốt Dực Phi Yêu |
 
 - **Hệ Thống giao**, chung cho cả bốn đại lục, mỗi việc 70 tu vi và 1 điểm Hệ Thống:
 

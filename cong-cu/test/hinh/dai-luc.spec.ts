@@ -88,7 +88,7 @@ for (const land of MOI)
     await playFor(page, 200);
     await page.screenshot({ path: info.outputPath(`the-gioi-${land.reg}.png`) });
     await page.locator('.tg-ve').click();
-    await expect(page.locator('button.tg-ten')).toHaveCount(4);
+    await expect(page.locator('button.tg-ten')).toHaveCount(5);
     await expect(page.locator('.tg-ten.hoang')).toContainText('Hiểm Địa Tứ Lục');
     await playFor(page, 200);
     await page.screenshot({ path: info.outputPath(`the-gioi-ca-${land.reg}.png`) });

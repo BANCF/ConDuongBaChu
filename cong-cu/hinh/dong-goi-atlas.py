@@ -44,6 +44,7 @@ import ve_yeu
 import ve_mo_rong
 import ve_buoc_hai
 import ve_hao
+import ve_hiem_dia
 import ve_le
 import ve_vat
 
@@ -416,11 +417,16 @@ add("sh", Image.fromarray(S), 26, 10)
 # cảnh vật ba đại lục mới (T24): cổ thụ, cột đá, thuyền, san hô, nhà lợp màu khác
 for n, im, ax, ay in ve_vat.sprites(L, hue_region, scale_pixel):
     add(n, im, ax, ay)
+    if n == "p/co_thu":  # T35 bước 3: cổ thụ chết khô giữa Vạn Ti Khô Lâm
+        add("p/co_thu_kho", ve_hiem_dia.co_kho(im), ax, ay)
 # mở rộng T35: nấm khổng lồ, tháp băng, hải đăng, trụ Kim Ô
 for n, im, ax, ay in ve_mo_rong.sprites(L):
     add(n, im, ax, ay)
 # T35 bước 2: cổng trăng, bỉ ngạn, lưu ly, tượng vua, cột rồng
 for n, im, ax, ay in ve_buoc_hai.sprites():
+    add(n, im, ax, ay)
+# T35 bước 3: tơ nhện, kén, cột mốc, khe trời
+for n, im, ax, ay in ve_hiem_dia.sprites():
     add(n, im, ax, ay)
 # phúc lợi, lễ, kỳ ngộ (T41): hộp quà, vật của lễ, khối đá trời
 for n, im, ax, ay in ve_le.sprites() + ve_hao.sprites():

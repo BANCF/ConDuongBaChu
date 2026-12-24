@@ -50,7 +50,8 @@ describe('tạp vật', () => {
       expect(l.length, k).toBeGreaterThan(0);
       for (const id of l) expect(TAP_VAT[id], `${k}: ${id}`).toBeTruthy();
     }
-    for (const r of Object.keys(REGIONS))
+    // Hiểm Địa Tứ Lục con nào cũng có mã riêng, không dùng bảng theo vùng
+    for (const r of Object.keys(REGIONS).filter((q) => !REGIONS[q as 'tuyet'].hoang))
       for (const e of ['truc', 'den', 'da']) expect(TAP_VAT_CUA[`${r}.${e}`], `${r}.${e}`).toBeTruthy();
     const used = new Set(Object.values(TAP_VAT_CUA).flat());
     expect([...used].sort()).toEqual(Object.keys(TAP_VAT).sort());

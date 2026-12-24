@@ -1,8 +1,8 @@
 """Vẽ tranh bản đồ thế giới (T24, T35, docs/40, docs/42, docs/45): bốn đại lục quanh Hiểm Địa Tứ Lục, giấy cũ, đường mòn nối các khu. Toàn bộ vẽ bằng thuật toán.
 
-  python cong-cu/hinh/ve_the_gioi.py            # ghi public/assets/hinh/the-gioi.webp và bốn tranh the-gioi-<đại lục>.webp
+  python cong-cu/hinh/ve_the_gioi.py            # ghi public/assets/hinh/the-gioi.webp và năm tranh the-gioi-<vùng>.webp
 
-Tranh lớn vẽ một lượt ở cỡ 900 x 550. Bốn tranh đại lục cắt từ lượt vẽ cỡ gấp đôi (tham số K = 2), mỗi tranh một khung 720 x 440, nên nét hơn tranh lớn.
+Tranh lớn vẽ một lượt ở cỡ 900 x 550. Tranh bốn đại lục và Hiểm Địa Tứ Lục cắt từ lượt vẽ cỡ gấp đôi (tham số K = 2), mỗi tranh một khung 720 x 440, nên nét hơn tranh lớn.
 Hướng đúng theo truyện: bắc Băng Thiên, tây U Nguyên, đông Hoàng Sa, nam Hải Châu.
 """
 import math
@@ -148,7 +148,8 @@ NOI = [("bt_thon", "bt_nguyen", "bt_dong", "bt_nhai"), ("un_trai", "un_truc", "u
        ("bt_thon", "bt_thanh", "bt_linh", "bt_ho"), ("un_trai", "un_thanh", "un_co", "un_tu"), ("hs_tran", "hs_kim", "hs_cot", "hs_hiep"), ("hc_thon", "hc_thanh", "hc_san", "hc_loi"),
        ("bt_nguyen", "bt_lam"), ("un_moc", "un_chieu"), ("hs_coc", "hs_thach"), ("hc_loan", "hc_dao"),
        ("bt_ho", "bt_dinh", "bt_phe"), ("un_tu", "un_hoa", "un_do"), ("hs_hiep", "hs_lau", "hs_kinh"), ("hc_loi", "hc_long", "hc_mu"),
-       ("bt_dinh", "bt_vuc"), ("un_hoa", "un_mo"), ("hs_lau", "hs_nguc"), ("hc_long", "hc_uyen")]
+       ("bt_dinh", "bt_vuc"), ("un_hoa", "un_mo"), ("hs_lau", "hs_nguc"), ("hc_long", "hc_uyen"),
+       ("tl_tram", "tl_lam", "tl_cot", "tl_dam", "tl_dai")]
 duong = []
 for d in NOI:
     for u, v in zip(d, d[1:]):

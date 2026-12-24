@@ -19,7 +19,7 @@ import { QUAI } from '../../../src/data/quai';
 import { REGIONS } from '../../../src/data/regions';
 import { TAP_VAT_CUA } from '../../../src/data/tap-vat';
 import { LAND_CORNER, LAND_ZOOM, LAND_ART, WORLD_SPOTS } from '../../../src/data/the-gioi/ban-do';
-import { CONTINENTS, ZONES } from '../../../src/data/the-gioi/dai-luc';
+import { CONTINENTS, LANDS, MIDDLE, ZONES } from '../../../src/data/the-gioi/dai-luc';
 import { NPCS } from '../../../src/data/the-gioi/nguoi';
 import { PAD_X, PAD_Y, UNIT } from '../../../src/render/view';
 import { migrateSave } from '../../../src/save/migrate';
@@ -34,6 +34,7 @@ const idsOf = zonesOfLand;
 const KHU: Zone[] = [
   ...MOI.flatMap(idsOf),
   ...CONTINENTS.filter((c) => !MOI.includes(c)).flatMap((c) => [c.city, ...c.far, c.hiem]),
+  ...idsOf(MIDDLE),
 ].map((id) => ZONES[id]);
 const nen = (id: string) => join(ROOT, 'public/assets/nen', id);
 
@@ -87,7 +88,7 @@ describe('bản đồ các đại lục mới', () => {
       expect(c.main).toHaveLength(4);
       for (const id of idsOf(c)) expect(ZONES[id]?.region, id).toBe(c.region);
     }
-    expect(Object.keys(ZONES).sort()).toEqual(CONTINENTS.flatMap(idsOf).sort());
+    expect(Object.keys(ZONES).sort()).toEqual(LANDS.flatMap(idsOf).sort());
   });
 
   it('nền, mặt nạ nước đúng cỡ và dưới 1,2 MB; hình vật, thú, quái đều có trong atlas', () => {
@@ -109,7 +110,7 @@ describe('bản đồ các đại lục mới', () => {
   });
 
   it('cổng nào cũng có cổng đối ứng; đi bộ từ khu 1 tới được mọi khu của đại lục', () => {
-    for (const c of CONTINENTS) {
+    for (const c of LANDS) {
       const seen = new Set([c.home]);
       const st = [c.home];
       while (st.length) {
@@ -119,6 +120,12 @@ describe('bản đồ các đại lục mới', () => {
           expect(back, `${z.id}.${g.id}`).toMatchObject({ to: z.id, at: g.id });
           // Vấn Kiếp Đài (T03) là khu riêng ngoài bảng khu của đại lục
           if (getZone(g.to)!.instance) continue;
+          // cổng sang vùng đất khác: chỉ có đường vào Hiểm Địa Tứ Lục, cần Kim Đan
+          if (ZONES[g.to].region !== c.region) {
+            expect([ZONES[g.to].region, c.region], `${z.id}.${g.id}`).toContain('giua');
+            expect(g.need, `${z.id}.${g.id}`).toEqual(c.region === 'giua' ? undefined : { realm: [3, 1] });
+            continue;
+          }
           if (!seen.has(g.to)) {
             seen.add(g.to);
             st.push(g.to);
@@ -269,7 +276,7 @@ describe('bản đồ các đại lục mới', () => {
   });
 
   it('tranh thế giới có chỗ cho mọi khu; ở tranh riêng từng đại lục các chấm không chồng nhau và nằm trọn trong khung', () => {
-    for (const c of CONTINENTS) {
+    for (const c of LANDS) {
       const [cx, cy] = LAND_CORNER[c.region];
       const ps = idsOf(c).map(
         (id) => [id, (WORLD_SPOTS[id][0] - cx) * LAND_ZOOM, (WORLD_SPOTS[id][1] - cy) * LAND_ZOOM] as const,

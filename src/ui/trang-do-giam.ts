@@ -8,7 +8,7 @@ import { BEAST_NOTES } from '../data/do-giam';
 import { ELEMENTS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { TAP_VAT } from '../data/tap-vat';
-import { CONTINENTS } from '../data/the-gioi/dai-luc';
+import { LANDS } from '../data/the-gioi/dai-luc';
 import type { RegionId } from '../types';
 import type { BookPage } from './sach';
 import { art, bar, esc, rowsHtml } from './sach-mon';
@@ -19,7 +19,7 @@ let picked = '';
 
 const here = (): RegionId => land || currentRegion();
 const listOf = (r: RegionId) => beasts().filter((b) => b.region === r && BEAST_NOTES[b.id]);
-const short = (r: RegionId) => REGIONS[r].dl.replace(' Đại Lục', '');
+const short = (r: RegionId) => REGIONS[r].dl.replace(' Đại Lục', '').replace(' Tứ Lục', '');
 
 /** Hình phóng vừa khung cao chừng này, số nguyên lần để không nhòe */
 function face(b: Beast, max: number, cls = ''): string {
@@ -37,7 +37,7 @@ function left(): string {
   const now = cur();
   const l = listOf(here());
   const met = l.filter((b) => beastMet(b.id)).length;
-  const tabs = CONTINENTS.map(
+  const tabs = LANDS.map(
     (c) =>
       `<button type="button" class="s-nut${c.region === here() ? ' son' : ''}" data-do="land" data-arg="${c.region}" aria-pressed="${c.region === here()}">${short(c.region)}</button>`,
   ).join('');

@@ -2,11 +2,12 @@
 import type { RegionId, Zone, ZoneId } from '../../types';
 import { BANG_THIEN_SECRET_ZONES, BANG_THIEN_SIDE_ZONE_IDS, BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from './bang-thien/khu';
 import { HAI_CHAU_SECRET_ZONES, HAI_CHAU_ZONES } from './hai-chau/khu';
+import { HIEM_DIA_ZONES } from './hiem-dia/khu';
 import { HOANG_SA_SECRET_ZONES, HOANG_SA_ZONES } from './hoang-sa/khu';
 import { U_NGUYEN_SECRET_ZONES, U_NGUYEN_ZONES } from './u-nguyen/khu';
 import { KIEP_ZONES } from './van-kiep';
 
-export interface Continent {
+export interface Land {
   region: RegionId;
   /** khu 1: nhân vật chọn đại lục này bắt đầu ở đây, gục cũng tỉnh ở đây */
   home: ZoneId;
@@ -15,19 +16,31 @@ export interface Continent {
   /** khu phụ và khu chính nó nối vào */
   side: { id: ZoneId; from: ZoneId }[];
   /** thành lớn, đi từ khu 1 (T35, docs/42) */
-  city: ZoneId;
-  /** các khu Trúc Cơ sau thành lớn, theo thứ tự đi */
+  city?: ZoneId;
+  /** các khu cảnh giới cao, theo thứ tự đi: Trúc Cơ sau thành lớn, Kim Đan ở Hiểm Địa Tứ Lục */
   far: ZoneId[];
-  /** khu hiểm ít người tới, rẽ từ một khu Trúc Cơ Hậu kỳ (T35 bước 2) */
+  /** khu hiểm ít người tới (T35 bước 2) */
   hiem: ZoneId;
   /** dòng phụ hiện khi gục rồi tỉnh lại */
   wake: string;
   /** linh thú canh giữ */
+  beast?: string;
+}
+
+/** Đại lục có người ở: đủ thành lớn, linh thú, chọn làm quê được */
+export interface Continent extends Land {
+  city: ZoneId;
   beast: string;
 }
 
 /** Mọi khu đi lại được, trừ bí cảnh */
-export const ZONES: Record<ZoneId, Zone> = { ...BANG_THIEN_ZONES, ...U_NGUYEN_ZONES, ...HOANG_SA_ZONES, ...HAI_CHAU_ZONES };
+export const ZONES: Record<ZoneId, Zone> = {
+  ...BANG_THIEN_ZONES,
+  ...U_NGUYEN_ZONES,
+  ...HOANG_SA_ZONES,
+  ...HAI_CHAU_ZONES,
+  ...HIEM_DIA_ZONES,
+};
 
 /** Bí cảnh và Vấn Kiếp Đài: khu riêng, không lưu vị trí bên trong */
 export const SECRET_ZONES: Record<ZoneId, Zone> = {
@@ -85,3 +98,17 @@ export const CONTINENTS: Continent[] = [
     beast: 'Thương Lãng Huyền Vũ',
   },
 ];
+
+/** Hiểm Địa Tứ Lục: đất hoang ở giữa, đường vào từ khu cuối của cả bốn đại lục (T35 bước 3, docs/42) */
+export const MIDDLE: Land = {
+  region: 'giua',
+  home: 'tl_tram',
+  main: ['tl_tram'],
+  side: [],
+  far: ['tl_lam', 'tl_cot', 'tl_dam'],
+  hiem: 'tl_dai',
+  wake: 'Tỉnh lại ở trạm nghỉ',
+};
+
+/** Mọi vùng đất có khu đi lại được */
+export const LANDS: Land[] = [...CONTINENTS, MIDDLE];

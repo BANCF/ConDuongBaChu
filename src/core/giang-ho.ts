@@ -22,9 +22,15 @@ export const factions = (ky = kyNow()): TheLuc[] => THE_LUC.filter((f) => ky >= 
 /** Chuyện về sau của một thế lực mà người chơi đã nghe tới */
 export const factionLater = (f: TheLuc, ky = kyNow()): string[] => (f.doi ?? []).filter(([k]) => ky >= k).map(([, s]) => s);
 
+/** Theo truyện, có một quãng Hiểm Địa Tứ Lục bị Huyết Linh Tông chiếm: đường vào đóng lại */
+export const wildClosed = (ky = kyNow()): boolean => ky >= 21 && ky < 29;
+/** Từ Kim Đan mới vào được */
+export const WILD_REALM = 3;
+export const WILD_CLOSED = 'Huyết Linh Tông đang chiếm Hiểm Địa Tứ Lục, mọi đường vào đều bị chặn.';
+
 /** Vùng giữa bốn đại lục đang ra sao, theo diễn biến truyện */
 export function wildName(ky = kyNow()): [string, string] {
-  return ky >= 21 && ky < 29 ? ['Hiểm Địa Tứ Lục', 'Nay là Huyết Hoàng Địa'] : ['Hiểm Địa Tứ Lục', 'Chưa có đường vào'];
+  return ['Hiểm Địa Tứ Lục', wildClosed(ky) ? 'Nay là Huyết Hoàng Địa' : ky < 8 ? 'Kim Đan mới vào được' : ''];
 }
 
 on('levelup', () => {

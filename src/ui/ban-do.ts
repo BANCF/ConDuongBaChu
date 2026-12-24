@@ -2,7 +2,7 @@
 import { $ } from '../core/env';
 import { clamp } from '../core/math';
 import { realmName } from '../core/char-sheet';
-import { checkGateNeed, npcHere } from '../core/packs';
+import { gateDeny, npcHere } from '../core/packs';
 import { game, running } from '../core/state';
 import { getZone, world } from '../core/world';
 import { QUAI } from '../data/quai';
@@ -496,7 +496,7 @@ export function drawBigMap(): void {
 
   for (const gate of zone.gates) {
     const dest = getZone(gate.to);
-    const locked = checkGateNeed(gate.need) !== null;
+    const locked = gateDeny(gate) !== null;
     const destName = dest ? dest.name : gate.to;
     // Bí Cảnh Môn (T28): ghi "Bí cảnh ...", xếp sau cùng; bản đồ nhỏ quá thì nhường chỗ. Cổng sang khu phụ (T24) cũng nhường ở bản đồ nhỏ
     const secret = !!dest?.instance;

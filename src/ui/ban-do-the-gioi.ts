@@ -12,11 +12,11 @@ import { walkDeny, walkToZone } from '../core/tu-di';
 import { currentRegion, getZone, world, zonesOfLand } from '../core/world';
 import { REGIONS } from '../data/regions';
 import { HIEM_DIA, LAND_ART, LAND_CORNER, LAND_SPOTS, LAND_ZOOM, WORLD_ART, WORLD_SPOTS } from '../data/the-gioi/ban-do';
-import { CONTINENTS } from '../data/the-gioi/dai-luc';
+import { LANDS } from '../data/the-gioi/dai-luc';
 import { TEN_DAT } from '../data/the-luc';
 import { NPCS, type NpcJob } from '../data/the-gioi/nguoi';
 import { QUAI } from '../data/quai';
-import type { RegionId, TerrainTrap, Zone, ZoneId } from '../types';
+import type { HomeRegion, RegionId, TerrainTrap, Zone, ZoneId } from '../types';
 
 const JOBS: Record<NpcJob, string> = { ren: 'Lò rèn', sach: 'Tàng Kinh Các', bao: 'Đa Bảo Các', mon: 'Tiếp dẫn tông môn' };
 const TRAPS: Record<TerrainTrap['k'], string> = {
@@ -26,6 +26,7 @@ const TRAPS: Record<TerrainTrap['k'], string> = {
   lua: 'đất cháy',
   ho: 'hố cát',
   trieu: 'nước dâng',
+  to: 'tơ nhện',
 };
 
 let picked: ZoneId | null = null;
@@ -45,7 +46,7 @@ const inLand = (id: ZoneId, r: RegionId): [number, number] => {
 };
 const shortName = (r: RegionId) => REGIONS[r].dl.replace(' Đại Lục', '');
 
-const sideOf = (id: ZoneId) => CONTINENTS.some((c) => c.side.some((s) => s.id === id));
+const sideOf = (id: ZoneId) => LANDS.some((c) => c.side.some((s) => s.id === id));
 
 /** Dải cảnh giới của khu, theo bãi quái */
 export function zoneBand(z: Zone): string {
@@ -90,7 +91,7 @@ function node(id: ZoneId, r: RegionId): string {
 /** Bảng bên phải khi xem cả Việt Long Tinh: từng đại lục có gì */
 function landRows(): string {
   const now = currentRegion();
-  return CONTINENTS.map((c) => {
+  return LANDS.map((c) => {
     const ids = zonesOfLand(c);
     const bands = ids.map((id) => getZone(id)!).filter((z) => z.packs.length);
     const top = Math.max(...bands.flatMap((z) => z.packs.map((p) => p.realm)));
@@ -99,14 +100,14 @@ function landRows(): string {
     return (
       `<button type="button" class="tg-luc-nut${c.region === now ? ' day' : ''}" data-luc="${c.region}"><b>${shortName(c.region)}</b>` +
       `<span>${ids.length} khu, tới ${realmName(build.path[0], top, 4)}</span><span>Trận đã mở ${tran}/${all}</span>` +
-      `<span>Linh thú: ${c.beast}</span></button>`
+      `<span>${c.beast ? `Linh thú: ${c.beast}` : 'Đất hoang, không linh thú canh giữ'}</span></button>`
     );
   }).join('');
 }
 
 function detail(id: ZoneId): string {
   const z = getZone(id)!;
-  const c = CONTINENTS.find((q) => q.region === z.region)!;
+  const c = LANDS.find((q) => q.region === z.region)!;
   const from = c.side.find((s) => s.id === id)?.from;
   const jobs = z.npcs.map((n) => NPCS[n.id]?.viec).filter((v): v is NpcJob => !!v);
   const traps = [...new Set((z.bay ?? []).map((b) => TRAPS[b.k]))];
@@ -118,6 +119,7 @@ function detail(id: ZoneId): string {
   ];
   if (jobs.length) rows.push(['Có', jobs.map((v) => JOBS[v]).join(', ')]);
   if (traps.length) rows.push(['Coi chừng', traps.join(', ')]);
+  if (z.mong) rows.push(['Linh khí', 'Mỏng: thiền và hồi linh lực chậm một nửa, yêu thú cho nhiều tu vi hơn']);
   if (z.fog) rows.push(['Tầm nhìn', 'Sương dày, chỉ thấy quanh mình']);
   if (z.tran)
     rows.push(['Trận', prog.tran.includes(id) ? 'Đã kích hoạt' : tranKnown(id) ? 'Tới được, chưa kích hoạt' : 'Chưa kích hoạt']);
@@ -155,18 +157,19 @@ export function renderWorldMap(force = false): void {
   const art = $('#tgTranh') as HTMLElement;
   const info = $('#tgTin') as HTMLElement;
   if (!land) {
-    const names = (Object.keys(LAND_SPOTS) as RegionId[]).map((r) => {
+    const names = (Object.keys(LAND_SPOTS) as HomeRegion[]).map((r) => {
       const at = getZone(here)!.region === r;
       return `<button type="button" class="tg-ten${at ? ' day' : ''}" data-luc="${r}" style="${pct(LAND_SPOTS[r], WORLD_ART)}">${shortName(r)}<em>${at ? 'Bạn đang ở đây' : 'Bấm để xem gần'}</em></button>`;
     });
     const [n, now] = wildName();
-    const wild = `<p class="tg-ten hoang" style="${pct(HIEM_DIA, WORLD_ART)}">${n}<em>${now}</em></p>`;
+    const inWild = getZone(here)!.region === 'giua';
+    const wild = `<button type="button" class="tg-ten hoang${inWild ? ' day' : ''}" data-luc="giua" style="${pct(HIEM_DIA, WORLD_ART)}">${n}<em>${inWild ? 'Bạn đang ở đây' : now || 'Bấm để xem gần'}</em></button>`;
     const marks = TEN_DAT.map((d) => `<span class="tg-dat" style="${pct(d.at, WORLD_ART)}">${d.n}</span>`);
     art.innerHTML = `<img src="${assetUrl('hinh/the-gioi.webp')}" alt="">${marks.join('')}${names.join('')}${wild}`;
     info.innerHTML = `<h3>Việt Long Tinh</h3><p class="tg-luc">Bốn đại lục quanh Hiểm Địa Tứ Lục</p>${landRows()}`;
     return;
   }
-  const c = CONTINENTS.find((q) => q.region === land)!;
+  const c = LANDS.find((q) => q.region === land)!;
   art.innerHTML =
     `<img src="${assetUrl(`hinh/the-gioi-${land}.webp`)}" alt="">` +
     `<button type="button" class="tg-ve" data-luc="">‹ Cả Việt Long Tinh</button><b class="tg-tua">${REGIONS[land].dl}</b>` +
@@ -192,7 +195,7 @@ export function initWorldMap(cb: () => void): void {
     if (l) {
       land = (l.dataset.luc || null) as RegionId | null;
       if (land && getZone(picked!)!.region !== land) {
-        picked = CONTINENTS.find((c) => c.region === land)!.home;
+        picked = LANDS.find((c) => c.region === land)!.home;
       }
       renderWorldMap(true);
       ($('#tgTranh button') as HTMLElement | null)?.focus({ preventScroll: true });

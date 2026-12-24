@@ -15,7 +15,7 @@ import { absorbLinhKhi, canRefine, danDienCap, prog, refineOnce, waitingBreakthr
 import { refreshHeroStats } from './rules';
 import { build, game } from './state';
 import { kiepRunning } from './thien-kiep';
-import { world } from './world';
+import { khiMul, world } from './world';
 import { realmName } from './char-sheet';
 import { knThienMul } from './ky-ngo-lich';
 import { noteDay } from './nhat-khoa';
@@ -127,7 +127,14 @@ export function atLinhTuyen(): boolean {
 export function absorbRate(): number {
   const org = ORIGIN_RATE[build.org]?.thien ?? 1;
   // công pháp tăng tốc độ thiền (T29)
-  return (danDienCap() / THIEN_FULL_SEC) * org * (atLinhTuyen() ? LINH_TUYEN_MUL : 1) * (game.p.thienMul ?? 1) * knThienMul();
+  return (
+    (danDienCap() / THIEN_FULL_SEC) *
+    org *
+    (atLinhTuyen() ? LINH_TUYEN_MUL : 1) *
+    (game.p.thienMul ?? 1) *
+    knThienMul() *
+    khiMul()
+  );
 }
 
 /** Bấm "+" trên bảng nhân vật: bắt đầu luyện một tầng mạch này */
@@ -181,7 +188,7 @@ export function stepThien(dt: number) {
   const p = game.p;
   // hồi như trong vùng an toàn
   p.hp = Math.min(p.max, p.hp + p.max * 0.15 * dt);
-  p.mp = Math.min(100, p.mp + 26 * dt);
+  p.mp = Math.min(100, p.mp + 26 * khiMul() * dt);
   if (!waitingBreakthrough()) {
     const before = prog.linhKhi;
     absorbLinhKhi(absorbRate() * dt);

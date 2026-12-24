@@ -2,7 +2,7 @@
 import type { Point, TerrainTrap, Zone } from '../types';
 import { addSparks, floatText } from './effects';
 import { emit } from './events';
-import { rand } from './math';
+import { dist, rand } from './math';
 import { game } from './state';
 import { walkTo, world } from './world';
 
@@ -10,7 +10,15 @@ import { walkTo, world } from './world';
 export const TRAP_FLAT = 0.72;
 /** Nửa giây một nhịp, mỗi nhịp mất bấy nhiêu phần sinh lực tối đa */
 export const TRAP_TICK = 0.5;
-export const TRAP_HURT: Record<TerrainTrap['k'], number> = { doc: 0.025, lun: 0, loc: 0.02, lua: 0.035, ho: 0.03, trieu: 0.03 };
+export const TRAP_HURT: Record<TerrainTrap['k'], number> = {
+  doc: 0.025,
+  lun: 0,
+  loc: 0.02,
+  lua: 0.035,
+  ho: 0.03,
+  trieu: 0.03,
+  to: 0,
+};
 /** Chạy chậm lại còn bấy nhiêu khi giẫm vào */
 export const TRAP_SPEED: Record<TerrainTrap['k'], number> = {
   doc: 0.82,
@@ -19,6 +27,7 @@ export const TRAP_SPEED: Record<TerrainTrap['k'], number> = {
   lua: 0.95,
   ho: 0.5,
   trieu: 0.7,
+  to: 0.45,
 };
 /** Tên và lời nhắc hiện giữa màn hình ở lần đầu giẫm phải trong ván */
 const TRAP_WORD: Record<TerrainTrap['k'], [string, string]> = {
@@ -28,6 +37,7 @@ const TRAP_WORD: Record<TerrainTrap['k'], [string, string]> = {
   lua: ['Đất cháy', 'Đứng trên lửa thì mất máu dần'],
   ho: ['Hố cát nuốt người', 'Giẫm lên phiến đá hai bên thì hố lặng một lúc'],
   trieu: ['Nước dâng', 'Ngoài vòng sáng là nước xiết, chậm chân và mất máu dần'],
+  to: ['Tơ nhện', 'Chân bị quấn lại, nhện quanh đó biết ngay có người. Lướt né để giật ra'],
 };
 
 /** Chỗ của nó lúc này: lốc cát đi qua đi lại, loại khác đứng yên */
@@ -44,10 +54,23 @@ export function inTrap(pt: Point, b: TerrainTrap): boolean {
   return Math.hypot(pt.x - q.x, (pt.y - q.y) / TRAP_FLAT) < b.r;
 }
 
-/** Vệt lửa linh thú để lại trên đài, cháy bấy nhiêu giây */
-export function addFire(x: number, y: number, r: number, l: number): void {
+/** Chỗ nguy hiểm tạm để lại sau đòn đánh, còn bấy nhiêu giây */
+export function addTrap(k: TerrainTrap['k'], x: number, y: number, r: number, l: number): void {
   const list = (game.bayTam = (game.bayTam ?? []).filter((b) => b.het > game.t));
-  list.push({ k: 'lua', x, y, r, het: game.t + l });
+  list.push({ k, x, y, r, het: game.t + l });
+}
+/** Vệt lửa linh thú để lại trên đài */
+export const addFire = (x: number, y: number, r: number, l: number): void => addTrap('lua', x, y, r, l);
+
+/** Giẫm vào tơ thì nhện con trong khoảng này đều hay */
+const WEB_WAKE_R = 270;
+function wakeSpiders(at: Point): void {
+  for (const e of game.foes) {
+    if (!e.dead && !e.retreat && !e.aggro && e.loai == 'to_thu' && dist(e, at) < WEB_WAKE_R) {
+      e.aggro = true;
+      floatText(e.x, e.y - 40, '!', '#ff9a4a', 0.7);
+    }
+  }
 }
 
 /** Chỗ nguy hiểm đang giẫm phải, hoặc null */
@@ -83,6 +106,9 @@ export function stepTerrain(dt: number): void {
   if (!b) {
     game.trap = null;
     return;
+  }
+  if (b.k === 'to' && game.trap?.k !== 'to') {
+    wakeSpiders(p);
   }
   const st = (game.trap = game.trap?.k === b.k ? game.trap : { k: b.k, t: 0.2 });
   const told = (game.trapTold ??= {});

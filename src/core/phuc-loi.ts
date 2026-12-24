@@ -33,7 +33,7 @@ import { addCoin, addTinhThach, addYeuCot } from './roi';
 import { build, game } from './state';
 import { pushNews } from './tin';
 import { addGear, dropPool, gearNews, makeGear } from './trang-bi';
-import { currentRegion } from './world';
+import { landRegion } from './world';
 
 export const GOLD = '#ffd98a';
 const byRealm = (n: number) => n * 2 ** (prog.realm - 1);
@@ -59,7 +59,7 @@ export function quaList(q: Qua): MonQua[] {
     out.push({ ic: DAN[id].ic, n: DAN[id].n, so: String(n), c: DAN[id].c });
   }
   if (q.lenh) {
-    out.push({ ic: 'i/compass', n: lenhName(currentRegion()), so: String(q.lenh), c: '#f4d873' });
+    out.push({ ic: 'i/compass', n: lenhName(landRegion()), so: String(q.lenh), c: '#f4d873' });
   }
   if (q.cot) {
     out.push({ ic: YEU_COT.ic, n: YEU_COT.n, so: String(q.cot), c: YEU_COT.c });
@@ -98,7 +98,7 @@ export function giveQua(q: Qua, ten: string): void {
     addDan(id, n);
   }
   for (let i = 0; i < (q.lenh ?? 0); i++) {
-    addLenh(currentRegion());
+    addLenh(landRegion());
   }
   if (q.cot) {
     addYeuCot(q.cot);

@@ -45,7 +45,7 @@ import { pushNews } from './tin';
 import { addGear, dropPool, makeGear, pct1 } from './trang-bi';
 import { bonusOf, curMon, monBac, monBacName } from './tong-mon-bac';
 import { masteryTier } from './vu-ky';
-import { currentRegion, getZone, world } from './world';
+import { currentRegion, getZone, landRegion, world } from './world';
 
 export const MON_COLOR = '#ffd98a';
 const TA_COLOR = '#ff8a7a';
@@ -115,7 +115,7 @@ export function gateOf(m: MonPhai): { city: string; who: string } | null {
   if (m.noi == 'an') {
     return null;
   }
-  const c = CONTINENTS.find((x) => x.region == (m.noi == 'moi' ? currentRegion() : m.noi)) ?? CONTINENTS[0];
+  const c = CONTINENTS.find((x) => x.region == (m.noi == 'moi' ? landRegion() : m.noi)) ?? CONTINENTS[0];
   const who = Object.values(NPCS).find((n) => n.viec == 'mon' && n.zone == c.city);
   return { city: getZone(c.city)!.name, who: who?.name ?? '' };
 }
@@ -219,7 +219,7 @@ function prey(boss: boolean): Beast[] {
   return fit.length ? fit : [...all].sort((a, b) => gap(a) - gap(b)).slice(0, 3);
 }
 
-const hasSecret = () => Object.values(SECRETS).some((d) => d.region == currentRegion());
+const hasSecret = () => Object.values(SECRETS).some((d) => d.region == landRegion());
 
 function rollJob(): MonViec | null {
   const kinds = (Object.keys(MON_VIEC) as ViecLoai[]).filter((k) =>
@@ -415,9 +415,7 @@ export function khoList(): KhoMon[] {
       tone: ELEMENTS[stone()].c,
       c: ELEMENTS[stone()].c,
     },
-    lenh: hasSecret()
-      ? { n: lenhName(currentRegion()), sub: 'Mở cửa bí cảnh ở đại lục này', ic: 'i/scroll', c: '#f4d873' }
-      : null,
+    lenh: hasSecret() ? { n: lenhName(landRegion()), sub: 'Mở cửa bí cảnh ở đại lục này', ic: 'i/scroll', c: '#f4d873' } : null,
     thuong: { n: 'Trang bị Thượng phẩm', sub: 'Một món ngẫu nhiên hợp với bạn', ic: 'i/ao_giap', c: '#7fb8ff' },
     cuc: { n: 'Trang bị Cực phẩm', sub: 'Một món ngẫu nhiên hợp với bạn', ic: 'i/sword3', c: '#c79bff' },
   };
@@ -454,7 +452,7 @@ export function takeKho(id: KhoId): boolean {
   } else if (id == 'tinh_thach') {
     addTinhThach(stone(), n);
   } else if (id == 'lenh') {
-    addLenh(currentRegion(), n);
+    addLenh(landRegion(), n);
   } else {
     const g = makeGear(pickFrom(dropPool()), id == 'cuc' ? 3 : 2);
     addGear(g);

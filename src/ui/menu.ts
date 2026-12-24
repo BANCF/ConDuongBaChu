@@ -42,7 +42,7 @@ export function renderMenu() {
       .join(''));
   each(
     '#regs',
-    REGIONS,
+    Object.fromEntries(Object.entries(REGIONS).filter(([, r]) => !r.hoang)),
     'reg',
     (o, v) => `<img src="${regionThumb(v)}" alt=""><div>${titleAndDesc(o.dl, o.dlD)}${o.mo ? '' : '<em>Sắp mở</em>'}</div>`,
     'pic',

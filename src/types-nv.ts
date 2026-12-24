@@ -52,6 +52,8 @@ export interface Quest {
   tra?: string;
   /** phải xong các việc này trước */
   sau?: string[];
+  /** xong một trong các việc này là đủ */
+  sauMot?: string[];
   goals: Goal[];
   /** làm lần lượt từng mục tiêu */
   lanLuot?: boolean;
@@ -79,6 +81,14 @@ export interface QuestPlace {
   packs?: Pack[];
   /** sửa người có sẵn: ẩn đi trong lúc một việc đang ở các bước này */
   tru?: Record<string, QuestSpan>;
+  /** vật trong khu đổi hình khi việc này xong tới bước `buoc` (khe trời đã khâu) */
+  doi?: PropSwap;
+}
+export interface PropSwap {
+  viec: string;
+  buoc: number;
+  f: string;
+  thanh: string;
 }
 export type QuestPlaces = Record<ZoneId, QuestPlace>;
 

@@ -136,6 +136,8 @@ def bt_phe():
         if p["f"].startswith(("thap_bang", "cot_ngoc", "cot_bang")):
             k.quang(p["x"], p["y"], 42, "#8fdcff", 0.14)
     k.quang(700, 260, 130, "#9adcff", 0.24); k.vien_toi(0.4)
+    # cổng vào Hiểm Địa Tứ Lục (T35 bước 3): thêm sau cùng để không xê dịch vật đã rải
+    k.doi_bai("thi", 700, 770); k.mo_cho(700, 985, 40); k.cong("nam", 700, 985, "tl_tram", "bac", need=dict(realm=[3, 1])); k.dat("moc_duong", 640, 956); k.dat("vsign", 762, 954)
     return k
 
 
@@ -216,6 +218,8 @@ def un_do():
         if p["f"] == "den_troi":
             k.quang(p["x"], p["y"], 30, "#ffb45e", 0.42)
     k.quang(700, 850, 130, "#6a88d8", 0.26); k.vien_toi(0.5)
+    # cổng vào Hiểm Địa Tứ Lục (T35 bước 3): thêm sau cùng để không xê dịch vật đã rải
+    k.mo_cho(1240, 132); k.cong("dong", 1240, 132, "tl_tram", "tay", need=dict(realm=[3, 1])); k.dat("moc_duong", 1186, 112); k.dat("lamp", 1286, 160, light=True)
     return k
 
 
@@ -313,6 +317,8 @@ def hs_kinh():
         if p["f"].startswith("luu_ly"):
             k.quang(p["x"], p["y"], 46, "#8ce8d8" if p["f"].endswith("lam") else "#ffc0a0", 0.16)
     k.vien_toi(0.3)
+    # cổng vào Hiểm Địa Tứ Lục (T35 bước 3): thêm sau cùng để không xê dịch vật đã rải
+    k.mo_cho(700, 112); k.cong("bac", 700, 112, "tl_tram", "dong", need=dict(realm=[3, 1])); k.dat("moc_duong", 646, 92); k.dat("lamp", 760, 96, light=True)
     return k
 
 
@@ -401,6 +407,8 @@ def hc_mu():
     suong = np.clip((k.n1 * 0.7 + k.n2 * 0.3 - 0.5) * 3.4, 0, 1)[..., None] * 0.34 * (1 - np.clip(k.dirt, 0, 1) * 0.5)[..., None]  # sương là là mặt đất, mặt nước
     k.a = k.a * (1 - suong) + hx("#c4d2d4") * suong
     k.co(2200, 1400, k_xa_bo(k) > 60); k.bong_cay(["#7a9080", "#a8b0a0"], 0.26); quang_den(k, 0.3); k.vien_toi(0.4)
+    # cổng vào Hiểm Địa Tứ Lục (T35 bước 3): thêm sau cùng để không xê dịch vật đã rải
+    k.doi_bai("vien_5", 1130, 800); k.mo_cho(1262, 540); k.cong("dong", 1262, 540, "tl_tram", "nam", need=dict(realm=[3, 1])); k.dat("moc_duong", 1262, 482); k.dat("lamp", 1262, 604, light=True)
     return k
 
 

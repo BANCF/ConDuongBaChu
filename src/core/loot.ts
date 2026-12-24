@@ -38,7 +38,7 @@ import { build, game } from './state';
 import { pushNews } from './tin';
 import { noteMonKill } from './tong-mon';
 import { gainMastery } from './vu-ky';
-import { currentRegion } from './world';
+import { currentRegion, landRegion } from './world';
 import { firePowers } from '../skills/than-thong';
 import { dropLe } from './le-hoi';
 import { noteDay } from './nhat-khoa';
@@ -109,7 +109,7 @@ export function onFoeKilled(e: Foe) {
   // Bí cảnh lệnh: tinh anh 20%, trùm chắc 1, chỉ khi quái chưa xám
   const cls = foeClass(e);
   if (exp > 0 && (cls == 'trum' || (cls == 'tinhAnh' && rand() < LENH_ELITE_RATE))) {
-    const r = currentRegion();
+    const r = landRegion();
     if (Object.values(SECRETS).some((d) => d.region === r)) {
       addLenh(r);
       floatText(e.x, e.y - 56, `+1 ${lenhName(r)}`, '#f4d873', 1.1);

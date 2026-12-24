@@ -47,12 +47,12 @@ Người chơi lên kỳ nào thì nghe tới chuyện của kỳ đó. Không c
 - **Trang Giang hồ** (phím O, thẻ thứ bảy trong sách): Tin đồn 32 chuyện; Hoàng Kim Bảng hai bản (bảng đầu từ Luyện Khí Viên mãn, tân bảng từ Hóa Thần Hậu kỳ); Thế lực 36 nơi, có dòng "Chuyện về sau" hiện dần. Lên kỳ thì bảng tin góc màn báo chuyện mới.
 - **Tranh thế giới vẽ lại theo hướng của truyện**, Hiểm Địa Tứ Lục ở giữa, 12 tên đất của truyện. Từ Luyện Hư Trung kỳ tới Độ Kiếp Sơ kỳ, vùng giữa ghi "Nay là Huyết Hoàng Địa".
 - **Sửa chỗ lệch truyện:** Sơ phẩm thành Hạ phẩm; "vùng biển ở giữa" thành Hiểm Địa Tứ Lục; Thiên Kim Nhi là cháu chứ không phải con Thiên Vạn Bảo; Thiên Vạn Bảo ở Tuyết Khê Thôn là đi chơi trốn việc tổng bộ.
+- **Vào được Hiểm Địa Tứ Lục** từ Kim Đan (T35 bước 3, [42](42-viec-T35-the-gioi-lon.md)): vùng hoang, linh khí mỏng, nhiều hung thú đúng như truyện; đóng lại trong quãng truyện bị Huyết Linh Tông chiếm.
 - **Cấm đặt trùng tên** 42 nhân vật truyện khi tạo nhân vật (`src/data/ten-cam.ts`).
 
 ## Còn làm
 
 - Gia nhập tông môn, gia tộc: [46](46-viec-T39-tong-mon.md).
-- T35 bước 3: vào Hiểm Địa Tứ Lục ([42](42-viec-T35-the-gioi-lon.md)).
 - Vũ khí, vũ kỹ, công pháp, quái mang màu sắc từng thế lực.
 
 ## Kiểm

@@ -288,7 +288,7 @@ export function validateBuild(raw: unknown): ValidationResult<Build> {
   if (!isRecord(raw)) {
     return { ok: false, error: 'Bộ nhân vật không đúng định dạng.' };
   }
-  if (!hasOwnKey(REGIONS, raw.reg)) {
+  if (!hasOwnKey(REGIONS, raw.reg) || REGIONS[raw.reg].hoang) {
     return { ok: false, error: 'Mã nơi khởi đầu không hợp lệ.' };
   }
   if (!hasOwnKey(ORIGINS, raw.org)) {

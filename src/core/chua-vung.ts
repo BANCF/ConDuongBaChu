@@ -1,13 +1,13 @@
-// Chúa vùng (T35, docs/42): mỗi đại lục hai con, cuối khu Trúc Cơ Trung kỳ và cuối khu Hậu kỳ. Đòn nào cũng hiện vùng đỏ trước rồi mới tính trúng, như linh thú (docs/40).
+// Chúa vùng (T35, docs/42): mỗi đại lục hai con, bốn khu Hiểm Địa Tứ Lục mỗi khu một con. Đòn nào cũng hiện vùng đỏ trước rồi mới tính trúng, như linh thú (docs/40).
 // Trình tự và số đo ở src/data/chua-vung.ts.
 import { boomFx, burstFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
 import { LORDS, LORD_HIT, type LordKit, type LordMove } from '../data/chua-vung';
 import { VFX_SPIKE } from '../data/vfx';
 import type { Foe } from '../types';
 import { playSound } from './audio';
-import { addFire } from './bay';
+import { addFire, addTrap } from './bay';
 import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
-import { TAU, angleTo, dist } from './math';
+import { TAU, angleTo, dist, rand } from './math';
 import { LEASH_R } from './packs';
 import { game } from './state';
 import { warnStrike } from './vung-do';
@@ -225,6 +225,88 @@ const DO: Record<LordMove, (e: Foe, k: LordKit) => void> = {
         arm(a - Math.PI / 2, q.trong, q.len - q.trong, false);
       });
     }
+  },
+
+  gom(e, k) {
+    const q = LORD_HIT.gom;
+    const n = q.vanh.length;
+    busy(e, (n - 1) * q.cach + q.warn + 0.4);
+    const { x, y } = e;
+    q.vanh.forEach((r, i) =>
+      soon(e, i * q.cach, () => {
+        const trong = q.vanh[i + 1] ?? 0;
+        const giua = (r + trong) / 2;
+        warnStrike(e, trong ? { kind: 'vanh', x, y, r, innerR: trong } : { kind: 'circle', x, y, r }, q.warn, q.dmg, () => {
+          const so = trong ? 12 - i * 3 : 1;
+          for (let j = 0; j < so; j++) {
+            const a = (j * TAU) / so + i * 0.3;
+            erupt(k, x + Math.cos(a) * (trong ? giua : 0), y + Math.sin(a) * (trong ? giua : 0) * 0.78, trong ? 0.8 : 1.3);
+          }
+          ringFx(x, y, r, k.c, 0.4, 0);
+          shakeScreen(4 + i * 2);
+          playSound('hit_heavy', 0.7 + i * 0.12, 0.45);
+        });
+      }),
+    );
+  },
+
+  tu(e, k) {
+    const q = LORD_HIT.tu;
+    // nổi giận thì thêm một nhịp chéo góc
+    const n = rage(e) ? 3 : 2;
+    busy(e, (n - 1) * q.cach + q.warn + 0.4);
+    const a0 = angleTo(e, game.p);
+    const { x, y } = e;
+    for (let j = 0; j < n; j++) {
+      soon(e, j * q.cach, () => {
+        const a = a0 + (j == 1 ? Math.PI / 2 : j == 2 ? Math.PI / 4 : 0);
+        for (const turn of [0, Math.PI]) {
+          warnStrike(e, { kind: 'fan', x, y, r: q.r, a: a + turn, arc: q.arc }, q.warn, q.dmg, () => {
+            for (let i = -1; i <= 1; i++) {
+              const b = a + turn + i * 0.4;
+              burstFx(x + Math.cos(b) * 100, y + Math.sin(b) * 76 - 8, 28, k.el);
+            }
+            if (!turn) {
+              e.strikeT = 0.3;
+              shakeScreen(5);
+              playSound('slash', 0.7, 0.5);
+            }
+          });
+        }
+      });
+    }
+  },
+
+  mua(e, k) {
+    const q = LORD_HIT.mua;
+    busy(e, q.warn + 0.6);
+    // một chỗ rơi ngay người, còn lại rải quanh; cách nhau đủ rộng nên luôn có khe để đứng
+    const at = [{ x: game.p.x, y: game.p.y }];
+    const so = q.so + (rage(e) ? 3 : 0);
+    for (let i = 0; i < so * 8 && at.length < so; i++) {
+      const a = rand(TAU);
+      const d = 40 + rand(q.xa - 40);
+      const o = { x: game.p.x + Math.cos(a) * d, y: game.p.y + Math.sin(a) * d * 0.8 };
+      if (at.every((u) => dist(u, o) > q.giua)) {
+        at.push(o);
+      }
+    }
+    playSound('magic_cast', 0.7, 0.4);
+    at.forEach((o, i) =>
+      soon(e, i * 0.05, () =>
+        warnStrike(e, { kind: 'circle', x: o.x, y: o.y, r: q.r }, q.warn, q.dmg, () => {
+          burstFx(o.x, o.y - 8, 26, k.el);
+          addSparks(o.x, o.y - 6, k.c, 5, 90, { up: 50 });
+          if (k.rot) {
+            addTrap(k.rot, o.x, o.y, q.r * 0.8, q.de);
+          }
+          if (!i) {
+            shakeScreen(5);
+            playSound('magic_hit', 0.8, 0.45);
+          }
+        }),
+      ),
+    );
   },
 };
 

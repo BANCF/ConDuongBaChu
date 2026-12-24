@@ -17,6 +17,16 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 25/12/2026, T35 bước 3, Hiểm Địa Tứ Lục và chương ba, Claude, Chờ duyệt
+- Đã làm: vùng thứ năm ở giữa bốn đại lục cho Kim Đan, năm khu (Đoạn Lộ Dịch Trạm, Vạn Ti Khô Lâm, Táng Cốt Cổ Đạo, Xích Chướng Đại Trạch, Phùng Thiên Đài), 16 loài quái, bốn chúa vùng với ba đòn mới, địa hình mạng tơ, linh khí mỏng, bốn nhân vật, sáu việc chính và ba việc phụ. Chi tiết ở `docs/42`, tên ở `docs/09`.
+- Theo truyện: vùng hoang nhiều hung thú, linh khí mỏng (chương 395); từ Luyện Hư Trung kỳ tới trước Độ Kiếp bị Huyết Linh Tông chiếm nên đường vào đóng. Tên khu, tên quái, chuyện vá trời đều Tự đặt, đã dò không trùng. Lời thoại không nhắc Lạc Nam hay Huyết Hoàng Địa.
+- Sửa kèm hai lỗi chỉ hiện trên GitHub của nhánh T41: máy ở đó chạy giờ UTC nên lịch kỳ ngộ lệch bảy tiếng (đặt múi giờ Việt Nam cho bài kiểm trình duyệt); chữ rộng hơn làm thanh bí cảnh chạm hàng nút ở điện thoại ngang (hạ thanh xuống 12 điểm).
+- Bài kiểm bắt được khi làm: hai cổng của trạm nối sai cổng bên kia; nhân vật mới thấy cả việc phụ của Kim Đan; hai chúa vùng trâu gấp rưỡi các con khác; năm tên trên tranh thế giới chồng nhau ở điện thoại dọc. Đều đã sửa.
+- Kiểm: `luat` + `quy-chuan` 786/786; `can-bang` gồm bài mới `vung-kim-dan`; `hinh/hiem-dia` ở bốn cỡ màn, đã mở xem từng ảnh. Chưa thử trên điện thoại thật.
+- Đề xuất, chờ thầy:
+  - **Trần dung lượng cả `public/assets` nâng từ 35 lên 40 MB** (đang 36,7 MB). Lý do ở cuối `docs/42`. Trần lúc mở game và trần mỗi nền giữ nguyên.
+  - Duyệt chuyện "vá trời" và tấm thẻ gỗ có chữ "Cơ" của khách áo tím.
+
 ## 2026-12-25, T41 và T42, Claude, Chờ duyệt
 - Đã làm: T41 trang Phúc lợi (điểm danh 28 ô, quà bảy ngày đầu, nhật khóa, quà tiến cảnh), bốn kỳ ngộ theo giờ (20 phút một lần, mở 8 phút), năm lễ theo mùa có vật nhặt, mốc quà, quầy đổi; lịch lễ ghi sẵn tới hết 2028. T42 tủ ngoại trang sáu ô với 38 món, mặc thử trước khi đổi, chỉ đổi hình. Mọi thứ đổi bằng Duyên Ngọc kiếm khi chơi, không có tiền thật. Bản lưu lên 14.
 - File chính: `src/data/phuc-loi.ts`, `ky-ngo.ts`, `le-hoi.ts`, `ngoai-trang.ts`; `src/core/phuc-loi.ts`, `ky-ngo.ts`, `le-hoi.ts`, `ngoai-trang.ts`, `gio.ts`; `src/ui/trang-phuc-loi.ts`, `trang-ngoai-trang.ts`, `ky-ngo-hud.ts`; hình tự vẽ ở `cong-cu/hinh/ve_lung.py`, `ve_hao.py`, `ve_le.py`. Tài liệu `docs/47`.

@@ -1,7 +1,7 @@
 // Vị trí từng khu trên tranh bản đồ thế giới (T24, T35, docs/40, docs/42), tính theo điểm ảnh của tranh lớn 900 x 550.
 // Hướng theo truyện (chương 11, 395; docs/45): Băng Thiên ở bắc, U Nguyên ở tây, Hoàng Sa ở đông, Hải Châu ở nam, Hiểm Địa Tứ Lục ở giữa.
 // cong-cu/hinh/ve_the_gioi.py đọc file này để vẽ đường mòn và cắt tranh từng đại lục, nên đổi số ở đây thì chạy lại script. Chỉ dữ liệu.
-import type { RegionId, ZoneId } from '../../types';
+import type { HomeRegion, RegionId, ZoneId } from '../../types';
 
 export const WORLD_ART = { w: 900, h: 550 } as const;
 
@@ -50,17 +50,22 @@ export const WORLD_SPOTS: Record<ZoneId, [number, number]> = {
   hc_long: [600, 398],
   hc_mu: [608, 502],
   hc_uyen: [550, 410],
+  tl_tram: [456, 274],
+  tl_lam: [412, 246],
+  tl_cot: [500, 246],
+  tl_dam: [500, 304],
+  tl_dai: [412, 304],
 };
 
 /** Chỗ đặt tên đại lục trên tranh lớn */
-export const LAND_SPOTS: Record<RegionId, [number, number]> = {
+export const LAND_SPOTS: Record<HomeRegion, [number, number]> = {
   tuyet: [450, 124],
   truc: [184, 284],
   viem: [718, 276],
   dao: [452, 446],
 };
 
-/** Vùng hoang ở chính giữa, giáp cả bốn đại lục. Chưa mở đường vào (T35 bước 3) */
+/** Vùng hoang ở chính giữa, giáp cả bốn đại lục (T35 bước 3) */
 export const HIEM_DIA: [number, number] = [456, 274];
 
 /** Tranh riêng của một đại lục là một khung 360 x 220 của tranh lớn, phóng gấp đôi */
@@ -72,4 +77,5 @@ export const LAND_CORNER: Record<RegionId, [number, number]> = {
   truc: [0, 165], // khung tây
   viem: [540, 165], // khung đông
   dao: [270, 330], // khung nam
+  giua: [276, 164], // khung giữa
 };

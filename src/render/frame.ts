@@ -2,7 +2,7 @@
 import { isNarrow, reducedMotion } from '../core/env';
 import { drawThien } from '../core/thien';
 import { clamp, mixRgb, rand } from '../core/math';
-import { GATE_R, checkGateNeed, gateStandT } from '../core/packs';
+import { GATE_R, gateDeny, gateStandT } from '../core/packs';
 import { game, running } from '../core/state';
 import { currentRegion, world } from '../core/world';
 import { REGIONS } from '../data/regions';
@@ -342,7 +342,7 @@ export function drawFrame() {
       if (!see(g, 90)) {
         continue;
       }
-      const locked = !!checkGateNeed(g.need);
+      const locked = !!gateDeny(g);
       const col = locked ? '#d98a4e' : '#7ae3ff';
       const pulse = 0.85 + 0.15 * Math.sin(RT * 3.4 + g.x);
       gfx.ell(0, col, g.x, g.y, GATE_R * 0.92, GATE_R * 0.62, locked ? 0.12 : 0.16 * pulse);

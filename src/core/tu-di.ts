@@ -7,7 +7,7 @@ import { emit, on } from './events';
 import { heldPads, joystick, keys, mouse } from './input';
 import { dist } from './math';
 import { questOf } from './nhiem-vu';
-import { AGGRO_R, GATE_R, checkGateNeed, npcHere } from './packs';
+import { AGGRO_R, GATE_R, gateDeny, npcHere } from './packs';
 import { game } from './state';
 import { isMeditating, stopThien } from './thien';
 import { findPath, type Shun } from './tim-duong';
@@ -75,7 +75,7 @@ on('mode', () => {
   arrived = null;
 });
 
-const passable = (g: ZoneGate): boolean => !g.need?.lenh && !getZone(g.to)?.instance && checkGateNeed(g.need) === null;
+const passable = (g: ZoneGate): boolean => !g.need?.lenh && !getZone(g.to)?.instance && gateDeny(g) === null;
 
 /** Cổng đầu tiên phải qua để sang khu kia; không có đường bộ thì null */
 export function gateToward(to: ZoneId): ZoneGate | null {

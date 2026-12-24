@@ -18,7 +18,7 @@ export const NOTES_KIM_DAN: Record<string, readonly [string, string, string]> = 
   ],
   thu_mau: [
     'Mẹ của cả rừng tơ, lưng phủ một lớp nhện con. Mỗi sợi tơ nó nhả ra dài đúng một dặm.',
-    'Nó giăng lưới ngang rồi giăng lưới dọc, sau đó thu vòng lại từ ngoài vào. Thấy vòng ngoài đỏ thì chạy vào sát chân nó.',
+    'Nó giăng lưới rồi thu vòng từ ngoài vào trong. Vòng ngoài đỏ thì áp sát, vòng trong đỏ thì chạy ngược ra.',
     'Tơ nó nhả nối thành một đường thẳng, chỉ thẳng lên đài đá trên cao.',
   ],
   lo_binh: [
@@ -74,7 +74,7 @@ export const NOTES_KIM_DAN: Record<string, readonly [string, string, string]> = 
   ho_ve: [
     'Hổ đứng hai chân, đeo đao, giữ chân bậc đá lên đài. Đời cha truyền đời con.',
     'Nó giơ đao qua đầu rồi mới bổ. Thấy đao lên thì lách sang tay trái của nó.',
-    'Trên cán đao khắc một dòng chữ mòn: "Không cho lên. Cũng không cho xuống."',
+    'Trên cán đao khắc một dòng chữ mòn: không cho lên, cũng không cho xuống.',
   ],
   thach_tuong: [
     'Tượng đá sáu tay canh khe cửa, mỗi tay một món pháp khí. Đứng lâu tới mức chim làm tổ trong vương miện.',

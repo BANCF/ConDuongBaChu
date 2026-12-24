@@ -23,7 +23,7 @@ import { stepKyNgo } from './ky-ngo';
 import { stepKiep } from './thien-kiep';
 import { rootAt } from './rules';
 import { autoAim, game } from './state';
-import { collide, walkTo, world } from './world';
+import { collide, khiMul, walkTo, world } from './world';
 import { formMul } from './yeu-than';
 import { WAVES } from '../data/foes';
 import { beastFrame, heroFrame, heroPose } from '../render/hero-pose';
@@ -92,7 +92,7 @@ export function stepGame(dt: number) {
     p.shieldHp = 0;
   }
   const worldAggro = game.mode == 'world' && game.foes.some((e) => !e.dead && e.aggro);
-  p.mp = Math.min(100, p.mp + dt * (game.mode == 'fight' || worldAggro ? 11 : 26) * (p.mpMul ?? 1));
+  p.mp = Math.min(100, p.mp + dt * (game.mode == 'fight' || worldAggro ? 11 : 26 * khiMul()) * (p.mpMul ?? 1));
   if (game.mode != 'fight' && game.mode != 'world') {
     p.hp = Math.min(p.max, p.hp + dt * 4);
   }

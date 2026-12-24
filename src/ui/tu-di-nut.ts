@@ -2,7 +2,7 @@
 import { $ } from '../core/env';
 import { on } from '../core/events';
 import { dist } from '../core/math';
-import { checkGateNeed, npcHere } from '../core/packs';
+import { gateDeny, npcHere } from '../core/packs';
 import { game, running } from '../core/state';
 import { firstLine, stopWalk, takeArrived, walkToNpc, walkToPoint, walkToQuest, walkToZone, walking } from '../core/tu-di';
 import { keyLabel } from '../core/tuy-chon';
@@ -76,7 +76,7 @@ export function walkFromMap(at: Point, near: number): boolean {
   for (const g of z.gates) {
     const dest = getZone(g.to);
     // bí cảnh và cổng còn khóa thì chỉ đưa tới trước cổng, bước vào hay không là việc của người chơi
-    const open = !dest?.instance && !g.need?.lenh && !checkGateNeed(g.need);
+    const open = !dest?.instance && !g.need?.lenh && !gateDeny(g);
     offer(g, () => (open ? walkToZone(g.to) : walkToPoint(g, dest?.name ?? 'cổng', 52)));
   }
   if (z.tran) {

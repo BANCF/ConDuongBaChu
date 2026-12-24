@@ -7,7 +7,10 @@ export * from './types-kiep';
 export * from './types-khu';
 export * from './types-nv';
 
-export type RegionId = 'tuyet' | 'truc' | 'viem' | 'dao';
+/** Bốn đại lục, và 'giua' là Hiểm Địa Tứ Lục ở chính giữa: không ai sinh ra ở đó (T35 bước 3) */
+export type RegionId = 'tuyet' | 'truc' | 'viem' | 'dao' | 'giua';
+/** Đại lục chọn được làm quê */
+export type HomeRegion = Exclude<RegionId, 'giua'>;
 export type OriginId = 'tien' | 'ma' | 'yeu';
 export type PathId = 'linh' | 'the' | 'hon';
 export type ElementId = 'kim' | 'moc' | 'thuy' | 'hoa' | 'tho' | 'bang' | 'phong' | 'loi';
@@ -667,6 +670,8 @@ export interface Region {
   dlD: string;
   /** đã dựng thế giới nên chọn được lúc tạo nhân vật */
   mo: boolean;
+  /** vùng hoang: không chọn làm quê được, không có Bí Cảnh Môn, thành lớn hay linh thú canh giữ */
+  hoang?: boolean;
   /** màu ánh sáng nền và màu đèn */
   amb: number;
   lamp: number;

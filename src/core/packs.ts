@@ -1,6 +1,7 @@
 // Bãi quái thế giới mở, bỏ cuộc, hồi bãi, vùng an toàn, qua cổng và tỉnh lại ở thôn (docs/23, docs/24).
 import type { Foe, Need, Pack, Point, Zone, ZoneGate, ZoneId, ZoneNpc } from '../types';
 import { REGIONS } from '../data/regions';
+import { MONG } from '../data/tu-vi';
 import { realmName } from './char-sheet';
 import { prog } from './progress';
 import { playSound } from './audio';
@@ -8,13 +9,14 @@ import { initIcePillars, resetBachHoFight, stepIcePillars } from './bach-ho';
 import { stepTerrain } from './bay';
 import { secretRun } from './bi-canh-goi';
 import { emit } from './events';
+import { WILD_CLOSED, wildClosed } from './giang-ho';
 import { spawnFoe } from './foes';
 import { TAU, clamp, dist, rand } from './math';
 import { inSpan, initPickups, isActive, isDone, potionCap, questOf } from './nhiem-vu';
 import { build, game } from './state';
 import { kiepDeny, kiepRunning } from './thien-kiep';
 import { TRAN_SAFE_R, stepTran } from './truyen-tong';
-import { buildMap, continentOf, currentRegion, getZone, mapObstacles, world } from './world';
+import { buildMap, continentOf, currentRegion, getZone, landRegion, mapObstacles, world } from './world';
 
 export const AGGRO_R = 130;
 export const SLEEP_AGGRO_R = 70;
@@ -131,6 +133,20 @@ export function checkGateNeed(need?: Need): string | null {
     return 'Chưa tới lúc.';
   }
   return null;
+}
+
+/** Lý do cổng này chưa cho qua: điều kiện của cổng, hoặc Hiểm Địa Tứ Lục đang bị chiếm (T35 bước 3) */
+export function gateDeny(g: Pick<ZoneGate, 'to' | 'need'>): string | null {
+  if (wildClosed() && getZone(g.to)?.region == 'giua' && currentRegion() != 'giua') {
+    return WILD_CLOSED;
+  }
+  return checkGateNeed(g.need);
+}
+
+/** Mở bản lưu thì đứng lại chỗ cũ được không. Hiểm Địa Tứ Lục đang bị chiếm thì phải về khu 1 quê nhà. */
+export function canResume(id: ZoneId): boolean {
+  const z = getZone(id);
+  return !!z && !(z.region == 'giua' && wildClosed());
 }
 
 /** Nhân vật này đang có mặt trong khu không (T14) */
@@ -331,6 +347,8 @@ function spawnOneFromPack(pack: Pack, zone: Zone, isRespawn: boolean): Foe | nul
     e.max = e.hp;
     e.at = Math.round(e.at * HIEM.at);
     e.scale = HIEM.exp;
+  } else if (zone.mong) {
+    e.scale = MONG.exp;
   }
   e.born = isRespawn ? (pack.k === 'boss' ? 0.6 : RESPAWN_BORN_T) : 0;
   e.bornDur = e.born || 0.6;
@@ -493,7 +511,8 @@ export function respawnAtVillage(): void {
   p.potions = Math.max(p.potions, potionCap());
   // gục trong bí cảnh thì bị đẩy ra cạnh Bí Cảnh Môn (T28), ngoài ra tỉnh lại ở thôn
   const out = world.zone?.instance ? world.zone.gates[0] : undefined;
-  const land = continentOf(currentRegion());
+  // Hiểm Địa Tứ Lục đã bị chiếm thì không tỉnh lại ở trạm nữa mà về quê
+  const land = continentOf(wildClosed() ? landRegion() : currentRegion());
   const to = out ? out.to : land.home;
   const at = out ? out.at : null;
   const sub = !out ? land.wake : world.zone?.kiep ? 'Thiên Kiếp đánh bật xuống núi' : 'Bị đẩy ra khỏi bí cảnh';
@@ -568,7 +587,7 @@ export function stepPacks(dt: number): void {
   }
   if (insideGate && insideGate.id !== tr.lockGateId && !tr.fade) {
     // sét đang giáng thì cổng xuống núi đóng lại (T03)
-    const blockMsg = kiepRunning() ? 'Thiên Kiếp chưa tan, không ai được xuống núi.' : checkGateNeed(insideGate.need);
+    const blockMsg = kiepRunning() ? 'Thiên Kiếp chưa tan, không ai được xuống núi.' : gateDeny(insideGate);
     if (blockMsg) {
       tr.gateId = null;
       tr.standT = 0;

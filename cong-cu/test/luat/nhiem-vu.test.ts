@@ -122,7 +122,7 @@ describe('bảng nhiệm vụ', () => {
       const f = join(ROOT, `public/assets/nen/${z.bg ?? id}.nuoc.bin`);
       expect(existsSync(f), f).toBe(true);
       WATER_MASK[z.bg ?? id] = new Uint8Array(readFileSync(f));
-      start(z.region);
+      start(z.region == 'giua' ? 'tuyet' : z.region);
       enterZone(id, z.gates[0].id);
       const from = { x: game.p.x, y: game.p.y };
       const all = [...(add.npcs ?? []), ...(add.spots ?? []), ...(add.pickups ?? []), ...(add.packs ?? [])];

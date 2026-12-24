@@ -1,6 +1,6 @@
 // Bảng biển chỉ đường (p/vsign): bấm vào biển để xem tên khu mà mỗi cổng dẫn tới.
 import { $ } from '../core/env';
-import { checkGateNeed } from '../core/packs';
+import { gateDeny } from '../core/packs';
 import { getZone } from '../core/world';
 import type { Point, Zone } from '../types';
 
@@ -10,6 +10,7 @@ const GATE_DIR_LABEL: Record<string, string> = {
   nam: 'Cổng Nam',
   bac: 'Cổng Bắc',
   kiep: 'Đường lên núi',
+  lam: 'Đường vào rừng',
 };
 
 let boxEl: HTMLElement | null = null;
@@ -50,7 +51,7 @@ export function openSignpost(zone: Zone): void {
     const dest = getZone(g.to);
     const dir = GATE_DIR_LABEL[g.id] ?? 'Cổng';
     const destName = dest ? dest.name : g.to;
-    const needMsg = checkGateNeed(g.need);
+    const needMsg = gateDeny(g);
     const li = document.createElement('li');
     const dirEl = document.createElement('b');
     dirEl.textContent = `${dir}: `;

@@ -10,7 +10,7 @@ import { capOf } from './pham-cap';
 import { prog } from './progress';
 import { isCommon } from './rules';
 import { build } from './state';
-import { currentRegion } from './world';
+import { landRegion } from './world';
 import { pushNews } from './tin';
 import { isBookSkill, skillGrade } from './vu-ky';
 
@@ -28,7 +28,7 @@ export interface ShopItem {
 
 /** Quyển này kệ ở đây có bán không, người này đã chép được chưa (T36) */
 const limits = (vung: RegionId | undefined, g: number): Pick<ShopItem, 'xa' | 'cao'> => ({
-  xa: vung && vung != currentRegion() ? vung : undefined,
+  xa: vung && vung != landRegion() ? vung : undefined,
   cao: capOf(g) > 0 && prog.realm < SACH_REALM ? true : undefined,
 });
 /** Sách của đại lục này trước, sách đại lục khác cuối kệ */

@@ -7,7 +7,7 @@ import { enterZone } from '../../src/core/packs';
 import { defaultProgress, setProgress } from '../../src/core/progress';
 import { skillSlots } from '../../src/core/rules';
 import { game } from '../../src/core/state';
-import { QUAI } from '../../src/data/quai';
+import { LORDS } from '../../src/data/chua-vung';
 import { ZONES } from '../../src/data/the-gioi/dai-luc';
 import { castSlot } from '../../src/skills';
 import type { RegionId, WeaponId } from '../../src/types';
@@ -32,7 +32,7 @@ export function fight(
   setProgress({ ...defaultProgress(), realm, stage });
   open({ reg, org: 'tien', path: ['linh', 'the'], root: ['hoa', 'loi'], wp: [w] }, 'world', 7);
   enterZone(zone, ZONES[zone].gates[0].id);
-  const boss = lord ? game.foes.find((e) => e.loai && QUAI[e.loai].elite && e.stage === 4) : null;
+  const boss = lord ? game.foes.find((e) => e.loai && LORDS[e.loai]) : null;
   if (boss) {
     game.foes = [boss];
     game.p.x = boss.x;

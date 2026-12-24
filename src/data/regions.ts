@@ -1,4 +1,4 @@
-// Bốn vùng: cảnh, quái, boss, ánh sáng.
+// Bốn đại lục và Hiểm Địa Tứ Lục: cảnh, quái, boss, ánh sáng.
 import type { Region, RegionId } from '../types';
 
 export const REGIONS: Record<RegionId, Region> = {
@@ -85,5 +85,27 @@ export const REGIONS: Record<RegionId, Region> = {
       da: ['boar', 'Thiết Giáp Trư'],
     },
     boss: ['quy', 'Thương Lãng Huyền Vũ'],
+  },
+  giua: {
+    n: 'Hiểm Địa Tứ Lục',
+    d: 'Đất hoang giữa bốn đại lục',
+    dl: 'Hiểm Địa Tứ Lục',
+    dlD: 'Địa thế hiểm trở, hung thú vô số',
+    mo: false,
+    hoang: true,
+    amb: 0xece4dc,
+    lamp: 0xffb878,
+    p: '#d8cbb8',
+    pk: 'ember',
+    el: 'tho',
+    tree: ['snag', 'snag', 'pine'],
+    deco: ['gravel', 'boulder', 'bones', 'cairn', 'gravel'],
+    land: ['ruins', 'column'],
+    foe: {
+      truc: ['cot_binh', 'Cổ Đạo Cốt Binh'],
+      den: ['phi_yeu', 'Cốt Dực Phi Yêu'],
+      da: ['wolf', 'Thực Cốt Hoang Lang'],
+    },
+    boss: ['atula', 'Lục Tý Thạch Tướng'],
   },
 };

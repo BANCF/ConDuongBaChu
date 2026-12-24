@@ -7,6 +7,7 @@ import { realmName } from './char-sheet';
 import { floatText } from './effects';
 import { emit } from './events';
 import { chuLinhThach } from './gia';
+import { WILD_CLOSED, wildClosed } from './giang-ho';
 import { dist } from './math';
 import { GATE_FADE_T } from './packs';
 import { prog } from './progress';
@@ -40,6 +41,9 @@ export function travelDeny(to: ZoneId): string | null {
   }
   if (!tranKnown(to)) {
     return `Chưa kích hoạt trận ở ${z.name}. Đi bộ tới đó một lần để trận nhớ bạn.`;
+  }
+  if (z.region === 'giua' && world.zone?.region !== 'giua' && wildClosed()) {
+    return WILD_CLOSED;
   }
   if (isCross(to)) {
     const [r, s] = CROSS_NEED;

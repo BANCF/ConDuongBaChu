@@ -5,7 +5,8 @@ import { clamp } from './math';
 import { build } from './state';
 import { QUEST_PLACES } from '../data/nhiem-vu';
 import { REGIONS } from '../data/regions';
-import { CONTINENTS, SECRET_ZONES, ZONES } from '../data/the-gioi/dai-luc';
+import { MONG } from '../data/tu-vi';
+import { LANDS, SECRET_ZONES, ZONES, type Land } from '../data/the-gioi/dai-luc';
 import { PAD_X, PAD_Y, UNIT, toPxX, toPxY, worldPxH, worldPxW } from '../render/view';
 
 /** Tên gốc của vật mang màu riêng từng đại lục: 'p/thome_reu' là nhà 'p/thome' phủ rêu (T24) */
@@ -134,21 +135,27 @@ export function getZone(id: ZoneId): Zone | undefined {
     spots: [...z.spots, ...(q.spots ?? [])],
     pickups: [...z.pickups, ...(q.pickups ?? [])],
     packs: [...z.packs, ...(q.packs ?? [])],
+    doi: q.doi,
   });
 }
 
 /** Đại lục theo mã vùng; đại lục chưa dựng xong thì tạm về Băng Thiên */
-export const continentOf = (reg: RegionId) => CONTINENTS.find((c) => c.region === reg) ?? CONTINENTS[0];
+export const continentOf = (reg: RegionId): Land => LANDS.find((c) => c.region === reg) ?? LANDS[0];
 /** Mọi khu của một đại lục theo thứ tự đi: khu chính, khu phụ, thành lớn, khu Trúc Cơ (T35) */
-export const zonesOfLand = (c: (typeof CONTINENTS)[number]): ZoneId[] => [
+export const zonesOfLand = (c: Land): ZoneId[] => [
   ...c.main,
   ...c.side.map((s) => s.id),
-  c.city,
+  ...(c.city ? [c.city] : []),
   ...c.far,
   c.hiem,
 ];
 
 export const currentRegion = (): RegionId => (world.zone ? world.zone.region : build.reg);
+/** Đại lục dùng cho Bí cảnh lệnh, kệ sách, Vấn Kiếp Đài: ở Hiểm Địa Tứ Lục không có mấy thứ đó nên tính theo quê */
+export const landRegion = (): RegionId => (REGIONS[currentRegion()].hoang ? build.reg : currentRegion());
+
+/** Linh khí nơi đang đứng: đất mỏng thì thiền và hồi linh lực chậm lại */
+export const khiMul = (): number => (world.zone?.mong ? MONG.khi : 1);
 
 export const mapObstacles = () => world.props.filter((q) => q.r && !q.broken);
 

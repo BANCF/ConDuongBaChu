@@ -9,7 +9,8 @@ import { on } from './core/events';
 import { clamp } from './core/math';
 import { build, game, running, setBuild, setHeroName, setRunning, startMode } from './core/state';
 import { stepGame } from './core/step';
-import { getZone, world } from './core/world';
+import { canResume } from './core/packs';
+import { world } from './core/world';
 import { REGIONS } from './data/regions';
 import { drawFrame } from './render/frame';
 import { createScene } from './render/scene';
@@ -163,7 +164,7 @@ function startSavedWorld() {
     setBuild(activeSave.build);
   }
   const w = activeSave?.world;
-  if (w && getZone(w.zone)) {
+  if (w && canResume(w.zone)) {
     startMode('world', w.zone, { x: w.x, y: w.y });
     return;
   }

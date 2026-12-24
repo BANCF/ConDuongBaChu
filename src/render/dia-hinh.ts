@@ -74,6 +74,37 @@ function drawWhirl(b0: TerrainTrap, T: number, still: boolean): void {
   }
 }
 
+/** Tơ nhện Thù Mẫu nhả ra: mười nan, ba vòng, tan dần lúc sắp hết */
+function drawWeb(b: TerrainTrap, left: number): void {
+  const a = 0.75 * Math.min(1, left);
+  gfx.ell(0, '#d8d0e8', b.x, b.y, b.r, b.r * TRAP_FLAT, 0.12 * Math.min(1, left));
+  for (let i = 0; i < 10; i++) {
+    const q = (i * TAU) / 10 + b.x;
+    const c = Math.cos(q) * b.r;
+    const s = Math.sin(q) * b.r * TRAP_FLAT;
+    gfx.line(0, '#eee8fa', b.x, b.y, b.x + c, b.y + s, 1, a);
+    const n = q + TAU / 10;
+    for (const k of [0.36, 0.64, 0.92]) {
+      const x = b.x + Math.cos(n) * b.r * k;
+      const y = b.y + Math.sin(n) * b.r * TRAP_FLAT * k;
+      gfx.line(0, '#eee8fa', b.x + c * k, b.y + s * k, x, y, 1, a * 0.8);
+    }
+  }
+}
+
+/** Lưới vẽ sẵn trên nền: chỉ thêm viền mờ và vài chỗ óng lên cho dễ thấy */
+function drawOldWeb(b: TerrainTrap, T: number, still: boolean): void {
+  gfx.ring(0, '#f0eafc', b.x, b.y, b.r, b.r * TRAP_FLAT, 1.5, 0.3);
+  for (let i = 0; i < 4 && !still; i++) {
+    const k = Math.sin(T * 1.3 + i * 1.7 + b.x);
+    if (k > 0.6) {
+      const q = spot(i, b.y) * TAU;
+      const d = b.r * (0.3 + 0.6 * spot(i, b.x));
+      gfx.glow(b.x + Math.cos(q) * d, b.y + Math.sin(q) * d * TRAP_FLAT, 5, '#ffffff', (k - 0.6) * 1.4);
+    }
+  }
+}
+
 function drawFlame(b: TerrainTrap, T: number): void {
   gfx.ell(0, '#ff6a2a', b.x, b.y, b.r, b.r * TRAP_FLAT, 0.2 + 0.06 * Math.sin(T * 5 + b.x));
   gfx.glow(b.x, b.y, b.r * 0.9, '#ff8a3c', 0.24);
@@ -142,11 +173,14 @@ export function drawTerrain(see: See, T: number, still: boolean): void {
     if (b.k === 'doc') drawPoison(b, T, still);
     else if (b.k === 'lun') drawQuicksand(b, T, still);
     else if (b.k === 'loc') drawWhirl(b, T, still);
+    else if (b.k === 'to') drawOldWeb(b, T, still);
     else drawFlame(b, T);
   }
   for (const b of game.bayTam ?? []) {
     if (b.het <= game.t) continue;
     if (b.k === 'ho') drawPit(b, T, still);
+    else if (b.k === 'to') drawWeb(b, b.het - game.t);
+    else if (b.k === 'doc') drawPoison(b, T, still);
     else drawFlame(b, T);
   }
   if (z.tran && see(z.tran, 120)) {

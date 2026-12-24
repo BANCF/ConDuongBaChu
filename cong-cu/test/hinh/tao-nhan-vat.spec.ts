@@ -58,7 +58,9 @@ for (const s of SCREENS) {
       // màn tạo: không có vũ khí, đại lục chưa dựng thì khóa
       await expect(page.locator('#make')).not.toContainText('Vũ khí');
       for (const [r, v] of Object.entries(REGIONS)) {
-        if (v.mo) await expect(page.locator(`#o-reg-${r}`)).toBeEnabled();
+        // Hiểm Địa Tứ Lục là đất hoang, không hiện trong danh sách quê
+        if (v.hoang) await expect(page.locator(`#o-reg-${r}`)).toHaveCount(0);
+        else if (v.mo) await expect(page.locator(`#o-reg-${r}`)).toBeEnabled();
         else await expect(page.locator(`#o-reg-${r}`)).toBeDisabled();
       }
 

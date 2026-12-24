@@ -133,6 +133,23 @@ describe('T20 đợt 3: dữ liệu quái mới, hình trong atlas và hàm đ�
       'thu_vuong',
       'tram_hon',
       'uyen_chuong',
+      // Hiểm Địa Tứ Lục, Kim Đan (T35 bước 3)
+      'to_thu',
+      'thiet_phong',
+      'kho_moc',
+      'thu_mau',
+      'lo_binh',
+      'phi_yeu',
+      'hoang_lang',
+      'cot_soai',
+      'xa_yeu',
+      'chuong_co',
+      'trach_ngo',
+      'xa_hau',
+      'phung_ve',
+      'khe_anh',
+      'ho_ve',
+      'thach_tuong',
     ];
     expect(Object.keys(QUAI).sort()).toEqual([...keys].sort());
 

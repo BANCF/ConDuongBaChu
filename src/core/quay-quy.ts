@@ -11,7 +11,7 @@ import { gradeColor } from './pham-cap';
 import { addLenh, lenhName, prog, type GearItem } from './progress';
 import { pushNews } from './tin';
 import { addGear, gearDef, makeGear } from './trang-bi';
-import { currentRegion, world } from './world';
+import { landRegion, world } from './world';
 
 /** Món gốc bán được: mọi món trừ vũ khí thợ rèn tặng */
 const goods = (weapon: boolean) => Object.keys(GEAR).filter((b) => !GEAR[b].dau && (GEAR[b].k == 'vuKhi') == weapon);
@@ -55,7 +55,7 @@ export function rareStock(): GearItem[] {
 
 /** Giá một tấm Bí cảnh lệnh của vùng đang đứng, null khi không bán */
 export const lenhOnSale = (): { reg: RegionId; price: number } | null => {
-  const reg = currentRegion();
+  const reg = landRegion();
   return hasSecret(reg) && prog.quay.lenh > 0 ? { reg, price: QUAY.giaLenh } : null;
 };
 

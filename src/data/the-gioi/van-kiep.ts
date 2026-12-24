@@ -1,6 +1,6 @@
 // Vấn Kiếp Đài (T03, docs/12): đài đá trên biển mây, nơi đột phá đại cảnh giới. Nền do cong-cu/hinh/khu_kiep.py vẽ.
 // Mỗi đại lục có một khu riêng dùng chung nền, để cửa ra dẫn về đúng khu 1 của đại lục đó.
-import type { RegionId, Zone, ZoneId } from '../../types';
+import type { HomeRegion, Zone, ZoneId } from '../../types';
 
 const DAI: Omit<Zone, 'id' | 'region' | 'gates'> = {
   name: 'Vấn Kiếp Đài',
@@ -34,7 +34,7 @@ const DAI: Omit<Zone, 'id' | 'region' | 'gates'> = {
   ],
 };
 
-export const KIEP_ZONE_ID: Record<RegionId, ZoneId> = { tuyet: 'vk_tuyet', truc: 'vk_truc', viem: 'vk_viem', dao: 'vk_dao' };
+export const KIEP_ZONE_ID: Record<HomeRegion, ZoneId> = { tuyet: 'vk_tuyet', truc: 'vk_truc', viem: 'vk_viem', dao: 'vk_dao' };
 
 export const KIEP_ZONES: Record<ZoneId, Zone> = {
   vk_tuyet: { ...DAI, id: 'vk_tuyet', region: 'tuyet', gates: [{ id: 'ra', x: 450, y: 612, to: 'bt_thon', at: 'kiep' }] },

@@ -98,7 +98,16 @@
   margin: 0;
   color: #f2c9a8;
   font-size: clamp(14px, 2.4cqw, 22px);
-  pointer-events: none;
+}
+/* tranh nhỏ (điện thoại dọc): năm tên nằm sát nhau, chỉ giữ dòng nhỏ của nơi đang đứng */
+@container (max-width: 520px) {
+  .tg-ten:not(.day) em {
+    display: none;
+  }
+  .tg-ten.hoang {
+    padding: 6px 4px;
+    font-size: 13px;
+  }
 }
 /* tên đất trong truyện trên tranh lớn (T38): chỉ để đọc, không bấm; tranh nhỏ thì cất đi cho khỏi chồng chữ */
 .tg-dat {
