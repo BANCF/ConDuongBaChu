@@ -9,6 +9,8 @@ import { getZone, world } from '../core/world';
 import { NPCS } from '../data/the-gioi/nguoi';
 import { getNpcLivePosition } from './dan-lang';
 import { cam, dpr, toPxX, toPxY, zoom } from './view';
+import { placeLabel, type LabelBox } from './xep-ten';
+import type { Foe } from '../types';
 
 export const NPC_NAME_RANGE = 160;
 
@@ -22,14 +24,80 @@ export const initText = () => {
   textCtx = textCanvas.getContext('2d');
 };
 
+/** Chỗ đã có chữ trong khung hình này */
+let taken: LabelBox[] = [];
+const widths = new Map<string, number>();
+
+/** Bề rộng chữ, nhớ lại vì mỗi khung hình đều hỏi; phông tải xong thì đo lại */
+function widthOf(text: string, font: string): number {
+  const key = `${document.fonts?.status ?? ''}${font}${text}`;
+  let w = widths.get(key);
+  if (w === undefined) {
+    if (widths.size > 400) {
+      widths.clear();
+    }
+    w = textCtx.measureText(text).width;
+    widths.set(key, w);
+  }
+  return w;
+}
+
+interface NameStyle {
+  color: string;
+  size?: number;
+  weight?: number;
+  alpha?: number;
+  /** được nhích lên mấy dòng khi vướng chữ khác */
+  lift?: number;
+}
+
+/** Vẽ một dòng tên phía trên một chỗ trong khu. Vướng tên đã vẽ trước thì nhích lên hoặc thôi. */
+function drawName(text: string, wx: number, wy: number, o: NameStyle) {
+  const size = Math.round((o.size ?? 14) * dpr);
+  textCtx.font = `${o.weight ?? 700} ${size}px "Be Vietnam Pro",system-ui,sans-serif`;
+  const x = (toPxX(wx) - cam.sx) * zoom;
+  const y = (toPxY(wy) - cam.sy) * zoom;
+  const at = placeLabel(taken, { x, y, w: widthOf(text, textCtx.font), h: size }, o.lift);
+  if (!at) {
+    return;
+  }
+  textCtx.globalAlpha = o.alpha ?? 0.96;
+  textCtx.strokeText(text, at.x, at.y);
+  textCtx.fillStyle = o.color;
+  textCtx.fillText(text, at.x, at.y);
+}
+
+/** Tên khu hiện giữa màn vài giây lúc vừa vào: giữ chỗ cho nó, tên người bên dưới tạm ẩn */
+function reserveBanner() {
+  if (!((game.zoneBanner?.t ?? 0) > 0 || (game.zoneNotice?.t ?? 0) > 0)) {
+    return;
+  }
+  const range = document.createRange();
+  range.selectNodeContents($('#mid'));
+  const r = range.getBoundingClientRect();
+  if (r.width) {
+    taken.push({ x: (r.left + r.width / 2) * dpr, y: r.bottom * dpr, w: r.width * dpr, h: r.height * dpr });
+  }
+}
+
 export function drawText() {
   textCtx.clearRect(0, 0, textCanvas.width, textCanvas.height);
   textCtx.textAlign = 'center';
   textCtx.lineJoin = 'round';
   if (game.mode === 'world' && world.zone) {
-    textCtx.font = `700 ${Math.round(14 * dpr)}px "Be Vietnam Pro",system-ui,sans-serif`;
+    taken = [];
     textCtx.lineWidth = 4 * dpr;
     textCtx.strokeStyle = '#140f1e';
+    reserveBanner();
+    // Tên màu vàng trên đầu nhân vật có tên khi người chơi đứng trong 160 đơn vị (docs/30), gần trước xa sau
+    const near = (world.zone.npcs ?? [])
+      .filter(npcHere)
+      .map((npc) => ({ npc, pos: getNpcLivePosition(npc) }))
+      .filter((n) => dist(game.p, n.pos) <= NPC_NAME_RANGE)
+      .sort((a, b) => dist(game.p, a.pos) - dist(game.p, b.pos));
+    for (const { npc, pos } of near) {
+      drawName(npc.name ?? NPCS[npc.id]?.name ?? npc.id, pos.x, pos.y - 31, { color: '#ffd84a' });
+    }
     for (const g of world.zone.gates) {
       // đứng ngay dưới cổng đá thì tên cổng đè tên người, bỏ đi
       if (dist(game.p, g) > 240 || (g.need?.kiep && dist(game.p, g) < 26)) {
@@ -41,41 +109,13 @@ export function drawText() {
       }
       // trong bí cảnh: cửa ra ghi rõ là bỏ cuộc, đặt dưới chân để không đè tên nhân vật (T28)
       const inSecret = !!world.zone.instance;
-      const x = (toPxX(g.x) - cam.sx) * zoom;
-      const y = (toPxY(g.y + (inSecret ? 22 : -26)) - cam.sy) * zoom;
       const label = world.zone.kiep ? 'Xuống núi' : inSecret ? 'Cửa ra (bỏ cuộc)' : `→ ${dest.name}`;
-      textCtx.globalAlpha = 0.92;
-      textCtx.strokeText(label, x, y);
-      textCtx.fillStyle = '#dff7ff';
-      textCtx.fillText(label, x, y);
+      drawName(label, g.x, g.y + (inSecret ? 22 : -26), { color: '#dff7ff', alpha: 0.92 });
     }
     for (const pr of world.zone.props) {
-      if (pr.f !== 'p/vsign' || dist(game.p, pr) > 120) {
-        continue;
+      if (pr.f === 'p/vsign' && dist(game.p, pr) <= 120) {
+        drawName('Biển chỉ đường', pr.x, pr.y - 26, { color: '#f3ead8', alpha: 0.9 });
       }
-      const x = (toPxX(pr.x) - cam.sx) * zoom;
-      const y = (toPxY(pr.y - 26) - cam.sy) * zoom;
-      textCtx.globalAlpha = 0.9;
-      textCtx.strokeText('Biển chỉ đường', x, y);
-      textCtx.fillStyle = '#f3ead8';
-      textCtx.fillText('Biển chỉ đường', x, y);
-    }
-    // Tên màu vàng trên đầu nhân vật có tên khi người chơi đứng trong 160 đơn vị (docs/30)
-    for (const npc of world.zone.npcs ?? []) {
-      if (!npcHere(npc)) {
-        continue;
-      }
-      const pos = getNpcLivePosition(npc);
-      if (dist(game.p, pos) > NPC_NAME_RANGE) {
-        continue;
-      }
-      const name = npc.name ?? NPCS[npc.id]?.name ?? npc.id;
-      const x = (toPxX(pos.x) - cam.sx) * zoom;
-      const y = (toPxY(pos.y - 31) - cam.sy) * zoom;
-      textCtx.globalAlpha = 0.96;
-      textCtx.strokeText(name, x, y);
-      textCtx.fillStyle = '#ffd84a';
-      textCtx.fillText(name, x, y);
     }
     // Dấu chấm than trên đầu người đang có việc cho mình
     textCtx.font = `800 ${Math.round(24 * dpr)}px "Be Vietnam Pro",system-ui,sans-serif`;
@@ -91,61 +131,11 @@ export function drawText() {
       textCtx.fillStyle = c == '?' ? '#ffd84a' : '#7dff8a';
       textCtx.fillText(c, x, y);
     }
-    textCtx.font = `700 ${Math.round(14 * dpr)}px "Be Vietnam Pro",system-ui,sans-serif`;
-    // Đạo hiệu trên đầu nhân vật của mình
+    // Đạo hiệu của mình: đứng sát ai thì nhường chỗ cho tên người đó
     if (heroName && !game.over) {
-      const x = (toPxX(game.p.x) - cam.sx) * zoom;
-      const y = (toPxY(game.p.y - 31) - cam.sy) * zoom;
-      textCtx.globalAlpha = 0.92;
-      textCtx.strokeText(heroName, x, y);
-      textCtx.fillStyle = '#ffffff';
-      textCtx.fillText(heroName, x, y);
+      drawName(heroName, game.p.x, game.p.y - 31, { color: '#ffffff', alpha: 0.92 });
     }
-    // Tên quái mở rộng / đầu đàn (lấy từ src/data/quai.ts) và chữ "Choáng" trên đầu Bạch Hổ khi húc cột
-    // Mỗi loại quái thường chỉ hiện tên cho con gần nhất (trừ đầu đàn và con đang mất máu) để chữ không chồng rối
-    const shownNormalName = new Set<string>();
-    const nearFoes = game.foes
-      .filter((e) => !e.dead && e.k !== 'coc' && e.born <= 0)
-      .sort((a, b) => dist(game.p, a) - dist(game.p, b));
-    for (const e of nearFoes) {
-      if (e.loai === 'bach_ho' && (e.pillarStun ?? 0) > 0) {
-        const x = (toPxX(e.x) - cam.sx) * zoom;
-        const y = (toPxY(e.y - headHeight(e) - 10) - cam.sy) * zoom;
-        textCtx.font = `800 ${Math.round(18 * dpr)}px "Be Vietnam Pro",system-ui,sans-serif`;
-        textCtx.globalAlpha = 0.98;
-        textCtx.strokeText('Choáng', x, y);
-        textCtx.fillStyle = '#ffe07a';
-        textCtx.fillText('Choáng', x, y);
-        textCtx.font = `700 ${Math.round(14 * dpr)}px "Be Vietnam Pro",system-ui,sans-serif`;
-        continue;
-      }
-      if (e.k === 'boss') {
-        continue;
-      }
-      // Tên và cảnh giới hiện khi quái để ý mình hoặc bị đánh trúng; tinh anh luôn hiện (docs/11)
-      const isElite = foeClass(e) === 'tinhAnh';
-      const maxD = isElite ? 220 : 140;
-      if (!isElite && e.hp >= e.max && !e.aggro) {
-        continue;
-      }
-      if (dist(game.p, e) > maxD) {
-        continue;
-      }
-      const name = foeDisplayName(e);
-      if (!isElite && e.hp >= e.max && shownNormalName.has(name)) {
-        continue;
-      }
-      shownNormalName.add(name);
-      const x = (toPxX(e.x) - cam.sx) * zoom;
-      const y = (toPxY(e.y - headHeight(e) - 8) - cam.sy) * zoom;
-      const tag = foeTag(e);
-      const label = game.mode === 'world' ? `${name} · ${tag.realm}` : name;
-      textCtx.font = `${isElite ? 800 : 600} ${Math.round((isElite ? 14 : 13) * dpr)}px "Be Vietnam Pro",system-ui,sans-serif`;
-      textCtx.globalAlpha = isElite ? 0.96 : 0.9;
-      textCtx.strokeText(label, x, y);
-      textCtx.fillStyle = tag.color;
-      textCtx.fillText(label, x, y);
-    }
+    drawFoeNames();
     textCtx.globalAlpha = 1;
   }
   for (const t of game.texts) {
@@ -165,4 +155,42 @@ export function drawText() {
     textCtx.fillText(t.s, x, y);
   }
   textCtx.globalAlpha = 1;
+}
+
+/**
+ * Tên và cảnh giới trên đầu quái: hiện khi quái để ý mình hoặc bị đánh trúng; tinh anh luôn hiện (docs/11).
+ * Tinh anh trước, rồi con gần trước. Mỗi loại chỉ ghi tên một con, trừ con đang mất máu; hết chỗ thì thôi.
+ */
+function drawFoeNames() {
+  const rank = (e: Foe) => (foeClass(e) === 'tinhAnh' ? 0 : 1);
+  const foes = game.foes
+    .filter((e) => !e.dead && e.k !== 'coc' && e.born <= 0)
+    .sort((a, b) => rank(a) - rank(b) || dist(game.p, a) - dist(game.p, b));
+  const named = new Set<string>();
+  for (const e of foes) {
+    if (e.loai === 'bach_ho' && (e.pillarStun ?? 0) > 0) {
+      drawName('Choáng', e.x, e.y - headHeight(e) - 10, { color: '#ffe07a', size: 18, weight: 800, alpha: 0.98, lift: 1 });
+      continue;
+    }
+    if (e.k === 'boss') {
+      continue;
+    }
+    const isElite = rank(e) === 0;
+    if ((!isElite && e.hp >= e.max && !e.aggro) || dist(game.p, e) > (isElite ? 220 : 140)) {
+      continue;
+    }
+    const name = foeDisplayName(e);
+    if (!isElite && e.hp >= e.max && named.has(name)) {
+      continue;
+    }
+    named.add(name);
+    const tag = foeTag(e);
+    drawName(game.mode === 'world' ? `${name} · ${tag.realm}` : name, e.x, e.y - headHeight(e) - 8, {
+      color: tag.color,
+      size: isElite ? 14 : 13,
+      weight: isElite ? 800 : 600,
+      alpha: isElite ? 0.96 : 0.9,
+      lift: 1,
+    });
+  }
 }
