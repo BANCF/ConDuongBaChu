@@ -85,6 +85,8 @@ Quái thêm ở Băng Thiên từ việc [T20](30-viec-T20-map-song-dong.md), đ
 
 Khu phụ của mỗi đại lục (T24, [32](32-mo-rong-the-gioi.md)), đều Tự đặt: Hàn Vụ Lâm, Mê Vụ Chiểu, Phong Thực Thạch Lâm, Lưu Huỳnh Tiêu Đảo.
 
+Đan dược bán ở Đa Bảo Các từ việc [T34](38-viec-T32-kinh-te.md), đều Tự đặt: Hồi Xuân Đan, Thanh Linh Đan, Tật Phong Đan, Bạo Linh Đan, Thạch Phu Đan, Tụ Linh Đan.
+
 Quái thêm ở U Nguyên từ việc [T24](40-viec-T24-map-dai-luc.md), đều Tự đặt: Trúc Ảnh Linh Hồ, Thanh Phong Đường Lang Vương, Bích Lân Ngô Công, Cổ Mộc Yêu, Vụ Chiểu U Hồn, Trạch Lâm Nê Viên.
 
 Quái thêm ở Hoàng Sa, đều Tự đặt: Sa Mạc Cuồng Lang, Xích Giáp Hạt Vương, Cổ Thành Thạch Vệ, Trầm Sa Thi Binh, Phong Thực Sa Yêu.

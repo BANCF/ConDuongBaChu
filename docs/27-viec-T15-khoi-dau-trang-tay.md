@@ -6,7 +6,7 @@ Cần T08 xong trước. Đọc [23](23-the-gioi.md).
 
 Nhân vật mới chỉ có đại lục, xuất thân, đại đạo, linh căn. Không vũ khí, không chiêu, không bình. Mọi thứ mở dần bằng nhiệm vụ và tu vi.
 
-**Từ 24/12/2026:** chiêu mở bằng thuần thục vũ khí theo T29 ([35](35-viec-T29-vu-ky-cong-phap.md)), không theo bảng nhiệm vụ dưới. Ô chiêu chưa mở vẫn hiện, có khóa. Nhiệm vụ vẫn dùng để tặng vũ khí thứ hai.
+**Từ 24/12/2026:** chiêu mở bằng thuần thục vũ khí theo T29 ([35](35-viec-T29-vu-ky-cong-phap.md)), không theo bảng nhiệm vụ dưới. Ô chiêu chưa mở vẫn hiện, có khóa. Ô vũ khí thứ hai mở ở Luyện Khí Hậu kỳ, món lắp vào mua ở Đa Bảo Các, nhặt hoặc rèn (T34, [38](38-viec-T32-kinh-te.md) mục 10).
 
 | Kết quả nộp | Đặt ở | Quy cách |
 | --- | --- | --- |

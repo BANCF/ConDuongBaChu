@@ -114,21 +114,34 @@ Từ nút chữ to giữa màn thành ô hoa sen 46 điểm ảnh ngay cuối th
 - ✔ Kiếm không hơn trung bình năm món kia quá 20%.
 - [ ] Thầy chơi thử, duyệt nhịp kiếm linh thạch và giá.
 
-## 10. Hướng tiếp: Đa Bảo Các mua bán mọi thứ (T34)
+## 10. Đa Bảo Các mua bán mọi thứ (T34, đã làm 24/12/2026)
 
-Thầy giao ngày 24/12/2026: vũ khí mới chỉ có rèn, chưa có chỗ mua; sau này Đa Bảo Các mua và bán tất cả mọi thứ. Phần dưới là đề xuất, chưa làm.
+Thầy giao: vũ khí mới chỉ có rèn, chưa có chỗ mua; Đa Bảo Các mua và bán tất cả mọi thứ. Cả bốn đại lục đều có quầy như nhau.
 
-| Hàng | Bán ra hiện nay | Khi làm T34 |
+| Quầy | Có gì | Giá bán ra |
 | --- | --- | --- |
-| Vũ khí | Không | Đủ mọi loại vũ khí đã mở, Sơ và Trung phẩm luôn có; Thượng phẩm vài món mỗi lượt hàng |
-| Trang bị | Không | Như vũ khí, bảy ô còn lại |
-| Cực phẩm | Không | Không bán, để phần này cho trùm, rương và tinh luyện |
-| Yêu cốt, tinh thạch, món luyện mạch | Có | Giữ |
-| Đan dược | Chưa có món này trong game | Thêm khi có đan dược |
-| Công pháp, vũ kỹ | Tàng Kinh Các bán | Vẫn mua ở Tàng Kinh Các; Đa Bảo Các chỉ có quyển hiếm theo lượt hàng |
+| Vũ khí | 12 món Sơ phẩm, đủ sáu loại, lúc nào cũng có, không dòng phụ | Giá gốc trang bị (40) |
+| Trang bị | 18 món Sơ phẩm, đủ các ô, lúc nào cũng có | Giá gốc trang bị (40) |
+| Hàng quý | 12 món Trung và Thượng phẩm, mỗi món một chiếc, 5 món đầu là vũ khí, khoảng 30% là Thượng phẩm; một tấm Bí cảnh lệnh ở đại lục có bí cảnh | Giá gốc theo phẩm; lệnh 300 |
+| Đan dược | Sáu loại, xem dưới | 15 tới 120 |
+| Nguyên liệu | Yêu cốt, tinh thạch, món luyện mạch | Như mục 5 |
 
-- Giá bán ra bằng giá gốc `GIA_GOC.trangBi`, mua vào vẫn 25%. Món bán ở quầy không có dòng phụ đẹp sẵn: dòng phụ gieo lúc nhập hàng và người mua xem được trước khi trả tiền.
-- Hàng đổi lượt theo số quái đã hạ hoặc số lần qua bí cảnh, không theo giờ thật, để người chơi không phải canh giờ.
-- Phải qua `luat/da-bao.test.ts`: mua về rồi bán, phân giải, tinh luyện, cường hóa đều không được lời. Mua năm món Sơ phẩm (200) rồi tinh luyện là chỗ dễ lọt nhất.
+- **Cực phẩm không bán**, để phần này cho trùm, rương và tinh luyện.
+- **Đổi hàng quý** sau mỗi 80 yêu thú hạ được, không theo giờ thật. Đổi khi ghé xem, nên không có hàng nào biến mất trước mắt. Dòng phụ gieo lúc nhập hàng, xem được trước khi trả tiền.
+- **Ô vũ khí phụ mở từ Luyện Khí Hậu kỳ.** Trước T34 nhân vật mới không có cách nào lấy món thứ hai. Mua, nhặt hay rèn được món khác loại với món đang cầm thì lắp vào ô phụ, đổi bằng phím Q. Chưa tới Hậu kỳ thì món đó hiện mờ trên quầy, vẫn mua để dành được.
+- Trang trái ghi thẳng thuộc tính món và chênh lệch so với món đang mặc, vì điện thoại không có chuột để mở bảng.
+- Sách vẫn mua ở Tàng Kinh Các. Quyển hiếm theo lượt hàng để tới T36.
 - Vẫn không làm chợ giữa người chơi.
-- Nhân vật mới hiện chỉ có một vũ khí thợ rèn tặng, chưa có cách nào lấy món thứ hai ([27](27-viec-T15-khoi-dau-trang-tay.md) để ở nhiệm vụ lúc Viên mãn). Khi bán vũ khí phải quyết luôn: mua loại vũ khí khác có mở được ô thứ hai không.
+
+**Đan dược** (`src/data/dan-duoc.ts`, tên Tự đặt). Uống trong Túi đồ. Mỗi loại một viên ngấm một lúc, uống thêm viên cùng loại thì tính lại từ đầu, không cộng dồn. Bán lại 25% giá.
+
+| Đan | Tác dụng | Giá |
+| --- | --- | --- |
+| Hồi Xuân Đan | Hồi 30% sinh lực, phím H tự uống khi bình cạn | 15 |
+| Thanh Linh Đan | Linh lực hồi nhanh thêm 30%, 5 phút | 40 |
+| Tật Phong Đan | Chạy nhanh thêm 10%, 5 phút | 50 |
+| Bạo Linh Đan | Công tăng 10%, 5 phút | 80 |
+| Thạch Phu Đan | Thủ tăng 15%, sinh lực tăng 8%, 5 phút | 80 |
+| Tụ Linh Đan | Tu vi từ yêu thú tăng 20%, 10 phút | 120 |
+
+Bản lưu version 9: `dan` số viên đang có, `danT` giây còn ngấm, `quay` lượt hàng hiện tại. `luat/quay-quy.test.ts` giữ các luật: không vòng nào mua rồi bán, phân giải hay tinh luyện mà có lời; túi đầy thì không mua được; tải lại trang hàng quý vẫn y nguyên.
