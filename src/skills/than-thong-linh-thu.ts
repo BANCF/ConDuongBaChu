@@ -4,6 +4,7 @@ import { burstFx, clawFx, ringFx, spikeFx } from '../combat/fx';
 import { playVfx } from '../combat/vfx';
 import { playSound } from '../core/audio';
 import { BODY_Y } from '../core/constants';
+import { addShield } from '../core/damage';
 import { addFx, later, shakeScreen } from '../core/effects';
 import { TAU, clamp, rand } from '../core/math';
 import { game } from '../core/state';
@@ -168,5 +169,50 @@ export const BEAST_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
       playSound('fireball', 0.85, 0.4);
     });
     playSound('boss_roar', 1.6, 0.22);
+  },
+
+  huyen_vu(v) {
+    const p = game.p;
+    const x = p.x;
+    const y = p.y;
+    addShield(p.max * 0.12, 4);
+    // mai Huyền Vũ chụp lên người rồi mờ dần
+    addFx({
+      l: 0.95,
+      draw() {
+        const k = clamp(this.t / 0.18, 0, 1);
+        const a = Math.min(1, this.t * 10) * clamp((0.95 - this.t) * 3.4, 0, 1);
+        drawSprite('b/huyen_vu/1', p.x, p.y + 13, { s: 0.46 + (1 - k) * 0.22, a: 0.62 * a, t: '#a8e4ff', d: DEPTH_TOP + 5 });
+        for (let i = 0; i < 6; i++) {
+          const w = (i * TAU) / 6 + this.t * 0.9;
+          const u = ((i + 1) * TAU) / 6 + this.t * 0.9;
+          const X = p.x + Math.cos(w) * 36;
+          const Y = p.y - 6 + Math.sin(w) * 24;
+          gfx.line(1, '#a8e4ff', X, Y, p.x + Math.cos(u) * 36, p.y - 6 + Math.sin(u) * 24, 2, 0.7 * a);
+        }
+        gfx.light(p.x, p.y - 10, 86, '#7ad0ff', 0.42 * a);
+      },
+    });
+    // ba lớp sóng dội ra, mỗi con chỉ dính một lần
+    const hitSet = new Set<Foe>();
+    [44, 74, 104].forEach((r, i) => {
+      later(0.08 + i * 0.12, () => {
+        ringFx(x, y, r, '#7ad0ff', 0.42, 0);
+        const m = 6 + i * 3;
+        for (let j = 0; j < m; j++) {
+          const w = (j * TAU) / m + i * 0.4;
+          burstFx(x + Math.cos(w) * r * 0.82, y + Math.sin(w) * r * 0.62, 15 + i * 2, 'thuy');
+        }
+        for (const e of foesIn(x, y, r)) {
+          if (!hitSet.has(e)) {
+            hitSet.add(e);
+            hurt(e, v, 'thuy', { a: Math.atan2(e.y - y, e.x - x), knockback: 190 });
+          }
+        }
+      });
+    });
+    shakeScreen(5);
+    playSound('parry', 0.6, 0.4);
+    playSound('magic_hit', 0.65, 0.35);
   },
 };

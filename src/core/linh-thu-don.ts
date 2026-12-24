@@ -362,19 +362,19 @@ export const MOVES: Record<BeastMove, (e: Foe, k: BeastKit, phase: number) => vo
 
   lon(e, k, phase) {
     // rụt vào mai rồi lăn nhiều lượt, lượt sau nhắm lại chỗ người vừa né tới
-    const n = Math.min(4, phase + 1);
+    const n = Math.min(3, phase + 1);
     const gen = e.fightGen;
     e.st = 'win';
-    e.t = 0.3 + n * 1.02;
+    e.t = 0.3 + n * 1.25;
     for (let i = 0; i < n; i++) {
-      later(i * 1.02, () => {
+      later(i * 1.25, () => {
         if (e.dead || e.fightGen !== gen) return;
         const a = angleTo(e, game.p);
         const x0 = e.x;
         const y0 = e.y;
         const len = Math.min(toEdge(x0, y0, a, 34), 250);
         e.a = a;
-        warnStrike(e, { kind: 'line', x: x0, y: y0, r: 32, a, len, halfW: 32 }, i ? 0.72 : 0.95, 1, () => {
+        warnStrike(e, { kind: 'line', x: x0, y: y0, r: 32, a, len, halfW: 32 }, 0.95, 1, () => {
           e.strikeT = 0.32;
           for (let j = 1; j <= 7; j++) {
             later(0.26 * (j / 7), () => {

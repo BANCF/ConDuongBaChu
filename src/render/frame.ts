@@ -307,8 +307,8 @@ export function drawFrame() {
     }
   }
 
-  // nền sáng (tuyết, cát): hạ đèn kẻo cháy trắng
-  const snowWorld = game.mode === 'world' && (r.pk === 'snow' || r.pk === 'ember') && !darkZone;
+  // nền sáng (tuyết, cát, bãi biển): hạ đèn kẻo cháy trắng
+  const snowWorld = game.mode === 'world' && r.pk !== 'leaf' && !darkZone;
   if (darkZone) {
     gfx.light(p.x, p.y - 8, 120, 0xfff0d8, 2.2 * darkK);
     gfx.glow(p.x, p.y - 10, 24, 0xffe4b8, 0.2);

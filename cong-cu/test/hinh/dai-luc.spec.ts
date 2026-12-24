@@ -17,6 +17,13 @@ const LANDS = [
     zones: ['hs_tran', 'hs_coc', 'hs_thanh', 'hs_dai', 'hs_thach'],
     beast: 'chu_tuoc',
   },
+  {
+    reg: 'dao',
+    home: 'hc_thon',
+    far: 'hc_loan',
+    zones: ['hc_thon', 'hc_van', 'hc_loan', 'hc_tieu', 'hc_dao'],
+    beast: 'huyen_vu',
+  },
 ];
 
 const heroOf = (reg: string, home: string) =>
@@ -30,7 +37,9 @@ const heroOf = (reg: string, home: string) =>
 async function goZone(page: Page, zone: string) {
   await page.evaluate((z) => (window as any).T.enterZone(z, null), zone);
   await page.waitForFunction((z) => (window as any).T.world.zone.id === z && !(window as any).T.game.travel?.loading, zone);
-  await page.waitForTimeout(500);
+  // chờ màn sáng hẳn rồi mới chụp
+  await page.waitForFunction(() => document.querySelector<HTMLElement>('#fade')?.hidden !== false);
+  await page.waitForTimeout(300);
 }
 
 /** Đặt nhân vật vào giữa Truyền Tống Trận của khu đang đứng */
@@ -118,7 +127,7 @@ for (const land of LANDS) {
         const b = G.game.foes.find((e: any) => e.loai === id);
         let zones = 0;
         for (let i = 0; i < 900 && !zones; i++) {
-          G.game.p.inv = 9;
+          G.game.p.invulnT = 9;
           G.game.p.x = b.x + 30;
           G.game.p.y = b.y + 46;
           G.stepGame(1 / 60);

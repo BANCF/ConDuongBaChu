@@ -50,4 +50,16 @@ export const BEASTS: Record<string, BeastKit> = {
       ['niet', 'lao', 'mua', 'hang', 'hoi'],
     ],
   },
+  huyen_vu: {
+    el: 'thuy',
+    c: '#7ad0ff',
+    cry: ['Huyền Vũ rung mai', 'Thương Lãng cuộn trời'],
+    xoay: 'Thương Lãng Cuốn Thủy',
+    near: 'quay',
+    moves: [
+      ['lon', 'hang', 'hoi', 'dan'],
+      ['dam', 'lon', 'hang', 'hoi', 'dan'],
+      ['xoay', 'dam', 'lon', 'hang', 'hoi'],
+    ],
+  },
 };

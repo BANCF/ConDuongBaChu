@@ -1,6 +1,7 @@
 // Bảng các đại lục đã mở: khu nào thuộc đâu, bắt đầu ở đâu, linh thú nào canh giữ (T24, docs/40). Chỉ dữ liệu.
 import type { RegionId, Zone, ZoneId } from '../../types';
 import { BANG_THIEN_SECRET_ZONES, BANG_THIEN_SIDE_ZONE_IDS, BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from './bang-thien/khu';
+import { HAI_CHAU_ZONES } from './hai-chau/khu';
 import { HOANG_SA_ZONES } from './hoang-sa/khu';
 import { U_NGUYEN_ZONES } from './u-nguyen/khu';
 
@@ -19,7 +20,7 @@ export interface Continent {
 }
 
 /** Mọi khu đi lại được, trừ bí cảnh */
-export const ZONES: Record<ZoneId, Zone> = { ...BANG_THIEN_ZONES, ...U_NGUYEN_ZONES, ...HOANG_SA_ZONES };
+export const ZONES: Record<ZoneId, Zone> = { ...BANG_THIEN_ZONES, ...U_NGUYEN_ZONES, ...HOANG_SA_ZONES, ...HAI_CHAU_ZONES };
 
 export const SECRET_ZONES: Record<ZoneId, Zone> = { ...BANG_THIEN_SECRET_ZONES };
 
@@ -48,5 +49,13 @@ export const CONTINENTS: Continent[] = [
     side: [{ id: 'hs_thach', from: 'hs_coc' }],
     wake: 'Tỉnh lại bên hồ Nguyệt Tuyền',
     beast: 'Xích Sa Chu Tước',
+  },
+  {
+    region: 'dao',
+    home: 'hc_thon',
+    main: ['hc_thon', 'hc_van', 'hc_loan', 'hc_tieu'],
+    side: [{ id: 'hc_dao', from: 'hc_loan' }],
+    wake: 'Sóng đưa về bãi Vọng Triều',
+    beast: 'Thương Lãng Huyền Vũ',
   },
 ];

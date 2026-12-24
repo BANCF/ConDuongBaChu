@@ -299,10 +299,10 @@ class Khu:
     def _ve_bien(s, bo):
         wm, a, r = s.wm, s.a, s.mau
         # khoảng cách xa bờ tính ở cỡ 1/4 cho nhanh
-        q = tn.edt(wm[::4, ::4], 40) * 4
-        far = np.array(Image.fromarray(q.astype("float32")).resize((s.W, s.H), Image.BILINEAR))
+        xa = lambda m, d: np.array(Image.fromarray((tn.edt(m[::4, ::4], d) * 4).astype("float32")).resize((s.W, s.H), Image.BILINEAR))
+        far = xa(wm, 40)
         near = tn.edt(wm, 14)
-        di = tn.edt(~wm)
+        di = np.minimum(tn.edt(~wm, 8) + (tn.edt(~wm, 8) >= 8) * 999, np.maximum(xa(~wm, int(bo / 2) + 4), 7))  # sát mép tính kỹ, xa mép tính ở cỡ 1/4
         B = np.array([hx(x) for x in r["bai"]])  # bãi cát: khô, giữa, ướt
         lim = bo + (s.n3 - 0.5) * bo * 0.9 + (s.n2 - 0.5) * bo * 0.8
         sand = (~wm) & (di < lim)

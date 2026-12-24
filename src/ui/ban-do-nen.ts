@@ -279,6 +279,9 @@ function shortGateLabel(ctx: CanvasRenderingContext2D, fullName: string, maxWidt
   return fullName;
 }
 
+/** Khung chữ đã đặt trên bản đồ nhỏ: tâm dọc y, từ x rộng w, cao h */
+type LabelBox = { x: number; y: number; w: number; h: number };
+
 function drawEdgeGatePointer(
   ctx: CanvasRenderingContext2D,
   gx: number,
@@ -287,6 +290,7 @@ function drawEdgeGatePointer(
   ch: number,
   color: string,
   destName: string,
+  taken: LabelBox[],
   fonts?: number[],
 ): void {
   const cx = cw / 2;
@@ -344,6 +348,11 @@ function drawEdgeGatePointer(
   }
   lx = Math.max(pad, Math.min(cw - pad - tw, lx));
   ly = Math.max(10, Math.min(ch - 10, ly));
+  // hai cổng ngang hàng, hay tên dài chạm mũi tên người chơi: nhích chữ lên xuống tới chỗ trống
+  const hit = (y: number) => taken.some((b) => lx < b.x + b.w && lx + tw > b.x && Math.abs(y - b.y) < (b.h + 14) / 2);
+  const free = [0, -15, 15, -30, 30].map((o) => ly + o).find((y) => y >= 10 && y <= ch - 10 && !hit(y));
+  ly = free ?? ly;
+  taken.push({ x: lx - 2, y: ly, w: tw + 4, h: 14 });
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 3;
@@ -445,6 +454,7 @@ export function drawMapDots(
   }
 
   // 5. Cổng (thoi xanh; ngoài tầm nhìn bản đồ nhỏ thì mũi tên ở mép kèm tên khu)
+  const taken: LabelBox[] = [{ x: tr.cw / 2 - 7, y: tr.ch / 2, w: 14, h: 12 }];
   for (const gate of zone.gates) {
     const mx = tr.toX(gate.x);
     const my = tr.toY(gate.y);
@@ -456,7 +466,7 @@ export function drawMapDots(
       drawGateDiamond(ctx, mx, my, half, col);
     } else if (opts.edgeGates) {
       const destName = opts.getZoneName ? opts.getZoneName(gate.to) : gate.to;
-      drawEdgeGatePointer(ctx, mx, my, tr.cw, tr.ch, col, destName, opts.fontsOut);
+      drawEdgeGatePointer(ctx, mx, my, tr.cw, tr.ch, col, destName, taken, opts.fontsOut);
     }
     records.push({ kind: 'gate', id: gate.id, x: gate.x, y: gate.y, mx, my, color: col, radius: half, inView: inside });
   }

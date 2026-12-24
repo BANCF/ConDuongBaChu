@@ -72,6 +72,11 @@ describe('T20 đợt 3: dữ liệu quái mới, hình trong atlas và hàm đ�
       'sa_thi',
       'sa_yeu',
       'chu_tuoc',
+      'chuong_vuong',
+      'thuy_kinh',
+      'dung_nham',
+      'hoa_ho',
+      'huyen_vu',
     ];
     expect(Object.keys(QUAI).sort()).toEqual([...keys].sort());
 

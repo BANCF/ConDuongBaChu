@@ -166,6 +166,13 @@ export const POWERS: Record<string, PowerDef> = {
     v: 1.5,
     d: 'Bạo kích thì bóng Chu Tước từ trời sà xuống con quái đó, cánh lửa quét quanh gây {v} công và thiêu đốt.',
   },
+  huyen_vu: {
+    n: 'Huyền Vũ Trấn Hải',
+    when: 'biDanh',
+    cd: 8,
+    v: 1.6,
+    d: 'Bị đánh thì mai Huyền Vũ chụp lên người thành khiên, sóng dội ra ba lớp, gây {v} công, đẩy lùi quái.',
+  },
   kiem_y: {
     n: 'Kiếm Ý Tam Thanh',
     when: 'chieu',

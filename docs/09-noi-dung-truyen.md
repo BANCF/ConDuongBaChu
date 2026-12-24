@@ -89,9 +89,13 @@ Quái thêm ở U Nguyên từ việc [T24](40-viec-T24-map-dai-luc.md), đều 
 
 Quái thêm ở Hoàng Sa, đều Tự đặt: Sa Mạc Cuồng Lang, Xích Giáp Hạt Vương, Cổ Thành Thạch Vệ, Trầm Sa Thi Binh, Phong Thực Sa Yêu.
 
+Quái thêm ở Hải Châu, đều Tự đặt: Thâm Hải Chương Vương, Thủy Kính Yêu, Dung Nham Thạch Quái, Lưu Huỳnh Hỏa Hồ.
+
 Tên nhà ở Đăng Hỏa Trại, đều Tự đặt: Trường Minh Đăng, Lò rèn, Tàng Kinh Các, Đa Bảo Các, Nhà trọ, Quán trà, Trướng thợ săn, Chợ đêm, Kho lương, Chuồng ngựa.
 
 Tên nhà ở Nguyệt Tuyền Trấn, đều Tự đặt: Trấn phủ, Lò rèn, Tàng Kinh Các, Đa Bảo Các, Nhà trọ, Quán trà, Tửu lầu, Hỏa Thần Miếu, Nguyệt Đình, Chợ lều, Trại đoàn buôn, Vọng Sa Tháp.
+
+Tên nhà ở Vọng Triều Ngư Thôn, đều Tự đặt: Hải Thần Từ, Đình làng, Lò rèn, Tàng Kinh Các, Đa Bảo Các, Nhà trọ, Quán trà, Tam Nương tửu quán, Chợ cá, Sân khấu, Xưởng thuyền, Vọng Triều Đăng, Bến lớn.
 
 Tên nhà ở Tuyết Khê Thôn, hiện trên bản đồ lớn, đều Tự đặt: Từ đường, Lò rèn, Quán trà, Nhà trọ, Chợ, Sân khấu, Kho lúa, Tửu lầu, Bến cá, Tàng Kinh Các (T31), Đa Bảo Các (T32).
 
@@ -134,8 +138,11 @@ Cột Hình là số file trong `cong-cu/hinh/nguon/jade-pass/locals/`.
 | `ninhba` | Ninh bà bà | Nguyệt Tuyền Trấn | Thầy thuốc (T24) | Hiền, chữa bệnh bằng xương rồng | con | 10 |
 | `hailaotu` | Hải Lão Tứ | Vọng Triều Ngư Thôn | Ngư ông già nhất thôn | Vui, hay kể quá lên | cháu | 15 |
 | `trieutamnuong` | Triệu Tam Nương | Vọng Triều Ngư Thôn | Chủ quán, chồng mất tích ngoài khơi | Cứng cỏi | em | 2 |
-| `lotruongphuc` | Lỗ Trường Phúc | Vọng Triều Ngư Thôn | Thợ đóng thuyền | Kỹ tính | người anh em | 1 |
+| `lotruongphuc` | Lỗ Trường Phúc | Vọng Triều Ngư Thôn | Thợ đóng thuyền, kiêm thợ rèn (T24) | Kỹ tính | người anh em | 1 |
 | `tieungu` | Tiểu Ngư | Vọng Triều Ngư Thôn | Con của Tam Nương | Tin là cha còn sống | anh/chị | 8 |
+| `machaisinh` | Mặc Hải Sinh | Vọng Triều Ngư Thôn | Thư sinh đắm thuyền dạt vào bờ, giữ Tàng Kinh Các (T24) | Lễ phép, mê sách hơn mê cơm | huynh đài | 5 |
+| `thienkimnhi` | Thiên Kim Nhi | Vọng Triều Ngư Thôn | Chưởng quầy phân các Đa Bảo, con gái Thiên Vạn Bảo (T24) | Nhanh miệng, cân đo từng đồng nhưng thương dân chài | khách nhân | 12 |
+| `havancuu` | Hà Vân Cửu | Vọng Triều Ngư Thôn | Thầy thuốc (T24) | Điềm tĩnh, nói chậm | tiểu hữu | 0 |
 | `aotim` | Khách áo tím | Khu 4 của cả bốn đại lục | Người biết về Huyết tinh | Bí ẩn, không nói tên | tiểu tu sĩ | 14 |
 
 ## Nhiệm vụ chính, Luyện Khí

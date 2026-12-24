@@ -151,6 +151,15 @@ export const ARTS: Record<string, ArtDef> = {
     src: 'Hạ Chu Tước ở Chu Tước Đài',
     boss: 'chu_tuoc',
   },
+  huyen_vu: {
+    n: 'Huyền Vũ Trấn Hải Công',
+    g: 2,
+    el: 'thuy',
+    fx: { df: 0.06, max: 0.04 },
+    d: 'Khí Huyền Vũ nặng như đáy biển, người luyện đứng yên giữa sóng dữ.',
+    src: 'Hạ Huyền Vũ ở Huyền Vũ Tiều',
+    boss: 'huyen_vu',
+  },
   kiem_y: {
     n: 'Tuyết Vực Kiếm Ý Kinh',
     g: 2,
