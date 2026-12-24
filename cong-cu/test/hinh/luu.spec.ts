@@ -46,7 +46,7 @@ async function openSaves(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
-  await page.goto('/?thu');
+  await page.goto('./?thu');
   await page.waitForSelector('body.ready');
   await page.waitForSelector('#saves:not([hidden])');
   await page.waitForFunction('window.T');

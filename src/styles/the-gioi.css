@@ -92,6 +92,14 @@
   background: #3a231899;
   box-shadow: 0 0 0 2px #ffd84a;
 }
+.tg-ten.hoang {
+  display: grid;
+  align-content: center;
+  margin: 0;
+  color: #f2c9a8;
+  font-size: clamp(14px, 2.4cqw, 22px);
+  pointer-events: none;
+}
 /* tranh gần của một đại lục: nút về tranh lớn, tên đại lục */
 .tg-ve {
   position: absolute;

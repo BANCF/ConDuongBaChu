@@ -54,10 +54,10 @@ const toTran = (page: Page) =>
 
 /** Thành lớn và khu Trúc Cơ (T35) */
 const MOI = [
-  { reg: 'tuyet', home: 'bt_thon', zones: ['bt_thanh', 'bt_linh', 'bt_ho'] },
-  { reg: 'truc', home: 'un_trai', zones: ['un_thanh', 'un_co', 'un_tu'] },
-  { reg: 'viem', home: 'hs_tran', zones: ['hs_kim', 'hs_cot', 'hs_hiep'] },
-  { reg: 'dao', home: 'hc_thon', zones: ['hc_thanh', 'hc_san', 'hc_loi'] },
+  { reg: 'tuyet', home: 'bt_thon', zones: ['bt_thanh', 'bt_linh', 'bt_ho', 'bt_dinh', 'bt_phe', 'bt_vuc'] },
+  { reg: 'truc', home: 'un_trai', zones: ['un_thanh', 'un_co', 'un_tu', 'un_hoa', 'un_do', 'un_mo'] },
+  { reg: 'viem', home: 'hs_tran', zones: ['hs_kim', 'hs_cot', 'hs_hiep', 'hs_lau', 'hs_kinh', 'hs_nguc'] },
+  { reg: 'dao', home: 'hc_thon', zones: ['hc_thanh', 'hc_san', 'hc_loi', 'hc_long', 'hc_mu', 'hc_uyen'] },
 ];
 
 for (const land of MOI)
@@ -84,16 +84,17 @@ for (const land of MOI)
     }
     await page.locator('#game').press('m');
     await page.locator('#bMapWorld').click();
-    await expect(page.locator('.tg-khu')).toHaveCount(8);
+    await expect(page.locator('.tg-khu')).toHaveCount(11);
     await page.waitForTimeout(200);
     await page.screenshot({ path: info.outputPath(`the-gioi-${land.reg}.png`) });
     await page.locator('.tg-ve').click();
-    await expect(page.locator('.tg-ten')).toHaveCount(4);
+    await expect(page.locator('button.tg-ten')).toHaveCount(4);
+    await expect(page.locator('.tg-ten.hoang')).toContainText('Hiểm Địa Tứ Lục');
     await page.waitForTimeout(200);
     await page.screenshot({ path: info.outputPath(`the-gioi-ca-${land.reg}.png`) });
     const other = land.reg === 'dao' ? 'tuyet' : 'dao';
     await page.locator(`.tg-ten[data-luc="${other}"]`).click();
-    await expect(page.locator('.tg-khu')).toHaveCount(8);
+    await expect(page.locator('.tg-khu')).toHaveCount(11);
     await expect(page.locator('.tg-khu.chon')).toHaveAttribute('data-khu', other === 'dao' ? 'hc_thon' : 'bt_thon');
     expect(errors).toEqual([]);
   });

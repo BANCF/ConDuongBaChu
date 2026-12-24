@@ -18,7 +18,7 @@ import { CROSS_COST } from '../../../src/data/gia';
 import { QUAI } from '../../../src/data/quai';
 import { REGIONS } from '../../../src/data/regions';
 import { TAP_VAT_CUA } from '../../../src/data/tap-vat';
-import { LAND_CORNER, LAND_ZOOM, WORLD_ART, WORLD_SPOTS } from '../../../src/data/the-gioi/ban-do';
+import { LAND_CORNER, LAND_ZOOM, LAND_ART, WORLD_SPOTS } from '../../../src/data/the-gioi/ban-do';
 import { CONTINENTS, ZONES } from '../../../src/data/the-gioi/dai-luc';
 import { NPCS } from '../../../src/data/the-gioi/nguoi';
 import { PAD_X, PAD_Y, UNIT } from '../../../src/render/view';
@@ -275,7 +275,7 @@ describe('bản đồ các đại lục mới', () => {
         (id) => [id, (WORLD_SPOTS[id][0] - cx) * LAND_ZOOM, (WORLD_SPOTS[id][1] - cy) * LAND_ZOOM] as const,
       );
       for (const [id, x, y] of ps) {
-        expect(x > 40 && x < WORLD_ART.w - 40 && y > 40 && y < WORLD_ART.h - 40, `${id} ${x},${y}`).toBe(true);
+        expect(x > 40 && x < LAND_ART.w - 40 && y > 40 && y < LAND_ART.h - 40, `${id} ${x},${y}`).toBe(true);
         for (const [o, u, v] of ps) if (o !== id) expect(Math.hypot(x - u, y - v), `${id} ${o}`).toBeGreaterThan(72);
       }
       expect(existsSync(join(ROOT, `public/assets/hinh/the-gioi-${c.region}.webp`))).toBe(true);

@@ -1,8 +1,9 @@
-"""Vẽ tranh bản đồ thế giới (T24, T35, docs/40, docs/42): bốn đại lục trên biển, giấy cũ, đường mòn nối các khu. Toàn bộ vẽ bằng thuật toán.
+"""Vẽ tranh bản đồ thế giới (T24, T35, docs/40, docs/42, docs/45): bốn đại lục quanh Hiểm Địa Tứ Lục, giấy cũ, đường mòn nối các khu. Toàn bộ vẽ bằng thuật toán.
 
   python cong-cu/hinh/ve_the_gioi.py            # ghi public/assets/hinh/the-gioi.webp và bốn tranh the-gioi-<đại lục>.webp
 
-Tranh lớn vẽ một lượt ở cỡ 720 x 440. Bốn tranh đại lục cắt từ lượt vẽ cỡ gấp đôi (tham số K = 2), mỗi tranh một góc, nên nét hơn tranh lớn.
+Tranh lớn vẽ một lượt ở cỡ 900 x 550. Bốn tranh đại lục cắt từ lượt vẽ cỡ gấp đôi (tham số K = 2), mỗi tranh một khung 720 x 440, nên nét hơn tranh lớn.
+Hướng đúng theo truyện: bắc Băng Thiên, tây U Nguyên, đông Hoàng Sa, nam Hải Châu.
 """
 import math
 import os
@@ -22,7 +23,7 @@ if not K:
     for k in ("1", "2"):
         subprocess.run([sys.executable, os.path.abspath(__file__), k], check=True)
     sys.exit()
-W, H = 720 * K, 440 * K
+W, H = 900 * K, 550 * K
 B = 1 if K == 1 else 1.6  # núi, cây ở tranh gần vẽ to hơn
 rs = np.random.RandomState(2417)
 hx = lambda s: np.array([int(s[i : i + 2], 16) for i in (1, 3, 5)], float)
@@ -46,14 +47,16 @@ yy, xx = np.mgrid[0:H, 0:W].astype(float)
 N1, N2, N3 = nhieu(3), nhieu(40), nhieu(77)
 
 DAT = dict(
-    tuyet=[(120, 146, 92, 62), (206, 118, 96, 66), (282, 104, 62, 48), (168, 190, 60, 28), (134, 66, 72, 34), (214, 58, 52, 30), (304, 52, 48, 28)],
-    truc=[(444, 122, 60, 48), (520, 130, 92, 60), (612, 138, 78, 52), (566, 70, 56, 34), (446, 176, 50, 30), (514, 194, 62, 24), (584, 184, 52, 28), (672, 182, 42, 28), (682, 120, 30, 32)],
-    viem=[(104, 304, 72, 42), (190, 332, 104, 54), (290, 334, 62, 46), (150, 388, 62, 26), (66, 356, 44, 32), (110, 396, 56, 26), (212, 384, 50, 26), (240, 404, 60, 24), (308, 402, 46, 24)],
-    dao=[(444, 302, 42, 27), (518, 344, 42, 24), (590, 298, 40, 25), (656, 346, 36, 24), (582, 390, 34, 18), (486, 276, 12, 8), (556, 322, 10, 7), (628, 384, 12, 7), (694, 306, 10, 7), (620, 268, 9, 6), (478, 372, 11, 7), (494, 250, 42, 21), (560, 256, 32, 16), (642, 252, 38, 19), (690, 288, 24, 14), (698, 392, 22, 14), (640, 300, 15, 9)],
+    tuyet=[(390, 146, 92, 62), (476, 118, 96, 66), (552, 104, 62, 48), (438, 190, 60, 28), (404, 66, 72, 34), (484, 58, 52, 30), (574, 52, 48, 28)],
+    truc=[(84, 287, 60, 48), (160, 295, 92, 60), (252, 303, 78, 52), (206, 235, 56, 34), (86, 341, 50, 30), (154, 359, 62, 24), (224, 349, 52, 28), (312, 347, 42, 28), (322, 285, 30, 32)],
+    viem=[(644, 249, 72, 42), (730, 277, 104, 54), (830, 279, 62, 46), (690, 333, 62, 26), (606, 301, 44, 32), (650, 341, 56, 26), (752, 329, 50, 26), (780, 349, 60, 24), (848, 347, 46, 24)],
+    dao=[(354, 412, 42, 27), (428, 454, 42, 24), (500, 408, 40, 25), (566, 456, 36, 24), (492, 500, 34, 18), (396, 386, 12, 8), (466, 432, 10, 7), (538, 494, 12, 7), (604, 416, 10, 7), (530, 378, 9, 6), (388, 482, 11, 7), (404, 360, 42, 21), (470, 366, 32, 16), (552, 362, 38, 19), (600, 398, 24, 14), (608, 502, 22, 14), (550, 410, 15, 9)],
+    hiem=[(456, 276, 74, 34), (408, 270, 40, 26), (506, 282, 40, 24), (450, 252, 52, 22), (470, 300, 54, 18)],
 )
 MAU = dict(
     tuyet=["#9db7c8", "#bfd3de", "#dfeaf0", "#f6fafb"], truc=["#4c6b40", "#5f8249", "#7b9b56", "#9bb56a"],
     viem=["#a8703f", "#c48d51", "#d9ab6a", "#ecc98a"], dao=["#5e8a55", "#7ba463", "#a9bd77", "#e2d09a"],
+    hiem=["#3d3640", "#544850", "#6d5c5c", "#8a7568"],
 )
 a = np.zeros((H, W, 3))
 # biển: ba nấc xanh lục cũ, vằn sóng ngang
@@ -66,7 +69,7 @@ for r, ds in DAT.items():
     v = np.full((H, W), 9.0)
     for x, y, rx, ry in ds:
         v = np.minimum(v, np.hypot((xx - x * K) / (rx * K), (yy - y * K) / (ry * K)))
-    f[r] = v + (N1 - 0.5) * (0.5 if r == "dao" else 0.95) + (N3 - 0.5) * 0.5
+    f[r] = v + (N1 - 0.5) * (0.5 if r in ("dao", "hiem") else 0.95) + (N3 - 0.5) * 0.5
 dat = np.minimum.reduce(list(f.values()))
 # quầng nước nông quanh bờ, viền bọt
 for lim, c, k in ((1.5, "#4a8790", 0.5), (1.28, "#62a0a2", 0.6), (1.13, "#8cc0b6", 0.7)):
@@ -121,6 +124,15 @@ def tron(x, y, c1, c2):
     cham(x, y + 1, "#3b2a1e")
 
 
+def cay_kho(x, y, cao):
+    """Cây chết ở Hiểm Địa: thân cong, hai cành trụi."""
+    for i in range(cao):
+        cham(x + math.sin(i * 0.5), y - i, "#2a2028")
+    for i in range(cao // 2):
+        cham(x + i, y - cao * 0.55 - i * 0.7, "#2a2028")
+        cham(x - i, y - cao * 0.35 - i * 0.8, "#4a3a42")
+
+
 def con_cat(x, y, s):
     for i in range(s * 2):
         h = math.sin(i / (s * 2) * math.pi) * s * 0.42
@@ -148,7 +160,7 @@ for d in NOI:
             duong.append((x0 + (x1 - x0) * k - (y1 - y0) / L * uon, y0 + (y1 - y0) * k + (x1 - x0) / L * uon, i, d[0]))
 xa_duong = lambda x, y: all(abs(x - p[0]) > 5 or abs(y - p[1]) > 5 for p in duong)
 vat = []
-for r, n in (("tuyet", int(170 * K * K / B**1.4)), ("truc", int(260 * K * K / B**1.4)), ("viem", int(120 * K * K / B**1.4)), ("dao", int(80 * K * K / B**1.4))):
+for r, n in (("tuyet", int(170 * K * K / B**1.4)), ("truc", int(260 * K * K / B**1.4)), ("viem", int(120 * K * K / B**1.4)), ("dao", int(80 * K * K / B**1.4)), ("hiem", int(70 * K * K / B**1.4))):
     k = 0
     for _ in range(n * 30):
         x, y = rs.uniform(4, W - 4), rs.uniform(8, H - 4)
@@ -161,6 +173,8 @@ for r, n in (("tuyet", int(170 * K * K / B**1.4)), ("truc", int(260 * K * K / B*
             u = (x, y, "tron", 6) if q < 0.55 else (x, y, "truc", 5.5)
         elif r == "viem":
             u = (x, y, "nuido", 14) if q < 0.16 else (x, y, "cat", 11)
+        elif r == "hiem":
+            u = (x, y, "nuiden", 12) if q < 0.5 else (x, y, "kho", 7)
         else:
             u = (x, y, "tron", 6) if q < 0.7 else (x, y, "nuinho", 9)
         vat.append((*u[:3], u[3] * B))
@@ -170,6 +184,10 @@ for x, y, k, _ in sorted(vat, key=lambda u: u[1]):
         nui(x, y, int(rs.randint(9, 15) * B), "#a9bccb", "#6f879d", "#ffffff")
     elif k == "nuido":
         nui(x, y, int(rs.randint(8, 14) * B), "#c9653c", "#8a3f2c", "#f0a05c")
+    elif k == "nuiden":
+        nui(x, y, int(rs.randint(10, 18) * B), "#6a5a64", "#3a3040", "#a5485a" if rs.rand() < 0.3 else "#9a8a8a")
+    elif k == "kho":
+        cay_kho(x, y, int(rs.randint(6, 10) * B))
     elif k == "nuinho":
         nui(x, y, int(rs.randint(5, 8) * B), "#8a9270", "#5f6a52", "#c9cf9c")
     elif k == "thong":
@@ -191,13 +209,13 @@ for _ in range(330 * K * K):
         w = rs.randint(3, 7)
         cham(x, y, "#7fb3b4", w)
         cham(x + 1, y + 1, "#2a4f5c", w)
-for x, y in ((366 * K, 214 * K), (392 * K, 330 * K), (358 * K, 96 * K), (704 * K, 226 * K)):
+for x, y in ((236 * K, 118 * K), (672 * K, 440 * K), (660 * K, 158 * K), (226 * K, 432 * K), (300 * K, 238 * K)):
     for i in range(9):
         cham(x - 4 + i, y + (1 if 1 < i < 7 else 0), "#5a3524", 1, 2)
     for i in range(8):
         cham(x, y - 8 + i, "#f0e2c0", max(1, i // 2 + 1))
     cham(x - 7, y + 3, "#bfe0d8", 14)
-cx, cy = 396 * K, 408 * K
+cx, cy = 100 * K, 470 * K
 for i in range(8):
     q, L = i * math.pi / 4, 20 if i % 2 == 0 else 11
     for j in range(L):
@@ -206,18 +224,18 @@ for i in range(8):
             cham(cx + math.cos(q) * j - math.sin(q) * s, cy + math.sin(q) * j + math.cos(q) * s, "#f2dfae" if s < 0 else "#8a5a34")
 
 
-def giay(a, x0, y0, ten):
-    """Phủ giấy cũ: ngả vàng, sờn mép, vết ố, nếp gấp; cắt một khung 720 x 440 từ (x0, y0) rồi ghi ra file."""
-    c = lambda m: m[y0 : y0 + 440, x0 : x0 + 720]
+def giay(a, x0, y0, ten, w=720, h=440):
+    """Phủ giấy cũ: ngả vàng, sờn mép, vết ố, nếp gấp; cắt một khung w x h từ (x0, y0) rồi ghi ra file."""
+    c = lambda m: m[y0 : y0 + h, x0 : x0 + w]
     a = c(a) * 0.86 + hx("#e2c48c") * 0.14
     a *= (0.93 + 0.14 * c(on(3, 9)))[..., None]
-    v, u = np.mgrid[0:440, 0:720].astype(float)
-    mep = np.minimum.reduce([u, 719 - u, v, 439 - v]) + (c(N3) - 0.5) * 26
+    v, u = np.mgrid[0:h, 0:w].astype(float)
+    mep = np.minimum.reduce([u, w - 1 - u, v, h - 1 - v]) + (c(N3) - 0.5) * 26
     k = np.clip(1 - mep / 30, 0, 1)[..., None]
     a = a * (1 - k * 0.75) + hx("#7a5230") * k * 0.75
     o = np.clip((c(nhieu(200)) - 0.62) * 6, 0, 1)[..., None]
     a = a * (1 - o * 0.16) + hx("#8a5c30") * o * 0.16
-    for x in (240, 480):
+    for x in (w // 3, w * 2 // 3):
         a[:, x] = np.minimum(255, a[:, x] * 1.12)
         a[:, x + 1] *= 0.86
     im = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).quantize(144, dither=Image.Dither.NONE)
@@ -226,7 +244,7 @@ def giay(a, x0, y0, ten):
 
 
 if K == 1:
-    giay(a, 0, 0, "the-gioi.webp")
+    giay(a, 0, 0, "the-gioi.webp", W, H)
 else:
-    for r, x0, y0 in re.findall(r"(\w+): \[(\d+), (\d+)\], // góc", t):
+    for r, x0, y0 in re.findall(r"(\w+): \[(\d+), (\d+)\], // khung", t):
         giay(a, int(x0) * K, int(y0) * K, f"the-gioi-{r}.webp")

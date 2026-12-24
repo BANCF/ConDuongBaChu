@@ -14,7 +14,7 @@ async function openGame(page: Page) {
   page.on('pageerror', (e) => errors.push(e.message));
   // chỉ dùng tài nguyên trong kho, phông Google có thể không tải được khi kiểm
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
-  await page.goto('/?thu');
+  await page.goto('./?thu');
   await page.waitForSelector('body.ready');
   await page.waitForFunction('window.T');
   await page.waitForSelector('#saves:not([hidden])');

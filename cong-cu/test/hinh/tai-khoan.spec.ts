@@ -41,7 +41,7 @@ async function open(page: Page, { cloud = {}, trial, query = 'auth=in&mang=1' }:
 }
 
 async function go(page: Page, query = 'auth=in&mang=1') {
-  await page.goto(`/?thu&${query}`);
+  await page.goto(`./?thu&${query}`);
   await page.waitForSelector('body.ready');
   await page.waitForFunction('window.T');
 }

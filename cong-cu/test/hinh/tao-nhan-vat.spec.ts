@@ -49,7 +49,7 @@ for (const s of SCREENS) {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
-      await page.goto('/?thu');
+      await page.goto('./?thu');
       await page.waitForSelector('body.ready');
       await page.waitForFunction('window.T');
       await page.locator('#slot-1 [data-act="play"]').click();

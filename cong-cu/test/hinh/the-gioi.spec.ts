@@ -14,7 +14,7 @@ async function openBangThienWorld(page: Page, touch = false) {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await seedHero(page);
-  await page.goto('/?thu');
+  await page.goto('./?thu');
   await page.waitForSelector('body.ready');
   await page.waitForFunction('window.T');
   await page.waitForSelector('#saves:not([hidden])');
