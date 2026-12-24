@@ -55,7 +55,7 @@ export function drawFoe(e: Foe) {
   } else {
     i = st ? 4 : e.st == 'win' ? 2 : e.st == 'run' || e.strikeT > 0 ? 3 : Math.floor(e.ph * 6) % 2;
   }
-  if (!st && !B0 && (e.k == 'den' || info.aim)) {
+  if (!st && !B0 && ((e.k == 'den' && !info.dat) || info.aim)) {
     z = 8 + Math.sin(e.ph * 3) * 3;
   }
   if (B0 && i == 0) {

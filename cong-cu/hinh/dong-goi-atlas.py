@@ -115,6 +115,15 @@ for n, p in dict(
 for n in ("fox", "demon", "jiangshi"):
     strip("m/" + n, n + "_motion.png", 48, 48, 24, 44)
 strip("m/thach_su", "lion_motion.png", 48, 48, 24, 44)
+# Hiểm Địa Tứ Lục (T35 bước 3): nhện, ong, nấm độc; cốt binh, phi yêu, xà yêu, hổ vệ lấy hàng nhìn nghiêng của cast/
+for n, p in dict(nhen="wild/wildA0", nam_doc="wild/wildA1", ong="wild/wildB3").items():
+    strip("m/" + n, p + ".png", 64, 64, 32, 60)
+for n, p in dict(cot_binh="bone", phi_yeu="bat", xa_yeu="viper", ho_ve="tiger").items():
+    hang = cells(L(f"cast/{p}.png"), 64, 64)[1]
+    for i, j in enumerate((0, 1, 3, 4, 5)):  # đứng, bước, lấy đà, ra đòn, trúng đòn
+        add(f"m/{n}/{i}", hang[j], 32, 60)
+    nam = hang[5].rotate(-78, Image.NEAREST, expand=True)
+    add(f"m/{n}/5", nam, nam.width // 2, nam.getbbox()[3] - 2)
 # yêu thân của Yêu tu (T13): người hổ, người rắn đủ ba hướng; linh hồ tự vẽ ở ve_yeu.py (T19)
 for n in ("ho", "xa"):
     for r, row in enumerate(cells(Image.open(G + f"/nguon/than/yeu_{n}/than.png").convert("RGBA"), 64, 64)):

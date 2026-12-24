@@ -64,6 +64,7 @@ export function foeSpriteInfo(e: { k: FoeKind; loai?: string }, regionId: Region
       artN: q.artN ?? 0,
       big: isBoss || !!q.khungB,
       aim: !!q.aim,
+      dat: !!q.dat,
     };
   }
   const r = REGIONS[regionId];
@@ -80,6 +81,7 @@ export function foeSpriteInfo(e: { k: FoeKind; loai?: string }, regionId: Region
     artN: 0,
     big: isBoss,
     aim: false,
+    dat: false,
   };
 }
 

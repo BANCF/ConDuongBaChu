@@ -49,6 +49,8 @@ export interface QuaiSpec {
   artN?: number;
   /** mượn bộ khung linh thú b/ tuy không phải trùm thế giới (Ảnh Long) */
   khungB?: boolean;
+  /** đánh xa nhưng chân chạm đất, không bay lơ lửng như quỷ đăng */
+  dat?: boolean;
   /** khung đơn xoay theo hướng lao (phi kiếm) */
   aim?: boolean;
 }
