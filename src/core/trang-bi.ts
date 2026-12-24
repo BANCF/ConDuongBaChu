@@ -1,0 +1,216 @@
+// Trang bị (T31, docs/37): cộng chỉ số, gieo món mới, mặc và tháo, túi trang bị, lực chiến để so món.
+import { ART_STAT_NAME, type ArtStat } from '../data/cong-phap';
+import { PHAM } from '../data/pham-cap';
+import {
+  AFFIX,
+  AFFIX_ROLL,
+  GEAR,
+  GEAR_BAG_CAP,
+  GEAR_SLOTS,
+  HOP_EL,
+  HOP_PASSIVE,
+  PASSIVES,
+  REN,
+  type GearDef,
+  type GearSlot,
+  type GearStat,
+} from '../data/trang-bi';
+import type { ElementId, WeaponId } from '../types';
+import { emit } from './events';
+import { rand } from './math';
+import { capFit, gradeColor, phamOf } from './pham-cap';
+import { prog, type GearItem } from './progress';
+import { refreshHeroStats } from './rules';
+import { build, game } from './state';
+import { pushNews } from './tin';
+
+export const gearDef = (i: GearItem): GearDef => GEAR[i.b];
+export const gearLabel = (i: GearItem) => gearDef(i).n + (i.r ? ` +${i.r}` : '');
+
+/** Tương hợp đã khai và người mặc có đúng linh căn */
+export const gearHop = (i: GearItem) => !!i.el && build.root.includes(i.el);
+
+/** Chỉ số chính: theo phẩm, cường hóa, và cấp của món so với cảnh giới */
+export function gearMain(i: GearItem): [GearStat, number] {
+  const [s, v] = gearDef(i).main;
+  return [s, v * PHAM[phamOf(i.g)].share * (1 + REN.step * i.r) * capFit(i.g, prog.realm)];
+}
+
+export const gearAffix = (i: GearItem): [GearStat, number][] => i.af.map(([s, v]) => [s, v * capFit(i.g, prog.realm)]);
+
+/** Sát thương hệ thêm khi tương hợp chạy */
+export const gearElBonus = (i: GearItem) => HOP_EL * PHAM[phamOf(i.g)].share * capFit(i.g, prog.realm);
+
+/** Nội tại đã thức tỉnh chưa (từ Thượng phẩm) */
+export const passiveAwake = (i: GearItem) => PHAM[phamOf(i.g)].passive;
+
+/** Độ lớn nội tại của món, đã tính tương hợp và cấp */
+export const passivePower = (i: GearItem, hop = gearHop(i)) =>
+  PASSIVES[gearDef(i).p].v * (hop ? HOP_PASSIVE : 1) * capFit(i.g, prog.realm);
+
+/** Các món đang có tác dụng: vũ khí thì chỉ món đang cầm */
+export function activeGear(): GearItem[] {
+  const held: GearSlot = game && game.p.weaponIdx == 1 ? 'wp2' : 'wp';
+  return (Object.entries(prog.gear.eq) as [GearSlot, GearItem][])
+    .filter(([s, i]) => i && (s == held || (s != 'wp' && s != 'wp2')))
+    .map(([, i]) => i);
+}
+
+export interface GearBonus {
+  stat: Record<Exclude<ArtStat, 'el'>, number>;
+  el: Partial<Record<ElementId, number>>;
+}
+
+/** Cộng hết đồ đang có tác dụng. Không mặc gì thì toàn số 0. */
+export function gearBonus(): GearBonus {
+  const stat = { atk: 0, max: 0, df: 0, crit: 0, pen: 0, cd: 0, ls: 0, mp: 0, spd: 0, exp: 0, thien: 0, skill: 0, combo: 0 };
+  const el: Partial<Record<ElementId, number>> = {};
+  for (const i of activeGear()) {
+    for (const [s, v] of [gearMain(i), ...gearAffix(i)]) {
+      stat[s] += v;
+    }
+    if (i.el && gearHop(i)) {
+      el[i.el] = (el[i.el] ?? 0) + gearElBonus(i);
+    }
+  }
+  return { stat, el };
+}
+
+/** "4,2%" giữ một chữ số lẻ */
+export const pct1 = (v: number) => (Math.round(v * 1000) / 10).toString().replace('.', ',') + '%';
+export const statName = (s: GearStat) => ART_STAT_NAME[s];
+
+/** Trọng số quy mọi dòng về cùng thước đo để so hai món (chỉ để hiện, không vào trận) */
+const WEIGHT: Record<GearStat, number> = {
+  atk: 100,
+  max: 80,
+  df: 40,
+  crit: 100,
+  pen: 60,
+  cd: 90,
+  ls: 400,
+  mp: 25,
+  spd: 70,
+  exp: 40,
+  thien: 25,
+  skill: 80,
+  combo: 60,
+};
+
+/** Lực chiến của món: số tròn để người chơi nhìn nhanh món nào hơn */
+export function gearScore(i: GearItem): number {
+  const sum = [gearMain(i), ...gearAffix(i)].reduce((a, [s, v]) => a + v * WEIGHT[s], 0);
+  const extra = (passiveAwake(i) ? 3 * capFit(i.g, prog.realm) : 0) + (gearHop(i) ? gearElBonus(i) * 60 : 0);
+  return Math.round((sum + extra) * 10);
+}
+
+/** Lực chiến cả bộ đang mặc */
+export const totalScore = () => Object.values(prog.gear.eq).reduce((a, i) => a + (i ? gearScore(i) : 0), 0);
+
+/** Gieo dòng phụ cho một món: không trùng nhau, không trùng chỉ số chính */
+export function rollAffix(b: string, g: number, n: number = PHAM[phamOf(g)].lines, keep: [GearStat, number][] = []) {
+  const out = keep.map(([s, v]) => [s, v] as [GearStat, number]);
+  const share = PHAM[phamOf(g)].share;
+  while (out.length < n) {
+    const pool = AFFIX.filter((a) => a.s != GEAR[b].main[0] && !out.some(([s]) => s == a.s));
+    let k = rand(pool.reduce((s, a) => s + a.w, 0));
+    const pick = pool.find((a) => (k -= a.w) < 0) ?? pool[pool.length - 1];
+    out.push([pick.s, Math.round(pick.v * share * rand(AFFIX_ROLL[0], AFFIX_ROLL[1]) * 1e4) / 1e4]);
+  }
+  return out;
+}
+
+export const makeGear = (b: string, g: number): GearItem => ({ b, g: GEAR[b].cap * 4 + phamOf(g), r: 0, af: rollAffix(b, g) });
+
+/** Món gốc được rơi: bỏ món thợ rèn tặng, vũ khí thì chỉ loại nhân vật đang có */
+export const dropPool = () => Object.keys(GEAR).filter((b) => !GEAR[b].dau && (!GEAR[b].w || build.wp.includes(GEAR[b].w!)));
+
+export function rollGear(rate: readonly number[]): GearItem {
+  const pool = dropPool();
+  let k = rand();
+  const ph = rate.findIndex((r) => (k -= r) < 0);
+  return makeGear(pool[Math.floor(rand(pool.length)) % pool.length], ph < 0 ? rate.length - 1 : ph);
+}
+
+/** Ô mà món này mặc vào được, theo thứ tự nên thử */
+export function slotsFor(i: GearItem): GearSlot[] {
+  const d = gearDef(i);
+  if (d.k == 'vuKhi') {
+    return (['wp', 'wp2'] as GearSlot[]).filter((_, k) => build.wp[k] == d.w);
+  }
+  return GEAR_SLOTS.filter((s) => s.kind == d.k).map((s) => s.id);
+}
+
+/** Trang bị đổi: tính lại chỉ số, báo giao diện và lần lưu kế tiếp */
+export function gearChanged() {
+  refreshHeroStats();
+  emit('gear');
+  emit('progress');
+}
+
+/** Nhận một món. Túi đầy thì món tự thành yêu cốt, không mất trắng. Trả false khi đã thành yêu cốt. */
+export function addGear(i: GearItem): boolean {
+  if (prog.gear.bag.length >= GEAR_BAG_CAP) {
+    prog.mat.yeuCot += REN.phanGiai[phamOf(i.g)];
+    pushNews(`Túi trang bị đầy, ${gearDef(i).n} hóa thành yêu cốt`, '#ff9a8a');
+    emit('progress');
+    return false;
+  }
+  prog.gear.bag.unshift(i);
+  emit('gear');
+  emit('progress');
+  return true;
+}
+
+/** Mặc món thứ idx trong túi. Món đang mặc về đúng chỗ đó trong túi. */
+export function equipGear(idx: number, slot?: GearSlot): boolean {
+  const i = prog.gear.bag[idx];
+  if (!i) {
+    return false;
+  }
+  const can = slotsFor(i);
+  const to = slot ?? can.find((s) => !prog.gear.eq[s]) ?? can[0];
+  if (!to || !can.includes(to)) {
+    return false;
+  }
+  const old = prog.gear.eq[to];
+  prog.gear.eq[to] = i;
+  prog.gear.bag.splice(idx, 1, ...(old ? [old] : []));
+  gearChanged();
+  return true;
+}
+
+export function unequipGear(slot: GearSlot): boolean {
+  const i = prog.gear.eq[slot];
+  if (!i || prog.gear.bag.length >= GEAR_BAG_CAP) {
+    return false;
+  }
+  delete prog.gear.eq[slot];
+  prog.gear.bag.unshift(i);
+  gearChanged();
+  return true;
+}
+
+/** Xếp túi: phẩm cao trước, rồi theo loại đồ, rồi lực chiến */
+export function sortGear() {
+  const kind = (i: GearItem) => GEAR_SLOTS.findIndex((s) => s.kind == gearDef(i).k);
+  prog.gear.bag.sort((a, b) => b.g - a.g || kind(a) - kind(b) || gearScore(b) - gearScore(a));
+  emit('gear');
+  emit('progress');
+}
+
+/** Vũ khí gốc của loại w (món thợ rèn tặng) */
+export const starterGear = (w: WeaponId): GearItem => ({ b: w + '_dau', g: 0, r: 0, af: [] });
+
+/** Nhận vũ khí từ thợ rèn thì mặc luôn vào ô vũ khí */
+export function grantStarterGear() {
+  build.wp.forEach((w, k) => {
+    const s: GearSlot = k ? 'wp2' : 'wp';
+    if (!prog.gear.eq[s]) {
+      prog.gear.eq[s] = starterGear(w);
+    }
+  });
+  gearChanged();
+}
+
+export const gearNews = (i: GearItem) => pushNews(`Nhặt ${gearDef(i).n}`, gradeColor(i.g), gearDef(i).ic);

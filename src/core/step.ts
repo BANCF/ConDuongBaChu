@@ -15,6 +15,7 @@ import { emit } from './events';
 import { nearestFoe, spawnFoe, stepFoe } from './foes';
 import { heldPads, keys, mouse, moveInput } from './input';
 import { TAU, angleTo, clamp, rand } from './math';
+import { passiveSpeed } from './noi-tai';
 import { stepPacks } from './packs';
 import { stepSecret } from './bi-canh';
 import { autoAim, game } from './state';
@@ -98,7 +99,13 @@ export function stepGame(dt: number) {
     p.ma = Math.atan2(m.y, m.x);
   }
   const sp =
-    96 * (p.spdMul ?? 1) * (p.haste > 0 ? 1.35 : 1) * (p.form > 0 ? 1.25 : 1) * (p.castT > 0 ? 0.55 : 1) * (p.charging ? 0.5 : 1);
+    96 *
+    (p.spdMul ?? 1) *
+    passiveSpeed() *
+    (p.haste > 0 ? 1.35 : 1) *
+    (p.form > 0 ? 1.25 : 1) *
+    (p.castT > 0 ? 0.55 : 1) *
+    (p.charging ? 0.5 : 1);
   if (p.dash) {
     const nx = p.x + Math.cos(p.dash.a) * p.dash.v * dt;
     const ny = p.y + Math.sin(p.dash.a) * p.dash.v * dt;

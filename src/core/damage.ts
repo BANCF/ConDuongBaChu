@@ -12,6 +12,7 @@ import { isNarrow } from './env';
 import { foeSpriteInfo, headHeight } from './foes';
 import { clamp, dist, rand, shortNum } from './math';
 import { onFoeKilled } from './loot';
+import { onCrit, onHurtPassive, passiveDmg } from './noi-tai';
 import { inSafeZone, notifyFoeDied, promoteChaserOnHit, respawnAtVillage } from './packs';
 import { heldWeapon } from './rules';
 import { masteryHitMul, skillDmgMul } from './vu-ky';
@@ -141,6 +142,7 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   if (el && p.elMul?.[el]) {
     d *= 1 + p.elMul[el]!;
   }
+  d *= passiveDmg(e);
   if (heldWeapon() == 'quyen') {
     d *= 1 + 0.03 * sealCount('quyen');
   }
@@ -209,6 +211,7 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   if (cr) {
     shakeScreen(2);
     game.stop = Math.max(game.stop, 0.035);
+    onCrit(e);
   }
   if (o.st && el && !e.dead) {
     addStack(e, el);
@@ -403,6 +406,7 @@ export function hurtHero(d: number) {
     }
   }
   p.hp -= d;
+  onHurtPassive();
   p.flash = 0.16;
   p.invulnT = 0.35;
   shakeScreen(5);

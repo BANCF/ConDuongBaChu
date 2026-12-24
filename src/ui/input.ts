@@ -11,12 +11,13 @@ import { placePads } from './hud';
 import { toggleThien } from '../core/thien';
 import { initThienButton } from './thien-nut';
 import { closeMenuList, initMenuBar, isMenuListOpen, soonNotice } from './menu-bar';
-import { closeBag, initBag, isBagOpen, toggleBag } from './hanh-trang';
-import { closeArts, initArts, isArtsOpen, toggleArts } from './tu-luyen';
-import { closeCharPanel, initCharPanel, isCharPanelOpen, toggleCharPanel } from './nhan-vat';
+import { closeBook, initBook, isBookOpen, toggleBook, type PageId } from './sach';
 import { togglePause } from './screens';
 import { isSmithOpen, talkAction, tapSmith } from './tho-ren';
 import { closeSignpost, findSignpostAt, isSignpostOpen, openSignpost } from './signpost';
+
+/** Phím mở thẳng từng trang của cuốn sách (T31) */
+const BOOK_KEYS: Record<string, PageId> = { KeyC: 'nv', KeyB: 'tui', KeyL: 'vk', KeyP: 'cp' };
 
 const TAP_MS = 250;
 const TAP_PX = 10;
@@ -95,16 +96,8 @@ export function initInput() {
         closeSignpost();
         return;
       }
-      if (isBagOpen()) {
-        closeBag();
-        return;
-      }
-      if (isArtsOpen()) {
-        closeArts();
-        return;
-      }
-      if (isCharPanelOpen()) {
-        closeCharPanel();
+      if (isBookOpen()) {
+        closeBook();
         return;
       }
       if (isMenuListOpen()) {
@@ -122,10 +115,10 @@ export function initInput() {
         e.preventDefault();
         return;
       }
-      if (e.code == 'KeyC') {
+      if (BOOK_KEYS[e.code]) {
         if (!e.repeat) {
           e.preventDefault();
-          toggleCharPanel();
+          toggleBook(BOOK_KEYS[e.code]);
         }
         return;
       }
@@ -133,20 +126,6 @@ export function initInput() {
         if (!e.repeat && game.mode === 'world') {
           e.preventDefault();
           toggleThien();
-        }
-        return;
-      }
-      if (e.code == 'KeyB') {
-        if (!e.repeat) {
-          e.preventDefault();
-          toggleBag();
-        }
-        return;
-      }
-      if (e.code == 'KeyP') {
-        if (!e.repeat) {
-          e.preventDefault();
-          toggleArts();
         }
         return;
       }
@@ -353,9 +332,13 @@ export function initInput() {
     z.addEventListener('pointercancel', up);
   }
   initMenuBar();
-  initCharPanel();
-  initBag();
-  initArts();
+  initBook();
+  const who = $('#bWho') as HTMLButtonElement;
+  who.addEventListener('pointerdown', (e) => e.stopPropagation());
+  who.onclick = () => {
+    toggleBook('nv');
+    who.blur();
+  };
   initThienButton();
   addEventListener('resize', resize);
   document.addEventListener('visibilitychange', () => {

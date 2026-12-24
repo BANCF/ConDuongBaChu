@@ -39,6 +39,7 @@ from chung import (
     under,
 )
 import rong
+import ve_do
 
 _ap = argparse.ArgumentParser(description="Đóng gói atlas từ Jade Pass")
 _ap.add_argument("--ra", default=None, help="Thư mục xuất atlas.png và atlas.json")
@@ -407,6 +408,9 @@ for y in range(20):
 add("sh", Image.fromarray(S), 26, 10)
 # ---- hư ảnh rồng, khí tức quanh nhân vật (tự vẽ, xem rong.py)
 for n, im, ax, ay in rong.sprites(EL):
+    add(n, im, ax, ay)
+# sách, trúc giản, áo, mũ, đai và vũ khí đổi màu tự vẽ (T31)
+for n, im, ax, ay in ve_do.sprites(lambda k: F["i/" + k][0].crop(F["i/" + k][0].getbbox())):
     add(n, im, ax, ay)
 # ---- xếp atlas
 items = []

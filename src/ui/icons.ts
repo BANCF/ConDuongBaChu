@@ -72,6 +72,30 @@ export function makeIcon(f: string, el?: ElementId | null, sc0 = 1, rot = 0, rep
   return (iconCache[K] = c.toDataURL());
 }
 
+/** Hình chiêu không khung, 40 điểm, để đặt vào ô của cuốn sách (T31) */
+export function skillArt(k: string, el?: ElementId | null): string {
+  const key = 'chieu.' + k + (el ?? '');
+  if (iconCache[key] || !IMAGES.atlas) {
+    return iconCache[key] ?? '';
+  }
+  const [f, sc, rot, rep = 1] = SKILL_ICON[k];
+  const [x, y, w, h] = ATLAS[f.replace('E', el || 'hoa')];
+  const c = document.createElement('canvas');
+  c.width = c.height = 40;
+  const g = c.getContext('2d')!;
+  g.imageSmoothingEnabled = false;
+  for (let i = 0; i < rep; i++) {
+    const o = i - (rep - 1) / 2;
+    g.save();
+    g.translate(20 + o * 10, 20 - o * (rep > 1 ? 3 : 0));
+    g.rotate(rot);
+    g.scale(sc * 1.1, sc * 1.1);
+    g.drawImage(IMAGES.atlas, x, y, w, h, -Math.round(w / 2), -Math.round(h / 2), w, h);
+    g.restore();
+  }
+  return (iconCache[key] = c.toDataURL());
+}
+
 export const skillIcon = (k: string, el?: ElementId | null) => {
   const [f, s, r, n] = SKILL_ICON[k];
   return makeIcon(f, el, s, r, n || 1);

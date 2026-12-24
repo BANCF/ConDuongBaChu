@@ -1,137 +1,120 @@
-// Bài kiểm trình duyệt T09 phần A: Hành trang mở bằng B và nút Túi đồ, thứ tự Esc, ô vũ khí và ô Z, số món trong túi, ba cỡ màn hình.
-import { expect, test, type Page } from '@playwright/test';
-import { fullSave, playHero, seedHero } from './chung';
+// Bài kiểm trình duyệt T09, T31: Hành trang trong cuốn sách. Mở đóng, rê chuột mở bảng cạnh món và so món đang mặc,
+// mặc tháo bằng bấm đúp, chuột phải, nút ghim, kéo thả, tìm không dấu, bốn cỡ màn.
+import { expect, test } from '@playwright/test';
+import { bookLayout, GOOD_LAYOUT, openWorld, richSave, SCREENS, T } from './chung';
 
-const SCREENS = [
-  { name: 'may-tinh', width: 1280, height: 800, touch: false, portrait: false },
-  { name: 'dien-thoai-ngang', width: 844, height: 390, touch: true, portrait: false },
-  { name: 'dien-thoai-doc', width: 390, height: 844, touch: true, portrait: true },
-];
-
-async function openWorld(page: Page, save = fullSave()) {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
-  await seedHero(page, save);
-  await page.goto('/?thu');
-  await page.waitForSelector('body.ready');
-  await page.waitForFunction('window.T');
-  await page.waitForSelector('#saves:not([hidden])');
-  await playHero(page);
-  await page.waitForFunction(() => (window as any).T?.world?.zone?.id && !(window as any).T.game?.travel?.loading);
-  await page.waitForTimeout(250);
-  // túi có sẵn vài món T02
-  await page.evaluate(() => {
-    const it = (window as any).T.prog.items;
-    it.yeuDan = 7;
-    it.tinhHuyet = 2;
-    it.yeuHon = { hoa: 3, bang: 1 };
-  });
-  return errors;
-}
-
-/** Phần tử chạm được có cạnh ngắn dưới 44px */
-const smallTargets = (page: Page, selector: string) =>
-  page.evaluate(
-    (sel) =>
-      [...document.querySelectorAll(sel)]
-        .map((e) => ({ id: e.id || e.getAttribute('aria-label') || e.textContent, r: e.getBoundingClientRect() }))
-        .filter(({ r }) => r.width && (r.width < 43.5 || r.height < 43.5))
-        .map((b) => `${b.id} ${Math.round(b.r.width)}x${Math.round(b.r.height)}`),
-    selector,
-  );
-
-/** Các phần tử đè lên nhau quá 2px */
-const overlaps = (page: Page, selector: string) =>
-  page.evaluate((sel) => {
-    const boxes = [...document.querySelectorAll(sel)]
-      .map((e) => ({
-        id: e.id || e.getAttribute('data-slot') || e.getAttribute('data-i') || e.className,
-        r: e.getBoundingClientRect(),
-      }))
-      .filter((b) => b.r.width);
-    const bad: string[] = [];
-    boxes.forEach((a, i) =>
-      boxes.slice(i + 1).forEach((b) => {
-        const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
-        const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
-        if (w > 2 && h > 2) bad.push(`${a.id} đè ${b.id}`);
-      }),
-    );
-    return bad;
-  }, selector);
-
-/** Phần tử thò ra ngoài màn */
-const outside = (page: Page, selector: string) =>
-  page.evaluate(
-    (sel) =>
-      [...document.querySelectorAll(sel)]
-        .map((e) => ({ id: e.id || e.getAttribute('data-slot') || e.className, r: e.getBoundingClientRect() }))
-        .filter(({ r }) => r.width && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1))
-        .map((b) => b.id),
-    selector,
-  );
-
-/** Chữ nhỏ hơn 13px trong bảng */
-const tinyText = (page: Page) =>
-  page.evaluate(() =>
-    [...document.querySelectorAll('#bagPanel *')]
-      .filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType == 3 && n.textContent!.trim()))
-      .filter((e) => parseFloat(getComputedStyle(e).fontSize) < 13)
-      .map((e) => e.textContent),
-  );
+const bagAt = (b: string) => `T.prog.gear.bag.findIndex((i) => i.b == '${b}')`;
 
 test.describe('Hành trang trên máy tính', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('B mở và đóng, Esc đóng Hành trang trước rồi mới mở Cài đặt', async ({ page }) => {
+  test('B mở và đóng, Esc đóng sách trước rồi mới mở Cài đặt, bị đánh thì sách tự đóng', async ({ page }) => {
     const errors = await openWorld(page);
+    const book = page.locator('#book');
     await page.keyboard.press('KeyB');
-    await expect(page.locator('#bagPanel')).toBeVisible();
+    await expect(book).toBeVisible();
+    await expect(page.locator('#sachTen')).toHaveText('Hành trang');
     await expect(page.locator('#bBag')).toHaveAttribute('aria-expanded', 'true');
     await page.keyboard.press('KeyB');
-    await expect(page.locator('#bagPanel')).toBeHidden();
+    await expect(book).toBeHidden();
     await page.locator('#bBag').click();
-    await expect(page.locator('#bagPanel')).toBeVisible();
+    await expect(book).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.locator('#bagPanel')).toBeHidden();
+    await expect(book).toBeHidden();
     await expect(page.locator('#ov')).toBeHidden();
     await page.keyboard.press('Escape');
     await expect(page.locator('#ov h2')).toHaveText('Cài đặt');
     await page.keyboard.press('KeyB');
-    await expect(page.locator('#bagPanel')).toBeHidden();
+    await expect(book).toBeHidden();
     await page.getByRole('button', { name: 'Chơi tiếp' }).click();
+    // sách che giữa màn nên bị đánh thì đóng, máy nào cũng vậy (docs/37)
+    await page.keyboard.press('KeyB');
+    await expect(book).toBeVisible();
+    await page.evaluate(() => (window as any).T.emit('hurt'));
+    await expect(book).toBeHidden();
     expect(errors).toEqual([]);
   });
 
-  test('ô vũ khí, ô Z và túi khớp nhân vật; tìm không dấu; máy tính bị đánh vẫn để mở', async ({ page }) => {
-    const errors = await openWorld(page);
+  test('rê chuột vào món thì bảng thuộc tính mở ngay cạnh, có bảng đang mặc để so; rời ra thì đóng', async ({ page }) => {
+    const errors = await openWorld(page, richSave());
     await page.keyboard.press('KeyB');
-    await expect(page.locator('[data-slot="wp"]')).toHaveAttribute('aria-label', /Thái Hư Lưu Quang Kiếm/);
-    await expect(page.locator('[data-slot="wp2"]')).toHaveAttribute('aria-label', /Cửu Khúc Linh Khu Trượng/);
-    const pots = await page.evaluate(() => (window as any).T.game.p.potions);
-    await expect(page.locator('[data-slot="z"] i')).toHaveText(String(pots));
-    await expect(page.locator('[data-slot="mu"]')).toHaveAttribute('aria-label', 'Mũ: trống');
-    await expect(page.locator('[data-item="yeuDan"] i')).toHaveText('7');
-    await expect(page.locator('[data-item="tinhHuyet"] i')).toHaveText('2');
-    await expect(page.locator('[data-item="yeuHon.hoa"] i')).toHaveText('3');
-    await expect(page.locator('[data-item="yeuHon.bang"] i')).toHaveText('1');
-    await expect(page.locator('#htCount')).toHaveText('13/300');
-    // nhặt thêm khi đang mở thì túi cập nhật
+    const item = page.locator('[data-tip="tui:0"]');
+    await item.hover();
+    const tips = page.locator('#tips .s-tip');
+    await expect(tips).toHaveCount(2);
+    await expect(tips.first()).toContainText('Lôi Văn Cổ Kiếm');
+    await expect(tips.first()).toContainText('Hoàng cấp Cực phẩm');
+    await expect(tips.first()).toContainText('Nội tại: Dẫn Lôi');
+    await expect(tips.nth(1)).toContainText('Đang mặc');
+    await expect(tips.nth(1)).toContainText('Tương hợp Băng');
+    // sát cạnh món, không nằm dưới đáy và không đè lên món đang xem
+    const [a, b] = [(await item.boundingBox())!, (await tips.first().boundingBox())!];
+    const gap = Math.min(Math.abs(b.x - (a.x + a.width)), Math.abs(a.x - (b.x + b.width)));
+    expect(gap).toBeLessThan(24);
+    expect(b.y).toBeLessThan(a.y + a.height);
+    await page.mouse.move(4, 4);
+    await expect(tips).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('mặc bằng bấm đúp, chuột phải, nút trên bảng ghim, kéo thả; kéo về túi là tháo; lưu lại sau khi tải trang', async ({
+    page,
+  }) => {
+    const errors = await openWorld(page, richSave());
+    await page.keyboard.press('KeyB');
+    const eq = (s: string) => T<string | null>(page, `T.prog.gear.eq.${s}?.b ?? null`);
+    const at = async (b: string) => `[data-tip="tui:${await T<number>(page, bagAt(b))}"]`;
+    await page.dblclick(await at('han_ngoc_boi'));
+    await expect.poll(() => eq('ngoc')).toBe('han_ngoc_boi');
+    await page.click(await at('tuyet_an_non'), { button: 'right' });
+    await expect.poll(() => eq('mu')).toBe('tuyet_an_non');
+    await page.click(await at('thu_van_dai'));
+    await page.locator('#tips .s-nut', { hasText: 'Mặc vào' }).click();
+    await expect.poll(() => eq('dai')).toBe('thu_van_dai');
+    await page.dragAndDrop(await at('truy_phong_ngoa'), '[data-tip="o:giay"]');
+    await expect.poll(() => eq('giay')).toBe('truy_phong_ngoa');
+    await page.dragAndDrop('[data-tip="mac:giay"]', '.s-luoi');
+    await expect.poll(() => eq('giay')).toBeNull();
+    // đao không mặc được khi chỉ có kiếm, bảng nói rõ lý do
+    await page.hover(await at('dao_dau'));
+    await expect(page.locator('#tips')).toContainText('Chưa dùng được');
+    await page.dblclick(await at('dao_dau'));
+    await expect.poll(() => eq('wp')).toBe('suong_hoa_kiem');
+    await page.reload();
+    await page.waitForSelector('#saves:not([hidden])');
+    await page.locator('#slot-1 [data-act="play"]').click();
+    await page.waitForSelector('#game:not([hidden])');
+    expect([await eq('ngoc'), await eq('mu'), await eq('dai'), await eq('giay')]).toEqual([
+      'han_ngoc_boi',
+      'tuyet_an_non',
+      'thu_van_dai',
+      null,
+    ]);
+    expect(errors).toEqual([]);
+  });
+
+  test('số món cập nhật khi đang mở; lọc và tìm không dấu', async ({ page }) => {
+    const errors = await openWorld(page, richSave());
+    await page.keyboard.press('KeyB');
+    const n = (k: string) => page.locator(`[data-tip="mon:${k}"] i`);
+    await expect(n('yeuDan')).toHaveText('7');
+    await expect(n('yeuHon.hoa')).toHaveText('3');
+    await expect(n('yeuCot')).toHaveText('21');
+    await expect(n('tinhThach.bang')).toHaveText('4');
     await page.evaluate(() => ((window as any).T.prog.items.yeuDan = 8));
-    await expect(page.locator('[data-item="yeuDan"] i')).toHaveText('8');
-    // chạm một món thì ghi công dụng
-    await page.locator('[data-item="tinhHuyet"]').click();
-    await expect(page.locator('#htInfo')).toContainText('Tinh huyết');
-    await expect(page.locator('#htInfo')).toContainText('Luyện hóa khi ngồi thiền');
-    await page.locator('#htSearch').fill('yeu hon');
-    await expect(page.locator('#htGrid [data-item]')).toHaveCount(2);
-    await page.locator('#htSort').click();
-    await expect(page.locator('#htSearch')).toHaveValue('');
-    await expect(page.locator('#htGrid [data-item]')).toHaveCount(4);
-    await page.evaluate(() => (window as any).T.emit('hurt'));
-    await page.waitForTimeout(100);
-    await expect(page.locator('#bagPanel')).toBeVisible();
+    await expect(n('yeuDan')).toHaveText('8');
+    await page.locator('[data-tip="mon:tinhHuyet"]').hover();
+    await expect(page.locator('#tips')).toContainText('Luyện hóa khi ngồi thiền');
+    const full = page.locator('.s-luoi .o.co');
+    await page.fill('.s-loc input', 'yeu hon');
+    await expect(full).toHaveCount(2);
+    await page.fill('.s-loc input', 'han ngoc');
+    await expect(full).toHaveCount(1);
+    await page.fill('.s-loc input', '');
+    await page.locator('[data-do="loc"][data-arg="tb"]').click();
+    await expect(full).toHaveCount(8);
+    await page.locator('[data-do="loc"][data-arg="nl"]').click();
+    await expect(full).toHaveCount(8);
     expect(errors).toEqual([]);
   });
 });
@@ -140,23 +123,28 @@ for (const s of SCREENS) {
   test.describe(`Hành trang ${s.name}`, () => {
     test.use({ viewport: { width: s.width, height: s.height }, hasTouch: s.touch, isMobile: s.touch });
 
-    test('ô đủ 44px, không đè, nằm gọn trong màn, chữ từ 13px', async ({ page }, info) => {
-      const errors = await openWorld(page);
+    test('ô đủ to, không đè, không tràn trang, bảng thuộc tính nằm trong màn', async ({ page }, info) => {
+      const errors = await openWorld(page, richSave());
       if (s.portrait) await page.locator('#bMenu').tap();
       await page.locator('#bBag').click();
-      await expect(page.locator('#bagPanel')).toBeVisible();
-      await page.waitForTimeout(150);
-      expect(await outside(page, '#bagPanel, #bBagClose, .ht-slot, .ht-tab, #htSearch, #htSort, .ht-hero')).toEqual([]);
-      expect(await overlaps(page, '.ht-slot, .ht-hero, .ht-tab, #bBagClose')).toEqual([]);
-      expect(await overlaps(page, '.ht-cell')).toEqual([]);
-      expect(await smallTargets(page, '.ht-slot, .ht-cell.full, .ht-tab, #bBagClose, #htSearch, #htSort')).toEqual([]);
-      expect(await tinyText(page)).toEqual([]);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await expect(page.locator('#book')).toBeVisible();
+      await page.waitForTimeout(250);
+      expect(await bookLayout(page)).toEqual(GOOD_LAYOUT);
       await page.screenshot({ path: info.outputPath('hanh-trang.png') });
+      const item = page.locator('[data-tip="tui:0"]');
       if (s.touch) {
-        // cảm ứng: bảng che cần di chuyển nên bị đánh thì đóng
-        await page.evaluate(() => (window as any).T.emit('hurt'));
-        await expect(page.locator('#bagPanel')).toBeHidden();
+        // cảm ứng: chạm một lần là ghim bảng kèm nút, nút phải bấm tới được
+        await item.tap();
+        await expect(page.locator('#tips .s-nut')).toBeInViewport();
+      } else {
+        await item.hover();
+      }
+      await expect(page.locator('#tips .s-tip').first()).toBeVisible();
+      expect(await bookLayout(page)).toEqual(GOOD_LAYOUT);
+      await page.screenshot({ path: info.outputPath('bang-thuoc-tinh.png') });
+      if (s.touch) {
+        await page.locator('#tips .s-nut').tap();
+        expect(await T(page, 'T.prog.gear.eq.wp.b')).toBe('loi_van_kiem');
       }
       expect(errors).toEqual([]);
     });

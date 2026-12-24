@@ -4,12 +4,12 @@ import { QUAI } from '../data/quai';
 import { REGIONS } from '../data/regions';
 import { realmName } from './char-sheet';
 import { LENH_ELITE_RATE } from '../data/bi-canh';
-import { DROP_MAGNET_R, ITEM_COLORS, ITEM_NAMES, KILL_KIND } from '../data/tu-vi';
-import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+import { ITEM_COLORS, ITEM_NAMES, KILL_KIND } from '../data/tu-vi';
 import type { ElementId, Foe } from '../types';
 import { addFx, addSparks, floatText } from './effects';
 import { emit } from './events';
-import { TAU, dist, rand } from './math';
+import { rand } from './math';
+import { onKillPassive } from './noi-tai';
 import {
   addItem,
   addLenh,
@@ -27,6 +27,7 @@ import {
   type KillInfo,
 } from './progress';
 import { dropScroll, rollArtDrop } from './bi-kip';
+import { dropLoot, dropThing } from './roi';
 import { heldWeapon } from './rules';
 import { build, game } from './state';
 import { pushNews } from './tin';
@@ -55,6 +56,7 @@ export function onFoeKilled(e: Foe) {
   if (!counts(e)) {
     return;
   }
+  onKillPassive();
   const k = killInfoOf(e);
   // công pháp tăng tu vi từ quái (T29)
   const exp = killExp(k, { org: build.org, roots: build.root.length }) * (game.p.expMul ?? 1);
@@ -94,6 +96,8 @@ export function onFoeKilled(e: Foe) {
     pushNews(`Nhận ${lenhName(r)}`, '#f4d873');
     addSparks(e.x, e.y - 20, '#f4d873', 14, 90);
   }
+  // linh thạch, trang bị, nguyên liệu rèn (T31): gieo sau cùng để không đổi thứ tự các lần gieo cũ
+  dropLoot(e.x, e.y, cls, k.realm, diffRow(kyDiff(k)).drop);
 }
 
 function noticeFull(e: Foe) {
@@ -113,45 +117,17 @@ export function resetFullNotice() {
 /** Viên món rơi: nảy ra, nằm chờ, đến gần thì bay vào người */
 export function dropOrb(x: number, y: number, kind: ItemKind, el: ElementId) {
   const c = kind == 'yeuHon' ? ELEMENTS[el].c : ITEM_COLORS[kind];
-  const a = rand(TAU);
-  let vx = Math.cos(a) * 40;
-  let vy = Math.sin(a) * 24;
-  let ox = x;
-  let oy = y;
-  let pulled = false;
-  addFx({
-    l: 120,
-    lay: 0,
-    up(dt: number) {
+  dropThing({
+    x,
+    y,
+    c,
+    onPick() {
       const p = game.p;
-      const d = dist(p, { x: ox, y: oy });
-      if (d < DROP_MAGNET_R && this.t > 0.4) {
-        pulled = true;
-      }
-      if (pulled) {
-        const k = Math.min(1, dt * 10);
-        ox += (p.x - ox) * k;
-        oy += (p.y - 10 - oy) * k;
-        if (d < 14) {
-          addItem(kind, el);
-          const name = kind == 'yeuHon' ? `${ITEM_NAMES.yeuHon} (${ELEMENTS[el].n})` : ITEM_NAMES[kind];
-          floatText(p.x, p.y - 58, `+1 ${name}`, c, 1);
-          pushNews(`Nhặt ${name}`, c);
-          addSparks(p.x, p.y - 14, c, 10, 70);
-          this.t = this.l;
-        }
-        return;
-      }
-      ox += vx * dt;
-      oy += vy * dt;
-      vx *= 0.9;
-      vy *= 0.9;
-    },
-    draw() {
-      const bob = Math.sin(this.t * 4) * 2;
-      gfx.glow(ox, oy - 6 + bob, 14, c, 0.7);
-      drawSprite('glow', ox, oy - 6 + bob, { s: 0.12, t: c, a: 0.95, add: 1, d: DEPTH_TOP + 210 });
-      gfx.ell(0, '#000000', ox, oy + 1, 5, 2, 0.25);
+      addItem(kind, el);
+      const name = kind == 'yeuHon' ? `${ITEM_NAMES.yeuHon} (${ELEMENTS[el].n})` : ITEM_NAMES[kind];
+      floatText(p.x, p.y - 58, `+1 ${name}`, c, 1);
+      pushNews(`Nhặt ${name}`, c);
+      addSparks(p.x, p.y - 14, c, 10, 70);
     },
   });
 }

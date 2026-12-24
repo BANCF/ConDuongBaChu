@@ -21,6 +21,8 @@ import { SKILLS } from '../data/skills';
 import { HEAVY_TEXT, SEAL_INFO, WEAPONS } from '../data/weapons';
 import type { WeaponId } from '../types';
 import { makeIcon, skillIcon } from './icons';
+import { skillTip } from './sach-mon';
+import { hideTip, showTip, tipKey } from './sach-tip';
 import { glowUntil, skillCdMul, skillMpMul, skillNeedTier, skillOpen, skillRankInfo } from '../core/vu-ky';
 import { drawHudExtras } from './hud-phu';
 
@@ -58,6 +60,8 @@ export function buildPads() {
     q: $('#' + id + ' q'),
     lk: $('#' + id + ' .lk'),
   }));
+  hideTip();
+  padButtons.forEach((b) => b.id[0] == 's' && b.id != 'swap' && watchSkill(b.el));
   placePads();
   setHeldPads({});
 }
@@ -88,18 +92,25 @@ export function placePads() {
   });
 }
 
-/** Rê chuột lên ô chiêu: tên, cảnh giới vũ kỹ, mô tả, hồi chiêu và linh lực (T29) */
-function skillTitle(el: HTMLElement, k: string, open: boolean) {
-  const D = SKILLS[k];
-  const p = game.p;
-  const r = skillRankInfo(k);
-  const n = (v: number) => (Math.round(v * 10) / 10).toString().replace('.', ',');
-  const t = open
-    ? `${D.n} · ${r.name}\n${D.d}\nHồi ${n(D.cd * (1 - p.cooldownCut) * skillCdMul(k))} giây · ${n(D.mp * skillMpMul(k))} linh lực`
-    : `${D.n} · chưa lĩnh ngộ\n${D.d}\nMở ở thuần thục tầng ${skillNeedTier(k)}. Xem bảng Tu luyện (P)`;
-  if (el.title != t) {
-    el.title = t;
-  }
+let tipWait = 0;
+
+/** Rê chuột lên ô chiêu một lúc thì mở bảng thuộc tính của chiêu, cùng kiểu với cuốn sách (T31) */
+function watchSkill(el: HTMLElement) {
+  el.addEventListener('pointerenter', (e: PointerEvent) => {
+    const k = el.dataset.k;
+    const w = heldWeapon();
+    if (e.pointerType != 'mouse' || !k || w == 'tay' || !SKILLS[k] || k == 'leap') {
+      return;
+    }
+    clearTimeout(tipWait);
+    tipWait = window.setTimeout(() => showTip('hud:' + k, { html: skillTip(k, w) }, el), 280);
+  });
+  el.addEventListener('pointerleave', () => {
+    clearTimeout(tipWait);
+    if (tipKey().startsWith('hud:')) {
+      hideTip();
+    }
+  });
 }
 
 export const setText = (e, s) => {
@@ -156,7 +167,7 @@ export function drawHud() {
           setText(q.lk, 'Tầng ' + skillNeedTier(k));
         }
       }
-      skillTitle(q.el, k, open);
+      q.el.dataset.k = k;
       no =
         !open ||
         p.mp < SKILLS[k].mp * skillMpMul(k) ||

@@ -9,9 +9,8 @@ import { cam, resize, showRegion, toPxX, toPxY } from '../render/view';
 import { closeBigMap } from './ban-do';
 import { closeSettings, openSettings } from './cai-dat';
 import { buildPads } from './hud';
-import { closeBag } from './hanh-trang';
-import { closeArts } from './tu-luyen';
-import { closeCharPanel, syncWho } from './nhan-vat';
+import { closeBook } from './sach';
+import { syncWho } from './trang-nhan-vat';
 
 export interface ScreenHooks {
   onBeforeLeavePlay?: () => void;
@@ -65,9 +64,7 @@ export const togglePause = () => {
     return resumeGame();
   }
   closeBigMap();
-  closeCharPanel();
-  closeBag();
-  closeArts();
+  closeBook();
   screenHooks.onPause?.();
   const armed = build.wp.length > 0;
   const holding = armed ? build.wp.map((w) => WEAPONS[w].n).join(' và ') : 'Tay không';

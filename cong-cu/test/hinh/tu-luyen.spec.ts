@@ -1,12 +1,7 @@
-// Bài kiểm trình duyệt T29/T30: bảng Tu luyện (P), ô chiêu khóa và lĩnh ngộ ở nhân vật mới, chỉ dẫn, bảng tin, ba cỡ màn hình.
-import { expect, test, type Page } from '@playwright/test';
-import { fullSave, playHero, seedHero } from './chung';
-
-const SCREENS = [
-  { name: 'may-tinh', width: 1280, height: 800, touch: false, portrait: false },
-  { name: 'dien-thoai-ngang', width: 844, height: 390, touch: true, portrait: false },
-  { name: 'dien-thoai-doc', width: 390, height: 844, touch: true, portrait: true },
-];
+// Bài kiểm trình duyệt T29, T30, T31: trang Vũ kỹ (L) và Công pháp (P), thay chiêu, vận công pháp,
+// ô chiêu khóa và lĩnh ngộ ở nhân vật mới, chỉ dẫn, bảng tin, bảng chiêu trên hàng nút, bốn cỡ màn.
+import { expect, test } from '@playwright/test';
+import { bookLayout, fullSave, GOOD_LAYOUT, openWorld, richSave, SCREENS, T } from './chung';
 
 /** Nhân vật vừa nhận kiếm ở thảo nguyên: thuần thục 22, chưa lĩnh ngộ chiêu nào ngoài chiêu Khởi */
 const newHero = () =>
@@ -29,112 +24,85 @@ const newHero = () =>
     world: { zone: 'bt_nguyen', x: 700, y: 640 },
   });
 
-async function openWorld(page: Page, save = fullSave()) {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
-  await seedHero(page, save);
-  await page.goto('/?thu');
-  await page.waitForSelector('body.ready');
-  await page.waitForFunction('window.T');
-  await page.waitForSelector('#saves:not([hidden])');
-  await playHero(page);
-  await page.waitForFunction(() => (window as any).T?.world?.zone?.id && !(window as any).T.game?.travel?.loading);
-  await page.waitForTimeout(250);
-  return errors;
-}
-
-const smallTargets = (page: Page, selector: string) =>
-  page.evaluate(
-    (sel) =>
-      [...document.querySelectorAll(sel)]
-        .map((e) => ({ id: e.id || e.getAttribute('data-wp') || e.textContent, r: e.getBoundingClientRect() }))
-        .filter(({ r }) => r.width && (r.width < 43.5 || r.height < 43.5))
-        .map((b) => `${b.id} ${Math.round(b.r.width)}x${Math.round(b.r.height)}`),
-    selector,
-  );
-
-const overlaps = (page: Page, selector: string) =>
-  page.evaluate((sel) => {
-    const boxes = [...document.querySelectorAll(sel)]
-      .map((e) => ({ id: e.id || e.getAttribute('data-wp') || e.textContent?.slice(0, 20), r: e.getBoundingClientRect() }))
-      .filter((b) => b.r.width);
-    const bad: string[] = [];
-    boxes.forEach((a, i) =>
-      boxes.slice(i + 1).forEach((b) => {
-        const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
-        const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
-        if (w > 2 && h > 2) bad.push(`${a.id} đè ${b.id}`);
-      }),
-    );
-    return bad;
-  }, selector);
-
-const outside = (page: Page, selector: string) =>
-  page.evaluate(
-    (sel) =>
-      [...document.querySelectorAll(sel)]
-        .map((e) => ({ id: e.id || e.className, r: e.getBoundingClientRect() }))
-        .filter(({ r }) => r.width && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1))
-        .map((b) => b.id),
-    selector,
-  );
-
-const tinyText = (page: Page) =>
-  page.evaluate(() =>
-    [...document.querySelectorAll('#artPanel *')]
-      .filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType == 3 && n.textContent!.trim()))
-      .filter((e) => parseFloat(getComputedStyle(e).fontSize) < 13)
-      .map((e) => e.textContent),
-  );
-
 test.describe('Tu luyện trên máy tính', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('P mở và đóng, Esc đóng bảng trước rồi mới mở Cài đặt, B đổi sang Hành trang', async ({ page }) => {
+  test('L và P mở đúng trang, bấm lại thì đóng, đổi trang bằng thẻ, Esc đóng sách trước', async ({ page }) => {
     const errors = await openWorld(page);
-    await page.keyboard.press('KeyP');
-    await expect(page.locator('#artPanel')).toBeVisible();
+    const book = page.locator('#book');
+    const title = page.locator('#sachTen');
+    await page.keyboard.press('KeyL');
+    await expect(title).toHaveText('Vũ kỹ');
     await expect(page.locator('#bArts')).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('KeyL');
+    await expect(book).toBeHidden();
     await page.keyboard.press('KeyP');
-    await expect(page.locator('#artPanel')).toBeHidden();
-    await page.locator('#bArts').click();
-    await expect(page.locator('#artPanel')).toBeVisible();
+    await expect(title).toHaveText('Công pháp');
     await page.keyboard.press('KeyB');
-    await expect(page.locator('#bagPanel')).toBeVisible();
-    await expect(page.locator('#artPanel')).toBeHidden();
-    await page.keyboard.press('KeyP');
-    await expect(page.locator('#bagPanel')).toBeHidden();
-    await expect(page.locator('#artPanel')).toBeVisible();
+    await expect(title).toHaveText('Hành trang');
+    await page.locator('#sachThe [data-page="vk"]').click();
+    await expect(title).toHaveText('Vũ kỹ');
     await page.keyboard.press('Escape');
-    await expect(page.locator('#artPanel')).toBeHidden();
+    await expect(book).toBeHidden();
     await expect(page.locator('#ov')).toBeHidden();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#ov h2')).toHaveText('Cài đặt');
-    await page.getByRole('button', { name: 'Chơi tiếp' }).click();
+    await page.locator('#bArts').click();
+    await expect(book).toBeVisible();
+    await page.locator('#bSachDong').click();
+    await expect(book).toBeHidden();
     expect(errors).toEqual([]);
   });
 
-  test('bản lưu cũ đã mở đủ chiêu; chọn vũ khí thì đổi danh sách; vận công pháp vào ô chủ tu', async ({ page }) => {
+  test('bản lưu cũ đã mở đủ chiêu; chọn vũ khí thì đổi ô chiêu và kệ', async ({ page }) => {
     const errors = await openWorld(page);
-    await page.keyboard.press('KeyP');
-    await expect(page.locator('.tl-wp')).toHaveCount(2);
-    await expect(page.locator('.tl-sk')).toHaveCount(4);
-    await expect(page.locator('.tl-sk.lock')).toHaveCount(0);
-    await page.locator('[data-wp="truong"]').click();
-    await expect(page.locator('[data-wp="truong"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.tl-sks')).toContainText('Tam Tài Bố Trận');
-    await page.locator('#tlTabCp').click();
-    await expect(page.locator('#tlTabCp')).toHaveAttribute('aria-selected', 'true');
-    // bản lưu cũ có vũ khí thì được Dẫn Khí Quyết làm chủ tu
-    await expect(page.locator('.tl-slot').first()).toContainText('Dẫn Khí Quyết');
-    await expect(page.locator('.tl-art.unk').first()).toBeVisible();
+    await page.keyboard.press('KeyL');
+    await expect(page.locator('.s-loc button')).toHaveCount(2);
+    await expect(page.locator('.s-chieu .o')).toHaveCount(4);
+    await expect(page.locator('.s-chieu .o.khoa')).toHaveCount(0);
+    await page.locator('[data-do="vk"][data-arg="truong"]').click();
+    await expect(page.locator('[data-do="vk"][data-arg="truong"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#sachPhai')).toContainText('Tam Tài Bố Trận');
+    // chưa có sách thì chiêu trái đạo mờ, chỉ chỗ học
+    await expect(page.locator('.s-ke .s-quyen.mo').first()).toContainText('Sách ở Tàng Kinh Các');
+    expect(errors).toEqual([]);
+  });
+
+  test('thay chiêu: bấm sách rồi chọn ô, hoặc kéo vào ô; hàng nút dưới màn đổi theo, có bảng chiêu khi rê chuột', async ({
+    page,
+  }) => {
+    const errors = await openWorld(page, richSave());
+    await page.evaluate(() => (window as any).T.prog.books.push('kiem_the'));
+    await page.keyboard.press('KeyL');
+    await page.locator('.s-ke [data-tip="chieu:kiem_the"]').click();
+    await expect(page.locator('#tips')).toContainText('còn 80% sát thương');
+    await page.locator('#tips .s-nut', { hasText: 'Đặt vào ô 2' }).click();
+    await expect(page.locator('#s1 span')).toHaveText('Nhân Kiếm Hợp Nhất');
+    await page.dragAndDrop('.s-ke [data-tip="chieu:kiem_hon"]', '.s-chieu [data-drop="noi:0"]');
+    await expect(page.locator('#s1 span')).toHaveText('Kiếm Phách Tỏa Hồn');
+    await expect(page.locator('#s2 span')).toHaveText('Nhân Kiếm Hợp Nhất');
+    expect(await T(page, 'T.prog.sets')).toEqual({ kiem: ['hon', 'the'] });
+    await page.keyboard.press('Escape');
+    await page.locator('#s2').hover();
+    await expect(page.locator('#tips .s-tip')).toContainText('Nhân Kiếm Hợp Nhất');
+    await page.mouse.move(400, 300);
+    await expect(page.locator('#tips .s-tip')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('vận công pháp vào ô chủ tu bằng nút hoặc kéo; ô phụ chưa mở thì ghi điều kiện', async ({ page }) => {
+    const errors = await openWorld(page);
     await page.evaluate(() => (window as any).T.learnArt('thiet_cot'));
-    await page.locator('[data-art="thiet_cot"][data-eq="chu"]').click();
-    await expect(page.locator('.tl-slot').first()).toContainText('Thiết Cốt');
-    expect(await page.evaluate(() => (window as any).T.prog.arts.chu)).toBe('thiet_cot');
-    // ô phụ tu chưa mở ở Luyện Khí 1 thì nút bị khóa
-    await expect(page.locator('[data-art="dan_khi"][data-eq="0"]')).toBeDisabled();
+    await page.keyboard.press('KeyP');
+    // bản lưu cũ có vũ khí thì được Dẫn Khí Quyết làm chủ tu
+    await expect(page.locator('.s-van.chu')).toContainText('Dẫn Khí Quyết');
+    await expect(page.locator('.s-van.phu0')).toContainText('Mở ở Luyện Khí');
+    await page.locator('.s-ke [data-tip="cp:thiet_cot"]').click();
+    await expect(page.locator('#tips .s-nut')).toHaveText(['Đặt chủ tu']);
+    await page.locator('#tips .s-nut').click();
+    expect(await T(page, 'T.prog.arts.chu')).toBe('thiet_cot');
+    await page.dragAndDrop('.s-ke [data-tip="cp:dan_khi"]', '[data-drop="van:chu"]');
+    expect(await T(page, 'T.prog.arts.chu')).toBe('dan_khi');
+    await page.locator('[data-do="loc"][data-arg="all"]').click();
+    await expect(page.locator('.s-ke .s-quyen.mo').first()).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -148,8 +116,8 @@ test.describe('Tu luyện trên máy tính', () => {
     await expect(page.locator('#s1')).toHaveClass(/new/);
     await expect(page.locator('#news')).toContainText('Lĩnh ngộ vũ kỹ');
     await expect(page.locator('#goal')).toContainText('/90');
-    await page.keyboard.press('KeyP');
-    await expect(page.locator('.tl-sk.lock')).toHaveCount(3);
+    await page.keyboard.press('KeyL');
+    await expect(page.locator('.s-chieu .o.khoa')).toHaveCount(3);
     expect(errors).toEqual([]);
   });
 });
@@ -158,30 +126,18 @@ for (const s of SCREENS) {
   test.describe(`Tu luyện ${s.name}`, () => {
     test.use({ viewport: { width: s.width, height: s.height }, hasTouch: s.touch, isMobile: s.touch });
 
-    test('nút đủ 44px, không đè, nằm gọn trong màn, chữ từ 13px, cả hai thẻ', async ({ page }, info) => {
-      const errors = await openWorld(page);
-      await page.evaluate(() => (window as any).T.learnArt('xich_diem'));
+    test('trang Vũ kỹ và Công pháp: không đè, không tràn, chữ từ 13px', async ({ page }, info) => {
+      const errors = await openWorld(page, richSave());
       if (s.portrait) await page.locator('#bMenu').tap();
       await page.locator('#bArts').click();
-      await expect(page.locator('#artPanel')).toBeVisible();
-      await page.waitForTimeout(150);
-      expect(await outside(page, '#artPanel, #bArtClose, .tl-tab')).toEqual([]);
-      expect(await overlaps(page, '.tl-tab, #bArtClose')).toEqual([]);
-      expect(await overlaps(page, '.tl-wp')).toEqual([]);
-      expect(await smallTargets(page, '.tl-tab, #bArtClose, .tl-wp')).toEqual([]);
-      expect(await tinyText(page)).toEqual([]);
+      await expect(page.locator('#sachTen')).toHaveText('Vũ kỹ');
+      await page.waitForTimeout(250);
+      expect(await bookLayout(page)).toEqual(GOOD_LAYOUT);
       await page.screenshot({ path: info.outputPath('vu-ky.png') });
-      await page.locator('#tlTabCp').click();
+      await page.locator('#sachThe [data-page="cp"]').click();
       await page.waitForTimeout(150);
-      expect(await overlaps(page, '.tl-slot')).toEqual([]);
-      expect(await smallTargets(page, '.tl-btns button')).toEqual([]);
-      expect(await tinyText(page)).toEqual([]);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(await bookLayout(page)).toEqual(GOOD_LAYOUT);
       await page.screenshot({ path: info.outputPath('cong-phap.png') });
-      if (s.touch) {
-        await page.evaluate(() => (window as any).T.emit('hurt'));
-        await expect(page.locator('#artPanel')).toBeHidden();
-      }
       expect(errors).toEqual([]);
     });
   });

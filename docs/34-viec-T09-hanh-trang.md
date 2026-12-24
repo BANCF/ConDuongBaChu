@@ -1,5 +1,7 @@
 # T09 Hành trang: trang bị và túi đồ
 
+> Từ 24/12/2026, giao diện ở trang này và cả phần B đã thay bằng cuốn sách của [T31](37-viec-T31-sach-trang-bi.md). Giữ lại để tra.
+
 Thầy muốn bảng Hành trang giống kiểu thầy chụp từ Bát Hoang Lục (23/12): người ở giữa, ô trang bị bao quanh, túi dạng lưới ở dưới. Ở đây chỉ học **bố cục**. Khung, biểu tượng ô và hình nền tự vẽ theo docs/02, không lấy hình hay giao diện của game kia (AGENTS.md).
 
 | Mục | Nội dung |

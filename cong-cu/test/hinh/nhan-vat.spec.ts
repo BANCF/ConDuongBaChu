@@ -1,4 +1,4 @@
-// Bài kiểm trình duyệt T22: bảng nhân vật (C, ô đạo hiệu, nút Nhân vật), thứ tự Esc, bị đánh thì đóng, Cài đặt ba thẻ, ba cỡ màn hình.
+// Bài kiểm trình duyệt T22, T31: trang Nhân vật trong cuốn sách (C, ô đạo hiệu, nút Nhân vật), thứ tự Esc, bị đánh thì đóng, Cài đặt ba thẻ, ba cỡ màn hình.
 import { expect, test, type Page } from '@playwright/test';
 import { fullSave, playHero, seedHero } from './chung';
 
@@ -68,39 +68,39 @@ test.describe('bảng nhân vật trên máy tính', () => {
     await expect(page.locator('#whoName')).toHaveText('Vân Hạc');
     await expect(page.locator('#whoRealm')).toHaveText('Luyện Khí Sơ kỳ');
     await page.keyboard.press('KeyC');
-    await expect(page.locator('#charPanel')).toBeVisible();
-    await expect(page.locator('#charBody .ch-name')).toHaveText('Vân Hạc');
-    await expect(page.locator('#charBody')).toContainText('Sinh lực');
-    await expect(page.locator('#charBody')).toContainText('Thái Hư Lưu Quang Kiếm');
+    await expect(page.locator('#book')).toBeVisible();
+    await expect(page.locator('#sachTrai .s-danh b')).toHaveText('Vân Hạc');
+    await expect(page.locator('#sachTrai')).toContainText('Sinh lực');
+    await expect(page.locator('[data-tip="mac:wp"]')).toHaveAttribute('aria-label', /Thái Hư Lưu Quang Kiếm/);
     await expect(page.locator('#bChar')).toHaveAttribute('aria-expanded', 'true');
     await page.keyboard.press('KeyC');
-    await expect(page.locator('#charPanel')).toBeHidden();
+    await expect(page.locator('#book')).toBeHidden();
 
     await page.keyboard.press('KeyC');
     await page.keyboard.press('Escape');
-    await expect(page.locator('#charPanel')).toBeHidden();
+    await expect(page.locator('#book')).toBeHidden();
     await expect(page.locator('#ov')).toBeHidden();
     await page.keyboard.press('Escape');
     await expect(page.locator('#ov h2')).toHaveText('Cài đặt');
     // đang mở Cài đặt thì C không mở bảng
     await page.keyboard.press('KeyC');
-    await expect(page.locator('#charPanel')).toBeHidden();
+    await expect(page.locator('#book')).toBeHidden();
     await page.getByRole('button', { name: 'Chơi tiếp' }).click();
     await expect(page.locator('#ov')).toBeHidden();
     expect(errors).toEqual([]);
   });
 
-  test('ô đạo hiệu và nút Nhân vật đều mở bảng, máy tính bị đánh vẫn để mở', async ({ page }) => {
+  test('ô đạo hiệu và nút Nhân vật đều mở trang Nhân vật, bị đánh thì sách đóng', async ({ page }) => {
     const errors = await openWorld(page);
     await page.locator('#bWho').click();
-    await expect(page.locator('#charPanel')).toBeVisible();
-    await page.locator('#bCharClose').click();
-    await expect(page.locator('#charPanel')).toBeHidden();
+    await expect(page.locator('#book')).toBeVisible();
+    await page.locator('#bSachDong').click();
+    await expect(page.locator('#book')).toBeHidden();
     await page.locator('#bChar').click();
-    await expect(page.locator('#charPanel')).toBeVisible();
+    await expect(page.locator('#book')).toBeVisible();
+    // sách nằm giữa màn nên máy tính cũng đóng khi bị đánh (docs/37, thay luật cũ của bảng sát mép trái)
     await page.evaluate(() => (window as any).T.emit('hurt'));
-    await page.waitForTimeout(100);
-    await expect(page.locator('#charPanel')).toBeVisible();
+    await expect(page.locator('#book')).toBeHidden();
     expect(errors).toEqual([]);
   });
 
@@ -115,11 +115,12 @@ test.describe('bảng nhân vật trên máy tính', () => {
       const g = (window as any).T.game.p;
       return { max: Math.round(g.max), atk: Math.round(g.atk), df: Math.round(g.df) };
     });
-    const stats = page.locator('#charBody');
-    await expect(stats).toContainText(`/ ${p.max}`);
-    await expect(stats).toContainText(`Công${p.atk}Bạo kích`);
+    const stats = page.locator('#sachTrai');
+    await expect(stats).toContainText(`Sinh lực${p.max}`);
+    await expect(stats).toContainText(`Công${p.atk}`);
     await expect(stats).toContainText(`Thủ${p.df}`);
-    await expect(page.locator('.ch-path.off[data-path="hon"]')).toHaveCount(1);
+    await expect(page.locator('.s-mach.tat')).toHaveCount(1);
+    await expect(page.locator('.s-mach.tat')).toContainText('Hồn Tu');
     expect(errors).toEqual([]);
   });
 
@@ -131,7 +132,7 @@ test.describe('bảng nhân vật trên máy tính', () => {
     await tabs.first().focus();
     await page.keyboard.press('ArrowRight');
     await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('#keys')).toContainText('Bảng nhân vật');
+    await expect(page.locator('#keys')).toContainText('Trang nhân vật, túi đồ');
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('#setBody')).toContainText('Ra sân luyện công');
     await tabs.first().click();
@@ -175,19 +176,13 @@ for (const s of SCREENS) {
         await page.screenshot({ path: info.outputPath('hud.png') });
         await page.locator('#bChar').click();
       }
-      await expect(page.locator('#charPanel')).toBeVisible();
-      expect(await outside(page, '#charPanel, #bCharClose')).toEqual([]);
-      expect(await smallTargets(page, '#bCharClose')).toEqual([]);
+      await expect(page.locator('#book')).toBeVisible();
+      expect(await outside(page, '#book, #bSachDong')).toEqual([]);
+      expect(await smallTargets(page, '#bSachDong')).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.screenshot({ path: info.outputPath('bang-nhan-vat.png') });
-      if (s.touch) {
-        // cảm ứng: bảng che cần di chuyển nên bị đánh thì đóng
-        await page.evaluate(() => (window as any).T.emit('hurt'));
-        await expect(page.locator('#charPanel')).toBeHidden();
-      } else {
-        await page.locator('#bCharClose').click();
-        await expect(page.locator('#charPanel')).toBeHidden();
-      }
+      await page.locator('#bSachDong').click();
+      await expect(page.locator('#book')).toBeHidden();
 
       // Cài đặt
       if (s.portrait) await page.locator('#bMenu').tap();

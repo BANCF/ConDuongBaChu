@@ -8,13 +8,18 @@ import { BANG_THIEN_ZONES } from '../data/the-gioi/bang-thien/khu';
 import { WEAPONS } from '../data/weapons';
 import type { Build, ElementId, OriginId, PathId, RegionId, WeaponId, ZoneId } from '../types';
 import { checkNameForm } from './name';
+import { cloneTrove, createTrove, validateTrove, type SaveTrove } from './hanh-trang';
+import { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult } from './kiem';
 
-export const SAVE_VERSION = 5 as const;
+export { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult };
+
+export const SAVE_VERSION = 6 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
 
-export interface SaveProgress {
+/** Từ bản 6 có thêm linh thạch, trang bị, nguyên liệu rèn, sách chiêu, bộ chiêu nối (T31, src/save/hanh-trang.ts) */
+export interface SaveProgress extends SaveTrove {
   realm: number;
   stage: number;
   exp: number;
@@ -57,6 +62,7 @@ export function createDefaultProgress(): SaveProgress {
     mastery: {},
     skillXp: {},
     arts: { known: {}, chu: null, phu: [null, null], boss: [] },
+    ...createTrove(),
   };
 }
 
@@ -80,6 +86,7 @@ export function cloneProgressSave(p: SaveProgress): SaveProgress {
       phu: [p.arts.phu[0], p.arts.phu[1]],
       boss: [...p.arts.boss],
     },
+    ...cloneTrove(p),
   };
 }
 
@@ -108,8 +115,6 @@ export interface SaveFile {
   stats: SaveStats;
   world: SaveWorld;
 }
-
-export type ValidationResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
 export function createDefaultWorld(): SaveWorld {
   const home = BANG_THIEN_ZONES.bt_thon;
@@ -185,27 +190,6 @@ export function createNewSave(now = Date.now(), initialBuild?: Build, name = '')
     },
     world: createDefaultWorld(),
   };
-}
-
-export function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
-}
-
-/** Chỉ nhận khóa sở hữu trực tiếp để chặn constructor, __proto__, toString. */
-export function hasOwnKey<T extends object>(obj: T, key: unknown): key is keyof T & string {
-  return typeof key === 'string' && Object.hasOwn(obj, key);
-}
-
-export function isNonNegFinite(v: unknown): v is number {
-  return typeof v === 'number' && Number.isFinite(v) && v >= 0;
-}
-
-export function isNonNegInt(v: unknown): v is number {
-  return isNonNegFinite(v) && Number.isInteger(v);
-}
-
-export function isPosInt(v: unknown): v is number {
-  return isNonNegInt(v) && v >= 1;
 }
 
 function validateUniqueList<T extends object>(
@@ -392,10 +376,15 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
   if ('error' in growth) {
     return growth;
   }
+  const trove = validateTrove(raw);
+  if ('error' in trove) {
+    return trove;
+  }
   return {
     ok: true,
     value: {
       ...growth.value,
+      ...trove.value,
       realm,
       stage,
       exp,

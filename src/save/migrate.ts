@@ -1,5 +1,6 @@
 // Nâng bản lưu từ phiên bản cũ lên phiên bản hiện tại (mỗi hàm nâng từ n lên n+1).
 import { MASTERY_OLD_SAVE, STARTER_ART } from '../data/cong-phap';
+import { createTrove, starterTrove } from './hanh-trang';
 import { SAVE_VERSION, createDefaultProgress, createDefaultWorld, isRecord, validateSave, type SaveFile } from './schema';
 
 export type MigrateResult =
@@ -45,6 +46,16 @@ export const MIGRATORS: Record<number, Migrator> = {
               : { known: {}, chu: null, phu: [null, null], boss: [] },
           }
         : data.progress,
+    };
+  },
+  // Linh thạch, trang bị, thay chiêu từ bản 6 (T31). Nhân vật đã có vũ khí thì vũ khí đó thành món Sơ phẩm đang mặc.
+  5: (data) => {
+    const b = isRecord(data.build) ? data.build : {};
+    const wp = Array.isArray(b.wp) ? b.wp.filter((w): w is string => typeof w == 'string') : [];
+    return {
+      ...data,
+      version: 6,
+      progress: isRecord(data.progress) ? { ...data.progress, ...createTrove(), ...starterTrove(wp) } : data.progress,
     };
   },
 };

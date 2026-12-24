@@ -1,5 +1,7 @@
 # T22: bảng nhân vật, gom nút vào Cài đặt
 
+> Từ 24/12/2026: Bảng nhân vật cột dọc ở trang này đã thay bằng trang Nhân vật trong cuốn sách của [T31](37-viec-T31-sach-trang-bi.md); luật "máy tính bị đánh vẫn để mở" cũng bỏ. Giữ lại để tra.
+
 Làm trên nhánh `viec/T22-bang-nhan-vat`, tách từ `main` (`6f6b532`). Đọc [03](03-chuan-giao-dien.md), [00](00-thiet-ke-tong-the.md) mục Sức mạnh nhân vật, [11](11-viec-T02-tu-vi-canh-gioi.md).
 
 **Thầy Bằng chốt ngày 23/12/2026:**

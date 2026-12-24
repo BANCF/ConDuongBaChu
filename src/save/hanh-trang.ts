@@ -1,0 +1,165 @@
+// Phần linh thạch, trang bị, nguyên liệu rèn, sách chiêu và bộ chiêu nối trong bản lưu (từ bản 6, T31).
+// Mã lạ thì bỏ món đó, không làm hỏng cả bản lưu. Số sai kiểu thì báo hỏng như các phần khác.
+import { ELEMENTS } from '../data/elements';
+import { CAP, PHAM } from '../data/pham-cap';
+import { SKILLS } from '../data/skills';
+import { AFFIX, GEAR, GEAR_BAG_CAP, GEAR_SLOTS, REN, type GearSlot, type GearStat } from '../data/trang-bi';
+import { WEAPONS } from '../data/weapons';
+import type { ElementId, PathId, WeaponId } from '../types';
+import { isNonNegFinite, isNonNegInt, isRecord, type ValidationResult } from './kiem';
+
+export interface SaveGearItem {
+  b: string;
+  g: number;
+  r: number;
+  af: [GearStat, number][];
+  el?: ElementId;
+}
+
+export interface SaveTrove {
+  coin: number;
+  gear: { bag: SaveGearItem[]; eq: Partial<Record<GearSlot, SaveGearItem>> };
+  mat: { yeuCot: number; tinhThach: Partial<Record<ElementId, number>> };
+  /** sách chiêu trái đạo đã học */
+  books: string[];
+  /** bộ chiêu nối đang đặt cho từng vũ khí, chỉ ghi khi khác đại đạo */
+  sets: Partial<Record<WeaponId, PathId[]>>;
+}
+
+export const createTrove = (): SaveTrove => ({
+  coin: 0,
+  gear: { bag: [], eq: {} },
+  mat: { yeuCot: 0, tinhThach: {} },
+  books: [],
+  sets: {},
+});
+
+/** Vũ khí của nhân vật cũ thành món Sơ phẩm đang mặc */
+export function starterTrove(wp: string[]): Pick<SaveTrove, 'gear'> {
+  const eq: SaveTrove['gear']['eq'] = {};
+  wp.slice(0, 2).forEach((w, i) => {
+    if (Object.hasOwn(WEAPONS, w)) {
+      eq[i ? 'wp2' : 'wp'] = { b: `${w}_dau`, g: 0, r: 0, af: [] };
+    }
+  });
+  return { gear: { bag: [], eq } };
+}
+
+const cloneItem = (i: SaveGearItem): SaveGearItem => ({
+  b: i.b,
+  g: i.g,
+  r: i.r,
+  af: i.af.map(([s, v]) => [s, v]),
+  ...(i.el ? { el: i.el } : {}),
+});
+
+export const cloneTrove = (p: SaveTrove): SaveTrove => ({
+  coin: p.coin,
+  gear: {
+    bag: p.gear.bag.map(cloneItem),
+    eq: Object.fromEntries(Object.entries(p.gear.eq).map(([k, v]) => [k, cloneItem(v!)])),
+  },
+  mat: { yeuCot: p.mat.yeuCot, tinhThach: { ...p.mat.tinhThach } },
+  books: [...p.books],
+  sets: Object.fromEntries(Object.entries(p.sets).map(([k, v]) => [k, [...v!]])),
+});
+
+const MAX_G = CAP.length * PHAM.length - 1;
+const STATS = new Set<string>(AFFIX.map((a) => a.s));
+
+/** Một món: null là mã lạ (bỏ), undefined là số hỏng (báo hỏng bản lưu) */
+function readItem(raw: unknown): SaveGearItem | null | undefined {
+  if (!isRecord(raw) || typeof raw.b != 'string' || !isNonNegInt(raw.g) || !isNonNegInt(raw.r) || !Array.isArray(raw.af)) {
+    return undefined;
+  }
+  if (raw.g > MAX_G || raw.r > REN.max || raw.af.length > PHAM.length) {
+    return undefined;
+  }
+  const af: [GearStat, number][] = [];
+  for (const q of raw.af) {
+    if (!Array.isArray(q) || typeof q[0] != 'string' || !isNonNegFinite(q[1]) || q[1] > 1) {
+      return undefined;
+    }
+    if (STATS.has(q[0])) {
+      af.push([q[0] as GearStat, q[1]]);
+    }
+  }
+  if (!Object.hasOwn(GEAR, raw.b)) {
+    return null;
+  }
+  const el = typeof raw.el == 'string' && Object.hasOwn(ELEMENTS, raw.el) ? (raw.el as ElementId) : undefined;
+  return { b: raw.b, g: raw.g, r: raw.r, af, ...(el ? { el } : {}) };
+}
+
+export function validateTrove(raw: Record<string, unknown>): ValidationResult<SaveTrove> {
+  const d = createTrove();
+  const { coin = 0, gear = d.gear, mat = d.mat, books = [], sets = {} } = raw;
+  const bad = (error: string) => ({ ok: false as const, error });
+  if (!isNonNegInt(coin)) {
+    return bad('Số linh thạch không hợp lệ.');
+  }
+  if (!isRecord(gear) || !Array.isArray(gear.bag) || !isRecord(gear.eq) || gear.bag.length > GEAR_BAG_CAP) {
+    return bad('Trang bị trong bản lưu không hợp lệ.');
+  }
+  const bag: SaveGearItem[] = [];
+  for (const q of gear.bag) {
+    const i = readItem(q);
+    if (i === undefined) {
+      return bad('Một món trang bị trong túi không hợp lệ.');
+    }
+    if (i) {
+      bag.push(i);
+    }
+  }
+  const eq: SaveTrove['gear']['eq'] = {};
+  for (const s of GEAR_SLOTS) {
+    if (gear.eq[s.id] === undefined) {
+      continue;
+    }
+    const i = readItem(gear.eq[s.id]);
+    if (i === undefined) {
+      return bad('Một món trang bị đang mặc không hợp lệ.');
+    }
+    if (i && GEAR[i.b].k == s.kind) {
+      eq[s.id] = i;
+    }
+  }
+  if (!isRecord(mat) || !isNonNegInt(mat.yeuCot) || !isRecord(mat.tinhThach)) {
+    return bad('Nguyên liệu rèn trong bản lưu không hợp lệ.');
+  }
+  const tinhThach: SaveTrove['mat']['tinhThach'] = {};
+  for (const [el, n] of Object.entries(mat.tinhThach)) {
+    if (!isNonNegInt(n)) {
+      return bad('Số tinh thạch không hợp lệ.');
+    }
+    if (Object.hasOwn(ELEMENTS, el)) {
+      tinhThach[el as ElementId] = n;
+    }
+  }
+  if (!Array.isArray(books) || !isRecord(sets)) {
+    return bad('Sách chiêu trong bản lưu không hợp lệ.');
+  }
+  const st: SaveTrove['sets'] = {};
+  for (const [w, v] of Object.entries(sets)) {
+    // bộ chiêu lạ hoặc trùng thì bỏ, về lại bộ theo đại đạo
+    if (
+      Object.hasOwn(WEAPONS, w) &&
+      Array.isArray(v) &&
+      v.length <= 3 &&
+      new Set(v).size == v.length &&
+      v.every((p) => p == 'linh' || p == 'the' || p == 'hon')
+    ) {
+      st[w as WeaponId] = [...v] as PathId[];
+    }
+  }
+  return {
+    ok: true,
+    value: {
+      coin,
+      gear: { bag, eq },
+      mat: { yeuCot: mat.yeuCot, tinhThach },
+      books: [...new Set(books.filter((k): k is string => typeof k == 'string' && Object.hasOwn(SKILLS, k)))],
+      sets: st,
+    },
+  };
+}

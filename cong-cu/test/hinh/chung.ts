@@ -36,3 +36,128 @@ export async function finishMaking(page: Page, name = 'Vân Hạc') {
   await page.locator('#saveDlg').getByRole('button', { name: 'Tạo nhân vật' }).click();
   await page.waitForSelector('#game:not([hidden])');
 }
+
+/** Vào thế giới bằng nhân vật có sẵn, trả danh sách lỗi trang gom được */
+export async function openWorld(page: Page, save = fullSave()) {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await seedHero(page, save);
+  await page.goto('/?thu');
+  await page.waitForSelector('body.ready');
+  await page.waitForFunction('window.T');
+  await page.waitForSelector('#saves:not([hidden])');
+  await playHero(page);
+  await page.waitForFunction(() => (window as any).T?.world?.zone?.id && !(window as any).T.game?.travel?.loading);
+  await page.waitForTimeout(250);
+  return errors;
+}
+
+/** Bốn cỡ màn của mọi bài bố cục */
+export const SCREENS = [
+  { name: 'may-tinh', width: 1280, height: 800, touch: false, portrait: false },
+  { name: 'laptop-thap', width: 1366, height: 650, touch: false, portrait: false },
+  { name: 'dien-thoai-ngang', width: 844, height: 390, touch: true, portrait: false },
+  { name: 'dien-thoai-doc', width: 390, height: 844, touch: true, portrait: true },
+];
+
+/** Đo mọi phần tử khớp selector đang nằm trong khung nhìn của trang sách (đã cuộn khuất thì bỏ qua) */
+export const bookLayout = (page: Page) =>
+  page.evaluate(() => {
+    const book = document.querySelector('#book') as HTMLElement;
+    const name = (e: Element) =>
+      e.id || e.getAttribute('aria-label') || e.getAttribute('data-tip') || e.textContent!.trim().slice(0, 24);
+    const box = (sel: string) =>
+      [...book.querySelectorAll(sel)].map((e) => ({ id: name(e), r: e.getBoundingClientRect(), e })).filter((b) => b.r.width);
+    const cells = box('.o');
+    const overlap: string[] = [];
+    cells.forEach((a, i) =>
+      cells.slice(i + 1).forEach((b) => {
+        const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+        const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+        if (w > 2 && h > 2) overlap.push(`${a.id} đè ${b.id}`);
+      }),
+    );
+    // ô và nút không thò ngang ra khỏi trang giấy của mình
+    const spill = box('.o, .s-nut, .s-quyen, .s-loc button, h3')
+      .filter((b) => {
+        const p = b.e.closest('.s-trang')!.getBoundingClientRect();
+        return b.r.left < p.left - 1 || b.r.right > p.right + 1;
+      })
+      .map((b) => b.id);
+    const small = box('.o[data-tip], .s-nut, #bSachDong, #sachThe button, .s-cong')
+      .filter((b) => b.r.width < 41.5 || b.r.height < 41.5)
+      .map((b) => `${b.id} ${Math.round(b.r.width)}x${Math.round(b.r.height)}`);
+    const tiny = [...document.querySelectorAll('#book *, #tips *')]
+      .filter((e) => [...e.childNodes].some((n) => n.nodeType == 3 && n.textContent!.trim()))
+      .filter((e) => parseFloat(getComputedStyle(e).fontSize) < 13)
+      .map((e) => e.textContent);
+    const b = book.getBoundingClientRect();
+    const off = [];
+    if (b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1) off.push('sách');
+    for (const t of document.querySelectorAll('#tips .s-tip, #bSachDong')) {
+      const r = t.getBoundingClientRect();
+      if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) off.push(t.className || t.id);
+    }
+    return { overlap, spill, small, tiny, off, wide: document.documentElement.scrollWidth > innerWidth };
+  });
+export const GOOD_LAYOUT = { overlap: [], spill: [], small: [], tiny: [], off: [], wide: false };
+
+/** Nhân vật có đồ đang mặc, đồ trong túi, nguyên liệu và linh thạch */
+export const richSave = () =>
+  fullSave({
+    version: 6,
+    build: { reg: 'tuyet', org: 'tien', path: ['linh', 'hon'], root: ['bang', 'loi'], wp: ['kiem'] },
+    progress: {
+      realm: 1,
+      stage: 3,
+      exp: 420,
+      failStreak: 0,
+      linhKhi: 90,
+      items: { yeuDan: 7, tinhHuyet: 2, yeuHon: { hoa: 3, bang: 1 } },
+      mach: { linh: 0, the: 0, hon: 0 },
+      dropPity: 0,
+      mastery: { kiem: 230 },
+      skillXp: { kiem_k: 40 },
+      arts: { known: { dan_khi: { t: 1, x: 0 }, thiet_cot: { t: 1, x: 0 } }, chu: 'dan_khi', phu: [null, null], boss: [] },
+      coin: 1280,
+      gear: {
+        bag: [
+          {
+            b: 'loi_van_kiem',
+            g: 3,
+            r: 0,
+            af: [
+              ['crit', 0.02],
+              ['max', 0.03],
+              ['spd', 0.02],
+            ],
+          },
+          { b: 'han_ngoc_boi', g: 1, r: 0, af: [['cd', 0.01]] },
+          { b: 'tuyet_an_non', g: 0, r: 0, af: [] },
+          { b: 'truy_phong_ngoa', g: 0, r: 0, af: [] },
+          { b: 'thu_van_dai', g: 0, r: 0, af: [] },
+          { b: 'tu_la_dien', g: 0, r: 0, af: [] },
+          { b: 'han_to_bao', g: 0, r: 0, af: [] },
+          { b: 'dao_dau', g: 0, r: 0, af: [] },
+        ],
+        eq: {
+          wp: {
+            b: 'suong_hoa_kiem',
+            g: 2,
+            r: 3,
+            af: [
+              ['cd', 0.01],
+              ['combo', 0.02],
+            ],
+            el: 'bang',
+          },
+        },
+      },
+      mat: { yeuCot: 21, tinhThach: { bang: 4, hoa: 1 } },
+      books: [],
+      sets: {},
+    },
+  });
+
+export const T = <R>(page: Page, f: string) => page.evaluate(`(() => { const T = window.T; return ${f}; })()`) as Promise<R>;

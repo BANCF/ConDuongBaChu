@@ -1,13 +1,15 @@
 // Vũ kỹ (T29, docs/35): thuần thục vũ khí mở chiêu, mỗi chiêu tự lên cảnh giới khi dùng nhiều.
+// Thay chiêu (T31, docs/37): ô nối nhận mọi chiêu nối đã học, chiêu trái đại đạo cần sách và yếu hơn.
 import { MASTERY_TIERS, SKILL_RANKS } from '../data/cong-phap';
 import { ORIGINS } from '../data/builds';
 import { SKILLS } from '../data/skills';
+import { TRAI_DAO_MUL, TRAI_DAO_TIER, VU_KY_PHAM } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
 import type { PathId, WeaponId } from '../types';
 import { playSound } from './audio';
 import { emit } from './events';
 import { prog } from './progress';
-import { skillsOf } from './rules';
+import { defaultSkills, linkPaths } from './rules';
 import { build, game } from './state';
 import { pushNews } from './tin';
 
@@ -36,6 +38,18 @@ const bestTier = () => Math.max(1, ...build.wp.map(masteryTier));
 /** Chiêu xuất thân không theo vũ khí: mở khi có vũ khí bất kỳ tới Tiểu thành (tầng 3) */
 export const ORIGIN_TIER = 3;
 
+/** Chiêu nối của mạch không nằm trong đại đạo đã chọn */
+export function offPath(k: string): boolean {
+  const q = k.split('_')[1];
+  return !!q && q != 'k' && q != 'h' && !build.path.includes(q as PathId);
+}
+
+/** Phẩm của vũ kỹ: khởi Sơ phẩm, nối và xuất thân Trung phẩm, hợp Thượng phẩm */
+export function skillGrade(k: string): number {
+  const q = k.split('_')[1];
+  return !q ? VU_KY_PHAM.xt : q == 'k' ? VU_KY_PHAM.k : q == 'h' ? VU_KY_PHAM.h : VU_KY_PHAM.noi;
+}
+
 /** Tầng thuần thục cần để mở chiêu k của vũ khí w */
 export function skillNeedTier(k: string): number {
   if (ORIGINS[build.org]?.sk == k) {
@@ -48,7 +62,7 @@ export function skillNeedTier(k: string): number {
   if (q == 'h') {
     return 4;
   }
-  return build.path.indexOf(q as PathId) <= 0 ? 2 : 3;
+  return offPath(k) ? TRAI_DAO_TIER : build.path.indexOf(q as PathId) <= 0 ? 2 : 3;
 }
 
 /** Chiêu đã mở chưa. Ngoài thế giới (sân luyện công, đánh đợt) mở đủ như trước. */
@@ -61,7 +75,34 @@ export function skillOpen(k: string, w?: WeaponId): boolean {
     return bestTier() >= need;
   }
   const wp = w ?? (k.split('_')[0] as WeaponId);
-  return masteryTier(wp) >= need;
+  return masteryTier(wp) >= need && (!offPath(k) || prog.books.includes(k));
+}
+
+/** Chiêu nối đã học, đặt vào ô được */
+export const linkLearned = (w: WeaponId, p: PathId) => skillOpen(w + '_' + p, w);
+
+/** Đặt chiêu nối mạch p vào ô nối thứ i của vũ khí w. Chiêu đang ở ô khác thì hai ô đổi chỗ. */
+export function setLink(w: WeaponId, i: number, p: PathId): boolean {
+  const cur = [...linkPaths(w)];
+  if (i < 0 || i >= cur.length || !linkLearned(w, p)) {
+    return false;
+  }
+  const j = cur.indexOf(p);
+  if (j == i) {
+    return true;
+  }
+  if (j >= 0) {
+    cur[j] = cur[i];
+  }
+  cur[i] = p;
+  if (cur.every((q, k) => q == build.path[k])) {
+    delete prog.sets[w];
+  } else {
+    prog.sets[w] = cur;
+  }
+  emit('loadout');
+  emit('progress');
+  return true;
 }
 
 /** Cộng điểm thuần thục. Lên tầng thì báo và làm sáng các ô chiêu vừa mở. */
@@ -78,7 +119,7 @@ export function gainMastery(w: WeaponId, n: number) {
   }
   pushNews(`Thuần thục ${WEAPONS[w].t.toLowerCase()} lên ${MASTERY_TIERS[after - 1].n}`, '#ffd98a');
   const t = game ? game.t : 0;
-  for (const k of skillsOf(w)) {
+  for (const k of defaultSkills(w)) {
     const need = skillNeedTier(k);
     const isOrigin = ORIGINS[build.org]?.sk == k;
     const opened = isOrigin ? originBefore < need && bestTier() >= need : before < need && after >= need;
@@ -126,7 +167,8 @@ export function gainSkillXp(k: string) {
 }
 
 /** Sát thương thêm của chiêu theo cảnh giới vũ kỹ, chỉ tính trong thế giới */
-export const skillDmgMul = (k: string | null) => (k && game?.mode == 'world' ? 1 + SKILL_RANKS[skillRank(k)].dmg : 1);
+export const skillDmgMul = (k: string | null) =>
+  k && game?.mode == 'world' ? (1 + SKILL_RANKS[skillRank(k)].dmg) * (offPath(k) ? TRAI_DAO_MUL : 1) : 1;
 export const skillCdMul = (k: string) => (game?.mode == 'world' ? SKILL_RANKS[skillRank(k)].cd : 1);
 export const skillMpMul = (k: string) => (game?.mode == 'world' ? SKILL_RANKS[skillRank(k)].mp : 1);
 

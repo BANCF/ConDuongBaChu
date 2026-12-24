@@ -31,6 +31,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T28 | Bí cảnh: cửa, Bí cảnh lệnh, giờ đếm, đợt quái, rương; mẫu Băng Tinh Quật rồi đủ 8 bí cảnh theo từng đại lục | T02 | [32](32-mo-rong-the-gioi.md) mục Bí cảnh | Đang làm: Băng Tinh Quật (thầy thử 24/12/2026) và Tuyết Vực Kiếm Trủng xong, còn 6 bí cảnh |
 | T29 | Vũ kỹ: thuần thục vũ khí mở chiêu, chiêu lên cảnh giới khi dùng. Công pháp: 12 bộ Hoàng cấp, một chủ tu hai phụ tu, bí kíp rơi từ tinh anh, rương, trùm. Bảng Tu luyện (phím P). Gộp luôn T27 | T02, T09 phần A | [35](35-viec-T29-vu-ky-cong-phap.md) | Chờ duyệt |
 | T30 | Màn hình người chơi: dòng chỉ dẫn, bảng tin, dải hiệu ứng, chữ trên thanh tu vi, báo sắp chết, ô chiêu khóa | T29 | [36](36-viec-T30-man-hinh-nguoi-choi.md) | Chờ duyệt |
+| T31 | Cuốn sách giấy cũ thay bảng Nhân vật, Túi đồ, Tu luyện; thang phẩm cấp năm cấp; trang bị 9 ô có nội tại và tương hợp; lò rèn; Tàng Kinh Các; thay chiêu | T29, T09 phần A | [37](37-viec-T31-sach-trang-bi.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chưa làm |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Đang làm |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chưa làm |
@@ -65,7 +66,7 @@ Xong khi 10 người thử kín cùng ở trong một thế giới cả buổi k
 | Mã | Việc | Cần xong trước | Chờ nội dung | Trạng thái |
 | --- | --- | --- | --- | --- |
 | T04 | Cài đặt: âm lượng, độ rung, cỡ nút cảm ứng, đổi phím | T01 | Không | Chưa làm |
-| T09 | Hành trang (docs/34): phần A khung trang bị và túi chứa món T02; phần B rơi đồ, 8 ô trang bị, phẩm cấp | A: T02. B: T14 | Tên trang bị | Phần A chờ duyệt, phần B chưa làm |
+| T09 | Hành trang (docs/34): phần A khung trang bị và túi chứa món T02; phần B rơi đồ, 8 ô trang bị, phẩm cấp | A: T02. B: T14 | Tên trang bị | Gộp vào T31 |
 | T10 | Vũ khí bản mệnh | T09 | Không | Chưa làm |
 | T11 | Gộp vào T24 | | | Gộp |
 | T21 | Bấm vào bản đồ lớn để tự đi, có tìm đường tránh vật cản | T20 | Không | Chưa làm |

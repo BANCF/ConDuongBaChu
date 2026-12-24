@@ -8,7 +8,7 @@ import type { PathId } from '../types';
 import { secretRun } from './bi-canh';
 import { sideOpen } from './cong-phap';
 import { canRefine, danDienCap, expNeed, lenhCount, prog, waitingBreakthrough } from './progress';
-import { heldWeapon, skillsOf } from './rules';
+import { defaultSkills, heldWeapon } from './rules';
 import { build, game } from './state';
 import { isMeditating } from './thien';
 import { masteryInfo, skillNeedTier } from './vu-ky';
@@ -42,7 +42,7 @@ export function guideText(touch: boolean): string | null {
   const w = heldWeapon();
   if (w != 'tay') {
     const m = masteryInfo(w);
-    const next = skillsOf(w).find((k) => skillNeedTier(k) == m.tier + 1);
+    const next = defaultSkills(w).find((k) => skillNeedTier(k) == m.tier + 1);
     if (m.to !== null && next) {
       return `Thuần thục ${WEAPONS[w].t.toLowerCase()} ${Math.floor(m.pts)}/${m.to}: lên ${MASTERY_TIERS[m.tier].n} lĩnh ngộ ${SKILLS[next].n}`;
     }

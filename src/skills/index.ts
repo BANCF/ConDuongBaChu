@@ -11,7 +11,9 @@ import { BODY_Y } from '../core/constants';
 import { ELEMENTS } from '../data/elements';
 import { SKILLS } from '../data/skills';
 import { MASTERY_TIERS, SKILL_XP_RANGE } from '../data/cong-phap';
-import { gainSkillXp, skillCdMul, skillMpMul, skillNeedTier, skillOpen } from '../core/vu-ky';
+import { prog } from '../core/progress';
+import { onUltPassive } from '../core/noi-tai';
+import { gainSkillXp, offPath, skillCdMul, skillMpMul, skillNeedTier, skillOpen } from '../core/vu-ky';
 import { ULT_FLASH } from '../data/vfx';
 import { SEAL_INFO } from '../data/weapons';
 import { CUNG_SKILLS } from './cung';
@@ -89,7 +91,9 @@ export function castSlot(i: number) {
   };
   // chưa lĩnh ngộ (T29): báo cần tầng thuần thục nào
   if (!skillOpen(k, w == 'tay' ? undefined : w)) {
-    return say(`chưa lĩnh ngộ: cần ${MASTERY_TIERS[skillNeedTier(k) - 1].n}`);
+    return say(
+      `chưa lĩnh ngộ: cần ${offPath(k) && !prog.books.includes(k) ? 'sách ở Tàng Kinh Các' : MASTERY_TIERS[skillNeedTier(k) - 1].n}`,
+    );
   }
   if (w != 'tay' && k.endsWith('_h') && sealCount(w) < 3) {
     return say('cần 3 ' + SEAL_INFO[w].n.toLowerCase());
@@ -118,6 +122,9 @@ export function castSlot(i: number) {
   p.lastSkill = k;
   if (p.link) {
     floatText(p.x, p.y - 44, 'liên hoàn ' + p.link, '#ffe6a0', 1);
+  }
+  if (k.endsWith('_h')) {
+    onUltPassive();
   }
   castNow(
     k,

@@ -15,6 +15,8 @@ export const BT_THON: Zone = {
     { id: 'thachdainguu', name: 'Thạch Đại Ngưu', role: 'Thợ rèn', x: 800, y: 414 },
     { id: 'bachtocam', name: 'Bạch Tố Cầm', role: 'Thầy thuốc', x: 576, y: 396 },
     { id: 'tieutuyet', name: 'Tiểu Tuyết', role: 'Cháu gái trưởng thôn', x: 674, y: 488 },
+    // giữ Tàng Kinh Các của thôn (T31): chép công pháp, học chiêu trái đạo
+    { id: 'tomacthu', name: 'Tô Mặc Thư', role: 'Giữ Tàng Kinh Các', x: 748, y: 326 },
   ],
   folk: [
     { art: 'n/2', kind: 'dan', path: [[734, 492]], wait: [4, 7] },
@@ -37,7 +39,7 @@ export const BT_THON: Zone = {
       wait: [1.5, 3.5],
     },
     {
-      art: 'n/5',
+      art: 'n/7',
       kind: 'dan',
       path: [
         [780, 558],
@@ -99,7 +101,7 @@ export const BT_THON: Zone = {
       ],
       wait: [2, 4],
     },
-    { art: 'n/5', kind: 'dan', path: [[472, 464]], wait: [5, 9] },
+    { art: 'n/2', kind: 'dan', path: [[472, 464]], wait: [5, 9] },
     {
       art: 'n/12',
       kind: 'dan',
@@ -222,7 +224,7 @@ export const BT_THON: Zone = {
       wait: [0.4, 1.0],
     },
     { art: 'n/15', kind: 'dan', path: [[398, 268]], wait: [4, 7] },
-    { art: 'n/5', kind: 'dan', path: [[712, 184]], wait: [4, 7] },
+    { art: 'n/12', kind: 'dan', path: [[712, 184]], wait: [4, 7] },
     {
       art: 'n/7',
       kind: 'dan',
@@ -290,7 +292,7 @@ export const BT_THON: Zone = {
       wait: [0.4, 1.0],
     },
     { art: 'n/10', kind: 'dan', path: [[306, 366]], wait: [4, 7] },
-    { art: 'n/5', kind: 'dan', path: [[448, 578]], wait: [4, 7] },
+    { art: 'n/10', kind: 'dan', path: [[448, 578]], wait: [4, 7] },
     {
       art: 'n/6',
       kind: 'dan',
@@ -401,6 +403,7 @@ export const BT_THON: Zone = {
     { name: 'Kho lúa', x: 418, y: 675 },
     { name: 'Tửu lầu', x: 726, y: 742 },
     { name: 'Bến cá', x: 520, y: 848 },
+    { name: 'Tàng Kinh Các', x: 760, y: 285 },
   ],
   packs: [{ id: 'bt_thon_soi', k: 'da', n: 3, x: 1110, y: 300, r: 60, realm: 1, stage: 1, scale: 1.3, every: 15, nep: 'dao' }],
   pickups: [],
@@ -423,7 +426,7 @@ export const BT_THON: Zone = {
     { f: 'p/thome_nau', x: 418, y: 152, r: 28, fx: true },
     { f: 'p/thut_nau', x: 548, y: 138, r: 24, fx: true },
     { f: 'p/thome_xam', x: 672, y: 156, r: 28 },
-    { f: 'p/thome', x: 788, y: 248, r: 28 },
+    { f: 'p/tlibrary', x: 760, y: 285, r: 32 },
     { f: 'p/thut_xam', x: 825, y: 134, r: 24 },
     { f: 'p/thome_do', x: 928, y: 224, r: 28, fx: true },
     { f: 'p/thut', x: 272, y: 352, r: 24, fx: true },
@@ -445,7 +448,6 @@ export const BT_THON: Zone = {
     { f: 'p/thut_nau', x: 988, y: 294, r: 24, fx: true },
     { f: 'p/thut_tuyet', x: 296, y: 798, r: 24 },
     { f: 'p/thut_xam', x: 396, y: 802, r: 24, fx: true },
-    { f: 'p/thut', x: 738, y: 336, r: 24, fx: true },
     { f: 'p/vbanner', x: 584, y: 336, r: 4 },
     { f: 'p/vbanner', x: 696, y: 336, r: 4, fx: true },
     { f: 'p/vlantern', x: 596, y: 368, r: 4 },
@@ -532,7 +534,7 @@ export const BT_THON: Zone = {
     { f: 'p/log', x: 594, y: 152, r: 6 },
     { f: 'p/vbasket', x: 522, y: 166, r: 4 },
     { f: 'p/vrack', x: 622, y: 174, r: 8 },
-    { f: 'p/vchest', x: 738, y: 274, r: 6 },
+    { f: 'p/vchest', x: 812, y: 298, r: 6 },
     { f: 'p/vbarrel', x: 720, y: 168, r: 6 },
     { f: 'p/vhay', x: 774, y: 154, r: 9 },
     { f: 'p/vfence', x: 854, y: 162, r: 7 },

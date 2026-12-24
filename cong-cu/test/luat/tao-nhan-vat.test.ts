@@ -63,13 +63,15 @@ describe('bản lưu version 3', () => {
     const old = { realm: progress.realm, stage: progress.stage, exp: progress.exp, failStreak: progress.failStreak };
     const res = migrateSave({ ...rest, progress: old, version: 2 });
     expect(res.status).toBe('ok');
-    // bản 4 (T02) bù linh khí, món, tầng mạch bằng 0; bản 5 (T29) cho hai vũ khí cũ Đại thành và Dẫn Khí Quyết
+    // bản 4 (T02) bù linh khí, món, tầng mạch bằng 0; bản 5 (T29) cho hai vũ khí cũ Đại thành và Dẫn Khí Quyết;
+    // bản 6 (T31) biến hai vũ khí cũ thành món Sơ phẩm đang mặc, túi và linh thạch bằng 0
     const grown = {
       ...progress,
       mastery: { dao: 200, cung: 200 },
       arts: { known: { dan_khi: { t: 1, x: 0 } }, chu: 'dan_khi', phu: [null, null], boss: [] },
+      gear: { bag: [], eq: { wp: { b: 'dao_dau', g: 0, r: 0, af: [] }, wp2: { b: 'cung_dau', g: 0, r: 0, af: [] } } },
     };
-    if (res.status === 'ok') expect(res.save).toEqual({ ...rest, progress: grown, version: 5, name: '' });
+    if (res.status === 'ok') expect(res.save).toEqual({ ...rest, progress: grown, version: 6, name: '' });
   });
 
   it('tên sai dạng thì từ chối; tên mới bị cấm về sau không làm hỏng bản lưu', () => {

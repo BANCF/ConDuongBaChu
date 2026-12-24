@@ -20,6 +20,7 @@ import {
 } from '../data/tu-vi';
 import type { ElementId, PathId, RegionId, WeaponId } from '../types';
 import { REGIONS } from '../data/regions';
+import type { GearSlot, GearStat } from '../data/trang-bi';
 import { trainArts } from './cong-phap';
 import { emit } from './events';
 import { rand } from './math';
@@ -52,6 +53,39 @@ export const cloneArts = (a: ArtsState): ArtsState => ({
   boss: [...a.boss],
 });
 
+/** Một món trang bị (T31, docs/37): món gốc, bậc phẩm cấp, cường hóa, dòng phụ, hệ tương hợp đã khai */
+export interface GearItem {
+  b: string;
+  g: number;
+  r: number;
+  af: [GearStat, number][];
+  el?: ElementId;
+}
+
+export interface GearState {
+  bag: GearItem[];
+  eq: Partial<Record<GearSlot, GearItem>>;
+}
+
+/** Nguyên liệu rèn */
+export interface ForgeMat {
+  yeuCot: number;
+  tinhThach: Partial<Record<ElementId, number>>;
+}
+
+export const cloneGearItem = (i: GearItem): GearItem => ({
+  b: i.b,
+  g: i.g,
+  r: i.r,
+  af: i.af.map(([s, v]) => [s, v]),
+  ...(i.el ? { el: i.el } : {}),
+});
+
+export const cloneGear = (s: GearState): GearState => ({
+  bag: s.bag.map(cloneGearItem),
+  eq: Object.fromEntries(Object.entries(s.eq).map(([k, v]) => [k, cloneGearItem(v!)])),
+});
+
 export interface Progress {
   realm: number;
   stage: number;
@@ -70,6 +104,12 @@ export interface Progress {
   /** số lần dùng từng chiêu khi có quái gần (T29) */
   skillXp: Record<string, number>;
   arts: ArtsState;
+  /** linh thạch, trang bị, nguyên liệu rèn, sách chiêu trái đạo đã học, bộ chiêu nối từng vũ khí (T31) */
+  coin: number;
+  gear: GearState;
+  mat: ForgeMat;
+  books: string[];
+  sets: Partial<Record<WeaponId, PathId[]>>;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -89,6 +129,11 @@ export function defaultProgress(): Progress {
     mastery: {},
     skillXp: {},
     arts: defaultArts(),
+    coin: 0,
+    gear: { bag: [], eq: {} },
+    mat: { yeuCot: 0, tinhThach: {} },
+    books: [],
+    sets: {},
   };
 }
 
@@ -102,6 +147,11 @@ export function cloneProgress(p: Progress): Progress {
     mastery: { ...(p.mastery ?? {}) },
     skillXp: { ...(p.skillXp ?? {}) },
     arts: cloneArts(p.arts ?? defaultArts()),
+    coin: p.coin ?? 0,
+    gear: cloneGear(p.gear ?? { bag: [], eq: {} }),
+    mat: { yeuCot: p.mat?.yeuCot ?? 0, tinhThach: { ...(p.mat?.tinhThach ?? {}) } },
+    books: [...(p.books ?? [])],
+    sets: Object.fromEntries(Object.entries(p.sets ?? {}).map(([k, v]) => [k, [...v!]])),
   };
 }
 
