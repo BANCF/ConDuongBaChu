@@ -20,6 +20,12 @@ async function toDai(page: Page, reg = 'tuyet') {
 }
 const skipTalk = async (page: Page) => {
   await page.locator('#bThoaiBo').click();
+  // các cảnh khác của chương đầu còn xếp hàng thì bỏ hết, bài này chỉ xem Thiên Kiếp
+  await page.evaluate(() => {
+    const g = (window as any).T.game;
+    g.canhCho = [];
+    g.talk = null;
+  });
   await page.waitForFunction(() => !(window as any).T.game.talk);
 };
 const center = (page: Page) =>
@@ -60,6 +66,7 @@ for (const s of SCREENS) {
 
     test('ngưng tụ, né sét, lên Trúc Cơ', async ({ page }, info) => {
       test.setTimeout(150000);
+      page.setDefaultTimeout(20000);
       const shot = (n: string) => page.screenshot({ path: info.outputPath(`${n}.png`) });
       const errors = await openWorld(page, fullSave());
       await toDai(page);
