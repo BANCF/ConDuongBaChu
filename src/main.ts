@@ -15,6 +15,7 @@ import { createScene } from './render/scene';
 import { initText } from './render/text';
 import { createOffAuth, createSupabaseAuth, type AuthPort, type AuthState } from './net/auth';
 import { isInAppBrowser, readNetConfig } from './net/config';
+import { watchErrors } from './net/report';
 import { checkName } from './save/name';
 import {
   cloneBuild,
@@ -33,6 +34,7 @@ import './styles/the-gioi.css';
 import './styles/nhiem-vu.css';
 import './styles/thien-kiep.css';
 import './styles/tai-khoan.css';
+import './styles/ban-thu.css';
 import { makeKillTally } from './core/kill-tally';
 import { defaultProgress, prog, setProgress } from './core/progress';
 import { grantStarterArt } from './core/cong-phap';
@@ -43,12 +45,13 @@ import { beastJustOpened } from './core/yeu-than';
 import { SKILLS } from './data/skills';
 import type { GameState } from './types';
 import { closeBigMap, drawBigMap, initBigMap, openBigMap } from './ui/ban-do';
+import { initTrial } from './ui/ban-thu';
 import { fxChosen } from './ui/cai-dat';
 import { openConfirmDialog, openNameDialog } from './ui/dialog';
 import { buildPads, drawHud, initHud } from './ui/hud';
 import { drawTalk } from './ui/hop-thoai';
 import { initInput } from './ui/input';
-import { hideLoginScreen, initLogin, showLoginScreen } from './ui/login';
+import { hideLoginScreen, initLogin, setLoginMsg, showLoginScreen } from './ui/login';
 import { initMenu, openMaking, openStage, setMenuWriteError } from './ui/menu';
 import { closeMenuList, paintMenuIcons } from './ui/menu-bar';
 import { drawMinimap, initMinimap, invalidateMinimap, setMinimapOpenHandler } from './ui/minimap';
@@ -60,6 +63,7 @@ import { drawThienButton } from './ui/thien-nut';
 import { prefetchZone, showZone } from './ui/nap-khu';
 import { closeSignpost, initSignpost } from './ui/signpost';
 import {
+  askRemoveAccount,
   createHere,
   deskFlush,
   deskOnline,
@@ -582,6 +586,18 @@ async function start() {
     isInApp: authSetup.isInApp,
     getPageUrl: () => window.location.href,
   });
+  initTrial({
+    names: () => {
+      const st = authPort?.state();
+      const heroes = saveStore?.readAllSlots() ?? [];
+      return [st?.status === 'in' ? st.account.name : '', ...heroes.map((s) => (s.status === 'ok' ? s.save.name : ''))];
+    },
+    beforeReload: () => {
+      recordBattleResultIfNeeded();
+      flushPendingSaves();
+      return sendBeforeExit();
+    },
+  });
   initMenu({
     onBack: openSavesPicker,
     checkName: (raw) => checkName(raw, makingSlot === null ? [] : takenNames(makingSlot)),
@@ -634,6 +650,12 @@ async function start() {
         out,
       );
     },
+    onRemoveAccount: () =>
+      void askRemoveAccount(async () => {
+        choseGuest = false;
+        await authPort?.signOut();
+        setLoginMsg('Đã xóa tài khoản và mọi nhân vật trên tài khoản. Nhân vật chơi thử trên máy này vẫn còn.');
+      }),
   });
   setScreenHooks({
     onBeforeLeavePlay: () => {
@@ -667,9 +689,10 @@ async function start() {
   } as any);
 }
 
-if ((import.meta as any).env?.DEV || location.search.includes('thu')) {
-  // cửa sổ cho bài test hình ảnh, không có trong bản phát hành thường
+if (import.meta.env.DEV || (import.meta.env.VITE_GIA_LAP === '1' && location.search.includes('thu'))) {
+  // cửa sổ cho bài test hình ảnh, bản phát hành không có đoạn này
   import('./dev/hook').then((m) => m.expose());
 }
 
+watchErrors();
 start();

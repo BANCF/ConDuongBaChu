@@ -1,0 +1,75 @@
+# Đưa game lên mạng (O03). Chỉ chạy khi bấm tay ở thẻ Actions, chỉ từ main. Cách dùng: docs/huong-dan/phat-hanh.md
+name: Phát hành
+run-name: ${{ inputs.quay_lai != '' && format('Quay lại {0}', inputs.quay_lai) || 'Đưa bản mới của main lên' }}
+on:
+  workflow_dispatch:
+    inputs:
+      quay_lai:
+        description: 'Để trống: đưa bản mới nhất. Muốn quay lại: điền tên bản, ví dụ ban-20261224-2130-af78ce3'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: phat-hanh
+  cancel-in-progress: false
+jobs:
+  kiem-tra:
+    # bản cũ đã qua bài kiểm lúc đưa lên lần đầu, quay lại thì không chạy lại để kịp trong 5 phút
+    if: github.ref == 'refs/heads/main' && inputs.quay_lai == ''
+    uses: ./.github/workflows/kiem-tra.yml
+  dua-len:
+    needs: kiem-tra
+    if: >-
+      always() && github.ref == 'refs/heads/main' &&
+      (needs.kiem-tra.result == 'success' || (inputs.quay_lai != '' && needs.kiem-tra.result == 'skipped'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.trang.outputs.page_url }}
+    steps:
+      - name: Kiểm tên bản
+        env:
+          BAN: ${{ inputs.quay_lai }}
+        run: |
+          if [ -n "$BAN" ] && ! [[ "$BAN" =~ ^ban-[0-9]{8}-[0-9]{4}-[0-9a-f]{7,40}$ ]]; then
+            echo "::error::Tên bản không đúng dạng ban-NGÀY-GIỜ-MÃ. Xem ở thẻ Tags của kho."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.quay_lai != '' && format('refs/tags/{0}', inputs.quay_lai) || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Dựng
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_KEY: ${{ vars.VITE_SUPABASE_KEY }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_KEY" ]; then
+            echo "::error::Chưa đặt hai biến VITE_SUPABASE_URL và VITE_SUPABASE_KEY ở Settings, Secrets and variables, Actions, thẻ Variables."
+            exit 1
+          fi
+          npm run build
+          node cong-cu/soat-ban.mjs dist
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
+        id: trang
+      - name: Ghi tên bản để sau này quay lại được
+        if: inputs.quay_lai == ''
+        run: |
+          BAN="ban-$(TZ=Asia/Ho_Chi_Minh date +%Y%m%d-%H%M)-$(git rev-parse --short HEAD)"
+          git tag "$BAN"
+          git push origin "refs/tags/$BAN"
+          echo "Đã đưa lên. Tên bản: \`$BAN\`" >> "$GITHUB_STEP_SUMMARY"

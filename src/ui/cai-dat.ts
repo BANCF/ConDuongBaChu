@@ -6,6 +6,7 @@ import { autoAim, setAutoAim, setRunning } from '../core/state';
 import { autoRefine, setAutoRefine } from '../core/thien';
 import { keysHtml, looksHtml, stopBinding, wireKeys, wireLooks } from './tuy-chon-nho';
 import { getZoomLevel, getZoomOptions, setZoomLevel, type ZoomLevel } from '../render/view';
+import { openReport } from './ban-thu';
 
 export type SettingsTab = 'chung' | 'phim' | 'khac' | 'hinh';
 
@@ -80,7 +81,7 @@ function bodyHtml(t: SettingsTab): string {
   }
   if (t == 'khac') {
     const extra = current?.extra ?? [];
-    return `<div class="btns">${extra.map((q, i) => `<button type="button" class="big alt" data-x="${i}">${q[0]}</button>`).join('')}<button type="button" class="big alt" id="optCred">Nguồn hình, âm thanh và giấy phép</button></div>`;
+    return `<div class="btns">${extra.map((q, i) => `<button type="button" class="big alt" data-x="${i}">${q[0]}</button>`).join('')}<button type="button" class="big alt" id="optReport">Báo lỗi</button><button type="button" class="big alt" id="optCred">Nguồn hình, âm thanh và giấy phép</button></div>`;
   }
   const touch = document.body.classList.contains('touch');
   const zoom = getZoomLevel();
@@ -155,6 +156,10 @@ function wireBody(box: HTMLElement) {
   box.querySelectorAll<HTMLButtonElement>('[data-x]').forEach((btn) => {
     btn.onclick = () => current?.extra[+btn.dataset.x!]?.[1]();
   });
+  const report = box.querySelector('#optReport') as HTMLButtonElement | null;
+  if (report) {
+    report.onclick = openReport;
+  }
   const cred = box.querySelector('#optCred') as HTMLButtonElement | null;
   if (cred) {
     cred.onclick = () => ($('#cred') as HTMLDialogElement).showModal();

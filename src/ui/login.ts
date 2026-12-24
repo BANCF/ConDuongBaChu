@@ -1,6 +1,7 @@
 // Màn mở đầu đăng nhập Google và chế độ chơi thử không cần tài khoản.
 import { $ } from '../core/env';
 import type { AuthState } from '../net/auth';
+import { copyText } from './chep';
 
 export interface LoginUiCallbacks {
   onSignIn(): void;
@@ -12,32 +13,7 @@ export interface LoginUiCallbacks {
 
 let callbacksRef: LoginUiCallbacks | null = null;
 
-async function copyUrl(url: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(url);
-      return true;
-    }
-  } catch {
-    // Thử cách dự phòng bên dưới nếu trình duyệt trong ứng dụng chặn Clipboard API.
-  }
-  try {
-    const area = document.createElement('textarea');
-    area.value = url;
-    area.setAttribute('readonly', 'true');
-    area.style.position = 'fixed';
-    area.style.left = '-9999px';
-    document.body.appendChild(area);
-    area.select();
-    const ok = document.execCommand('copy');
-    area.remove();
-    return ok;
-  } catch {
-    return false;
-  }
-}
-
-function setLoginMsg(text: string | null) {
+export function setLoginMsg(text: string | null) {
   const el = $('#loginMsg') as HTMLElement | null;
   if (!el) {
     return;
@@ -88,7 +64,7 @@ export function renderLogin(state: AuthState, focusFirst = false) {
     if (inApp) {
       body.textContent = 'Mở trang này bằng Chrome hoặc Safari để đăng nhập.';
       const copyBtn = makeButton('Chép địa chỉ trang', true, 'copy', () => {
-        void copyUrl(cb.getPageUrl()).then((ok) => {
+        void copyText(cb.getPageUrl()).then((ok) => {
           setLoginMsg(ok ? 'Đã chép địa chỉ trang.' : 'Không tự chép được. Hãy chép từ thanh địa chỉ của trình duyệt.');
           copyBtn.focus();
         });
@@ -105,7 +81,7 @@ export function renderLogin(state: AuthState, focusFirst = false) {
     body.textContent = inApp ? `${state.message} Mở trang này bằng Chrome hoặc Safari để đăng nhập.` : state.message;
     if (inApp) {
       const copyBtn = makeButton('Chép địa chỉ trang', false, 'copy', () => {
-        void copyUrl(cb.getPageUrl()).then((ok) => {
+        void copyText(cb.getPageUrl()).then((ok) => {
           setLoginMsg(ok ? 'Đã chép địa chỉ trang.' : 'Không tự chép được. Hãy chép từ thanh địa chỉ của trình duyệt.');
           copyBtn.focus();
         });

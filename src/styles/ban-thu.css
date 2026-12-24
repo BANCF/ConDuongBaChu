@@ -1,0 +1,117 @@
+/* Bản thử kín (O03): chân màn mở đầu và màn chọn nhân vật, dòng báo có bản mới, bảng báo lỗi. */
+.chan-trang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 6px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.chan-trang a,
+.chan-trang button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  background: none;
+  color: var(--soft);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chan-trang a:hover,
+.chan-trang button:hover {
+  color: var(--paper);
+}
+.chan-trang .so-ban {
+  flex-basis: 100%;
+  font-size: 13px;
+  text-align: center;
+}
+#loginTag {
+  align-self: center;
+  padding: 3px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+#newVer {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 8px 8px 16px;
+  background: var(--lac2);
+  box-shadow:
+    inset 0 0 0 1px var(--gold),
+    0 4px 0 #0008;
+  font-size: 14px;
+}
+#newVer button {
+  min-height: 44px;
+  padding: 0 16px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+/* đang chơi thì chỉ nhắn một dòng tin, không che màn; nút tải lại nằm trong Cài đặt */
+#newVer[hidden],
+body.play #newVer {
+  display: none;
+}
+/* chừa chỗ để cuộn hết trang thì thanh báo không che nút nào */
+body.co-ban-moi #login,
+body.co-ban-moi #saves {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
+}
+.chu-chep {
+  width: 100%;
+  height: min(240px, 34vh);
+  margin-top: 12px;
+  padding: 10px;
+  resize: none;
+  border: 0;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--paper);
+  font:
+    13px/1.5 ui-monospace,
+    monospace;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.cred-ban {
+  color: var(--soft);
+}
+@media (max-height: 480px) {
+  #saveDlg:has(.chu-chep) {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  #saveDlg:has(.chu-chep) h2 {
+    margin: 0 0 2px;
+    font-size: 20px;
+  }
+  #saveDlg:has(.chu-chep) p {
+    margin: 0;
+    font-size: 14px;
+  }
+  .chu-chep {
+    margin-top: 8px;
+  }
+  #saveDlg:has(.chu-chep) .btns {
+    margin-top: 8px;
+  }
+  .chan-trang .so-ban {
+    flex-basis: auto;
+  }
+}

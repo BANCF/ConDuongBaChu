@@ -7,6 +7,7 @@ import { REGIONS } from '../data/regions';
 import { WEAPONS } from '../data/weapons';
 import { cam, resize, showRegion, toPxX, toPxY } from '../render/view';
 import { closeBigMap } from './ban-do';
+import { hasNewVersion, reloadPage } from './ban-thu';
 import { closeSettings, openSettings } from './cai-dat';
 import { buildPads } from './hud';
 import { closeBook } from './sach';
@@ -81,8 +82,11 @@ export const togglePause = () => {
       },
     ]);
   }
+  if (hasNewVersion()) {
+    extra.push(['Tải lại để lên bản mới', () => void reloadPage()]);
+  }
   openSettings({
-    line: `${heroName ? heroName + '. ' : ''}${holding}.${saveNote}`,
+    line: `${heroName ? heroName + '. ' : ''}${holding}.${saveNote}${hasNewVersion() ? ' Có bản mới, tải lại ở thẻ Khác.' : ''}`,
     extra,
     onResume: resumeGame,
     onSwitchCharacter: () => screenHooks.onSwitchCharacter?.(),

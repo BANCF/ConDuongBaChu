@@ -14,6 +14,7 @@ import { outfitOf } from '../core/ngoai-hinh';
 export interface SaveUiCallbacks {
   onSelectSlot(slot: SlotId, save: SaveFile, created: boolean): void;
   onSignOut?(): void;
+  onRemoveAccount?(): void;
 }
 
 export interface Notice {
@@ -559,4 +560,5 @@ export function initSaves(store: SaveStore, callbacks: SaveUiCallbacks) {
   if (signOutBtn) {
     signOutBtn.onclick = () => callbacks.onSignOut?.();
   }
+  ($('#bXoaTk') as HTMLButtonElement).onclick = () => callbacks.onRemoveAccount?.();
 }

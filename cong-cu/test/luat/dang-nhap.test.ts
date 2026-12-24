@@ -1,5 +1,5 @@
 // Bài kiểm luật cho lớp đăng nhập (src/net/), chặn khóa bí mật và loại bỏ mã giả khi dựng phát hành.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -241,7 +241,8 @@ describe('chốt an toàn khi dựng bản phát hành', () => {
   it('bản phát hành thường không chứa mã AuthPort giả hay giá trị khóa sb_secret_', () => {
     const outDir = join(ROOT, 'dist-test-prod');
     try {
-      const env = { ...process.env };
+      // vitest đặt NODE_ENV=test, để vậy thì Vite dựng ra bản phát triển, không giống lệnh npm run build
+      const env: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: 'production' };
       delete env.VITE_GIA_LAP;
       delete env.VITE_SUPABASE_KEY;
       execFileSync(process.execPath, [viteBin, 'build', '--outDir', 'dist-test-prod'], {
@@ -257,6 +258,26 @@ describe('chốt an toàn khi dựng bản phát hành', () => {
         expect(text, file).not.toContain('lkk.gia-lap.auth');
         expect(text, file).not.toMatch(/sb_secret_[A-Za-z0-9]{8,}/);
       }
+      expect(
+        execFileSync(process.execPath, ['cong-cu/soat-ban.mjs', 'dist-test-prod'], { cwd: ROOT, encoding: 'utf8' }),
+      ).toContain('Bản dựng sạch');
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
+    }
+  });
+
+  it('lệnh soát bản chặn được bản dựng để kiểm, là bản có window.T và đăng nhập giả', () => {
+    const outDir = join(ROOT, 'dist-test-gia');
+    try {
+      execFileSync(process.execPath, [viteBin, 'build', '--outDir', 'dist-test-gia'], {
+        cwd: ROOT,
+        env: { ...process.env, NODE_ENV: 'production', VITE_GIA_LAP: '1', VITE_SUPABASE_KEY: '' },
+        stdio: 'pipe',
+      });
+      const res = spawnSync(process.execPath, ['cong-cu/soat-ban.mjs', 'dist-test-gia'], { cwd: ROOT, encoding: 'utf8' });
+      expect(res.status).toBe(1);
+      expect(res.stderr).toContain('window.T');
+      expect(res.stderr).toContain('đăng nhập giả');
     } finally {
       rmSync(outDir, { recursive: true, force: true });
     }

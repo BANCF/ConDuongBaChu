@@ -1,12 +1,20 @@
+# Mỗi phần chạy trên một máy riêng, cùng lúc. Gộp một máy thì quá 20 phút và bị dừng giữa chừng.
 name: Kiểm tra
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-kiem-tra-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  kiem-tra:
+  luat:
+    name: Kiểu, định dạng, luật chơi, quyền dữ liệu
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,11 +23,42 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run kiem-tra
-      - run: npm run can-bang
+  can-bang:
+    name: Cân bằng ${{ matrix.phan }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        phan: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run can-bang -- --shard=${{ matrix.phan }}/4
+  hinh:
+    name: Hình ảnh ${{ matrix.phan }}/10
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        phan: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:hinh
+      - run: npm run test:hinh -- --fully-parallel --shard=${{ matrix.phan }}/10
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: anh-chup
+          name: anh-chup-${{ matrix.phan }}
           path: test-results/
+          retention-days: 7

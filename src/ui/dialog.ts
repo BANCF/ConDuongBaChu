@@ -111,15 +111,39 @@ export function openVersionDialog(title: string, body: string, sides: VersionSid
   dlg.scrollTop = 0;
 }
 
-/** Đặt đạo hiệu: nhân vật tạo từ trước khi có đạo hiệu, hoặc bản chơi thử đưa lên tài khoản. onName trả về câu báo lỗi thì hỏi lại. */
+/** Cho xem một đoạn chữ và một nút làm việc với nó. onDo trả về chữ mới cho nút. */
+export function openTextDialog(title: string, body: string, text: string, label: string, onDo: () => Promise<string>) {
+  const { dlg, field, btns } = openBase(title, body);
+  const area = document.createElement('textarea');
+  area.className = 'chu-chep';
+  area.readOnly = true;
+  area.value = text;
+  area.setAttribute('aria-label', title);
+  field.append(area);
+  const close = bigButton('Đóng', true);
+  close.onclick = () => dlg.close();
+  const act = bigButton(label, false);
+  act.onclick = async () => {
+    act.textContent = await onDo();
+  };
+  btns.append(close, act);
+  dlg.showModal();
+  act.focus({ preventScroll: true });
+  area.setSelectionRange(0, 0);
+  area.scrollTop = 0;
+  dlg.scrollTop = 0;
+}
+
+/** Đặt đạo hiệu: nhân vật tạo từ trước khi có đạo hiệu, hoặc bản chơi thử đưa lên tài khoản. Cũng dùng để gõ đạo hiệu khi xóa tài khoản. onName trả về câu báo lỗi thì hỏi lại. */
 export function openNameDialog(
   body: string,
   check: (raw: string) => NameResult,
   onName: (name: string) => void | Promise<string | null>,
   onCancel?: () => void,
   first = '',
+  words = { title: 'Đặt đạo hiệu', ok: 'Lấy tên này' },
 ) {
-  const { dlg, field, btns, finish } = openBase('Đặt đạo hiệu', body, onCancel);
+  const { dlg, field, btns, finish } = openBase(words.title, body, onCancel);
   const input = document.createElement('input');
   input.type = 'text';
   input.id = 'renameInput';
@@ -169,7 +193,7 @@ export function openNameDialog(
     }
   };
   const cancelBtn = bigButton('Để sau', true);
-  const okBtn = bigButton('Lấy tên này', false);
+  const okBtn = bigButton(words.ok, false);
   cancelBtn.onclick = () => dlg.close();
   okBtn.onclick = () => void submit();
   btns.append(cancelBtn, okBtn);

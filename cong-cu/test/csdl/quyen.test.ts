@@ -140,10 +140,31 @@ describe('dung lượng', () => {
   });
 });
 
-it('xóa tài khoản thì nhân vật mất theo, đạo hiệu dùng lại được', async () => {
-  await db.query('delete from auth.users where id = $1', [A.id]);
-  expect(await count('public.characters')).toBe(0);
-  expect(await port(B).create(1, 'Vân Hạc', {})).toMatchObject({ name: 'Vân Hạc' });
+describe('xóa tài khoản (O03)', () => {
+  it('chưa đăng nhập thì không gọi được; người chơi không xóa thẳng bảng tài khoản được', async () => {
+    expect(await codeOf(null, 'select public.delete_my_account()')).toBe('42501');
+    expect(await codeOf(A, 'delete from auth.users')).toBe('42501');
+  });
+
+  it('chỉ mất tài khoản của mình, nhân vật mất theo, đạo hiệu dùng lại được', async () => {
+    await port(B).create(2, 'Người Khác', {});
+    const others = await port(B).list();
+    expect((await port(A).list()).map((r) => r.name)).toContain('Vân Hạc');
+    await port(A).removeAccount();
+    expect(await port(A).list()).toEqual([]);
+    expect(await port(B).list()).toEqual(others);
+    expect(await count('auth.users')).toBe(2);
+    expect(await port(B).create(1, 'Vân Hạc', {})).toMatchObject({ name: 'Vân Hạc' });
+  });
+
+  it('phiên cũ còn mở ở máy khác không dựng lại được nhân vật', async () => {
+    await expect(port(A).create(1, 'Hồi Sinh', {})).rejects.toMatchObject({ kind: 'khac' });
+  });
+
+  it('người ngoài danh sách mời cũng xóa được tài khoản của mình', async () => {
+    await port(C).removeAccount();
+    expect(await count('auth.users')).toBe(1);
+  });
 });
 
 it('chưa chạy file SQL thì game nhận ra là chưa bật', async () => {

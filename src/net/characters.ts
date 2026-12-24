@@ -35,6 +35,8 @@ export interface CharacterPort {
   /** Ghi khi trên mạng vẫn đúng số `revision` đang giữ. null: không có dòng nào đổi. */
   update(id: string, revision: number, save: unknown): Promise<CloudChar | null>;
   remove(id: string): Promise<void>;
+  /** Xóa hẳn tài khoản đang đăng nhập cùng mọi nhân vật (O03) */
+  removeAccount(): Promise<void>;
 }
 
 interface DbError {
@@ -137,6 +139,9 @@ export function createSupabaseCharacters(getClient: () => Promise<DbClient>): Ch
     },
     async remove(id) {
       await ask((db) => db.from(TABLE).delete().eq('id', id));
+    },
+    async removeAccount() {
+      await ask((db) => db.rpc('delete_my_account'));
     },
   };
 }

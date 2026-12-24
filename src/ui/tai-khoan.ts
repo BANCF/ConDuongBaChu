@@ -1,12 +1,13 @@
 // Bàn tài khoản (O02): đăng nhập thì chuyển sang ô của tài khoản, báo trạng thái gửi, hỏi khi hai máy lệch nhau, đưa bản chơi thử lên.
 import { realmName } from '../core/char-sheet';
+import { $ } from '../core/env';
 import type { Account } from '../net/auth';
 import { cloudKind, type CharacterPort, type CloudErrorKind } from '../net/characters';
 import { checkName } from '../save/name';
 import { SLOT_IDS, type SaveFile, type SlotId } from '../save/schema';
 import { createSaveStore, exportFileName, type SaveStorage, type SaveStore } from '../save/store';
 import { accountPrefix, createSync, readable, type CharacterSync, type Conflict, type SyncState } from '../save/sync';
-import { openNameDialog, openVersionDialog } from './dialog';
+import { openConfirmDialog, openNameDialog, openVersionDialog } from './dialog';
 import { downloadText, formatLastPlayed, formatPlayTime, renderSaves, setCloudLine, setNotice, setSavesStore } from './saves';
 
 export interface DeskHooks {
@@ -49,6 +50,7 @@ const CREATE_ERROR: Record<CloudErrorKind, string> = {
 let hooks: DeskHooks | null = null;
 let sync: CharacterSync | null = null;
 let account: Account | null = null;
+let cloud: CharacterPort | null = null;
 let store: SaveStore | null = null;
 /** nhân vật chơi thử đã đưa lên hoặc đã bỏ qua, theo lúc tạo */
 let handled: number[] = [];
@@ -193,6 +195,8 @@ export async function enterAccount(who: Account, port: CharacterPort | undefined
     return;
   }
   account = who;
+  cloud = port;
+  ($('#bXoaTk') as HTMLElement).hidden = false;
   const mine = createSync(port, hooks.base, who.id, {
     onState,
     onConflict: askVersion,
@@ -236,8 +240,10 @@ export function exitAccount() {
     void old.flush().finally(() => old.close());
   }
   account = null;
+  cloud = null;
   sync = null;
   store = null;
+  ($('#bXoaTk') as HTMLElement).hidden = true;
   setCloudLine('');
   hooks.useStore(hooks.guest);
   setSavesStore(hooks.guest, null);
@@ -249,6 +255,83 @@ export async function sendBeforeExit(): Promise<boolean> {
     await Promise.race([sync.flush(), new Promise((r) => setTimeout(r, 3000))]);
   }
   return !sync?.pending();
+}
+
+const REMOVE_ERROR: Partial<Record<CloudErrorKind, string>> = {
+  mang: 'Chưa tới được máy chủ nên chưa xóa gì. Kiểm tra mạng rồi thử lại.',
+  chua_bat: 'Máy chủ chưa bật phần xóa tài khoản. Hãy nhắn cho người đã mời bạn.',
+};
+const removeError = (e: unknown) => REMOVE_ERROR[cloudKind(e)] ?? 'Máy chủ không xóa được tài khoản này. Thử lại sau.';
+
+/** Xóa phần của tài khoản còn nằm trên máy này: ô tạm, phần chưa gửi */
+function wipeLocal(id: string) {
+  const base = hooks!.base;
+  if (base) {
+    for (const k of Object.keys(base).filter((x) => x.startsWith(accountPrefix(id)))) {
+      base.removeItem(k);
+    }
+  }
+}
+
+/** Xóa hẳn tài khoản (O03). Có nhân vật thì phải gõ đúng đạo hiệu. onDone chạy khi máy chủ đã xóa xong. */
+export async function askRemoveAccount(onDone: () => void) {
+  const who = account;
+  const port = cloud;
+  if (!who || !port) {
+    return;
+  }
+  const fail = (e: unknown) => {
+    setNotice({ text: removeError(e), kind: 'err' });
+    renderSaves();
+  };
+  // hỏi thẳng máy chủ: màn chọn có thể đang thiếu nhân vật tạo ở máy khác
+  let heroes: string[];
+  try {
+    heroes = (await port.list()).map((r) => r.name);
+  } catch (e) {
+    fail(e);
+    return;
+  }
+  if (account !== who) {
+    return;
+  }
+  const remove = async () => {
+    await port.removeAccount();
+    // không gửi nốt phần chơi: tài khoản không còn
+    sync?.close();
+    sync = null;
+    wipeLocal(who.id);
+    exitAccount();
+    onDone();
+  };
+  if (!heroes.length) {
+    openConfirmDialog(
+      'Xóa tài khoản?',
+      'Tài khoản này chưa có nhân vật nào. Xóa xong vẫn đăng nhập lại được, như người mới.',
+      'Xóa tài khoản',
+      'Giữ lại',
+      () => void remove().catch(fail),
+    );
+    return;
+  }
+  openNameDialog(
+    `Mất hẳn ${heroes.join(', ')} ở mọi máy, không lấy lại được. Muốn giữ thì bấm Để sau rồi Xuất file trước.\n\nGõ đúng đạo hiệu ${heroes[0]} để xóa.`,
+    (raw) =>
+      raw.trim().normalize('NFC') === heroes[0].normalize('NFC')
+        ? { ok: true, name: heroes[0] }
+        : { ok: false, error: `Chưa đúng. Gõ lại ${heroes[0]}, kể cả chữ hoa và dấu.` },
+    async () => {
+      try {
+        await remove();
+        return null;
+      } catch (e) {
+        return removeError(e);
+      }
+    },
+    undefined,
+    '',
+    { title: 'Xóa tài khoản', ok: 'Xóa tài khoản' },
+  );
 }
 
 /** Tạo nhân vật trên tài khoản. Trả về câu báo lỗi, null là xong. */

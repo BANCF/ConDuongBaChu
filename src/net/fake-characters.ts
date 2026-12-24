@@ -67,5 +67,9 @@ export function createFakeCharacters(storage: Pick<Storage, 'getItem' | 'setItem
       const c = await reach();
       write({ ...c, rows: c.rows.filter((r) => r.owner !== owner || r.id !== id) });
     },
+    async removeAccount() {
+      const c = await reach();
+      write({ ...c, rows: c.rows.filter((r) => r.owner !== owner) });
+    },
   };
 }

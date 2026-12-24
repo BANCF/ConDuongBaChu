@@ -17,6 +17,8 @@
   <div id="loginMsg" role="status" aria-live="polite" hidden></div>
   <div id="loginBtns"></div>
   <p id="loginNote" class="hint" hidden>Game chỉ lấy tên và email từ Google để giữ nhân vật cho bạn.</p>
+  <span id="loginTag">Bản thử kín</span>
+  <footer class="chan-trang"><a href="./rieng-tu.html" target="_blank" rel="noopener">Thông tin riêng tư</a><button type="button" class="bao-loi">Báo lỗi</button><span class="so-ban"></span></footer>
  </div>
 </div>
 <div id="saves" hidden>
@@ -32,6 +34,7 @@
   <div id="saveMsg" role="status" aria-live="polite" hidden></div>
   <div id="slotList" role="list"></div>
   <section id="trialBox" aria-label="Nhân vật chơi thử trên máy này" hidden></section>
+  <footer class="chan-trang"><a href="./rieng-tu.html" target="_blank" rel="noopener">Thông tin riêng tư</a><button type="button" class="bao-loi">Báo lỗi</button><button type="button" id="bXoaTk" hidden>Xóa tài khoản</button></footer>
   <input type="file" id="importInput" accept=".json,application/json" hidden>
  </div>
 </div>
@@ -97,6 +100,7 @@
  <div id="thoai" hidden role="dialog" aria-labelledby="thoaiTen"><div id="thoaiHop"><div id="thoaiMat" aria-hidden="true" hidden></div><div id="thoaiNoi"><h2 id="thoaiTen"></h2><p id="thoaiCau" aria-hidden="true"><span id="thoaiHien"></span><span id="thoaiAn"></span></p><p id="thoaiDoc" aria-live="polite"></p><div id="thoaiThuong"></div><div id="thoaiChon"></div></div><button type="button" id="bThoaiBo">Bỏ qua</button><i id="thoaiTiep" aria-hidden="true"></i></div></div>
  <div class="hud" id="rotateHint" role="status">Xoay ngang màn hình để chơi</div><button type="button" class="hud" id="bTalk" hidden></button><button type="button" class="hud" id="bDi" hidden></button><div class="hud" id="secretBar" role="status" hidden></div><div class="hud" id="mid"></div><div class="hud" id="news" hidden aria-live="polite"></div><div id="lowHp" hidden></div><div class="hud" id="pad"></div><div id="fade" hidden></div><div id="ov" hidden><div></div></div>
 </div>
+<div id="newVer" role="status" hidden><span>Có bản mới của game.</span><button type="button" id="bNewVer">Tải lại</button></div>
 <dialog id="saveDlg"><h2 id="saveDlgTitle"></h2><p id="saveDlgBody"></p><div id="saveDlgField"></div><div class="btns" id="saveDlgBtns"></div></dialog>
 <dialog id="smithDlg" aria-labelledby="smithTitle"><h2 id="smithTitle"></h2><p id="smithRole"></p>
 <div id="smithScroll"><p>“Tay không mà ra ngoài kia thì nộp mạng cho yêu thú! Lò còn sáu món, cứ chọn một món hợp tay mà cầm.”</p>
@@ -104,6 +108,7 @@
 <div class="btns"><button type="button" class="big alt" id="bSmithLater">Để sau</button><button type="button" class="big alt" id="bSmithTry">Đánh thử</button><button type="button" class="big" id="bSmithTake">Nhận món này</button></div></dialog>
 <dialog id="kiepDlg" aria-labelledby="kiepTen"><div id="kiepHop"><h2 id="kiepTen"></h2><p id="kiepPhu"></p><div id="kiepNoi"></div><div id="kiepNut"></div></div></dialog>
 <dialog id="cred"><h2>Nguồn và giấy phép</h2>
+<p class="cred-ban"><span class="so-ban"></span>. <a href="./rieng-tu.html" target="_blank" rel="noopener">Thông tin riêng tư</a></p>
 <p><b>Hình nhân vật, quái, phép, cảnh vật, icon:</b> <a href="https://github.com/Wanghl-WHU/JadePass-Godot" target="_blank" rel="noopener">Jade Pass</a>, giấy phép MIT, tác giả ghi là vẽ có AI hỗ trợ. Bản này ghép vũ khí, đổi màu theo xuất thân và theo 8 hệ. Nền đất bốn vùng, hư ảnh rồng và khí tức tự dựng thêm.</p>
 <p><b>Hiệu ứng chiêu:</b> <a href="https://nerijs.itch.io/pvfx-foundry" target="_blank" rel="noopener">PVFX Foundry</a> của nerijs, CC0. Bản này đổi sang ảnh xám rồi tô màu theo 8 linh căn.</p>
 <p><b>Âm thanh:</b> <a href="https://github.com/psy88620/game-assets" target="_blank" rel="noopener">game-assets</a> và Kenney, CC0.</p>
