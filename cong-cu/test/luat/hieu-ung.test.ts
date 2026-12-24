@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { VFX_ANIM, VFX_FRAMES } from '../../../src/assets';
-import { hasVfx, mixTone, playVfx, setFxLite, toneOf, vfxIndex, vfxTime } from '../../../src/combat/vfx';
+import { VFX_MAX, hasVfx, mixTone, playVfx, setFxLite, toneOf, vfxIndex, vfxTime } from '../../../src/combat/vfx';
 import { hitFoe } from '../../../src/core/damage';
 import { game } from '../../../src/core/state';
 import { ELEMENTS } from '../../../src/data/elements';
@@ -122,5 +122,27 @@ describe('trúng đòn liên tục', () => {
     expect(again).toBeLessThanOrEqual(6 * (first - 2));
     run(HIT_VFX_GAP + 0.05);
     expect(added(() => hitFoe(e, 1, null))).toBe(first);
+  });
+});
+
+describe('trần số hình cùng lúc', () => {
+  const live = () => game.fx.filter((o) => o.vfx);
+
+  it('chiêu dồn dập mấy cũng không quá trần', () => {
+    open({});
+    game.fx = [];
+    for (let i = 0; i < VFX_MAX * 3; i++) playVfx('khoi', i, 0);
+    expect(live()).toHaveLength(VFX_MAX);
+  });
+
+  it('bỏ lớp phụ cũ nhất trước, hình chính ở lại', () => {
+    open({});
+    game.fx = [];
+    for (let i = 0; i < VFX_MAX; i++) playVfx('khoi', i, 0, { phu: i % 2 == 0 });
+    const first = live().find((o) => o.vfx == 1);
+    for (let i = 0; i < VFX_MAX / 2; i++) playVfx('khoi', i, 0);
+    expect(live()).toHaveLength(VFX_MAX);
+    expect(live().some((o) => o.vfx == 2)).toBe(false);
+    expect(live()[0]).toBe(first);
   });
 });

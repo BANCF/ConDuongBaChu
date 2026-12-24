@@ -86,6 +86,18 @@ export const hasVfx = (name: string) => !!VFX_ANIM[name];
 /** Thời gian chạy hết một lượt, giây */
 export const vfxTime = (name: string, v = 1) => (VFX_ANIM[name] ? (VFX_ANIM[name][0] * VFX_ANIM[name][1]) / 1000 / v : 0);
 
+/** Số hình hiệu ứng cùng lúc tối đa. Tới trần thì bỏ lớp phụ cũ nhất, hết lớp phụ mới bỏ hình chính cũ nhất */
+export const VFX_MAX = 72;
+
+function makeRoom() {
+  const live = game.fx.filter((o) => o.vfx);
+  if (live.length < VFX_MAX) {
+    return;
+  }
+  const old = live.find((o) => o.vfx == 2) ?? live[0];
+  game.fx.splice(game.fx.indexOf(old), 1);
+}
+
 /** Phát một hiệu ứng tại (x, y). Không có hình thì bỏ qua, luật đánh không phụ thuộc vào đây */
 export function playVfx(name: string, x: number, y: number, o: VfxOpts = {}) {
   const A = VFX_ANIM[name];
@@ -111,8 +123,10 @@ export function playVfx(name: string, x: number, y: number, o: VfxOpts = {}) {
     t2: lo,
     ov: o.mul ? 0 : 1,
   };
+  makeRoom();
   return addFx({
     l,
+    vfx: o.phu ? 2 : 1,
     draw() {
       const px = o.at ? o.at.x : x;
       const py = o.at ? o.at.y + (o.dy || 0) : y;
