@@ -17,6 +17,15 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T03 (đột phá và Thiên Kiếp lên Trúc Cơ), Claude, Chờ duyệt
+- Đã làm: Luyện Khí Viên mãn đủ tu vi thì lên Vấn Kiếp Đài bằng cổng đá ở khu 1 của mỗi đại lục, vào vòng giữa đài bấm E mở bảng Đột phá (tỉ lệ, trúng một tia mất bao nhiêu, trượt thì mất gì). Bấm Ngưng tụ: 2,2 giây gom linh khí rồi mới biết thành hay trượt. Thành thì Thiên Kiếp giáng 3 đợt sét trong 60 giây (Ma tu 5 đợt), vòng đỏ dưới đất báo trước; qua hết thì lên Trúc Cơ Sơ kỳ. Trượt hoặc gục thì mất một phần tu vi, lần sau tỉ lệ cao hơn, không mất đồ. Linh căn Lôi bị sét đánh nhẹ hơn một phần năm.
+- File chính: `src/core/thien-kiep.ts`, `src/data/thien-kiep.ts`, `src/types-kiep.ts`, `src/render/thien-kiep.ts`, `src/ui/thien-kiep.ts`, `src/styles/thien-kiep.css`, `src/data/the-gioi/van-kiep.ts`, `cong-cu/hinh/khu_kiep.py`.
+- Kiểm: `kiem-tra` 493/493 (thêm `luat/thien-kiep`, 15 bài). `can-bang` 19/19 (thêm `thien-kiep`, 4 bài). Bài hình: nhóm chung 116 đạt, 2 bỏ qua như cũ; nhóm đo 10/10; `thien-kiep` 6/6, đã mở ảnh bốn cỡ màn và bốn cổng.
+- Bot chịu Thiên Kiếp: đứng yên 0/100 (sống trung bình 8 giây); né chậm 0,25 giây 100/100, chậm 0,5 giây 100/100; Ma tu 5 đợt 40/40; linh căn Lôi né 40/40, đứng yên 0/40 (13 giây). Nghĩa là chịu bước chân thì qua, đứng gồng thì gục, đúng ý docs/12.
+- Sửa bài kiểm vì luật đổi thật: `the-gioi` (danh sách khu thêm Vấn Kiếp Đài), `dai-luc` (cổng tới khu riêng một người không tính là khu của đại lục), bot trong `chuong-dau` (bước hẳn ra khỏi vòng cổng khi cổng vừa dùng còn khóa, giống người chơi phải làm).
+- Tự đặt: tên Vấn Kiếp Đài, ghi ở docs/09. Cổng lên đài là cổng duy nhất khóa theo cảnh giới và tu vi, cổng thường vẫn mở.
+- Chưa làm: đột phá từ Trúc Cơ lên cảnh giới sau (docs/12 để ngoài phạm vi).
+
 ## 2026-12-24, T07 T08 T14 T15 đợt 2 T16 (nói chuyện, nhiệm vụ, chương đầu bốn đại lục), Claude, Chờ duyệt
 - Đã làm: game có cốt truyện. Bấm E gần nhân vật thì mở hộp thoại giấy cũ, chữ hiện dần, có mặt người nói, bỏ qua được. Mỗi đại lục có chương đầu 6 việc chính, 3 việc phụ; thêm 3 việc của Hệ Thống dùng chung. Chọn đại lục nào thì nhiệm vụ theo đại lục đó. Vũ khí đầu tiên mở sau việc chính số 2 đúng như docs/23. Dòng theo dõi trên màn chỉ hướng và số bước, trang sách Nhiệm vụ (phím T), dấu `!` và `?` trên đầu người và trên bản đồ. Người quen đổi chỗ theo truyện, có bãi quái chỉ hiện trong lúc làm việc, món nhặt trên đất, đèn phải thắp. Bản lưu version 10.
 - File chính: `src/core/nhiem-vu.ts`, `thoai.ts`, `chi-duong.ts`, `tim-duong.ts`; `src/data/nhiem-vu.ts`, `src/data/the-gioi/*/nhiem-vu.ts`, `he-thong.ts`; `src/ui/hop-thoai.ts`, `trang-nhiem-vu.ts`, `viec-hud.ts`; `src/render/nhiem-vu.ts`; `src/save/nhiem-vu.ts`, `migrate.ts` (9 sang 10); `src/styles/nhiem-vu.css`.
