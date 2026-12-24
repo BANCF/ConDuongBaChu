@@ -17,6 +17,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T10 (vũ khí bản mệnh), Claude, Chờ duyệt
+- Đã làm: ở lò rèn có thẻ "Bản mệnh": trích tinh huyết nhận một vũ khí làm bản mệnh. Vũ khí lớn theo số lần đánh trúng, chín trọng linh tính (Tam trọng, Lục trọng, Cửu trọng mở thêm năng lực), Lục trọng có khí linh bay cạnh người và tự đánh quái đang đánh dở, thăng phẩm theo cảnh giới của chủ, độ kiếp thì đỡ hộ. Món bản mệnh không bán, không nung được; đổi món thì linh tính giữ một phần.
+- File chính: `src/data/ban-menh.ts`, `src/core/ban-menh.ts`, `src/render/ban-menh.ts`, `src/ui/trang-lo-ren.ts`, `src/ui/sach-mon.ts`. Tài liệu ở docs/43. Bản lưu vẫn là bản 11 (thêm trường tùy chọn trên món đồ).
+- Kiểm: `kiem-tra` 609/609 (bài mới `luat/ban-menh` 15), `can-bang` 39/39, bài hình 158 đạt. Bản mệnh thêm sát thương một quái 6,3 / 8,7 / 12,4% ở Tam / Lục / Cửu trọng; bốn quái 3,3 / 5,7 / 11,1%. Ảnh ở `BUILD/Conduongbachu/anh-T10/`.
+- Tự đặt: tên các trọng, lời khí linh, phí nhận chủ (tính theo bảng giá chung của `core/gia.ts`).
+
 ## 2026-12-24, T26 (ngày đêm và thời tiết), Claude, Chờ duyệt
 - Đã làm: một ngày trong game dài 24 phút thật, đêm ánh trăng, nắng sớm nắng chiều, nhà và đèn tự sáng; mỗi đại lục một kiểu trời (tuyết, mưa bụi, gió cát, mưa giông có chớp), bốn giờ trong game đổi một lần. Dòng giờ và trời ở dưới bản đồ nhỏ. Cài đặt có ba mức Tắt, Ngày đêm, Đầy đủ. Chỉ là cảnh, không đụng luật đánh.
 - File chính: `src/data/troi.ts`, `src/core/troi.ts`, `src/render/troi.ts`, `src/render/frame.ts`, `src/ui/minimap.ts`. Mô tả ở docs/33 mục 6.
