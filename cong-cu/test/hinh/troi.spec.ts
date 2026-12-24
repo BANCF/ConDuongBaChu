@@ -43,6 +43,7 @@ test('đêm tối hơn ngày mà vẫn thấy đường; đổi khu lúc đêm k
     ['viem', 'hs_tran', 640, 668, 'bão cát'],
     ['dao', 'hc_thon', 640, 600, 'mưa giông'],
   ];
+  const ratios: number[] = [];
   for (const [reg, z, x, y, storm] of shots) {
     await fixSky(page, 12, 'trời quang');
     await go(page, z, x, y);
@@ -53,13 +54,17 @@ test('đêm tối hơn ngày mà vẫn thấy đường; đổi khu lúc đêm k
     await expect(line).toHaveText('Giờ Tý, đêm quang');
     const night = await bright(page, 1280, 800);
     await page.screenshot({ path: info.outputPath(`${reg}-dem.png`) });
-    expect(night / day, `${z} ngày ${day.toFixed(0)} đêm ${night.toFixed(0)}`).toBeLessThan(0.86);
+    ratios.push(night / day);
+    // đứng cạnh lửa trại, đèn đá thì phần đó sáng lên, nên từng chỗ chỉ cần tối hơn ngày
+    expect(night / day, `${z} ngày ${day.toFixed(0)} đêm ${night.toFixed(0)}`).toBeLessThan(0.95);
     expect(night / day, `${z} ngày ${day.toFixed(0)} đêm ${night.toFixed(0)}`).toBeGreaterThan(0.35);
     await fixSky(page, 13, storm);
     await page.waitForTimeout(500);
     await expect(line).toHaveText(`Giờ Mùi, ${storm}`);
     await page.screenshot({ path: info.outputPath(`${reg}-${storm.replace(' ', '-')}.png`) });
   }
+  console.log('đêm so với ngày', ratios.map((q) => q.toFixed(2)).join(' '));
+  expect(ratios.reduce((a, b) => a + b, 0) / ratios.length).toBeLessThan(0.85);
   // trong hang không có trời
   await go(page, 'bt_dong', 400, 410);
   await expect(line).toBeHidden();
@@ -91,7 +96,7 @@ for (const s of SCREENS) {
         await page.locator('#bMap').tap();
       }
       await fixSky(page, 20, 'bão tuyết');
-      await expect(page.locator('#minimapTroi')).toHaveText('Giờ Tuất, bão tuyết');
+      await expect(page.locator('#minimapTroi')).toHaveText(s.height <= 560 ? 'Tuất, bão tuyết' : 'Giờ Tuất, bão tuyết');
       const q = await page.evaluate(() => {
         const r = (id: string) => document.getElementById(id)!.getBoundingClientRect();
         const el = document.getElementById('minimapTroi')!;

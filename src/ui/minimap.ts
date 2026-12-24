@@ -197,7 +197,8 @@ export function drawMinimap(): void {
   if (coordEl && coordEl.textContent !== coordText) {
     coordEl.textContent = coordText;
   }
-  const sky = skyText();
+  // điện thoại ngang khung chữ hẹp: "Tuất, bão tuyết" là đủ
+  const sky = isCompactLandscape() ? skyText().replace('Giờ ', '') : skyText();
   if (skyEl && skyEl.textContent !== sky) {
     skyEl.textContent = sky;
     skyEl.hidden = !sky;
