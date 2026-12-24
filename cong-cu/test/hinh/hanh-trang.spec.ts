@@ -75,11 +75,18 @@ test.describe('Hành trang trên máy tính', () => {
     await expect.poll(() => eq('giay')).toBe('truy_phong_ngoa');
     await page.dragAndDrop('[data-tip="mac:giay"]', '.s-luoi');
     await expect.poll(() => eq('giay')).toBeNull();
-    // đao không mặc được khi chỉ có kiếm, bảng nói rõ lý do
+    // trước Hậu kỳ đao không mặc được khi chỉ có kiếm, bảng nói rõ lý do
+    await T(page, 'T.prog.stage = 2');
     await page.hover(await at('dao_dau'));
     await expect(page.locator('#tips')).toContainText('Chưa dùng được');
     await page.dblclick(await at('dao_dau'));
     await expect.poll(() => eq('wp')).toBe('suong_hoa_kiem');
+    expect(await eq('wp2')).toBeNull();
+    // từ Hậu kỳ đao vào ô vũ khí phụ, kiếm vẫn ở ô chính (T34)
+    await T(page, 'T.prog.stage = 3');
+    await page.dblclick(await at('dao_dau'));
+    await expect.poll(() => eq('wp2')).toBe('dao_dau');
+    expect(await eq('wp')).toBe('suong_hoa_kiem');
     await page.reload();
     await page.waitForSelector('#saves:not([hidden])');
     await page.locator('#slot-1 [data-act="play"]').click();
@@ -90,6 +97,7 @@ test.describe('Hành trang trên máy tính', () => {
       'thu_van_dai',
       null,
     ]);
+    expect(await eq('wp2')).toBe('dao_dau');
     expect(errors).toEqual([]);
   });
 
