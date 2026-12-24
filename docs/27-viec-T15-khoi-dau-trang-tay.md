@@ -72,3 +72,8 @@ Nhờ dòng cuối, ba đại đạo khác nhau ngay từ cú đấm đầu tiê
 - Màn chọn ô lưu và bảng kết quả đang in tên hai vũ khí. Chưa có thì ghi "Tay không".
 - Sân luyện công chỉ mở khi đã có vũ khí, dùng đúng những gì đã mở.
 - Bài kiểm cũ dựng nhân vật đủ đồ qua `setBuild`, giữ nguyên cách đó.
+
+## Phần nối với nhiệm vụ, làm ngày 24/12/2026
+
+- Xong việc số 1 mới có bình hồi sinh lực. Xong việc số 2 thợ rèn mới đưa vũ khí; nói xong là bảng chọn mở ngay.
+- Bãi quái riêng cho việc số 2 ở mỗi đại lục (sói gầy, Đường Lang non, bọ cạp nhỏ, heo con), chỉ có lúc đang làm việc đó. Ở khu 1 phía đông, gần cổng làng.

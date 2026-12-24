@@ -48,3 +48,13 @@ Lời thoại viết trong gói T14. Việc này dùng câu chào ngắn cho t�
 
 - Ngoài phạm vi: nhiệm vụ, cửa hàng, thoại rẽ nhánh phức tạp. Chưa cần `inkjs`.
 - Atlas đang 2048 × 1417. Thêm hình mà quá 2048 × 2048 thì tách atlas thứ hai, không phóng ảnh lên 4096.
+
+## Đã làm ngày 24/12/2026, khác gói việc ở đâu
+
+- File: luật ở `src/core/thoai.ts`, hộp ở `src/ui/hop-thoai.ts`, kiểu dáng ở `src/styles/nhiem-vu.css`. Không có `npcs.ts` riêng, vì người đã được vẽ ở `src/render/dan-lang.ts` từ T20.
+- Đủ 26 người ở bốn đại lục (T24 thêm người), mỗi người một câu chào, có người thêm câu sau khi xong chương.
+- Câu thoại là cặp `[ai nói, câu]`. Ngoài `{goi}` còn `{ten}` là đạo hiệu. Hàm thay chữ là `fillText`.
+- Người giữ cửa hàng (Lò rèn, Tàng Kinh Các, Đa Bảo Các) có việc thì nói chuyện trước, hết việc thì phím `E` mở cửa hàng như cũ. Tầm của người giữ cửa hàng là 52 vì họ đứng sau quầy.
+- Lời kể (`ke`) có khung không mặt, chữ nghiêng. Người chơi nói thì mặt nằm bên phải.
+- "Bỏ qua" chỉ nhảy tới câu cuối. Có lựa chọn thì dừng ở đó, không tự nhận việc thay người chơi.
+- Chưa có giới tính nên `{goi}` đang lấy chữ cho nam; phần B của T13 nối vào `heroGender()` là xong.

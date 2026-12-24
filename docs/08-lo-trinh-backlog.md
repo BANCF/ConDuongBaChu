@@ -24,7 +24,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T20 | Map sống động, khung hình xa hơn, bản đồ nhỏ và lớn có chấm người, quái | T06 | [30](30-viec-T20-map-song-dong.md) | Xong |
 | T22 | Bảng nhân vật (phím C), gom nút vào Cài đặt, tên cảnh giới theo đại đạo, lưu số quái hạ trong thế giới | T15 đợt 1 | [31](31-viec-T22-bang-nhan-vat.md) | Xong |
 | T13 | Ngoại hình: nam nữ, dáng, màu tóc, áo, da; bản thể Yêu tu | T06, T13A được duyệt | [29](29-viec-T13-ngoai-hinh.md), phần B | Chưa làm |
-| T07 | Nhân vật phụ và hộp thoại, xưng hô theo giới tính | T20, T13 | [25](25-viec-T07-nhan-vat-phu.md) | Chưa làm |
+| T07 | Nhân vật phụ và hộp thoại, xưng hô theo giới tính | T20, T13 | [25](25-viec-T07-nhan-vat-phu.md) | Chờ duyệt |
 | T02 | Tu vi từ quái theo chênh lệch cảnh giới, linh khí và ngồi thiền (phím V), ba mạch lớn bằng Yêu đan, Tinh huyết, Yêu hồn (bỏ điểm đạo, thầy chốt 23/12/2026) | T22 | [11](11-viec-T02-tu-vi-canh-gioi.md) | Xong (thầy thử 24/12/2026) |
 | T23 | Hiệu ứng chiêu đẹp hơn: lớp sáng, vòng phù văn, hình theo hệ, chế độ Gọn cho máy yếu | | [33](33-tinh-nang-bo-sung.md) mục 1 | Chờ duyệt |
 | T24 | Mở rộng thế giới: U Nguyên, Hoàng Sa, Hải Châu mỗi nơi 4 khu, thêm 4 khu phụ, bản đồ thế giới, truyền tống. Gộp luôn T11 | T02 | [32](32-mo-rong-the-gioi.md) | Chờ duyệt, xem [40](40-viec-T24-map-dai-luc.md): đủ bốn đại lục, mỗi nơi 5 khu, thẻ Thế giới, truyền tống. Sáu bí cảnh còn lại tính ở T28 |
@@ -34,13 +34,13 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T31 | Cuốn sách giấy cũ thay bảng Nhân vật, Túi đồ, Tu luyện; thang phẩm cấp năm cấp; trang bị 9 ô có nội tại và tương hợp; lò rèn; Tàng Kinh Các; thay chiêu | T29, T09 phần A | [37](37-viec-T31-sach-trang-bi.md) | Chờ duyệt |
 | T32 | Quy chuẩn giá, linh thạch bốn phẩm, tạp vật, Đa Bảo Các; tăng rơi đồ; hạ kiếm; nút thiền gọn góc trái | T31 | [38](38-viec-T32-kinh-te.md) | Chờ duyệt |
 | T33 | 23 công pháp đều có thần thông nhìn thấy được; 11 công pháp và 16 vũ kỹ mới bán ở Tàng Kinh Các | T32 | [39](39-viec-T33-than-thong.md) | Chờ duyệt |
-| T34 | Đa Bảo Các mua và bán mọi thứ: thêm vũ khí, trang bị, đan dược, sách; vũ khí mua được, không chỉ rèn và nhặt (thầy giao 24/12/2026) | T32 | [38](38-viec-T32-kinh-te.md) mục 10 | Chờ duyệt |
+| T34 | Đa Bảo Các mua và bán mọi thứ: thêm vũ khí, trang bị, đan dược, sách; vũ khí mua được, không chỉ rèn và nhặt (thầy giao 24/12/2026) | T32 | [38](38-viec-T32-kinh-te.md) mục 10 | Xong |
 | T35 | Mở rộng thế giới lần hai: mỗi đại lục nhiều hơn 5 khu, thế giới hoành tráng (thầy giao 24/12/2026) | T24 | [32](32-mo-rong-the-gioi.md) mục "Lần mở rộng thứ hai" | Chưa làm |
 | T36 | Thêm công pháp, vũ kỹ: nhiều quyển hơn, có cấp Huyền trở lên, quyển nào cũng có hiệu ứng đầy đủ (thầy giao 24/12/2026) | T33 | [39](39-viec-T33-than-thong.md) mục 7 | Chưa làm |
-| T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chưa làm |
-| T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Đang làm |
-| T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chưa làm |
-| T16 | Chương đầu: nhiệm vụ và lời thoại U Nguyên, Hoàng Sa, Hải Châu (khu đã dựng ở T24) | T14, T24 | viết khi tới lượt, nội dung ở [09](09-noi-dung-truyen.md) | Chưa làm |
+| T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
+| T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
+| T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |
+| T16 | Chương đầu: nhiệm vụ và lời thoại U Nguyên, Hoàng Sa, Hải Châu (khu đã dựng ở T24) | T14, T24 | viết khi tới lượt, nội dung ở [09](09-noi-dung-truyen.md) | Chờ duyệt |
 | T03 | Đột phá và Thiên Kiếp lên Trúc Cơ | T14 | [12](12-viec-T03-thien-kiep.md) | Chưa làm |
 
 ## Chặng 3: đưa lên mạng

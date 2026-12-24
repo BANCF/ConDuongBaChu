@@ -125,8 +125,7 @@ function play(reg: RegionId, org: OriginId, path: PathId[], w: WeaponId, n: numb
     const reach = (build.wp.length ? (far[w] ?? 24) : 22) + e.r;
     const d = dist(e, p);
     if (d > reach) {
-      if (d > 90) walk(e);
-      else go(e.x - p.x, e.y - p.y, 5);
+      walk(e);
     } else if (d < reach * 0.5) {
       go(p.x - e.x, p.y - e.y, 5);
     }

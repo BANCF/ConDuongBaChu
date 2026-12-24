@@ -47,3 +47,10 @@ Ghép mọi thứ thành một chương chơi được từ đầu tới cuối:
 
 - Lời thoại do AI viết nháp theo [09](09-noi-dung-truyen.md), thầy và tác giả sửa. Để trong một file để sửa không đụng code.
 - T16 làm U Nguyên, Hoàng Sa, Hải Châu bằng đúng máy móc này: chỉ thêm dữ liệu và nền. Phải sửa code mới làm được thì ghi lại vì sao.
+
+## Đã làm ngày 24/12/2026 (gồm T16 cho ba đại lục kia)
+
+- Cả bốn đại lục làm bằng cùng một máy, khác nhau chỉ ở dữ liệu: `src/data/the-gioi/<đại lục>/nhiem-vu.ts`, lời thoại nằm luôn trong đó.
+- Tu vi thưởng việc 3, 4, 5 tăng lên 240, 340, 460; việc phụ 140. Bảng nhịp ở trên là bản cũ.
+- Bot (`can-bang/chuong-dau`) làm trọn chương từ trắng tay, đi bộ thật, tính cả giờ đọc thoại. Người mới chậm hơn bot khoảng 2 tới 3 lần. Bảng số ghi ở `HANDOFF-LOG.md`.
+- Còn chờ người thật: 3 người chưa từng chơi đi hết chương (thầy nhờ học sinh), thầy và tác giả sửa lời thoại.

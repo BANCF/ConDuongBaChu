@@ -61,3 +61,14 @@ interface Quest {
 
 - Ngoài phạm vi: cửa hàng điểm Hệ Thống, triệu hoán, việc hằng ngày.
 - Chữ của Hệ Thống theo giọng ghi ở [09](09-noi-dung-truyen.md).
+
+## Đã làm ngày 24/12/2026, khác gói việc ở đâu
+
+- File: luật ở `src/core/nhiem-vu.ts`, chỉ đường ở `src/core/chi-duong.ts`, trang sách ở `src/ui/trang-nhiem-vu.ts`, dòng theo dõi ở `src/ui/viec-hud.ts`, kiểu dữ liệu ở `src/types-nv.ts`, lưu ở `src/save/nhiem-vu.ts` (bản lưu version 10).
+- Có 8 kiểu mục tiêu: thêm `drop` (quái để lại món nhiệm vụ, tỉ lệ 60%, trượt hai con liền thì con sau chắc chắn có).
+- **Cổng không khóa bằng nhiệm vụ.** Thế giới mở sẵn, ai muốn đi trước thì đi, yếu thì tự biết quay về. Gói T14 từng ghi cổng cần xong `bt4`, `bt5`; bỏ vì thầy muốn thế giới chứ không phải vượt ải.
+- Trang Nhiệm vụ là một thẻ trong cuốn sách, mở được từ đầu (phím `T`). Điểm Hệ Thống chỉ hiện từ sau việc số 2.
+- Việc đếm theo con chết ở gần người chơi như T02, chưa tách "có đánh trúng" vì chưa chơi chung. Làm ở O05.
+- Xong cả chương của đại lục mình thì chương của ba đại lục kia mở ra.
+- Mũi tên chỉ hướng nằm trong dòng theo dõi dưới thanh máu, không đặt quanh nhân vật (thầy từng bảo quanh nhân vật rối mắt).
+- Cảnh kể sau trận và lời Hệ Thống xếp hàng chờ hết giao chiến và chờ đóng sách mới hiện.
