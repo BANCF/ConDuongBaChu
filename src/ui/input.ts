@@ -10,14 +10,15 @@ import { closeBigMap, isBigMapOpen, toggleBigMap } from './ban-do';
 import { placePads } from './hud';
 import { toggleThien } from '../core/thien';
 import { initThienButton } from './thien-nut';
-import { closeMenuList, initMenuBar, isMenuListOpen, soonNotice } from './menu-bar';
+import { initTalk, isTalkOpen, talkKey } from './hop-thoai';
+import { closeMenuList, initMenuBar, isMenuListOpen } from './menu-bar';
 import { closeBook, initBook, isBookOpen, toggleBook, type PageId } from './sach';
 import { togglePause } from './screens';
 import { isSmithOpen, talkAction, tapSmith } from './tho-ren';
 import { closeSignpost, findSignpostAt, isSignpostOpen, openSignpost } from './signpost';
 
 /** Phím mở thẳng từng trang của cuốn sách (T31) */
-const BOOK_KEYS: Record<string, PageId> = { KeyC: 'nv', KeyB: 'tui', KeyL: 'vk', KeyP: 'cp' };
+const BOOK_KEYS: Record<string, PageId> = { KeyC: 'nv', KeyB: 'tui', KeyL: 'vk', KeyP: 'cp', KeyT: 'viec' };
 
 const TAP_MS = 250;
 const TAP_PX = 10;
@@ -87,6 +88,10 @@ export function initInput() {
     if (isSmithOpen()) {
       return;
     }
+    if (running && isTalkOpen()) {
+      talkKey(e);
+      return;
+    }
     if (e.code == 'Escape') {
       if (isBigMapOpen()) {
         closeBigMap();
@@ -126,12 +131,6 @@ export function initInput() {
         if (!e.repeat && game.mode === 'world') {
           e.preventDefault();
           toggleThien();
-        }
-        return;
-      }
-      if (e.code == 'KeyT') {
-        if (!e.repeat) {
-          soonNotice('bQuest');
         }
         return;
       }
@@ -333,6 +332,7 @@ export function initInput() {
   }
   initMenuBar();
   initBook();
+  initTalk();
   const who = $('#bWho') as HTMLButtonElement;
   who.addEventListener('pointerdown', (e) => e.stopPropagation());
   who.onclick = () => {

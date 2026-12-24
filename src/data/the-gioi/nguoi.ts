@@ -7,6 +7,13 @@ export interface NpcProfile {
   /** Mã hình trong atlas ('n/0'..'n/16') */
   art: string;
   zone: string;
+  /** gọi người chơi là gì: "anh/chị" thì chữ trước cho nam, chữ sau cho nữ */
+  call: string;
+  /** câu chào khi không có việc gì, và câu chào sau khi xong chương đầu của đại lục này */
+  hello: string;
+  xong?: string;
+  /** thợ rèn: câu nói với người chưa có vũ khí mà chưa tới lúc đưa (T15) */
+  tay?: string;
   /** việc họ lo ở khu 1 mỗi đại lục: thợ rèn, giữ Tàng Kinh Các, giữ Đa Bảo Các (T24) */
   viec?: NpcJob;
 }
@@ -20,6 +27,9 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Trưởng thôn',
     art: 'n/0',
     zone: 'bt_thon',
+    call: 'cháu',
+    hello: 'Trời còn gió lắm. {Goi} đi đâu cũng nhớ ngó đường về trước khi tối.',
+    xong: 'Đêm qua ta ngủ một mạch tới sáng. Lâu lắm rồi thôn mới yên như vậy.',
   },
   thachdainguu: {
     id: 'thachdainguu',
@@ -28,6 +38,10 @@ export const NPCS: Record<string, NpcProfile> = {
     art: 'n/1',
     zone: 'bt_thon',
     viec: 'ren',
+    call: 'chú em/cô em',
+    hello: 'Lò đang đỏ! Có món nào cần gõ lại thì đưa đây!',
+    xong: 'Từ hôm Bạch Hổ tỉnh, đêm không còn con sói nào mò xuống! {Goi} được việc thật!',
+    tay: 'Muốn có vũ khí hả? Lò của ta còn sáu món, nhưng phải xem {goi} có gan không đã!',
   },
   bachtocam: {
     id: 'bachtocam',
@@ -35,6 +49,9 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Thầy thuốc',
     art: 'n/4',
     zone: 'bt_thon',
+    call: 'đạo hữu',
+    hello: 'Đêm nay lạnh hơn đêm qua. {Goi} thấy trong người thế nào?',
+    xong: 'Ta lên nhai hái thuốc, thấy Bạch Hổ nằm sưởi nắng. Vết thương của nó khép miệng rồi.',
   },
   tieutuyet: {
     id: 'tieutuyet',
@@ -42,6 +59,9 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Cháu gái trưởng thôn',
     art: 'n/9',
     zone: 'bt_thon',
+    call: 'anh/chị',
+    hello: '{Goi} ơi, ngoài Tuyết Nguyên có gì vui không? Kể em nghe với!',
+    xong: 'Đêm qua Tiểu Bạch về tận hàng rào! Nó để lại một con cá, chắc là quà cho em!',
   },
   tomacthu: {
     id: 'tomacthu',
@@ -50,6 +70,9 @@ export const NPCS: Record<string, NpcProfile> = {
     art: 'n/5',
     zone: 'bt_thon',
     viec: 'sach',
+    call: 'tiểu hữu',
+    hello: 'Sách cứ xem tự nhiên, chỉ xin {goi} rửa tay trước khi lật trang.',
+    xong: 'Lão phu đang chép chuyện Bạch Hổ Nhai vào sách. {Goi} kể lại đoạn cuối, chậm một chút.',
   },
   thienvanbao: {
     id: 'thienvanbao',
@@ -58,6 +81,9 @@ export const NPCS: Record<string, NpcProfile> = {
     art: 'n/16',
     zone: 'bt_thon',
     viec: 'bao',
+    call: 'khách quý',
+    hello: '{Goi} ghé chơi! Đa Bảo Các mua mọi thứ, trừ tuyết!',
+    xong: 'Từ ngày đường yên, khách tới đông gấp đôi. {Goi} là ân nhân của sổ sách nhà ta!',
   },
   tieuve: {
     id: 'tieuve',
@@ -65,6 +91,9 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Lính tuần của Băng Huyền Đế Quốc',
     art: 'n/13',
     zone: 'bt_nguyen',
+    call: 'ngươi',
+    hello: 'Đường này do đế quốc tuần tra. Đi thì đi, đừng nấn ná.',
+    xong: 'Báo cáo đã gửi về đế quốc. Ta có ghi tên {goi} vào đó. Đúng sự thật, không thêm chữ nào.',
   },
   // U Nguyên Đại Lục (T24)
   macba: {
@@ -73,6 +102,9 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Người giữ đèn',
     art: 'n/10',
     zone: 'un_trai',
+    call: 'con',
+    hello: 'Đèn còn sáng. {Goi} ngồi nghỉ một lát đi.',
+    xong: 'Đêm nay ta thắp thêm một ngọn. Không phải vì tối, vì vui thôi.',
   },
   lucthanh: {
     id: 'lucthanh',
@@ -80,6 +112,9 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Thợ săn trẻ',
     art: 'n/7',
     zone: 'un_trai',
+    call: 'huynh đệ/muội tử',
+    hello: 'Ta đang canh hàng rào! Có động tĩnh gì thì báo ta ngay!',
+    xong: 'Đêm qua không ngọn đèn nào tắt! Ta giữ được lời hứa với bà Mặc rồi!',
   },
   chumocson: {
     id: 'chumocson',
@@ -88,6 +123,10 @@ export const NPCS: Record<string, NpcProfile> = {
     art: 'n/1',
     zone: 'un_trai',
     viec: 'ren',
+    call: 'cậu/cô',
+    hello: 'Cần rèn gì thì nói.',
+    xong: 'Đầm trong. Nước tôi thép tốt hơn. Cảm ơn.',
+    tay: 'Có vũ khí. Chưa tới lúc. Tìm Lục Thanh.',
   },
   lieuthuhien: {
     id: 'lieuthuhien',
@@ -96,6 +135,9 @@ export const NPCS: Record<string, NpcProfile> = {
     art: 'n/5',
     zone: 'un_trai',
     viec: 'sach',
+    call: 'đạo hữu',
+    hello: '{Goi} là... à, ta nhớ mặt mà quên tên. Còn cuốn sách {goi} xem hôm trước thì ta nhớ.',
+    xong: 'Ta vừa chép xong chuyện Thương Long Đàm. Giờ thì ta quên mất đã để nó ở đâu.',
   },
   thientieubao: {
     id: 'thientieubao',
@@ -104,6 +146,9 @@ export const NPCS: Record<string, NpcProfile> = {
     art: 'n/16',
     zone: 'un_trai',
     viec: 'bao',
+    call: 'khách quý',
+    hello: '{Goi} xem hàng đi! Chú ta là Thiên Vạn Bảo, các chủ Đa Bảo Các đó!',
+    xong: 'Ta viết thư khoe chú ta rồi: người cứu cả U Nguyên là khách quen của ta!',
   },
   vanco: {
     id: 'vanco',
@@ -111,6 +156,9 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Thầy thuốc',
     art: 'n/4',
     zone: 'un_trai',
+    call: 'em',
+    hello: 'Đứng lại! Tay áo dính máu kìa. Máu ai? Của {goi} hay của nó?',
+    xong: 'Mấy hôm nay chẳng ai bị thương. Chị rảnh tới mức đi mắng gà.',
   },
   dautu: {
     id: 'dautu',
@@ -118,6 +166,9 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Trẻ mồ côi',
     art: 'n/8',
     zone: 'un_trai',
+    call: 'đại ca/đại tỷ',
+    hello: '{Goi} có nghe chuyện con ma không chân chưa? Em bịa đó, mà hay lắm!',
+    xong: '{Goi} ơi, tụi em lập phái rồi! Phái Đom Đóm! {Goi} làm chưởng môn nha!',
   },
   vantukinh: {
     id: 'vantukinh',
@@ -125,6 +176,9 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Học giả ghi chép yêu thú',
     art: 'n/5',
     zone: 'un_truc',
+    call: 'các hạ',
+    hello: 'Suỵt. Con bọ này nhìn ta từ sáng tới giờ. Ta cũng nhìn nó.',
+    xong: 'Trang mới của ta: yêu thú đang quay lại phía đông, từng đàn một. Đẹp không tả nổi!',
   },
   // Hoàng Sa Đại Lục (T24)
   sathuaan: {
@@ -133,6 +187,9 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Quan trấn của Bạch Sa Hoàng Triều',
     art: 'n/6',
     zone: 'hs_tran',
+    call: 'quý khách',
+    hello: 'Trấn ta vẫn bình yên, vẫn bình yên. {Goi} cứ thong thả dạo chơi.',
+    xong: 'Từ nay trong trấn có chuyện gì, ta dán lên cửa trấn phủ cho mọi người cùng đọc.',
   },
   dolaocan: {
     id: 'dolaocan',
@@ -140,6 +197,9 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Người đào giếng',
     art: 'n/3',
     zone: 'hs_tran',
+    call: 'cậu/cô',
+    hello: '{Goi} khát không? Còn nửa gáo, uống đi, tôi uống rồi.',
+    xong: 'Giếng đầy tới hai mươi thước! Tôi đào cái mới để trồng dưa đây.',
   },
   nguyetvan: {
     id: 'nguyetvan',
@@ -148,6 +208,9 @@ export const NPCS: Record<string, NpcProfile> = {
     art: 'n/12',
     zone: 'hs_tran',
     viec: 'sach',
+    call: 'người lữ hành',
+    hello: 'Đàn thiếu một dây vẫn thành khúc. {Goi} thiếu điều gì mà tới đây?',
+    xong: 'Ta vừa thêm một đoạn vào khúc hát cũ. Trong đó có {goi}, và một con chim đỏ.',
   },
   matamlo: {
     id: 'matamlo',
@@ -156,6 +219,9 @@ export const NPCS: Record<string, NpcProfile> = {
     art: 'n/11',
     zone: 'hs_tran',
     viec: 'bao',
+    call: 'khách quan',
+    hello: '{Goi} xem hàng! Nhìn thì miễn phí, cầm lên ta tính nửa đồng, nói đùa thôi!',
+    xong: 'Em ta mập lên hai cân rồi. {Goi} mua gì ta bớt, bớt thật, nói một lần thôi đấy!',
   },
   thietsahung: {
     id: 'thietsahung',
@@ -164,6 +230,10 @@ export const NPCS: Record<string, NpcProfile> = {
     art: 'n/1',
     zone: 'hs_tran',
     viec: 'ren',
+    call: 'huynh đệ/muội tử',
+    hello: 'NÓI TO LÊN! À quên, hôm nay lặng gió. Cần rèn gì không?',
+    xong: 'Nước nhiều rồi, tha hồ tôi thép! Nghe tiếng xèo chưa? Sướng tai!',
+    tay: 'Vũ khí thì có! Sáu món! Nhưng Mã Tam Lộ phải bảo lãnh đã, ta chỉ tin lời hắn!',
   },
   ninhba: {
     id: 'ninhba',
@@ -171,6 +241,9 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Thầy thuốc',
     art: 'n/10',
     zone: 'hs_tran',
+    call: 'con',
+    hello: 'Nắng thế này {goi} che đầu vào. Lại đây bà cho ngụm nước xương rồng.',
+    xong: 'Sáng nay xương rồng trước cửa nhà bà nở hoa trái mùa. Bà nghĩ là nó mừng.',
   },
   // Hải Châu Đại Lục (T24)
   hailaotu: {
@@ -179,6 +252,9 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Ngư ông già nhất thôn',
     art: 'n/15',
     zone: 'hc_thon',
+    call: 'cháu',
+    hello: 'Hồi trẻ lão câu được con cá dài bằng ba cái thuyền! Thật, hỏi con cá mà xem!',
+    xong: 'Con rùa hôm qua đẩy thuyền lão đi nhanh gấp mười! Thôi, gấp hai. Gấp hai là thật!',
   },
   trieutamnuong: {
     id: 'trieutamnuong',
@@ -186,6 +262,9 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Chủ tửu quán',
     art: 'n/2',
     zone: 'hc_thon',
+    call: 'em',
+    hello: 'Vào quán thì ngồi, đứng cửa gió lắm. Hôm nay có canh cá.',
+    xong: 'Chị vẫn thắp đèn ngoài cửa. Giờ là cho mọi người đi biển, không chỉ cho một người.',
   },
   lotruongphuc: {
     id: 'lotruongphuc',
@@ -194,6 +273,10 @@ export const NPCS: Record<string, NpcProfile> = {
     art: 'n/1',
     zone: 'hc_thon',
     viec: 'ren',
+    call: 'người anh em/cô em',
+    hello: 'Đừng dựa vào thuyền. Sơn chưa khô.',
+    xong: 'Thuyền xong rồi. Ta đặt tên là Vọng Quy. Không lệch một tấc nào.',
+    tay: 'Có sáu món. Ta chỉ đưa cho người làm việc đúng số. {Goi} làm một việc cho ta xem đã.',
   },
   tieungu: {
     id: 'tieungu',
@@ -201,6 +284,9 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Con của Tam Nương',
     art: 'n/8',
     zone: 'hc_thon',
+    call: 'anh/chị',
+    hello: '{Goi} có thấy thuyền nào về không? Em đứng đây đếm từ sáng tới giờ.',
+    xong: 'Mẹ đọc cho em nghe nhật ký của cha rồi. Sau này em cũng viết nhật ký, ngày nào cũng viết.',
   },
   machaisinh: {
     id: 'machaisinh',
@@ -209,6 +295,9 @@ export const NPCS: Record<string, NpcProfile> = {
     art: 'n/5',
     zone: 'hc_thon',
     viec: 'sach',
+    call: 'huynh đài/cô nương',
+    hello: 'Thất lễ, tại hạ đang đọc dở. {Goi} cần tìm cuốn nào?',
+    xong: 'Tại hạ định ở lại Ngư Thôn dạy chữ. Lũ trẻ học nhanh lắm, chỉ có điều hay mang cá vào lớp.',
   },
   thienkimnhi: {
     id: 'thienkimnhi',
@@ -217,6 +306,9 @@ export const NPCS: Record<string, NpcProfile> = {
     art: 'n/12',
     zone: 'hc_thon',
     viec: 'bao',
+    call: 'khách nhân',
+    hello: '{Goi} cần mua hay bán? Cân của ta đúng tới từng hạt gạo.',
+    xong: 'Thuyền buôn về đều rồi. Ta vừa hạ giá muối cho cả thôn, cha mà biết chắc xót.',
   },
   havancuu: {
     id: 'havancuu',
@@ -224,5 +316,18 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Thầy thuốc',
     art: 'n/0',
     zone: 'hc_thon',
+    call: 'tiểu hữu',
+    hello: '{Goi} thở gấp. Ngồi xuống, đếm tới mười rồi hãy đi.',
+    xong: 'Dạo này người ta tới chỗ ta chỉ để uống trà. Đó là điềm tốt.',
+  },
+  // Khách áo tím hiện ở khu 4 của cả bốn đại lục, sau khi hạ linh thú (T14)
+  aotim: {
+    id: 'aotim',
+    name: 'Khách áo tím',
+    role: 'Không rõ lai lịch',
+    art: 'n/14',
+    zone: '',
+    call: 'tiểu tu sĩ',
+    hello: 'Chưa phải lúc. {Goi} cứ đi con đường của mình.',
   },
 };

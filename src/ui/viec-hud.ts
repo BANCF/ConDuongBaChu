@@ -1,0 +1,61 @@
+// Dòng theo dõi nhiệm vụ dưới thanh máu (T08): tên việc, bước đang làm, mũi tên chỉ hướng và khoảng cách.
+import { trackLines, type TrackLine } from '../core/chi-duong';
+import { $ } from '../core/env';
+import { dist } from '../core/math';
+import { game } from '../core/state';
+import { getZone, world } from '../core/world';
+import { esc } from './sach-mon';
+
+let lines: TrackLine[] = [];
+let sig = '';
+let at = -9;
+
+/** Đứng gần hơn chừng này thì không cần mũi tên nữa */
+const NEAR = 60;
+
+/** Đang có việc hiện trên màn hình không: có thì dòng chỉ dẫn chỉ nói chuyện gấp */
+export const hasTrack = () => lines.length > 0;
+
+export function drawTrack() {
+  const el = $('#viec') as HTMLElement;
+  if (!game || game.mode != 'world') {
+    lines = [];
+    el.hidden = true;
+    sig = '';
+    return;
+  }
+  if (game.t - at > 0.2 || game.t < at) {
+    at = game.t;
+    lines = trackLines();
+  }
+  el.hidden = !lines.length || !!world.zone?.instance;
+  const now = lines.map((l) => `${l.id}|${l.ten}|${l.chu}|${l.xong}|${l.way?.zone ?? ''}`).join('/');
+  if (now != sig) {
+    sig = now;
+    el.innerHTML = lines
+      .map((l) => {
+        const far = l.way && l.way.zone != world.zone?.id ? ` <small>qua ${esc(getZone(l.way.zone)!.name)}</small>` : '';
+        return `<div class="${l.xong ? 'xong' : ''}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l6 15-6-4-6 4z"/></svg><p><b>${esc(l.ten)}</b><span>${esc(l.chu)}${far}</span></p><i></i></div>`;
+      })
+      .join('');
+  }
+  const p = game.p;
+  lines.forEach((l, i) => {
+    const row = el.children[i] as HTMLElement;
+    const arrow = row.firstElementChild as SVGElement;
+    const d = l.way ? dist(p, l.way) : 0;
+    const show = !!l.way && d > NEAR;
+    // mũi tên quay từng nấc 6 độ, số bước làm tròn 5 để không nhấp nháy
+    const deg = show ? Math.round(((Math.atan2(l.way!.y - p.y, l.way!.x - p.x) * 180) / Math.PI + 90) / 6) * 6 : 0;
+    const tr = `rotate(${deg}deg)`;
+    if (arrow.style.transform != tr) {
+      arrow.style.transform = tr;
+    }
+    arrow.classList.toggle('an', !show);
+    const s = show ? `${Math.max(5, Math.round(d / 50) * 5)} bước` : '';
+    const num = row.lastElementChild as HTMLElement;
+    if (num.textContent != s) {
+      num.textContent = s;
+    }
+  });
+}

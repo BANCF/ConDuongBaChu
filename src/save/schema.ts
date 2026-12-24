@@ -9,16 +9,17 @@ import { WEAPONS } from '../data/weapons';
 import type { Build, ElementId, OriginId, PathId, RegionId, WeaponId, ZoneId } from '../types';
 import { checkNameForm } from './name';
 import { cloneTrove, createTrove, validateTrove, type SaveTrove } from './hanh-trang';
+import { cloneQuests, createQuests, validateQuests, type SaveQuests } from './nhiem-vu';
 import { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult } from './kiem';
 
 export { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult };
 
-export const SAVE_VERSION = 9 as const;
+export const SAVE_VERSION = 10 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
 
-/** Từ bản 6 có thêm linh thạch, trang bị, nguyên liệu rèn, sách chiêu, bộ chiêu nối (T31); từ bản 7 thêm tạp vật (T32), từ bản 8 thêm trận đã mở (T24), từ bản 9 thêm đan dược và quầy quý (T34) */
+/** Từ bản 6 có thêm linh thạch, trang bị, nguyên liệu rèn, sách chiêu, bộ chiêu nối (T31); từ bản 7 thêm tạp vật (T32), từ bản 8 thêm trận đã mở (T24), từ bản 9 thêm đan dược và quầy quý (T34), từ bản 10 thêm nhiệm vụ (T08) */
 export interface SaveProgress extends SaveTrove {
   realm: number;
   stage: number;
@@ -36,6 +37,7 @@ export interface SaveProgress extends SaveTrove {
   mastery: Partial<Record<WeaponId, number>>;
   skillXp: Record<string, number>;
   arts: SaveArts;
+  nv: SaveQuests;
 }
 
 export interface SaveArts {
@@ -63,6 +65,7 @@ export function createDefaultProgress(): SaveProgress {
     skillXp: {},
     arts: { known: {}, chu: null, phu: [null, null], boss: [] },
     ...createTrove(),
+    nv: createQuests(),
   };
 }
 
@@ -87,6 +90,7 @@ export function cloneProgressSave(p: SaveProgress): SaveProgress {
       boss: [...p.arts.boss],
     },
     ...cloneTrove(p),
+    nv: cloneQuests(p.nv),
   };
 }
 
@@ -381,11 +385,16 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
   if ('error' in trove) {
     return trove;
   }
+  const quests = validateQuests(raw.nv);
+  if ('error' in quests) {
+    return quests;
+  }
   return {
     ok: true,
     value: {
       ...growth.value,
       ...trove.value,
+      nv: quests.value,
       realm,
       stage,
       exp,

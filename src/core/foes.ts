@@ -27,7 +27,10 @@ export function foeQuestCountKey(e: { k: FoeKind; loai?: string }): string {
 }
 
 /** Lấy tên hiển thị của quái (ưu tiên dữ liệu loai trong src/data/quai.ts, sau mới theo vùng). */
-export function foeDisplayName(e: { k: FoeKind; loai?: string }, regionId: RegionId = currentRegion()): string {
+export function foeDisplayName(e: { k: FoeKind; loai?: string; them?: string }, regionId: RegionId = currentRegion()): string {
+  if (e.them) {
+    return `${foeDisplayName({ k: e.k, loai: e.loai }, regionId)} ${e.them}`;
+  }
   if (e.loai && QUAI[e.loai]) {
     return QUAI[e.loai].name;
   }

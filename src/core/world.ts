@@ -3,6 +3,7 @@ import type { Point, RegionId, SpatialGrid, World, Zone, ZoneId } from '../types
 import { WATER_MASK } from '../assets';
 import { clamp } from './math';
 import { build } from './state';
+import { QUEST_PLACES } from '../data/nhiem-vu';
 import { REGIONS } from '../data/regions';
 import { CONTINENTS, SECRET_ZONES, ZONES } from '../data/the-gioi/dai-luc';
 import { PAD_X, PAD_Y, UNIT, toPxX, toPxY, worldPxH, worldPxW } from '../render/view';
@@ -118,7 +119,23 @@ function buildSpatialGrid(w: number, h: number, props: any[], deco: any[], water
   return { cell: GRID_CELL, cols, rows, props: gProps, deco: gDeco, water: gWater };
 }
 
-export const getZone = (id: ZoneId): Zone | undefined => ZONES[id] ?? SECRET_ZONES[id];
+const QUEST_ZONES: Record<ZoneId, Zone> = {};
+
+/** Khu theo mã, đã gộp người, chỗ phải tới, món nhặt và bãi quái mà nhiệm vụ thêm vào (T14) */
+export function getZone(id: ZoneId): Zone | undefined {
+  const z = ZONES[id] ?? SECRET_ZONES[id];
+  const q = z && QUEST_PLACES[id];
+  if (!q) {
+    return z;
+  }
+  return (QUEST_ZONES[id] ??= {
+    ...z,
+    npcs: [...z.npcs.map((n) => (q.tru?.[n.id] ? { ...n, tru: q.tru[n.id] } : n)), ...(q.npcs ?? [])],
+    spots: [...z.spots, ...(q.spots ?? [])],
+    pickups: [...z.pickups, ...(q.pickups ?? [])],
+    packs: [...z.packs, ...(q.packs ?? [])],
+  });
+}
 
 /** Đại lục theo mã vùng; đại lục chưa dựng xong thì tạm về Băng Thiên */
 export const continentOf = (reg: RegionId) => CONTINENTS.find((c) => c.region === reg) ?? CONTINENTS[0];

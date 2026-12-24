@@ -9,6 +9,7 @@ import type { ElementId, Foe } from '../types';
 import { addFx, addSparks, floatText } from './effects';
 import { emit } from './events';
 import { rand } from './math';
+import { noteKill } from './nhiem-vu';
 import { onKillPassive } from './noi-tai';
 import {
   addItem,
@@ -85,6 +86,7 @@ export function onFoeKilled(e: Foe) {
   }
   // quái trong bí cảnh không rơi lẻ, phần thưởng nằm trong rương (T28)
   if (e.secret) {
+    noteKill(e);
     return;
   }
   const el: ElementId = REGIONS[currentRegion()]?.el ?? 'kim';
@@ -107,6 +109,7 @@ export function onFoeKilled(e: Foe) {
   }
   // linh thạch, trang bị, nguyên liệu rèn (T31), tạp vật (T32): gieo sau cùng để không đổi thứ tự các lần gieo cũ
   dropLoot(e.x, e.y, cls, k.realm, diffRow(kyDiff(k)).drop, [e.loai ?? '', `${currentRegion()}.${e.k}`]);
+  noteKill(e);
 }
 
 function noticeFull(e: Foe) {

@@ -8,7 +8,7 @@ import { stepCharge } from '../combat/heavy-attacks';
 import { addSeal, stepSeals } from '../combat/seals';
 import { playSound } from './audio';
 import { BODY_Y } from './constants';
-import { endGame, hitArea, hitFoe, hurtHero } from './damage';
+import { dodging, endGame, hitArea, hitFoe, hurtHero } from './damage';
 import { stepDemo } from './demo';
 import { addFx, addSparks, setSkillCtx, shakeScreen } from './effects';
 import { emit } from './events';
@@ -27,6 +27,9 @@ import { drawSprite, gfx, toWorld } from '../render/view';
 import { castSlot } from '../skills/index';
 import { stepPowers } from '../skills/than-thong';
 import { stepDan } from './dan-duoc';
+import { stepGuide } from './chi-duong';
+import { noteDodge, stepQuests } from './nhiem-vu';
+import { stepTalk } from './thoai';
 
 export function stepGame(dt: number) {
   const p = game.p;
@@ -91,7 +94,7 @@ export function stepGame(dt: number) {
   stepThien(dt);
   const fading = !!game.travel?.fade && (game.travel.fade.phase === 'out' || !!game.travel.loading);
   const m =
-    game.over || fading
+    game.over || fading || game.talk
       ? {
           x: 0,
           y: 0,
@@ -168,7 +171,7 @@ export function stepGame(dt: number) {
   }
   if (game.mode == 'menu') {
     stepDemo(dt);
-  } else if (!game.over && !fading) {
+  } else if (!game.over && !fading && !game.talk) {
     p.heavy = keys.KeyK || mouse.r || heldPads.hv;
     if (keys.KeyJ || mouse.down || heldPads.atk || p.buf > 0) {
       heroAttack();
@@ -202,6 +205,10 @@ export function stepGame(dt: number) {
           hurtHero(o.at);
           o.t = 9;
           burstFx(o.x, o.y, 10, 'hoa');
+        } else if (dodging() && !o.ne) {
+          // đạn bay xuyên qua lúc đang lướt: mỗi viên tính một lần (việc của Hệ Thống)
+          o.ne = 1;
+          noteDodge();
         }
       }
     } else {
@@ -401,5 +408,8 @@ export function stepGame(dt: number) {
     stepSecret(dt);
     stepDan(dt);
     stepPowers();
+    stepQuests(dt);
+    stepGuide(dt);
+    stepTalk();
   }
 }

@@ -1,5 +1,6 @@
 // Kiểu dữ liệu của thế giới: khu, cổng, bãi quái, người đứng trong khu (docs/23). Dùng qua types.ts.
 import type { FoeHabit, FoeKind, Point, RegionId } from './types';
+import type { QuestSpan } from './types-nv';
 
 /** Mã định danh một khu trong thế giới (vd: 'bt_thon', 'bt_nguyen', 'bt_dong', 'bt_nhai') */
 export type ZoneId = string;
@@ -11,6 +12,8 @@ export type Need = {
   quest?: string;
   done?: string;
   realm?: [number, number];
+  /** chỉ khi việc này đang ở các bước này (T14) */
+  luc?: QuestSpan;
 };
 
 /** Một bãi quái sống cố định trong khu */
@@ -35,6 +38,9 @@ export interface Pack {
   loai?: string;
   /** nếp sống khi chưa thấy người (đợt 3) */
   nep?: FoeHabit;
+  /** bãi chỉ có trong lúc làm việc này, và chữ thêm sau tên quái ('gầy', 'non') (T14) */
+  need?: Need;
+  them?: string;
 }
 
 /** Cổng nối sang khu khác */
@@ -97,7 +103,8 @@ export interface Zone {
   places: ZonePlace[];
   packs: Pack[];
   pickups: { item: string; x: number; y: number; every: number }[];
-  spots: { id: string; x: number; y: number; r: number }[];
+  /** lua: ngọn đèn phải thắp cho việc này, thắp rồi thì cháy mãi; cao: ngọn lửa cách đất mấy điểm ảnh */
+  spots: { id: string; x: number; y: number; r: number; lua?: string; cao?: number }[];
   props: { f: string; x: number; y: number; r: number; fx?: boolean; light?: boolean }[];
 }
 
@@ -123,6 +130,8 @@ export interface ZoneNpc {
   x: number;
   y: number;
   need?: Need;
+  /** vắng mặt trong lúc việc này đang ở các bước này (T14) */
+  tru?: QuestSpan;
   /** tên và vai trò (dùng khi hiện trên bản đồ lớn trước T07 hoặc trong bài kiểm) */
   name?: string;
   role?: string;

@@ -10,6 +10,7 @@ import { hitArea } from '../core/damage';
 import { later, shakeScreen } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
 import { angleTo, dist } from '../core/math';
+import { noteFeat } from '../core/nhiem-vu';
 import { heldWeapon, rootAt } from '../core/rules';
 import { autoAim, game } from '../core/state';
 import { COMBOS } from '../data/combos';
@@ -122,6 +123,9 @@ export function heroAttack() {
       }
       p.mp = Math.min(100, p.mp + 6);
       firePowers('ket', { a });
+      if (nearestFoe(p, 90)) {
+        noteFeat('don_ket');
+      }
       if (p.steel > 0) {
         hitArea(p.x, p.y, 50, 0.6, el, {
           knockback: 80,

@@ -1,6 +1,6 @@
 // Dựng ảnh nền thật thu nhỏ của khu (dùng chung cho bản đồ nhỏ và bản đồ lớn) và vẽ chấm theo chuẩn docs/30.
 import { ATLAS, IMAGES } from '../assets';
-import { checkGateNeed } from '../core/packs';
+import { checkGateNeed, npcHere } from '../core/packs';
 import { prog } from '../core/progress';
 import { game } from '../core/state';
 import { world } from '../core/world';
@@ -231,7 +231,7 @@ function drawGateDiamond(ctx: CanvasRenderingContext2D, x: number, y: number, ha
   ctx.restore();
 }
 
-function drawQuestBang(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, fonts?: number[]): void {
+function drawQuestBang(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, fonts?: number[], chu = '!'): void {
   const topY = y - 10 * scale;
   const fontSize = Math.max(MIN_MAP_FONT_PX, Math.round(13 * scale));
   fonts?.push(fontSize);
@@ -241,9 +241,9 @@ function drawQuestBang(ctx: CanvasRenderingContext2D, x: number, y: number, scal
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 3;
   ctx.strokeStyle = MAP_COLORS.ink;
-  ctx.strokeText('!', x, topY);
+  ctx.strokeText(chu, x, topY);
   ctx.fillStyle = MAP_COLORS.quest;
-  ctx.fillText('!', x, topY);
+  ctx.fillText(chu, x, topY);
   ctx.restore();
 }
 
@@ -456,7 +456,7 @@ export function drawMapDots(
 
   // 4. Nhân vật có tên (vàng to, vị trí đang đứng thật)
   for (const npc of zone.npcs ?? []) {
-    if (checkGateNeed(npc.need) !== null) {
+    if (!npcHere(npc)) {
       continue;
     }
     const pos = getNpcLivePosition(npc);
@@ -513,7 +513,7 @@ export function drawMapDots(
     const vis = inRect(mx, my, 12);
     if (vis) {
       if (m.kind === 'quest') {
-        drawQuestBang(ctx, mx, my, ds, opts.fontsOut);
+        drawQuestBang(ctx, mx, my, ds, opts.fontsOut, m.chu);
       } else if (m.kind === 'npc') {
         drawCircleDot(ctx, mx, my, 3.6 * ds, m.color ?? MAP_COLORS.npc, 1.3);
       } else {

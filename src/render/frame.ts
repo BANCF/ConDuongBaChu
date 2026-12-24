@@ -15,6 +15,7 @@ import { drawHero } from './hero';
 import { drawSeals } from './seals';
 import { drawShot } from './shots';
 import { drawTerrain } from './dia-hinh';
+import { drawQuestGround } from './nhiem-vu';
 import { drawFog } from './suong';
 import { drawText } from './text';
 import {
@@ -342,6 +343,7 @@ export function drawFrame() {
   }
 
   drawTerrain(see, RT, reducedMotion);
+  drawQuestGround(see, RT);
 
   // Vẽ cảnh vật trong khung và gom ứng viên đèn động để lấy tối đa 22 cái gần khung nhất
   let candCount = 0;

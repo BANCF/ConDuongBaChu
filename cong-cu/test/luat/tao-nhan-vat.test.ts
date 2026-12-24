@@ -65,7 +65,8 @@ describe('bản lưu version 3', () => {
     expect(res.status).toBe('ok');
     // bản 4 (T02) bù linh khí, món, tầng mạch bằng 0; bản 5 (T29) cho hai vũ khí cũ Đại thành và Dẫn Khí Quyết;
     // bản 6 (T31) biến hai vũ khí cũ thành món Sơ phẩm đang mặc, túi và linh thạch bằng 0; bản 7 (T32) thêm tạp vật trống,
-    // bản 8 (T24) thêm danh sách Truyền Tống Trận trống, bản 9 (T34) thêm đan dược và quầy quý trống
+    // bản 8 (T24) thêm danh sách Truyền Tống Trận trống, bản 9 (T34) thêm đan dược và quầy quý trống,
+    // bản 10 (T08) thêm nhiệm vụ trống
     const grown = {
       ...progress,
       mastery: { dao: 200, cung: 200 },

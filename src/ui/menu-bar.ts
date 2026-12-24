@@ -1,7 +1,5 @@
-// Hàng nút menu góc phải trên (docs/31): Nhân vật, Túi đồ, Tu luyện, Cài đặt. Nút Nhiệm vụ ẩn tới khi có T08 (phím T vẫn báo sắp có). Điện thoại dọc gập vào nút Mục.
+// Hàng nút menu góc phải trên (docs/31): Nhân vật, Túi đồ, Tu luyện, Nhiệm vụ, Cài đặt. Điện thoại dọc gập vào nút Mục.
 import { $ } from '../core/env';
-import { floatText } from '../core/effects';
-import { game } from '../core/state';
 import { makeIcon } from './icons';
 import { bookPage, closeBook, toggleBook } from './sach';
 import { togglePause } from './screens';
@@ -14,16 +12,6 @@ const ICONS: Record<string, string> = {
   bQuest: 'i/scroll',
   bPause: 'i/bagua',
 };
-
-const SOON: Record<string, string> = {
-  bQuest: 'Nhiệm vụ: sắp có',
-};
-
-export function soonNotice(id: 'bQuest') {
-  if (game?.p) {
-    floatText(game.p.x, game.p.y - 46, SOON[id], '#f0cf82', 1.1);
-  }
-}
 
 export const isMenuListOpen = () => $('#top').classList.contains('open');
 
@@ -76,7 +64,7 @@ export function initMenuBar() {
   });
   wire('bQuest', () => {
     closeMenuList();
-    soonNotice('bQuest');
+    toggleBook('viec');
   });
   wire('bPause', () => {
     closeMenuList();

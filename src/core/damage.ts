@@ -5,13 +5,14 @@ import { sealCount } from '../combat/seals';
 import { GROUND_D, mixTone, playVfx } from '../combat/vfx';
 import { playSound } from './audio';
 import { BACH_HO_PILLAR_BONUS } from './bach-ho';
-import { BODY_Y } from './constants';
+import { BODY_Y, DODGE_CD, DODGE_SAFE } from './constants';
 import { addFx, addSparks, floatText, later, shakeScreen, skillCtx } from './effects';
 import { emit } from './events';
 import { isNarrow } from './env';
 import { foeSpriteInfo, headHeight } from './foes';
 import { clamp, dist, rand, shortNum } from './math';
 import { onFoeKilled } from './loot';
+import { noteDodge, noteFeat, noteHurt } from './nhiem-vu';
 import { onCrit, onHurtPassive, passiveDmg } from './noi-tai';
 import { inSafeZone, notifyFoeDied, promoteChaserOnHit, respawnAtVillage } from './packs';
 import { heldWeapon } from './rules';
@@ -281,6 +282,7 @@ export function triggerReaction(e: Foe, k: string, a: number) {
     });
   }
   game.reactions = (game.reactions || 0) + 1;
+  noteFeat('phan_ung');
   shakeScreen(4);
   // hai linh căn gặp nhau: sóng chấn pha màu hai hệ dưới đất và chớp sáng ở thân quái (T23)
   playVfx('song_chan', x, y, { tone: mixTone(eu as ElementId, ev as ElementId), rad: 52, v: 1.4, d: GROUND_D + 2 });
@@ -388,9 +390,16 @@ export function triggerReaction(e: Foe, k: string, a: number) {
   }
 }
 
+/** Đang trong lúc lướt né hoặc vừa lướt xong, còn bất tử */
+export const dodging = () => !!game.p.dash?.g || (game.p.invulnT > 0 && game.p.dodgeT > DODGE_CD - DODGE_SAFE);
+
 export function hurtHero(d: number) {
   const p = game.p;
-  if (p.invulnT > 0 || game.over || (game.mode == 'world' && inSafeZone(p, world.zone))) {
+  // đang nói chuyện thì không bị nhắm (T07)
+  if (p.invulnT > 0 || game.over || game.talk || (game.mode == 'world' && inSafeZone(p, world.zone))) {
+    if (p.invulnT > 0 && dodging()) {
+      noteDodge();
+    }
     return;
   }
   game.lastCombatT = game.t;
@@ -408,6 +417,7 @@ export function hurtHero(d: number) {
     }
   }
   p.hp -= d;
+  noteHurt();
   onHurtPassive();
   firePowers('biDanh');
   p.flash = 0.16;

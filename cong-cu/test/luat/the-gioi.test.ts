@@ -330,7 +330,7 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
   it('cổng có need chưa đạt thì không cho qua và hiện rõ cần gì', () => {
     open({ reg: 'tuyet' }, 'world', 17);
     expect(checkGateNeed({ realm: [2, 1] })).toContain('Trúc Cơ');
-    expect(checkGateNeed({ done: 'bt4' })).toContain('bt4');
+    expect(checkGateNeed({ done: 'bt4' })).toContain('Hàn tinh');
     // gắn tạm need lên cổng để kiểm luồng đứng cổng
     const gate = ZONES.bt_thon.gates[0];
     gate.need = { realm: [2, 1] };
@@ -351,7 +351,7 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
   });
 
   it('bản lưu version 1 nâng lên version hiện tại: đứng ở Tuyết Khê Thôn, chưa có tên, không mất vũ khí hay số trận', () => {
-    expect(SAVE_VERSION).toBe(9);
+    expect(SAVE_VERSION).toBe(10);
     const v1 = {
       version: 1,
       createdAt: 1700000000000,

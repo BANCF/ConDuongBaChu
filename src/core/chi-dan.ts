@@ -17,8 +17,8 @@ import { isBookSkill, masteryInfo, skillNeedTier, skillOpen } from './vu-ky';
 import { keeperOf } from './vai-tro';
 import { currentRegion, world } from './world';
 
-/** Câu chỉ dẫn hiện tại, hoặc null. touch: máy cảm ứng thì nói nút thay cho phím. */
-export function guideText(touch: boolean): string | null {
+/** Câu chỉ dẫn hiện tại, hoặc null. touch: máy cảm ứng thì nói nút thay cho phím. urgent: đã có dòng theo dõi nhiệm vụ, chỉ nói chuyện gấp. */
+export function guideText(touch: boolean, urgent = false): string | null {
   if (!game || game.mode != 'world' || !build.wp.length || secretRun()) {
     return null;
   }
@@ -60,11 +60,17 @@ export function guideText(touch: boolean): string | null {
     if (idle) {
       return `Đã học ${SKILLS[idle].n}: ${key('L', 'nút Tu luyện')}, kéo vào ô nối để dùng`;
     }
+    if (urgent) {
+      return null;
+    }
     const m = masteryInfo(w);
     const next = defaultSkills(w).find((k) => skillNeedTier(k) == m.tier + 1);
     if (m.to !== null && next) {
       return `Thuần thục ${WEAPONS[w].t.toLowerCase()} ${Math.floor(m.pts)}/${m.to}: lên ${MASTERY_TIERS[m.tier].n} lĩnh ngộ ${SKILLS[next].n}`;
     }
+  }
+  if (urgent) {
+    return null;
   }
   const pct = Math.floor((prog.exp / expNeed()) * 100);
   return `Hạ yêu thú cùng cảnh giới để tích tu vi (${pct}%)`;

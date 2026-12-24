@@ -31,6 +31,7 @@ import { createSaveStore, type SaveStorage, type SaveStore } from './save/store'
 import './styles/main.css';
 import './styles/sach.css';
 import './styles/the-gioi.css';
+import './styles/nhiem-vu.css';
 import { makeKillTally } from './core/kill-tally';
 import { defaultProgress, prog, setProgress } from './core/progress';
 import { grantStarterArt } from './core/cong-phap';
@@ -42,6 +43,7 @@ import { closeBigMap, drawBigMap, initBigMap, openBigMap } from './ui/ban-do';
 import { fxChosen } from './ui/cai-dat';
 import { openNameDialog } from './ui/dialog';
 import { buildPads, drawHud, initHud } from './ui/hud';
+import { drawTalk } from './ui/hop-thoai';
 import { initInput } from './ui/input';
 import { hideLoginScreen, initLogin, showLoginScreen } from './ui/login';
 import { initMenu, openMaking, openStage, setMenuWriteError } from './ui/menu';
@@ -54,6 +56,7 @@ import { setCharRecordSource, syncWho } from './ui/trang-nhan-vat';
 import { drawThienButton } from './ui/thien-nut';
 import { closeSignpost, initSignpost } from './ui/signpost';
 import { drawSmith, initSmith, resetSmith } from './ui/tho-ren';
+import { drawTrack } from './ui/viec-hud';
 
 let accumulator = 0;
 let saveStore: SaveStore | null = null;
@@ -292,7 +295,7 @@ function onFrame(dt: number) {
         worldSaveClock = 0;
         const moved = syncWorldPosition();
         const killed = syncWorldKills();
-        if (moved || killed) {
+        if (moved || killed || worldDirty) {
           persistActiveSave(false);
         }
       }
@@ -302,7 +305,9 @@ function onFrame(dt: number) {
   drawHud();
   drawMinimap();
   drawBigMap();
+  drawTrack();
   drawSmith();
+  drawTalk();
   drawBook();
   drawThienButton();
 }
@@ -464,6 +469,11 @@ on('mach', () => persistActiveSave(true));
 on('arts', () => persistActiveSave(true));
 on('gear', () => persistActiveSave(true));
 on('tran', () => persistActiveSave(true));
+// nhận việc, trả việc thì ghi ngay; đếm thêm một con thì chờ lần tự lưu kế tiếp
+on('quest', () => {
+  worldDirty = true;
+});
+on('questLog', () => persistActiveSave(true));
 on('hurt', () => {
   closeBigMap();
   // sách che giữa màn nên bị đánh thì tự đóng để còn thấy mà né (T31)

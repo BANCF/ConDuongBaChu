@@ -1,5 +1,5 @@
 // Bãi quái thế giới mở, bỏ cuộc, hồi bãi, vùng an toàn, qua cổng và tỉnh lại ở thôn (docs/23, docs/24).
-import type { Foe, Need, Pack, Point, Zone, ZoneGate, ZoneId } from '../types';
+import type { Foe, Need, Pack, Point, Zone, ZoneGate, ZoneId, ZoneNpc } from '../types';
 import { REGIONS } from '../data/regions';
 import { realmName } from './char-sheet';
 import { prog } from './progress';
@@ -9,6 +9,7 @@ import { stepTerrain } from './bay';
 import { emit } from './events';
 import { spawnFoe } from './foes';
 import { TAU, clamp, dist, rand } from './math';
+import { inSpan, initPickups, isActive, isDone, potionCap, questOf } from './nhiem-vu';
 import { build, game } from './state';
 import { TRAN_SAFE_R, stepTran } from './truyen-tong';
 import { buildMap, continentOf, currentRegion, getZone, mapObstacles, world } from './world';
@@ -102,21 +103,22 @@ export function checkGateNeed(need?: Need): string | null {
   if (need.lenh && (prog.lenh[need.lenh] ?? 0) < 1) {
     return `Cần 1 Bí cảnh lệnh ${REGIONS[need.lenh].dl.replace(' Đại Lục', '')} để vào. Tinh anh và trùm có thể rơi lệnh.`;
   }
-  if (need.done) {
-    const done = game?.questsDone ?? [];
-    if (!done.includes(need.done)) {
-      return `Cần hoàn thành nhiệm vụ ${need.done} để qua cổng này.`;
-    }
+  if (need.done && !isDone(need.done)) {
+    return `Cần hoàn thành nhiệm vụ ${questOf(need.done)?.ten ?? need.done} để qua cổng này.`;
   }
-  if (need.quest) {
-    const active = game?.questsActive ?? [];
-    const done = game?.questsDone ?? [];
-    if (!active.includes(need.quest) && !done.includes(need.quest)) {
-      return `Cần nhận nhiệm vụ ${need.quest} để qua cổng này.`;
-    }
+  if (need.quest && !isActive(need.quest) && !isDone(need.quest)) {
+    return `Cần nhận nhiệm vụ ${questOf(need.quest)?.ten ?? need.quest} để qua cổng này.`;
+  }
+  if (need.luc && !inSpan(need.luc)) {
+    return 'Chưa tới lúc.';
   }
   return null;
 }
+
+/** Nhân vật này đang có mặt trong khu không (T14) */
+export const npcHere = (n: ZoneNpc): boolean => checkGateNeed(n.need) === null && !(n.tru && inSpan(n.tru));
+/** Bãi quái này đang có không: bãi của nhiệm vụ chỉ có trong lúc làm việc đó */
+const packOn = (pack: Pack): boolean => checkGateNeed(pack.need) === null;
 
 function startRetreat(e: Foe): void {
   e.retreat = true;
@@ -293,6 +295,7 @@ function spawnOneFromPack(pack: Pack, zone: Zone, isRespawn: boolean): Foe | nul
   e.packId = pack.id;
   e.packR = pack.r;
   e.nep = pack.nep ?? (pack.k === 'boss' ? 'canh' : 'dao');
+  e.them = pack.them;
   e.home = { x: pack.x, y: pack.y };
   e.aggro = false;
   e.waitChase = false;
@@ -314,9 +317,32 @@ export function initPacks(zone: Zone): void {
     cleared: false,
     bossOutT: 0,
     pendingRespawns: [],
+    off: !packOn(pack),
   }));
-  for (const pack of zone.packs) {
-    spawnPackFoes(pack, zone, false);
+  for (const pr of game.packs) {
+    if (!pr.off) {
+      spawnPackFoes(pr.pack, zone, false);
+    }
+  }
+}
+
+/** Bãi của nhiệm vụ: nhận việc thì quái hiện ra, xong việc thì con còn lại biến mất */
+function syncQuestPacks(zone: Zone): void {
+  for (const pr of game.packs ?? []) {
+    if (!pr.pack.need || pr.off === !packOn(pr.pack)) {
+      continue;
+    }
+    pr.off = !pr.off;
+    pr.pendingRespawns = [];
+    if (pr.off) {
+      for (const e of game.foes) {
+        if (e.packId === pr.pack.id) {
+          e.dead = true;
+        }
+      }
+    } else {
+      spawnPackFoes(pr.pack, zone, true);
+    }
   }
 }
 
@@ -395,6 +421,7 @@ export function enterZone(zoneId: ZoneId, atGateId: string | null, subtitle = ''
   };
   game.inSafe = inSafeZone(p, dest);
   initPacks(dest);
+  initPickups();
   game.zoneBanner = {
     name: dest.name,
     sub: subtitle,
@@ -419,10 +446,7 @@ export function respawnAtVillage(): void {
   p.vx = 0;
   p.vy = 0;
   p.invulnT = 1.5;
-  const maxPot = build.org === 'tien' ? 4 : 3;
-  if (p.potions < maxPot) {
-    p.potions = maxPot;
-  }
+  p.potions = Math.max(p.potions, potionCap());
   // gục trong bí cảnh thì bị đẩy ra cạnh Bí Cảnh Môn (T28), ngoài ra tỉnh lại ở thôn
   const out = world.zone?.instance ? world.zone.gates[0] : undefined;
   const land = continentOf(currentRegion());
@@ -532,6 +556,7 @@ export function stepPacks(dt: number): void {
   stepIcePillars(dt);
   stepTerrain(dt);
   stepTran();
+  syncQuestPacks(z);
 
   const playerSafe = inSafeZone(p, z);
   if (playerSafe && !game.inSafe) {
@@ -577,11 +602,11 @@ export function stepPacks(dt: number): void {
     }
     if (!e.aggro) {
       const aggroR = e.nep === 'ngu' ? SLEEP_AGGRO_R : AGGRO_R;
-      if (!playerSafe && !playerGateSafe && (dist(e, p) <= aggroR || e.hp < e.max)) {
+      if (!playerSafe && !game.talk && !playerGateSafe && (dist(e, p) <= aggroR || e.hp < e.max)) {
         e.aggro = true;
         e.waitChase = true;
       }
-    } else if (playerSafe || dist(e, e.home) > LEASH_R) {
+    } else if (playerSafe || game.talk || dist(e, e.home) > LEASH_R) {
       startRetreat(e);
     }
   }
@@ -611,7 +636,7 @@ export function stepPacks(dt: number): void {
       }
       continue;
     }
-    if (pr.pendingRespawns.length === 0) {
+    if (pr.off || pr.pendingRespawns.length === 0) {
       continue;
     }
     for (let i = pr.pendingRespawns.length - 1; i >= 0; i--) {
@@ -629,10 +654,7 @@ export function stepPacks(dt: number): void {
   // hồi sinh lực: vùng an toàn 15%/giây + đầy bình; ngoài trận 5 giây thì 4%/giây
   if (playerSafe) {
     p.hp = Math.min(p.max, p.hp + p.max * 0.15 * dt);
-    const maxPot = build.org === 'tien' ? 4 : 3;
-    if (p.potions < maxPot) {
-      p.potions = maxPot;
-    }
+    p.potions = Math.max(p.potions, potionCap());
     for (const o of game.shots) {
       if (o.foe && inSafeZone(o, z)) {
         o.t = 99;

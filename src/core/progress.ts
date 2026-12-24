@@ -18,7 +18,7 @@ import {
   REFINE_ITEMS_PER_REALM,
   ROOT_RATE,
 } from '../data/tu-vi';
-import type { ElementId, PathId, RegionId, WeaponId, ZoneId } from '../types';
+import type { ElementId, PathId, QuestLog, RegionId, WeaponId, ZoneId } from '../types';
 import { REGIONS } from '../data/regions';
 import type { GearSlot, GearStat } from '../data/trang-bi';
 import { trainArts } from './cong-phap';
@@ -93,6 +93,15 @@ export const cloneGear = (s: GearState): GearState => ({
   eq: Object.fromEntries(Object.entries(s.eq).map(([k, v]) => [k, cloneGearItem(v!)])),
 });
 
+export const defaultQuestLog = (): QuestLog => ({ active: {}, done: [], theo: [], diem: 0 });
+
+export const cloneQuestLog = (q: QuestLog): QuestLog => ({
+  active: Object.fromEntries(Object.entries(q.active).map(([k, v]) => [k, [...v]])),
+  done: [...q.done],
+  theo: [...q.theo],
+  diem: q.diem,
+});
+
 export interface Progress {
   realm: number;
   stage: number;
@@ -125,6 +134,8 @@ export interface Progress {
   dan: Record<string, number>;
   danT: Record<string, number>;
   quay: Quay;
+  /** nhiệm vụ đang làm, đã xong, đang theo dõi, điểm Hệ Thống (T08) */
+  nv: QuestLog;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -154,6 +165,7 @@ export function defaultProgress(): Progress {
     dan: {},
     danT: {},
     quay: { left: 0, hang: [], lenh: 0 },
+    nv: defaultQuestLog(),
   };
 }
 
@@ -177,6 +189,7 @@ export function cloneProgress(p: Progress): Progress {
     dan: { ...(p.dan ?? {}) },
     danT: { ...(p.danT ?? {}) },
     quay: { left: p.quay?.left ?? 0, hang: (p.quay?.hang ?? []).map(cloneGearItem), lenh: p.quay?.lenh ?? 0 },
+    nv: cloneQuestLog(p.nv ?? defaultQuestLog()),
   };
 }
 

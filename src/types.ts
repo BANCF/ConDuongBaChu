@@ -1,7 +1,9 @@
 // Từ điển kiểu dữ liệu của game. Tên trường ngắn trong vòng lặp nóng được giải nghĩa ở đây.
 import type { Pack, TerrainTrap, Zone, ZoneId } from './types-khu';
+import type { Cau, QuestPickup, TalkState } from './types-nv';
 
 export * from './types-khu';
+export * from './types-nv';
 
 export type RegionId = 'tuyet' | 'truc' | 'viem' | 'dao';
 export type OriginId = 'tien' | 'ma' | 'yeu';
@@ -264,6 +266,8 @@ export interface Foe extends Point {
   retreatT?: number;
   /** mã loại quái mở rộng (vd: đầu đàn soi_dau_dan từ đợt 3) */
   loai?: string;
+  /** chữ thêm sau tên: 'gầy', 'non' (T14) */
+  them?: string;
   /** nếp sống khi chưa thấy người (đợt 3) */
   nep?: FoeHabit;
   /** bán kính bãi quái để đi dạo trong bãi */
@@ -395,6 +399,8 @@ export interface PackRuntime {
   bossOutT: number;
   /** đồng hồ hồi từng con cho quái thường (15 giây sau khi chết) */
   pendingRespawns: number[];
+  /** bãi của nhiệm vụ đang không có việc cần tới (T14) */
+  off?: boolean;
 }
 
 export interface TravelFade {
@@ -432,8 +438,12 @@ export interface MinimapMarker {
   x: number;
   y: number;
   kind: 'quest' | 'npc' | 'spot';
+  /** dấu của việc trả được là '?', bỏ trống là '!' */
+  chu?: string;
   color?: string;
   label?: string;
+  /** dấu do luật nhiệm vụ đặt, mỗi lần tính lại thì thay hết */
+  nv?: boolean;
 }
 
 /** Người chơi khác trong cùng khu (chừa sẵn cho O04) */
@@ -479,9 +489,19 @@ export interface GameState {
   lastCombatT?: number;
   /** mã khu sắp tới cần nạp trước ngầm */
   prefetchZone?: ZoneId | null;
-  /** mã nhiệm vụ đã xong / đang làm (dùng kiểm need cổng) */
-  questsDone?: string[];
-  questsActive?: string[];
+  /** đang nói chuyện với ai (T07): đứng yên, không đánh, không bị nhắm */
+  talk?: TalkState | null;
+  /** lúc vừa nói xong, để bấm nhanh không mở lại ngay */
+  talkEnd?: number;
+  /** cảnh nói chuyện chờ hết giao chiến mới mở */
+  canhCho?: Cau[][];
+  /** đang mở sách, bản đồ hay bảng chọn: cảnh nói chuyện chờ đóng xong mới mở */
+  banTay?: boolean;
+  /** món nhiệm vụ nằm trong khu đang đứng */
+  nhat?: QuestPickup[];
+  /** số yêu thú hạ liền chưa mất sinh lực, lần né đòn cuối đã tính (việc của Hệ Thống) */
+  chuoiSach?: number;
+  neLan?: number;
   /** đang đứng trong vùng an toàn hay không (để bắt lúc bước vào vùng an toàn) */
   inSafe?: boolean;
   /** điểm đánh dấu nhiệm vụ / nhân vật phụ hiện trên bản đồ nhỏ */

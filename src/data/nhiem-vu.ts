@@ -1,0 +1,62 @@
+// Bảng nhiệm vụ của cả bốn đại lục, món nhiệm vụ, người nói không đứng trong khu (docs/26). Chỉ dữ liệu.
+import type { Feat, Quest, QuestItem, QuestPlaces } from '../types';
+import { BANG_THIEN_PLACES, BANG_THIEN_QUESTS } from './the-gioi/bang-thien/nhiem-vu';
+import { HAI_CHAU_PLACES, HAI_CHAU_QUESTS } from './the-gioi/hai-chau/nhiem-vu';
+import { HE_THONG_QUESTS } from './the-gioi/he-thong';
+import { HOANG_SA_PLACES, HOANG_SA_QUESTS } from './the-gioi/hoang-sa/nhiem-vu';
+import { U_NGUYEN_PLACES, U_NGUYEN_QUESTS } from './the-gioi/u-nguyen/nhiem-vu';
+
+export const QUEST_LIST: Quest[] = [
+  ...BANG_THIEN_QUESTS,
+  ...U_NGUYEN_QUESTS,
+  ...HOANG_SA_QUESTS,
+  ...HAI_CHAU_QUESTS,
+  ...HE_THONG_QUESTS,
+];
+
+/** Người, chỗ phải tới, món nhặt và bãi quái nhiệm vụ thêm vào từng khu */
+export const QUEST_PLACES: QuestPlaces = {
+  ...BANG_THIEN_PLACES,
+  ...U_NGUYEN_PLACES,
+  ...HOANG_SA_PLACES,
+  ...HAI_CHAU_PLACES,
+};
+
+/** Người nói không phải nhân vật đứng trong khu. art bỏ trống thì khung thoại không có mặt. */
+export const SPEAKERS: Record<string, { name: string; art?: string }> = {
+  he_thong: { name: 'Hệ Thống' },
+  ke: { name: '' },
+  doanbuon: { name: 'Người đoàn buôn', art: 'n/3' },
+  nhatky: { name: 'Nhật ký Vọng Quy', art: 'i/scroll' },
+};
+
+/** Món nhiệm vụ. n là tên viết giữa câu. */
+export const QUEST_ITEMS: Record<string, QuestItem> = {
+  han_tinh: { n: 'hàn tinh', c: '#9fe4ff', ic: 'p/quartz', s: 0.62 },
+  han_thao: { n: 'hàn thảo', c: '#a8f0c0', ic: 'p/orchid', s: 0.62 },
+  giap_da: { n: 'mảnh giáp đá', c: '#cfd8e4', ic: 'i/scale', s: 0.6 },
+  dau_truc: { n: 'ống dầu trúc', c: '#c8e070', ic: 'p/shoots', s: 0.62 },
+  dom_dom: { n: 'đom đóm', c: '#e8ff80', ic: '', s: 0 },
+  noc_ngo: { n: 'túi nọc', c: '#7de0b0', ic: 'i/potion', s: 0.6 },
+  loi_truc: { n: 'lõi trúc', c: '#b8dc78', ic: 'i/leaves', s: 0.6 },
+  kien_hang: { n: 'kiện hàng', c: '#8fb4ff', ic: 'p/vbasket', s: 0.72 },
+  da_mat: { n: 'đá mát', c: '#9fd0d8', ic: 'p/boulder', s: 0.4 },
+  cang_hat: { n: 'càng bọ cạp', c: '#ff9a6a', ic: 'i/claw', s: 0.6 },
+  hoa_xr: { n: 'hoa xương rồng', c: '#ff9ac0', ic: 'p/xuong_rong_hoa', s: 0.6 },
+  go_dat: { n: 'khúc gỗ', c: '#d8a870', ic: 'p/log', s: 0.7 },
+  oc_xanh: { n: 'vỏ ốc xanh', c: '#7de0e8', ic: 'i/shell', s: 0.6 },
+  tui_muc: { n: 'túi mực', c: '#a890ff', ic: 'i/pearl', s: 0.6 },
+  trang_sach: { n: 'trang sách', c: '#f0dca0', ic: 'i/scroll', s: 0.6 },
+};
+
+export const FEAT_TEXT: Record<Feat, string> = {
+  ne_don: 'Lướt né xuyên qua đòn',
+  phan_ung: 'Kích phản ứng linh căn',
+  don_ket: 'Ra đòn kết chuỗi trúng yêu thú',
+  chuoi_sach: 'Hạ yêu thú liền không mất sinh lực',
+};
+
+/** Quái để lại món nhiệm vụ: tỉ lệ mỗi con, và trượt bấy nhiêu con liền thì con sau chắc chắn có */
+export const QUEST_DROP = { rate: 0.6, pity: 2 };
+/** Theo dõi tối đa bấy nhiêu việc trên màn hình */
+export const QUEST_TRACK = 3;

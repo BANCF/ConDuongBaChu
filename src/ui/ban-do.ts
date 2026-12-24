@@ -2,7 +2,7 @@
 import { $ } from '../core/env';
 import { clamp } from '../core/math';
 import { realmName } from '../core/char-sheet';
-import { checkGateNeed } from '../core/packs';
+import { checkGateNeed, npcHere } from '../core/packs';
 import { game, running } from '../core/state';
 import { getZone, world } from '../core/world';
 import { QUAI } from '../data/quai';
@@ -345,7 +345,7 @@ function syncSidePanel(zone: Zone): void {
   if (!npcListEl) {
     return;
   }
-  const activeNpcs = (zone.npcs ?? []).filter((n) => checkGateNeed(n.need) === null);
+  const activeNpcs = (zone.npcs ?? []).filter(npcHere);
   const npcKey = `${zone.id}:${activeNpcs.map((n) => `${n.id}|${n.name ?? ''}|${n.role ?? ''}`).join(';')}`;
   if (npcKey === lastNpcKey) {
     return;
@@ -495,7 +495,7 @@ export function drawBigMap(): void {
   }
 
   for (const npc of zone.npcs ?? []) {
-    if (checkGateNeed(npc.need) !== null) {
+    if (!npcHere(npc)) {
       continue;
     }
     const pos = getNpcLivePosition(npc);

@@ -3,7 +3,7 @@ import { ringFx } from '../combat/fx';
 import { swapBurst } from '../combat/seals';
 import { DAN_HOI } from '../data/dan-duoc';
 import { playSound } from './audio';
-import { BODY_Y } from './constants';
+import { BODY_Y, DODGE_CD, DODGE_SAFE } from './constants';
 import { healHero } from './damage';
 import { addDan, spareHeal } from './dan-duoc';
 import { addSparks } from './effects';
@@ -16,7 +16,7 @@ import { firePowers } from '../skills/than-thong';
 
 export const dodgeRoll = () => {
   const p = game.p;
-  if (p.dodgeT > 0 || p.dash || game.over) {
+  if (p.dodgeT > 0 || p.dash || game.over || game.talk) {
     return;
   }
   const m = moveInput();
@@ -31,8 +31,8 @@ export const dodgeRoll = () => {
   };
   p.swing = null;
   p.charging = null;
-  p.invulnT = Math.max(p.invulnT, 0.28);
-  p.dodgeT = 1.1;
+  p.invulnT = Math.max(p.invulnT, DODGE_SAFE);
+  p.dodgeT = DODGE_CD;
   for (let i = 0; i < 6; i++) {
     addSparks(p.x, p.y, '#d8d2c4', 1, 40, {
       a: a + Math.PI,

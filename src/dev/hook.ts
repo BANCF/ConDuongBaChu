@@ -8,6 +8,9 @@ import { keys } from '../core/input';
 import { enterZone } from '../core/packs';
 import { addLinhKhi, prog } from '../core/progress';
 import { skillSlots } from '../core/rules';
+import { acceptQuest, bumpGoal, isDone, noteFeat, questStep, turnIn } from '../core/nhiem-vu';
+import { trackLines } from '../core/chi-duong';
+import { playScene, talkNext, talkTo } from '../core/thoai';
 import { equipArt, learnArt } from '../core/cong-phap';
 import { addCoin, addTinhThach, addYeuCot, dropGear } from '../core/roi';
 import { pushNews } from '../core/tin';
@@ -121,6 +124,16 @@ export function expose() {
     setLink,
     pushNews,
     seedSeals,
+    acceptQuest,
+    bumpGoal,
+    isDone,
+    noteFeat,
+    questStep,
+    turnIn,
+    trackLines,
+    playScene,
+    talkNext,
+    talkTo,
     spawnFoe,
     keys,
     getZoomLevel,

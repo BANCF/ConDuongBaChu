@@ -1,7 +1,7 @@
 // Cập nhật và vẽ dân làng, trẻ con, thú và nhân vật có tên (chỉ để nhìn, không dùng RNG của lõi, không cấp phát mỗi khung).
 import { reducedMotion } from '../core/env';
 import { clamp } from '../core/math';
-import { checkGateNeed } from '../core/packs';
+import { npcHere } from '../core/packs';
 import { game } from '../core/state';
 import { world } from '../core/world';
 import { NPCS } from '../data/the-gioi/nguoi';
@@ -352,7 +352,7 @@ export function updateAndDrawZonePeople(dt: number, camX: number, camY: number, 
   if (npcs) {
     for (let i = 0; i < npcs.length; i++) {
       const npc = npcs[i];
-      if (checkGateNeed(npc.need) !== null) {
+      if (!npcHere(npc)) {
         continue;
       }
       if (!inCameraView(npc.x, npc.y, camX, camY)) {

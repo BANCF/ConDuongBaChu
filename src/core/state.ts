@@ -3,6 +3,7 @@ import type { Build, GameMode, GameState, Point, ZoneId } from '../types';
 import { STAGE_X, STAGE_Y } from './constants';
 import { emit } from './events';
 import { spawnFoe } from './foes';
+import { potionCap } from './nhiem-vu';
 import { HOME_ZONE_ID, enterZone } from './packs';
 import { heroStats } from './rules';
 import { buildMap, mapObstacles, world } from './world';
@@ -93,7 +94,7 @@ export function newGame(mode: GameMode) {
       haste: 0,
       rage: 0,
       form: 0,
-      potions: build.org == 'tien' ? 4 : 3,
+      potions: potionCap(mode),
       potionT: 0,
       flash: 0,
       ...st,

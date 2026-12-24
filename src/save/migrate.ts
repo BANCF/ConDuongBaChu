@@ -1,6 +1,7 @@
 // Nâng bản lưu từ phiên bản cũ lên phiên bản hiện tại (mỗi hàm nâng từ n lên n+1).
 import { MASTERY_OLD_SAVE, STARTER_ART } from '../data/cong-phap';
 import { createTrove, starterTrove } from './hanh-trang';
+import { createQuests } from './nhiem-vu';
 import { SAVE_VERSION, createDefaultProgress, createDefaultWorld, isRecord, validateSave, type SaveFile } from './schema';
 
 export type MigrateResult =
@@ -77,6 +78,12 @@ export const MIGRATORS: Record<number, Migrator> = {
     progress: isRecord(data.progress)
       ? { ...data.progress, dan: {}, danT: {}, quay: { left: 0, hang: [], lenh: 0 } }
       : data.progress,
+  }),
+  // Nhiệm vụ từ bản 10 (T08). Nhân vật cũ giữ nguyên đồ và cảnh giới, bắt đầu từ việc số 1 của đại lục mình.
+  9: (data) => ({
+    ...data,
+    version: 10,
+    progress: isRecord(data.progress) ? { ...data.progress, nv: createQuests() } : data.progress,
   }),
 };
 

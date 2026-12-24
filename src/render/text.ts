@@ -3,7 +3,7 @@ import { $ } from '../core/env';
 import { foeDisplayName, headHeight } from '../core/foes';
 import { foeClass, foeTag } from '../core/loot';
 import { clamp, dist } from '../core/math';
-import { checkGateNeed } from '../core/packs';
+import { npcHere } from '../core/packs';
 import { game, heroName } from '../core/state';
 import { getZone, world } from '../core/world';
 import { NPCS } from '../data/the-gioi/nguoi';
@@ -61,7 +61,7 @@ export function drawText() {
     }
     // Tên màu vàng trên đầu nhân vật có tên khi người chơi đứng trong 160 đơn vị (docs/30)
     for (const npc of world.zone.npcs ?? []) {
-      if (checkGateNeed(npc.need) !== null) {
+      if (!npcHere(npc)) {
         continue;
       }
       const pos = getNpcLivePosition(npc);
@@ -85,9 +85,10 @@ export function drawText() {
       const x = (toPxX(m.x) - cam.sx) * zoom;
       const y = (toPxY(m.y - 38) - cam.sy) * zoom;
       textCtx.globalAlpha = 1;
-      textCtx.strokeText('!', x, y);
-      textCtx.fillStyle = '#7dff8a';
-      textCtx.fillText('!', x, y);
+      const c = m.chu ?? '!';
+      textCtx.strokeText(c, x, y);
+      textCtx.fillStyle = c == '?' ? '#ffd84a' : '#7dff8a';
+      textCtx.fillText(c, x, y);
     }
     textCtx.font = `700 ${Math.round(14 * dpr)}px "Be Vietnam Pro",system-ui,sans-serif`;
     // Đạo hiệu trên đầu nhân vật của mình
