@@ -2,6 +2,7 @@
 import { IMAGES, WATER_MASK } from '../assets';
 import { seedSeals } from '../combat/seals';
 import { fxLite, playVfx, setFxLite } from '../combat/vfx';
+import { secretRun } from '../core/bi-canh';
 import { emit } from '../core/events';
 import { spawnFoe } from '../core/foes';
 import { keys } from '../core/input';
@@ -97,6 +98,7 @@ export function expose() {
     startMode,
     emit,
     enterZone,
+    secretRun,
     setRunning,
     stepGame,
     castNow,

@@ -21,6 +21,9 @@ Mọi file trong `public/assets/` phải có tên ở đây ✔. Không có dòn
 | `hs_tran.nuoc.bin`, `hs_coc.nuoc.bin`, `hs_thanh.nuoc.bin`, `hs_dai.nuoc.bin`, `hs_thach.nuoc.bin` | Mặt nạ nước và dung nham của năm khu Hoàng Sa, cùng công cụ | Của dự án |
 | `hc_thon.png`, `hc_van.png`, `hc_loan.png`, `hc_tieu.png`, `hc_dao.png` | Nền bốn khu và khu phụ của Hải Châu Đại Lục (T24 đợt 3), tự sinh bằng `cong-cu/hinh/khu_moi.py` với mô tả ở `khu_hai_chau.py` | Của dự án |
 | `hc_thon.nuoc.bin`, `hc_van.nuoc.bin`, `hc_loan.nuoc.bin`, `hc_tieu.nuoc.bin`, `hc_dao.nuoc.bin` | Mặt nạ biển và dung nham của năm khu Hải Châu, cùng công cụ | Của dự án |
+| `bc_van_dang.png`, `bc_huyet_nguyet.png`, `bc_sa_tang.png`, `bc_hoa_linh.png`, `bc_than_lau.png`, `bc_cu_kinh.png` | Nền sáu bí cảnh của U Nguyên, Hoàng Sa, Hải Châu (T28), tự sinh bằng `cong-cu/hinh/khu_moi.py` với mô tả ở `khu_bi_canh.py` | Của dự án |
+| `bc_van_dang.nuoc.bin`, `bc_huyet_nguyet.nuoc.bin`, `bc_sa_tang.nuoc.bin`, `bc_hoa_linh.nuoc.bin`, `bc_than_lau.nuoc.bin`, `bc_cu_kinh.nuoc.bin` | Mặt nạ nước, vách và dung nham của sáu bí cảnh, cùng công cụ | Của dự án |
+| Trùm và vật của sáu bí cảnh trong `atlas.png` | Đằng Yêu, Hỏa Linh, Cốt Kình, Ảnh Long, Thi Vương, phiến đá, linh quả, xương sườn, bọt khí: tự vẽ bằng `cong-cu/hinh/ve_trum.py` | Của dự án |
 | `van_kiep.png`, `van_kiep.nuoc.bin` | Nền và mặt nạ vực của Vấn Kiếp Đài (T03), bốn đại lục dùng chung, tự sinh bằng `cong-cu/hinh/khu_kiep.py` | Của dự án |
 | `the-gioi.png` | Tranh Việt Long Tinh trong thẻ Thế giới của bản đồ lớn, tự vẽ bằng `cong-cu/hinh/ve_the_gioi.py`; bốn đại lục và đường bờ đều tự đặt, không theo bản đồ thật nào | Của dự án |
 

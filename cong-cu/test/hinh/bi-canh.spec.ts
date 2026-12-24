@@ -73,3 +73,76 @@ for (const s of SCREENS) {
     });
   });
 }
+
+/** Sáu nơi còn lại (T28): vào từng nơi, chụp lúc luật riêng đang diễn và lúc trùm đang đánh */
+const PLACES: { id: string; kind: string; name: string }[] = [
+  { id: 'bc_van_dang', kind: 'truc', name: 'Vạn Đằng Mê Lộ' },
+  { id: 'bc_huyet_nguyet', kind: 'truc', name: 'Huyết Nguyệt Lâm' },
+  { id: 'bc_sa_tang', kind: 'viem', name: 'Sa Táng Địa Cung' },
+  { id: 'bc_hoa_linh', kind: 'viem', name: 'Hỏa Linh Hạp' },
+  { id: 'bc_than_lau', kind: 'dao', name: 'Thận Lâu Hải Cung' },
+  { id: 'bc_cu_kinh', kind: 'dao', name: 'Cự Kình Cốt Động' },
+];
+
+test.describe('sáu bí cảnh', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+  for (const b of PLACES) {
+    test(`${b.name}: vào được, luật riêng hiện ra, trùm ra sân`, async ({ page }, info) => {
+      test.setTimeout(90000);
+      const errors = await openWorld(page);
+      await page.evaluate((k) => {
+        const p = (window as any).T.prog;
+        p.stage = 4;
+        p.lenh = { [k]: 1 };
+      }, b.kind);
+      await goZone(page, b.id, 'ra');
+      const bar = page.locator('#secretBar');
+      await expect(bar).toContainText(b.name);
+      // giữ máu đầy để đứng chụp
+      await page.evaluate(() => {
+        const T = (window as any).T;
+        setInterval(() => (T.game.p.hp = T.game.p.max), 60);
+      });
+      await page.waitForTimeout(5200);
+      await page.screenshot({ path: info.outputPath(`${b.id}-luat.png`) });
+      if (b.id === 'bc_huyet_nguyet') {
+        await page.evaluate(() => ((window as any).T.secretRun().t = 40));
+        await page.waitForTimeout(6000);
+        await page.screenshot({ path: info.outputPath(`${b.id}-trang.png`) });
+        expect(errors).toEqual([]);
+        return;
+      }
+      // dọn nhanh từng đợt tới khi trùm ra
+      await page.waitForFunction(
+        () => {
+          const T = (window as any).T;
+          const r = T.secretRun();
+          const l = r.def.luat;
+          if (r.phase === 'tru') return true;
+          T.game.foes.forEach((e: any) => e.secret && (e.dead = true));
+          if (l?.k === 'qua') {
+            const k = r.qua.findIndex((v: boolean) => !v);
+            T.game.p.x = k >= 0 ? l.at[k][0] : l.san.x;
+            T.game.p.y = k >= 0 ? l.at[k][1] : l.san.y + 70;
+          }
+          return false;
+        },
+        undefined,
+        { timeout: 45000, polling: 250 },
+      );
+      await page.evaluate(() => {
+        const T = (window as any).T;
+        const e = T.game.foes.find((f: any) => f.loai === T.secretRun().def.boss.loai && !f.dead);
+        T.game.p.x = e.x + 10;
+        T.game.p.y = e.y + 92;
+      });
+      for (const n of [1, 2, 3]) {
+        await page.waitForTimeout(2600);
+        await page.screenshot({ path: info.outputPath(`${b.id}-trum-${n}.png`) });
+      }
+      await expect(bar).toHaveClass(/trum/);
+      expect(await overlaps(page, '#secretBar, #top button, #bars, #minimapBox, .sk')).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+  }
+});

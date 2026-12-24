@@ -45,7 +45,7 @@ const HOUSE_SPRITES = new Set([
   'p/tcell',
 ]);
 
-const STALL_SPRITES = new Set(['p/tfood', 'p/tfish', 'p/tcloth', 'p/tawning', 'p/vtent']);
+const STALL_SPRITES = new Set(['p/tfood', 'p/tfish', 'p/tcloth', 'p/tawning', 'p/vtent', 'p/suon']);
 
 const SWAY_SPRITES = new Set(['p/vbanner', 'p/vlantern']);
 

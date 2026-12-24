@@ -62,7 +62,10 @@ Bí cảnh là một khu nhỏ chỉ một người vào, có giờ đếm, đá
 - **Đã làm ở bản mẫu (23/12):** Bí Cảnh Môn ở Tuyết Nguyên (760, 860), cần Luyện Khí Trung kỳ; ba đợt quái và Băng Tinh Thủ Vệ đập sàn (vòng báo đỏ 1,1 giây, dưới nửa máu thì vòng to hơn và đập dày hơn); rương; lệnh rơi; nhãn trên bản đồ lớn. **Chưa làm:** sàn băng trượt khi lướt.
 - **Số đo bot không né (`can-bang/bi-canh.test.ts`):** Trung kỳ thắng 4/8, Hậu kỳ 6/8, Viên mãn 8/8; lượt thắng mất 50 tới 80 giây. Lượt thua đều thua ở Thủ Vệ.
 
-**Tám bí cảnh**
+- **Sáu nơi còn lại (24/12/2026):** luật từng nơi ở `src/core/bi-canh-luat.ts`, trùm ở `bi-canh-trum.ts`, số ở `src/data/bi-canh-moi.ts`. Đang đánh dở mà bước vào cổng ra thì phải đứng 1,6 giây mới rời, tránh lùi nhầm mất lệnh.
+- **Số đo bot né chậm 0,4 giây, không trang bị (`can-bang/bi-canh-moi.test.ts`), thắng trên 8 lượt, kỳ khuyên dùng rồi Viên mãn:** Vạn Đằng 4 và 8; Huyết Nguyệt 8; Sa Táng 6 và 8; Hỏa Linh 8; Thận Lâu 7 và 8; Cự Kình 6. Lượt thắng 36 tới 108 giây, riêng Huyết Nguyệt luôn 180 giây.
+
+**Tám bí cảnh** (đã làm đủ)
 
 | Đại lục | Bí cảnh | Cửa ở | Dải | Luật riêng | Cuối |
 | --- | --- | --- | --- | --- | --- |

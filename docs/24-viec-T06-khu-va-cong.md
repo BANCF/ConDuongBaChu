@@ -51,7 +51,7 @@ Bài kiểm cũ bắt **cả thư mục** `public/assets/` dưới 5 MB, hiện 
 | Mỗi file trong `nen/` | dưới 1,2 MB |
 | Mỗi file trong `hinh/than/` (có từ T13) | dưới 400 KB |
 | Tải lúc mở game: `atlas.png`, `atlas.json`, cả thư mục `am-thanh/`, cộng file nền lớn nhất và file thân lớn nhất | dưới 5 MB |
-| Cả thư mục `public/assets/` | dưới 20 MB |
+| Cả thư mục `public/assets/` | dưới 35 MB (nới từ 20 MB ngày 24/12/2026, xem [02](02-chuan-my-thuat.md)) |
 | Atlas | rộng tối đa 2048, cao tối đa 4096, như cũ |
 
 Sửa dòng "Tổng tài nguyên" ở [02](02-chuan-my-thuat.md) cho khớp. Ghi số đo thật của từng dòng vào log.

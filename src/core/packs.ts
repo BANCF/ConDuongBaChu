@@ -6,6 +6,7 @@ import { prog } from './progress';
 import { playSound } from './audio';
 import { initIcePillars, resetBachHoFight, stepIcePillars } from './bach-ho';
 import { stepTerrain } from './bay';
+import { secretRun } from './bi-canh-goi';
 import { emit } from './events';
 import { spawnFoe } from './foes';
 import { TAU, clamp, dist, rand } from './math';
@@ -25,11 +26,19 @@ export const RESPAWN_BORN_T = 0.8;
 export const MAX_CHASERS = 8;
 export const GATE_R = 34;
 export const GATE_STAND_T = 0.4;
+/** Đang đánh dở trong bí cảnh thì phải đứng lâu hơn ở cổng ra, khỏi lỡ chân mất lượt (T28) */
+export const GATE_QUIT_T = 1.6;
 export const GATE_FADE_T = 0.25;
 export const ZONE_BANNER_T = 2.0;
 export const PREFETCH_R = 300;
 export const BOSS_OUT_RESET_T = 5.0;
 export const HOME_ZONE_ID: ZoneId = 'bt_thon';
+
+/** Phải đứng trong vòng cổng bao lâu thì qua */
+export function gateStandT(): number {
+  const r = secretRun();
+  return r && r.phase !== 'thang' && r.phase !== 'thua' ? GATE_QUIT_T : GATE_STAND_T;
+}
 
 export function inSafeZone(pt: Point, zone: Zone | undefined = world.zone, pad = 0): boolean {
   if (!zone?.safe) {
@@ -382,6 +391,8 @@ export function enterZone(zoneId: ZoneId, atGateId: string | null, subtitle = ''
   }
   game.trap = null;
   game.bayTam = [];
+  game.trieu = null;
+  game.dangerZones = [];
   buildMap(dest);
   initIcePillars(dest);
   world.obs = mapObstacles();
@@ -544,7 +555,11 @@ export function stepPacks(dt: number): void {
         tr.standT = 0;
       }
       tr.standT += dt;
-      if (tr.standT >= GATE_STAND_T) {
+      const stand = gateStandT();
+      if (stand > GATE_STAND_T && tr.standT < dt * 1.5) {
+        game.zoneNotice = { ten: 'Bỏ dở bí cảnh?', text: 'Đứng yên trong vòng để ra ngoài, lệnh đã dùng sẽ mất', t: 1.6 };
+      }
+      if (tr.standT >= stand) {
         tr.gateId = null;
         tr.standT = 0;
         tr.fade = { phase: 'out', t: 0, d: GATE_FADE_T, to: insideGate.to, at: insideGate.at };

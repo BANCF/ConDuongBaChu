@@ -93,6 +93,8 @@ Quái thêm ở Hoàng Sa, đều Tự đặt: Sa Mạc Cuồng Lang, Xích Giá
 
 Quái thêm ở Hải Châu, đều Tự đặt: Thâm Hải Chương Vương, Thủy Kính Yêu, Dung Nham Thạch Quái, Lưu Huỳnh Hỏa Hồ.
 
+Quái và trùm của tám bí cảnh (T28, [32](32-mo-rong-the-gioi.md)), tên bí cảnh lẫn tên quái đều Tự đặt. Trùm: Vạn Niên Đằng Yêu (Vạn Đằng Mê Lộ), Trầm Sa Thi Vương (Sa Táng Địa Cung), Địa Tâm Hỏa Linh (Hỏa Linh Hạp), Thận Lâu Ảnh Long (Thận Lâu Hải Cung), Cốt Kình Hồn (Cự Kình Cốt Động). Quái: Huyết Nguyệt Lang, Huyết Nguyệt Oán Hồn, Đốm Lửa, Hải Cung Ngọc Vệ, Kình Lạc Cốt Binh.
+
 Tên nhà ở Đăng Hỏa Trại, đều Tự đặt: Trường Minh Đăng, Lò rèn, Tàng Kinh Các, Đa Bảo Các, Nhà trọ, Quán trà, Trướng thợ săn, Chợ đêm, Kho lương, Chuồng ngựa.
 
 Tên nhà ở Nguyệt Tuyền Trấn, đều Tự đặt: Trấn phủ, Lò rèn, Tàng Kinh Các, Đa Bảo Các, Nhà trọ, Quán trà, Tửu lầu, Hỏa Thần Miếu, Nguyệt Đình, Chợ lều, Trại đoàn buôn, Vọng Sa Tháp.

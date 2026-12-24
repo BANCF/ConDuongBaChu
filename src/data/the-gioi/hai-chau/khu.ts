@@ -1,5 +1,7 @@
 // Tập hợp bốn khu chính và khu phụ của Hải Châu Đại Lục (T24, docs/40). File từng khu do cong-cu/hinh/khu_moi.py ghi.
 import type { Zone, ZoneId } from '../../../types';
+import { BC_THAN_LAU } from './bc-than-lau';
+import { BC_CU_KINH } from './bc-cu-kinh';
 import { HC_DAO } from './hc-dao';
 import { HC_LOAN } from './hc-loan';
 import { HC_THON } from './hc-thon';
@@ -12,4 +14,10 @@ export const HAI_CHAU_ZONES: Record<ZoneId, Zone> = {
   hc_loan: HC_LOAN,
   hc_tieu: HC_TIEU,
   hc_dao: HC_DAO,
+};
+
+/** Hai bí cảnh: khu riêng, không lưu vị trí bên trong (T28) */
+export const HAI_CHAU_SECRET_ZONES: Record<ZoneId, Zone> = {
+  bc_than_lau: BC_THAN_LAU,
+  bc_cu_kinh: BC_CU_KINH,
 };

@@ -1,94 +1,39 @@
-// Bí cảnh (T28, docs/32): vào bằng Bí cảnh lệnh, giờ đếm, các đợt quái hoặc kiếm bia gọi đợt,
-// trùm Băng Tinh Thủ Vệ đập sàn hoặc Kiếm Hồn cổ phóng kiếm theo hàng, rương thưởng.
+// Bí cảnh (T28, docs/32): vào bằng Bí cảnh lệnh, giờ đếm, các đợt quái, kiếm bia gọi đợt hoặc luật riêng, trùm cuối, rương thưởng.
+// Trùm ở bi-canh-trum.ts, luật riêng ở bi-canh-luat.ts, gọi quái ở bi-canh-goi.ts, phần vẽ ở render/bi-canh.ts.
 import { ELEMENTS } from '../data/elements';
 import { REGIONS } from '../data/regions';
-import {
-  GUARD_SLAM_EVERY,
-  GUARD_SLAM_R,
-  GUARD_SLAM_WARN,
-  LORD_VOLLEY_EVERY,
-  LORD_VOLLEY_HALF_W,
-  LORD_VOLLEY_LEN,
-  LORD_VOLLEY_SPREAD,
-  LORD_VOLLEY_WARN,
-  SECRETS,
-  SECRET_EXIT_SEC,
-  SECRET_EXP_MUL,
-  SECRET_WAVE_GAP,
-  type SecretDef,
-  type SecretSpawn,
-} from '../data/bi-canh';
+import { SECRETS, SECRET_EXIT_SEC, SECRET_EXP_MUL, SECRET_WAVE_GAP, type SecretDef } from '../data/bi-canh';
 import { QUAI } from '../data/quai';
 import { dropScroll, rollChestArt } from './bi-kip';
 import { chestLoot } from './roi';
 import { pushNews } from './tin';
 import { ITEM_COLORS, ITEM_NAMES, MACH_ITEM } from '../data/tu-vi';
-import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
-import type { DangerZone, Foe, PathId, Zone } from '../types';
-import { isPointInDangerZone } from './bach-ho';
+import type { Foe, PathId, Zone } from '../types';
 import { ringFx } from '../combat/fx';
-import { GROUND_D, playVfx, vfxTime } from '../combat/vfx';
 import { playSound } from './audio';
-import { hurtHero } from './damage';
-import { addFx, addSparks, floatText, shakeScreen } from './effects';
+import { newRun, secretFoes, secretRun, setSecretRun, spawnGroup, type SecretRun } from './bi-canh-goi';
+import { calmRule, inBossYard, openRule, ruleStage, setupRule, stepRule, stepRuleFight } from './bi-canh-luat';
+import { stepSecretFoes } from './bi-canh-trum';
+import { addSparks, floatText, shakeScreen } from './effects';
 import { emit, on } from './events';
 import { spawnFoe } from './foes';
-import { TAU, angleTo, dist, rand } from './math';
+import { dist, rand } from './math';
 import { GATE_FADE_T } from './packs';
 import { addItem, addLenh, addLinhKhi, danDienCap, lenhCount, lenhName, prog } from './progress';
 import { build, game } from './state';
 import { getZone, world } from './world';
 
-export type SecretPhase = 'nghi' | 'danh' | 'tru' | 'thang' | 'thua';
-
-export interface SecretRun {
-  def: SecretDef;
-  /** giây còn lại */
-  t: number;
-  /** đợt đang đánh, 0 tới số đợt; bằng số đợt là tới trùm */
-  wave: number;
-  phase: SecretPhase;
-  /** đếm ngược nghỉ giữa hai đợt, hoặc đếm ngược tự đưa ra sau khi xong */
-  wait: number;
-  chestOpen: boolean;
-  /** lần này có dùng lệnh không (vào thẳng bằng lệnh thử thì không ghi kỷ lục) */
-  paid: boolean;
-  /** kiếm bia đã dựng, các bia còn đứng, số bia đã phá */
-  stelesUp: boolean;
-  steles: Foe[];
-  broken: number;
-}
-
-let run: SecretRun | null = null;
-
-export const secretRun = (): SecretRun | null => run;
+export { secretRun } from './bi-canh-goi';
+export type { SecretPhase, SecretRun } from './bi-canh-goi';
 
 /** Đang ở trong bí cảnh mà chưa xong thì không ngồi thiền */
-export const secretBusy = () => !!run && (run.phase === 'danh' || run.phase === 'tru' || run.phase === 'nghi');
+export const secretBusy = () => {
+  const run = secretRun();
+  return !!run && (run.phase === 'danh' || run.phase === 'tru' || run.phase === 'nghi');
+};
 
 export function secretDefOfZone(zoneId: string): SecretDef | undefined {
   return Object.values(SECRETS).find((d) => d.zone === zoneId);
-}
-
-/** near: gọi quanh một điểm (kiếm bia vừa vỡ) thay cho các điểm hiện sẵn */
-function spawnGroup(def: SecretDef, g: SecretSpawn, boss = false, near?: { x: number; y: number }) {
-  const pts = def.spawnPts;
-  for (let i = 0; i < g.n; i++) {
-    const q = (i / g.n) * TAU + rand(0.4);
-    const [x, y] = boss
-      ? (def.bossAt ?? [480, 330])
-      : near
-        ? [near.x + Math.cos(q) * 70, near.y + Math.sin(q) * 50]
-        : pts[(i + Math.floor(rand(pts.length))) % pts.length];
-    const e = spawnFoe(g.k, x + rand(-18, 18), y + rand(-12, 12), g.loai, [g.realm, g.stage]);
-    e.secret = true;
-    // tu vi gấp 1,5, không đổi sinh lực
-    e.scale = SECRET_EXP_MUL;
-    e.aggro = true;
-    if (boss) {
-      e.slamT = 2.5;
-    }
-  }
 }
 
 /** Dựng kiếm bia quanh mộ; bia đứng yên, không đánh, chỉ chờ bị phá */
@@ -112,7 +57,7 @@ function spawnSteles(def: SecretDef): Foe[] {
 function stepSteles(r: SecretRun) {
   const def = r.def;
   const st = def.steles!;
-  const fighting = () => game.foes.some((e) => e.secret && !e.dead && e.hp > 0 && e.loai !== st.loai);
+  const fighting = () => secretFoes().some((e) => e.loai !== st.loai);
   // quái chết bị gỡ khỏi game.foes ngay trong bước, nên giữ danh sách bia riêng
   for (const e of [...r.steles]) {
     if (e.dead || e.hp <= 0 || !game.foes.includes(e)) {
@@ -140,27 +85,28 @@ function stepSteles(r: SecretRun) {
   }
 }
 
-function startWave() {
-  if (!run) {
-    return;
-  }
-  const def = run.def;
-  if (def.steles && !run.stelesUp) {
-    run.steles = spawnSteles(def);
-    run.stelesUp = true;
-    run.phase = 'danh';
+function startWave(r: SecretRun) {
+  const def = r.def;
+  if (def.steles && !r.stelesUp) {
+    r.steles = spawnSteles(def);
+    r.stelesUp = true;
+    r.phase = 'danh';
     game.zoneBanner = { name: `Phá ${def.steles.at.length} kiếm bia`, sub: def.name, t: 2.2 };
     return;
   }
-  if (run.wave < def.waves.length) {
-    for (const g of def.waves[run.wave]) {
+  if (openRule(r)) {
+    r.phase = 'danh';
+    return;
+  }
+  if (r.wave < def.waves.length) {
+    for (const g of def.waves[r.wave]) {
       spawnGroup(def, g);
     }
-    run.phase = 'danh';
-    game.zoneBanner = { name: `Đợt ${run.wave + 1} / ${def.waves.length}`, sub: def.name, t: 1.6 };
-  } else {
+    r.phase = 'danh';
+    game.zoneBanner = { name: `Đợt ${r.wave + 1} / ${def.waves.length}`, sub: def.name, t: 1.6 };
+  } else if (def.boss) {
     spawnGroup(def, def.boss, true);
-    run.phase = 'tru';
+    r.phase = 'tru';
     game.zoneBanner = { name: QUAI[def.boss.loai ?? '']?.name ?? def.name, sub: def.bossHint, t: 2.2 };
     playSound('boss_roar', 0.8, 0.5);
   }
@@ -171,7 +117,7 @@ function onZone() {
   const z = world.zone;
   const def = z ? secretDefOfZone(z.id) : undefined;
   if (!def || !z?.instance) {
-    run = null;
+    setSecretRun(null);
     return;
   }
   const paid = lenhCount(def.region) > 0;
@@ -179,24 +125,13 @@ function onZone() {
     prog.lenh[def.region] = lenhCount(def.region) - 1;
     emit('progress');
   }
-  run = {
-    def,
-    t: def.timeSec,
-    wave: 0,
-    phase: 'nghi',
-    wait: 1.2,
-    chestOpen: false,
-    paid,
-    stelesUp: false,
-    steles: [],
-    broken: 0,
-  };
+  const r = newRun(def, paid);
+  setSecretRun(r);
+  setupRule(r);
 }
 
 on('zone', onZone);
-on('mode', () => {
-  run = null;
-});
+on('mode', () => setSecretRun(null));
 
 function leaveSecret(sub: string) {
   const z = world.zone;
@@ -207,13 +142,13 @@ function leaveSecret(sub: string) {
   game.travel.fade = { phase: 'out', t: 0, d: GATE_FADE_T, to: out.to, at: out.at, subtitle: sub };
 }
 
-function openChest() {
-  if (!run || run.chestOpen) {
+function openChest(r: SecretRun) {
+  if (r.chestOpen) {
     return;
   }
-  const def = run.def;
-  run.chestOpen = true;
-  run.wait = SECRET_EXIT_SEC;
+  const def = r.def;
+  r.chestOpen = true;
+  r.wait = SECRET_EXIT_SEC;
   const p = game.p;
   const paths = build.path as PathId[];
   const el = REGIONS[def.region].el;
@@ -232,9 +167,9 @@ function openChest() {
   }
   // linh thạch, trang bị, tinh thạch (T31)
   chestLoot(p.x, p.y);
-  const used = def.timeSec - run.t;
+  const used = def.timeSec - r.t;
   const first = !(def.id in prog.secrets);
-  if (run.paid && (first || used < prog.secrets[def.id])) {
+  if (r.paid && (first || used < prog.secrets[def.id])) {
     prog.secrets[def.id] = Math.round(used * 10) / 10;
   }
   if (first) {
@@ -258,174 +193,33 @@ function openChest() {
   emit('mach');
 }
 
-/** Màu vòng cảnh báo đòn dậm */
-const SLAM_TONE = '#ff5a42';
-
-/** Thủ Vệ đập sàn: vòng báo quanh nó, hết giờ báo thì ai đứng trong vòng mất máu */
-function stepGuard(e: Foe, dt: number) {
-  e.slamT = (e.slamT ?? GUARD_SLAM_EVERY) - dt;
-  if (e.slamT > 0 || dist(e, game.p) > 230) {
-    return;
+/** Quái còn lại tan đi, không tính là bị hạ */
+function vanishFoes() {
+  for (const e of game.foes) {
+    if (e.secret) {
+      e.dead = true;
+    }
   }
-  e.slamT = GUARD_SLAM_EVERY * (e.hp < e.max * 0.5 ? 0.7 : 1);
-  const r = GUARD_SLAM_R * (e.hp < e.max * 0.5 ? 1.25 : 1);
-  const cx = e.x;
-  const cy = e.y;
-  e.holdT = GUARD_SLAM_WARN + 0.25;
-  e.holdX = cx;
-  e.holdY = cy;
-  // vòng cảnh báo PVFX chạy đúng bằng thời gian báo (T23)
-  const warn = playVfx('canh_bao', cx, cy, {
-    tone: SLAM_TONE,
-    rad: r,
-    v: vfxTime('canh_bao') / GUARD_SLAM_WARN,
-    d: GROUND_D + 1,
-  });
-  addFx({
-    l: GUARD_SLAM_WARN,
-    lay: 0,
-    draw() {
-      const k = this.t / GUARD_SLAM_WARN;
-      gfx.ell(0, '#ff5a42', cx, cy, r, r * 0.62, (warn ? 0.06 : 0.12) + 0.18 * k);
-      gfx.ring(0, '#ff8a6a', cx, cy, r, r * 0.62, 2, 0.8);
-      gfx.ring(0, '#ffd0c0', cx, cy, r * k, r * 0.62 * k, 2, 0.7);
-    },
-    end() {
-      if (e.dead) {
-        return;
-      }
-      e.strikeT = 0.35;
-      playVfx('vong_bang', cx, cy, { el: 'bang', rad: r * 0.85, v: 1.3, d: GROUND_D + 2, light: r * 1.5 });
-      ringFx(cx, cy, r, '#b2eef6', 0.7, 0);
-      ringFx(cx, cy, r * 0.6, '#ffffff', 0.5, 0);
-      addSparks(cx, cy - 6, '#b2eef6', 26, 200);
-      shakeScreen(9);
-      playSound('hit_heavy', 0.9, 0.6);
-      const p = game.p;
-      const dx = (p.x - cx) / r;
-      const dy = (p.y - cy) / (r * 0.62);
-      if (dx * dx + dy * dy <= 1) {
-        hurtHero(e.at * 2.2);
-      }
-    },
-  });
 }
 
-let lordDangerId = -1;
-
-/** Kiếm Hồn cổ: dừng lại, vạch đỏ theo hàng tới người chơi, hết giờ báo thì một loạt kiếm phóng dọc vạch.
- * Dưới nửa máu phóng ba hàng tỏa và nghỉ ngắn hơn. Vạch nằm trong game.dangerZones như vùng đỏ của Bạch Hổ. */
-function stepLord(e: Foe, dt: number) {
-  e.slamT = (e.slamT ?? LORD_VOLLEY_EVERY) - dt;
-  if (e.slamT > 0 || dist(e, game.p) > 420) {
-    return;
-  }
-  const low = e.hp < e.max * 0.5;
-  e.slamT = LORD_VOLLEY_EVERY * (low ? 0.75 : 1);
-  const base = angleTo(e, game.p);
-  const angs = low ? [base - LORD_VOLLEY_SPREAD, base, base + LORD_VOLLEY_SPREAD] : [base];
-  const cx = e.x;
-  const cy = e.y;
-  e.holdT = LORD_VOLLEY_WARN + 0.35;
-  e.holdX = cx;
-  e.holdY = cy;
-  e.t = Math.max(e.t, LORD_VOLLEY_WARN + 0.5);
-  const zones: DangerZone[] = angs.map((a) => ({
-    id: lordDangerId--,
-    kind: 'line',
-    x: cx,
-    y: cy,
-    createdAt: game.t,
-    endAt: game.t + LORD_VOLLEY_WARN,
-    r: LORD_VOLLEY_HALF_W,
-    a,
-    len: LORD_VOLLEY_LEN,
-    halfW: LORD_VOLLEY_HALF_W,
-  }));
-  (game.dangerZones ??= []).push(...zones);
-  playSound('portal', 0.7, 0.45);
-  addFx({
-    l: LORD_VOLLEY_WARN,
-    lay: 0,
-    draw() {
-      const k = this.t / LORD_VOLLEY_WARN;
-      for (const z of zones) {
-        const ca = Math.cos(z.a!);
-        const sa = Math.sin(z.a!);
-        for (let i = 16; i < LORD_VOLLEY_LEN; i += 16) {
-          const lit = i < LORD_VOLLEY_LEN * k;
-          gfx.ell(
-            0,
-            lit ? '#ff5a3a' : '#a8281a',
-            cx + ca * i,
-            cy + sa * i,
-            LORD_VOLLEY_HALF_W * 0.8,
-            LORD_VOLLEY_HALF_W * 0.5,
-            lit ? 0.42 : 0.2,
-          );
-        }
-      }
-    },
-    end() {
-      game.dangerZones = (game.dangerZones ?? []).filter((d) => !zones.includes(d));
-      if (e.dead) {
-        return;
-      }
-      e.strikeT = 0.35;
-      shakeScreen(8);
-      playSound('slash', 0.6, 0.7);
-      let hit = false;
-      for (const z of zones) {
-        if (!hit && isPointInDangerZone(game.p, z)) {
-          hit = true;
-          hurtHero(e.at * 1.8);
-        }
-        fireVolley(cx, cy, z.a!);
-      }
-    },
-  });
-}
-
-/** Hình một loạt năm thanh kiếm bay dọc vạch trong 0,4 giây */
-function fireVolley(x: number, y: number, a: number) {
-  const ca = Math.cos(a);
-  const sa = Math.sin(a);
-  addFx({
-    l: 0.55,
-    draw() {
-      for (let j = 0; j < 5; j++) {
-        const u = Math.min(1, (this.t - j * 0.035) / 0.4);
-        if (u <= 0 || u >= 1) {
-          continue;
-        }
-        const d = 20 + u * (LORD_VOLLEY_LEN - 20);
-        const off = (j - 2) * 7;
-        const X = x + ca * d - sa * off;
-        const Y = y + sa * d + ca * off;
-        drawSprite('fly', X, Y - 14, { r: a, s: 1.5, d: DEPTH_TOP + 8 });
-        drawSprite('fly', X - ca * 10, Y - 14 - sa * 10, { r: a, s: 1.6, a: 0.35, fill: '#b8d0f0', add: 1, d: DEPTH_TOP + 7 });
-      }
-    },
-    end() {
-      addSparks(x + ca * LORD_VOLLEY_LEN * 0.5, y + sa * LORD_VOLLEY_LEN * 0.5, '#c8d8f0', 12, 120);
-    },
-  });
+function win(r: SecretRun) {
+  r.phase = 'thang';
+  calmRule(r);
+  game.zoneBanner = { name: `Qua ${r.def.name}`, sub: 'Mở rương ở giữa sân', t: 2.4 };
+  playSound('level_up', 0.8, 0.5);
 }
 
 /** Gọi mỗi bước trong chế độ thế giới, sau khi quái đã đi */
 export function stepSecret(dt: number) {
-  if (!run || game.mode !== 'world') {
+  const r = secretRun();
+  if (!r || game.mode !== 'world' || game.travel?.fade) {
     return;
   }
-  if (game.travel?.fade) {
-    return;
-  }
-  const r = run;
   if (r.phase === 'thang' || r.phase === 'thua') {
     if (r.phase === 'thang' && !r.chestOpen) {
       const spot = world.zone?.spots.find((s) => s.id === 'ruong');
       if (spot && dist(game.p, spot) <= spot.r + 14) {
-        openChest();
+        openChest(r);
       }
       return;
     }
@@ -439,46 +233,41 @@ export function stepSecret(dt: number) {
   r.t -= dt;
   if (r.t <= 0) {
     r.t = 0;
+    vanishFoes();
+    if (!r.def.boss) {
+      // nơi không có trùm: trụ được tới hết giờ là qua
+      win(r);
+      return;
+    }
     r.phase = 'thua';
     r.wait = 1.5;
+    calmRule(r);
     game.zoneNotice = { ten: 'Hết giờ', text: 'Hết giờ. Bí cảnh khép lại.', t: 2 };
-    for (const e of game.foes) {
-      if (e.secret) {
-        e.dead = true;
-      }
-    }
     return;
   }
-  for (const e of game.foes) {
-    if (e.dead || !e.secret) {
-      continue;
-    }
-    if (e.loai === 'bang_tinh_thu_ve') {
-      stepGuard(e, dt);
-    } else if (e.loai === 'kiem_hon_co') {
-      stepLord(e, dt);
-    }
-    if ((e.holdT ?? 0) > 0) {
-      e.holdT! -= dt;
-      e.x = e.holdX!;
-      e.y = e.holdY!;
-      e.vx = 0;
-      e.vy = 0;
-    }
-  }
+  stepRule(r, dt);
+  stepSecretFoes(r, dt);
   if (r.phase === 'nghi') {
+    // cửa đã mở mà người chưa vào sân thì trùm chưa thức
+    if (r.wave >= r.def.waves.length && !inBossYard(r)) {
+      return;
+    }
     r.wait -= dt;
     if (r.wait <= 0) {
-      startWave();
+      startWave(r);
     }
     return;
   }
-  if (r.phase === 'danh' && r.def.steles) {
-    stepSteles(r);
-    return;
+  if (r.phase === 'danh') {
+    if (r.def.steles) {
+      stepSteles(r);
+      return;
+    }
+    if (stepRuleFight(r, dt)) {
+      return;
+    }
   }
-  const alive = game.foes.some((e) => e.secret && !e.dead && e.hp > 0);
-  if (alive) {
+  if (secretFoes().length) {
     return;
   }
   if (r.phase === 'danh') {
@@ -488,31 +277,12 @@ export function stepSecret(dt: number) {
     return;
   }
   // hạ trùm
-  r.phase = 'thang';
-  game.zoneBanner = { name: `Qua ${r.def.name}`, sub: 'Mở rương ở giữa sân', t: 2.4 };
-  playSound('level_up', 0.8, 0.5);
-}
-
-/** Vẽ rương khi đã thắng */
-export function drawSecret() {
-  if (!run || run.phase !== 'thang') {
-    return;
-  }
-  const spot = world.zone?.spots.find((s) => s.id === 'ruong');
-  if (!spot) {
-    return;
-  }
-  const pulse = 0.6 + 0.4 * Math.sin(game.t * 3);
-  gfx.glow(spot.x, spot.y - 8, 40, '#f4d873', run.chestOpen ? 0.15 : 0.35 * pulse);
-  gfx.ring(0, '#f4d873', spot.x, spot.y + 2, spot.r, spot.r * 0.5, 2, run.chestOpen ? 0.2 : 0.7 * pulse);
-  drawSprite('p/vchest', spot.x, spot.y, { s: 1.1, a: run.chestOpen ? 0.6 : 1 });
-  if (!run.chestOpen) {
-    drawSprite('glow', spot.x, spot.y - 10, { s: 0.3, t: '#f4d873', a: 0.6 * pulse, add: 1, d: DEPTH_TOP + 50 });
-  }
+  win(r);
 }
 
 /** Dòng trạng thái trên màn: tên, đợt, giờ còn lại */
 export function secretStatus(): string | null {
+  const run = secretRun();
   if (!run) {
     return null;
   }
@@ -526,12 +296,25 @@ export function secretStatus(): string | null {
         : 'Mở rương'
       : run.phase === 'thua'
         ? 'Hết giờ'
-        : run.wave >= n
+        : run.phase === 'tru'
           ? 'Trùm'
-          : run.def.steles
-            ? `Kiếm bia ${run.broken} / ${run.def.steles.at.length}`
-            : `Đợt ${Math.min(run.wave + 1, n)} / ${n}`;
+          : (ruleStage(run) ??
+            (run.wave >= n
+              ? 'Trùm'
+              : run.def.steles
+                ? `Kiếm bia ${run.broken} / ${run.def.steles.at.length}`
+                : `Đợt ${Math.min(run.wave + 1, n)} / ${n}`));
   return `${run.def.name} · ${stage} · ${clock}`;
+}
+
+/** Phần máu còn lại của trùm đang đánh, để vẽ vạch dưới dòng trạng thái; null là chưa có trùm */
+export function secretBossHp(): number | null {
+  const r = secretRun();
+  if (r?.phase !== 'tru') {
+    return null;
+  }
+  const e = secretFoes().find((q) => q.loai === r.def.boss?.loai);
+  return e ? e.hp / e.max : null;
 }
 
 /** Chỗ ghi vào bản lưu khi đang ở trong bí cảnh: đứng ở Bí Cảnh Môn bên ngoài */

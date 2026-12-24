@@ -10,15 +10,24 @@ import { walkTo, world } from './world';
 export const TRAP_FLAT = 0.72;
 /** Nửa giây một nhịp, mỗi nhịp mất bấy nhiêu phần sinh lực tối đa */
 export const TRAP_TICK = 0.5;
-export const TRAP_HURT: Record<TerrainTrap['k'], number> = { doc: 0.025, lun: 0, loc: 0.02, lua: 0.035 };
+export const TRAP_HURT: Record<TerrainTrap['k'], number> = { doc: 0.025, lun: 0, loc: 0.02, lua: 0.035, ho: 0.03, trieu: 0.03 };
 /** Chạy chậm lại còn bấy nhiêu khi giẫm vào */
-export const TRAP_SPEED: Record<TerrainTrap['k'], number> = { doc: 0.82, lun: 0.5, loc: 0.8, lua: 0.95 };
+export const TRAP_SPEED: Record<TerrainTrap['k'], number> = {
+  doc: 0.82,
+  lun: 0.5,
+  loc: 0.8,
+  lua: 0.95,
+  ho: 0.5,
+  trieu: 0.7,
+};
 /** Tên và lời nhắc hiện giữa màn hình ở lần đầu giẫm phải trong ván */
 const TRAP_WORD: Record<TerrainTrap['k'], [string, string]> = {
   doc: ['Vũng độc', 'Đứng trong đất tím thì mất máu dần, lướt né để băng qua'],
   lun: ['Cát lún', 'Chân bị níu lại, lướt né để thoát nhanh'],
   loc: ['Lốc cát', 'Bị cuốn đi và mất máu, tránh ra khỏi cột gió'],
   lua: ['Đất cháy', 'Đứng trên lửa thì mất máu dần'],
+  ho: ['Hố cát nuốt người', 'Giẫm lên phiến đá hai bên thì hố lặng một lúc'],
+  trieu: ['Nước dâng', 'Ngoài vòng sáng là nước xiết, chậm chân và mất máu dần'],
 };
 
 /** Chỗ của nó lúc này: lốc cát đi qua đi lại, loại khác đứng yên */
@@ -52,6 +61,11 @@ export function trapAt(pt: Point, zone: Zone | undefined = world.zone): TerrainT
     if (b.het > game.t && inTrap(pt, b)) {
       return b;
     }
+  }
+  // nước dâng: ngoài vòng mới là chỗ nguy hiểm (T28, Thận Lâu Hải Cung)
+  const w = game.trieu;
+  if (w && Math.hypot(pt.x - w.x, (pt.y - w.y) / TRAP_FLAT) > w.r) {
+    return { k: 'trieu', x: w.x, y: w.y, r: w.r };
   }
   return null;
 }
@@ -99,7 +113,7 @@ export function stepTerrain(dt: number): void {
   p.hp -= d;
   game.lastCombatT = game.t;
   emit('hurt');
-  const c = b.k === 'doc' ? '#c78cf0' : '#ff9a5e';
+  const c = b.k === 'doc' ? '#c78cf0' : b.k === 'trieu' ? '#8ad8ff' : b.k === 'ho' ? '#e8c07c' : '#ff9a5e';
   floatText(p.x + rand(-6, 6), p.y - 30, '-' + Math.max(1, Math.round(d)), c, 0.9);
   addSparks(p.x, p.y - 6, c, 5, 60, { up: 50 });
 }

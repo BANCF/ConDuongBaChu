@@ -1973,6 +1973,25 @@ dialog pre {
   pointer-events: none;
   z-index: 6;
 }
+#secretBar.trum {
+  padding-bottom: 14px;
+}
+#secretBar.trum::before,
+#secretBar.trum::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  height: 5px;
+  border-radius: 2px;
+  background: #0c1020;
+}
+#secretBar.trum::after {
+  background: #e2653a;
+  transform: scaleX(var(--mau, 0));
+  transform-origin: left;
+}
 @media (max-height: 560px) and (orientation: landscape) {
   #secretBar {
     top: calc(env(safe-area-inset-top, 0px) + 40px);

@@ -40,7 +40,7 @@ BK = {
     "ruins": 16, "column": 9, "altar": 13, "shrine": 13, "statue": 10, "stele": 9, "tripod": 11, "grave": 8,
     "buddha": 18, "log": 7, "stump": 6, "skull": 0, "bones": 0, "berry": 4, "tea": 4, "moss": 5, "thorn": 4,
     "cot_da": 14, "cot_da_to": 20, "xuong_rong": 6, "dua": 6, "san_ho": 6, "xac_thuyen": 30, "thuyen_can": 18,
-    "luoi": 10, "truyen_tong": 0, "bia_rong": 12, "long_cot": 0, "loi_thach": 12,
+    "luoi": 10, "day_gai": 17, "suon": 13, "dau_kinh": 0, "quan_tai": 14, "quan_tai_mo": 14, "cot_ngoc": 12, "cot_ngoc_gay": 11, "trai_ngoc": 11, "truyen_tong": 0, "bia_rong": 12, "long_cot": 0, "loi_thach": 12,
 }
 NHA = {
     "thall", "tsmith", "tteahouse", "tinn", "tbarn", "tstable", "ttavern", "tdabao", "tstage", "tmill", "tcell", "tfort",
@@ -138,6 +138,16 @@ class Khu:
             x, y = x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n
             if not (bo and bo(x, y)):
                 s.dat(f, x, y, r, fx=fx and i % 2 == 1)
+
+    def mo_cho(s, x, y, r=62):
+        """Dọn vật nhỏ quanh một chỗ để đặt cổng thêm sau khi đã rải; nhà và cổ thụ giữ nguyên."""
+        s.props = [p for p in s.props if not p["r"] or la_nha(p["f"]) or goc(p["f"]) == "co_thu" or math.hypot(p["x"] - x, (p["y"] - y) * 1.25) >= r]
+
+    def doi_bai(s, ma, x, y):
+        """Dời một bãi quái sau khi đã rải vật, cho xa cổng mới."""
+        for p in s.packs:
+            if p["id"] == f"{s.id}_{ma}":
+                p["x"], p["y"] = x, y
 
     # ---- nền
     def _nen(s):
@@ -847,7 +857,7 @@ def _nguoi(id):
     return _AT["ng"].get(id, "n/0")
 
 
-NHOM = {"un": "khu_u_nguyen", "hs": "khu_hoang_sa", "hc": "khu_hai_chau"}
+NHOM = {"un": "khu_u_nguyen", "hs": "khu_hoang_sa", "hc": "khu_hai_chau", "bc": "khu_bi_canh"}
 
 
 def main(args):
@@ -868,7 +878,7 @@ def main(args):
             k.xem()
             if not xem_thoi and not loi:
                 k.luu_nen()
-                thu = os.path.join(KHO, "src", "data", "the-gioi", m.THU_MUC)
+                thu = os.path.join(KHO, "src", "data", "the-gioi", getattr(m, "THU", {}).get(id, m.THU_MUC))
                 os.makedirs(thu, exist_ok=True)
                 with open(os.path.join(thu, id.replace("_", "-") + ".ts"), "w", encoding="utf-8", newline="\n") as fh:
                     fh.write(k.ts())

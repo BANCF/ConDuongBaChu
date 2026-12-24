@@ -16,6 +16,7 @@ export const HS_THANH: Zone = {
   gates: [
     { id: 'tay', x: 85, y: 450, to: 'hs_coc', at: 'dong' },
     { id: 'dong', x: 1275, y: 450, to: 'hs_dai', at: 'nam' },
+    { id: 'bc_sa_tang', x: 176, y: 750, to: 'bc_sa_tang', at: 'ra', need: { lenh: 'viem', realm: [1, 3] } },
   ],
   npcs: [],
   folk: [
@@ -137,9 +138,9 @@ export const HS_THANH: Zone = {
     { f: 'p/boulder_cat', x: 563, y: 687, r: 11, fx: true }, { f: 'p/thome_dat', x: 400, y: 690, r: 28 }, { f: 'p/ruins_cat', x: 900, y: 690, r: 16, fx: true }, { f: 'p/thorn', x: 173, y: 693, r: 4 },
     { f: 'p/xuong_rong', x: 88, y: 694, r: 6, fx: true }, { f: 'p/ruins_cat', x: 520, y: 700, r: 16 }, { f: 'p/lamp', x: 680, y: 700, r: 7, light: true }, { f: 'p/tturret', x: 780, y: 700, r: 24, fx: true },
     { f: 'p/column_cat', x: 1232, y: 708, r: 9, fx: true }, { f: 'p/xuong_rong', x: 1305, y: 713, r: 6 }, { f: 'p/boulder_cat', x: 1023, y: 716, r: 11, fx: true }, { f: 'p/xuong_rong', x: 120, y: 727, r: 6 },
-    { f: 'p/thorn', x: 1160, y: 729, r: 4, fx: true }, { f: 'p/column_cat', x: 54, y: 730, r: 9 }, { f: 'p/ruins_cat', x: 160, y: 740, r: 16 }, { f: 'p/xuong_rong', x: 1309, y: 745, r: 6 },
-    { f: 'p/grave', x: 1025, y: 759, r: 8, fx: true }, { f: 'p/ruins_cat', x: 1255, y: 762, r: 16 }, { f: 'p/thorn', x: 1206, y: 764, r: 4 }, { f: 'p/column_cat', x: 253, y: 767, r: 9, fx: true },
-    { f: 'p/xuong_rong', x: 194, y: 770, r: 6 }, { f: 'p/ruins_cat', x: 114, y: 776, r: 16, fx: true }, { f: 'p/column_cat', x: 361, y: 781, r: 9 }, { f: 'p/statue_cat', x: 949, y: 784, r: 10 },
+    { f: 'p/thorn', x: 1160, y: 729, r: 4, fx: true }, { f: 'p/column_cat', x: 54, y: 730, r: 9 }, { f: 'p/column_cat', x: 130, y: 730, r: 9 }, { f: 'p/column_cat', x: 222, y: 730, r: 9, fx: true },
+    { f: 'p/xuong_rong', x: 1309, y: 745, r: 6 }, { f: 'p/grave', x: 1025, y: 759, r: 8, fx: true }, { f: 'p/ruins_cat', x: 1255, y: 762, r: 16 }, { f: 'p/thorn', x: 1206, y: 764, r: 4 },
+    { f: 'p/column_cat', x: 253, y: 767, r: 9, fx: true }, { f: 'p/ruins_cat', x: 114, y: 776, r: 16, fx: true }, { f: 'p/column_cat', x: 361, y: 781, r: 9 }, { f: 'p/statue_cat', x: 949, y: 784, r: 10 },
     { f: 'p/cairn_cat', x: 74, y: 790, r: 7 }, { f: 'p/grave', x: 399, y: 795, r: 8, fx: true }, { f: 'p/statue_cat', x: 1306, y: 796, r: 10 }, { f: 'p/cairn_cat', x: 803, y: 799, r: 7 },
     { f: 'p/grave', x: 236, y: 800, r: 8 }, { f: 'p/buddha', x: 1180, y: 800, r: 18, fx: true }, { f: 'p/column_cat', x: 1016, y: 804, r: 9 }, { f: 'p/column_cat', x: 695, y: 805, r: 9 },
     { f: 'p/grave', x: 270, y: 812, r: 8 }, { f: 'p/boulder_cat', x: 1075, y: 812, r: 11, fx: true }, { f: 'p/column_cat', x: 764, y: 814, r: 9 }, { f: 'p/thorn', x: 461, y: 815, r: 4 },

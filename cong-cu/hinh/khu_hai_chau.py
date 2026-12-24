@@ -208,6 +208,9 @@ def hc_van():
     k.rai([("dua", 3), ("peach", 2.4), ("banana", 1.2), ("boulder", 2), ("scholar_bien", 2), ("berry", 1.2), ("tea", 1), ("pine", 1), ("log", 0.6)], 150, 38, 9, nuoc=18)
     k.lop_nen(1.4, 0.10); k.manh(["#86ae66", "#7ca35e"], 0.62, "n2", dam=0.6); k.ve_duong(); k.ve_nuoc(50, "bien"); buoc_cau(k); k.ve_cau(); ngan_cat(k, 260)
     k.co(2600, 2000, k_xa_bo(k) > 66); k.bong_cay(["#f4b4c8", "#ffd6e0"], 0.24); k.vien_toi(0.24)
+    # Bí Cảnh Môn (T28): thêm sau cùng để không xê dịch vật đã rải
+    k.doi_bai("tru_6", 966, 330)
+    k.mo_cho(1238, 634); k.mo_cho(1180, 625, 30); k.mo_cho(1300, 636, 30); k.cong("bc_than_lau", 1238, 634, "bc_than_lau", "ra", need=dict(lenh="dao", realm=[1, 3])); k.dat("trai_ngoc", 1192, 614); k.dat("trai_ngoc", 1284, 614, fx=True)
     return k
 
 
@@ -390,6 +393,9 @@ def hc_dao():
         if p["f"] in ("lava", "vcamp"):
             k.quang(p["x"], p["y"], 60, "#ff8a3c", 0.26)
     k.vien_toi(0.34)
+    # Bí Cảnh Môn (T28): thêm sau cùng để không xê dịch vật đã rải
+    k.doi_bai("ho_2", 884, 402)
+    k.mo_cho(742, 238); k.mo_cho(742, 292, 46); k.cong("bc_cu_kinh", 742, 238, "bc_cu_kinh", "ra", need=dict(lenh="dao", realm=[1, 4])); k.dat("suon", 696, 218); k.dat("suon", 788, 218, fx=True)
     return k
 
 

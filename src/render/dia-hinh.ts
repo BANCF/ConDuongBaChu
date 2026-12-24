@@ -51,6 +51,13 @@ function drawQuicksand(b: TerrainTrap, T: number, still: boolean): void {
   gfx.ell(0, '#5a3a20', b.x, b.y, 5, 3.4, 0.5);
 }
 
+/** Hố cát nuốt người ở Sa Táng Địa Cung: xoáy nhanh hơn cát lún, viền đỏ để thấy mà tránh */
+function drawPit(b: TerrainTrap, T: number, still: boolean): void {
+  gfx.ell(0, '#6a4622', b.x, b.y, b.r * 0.96, b.r * TRAP_FLAT * 0.96, 0.3);
+  drawQuicksand(b, T * 2.2, still);
+  gfx.ring(0, '#e8703a', b.x, b.y, b.r, b.r * TRAP_FLAT, 2, still ? 0.6 : 0.5 + 0.2 * Math.sin(T * 3 + b.x));
+}
+
 function drawWhirl(b0: TerrainTrap, T: number, still: boolean): void {
   const b = { ...trapPos(b0), r: b0.r };
   gfx.ell(0, '#d8a860', b.x, b.y, b.r, b.r * TRAP_FLAT, 0.16);
@@ -138,7 +145,9 @@ export function drawTerrain(see: See, T: number, still: boolean): void {
     else drawFlame(b, T);
   }
   for (const b of game.bayTam ?? []) {
-    if (b.het > game.t) drawFlame(b, T);
+    if (b.het <= game.t) continue;
+    if (b.k === 'ho') drawPit(b, T, still);
+    else drawFlame(b, T);
   }
   if (z.tran && see(z.tran, 120)) {
     drawTran(z.tran, prog.tran.includes(z.id), T, still);

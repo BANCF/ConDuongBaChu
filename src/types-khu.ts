@@ -58,7 +58,7 @@ export interface ZoneGate {
 
 /** Một chỗ địa hình nguy hiểm, vòng dẹt theo mặt đất */
 export interface TerrainTrap extends Point {
-  k: 'doc' | 'lun' | 'loc' | 'lua';
+  k: 'doc' | 'lun' | 'loc' | 'lua' | 'ho' | 'trieu';
   r: number;
   /** đi qua đi lại quanh chỗ của nó, xa nhất chừng này theo ngang và dọc (lốc cát) */
   di?: [number, number];
@@ -80,6 +80,10 @@ export interface Zone {
   fog?: number;
   /** bí cảnh: khu riêng có giờ đếm, đợt quái, rương (T28) */
   instance?: boolean;
+  /** lòng hang, lòng đất: không có mặt nước lấp lánh, không có lá, tuyết, cánh hoa bay (T28) */
+  lang?: boolean;
+  /** sàn băng: lướt né xong còn trượt thêm một đoạn (T28, Băng Tinh Quật) */
+  truot?: boolean;
   /** Vấn Kiếp Đài: nơi đột phá đại cảnh giới (T03) */
   kiep?: boolean;
   /** khu phụ (T24): nhãn cổng dẫn tới khu này nhường chỗ trên bản đồ nhỏ như Bí Cảnh Môn */

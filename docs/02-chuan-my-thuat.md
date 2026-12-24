@@ -13,7 +13,7 @@ Mục tiêu: nhìn ảnh chụp bất kỳ chỗ nào của game cũng thấy c�
 | Biểu tượng | 32 × 32 |
 | Nền vùng | 1536 × 1248, tối đa 200 màu, sinh bằng `cong-cu/hinh/tao-nen.py` |
 | Atlas ✔ | Rộng tối đa 2048, cao tối đa 4096 |
-| Tổng tài nguyên ✔ | Tải lúc mở game (`atlas.png`, `atlas.json`, `am-thanh/`, file nền lớn nhất, file thân lớn nhất) dưới 5 MB; mỗi file `nen/` dưới 1,2 MB; mỗi file `hinh/than/` dưới 400 KB; cả `public/assets/` dưới 20 MB |
+| Tổng tài nguyên ✔ | Tải lúc mở game (`atlas.png`, `atlas.json`, `am-thanh/`, file nền lớn nhất, file thân lớn nhất) dưới 5 MB; mỗi file `nen/` dưới 1,2 MB; mỗi file `hinh/than/` dưới 400 KB; cả `public/assets/` dưới 35 MB (nới từ 20 MB ngày 24/12/2026: thầy giao thế giới hoành tráng, mỗi đại lục hơn 5 khu; người chơi chỉ tải khu đang đứng và khu kế bên) |
 
 - Chỉ phóng số nguyên lần. Bản lớn cho chiêu hợp phải làm mịn bằng `s2x` trong công cụ đóng gói, không phóng thẳng khung nhỏ.
 - Bóng nằm dưới mọi thứ đứng trên đất. Vật xếp lớp theo toạ độ y của chân.

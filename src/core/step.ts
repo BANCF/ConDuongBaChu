@@ -7,7 +7,7 @@ import { boomFx, burstFx } from '../combat/fx';
 import { stepCharge } from '../combat/heavy-attacks';
 import { addSeal, stepSeals } from '../combat/seals';
 import { playSound } from './audio';
-import { BODY_Y } from './constants';
+import { BODY_Y, SLIDE_T, SLIDE_V } from './constants';
 import { dodging, endGame, hitArea, hitFoe, hurtHero } from './damage';
 import { stepDemo } from './demo';
 import { addFx, addSparks, setSkillCtx, shakeScreen } from './effects';
@@ -62,6 +62,7 @@ export function stepGame(dt: number) {
     'potionT',
     'flash',
     'shieldT',
+    'truotT',
   ]) {
     if (p[k] > 0) {
       p[k] -= dt;
@@ -144,13 +145,20 @@ export function stepGame(dt: number) {
           x: p.dash.x,
           y: p.dash.y,
         };
+        if (game.mode == 'world' && world.zone?.truot) {
+          p.truotT = SLIDE_T;
+          p.vx += Math.cos(p.dash.a) * SLIDE_V;
+          p.vy += Math.sin(p.dash.a) * SLIDE_V;
+        }
       }
       p.dash = null;
     }
   } else {
     walkTo(p, p.x + (m.x * sp + p.vx) * dt, p.y + (m.y * sp + p.vy) * dt);
-    p.vx *= 0.86;
-    p.vy *= 0.86;
+    // sàn băng: vừa lướt xong thì trôi thêm một đoạn rồi mới đứng lại (T28, Băng Tinh Quật)
+    const ice = (p.truotT ?? 0) > 0;
+    p.vx *= ice ? 0.955 : 0.86;
+    p.vy *= ice ? 0.955 : 0.86;
     if (p.moving && rand() < 0.12) {
       addSparks(p.x, p.y + 1, '#b8a98c', 1, 14, {
         up: 8,

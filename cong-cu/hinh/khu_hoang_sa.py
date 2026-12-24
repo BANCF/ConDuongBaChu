@@ -253,6 +253,8 @@ def hs_thanh():
     G = np.array([hx(c) for c in k.mau["g"]])
     k.a[m & k.dirt] = (k.a * 0.25 + G[np.clip((k.n3 * 4).astype(int), 0, 3)] * 0.75)[m & k.dirt]
     cat_lun(k); ve_tran(k); k.co(1500, 1200); k.bong_cay(None, 0.24); quang_lua(k, 0.14); den_chieu(k); k.vien_toi(0.4)
+    # Bí Cảnh Môn (T28): thêm sau cùng để không xê dịch vật đã rải
+    k.mo_cho(176, 750); k.cong("bc_sa_tang", 176, 750, "bc_sa_tang", "ra", need=dict(lenh="viem", realm=[1, 3])); k.dat("column_cat", 130, 730); k.dat("column_cat", 222, 730, fx=True)
     return k
 
 
@@ -338,6 +340,8 @@ def hs_thach():
         m = (u > 0) & (u < L) & (np.abs(v) < w * (1 - u / L * 0.45))
         k.a[m] *= 0.80
     k.vien_toi(0.3)
+    # Bí Cảnh Môn (T28): thêm sau cùng để không xê dịch vật đã rải
+    k.mo_cho(1072, 162); k.mo_cho(1075, 258, 66); k.cong("bc_hoa_linh", 1072, 162, "bc_hoa_linh", "ra", need=dict(lenh="viem", realm=[1, 4])); k.dat("lava", 1026, 142); k.dat("lava", 1118, 142, fx=True)
     return k
 
 

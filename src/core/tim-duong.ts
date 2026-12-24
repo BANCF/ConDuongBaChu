@@ -198,5 +198,13 @@ export function findPath(from: Point, to: Point): Point[] | null {
     out.pop();
     out.push({ x: to.x, y: to.y });
   }
-  return out.length ? out : [tail];
+  if (!out.length) {
+    return [tail];
+  }
+  // đứng sát vách thì lùi ra giữa ô trước, đi thẳng ngay sẽ quệt vào góc
+  const here = cellOf(g, from);
+  if (g.bad[here.r * g.cols + here.c] || !clear(g, from, out[0])) {
+    out.unshift(raw[0]);
+  }
+  return out;
 }

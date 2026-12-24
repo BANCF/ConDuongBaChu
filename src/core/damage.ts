@@ -21,6 +21,7 @@ import { build, game } from './state';
 import { currentRegion, world } from './world';
 import { ELEMENTS, REACTIONS } from '../data/elements';
 import { REGIONS } from '../data/regions';
+import { WEAK_BONUS } from '../data/bi-canh-moi';
 import { HIT_VFX_GAP } from '../data/vfx';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import { firePowers } from '../skills/than-thong';
@@ -72,6 +73,12 @@ export function applyDamage(e: Foe, d: number, c = '#fff', big?: boolean) {
     game.texts[game.texts.length - 1].cr = 1;
   }
   if (e.k != 'coc' && e.hp <= 0) {
+    if (e.tach !== undefined) {
+      // Hỏa Linh cạn máu thì chưa chết hẳn mà tách thành đốm lửa (T28, bi-canh-trum.ts lo tiếp)
+      e.hp = 1;
+      e.tach = Math.max(1, e.tach);
+      return;
+    }
     killFoe(e);
   }
 }
@@ -87,7 +94,8 @@ export function killFoe(e: Foe) {
   onFoeKilled(e);
   const R = REGIONS[currentRegion()];
   const info = foeSpriteInfo(e);
-  const f = `${info.prefix}${info.sprite}/${b ? 4 : 5}`;
+  // quái vẽ bằng khung riêng thì tan ngay khung đó, còn lại có dáng gục
+  const f = info.artN ? `${info.art}/0` : (info.art ?? `${info.prefix}${info.sprite}/${info.big ? 4 : 5}`);
   const L = game.p.x < e.x;
   const x = e.x;
   const y = e.y;
@@ -100,6 +108,8 @@ export function killFoe(e: Foe) {
         fx: L,
         a: k < 0.5 ? 1 : 2 - 2 * k,
         lit: 1,
+        s: info.scale,
+        t: info.tint,
         fill: this.t < 0.08 ? '#ffffff' : undefined,
       });
     },
@@ -129,6 +139,9 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   let d = (a * co * a) / (a + e.df * (1 - pen));
   if (e.loai === 'bach_ho' && (e.pillarStun ?? 0) > 0) {
     d *= BACH_HO_PILLAR_BONUS;
+  }
+  if ((e.yeuT ?? 0) > 0) {
+    d *= WEAK_BONUS;
   }
   const cr = o.crit || rand() < p.crit + (el == 'loi' ? 0.08 : 0);
   if (cr) {

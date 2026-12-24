@@ -1,5 +1,6 @@
 // Dữ liệu bí cảnh (T28, docs/32): cửa ở khu nào, giờ đếm, các đợt quái, trùm cuối, phần thưởng.
 import type { FoeKind, RegionId, ZoneId } from '../types';
+import { SECRETS_MOI } from './bi-canh-moi';
 
 export interface SecretSpawn {
   k: FoeKind;
@@ -8,6 +9,28 @@ export interface SecretSpawn {
   realm: number;
   stage: number;
 }
+
+interface Oval {
+  x: number;
+  y: number;
+  rx: number;
+  ry: number;
+}
+
+/** Luật riêng của từng bí cảnh (T28, docs/32) */
+export type SecretRule =
+  /** hái đủ linh quả thì cửa dây leo mở, bước vào sân thì trùm thức dậy */
+  | { k: 'qua'; at: [number, number][]; san: Oval; cua: string }
+  /** trụ tới hết giờ: mấy giây ra một lượt, tối đa mấy con, tốc và công theo từng phút */
+  | { k: 'trang'; moi: number; tran: number; toc: number[]; cong: number[] }
+  /** hố cát lún [x, y, bán kính], phiến đá giẫm vào thì hố lặng `tat` giây rồi phiến nghỉ `nghi` giây */
+  | { k: 'cat'; ho: [number, number, number][]; phien: [number, number][]; tat: number; nghi: number }
+  /** khe lửa ngang và dọc trong sân: mấy giây một nhịp, báo trước, số khe (thường, có trùm), mất mấy phần sinh lực */
+  | { k: 'lua'; ngang: number[]; doc: number[]; san: Oval; moi: number; bao: number; so: [number, number]; dau: number }
+  /** nước dâng thu vòng an toàn từ `tu` về `den`; bọt khí mỗi `bot` giây, chạm thì hồi `hoi` */
+  | { k: 'trieu'; x: number; y: number; tu: number; den: number; bot: number; hoi: number }
+  /** sườn cá voi chắn đạn của quái; ba làn trùm lao từ đầu tới cuối hang */
+  | { k: 'xuong'; chan: string; lan: number[]; dau: number; cuoi: number };
 
 export interface SecretDef {
   id: string;
@@ -22,13 +45,16 @@ export interface SecretDef {
   /** điểm quái hiện ra trong bí cảnh */
   spawnPts: [number, number][];
   waves: SecretSpawn[][];
-  boss: SecretSpawn;
+  /** trùm cuối; Huyết Nguyệt Lâm không có trùm, chỉ cần trụ tới hết giờ */
+  boss?: SecretSpawn;
   /** chỗ trùm hiện, mặc định giữa sân (480, 330) */
   bossAt?: [number, number];
   /** dòng nhắc dưới tên trùm khi trùm hiện */
   bossHint: string;
   /** kiếm bia (Tuyết Vực Kiếm Trủng): phá mỗi bia gọi đợt kế tiếp quanh bia đó, thay cho đợt tự tới */
   steles?: { loai: string; realm: number; stage: number; at: [number, number][] };
+  /** luật riêng, bỏ trống thì đánh hết đợt rồi tới trùm */
+  luat?: SecretRule;
   /** số món T02 trong rương */
   reward: [number, number];
 }
@@ -109,6 +135,7 @@ export const SECRETS: Record<string, SecretDef> = {
     bossHint: 'Kiếm phóng theo vạch đỏ, bước ra khỏi vạch',
     reward: [5, 7],
   },
+  ...SECRETS_MOI,
 };
 
 /** Giây nghỉ giữa hai đợt */

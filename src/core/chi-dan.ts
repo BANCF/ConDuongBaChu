@@ -1,4 +1,5 @@
 // Dòng chỉ dẫn dưới thanh máu (T30): luôn nói người chơi nên làm gì tiếp, xếp theo việc gấp nhất.
+import { SECRETS } from '../data/bi-canh';
 import { ARTS } from '../data/cong-phap';
 import { MASTERY_TIERS } from '../data/cong-phap';
 import { SKILLS } from '../data/skills';
@@ -17,7 +18,15 @@ import { isMeditating } from './thien';
 import { kiepDeny, nextRealmName } from './thien-kiep';
 import { isBookSkill, masteryInfo, skillNeedTier, skillOpen } from './vu-ky';
 import { homeName, keeperOf } from './vai-tro';
-import { currentRegion, world } from './world';
+import { currentRegion, getZone, world } from './world';
+
+/** Tên khu có Bí Cảnh Môn mà nhân vật vào được, ưu tiên nơi khó nhất vừa sức; đại lục đang đứng chưa có thì null */
+function secretDoorName(): string | null {
+  const r = currentRegion();
+  const open = Object.values(SECRETS).filter((d) => d.region == r && d.band[0] <= prog.realm && d.band[1] <= prog.stage);
+  const d = open.sort((a, b) => b.band[1] - a.band[1])[0];
+  return d ? (getZone(d.from)?.name ?? null) : null;
+}
 
 /** Câu chỉ dẫn hiện tại, hoặc null. touch: máy cảm ứng thì nói nút thay cho phím. urgent: đã có dòng theo dõi nhiệm vụ, chỉ nói chuyện gấp. */
 export function guideText(touch: boolean, urgent = false): string | null {
@@ -49,7 +58,10 @@ export function guideText(touch: boolean, urgent = false): string | null {
     return `Đủ ${ITEM_NAMES[MACH_ITEM[path]]} luyện mạch: ngồi thiền rồi chọn mạch`;
   }
   if (lenhCount(currentRegion()) > 0 && prog.stage >= 2) {
-    return 'Có Bí cảnh lệnh: tới Bí Cảnh Môn ở Tuyết Nguyên (dấu trên bản đồ)';
+    const at = secretDoorName();
+    if (at) {
+      return `Có Bí cảnh lệnh: tới Bí Cảnh Môn ở ${at} (dấu trên bản đồ)`;
+    }
   }
   const junk = junkValue();
   if (junk >= 10 && world.zone?.npcs?.some((n) => n.id == keeperOf('bao').id)) {

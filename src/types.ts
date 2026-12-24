@@ -45,6 +45,10 @@ export interface QuaiSpec {
   scale?: number;
   /** vẽ bằng một khung hình đơn thay cho bộ khung m/ (vd: kiếm bia 'p/stele', kiếm hồn 'fly') */
   art?: string;
+  /** art có mấy khung (art/0, art/1, ...): 0 và 1 đứng thở, 2 lấy đà, 3 ra đòn (trùm bí cảnh T28) */
+  artN?: number;
+  /** mượn bộ khung linh thú b/ tuy không phải trùm thế giới (Ảnh Long) */
+  khungB?: boolean;
   /** khung đơn xoay theo hướng lao (phi kiếm) */
   aim?: boolean;
 }
@@ -172,6 +176,8 @@ export interface Hero extends Point {
   swing: Swing | null;
   dash: Dash | null;
   dodgeT: number;
+  /** còn trôi trên sàn băng bao lâu sau khi lướt (T28) */
+  truotT?: number;
   /** cửa sổ ra đòn sau lướt */
   after: number;
   from?: Point;
@@ -303,6 +309,20 @@ export interface Foe extends Point {
   /** linh thú đang lặn mất dạng, đang quay xoáy hút (giây còn lại, T24) */
   hideT?: number;
   pullT?: number;
+  /** trùm bí cảnh (T28): khung đang diễn và còn bao lâu, độ rõ (1 là rõ hẳn), độ cao khi nhảy (điểm ảnh) */
+  pose?: number;
+  poseT?: number;
+  mo?: number;
+  cao?: number;
+  /** trùm đang ở lượt nào của mình, còn bao lâu; giờ gọi thêm quái; đang hở sườn (nhận thêm sát thương) */
+  pha?: string;
+  phaT?: number;
+  /** chỗ đất đứng được gần nhất, để không kẹt trong vách */
+  dat?: Point;
+  goiT?: number;
+  yeuT?: number;
+  /** Hỏa Linh: 0 còn tách được, 1 vừa bị đánh cạn, 2 đang tách thành đốm lửa */
+  tach?: number;
 }
 
 /** Mục tiêu có thể là quái thật hoặc một điểm trước mặt (none = 1) */
@@ -485,6 +505,8 @@ export interface GameState {
   trap?: { k: TerrainTrap['k']; t: number } | null;
   trapTold?: Partial<Record<TerrainTrap['k'], boolean>>;
   bayTam?: (TerrainTrap & { het: number })[];
+  /** nước dâng ở Thận Lâu Hải Cung (T28): ngoài vòng này là nước xiết */
+  trieu?: { x: number; y: number; r: number } | null;
   /** lúc trận vừa được kích hoạt, để vẽ sáng bừng */
   tranLit?: number;
   /** mốc thời gian giao chiến gần nhất để tính hồi sinh lực ngoài trận */

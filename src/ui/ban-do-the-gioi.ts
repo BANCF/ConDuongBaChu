@@ -15,7 +15,14 @@ import { QUAI } from '../data/quai';
 import type { RegionId, TerrainTrap, Zone, ZoneId } from '../types';
 
 const JOBS: Record<NpcJob, string> = { ren: 'Lò rèn', sach: 'Tàng Kinh Các', bao: 'Đa Bảo Các' };
-const TRAPS: Record<TerrainTrap['k'], string> = { doc: 'vũng độc', lun: 'cát lún', loc: 'lốc cát', lua: 'đất cháy' };
+const TRAPS: Record<TerrainTrap['k'], string> = {
+  doc: 'vũng độc',
+  lun: 'cát lún',
+  loc: 'lốc cát',
+  lua: 'đất cháy',
+  ho: 'hố cát',
+  trieu: 'nước dâng',
+};
 
 let picked: ZoneId | null = null;
 let lastKey = '';

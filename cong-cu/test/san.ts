@@ -17,7 +17,8 @@ export const ELEMENTS_ALL: ElementId[] = ['kim', 'moc', 'thuy', 'hoa', 'tho', 'b
 Object.assign(ATLAS, JSON.parse(readFileSync(`${ROOT}public/assets/hinh/atlas.json`, 'utf8')));
 readVfx(readFileSync(`${ROOT}public/assets/hinh/vfx.json`, 'utf8'));
 for (const r of REGION_IDS) WATER_MASK[r] = new Uint8Array(readFileSync(`${ROOT}public/assets/nen/${r}.nuoc.bin`));
-for (const z of ['bt_thon', 'bt_nguyen', 'bt_dong', 'bc_bang_tinh']) {
+const HANG = ['bc_bang_tinh', 'bc_van_dang', 'bc_huyet_nguyet', 'bc_sa_tang', 'bc_hoa_linh', 'bc_than_lau', 'bc_cu_kinh'];
+for (const z of ['bt_thon', 'bt_nguyen', 'bt_dong', ...HANG]) {
   WATER_MASK[z] = new Uint8Array(readFileSync(`${ROOT}public/assets/nen/${z}.nuoc.bin`));
 }
 

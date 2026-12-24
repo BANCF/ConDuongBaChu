@@ -102,10 +102,10 @@ describe('tài nguyên', () => {
     const startupTotal = sizeOf('hinh/atlas.png') + sizeOf('hinh/atlas.json') + soundsTotal + maxNen + maxThan;
     expect(startupTotal, 'tải lúc mở game').toBeLessThan(5e6);
 
-    // Cả thư mục public/assets/ dưới 20 MB
+    // Cả thư mục public/assets/ dưới 35 MB (T28: 8 bí cảnh, 20 khu; người chơi chỉ tải khu đang đứng và khu kế bên)
     const allAssets = walkFiles('');
     const totalAll = allAssets.reduce((a, f) => a + sizeOf(f), 0);
-    expect(totalAll, 'tổng public/assets/').toBeLessThan(20e6);
+    expect(totalAll, 'tổng public/assets/').toBeLessThan(35e6);
 
     // Atlas rộng tối đa 2048, cao tối đa 4096
     const png = readFileSync(join(dir, 'hinh/atlas.png'));

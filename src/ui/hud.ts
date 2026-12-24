@@ -1,7 +1,7 @@
 // Thanh máu, linh lực, khí ấn và hàng nút chiêu.
 import { SEAL_MAX, sealCount } from '../combat/seals';
 import { danDienCap, expNeed, prog } from '../core/progress';
-import { secretStatus } from '../core/bi-canh';
+import { secretBossHp, secretStatus } from '../core/bi-canh';
 import { kiepStatus } from '../core/thien-kiep';
 import { wakeAudio } from '../core/audio';
 import { spareHeal } from '../core/dan-duoc';
@@ -146,6 +146,10 @@ export function drawHud() {
   sb.hidden = !st;
   if (st) {
     setText(sb, st);
+    // trùm bí cảnh: vạch máu chạy dưới dòng chữ
+    const hp = secretBossHp();
+    sb.classList.toggle('trum', hp !== null);
+    sb.style.setProperty('--mau', String(hp ?? 0));
   }
   setText($('#hp u'), Math.min(Math.round(p.max), Math.ceil(p.hp)) + ' / ' + Math.round(p.max));
   setText($('#mp u'), Math.floor(p.mp) + ' / 100');

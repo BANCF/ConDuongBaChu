@@ -1,14 +1,14 @@
 // Vẽ một khung: camera, cảnh, nhân vật, dân làng, thú, hiệu ứng và không khí của vùng.
 import { isNarrow, reducedMotion } from '../core/env';
 import { drawThien } from '../core/thien';
-import { drawSecret } from '../core/bi-canh';
 import { clamp, rand } from '../core/math';
-import { GATE_R, GATE_STAND_T, checkGateNeed } from '../core/packs';
+import { GATE_R, checkGateNeed, gateStandT } from '../core/packs';
 import { game, running } from '../core/state';
 import { currentRegion, world } from '../core/world';
 import { REGIONS } from '../data/regions';
 import type { SpriteOptions } from '../types';
 import { drawAura } from './aura';
+import { drawSecret } from './bi-canh';
 import { updateAndDrawZonePeople } from './dan-lang';
 import { drawFoe } from './foes';
 import { drawHero } from './hero';
@@ -239,8 +239,8 @@ export function drawFrame() {
   };
 
   // nước lấp lánh, dung nham sáng
-  // Vấn Kiếp Đài nằm trên mây, không có mặt nước
-  const onCloud = game.mode === 'world' && !!world.zone?.kiep;
+  // Vấn Kiếp Đài nằm trên mây, bí cảnh nằm trong lòng hang: không có mặt nước, không có lá hay tuyết bay của vùng
+  const onCloud = game.mode === 'world' && (!!world.zone?.kiep || !!world.zone?.lang);
   for (let i = onCloud ? world.sp.length : 0; i < world.sp.length; i++) {
     const [a, b, ph, w] = world.sp[i];
     const q = Math.sin(RT * 1.6 + ph * 7);
@@ -339,7 +339,7 @@ export function drawFrame() {
       gfx.ring(0, col, g.x, g.y, GATE_R, GATE_R * 0.68, 2, locked ? 0.55 : 0.85 * pulse);
       gfx.light(g.x, g.y - 6, 50, locked ? 0xd98a4e : 0x7ae3ff, darkZone ? 1.4 : snowWorld ? 0.22 : 0.7);
       if (tr && tr.gateId === g.id && tr.standT > 0) {
-        const kk = clamp(tr.standT / GATE_STAND_T, 0, 1);
+        const kk = clamp(tr.standT / gateStandT(), 0, 1);
         gfx.ell(0, '#c8f8ff', g.x, g.y, GATE_R * kk, GATE_R * 0.68 * kk, 0.38);
       }
     }
@@ -348,6 +348,9 @@ export function drawFrame() {
   drawTerrain(see, RT, reducedMotion);
   drawQuestGround(see, RT);
   drawKiep(see, RT, dtFrame);
+  if (game.mode === 'world') {
+    drawSecret(see, RT, dtFrame);
+  }
 
   // Vẽ cảnh vật trong khung và gom ứng viên đèn động để lấy tối đa 22 cái gần khung nhất
   let candCount = 0;
@@ -526,7 +529,6 @@ export function drawFrame() {
     }
   }
   if (!game.hideP) {
-    drawSecret();
     drawThien();
     drawAura(p);
     drawHero(p);

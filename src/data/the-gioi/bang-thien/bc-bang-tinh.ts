@@ -6,6 +6,7 @@ export const BC_BANG_TINH: Zone = {
   name: 'Băng Tinh Quật',
   region: 'tuyet',
   instance: true,
+  truot: true,
   w: 960,
   h: 720,
   amb: 0x7894c4,

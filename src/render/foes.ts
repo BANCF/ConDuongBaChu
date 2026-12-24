@@ -10,7 +10,8 @@ import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from '
 export function drawFoe(e: Foe) {
   const T = game.t;
   const st = e.stun > 0 || e.frozen > 0;
-  const L = game.p.x < e.x;
+  // cá voi đang lao thì quay mặt theo hướng lao, còn lại quái nhìn về phía người
+  const L = e.pha && e.pha !== 'ruot' && e.loai === 'cot_kinh' ? Math.cos(e.a ?? 0) < 0 : game.p.x < e.x;
   if (e.k == 'coc') {
     drawSprite('sh', e.x, e.y, {
       d: 20,
@@ -31,16 +32,23 @@ export function drawFoe(e: Foe) {
     gfx.ring(0, '#a8f0e0', e.x, e.y, 20 + 46 * k, (20 + 46 * k) * 0.68, 2, 0.6 * (1 - k));
     return;
   }
-  const B0 = e.k == 'boss';
+  const mo = e.mo ?? 1;
+  if (mo < 0.02) {
+    return;
+  }
+  const info = foeSpriteInfo(e);
+  // khung linh thú b/ có bốn dáng riêng, trùm bí cảnh mượn khung này thì theo dáng đang diễn (T28)
+  const B0 = info.big;
   const beast = B0 && e.fightGen !== undefined;
   const R = REGIONS[currentRegion()];
-  const info = foeSpriteInfo(e);
   const f = info.sprite;
   const bornDur = e.bornDur || 0.6;
   const born = e.born > 0 ? Math.max(0, Math.min(1, 1 - e.born / bornDur)) : 1;
   let i;
   let z = 0;
-  if (B0) {
+  if (B0 && e.k != 'boss') {
+    i = e.pose == 3 ? 2 : e.pose == 2 ? 1 : 0;
+  } else if (B0) {
     i = e.stun > 0 ? 3 : e.st == 'win' || e.st == 'aim' ? 1 : e.st == 'run' || e.strikeT > 0 ? 2 : 0;
   } else {
     i = st ? 4 : e.st == 'win' ? 2 : e.st == 'run' || e.strikeT > 0 ? 3 : Math.floor(e.ph * 6) % 2;
@@ -62,15 +70,17 @@ export function drawFoe(e: Foe) {
     // Con chờ ngoài nhóm 8 nhún gầm gừ
     z += Math.abs(Math.sin(e.ph * 6)) * 2.5;
   }
+  // trùm nhảy lên cao: bóng ở lại dưới đất, nhỏ dần
+  z += e.cao ?? 0;
   drawSprite('sh', e.x, e.y, {
     d: 20,
-    a: 0.42 * born,
+    a: 0.42 * born * mo,
     s: info.shadowS,
     sy: B0 ? info.shadowS * 0.85 : info.shadowS,
   });
   const o: SpriteOptions = {
     fx: info.aim ? 0 : L,
-    a: born,
+    a: born * mo,
     z,
     lit: 1,
     s: info.scale,
@@ -81,7 +91,7 @@ export function drawFoe(e: Foe) {
     o.t = '#4a4642';
     o.scr = 1;
     o.lit = 0;
-  } else if ((e.invulnT ?? 0) > 0) {
+  } else if ((e.invulnT ?? 0) > 0 && mo > 0.9) {
     o.t = Math.floor(T * 14) % 2 ? '#c8f8ff' : '#8fd8ff';
   } else if ((e.st == 'win' || e.st == 'aim') && Math.floor(e.t * 13) % 2) {
     // linh thú chớp hồng nhạt để vẫn ra màu lông màu vảy
@@ -103,7 +113,12 @@ export function drawFoe(e: Foe) {
       o.z = (o.z ?? 0) + 12;
       gfx.glow(e.x, e.y - 18 - z, 12, '#b8d0f0', 0.3 * born);
     }
-    drawSprite(info.art, e.x, e.y + 2, o);
+    if (info.artN) {
+      const f2 = !st && (e.pose ?? 0) >= 2 ? e.pose! : Math.floor(T * 2.6 + e.ph) % 2;
+      drawSprite(`${info.art}/${Math.min(f2, info.artN - 1)}`, e.x, e.y + 2, o);
+    } else {
+      drawSprite(info.art, e.x, e.y + 2, o);
+    }
   } else {
     drawSprite(info.prefix + f + '/' + i, e.x, e.y + (B0 ? 6 : 2), o);
   }
@@ -120,7 +135,7 @@ export function drawFoe(e: Foe) {
     }
     gfx.light(e.x, e.y - 30, 90, '#b4c4ec', 0.8);
   }
-  if ((e.invulnT ?? 0) > 0) {
+  if ((e.invulnT ?? 0) > 0 && mo > 0.9) {
     gfx.ring(0, '#b2eef6', e.x, e.y, e.r + 14, (e.r + 14) * 0.72, 2.5, 0.75);
   }
   if (B0) {
@@ -157,7 +172,7 @@ export function drawFoe(e: Foe) {
     gfx.glow(e.x, e.y, 12, '#ff7a2c', 0.35, 12);
   }
   drawFoeMarks(e, H + z / UNIT);
-  if (!B0 && (e.hp < e.max || info.elite)) {
+  if (e.k != 'boss' && (e.hp < e.max || info.elite)) {
     const barW = info.elite ? 38 : 26;
     const half = Math.round(barW / 2);
     gTop.fillStyle(0x140f1e, 0.9);

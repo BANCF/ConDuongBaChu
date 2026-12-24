@@ -257,6 +257,8 @@ def un_truc():
     v = np.clip(np.sin((k.xx + k.yy * 0.55) / 96 + k.n1 * 5) - 0.72, 0, 1) * 3.2 * np.clip(k.n1 * 2 - 0.5, 0, 1)
     k.a += v[..., None] * hx("#d8e08a") * 0.085
     k.vien_toi(0.30)
+    # Bí Cảnh Môn (T28): thêm sau cùng để không xê dịch vật đã rải
+    k.mo_cho(260, 666); k.cong("bc_van_dang", 260, 666, "bc_van_dang", "ra", need=dict(lenh="truc", realm=[1, 2])); k.dat("column_reu", 214, 646); k.dat("column_reu", 306, 646, fx=True)
     return k
 
 
@@ -392,6 +394,8 @@ def un_chieu():
         m = (np.abs(k.n3 - 0.5) < 0.012) & (d < 0.9)
         k.a[m] = hx("#b98ae0")
     k.ve_cau(); k.co(4200, 1500); k.bong_cay(["#4e4a30", "#5f5836"], 0.36); quang_den(k, 0.25); k.vien_toi(0.5)
+    # Bí Cảnh Môn (T28): thêm sau cùng để không xê dịch vật đã rải
+    k.mo_cho(932, 150); k.cong("bc_huyet_nguyet", 932, 150, "bc_huyet_nguyet", "ra", need=dict(lenh="truc", realm=[1, 4])); k.dat("grave", 886, 130); k.dat("grave", 978, 130, fx=True)
     return k
 
 

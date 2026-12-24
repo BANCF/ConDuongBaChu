@@ -1,6 +1,6 @@
 // Bot tự làm trọn chương đầu từ lúc trắng tay (T14, docs/28): đi bộ thật theo dòng theo dõi, đánh thật, nhặt thật, trả việc thật.
 // Bot không lạc, không đứng ngắm, nên người mới chậm hơn bot khoảng 2 tới 3 lần: 15 tới 40 phút của bot là 60 tới 90 phút của người.
-// In bảng phút từng việc. CHUONG=tuyet,truc đo riêng vài đại lục; DU=1 đo đủ 3 xuất thân × 3 đại đạo ở Băng Thiên.
+// In bảng phút từng việc. CHUONG=tuyet,truc đo riêng vài đại lục; DU=1 đo đủ 3 xuất thân × 3 đại đạo ở Băng Thiên, CA=4 đo riêng ca thứ 4 trong bảng.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -232,7 +232,8 @@ function play(reg: RegionId, org: OriginId, path: PathId[], w: WeaponId, n: numb
         const e = near(alive.filter((e: any) => dist(e, t.way!) < 40));
         if (e) fight(e);
         else walk(t.way);
-      } else if (dist(p, t.way) > (same && (!t.g || t.g.t == 'talk') ? 30 : 6)) {
+      } else if ((!same && game.travel?.lockGateId) || dist(p, t.way) > (same && (!t.g || t.g.t == 'talk') ? 30 : 6)) {
+        // vừa bị đẩy ra đúng giữa vòng cổng mà muốn vào lại: đứng yên thì cổng không mở, phải bước ra đã
         walk(t.way);
       } else if (same) {
         const npc = world.zone!.npcs.find((k) => dist(k, t.way!) < 2);
@@ -274,11 +275,13 @@ const CASES: Case[] = process.env.DU
 describe('chương đầu', () => {
   afterAll(() => setProgress(defaultProgress()));
   it('bot trắng tay làm hết chương của đại lục mình trong 15 tới 40 phút, không kẹt, không cày thêm quá 6 phút', () => {
-    const rows = CASES.filter((c) => LANDS.includes(c[0])).map(([reg, org, path, w, upTo], k) => ({
-      upTo,
-      ten: `${reg} ${org}/${path} ${w}`,
-      r: play(reg, org, path, w, 900 + k, upTo),
-    }));
+    const rows = CASES.filter((c, i) => LANDS.includes(c[0]) && (!process.env.CA || +process.env.CA == i)).map(
+      ([reg, org, path, w, upTo], k) => ({
+        upTo,
+        ten: `${reg} ${org}/${path} ${w}`,
+        r: play(reg, org, path, w, 900 + (process.env.CA ? +process.env.CA : k), upTo),
+      }),
+    );
     console.table(
       rows.map(({ ten, r }) => ({
         ten,

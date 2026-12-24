@@ -45,7 +45,7 @@ function ensureMasks() {
 }
 
 describe('T20 đợt 3: dữ liệu quái mới, hình trong atlas và hàm đếm nhiệm vụ', () => {
-  it('src/data/quai.ts đủ 19 loại (Băng Tinh Thủ Vệ của T28, quái Hàn Vụ Lâm, Kiếm Trủng và U Nguyên của T24), đủ khung trong atlas và lấy đúng tên + hình ưu tiên theo loai', () => {
+  it('src/data/quai.ts đủ các loại (bốn đại lục của T24, quái và trùm tám bí cảnh của T28), đủ khung trong atlas và lấy đúng tên + hình ưu tiên theo loai', () => {
     const keys = [
       'tuyet_vien',
       'u_hon',
@@ -77,17 +77,33 @@ describe('T20 đợt 3: dữ liệu quái mới, hình trong atlas và hàm đ�
       'dung_nham',
       'hoa_ho',
       'huyen_vu',
+      'dang_yeu',
+      'huyet_lang',
+      'huyet_hon',
+      'thi_vuong',
+      'hoa_linh',
+      'dom_lua',
+      'ngoc_ve',
+      'anh_long',
+      'cot_binh',
+      'cot_kinh',
     ];
     expect(Object.keys(QUAI).sort()).toEqual([...keys].sort());
 
     for (const id of keys) {
       const q = QUAI[id];
       expect(q.tv, `${id} có tu vi tv`).toBeGreaterThan(0);
-      if (q.art) {
+      if (q.artN) {
+        // trùm bí cảnh tự vẽ: đủ bốn dáng đứng, thở, lấy đà, ra đòn
+        expect(q.artN).toBe(4);
+        for (let i = 0; i < q.artN; i++) {
+          expect(ATLAS[`${q.art}/${i}`], `${id} khung ${i}`).toBeDefined();
+        }
+      } else if (q.art) {
         // vẽ bằng một khung đơn (kiếm bia, phi kiếm): khung đó phải có trong atlas
         expect(ATLAS[q.art], `${id} khung ${q.art}`).toBeDefined();
       } else {
-        const isBoss = q.base === 'boss';
+        const isBoss = q.base === 'boss' || !!q.khungB;
         const frames = isBoss ? 5 : 6;
         const prefix = isBoss ? 'b/' : 'm/';
         for (let i = 0; i < frames; i++) {

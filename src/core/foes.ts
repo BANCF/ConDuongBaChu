@@ -50,7 +50,7 @@ export function foeSpriteInfo(e: { k: FoeKind; loai?: string }, regionId: Region
   if (e.loai && QUAI[e.loai]) {
     const q = QUAI[e.loai];
     return {
-      prefix: (isBoss ? 'b/' : 'm/') as 'b/' | 'm/',
+      prefix: (isBoss || q.khungB ? 'b/' : 'm/') as 'b/' | 'm/',
       sprite: q.sprite,
       shadowS: q.shadowS,
       headH: q.headH,
@@ -58,6 +58,8 @@ export function foeSpriteInfo(e: { k: FoeKind; loai?: string }, regionId: Region
       tint: q.tint,
       scale: q.scale ?? 1,
       art: q.art,
+      artN: q.artN ?? 0,
+      big: isBoss || !!q.khungB,
       aim: !!q.aim,
     };
   }
@@ -72,6 +74,8 @@ export function foeSpriteInfo(e: { k: FoeKind; loai?: string }, regionId: Region
     tint: undefined as string | undefined,
     scale: 1,
     art: undefined as string | undefined,
+    artN: 0,
+    big: isBoss,
     aim: false,
   };
 }
