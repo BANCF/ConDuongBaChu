@@ -63,7 +63,15 @@ for (const s of SCREENS) {
       const talk = page.locator('#bTalk');
       const box = page.locator('#thoai');
       const next = () => (s.touch ? page.locator('#thoaiHop').tap({ position: { x: 60, y: 60 } }) : page.keyboard.press('KeyE'));
-      const open = () => (s.touch ? talk.tap() : page.keyboard.press('KeyE'));
+      // máy chậm thì đồng hồ trong game đi chậm hơn: chờ hết khoảng nghỉ sau lần nói trước rồi mới bấm
+      const open = async () => {
+        await page.waitForFunction(() => {
+          const { game } = (window as any).T;
+          return !game.talk && game.t - (game.talkEnd ?? -9) > 0.6;
+        });
+        await (s.touch ? talk.tap() : page.keyboard.press('KeyE'));
+        await expect(box).toBeVisible();
+      };
       const skip = async () => {
         if (s.touch) await page.locator('#bThoaiBo').tap();
         else await page.keyboard.press('Escape');
