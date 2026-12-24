@@ -14,26 +14,8 @@ import { ELEMENTS } from '../data/elements';
 import { heroFrame, heroPose } from '../render/hero-pose';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import { fallFx, foesIn, threadFx } from './shared';
-
-/** Chuyện vừa xảy ra: quái liên quan, chỗ và góc */
-export interface PowerCtx {
-  e?: Foe;
-  x: number;
-  y: number;
-  a: number;
-  /** đã chạy mấy lần trong ván */
-  n: number;
-}
-
-export const color = (el: ElementId) => ELEMENTS[el].c;
-
-/** Đòn của thần thông: có hệ để cộng sát thương hệ, không để lại ấn, không kích phản ứng */
-const hurt = (e: Foe, v: number, el: ElementId | null, o: HitOptions = {}) => hitFoe(e, v, el, { noReact: 1, ...o });
-const area = (x: number, y: number, r: number, v: number, el: ElementId | null, o: HitOptions = {}) =>
-  hitArea(x, y, r, v, el, { noReact: 1, ...o });
-
-/** Đạn của thần thông, cũng không để lại ấn */
-const shot = (o: Partial<Shot>) => addShot({ noReact: 1, ...o });
+import { area, color, hurt, shot, type PowerCtx } from './than-thong-chung';
+import { BEAST_POWER } from './than-thong-linh-thu';
 
 /** Các quái gần một điểm nhất, tối đa n con */
 const closest = (q: Point, r: number, n: number) =>
@@ -443,62 +425,7 @@ export const POWER_RUN: Record<string, (v: number, q: PowerCtx) => boolean | voi
     playSound('break_pot', 1, 0.5);
   },
 
-  bach_ho(v, q) {
-    const p = game.p;
-    const x0 = p.x;
-    const y0 = p.y;
-    const left = Math.cos(q.a) < 0;
-    // bóng Bạch Hổ nhảy từ sau lưng tới trước mặt
-    addFx({
-      l: 0.5,
-      draw() {
-        const k = clamp(this.t / 0.34, 0, 1);
-        const d = -30 + 96 * k;
-        const a = Math.min(1, this.t * 12) * clamp((0.5 - this.t) * 6, 0, 1);
-        const x = x0 + Math.cos(q.a) * d;
-        const y = y0 + Math.sin(q.a) * d;
-        drawSprite(`b/bach_ho/${k < 0.75 ? 2 : 3}`, x, y + 8, {
-          fx: left,
-          s: 0.62,
-          z: Math.sin(k * Math.PI) * 26,
-          a: 0.78 * a,
-          t: '#ffdf8c',
-          d: DEPTH_TOP + 5,
-        });
-        // vệt khí kim kéo theo sau lưng hổ
-        for (const s of [-9, 0, 9]) {
-          const w = 34 * k;
-          gfx.line(
-            1,
-            '#ffd873',
-            x - Math.cos(q.a) * 16,
-            y - 20 + s,
-            x - Math.cos(q.a) * (16 + w),
-            y - 20 + s - Math.sin(q.a) * w,
-            2,
-            0.5 * a,
-          );
-        }
-        gfx.light(x, y - 10, 70, '#ffd873', 0.4 * a);
-      },
-    });
-    later(0.26, () => {
-      const c = { x: x0 + Math.cos(q.a) * 46, y: y0 + Math.sin(q.a) * 46 };
-      for (const [i, f] of [
-        [0, 1],
-        [1, -1],
-      ]) {
-        later(i * 0.07, () => {
-          clawFx(q.a, f, '#ffd873', { x: c.x - Math.cos(q.a) * 18, y: c.y - Math.sin(q.a) * 18 }, 22);
-          clawFx(q.a + 0.2 * f, f, '#ffffff', c, 12);
-        });
-      }
-      burstFx(c.x, c.y - BODY_Y, 34, 'kim');
-      area(c.x, c.y, 50, v, 'kim', { a: q.a, knockback: 130, stun: 0.25 });
-      shakeScreen(5);
-    });
-    playSound('boss_roar', 1.5, 0.3);
-  },
+  ...BEAST_POWER,
 
   kiem_y(v, q) {
     const p = game.p;

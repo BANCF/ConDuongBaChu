@@ -161,7 +161,7 @@ export function addTinhThach(el: ElementId, n = 1) {
   emit('progress');
 }
 
-function dropMat(x: number, y: number, el: ElementId | null, n = 1) {
+export function dropMat(x: number, y: number, el: ElementId | null, n = 1) {
   const name = el ? `${TINH_THACH.n} ${ELEMENTS[el].n}` : YEU_COT.n;
   const c = el ? ELEMENTS[el].c : YEU_COT.c;
   dropThing({

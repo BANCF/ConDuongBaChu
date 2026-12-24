@@ -11,7 +11,7 @@ import { playSound } from '../core/audio';
 import { ARTS, MASTERY_TIERS } from '../data/cong-phap';
 import { ELEMENTS } from '../data/elements';
 import { SKILLS } from '../data/skills';
-import { NPCS } from '../data/the-gioi/nguoi';
+import { keeperOf } from '../core/vai-tro';
 import { TRAI_DAO_MUL, type GearStat } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
 import type { WeaponId } from '../types';
@@ -47,7 +47,7 @@ const coverOf = (i: ShopItem) => (i.type == 'art' ? artCover(i.id) : skillCover(
 
 function left(): string {
   const i = cur();
-  const me = NPCS.tomacthu;
+  const me = keeperOf('sach');
   const say = `<div class="s-loi"><span>${art(me.art, 3)}</span><p><b>${esc(me.name)}</b> <small>${esc(me.role)}</small><br>“Quyển nào cũng có thần thông riêng, vận vào là thấy. Chọn quyển hợp linh căn mà học, đừng tham.”</p></div>`;
   if (!i) {
     return `${say}<p class="s-trong">${build.wp.length ? 'Kệ này không còn gì để học.' : 'Có vũ khí rồi hãy quay lại xem sách chiêu.'}</p>`;

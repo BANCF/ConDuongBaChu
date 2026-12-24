@@ -1,5 +1,5 @@
 // Nói chuyện với người trong thôn: thợ rèn tặng món vũ khí đầu tiên (chỉ đường, bảng chọn, đánh thử),
-// có vũ khí rồi thì mở Lò rèn; Tô Mặc Thư mở Tàng Kinh Các (T31), Thiên Vạn Bảo mở Đa Bảo Các (T32).
+// có vũ khí rồi thì mở Lò rèn; người giữ sách mở Tàng Kinh Các (T31), người giữ kho mở Đa Bảo Các (T32), đại lục nào cũng có (T24).
 import { guideText } from '../core/chi-dan';
 import { playSound } from '../core/audio';
 import { $ } from '../core/env';
@@ -7,14 +7,16 @@ import { emit } from '../core/events';
 import { dist } from '../core/math';
 import { skillsOf } from '../core/rules';
 import { build, game, running, setRunning } from '../core/state';
+import { nearTran } from '../core/truyen-tong';
+import { homeName, keeperOf } from '../core/vai-tro';
 import { world } from '../core/world';
 import { WEAPON_ICON } from '../data/icons';
 import { SKILLS } from '../data/skills';
-import { NPCS } from '../data/the-gioi/nguoi';
+import type { NpcJob } from '../data/the-gioi/nguoi';
 import { SEAL_INFO, WEAPONS } from '../data/weapons';
 import { getNpcLivePosition } from '../render/dan-lang';
 import type { MinimapMarker, Point, WeaponId } from '../types';
-import { isBigMapOpen } from './ban-do';
+import { isBigMapOpen, openWorldMap } from './ban-do';
 import { openConfirmDialog } from './dialog';
 import { setText } from './hud';
 import { makeIcon } from './icons';
@@ -29,13 +31,12 @@ export interface SmithCallbacks {
   onEndTry: () => void;
 }
 
-const SMITH_ID = 'thachdainguu';
 const TALK_RANGE = 52;
 /** Người giữ chỗ và trang sách họ mở */
-const KEEPERS: Record<string, { page: PageId; label: string }> = {
-  [SMITH_ID]: { page: 'ren', label: 'Lò rèn' },
-  tomacthu: { page: 'tk', label: 'Tàng Kinh Các' },
-  thienvanbao: { page: 'db', label: 'Đa Bảo Các' },
+const KEEPERS: Record<NpcJob, { page: PageId; label: string }> = {
+  ren: { page: 'ren', label: 'Lò rèn' },
+  sach: { page: 'tk', label: 'Tàng Kinh Các' },
+  bao: { page: 'db', label: 'Đa Bảo Các' },
 };
 
 let callbacks: SmithCallbacks | null = null;
@@ -54,22 +55,26 @@ function spotOf(id: string): Point | null {
   const npc = world.zone?.npcs?.find((n) => n.id === id);
   return npc ? getNpcLivePosition(npc) : null;
 }
-const smithSpot = () => spotOf(SMITH_ID);
+const smithSpot = () => spotOf(keeperOf('ren').id);
 
 /** Người giữ chỗ đang đứng trong tầm nói chuyện, gần nhất trước */
-function nearKeeper(): { id: string; at: Point } | null {
+function nearKeeper(): { job: NpcJob; at: Point } | null {
   if (!game || game.mode !== 'world' || !build.wp.length || !running || game.travel?.fade || isBigMapOpen()) {
     return null;
   }
-  let best: { id: string; at: Point } | null = null;
-  for (const id of Object.keys(KEEPERS)) {
-    const at = spotOf(id);
+  let best: { job: NpcJob; at: Point } | null = null;
+  for (const job of Object.keys(KEEPERS) as NpcJob[]) {
+    const at = spotOf(keeperOf(job).id);
     if (at && dist(game.p, at) <= TALK_RANGE && (!best || dist(game.p, at) < dist(game.p, best.at))) {
-      best = { id, at };
+      best = { job, at };
     }
   }
   return best;
 }
+
+/** Đang đứng trong Truyền Tống Trận và rảnh tay để chọn nơi đến (T24) */
+const canTravel = (): boolean =>
+  !!game && game.mode === 'world' && running && !game.travel?.fade && !isBigMapOpen() && !isBookOpen() && nearTran();
 
 function canTalk(): boolean {
   const at = needsWeapon() && running && !game.travel?.fade && !isBigMapOpen() ? smithSpot() : null;
@@ -101,6 +106,9 @@ export function openSmith() {
     return;
   }
   setRunning(false);
+  const me = keeperOf('ren');
+  $('#smithTitle').textContent = me.name;
+  $('#smithRole').textContent = `${me.role}, ${homeName()}`;
   renderSmith();
   dlg().showModal();
   ($(picked ? '#w-' + picked : '#smithWeps button') as HTMLElement)?.focus();
@@ -130,9 +138,12 @@ export function talkAction(): boolean {
     if (isBookOpen()) {
       closeBook();
     } else {
-      openBook(KEEPERS[k.id].page);
+      openBook(KEEPERS[k.job].page);
     }
     return true;
+  }
+  if (canTravel()) {
+    return openWorldMap();
   }
   return false;
 }
@@ -180,17 +191,25 @@ export function drawSmith() {
     setText(goal, guide);
   }
   if (need) {
-    const { name } = NPCS[SMITH_ID];
+    const { name } = keeperOf('ren');
     setText(
       goal,
       smithSpot()
         ? `Tìm thợ rèn ${name} (dấu ! trên bản đồ) để nhận vũ khí`
-        : `Về Tuyết Khê Thôn tìm thợ rèn ${name} để nhận vũ khí`,
+        : `Về ${homeName()} tìm thợ rèn ${name} để nhận vũ khí`,
     );
   }
   const btn = $('#bTalk') as HTMLElement;
   const keeper = nearKeeper();
-  const label = trying ? 'Về chỗ thợ rèn' : canTalk() ? 'Nói chuyện' : keeper && !isBookOpen() ? KEEPERS[keeper.id].label : '';
+  const label = trying
+    ? 'Về chỗ thợ rèn'
+    : canTalk()
+      ? 'Nói chuyện'
+      : keeper && !isBookOpen()
+        ? KEEPERS[keeper.job].label
+        : canTravel()
+          ? 'Truyền tống'
+          : '';
   btn.hidden = !label;
   if (label) {
     setText(btn, document.body.classList.contains('touch') ? label : `${label} (E)`);
@@ -204,9 +223,6 @@ export function drawSmith() {
 export function initSmith(cb: SmithCallbacks) {
   callbacks = cb;
   const d = dlg();
-  const me = NPCS[SMITH_ID];
-  $('#smithTitle').textContent = me.name;
-  $('#smithRole').textContent = `${me.role}, Tuyết Khê Thôn`;
   $('#smithWeps').addEventListener('click', (e) => {
     const b = e.target.closest('[data-w]');
     if (!b) {

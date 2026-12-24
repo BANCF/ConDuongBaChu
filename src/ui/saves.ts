@@ -2,7 +2,7 @@
 import { $ } from '../core/env';
 import { ORIGINS, PATHS } from '../data/builds';
 import { REGIONS } from '../data/regions';
-import { BANG_THIEN_ZONES } from '../data/the-gioi/bang-thien/khu';
+import { ZONES } from '../data/the-gioi/dai-luc';
 import { WEAPONS } from '../data/weapons';
 import type { Account } from '../net/auth';
 import { MAX_IMPORT_BYTES, createNewSave, type SaveFile, type SlotId } from '../save/schema';
@@ -139,7 +139,7 @@ function slotCardHtml(state: SlotState, isActive: boolean): string {
       `<div class="slot-hero"><img src="${originFace(save.build.org)}" alt=""><div><b>${save.name ? safeText(save.name) : 'Chưa đặt tên'}</b><span>${orgName}, ${pathNames}</span></div></div>` +
       `<ul class="slot-meta">` +
       `<li>Quê: <b>${REGIONS[save.build.reg].dl}</b></li>` +
-      `<li>Đang ở: <b>${BANG_THIEN_ZONES[save.world.zone].name}</b></li>` +
+      `<li>Đang ở: <b>${ZONES[save.world.zone].name}</b></li>` +
       `<li>Vũ khí: ${weapons}</li>` +
       `<li>Thời gian chơi: <b>${formatPlayTime(save.playSeconds)}</b></li>` +
       `<li>Gần nhất: <b>${formatLastPlayed(save.updatedAt)}</b></li>` +

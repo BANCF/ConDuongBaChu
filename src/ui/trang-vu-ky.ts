@@ -1,4 +1,5 @@
 // Trang Vũ kỹ (T31): bên trái là ô chiêu của vũ khí đang xem và đường thuần thục, bên phải là kệ trúc giản.
+import { homeName, keeperOf } from '../core/vai-tro';
 import { isCommon, linkCode, linkPaths, linkSkill, skillElement, skillsOf } from '../core/rules';
 import { build, game } from '../core/state';
 import { prog } from '../core/progress';
@@ -51,7 +52,7 @@ function ladder(w: WeaponId): string {
 function left(): string {
   const w = cur();
   if (!w) {
-    return `<h3>Vũ khí</h3><p class="s-trong">Chưa có vũ khí. Tìm thợ rèn Thạch Đại Ngưu ở Tuyết Khê Thôn để nhận món đầu tiên, rồi hạ yêu thú để thuần thục và lĩnh ngộ chiêu.</p>`;
+    return `<h3>Vũ khí</h3><p class="s-trong">Chưa có vũ khí. Tìm thợ rèn ${keeperOf('ren').name} ở ${homeName()} để nhận món đầu tiên, rồi hạ yêu thú để thuần thục và lĩnh ngộ chiêu.</p>`;
   }
   const m = masteryInfo(w);
   const list = skillsOf(w);

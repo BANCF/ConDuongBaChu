@@ -40,6 +40,7 @@ from chung import (
 )
 import rong
 import ve_do
+import ve_vat
 
 _ap = argparse.ArgumentParser(description="Đóng gói atlas từ Jade Pass")
 _ap.add_argument("--ra", default=None, help="Thư mục xuất atlas.png và atlas.json")
@@ -181,6 +182,11 @@ for i, c in enumerate(cells(L("wild/bard3.png"), 64, 64)[0]):
 for i, c in enumerate(cells(L("wild/lords2.png"), 112, 112)[0]):
     im_bh = scale_pixel(c, 1.5)
     add(f"b/bach_ho/{i}", im_bh, 84, 159)
+
+# Ba linh thú còn lại của thế giới (T24, docs/40): cùng cách phóng, giữ nguyên bản nhỏ cho chế độ luyện công
+for ten, tep in (("thuong_long", "lords0"), ("chu_tuoc", "lords1"), ("huyen_vu", "lords3")):
+    for i, c in enumerate(cells(L(f"wild/{tep}.png"), 112, 112)[0]):
+        add(f"b/{ten}/{i}", scale_pixel(c, 1.6), 90, 170)
 # ---- phép 8 hệ
 EL = {
     "kim": ("#f4d873", "#a8842c"),
@@ -412,6 +418,9 @@ for y in range(20):
         if ((x - 25.5) / 26) ** 2 + ((y - 9.5) / 10) ** 2 < 1:
             S[y, x] = (12, 16, 30, 255)
 add("sh", Image.fromarray(S), 26, 10)
+# cảnh vật ba đại lục mới (T24): cổ thụ, cột đá, thuyền, san hô, nhà lợp màu khác
+for n, im, ax, ay in ve_vat.sprites(L, hue_region, scale_pixel):
+    add(n, im, ax, ay)
 # ---- hư ảnh rồng, khí tức quanh nhân vật (tự vẽ, xem rong.py)
 for n, im, ax, ay in rong.sprites(EL):
     add(n, im, ax, ay)

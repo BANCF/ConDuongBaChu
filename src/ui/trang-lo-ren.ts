@@ -21,7 +21,7 @@ import { build } from '../core/state';
 import { gearDef, gearElBonus, gearLabel, gearMain, gearScore, pct1, statName } from '../core/trang-bi';
 import { ELEMENTS } from '../data/elements';
 import { PHAM } from '../data/pham-cap';
-import { NPCS } from '../data/the-gioi/nguoi';
+import { keeperOf } from '../core/vai-tro';
 import { GEAR_SLOTS, REN, TINH_THACH, YEU_COT, type GearSlot } from '../data/trang-bi';
 import type { ElementId } from '../types';
 import type { BookPage } from './sach';
@@ -138,7 +138,7 @@ function salvageBox(): string {
 }
 
 function left(): string {
-  const me = NPCS.thachdainguu;
+  const me = keeperOf('ren');
   const i = oneItem();
   const tabs = `<div class="s-loc">${JOBS.map(
     ([id, n]) =>

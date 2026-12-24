@@ -289,8 +289,11 @@ export interface Foe extends Point {
   summonedWolves?: boolean;
   /** sói được Bạch Hổ gọi thêm (xóa khi đặt lại trận) */
   summonedByBoss?: boolean;
-  /** thế hệ trận của Bạch Hổ để hủy hẹn giờ cũ khi đặt lại trận */
+  /** thế hệ trận của linh thú để hủy hẹn giờ cũ khi đặt lại trận hoặc đổi giai đoạn */
   fightGen?: number;
+  /** linh thú đang lặn mất dạng, đang quay xoáy hút (giây còn lại, T24) */
+  hideT?: number;
+  pullT?: number;
 }
 
 /** Mục tiêu có thể là quái thật hoặc một điểm trước mặt (none = 1) */
@@ -399,6 +402,8 @@ export interface TravelFade {
   /** mã cổng đối ứng ở khu đích; null thì đặt ở spawn khu */
   at: string | null;
   subtitle?: string;
+  /** chỗ đứng ở khu tới khi đi bằng Truyền Tống Trận */
+  pos?: Point;
 }
 
 export interface TravelState {
@@ -491,6 +496,11 @@ export interface GameState {
   zoneBanner?: ZoneBanner | null;
   /** câu thông báo khi cổng bị khóa bởi need hoặc lỗi tải khu */
   zoneNotice?: ZoneNotice | null;
+  /** đang giẫm địa hình nguy hiểm nào, còn bao lâu tới nhịp sau; loại nào đã nhắc rồi (T24) */
+  trap?: { k: TerrainTrap['k']; t: number } | null;
+  trapTold?: Partial<Record<TerrainTrap['k'], boolean>>;
+  /** lúc trận vừa được kích hoạt, để vẽ sáng bừng */
+  tranLit?: number;
   /** mốc thời gian giao chiến gần nhất để tính hồi sinh lực ngoài trận */
   lastCombatT?: number;
   /** mã khu sắp tới cần nạp trước ngầm */
@@ -587,6 +597,12 @@ export interface ZoneGate {
   need?: Need;
 }
 
+/** Một chỗ địa hình nguy hiểm, vòng dẹt theo mặt đất */
+export interface TerrainTrap extends Point {
+  k: 'doc' | 'lun' | 'loc' | 'lua';
+  r: number;
+}
+
 /** Dữ liệu tĩnh của một khu trong thế giới (xem docs/23-the-gioi.md) */
 export interface Zone {
   id: ZoneId;
@@ -607,6 +623,17 @@ export interface Zone {
   side?: boolean;
   /** vùng an toàn: quái không vào, không đánh nhau */
   safe?: { x: number; y: number; r: number };
+  /** cây đá sinh ở viền khu và cỏ hoa nhỏ rải trong khu; bỏ trống thì theo đại lục (T24) */
+  vien?: string[];
+  deco?: string[];
+  /** đường và sân vẽ trên nền: [nửa rộng, x0, y0, x1, y1, ...], không rải cỏ lên */
+  duong?: number[][];
+  /** địa hình nguy hiểm (T24, src/core/bay.ts): vũng độc, cát lún, lốc cát, vệt lửa */
+  bay?: TerrainTrap[];
+  /** hoa, lá, thuyền nổi trên mặt nước, không cản đường */
+  noi?: { f: string; x: number; y: number; fx?: boolean }[];
+  /** tâm Truyền Tống Trận (T24, src/core/truyen-tong.ts) */
+  tran?: Point;
   /** mặt cầu vẽ sẵn trên nền: không rải sỏi, cỏ, đá đè lên */
   bridges?: { x0: number; x1: number; y: number; r: number }[];
   /** chỗ hiện ra lần đầu */

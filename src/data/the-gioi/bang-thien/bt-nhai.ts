@@ -5,6 +5,7 @@ export const BT_NHAI: Zone = {
   id: 'bt_nhai',
   name: 'Bạch Hổ Nhai',
   region: 'tuyet',
+  vien: [],
   w: 1100,
   h: 900,
   spawn: { x: 550, y: 770 },

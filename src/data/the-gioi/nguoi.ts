@@ -1,4 +1,4 @@
-// Danh sách nhân vật có tên của Băng Thiên Đại Lục (đúng tên và hình ở docs/09-noi-dung-truyen.md).
+// Danh sách nhân vật có tên trong thế giới (đúng tên và hình ở docs/09-noi-dung-truyen.md).
 
 export interface NpcProfile {
   id: string;
@@ -7,7 +7,11 @@ export interface NpcProfile {
   /** Mã hình trong atlas ('n/0'..'n/16') */
   art: string;
   zone: string;
+  /** việc họ lo ở khu 1 mỗi đại lục: thợ rèn, giữ Tàng Kinh Các, giữ Đa Bảo Các (T24) */
+  viec?: NpcJob;
 }
+
+export type NpcJob = 'ren' | 'sach' | 'bao';
 
 export const NPCS: Record<string, NpcProfile> = {
   hanbatung: {
@@ -23,6 +27,7 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Thợ rèn',
     art: 'n/1',
     zone: 'bt_thon',
+    viec: 'ren',
   },
   bachtocam: {
     id: 'bachtocam',
@@ -44,6 +49,7 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Giữ Tàng Kinh Các',
     art: 'n/5',
     zone: 'bt_thon',
+    viec: 'sach',
   },
   thienvanbao: {
     id: 'thienvanbao',
@@ -51,6 +57,7 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Các chủ Đa Bảo Các',
     art: 'n/16',
     zone: 'bt_thon',
+    viec: 'bao',
   },
   tieuve: {
     id: 'tieuve',
@@ -58,5 +65,65 @@ export const NPCS: Record<string, NpcProfile> = {
     role: 'Lính tuần của Băng Huyền Đế Quốc',
     art: 'n/13',
     zone: 'bt_nguyen',
+  },
+  // U Nguyên Đại Lục (T24)
+  macba: {
+    id: 'macba',
+    name: 'Mặc lão bà',
+    role: 'Người giữ đèn',
+    art: 'n/10',
+    zone: 'un_trai',
+  },
+  lucthanh: {
+    id: 'lucthanh',
+    name: 'Lục Thanh',
+    role: 'Thợ săn trẻ',
+    art: 'n/7',
+    zone: 'un_trai',
+  },
+  chumocson: {
+    id: 'chumocson',
+    name: 'Chu Mộc Sơn',
+    role: 'Thợ rèn',
+    art: 'n/1',
+    zone: 'un_trai',
+    viec: 'ren',
+  },
+  lieuthuhien: {
+    id: 'lieuthuhien',
+    name: 'Liễu Thư Hiên',
+    role: 'Giữ Tàng Kinh Các',
+    art: 'n/5',
+    zone: 'un_trai',
+    viec: 'sach',
+  },
+  thientieubao: {
+    id: 'thientieubao',
+    name: 'Thiên Tiểu Bảo',
+    role: 'Chưởng quầy Đa Bảo Các',
+    art: 'n/16',
+    zone: 'un_trai',
+    viec: 'bao',
+  },
+  vanco: {
+    id: 'vanco',
+    name: 'Vân cô',
+    role: 'Thầy thuốc',
+    art: 'n/4',
+    zone: 'un_trai',
+  },
+  dautu: {
+    id: 'dautu',
+    name: 'Đậu Tử',
+    role: 'Trẻ mồ côi',
+    art: 'n/8',
+    zone: 'un_trai',
+  },
+  vantukinh: {
+    id: 'vantukinh',
+    name: 'Văn Tử Kính',
+    role: 'Học giả ghi chép yêu thú',
+    art: 'n/5',
+    zone: 'un_truc',
   },
 };

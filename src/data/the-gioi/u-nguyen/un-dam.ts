@@ -1,0 +1,107 @@
+// Khu 4 U Nguyên: Thương Long Đàm, đài đá giữa đầm sâu, thác đổ phía bắc, cầu dài dẫn vào.
+// File do cong-cu/hinh/khu_moi.py ghi ra, đừng sửa tay: sửa mô tả ở cong-cu/hinh rồi chạy lại (docs/40).
+import type { Zone } from '../../../types';
+
+export const UN_DAM: Zone = {
+  id: 'un_dam',
+  name: 'Thương Long Đàm',
+  region: 'truc',
+  vien: ['willow', 'bamboo', 'pine'],
+  w: 1100,
+  h: 900,
+  bridges: [{ x0: 512, x1: 588, y: 706, r: 66 }],
+  spawn: { x: 550, y: 778 },
+  gates: [{ id: 'nam', x: 550, y: 825, to: 'un_moc', at: 'dong' }],
+  npcs: [],
+  folk: [
+    {
+      art: 's/1',
+      kind: 'thu',
+      path: [
+        [440, 812],
+        [470, 846],
+      ],
+      wait: [2, 5],
+      shy: 90,
+    },
+    { art: 's/9', kind: 'thu', path: [[366, 790]], wait: [2, 5], shy: 90 },
+    {
+      art: 's/6',
+      kind: 'thu',
+      path: [
+        [740, 838],
+        [780, 820],
+      ],
+      wait: [2, 5],
+      shy: 90,
+    },
+    {
+      art: 'n/13',
+      kind: 'dan',
+      path: [
+        [520, 836],
+        [590, 836],
+      ],
+      wait: [2, 4],
+    },
+  ],
+  places: [],
+  packs: [
+    {
+      id: 'un_dam_long',
+      k: 'boss',
+      loai: 'thuong_long',
+      n: 1,
+      x: 550,
+      y: 295,
+      r: 50,
+      realm: 1,
+      stage: 4,
+      every: 300,
+      nep: 'canh',
+    },
+  ],
+  duong: [
+    [37, 550, 600, 550, 660],
+    [35, 550, 760, 550, 1000],
+    [214, 518, 415, 582, 415],
+  ],
+  pickups: [],
+  spots: [{ id: 'vong_tram', x: 550, y: 415, r: 235 }],
+  // prettier-ignore
+  noi: [
+    { f: 'p/lily', x: 92, y: 197, fx: true }, { f: 'p/lily', x: 932, y: 671, fx: true }, { f: 'p/lily', x: -30, y: 585 }, { f: 'p/lily', x: 1150, y: 241 },
+    { f: 'p/lily', x: 927, y: 585, fx: true }, { f: 'p/lotus', x: 144, y: 216 }, { f: 'p/lotus', x: 65, y: 423, fx: true }, { f: 'p/lily', x: 245, y: 117, fx: true },
+    { f: 'p/lotus', x: 1141, y: 96 }, { f: 'p/lily', x: -6, y: 911, fx: true }, { f: 'p/lily', x: 977, y: 95, fx: true }, { f: 'p/lotus', x: 155, y: 329 },
+    { f: 'p/lotus', x: 47, y: 468 }, { f: 'p/lotus', x: -4, y: 124, fx: true }, { f: 'p/lotus', x: 919, y: 297, fx: true }, { f: 'p/lotus', x: 158, y: 399 },
+    { f: 'p/lily', x: 1018, y: 814, fx: true }, { f: 'p/lotus', x: 95, y: 763 }, { f: 'p/lotus', x: 176, y: 176, fx: true }, { f: 'p/lotus', x: 166, y: 364 },
+    { f: 'p/lotus', x: 1103, y: 827 }, { f: 'p/lily', x: 216, y: 307 }, { f: 'p/lotus', x: 117, y: 369 }, { f: 'p/lily', x: 767, y: 711 },
+    { f: 'p/lotus', x: 908, y: 502, fx: true }, { f: 'p/lily', x: 779, y: 122 }, { f: 'p/lotus', x: -36, y: 328, fx: true }, { f: 'p/lotus', x: 243, y: 660, fx: true },
+    { f: 'p/lotus', x: 1068, y: 801, fx: true }, { f: 'p/lotus', x: 717, y: 165, fx: true }, { f: 'p/lily', x: 407, y: 759 }, { f: 'p/lily', x: 1068, y: 898, fx: true },
+    { f: 'p/lotus', x: -49, y: 183, fx: true }, { f: 'p/lily', x: 271, y: 600 }, { f: 'p/lily', x: 169, y: 602, fx: true }, { f: 'p/lily', x: 422, y: 664 },
+    { f: 'p/lotus', x: 14, y: 333 }, { f: 'p/lily', x: 776, y: 183, fx: true }, { f: 'p/lily', x: 36, y: 742 }, { f: 'p/lotus', x: 984, y: 611 },
+    { f: 'p/lotus', x: -5, y: 475 }, { f: 'p/lotus', x: 850, y: 228, fx: true }, { f: 'p/lily', x: -28, y: 937 }, { f: 'p/lily', x: -1, y: 639 },
+    { f: 'p/lotus', x: 682, y: 136, fx: true }, { f: 'p/lotus', x: 566, y: 92, fx: true }, { f: 'p/lotus', x: 159, y: 777 }, { f: 'p/lily', x: 449, y: 129 },
+    { f: 'p/lotus', x: 1157, y: 288 }, { f: 'p/lily', x: 273, y: 648, fx: true }, { f: 'p/lily', x: -4, y: 93, fx: true }, { f: 'p/lotus', x: 133, y: 585 },
+    { f: 'p/lily', x: 18, y: 435, fx: true }, { f: 'p/lily', x: 39, y: 698, fx: true }, { f: 'p/lotus', x: 960, y: 375 }, { f: 'p/lotus', x: 1069, y: 626 },
+    { f: 'p/lotus', x: 251, y: 312 }, { f: 'p/lily', x: 973, y: 134, fx: true }, { f: 'p/lily', x: 902, y: 636, fx: true }, { f: 'p/lily', x: 1088, y: 279, fx: true },
+    { f: 'p/lotus', x: 118, y: 130, fx: true }, { f: 'p/lotus', x: 541, y: 136 }, { f: 'p/lily', x: 277, y: 71, fx: true }, { f: 'p/lotus', x: -23, y: 389, fx: true },
+    { f: 'p/lotus', x: 939, y: 621 }, { f: 'p/lotus', x: 206, y: 218 }, { f: 'p/lily', x: 1088, y: 485, fx: true }, { f: 'p/lily', x: 939, y: 237 },
+    { f: 'p/lily', x: 690, y: 76 }, { f: 'p/lotus', x: 10, y: 579 }, { f: 'p/lotus', x: 219, y: 139 }, { f: 'p/lotus', x: 263, y: 153 },
+    { f: 'p/lotus', x: 840, y: 763, fx: true }, { f: 'p/lily', x: 1016, y: 675, fx: true },
+],
+  // prettier-ignore
+  props: [
+    { f: 'p/stele', x: 470, y: 180, r: 9 }, { f: 'p/stele', x: 630, y: 180, r: 9, fx: true }, { f: 'p/lamp', x: 430, y: 196, r: 7 }, { f: 'p/lamp', x: 670, y: 196, r: 7 },
+    { f: 'p/bamboo_nho', x: 384, y: 208, r: 7 }, { f: 'p/bamboo_nho', x: 716, y: 210, r: 7, fx: true }, { f: 'p/bones', x: 580, y: 212, r: 0, fx: true }, { f: 'p/skull', x: 520, y: 216, r: 0 },
+    { f: 'p/ruins_reu', x: 346, y: 230, r: 16 }, { f: 'p/ruins_reu', x: 752, y: 236, r: 16, fx: true }, { f: 'p/column_reu', x: 324, y: 300, r: 10 }, { f: 'p/column_reu', x: 776, y: 300, r: 10, fx: true },
+    { f: 'p/willow', x: 802, y: 356, r: 11, fx: true }, { f: 'p/willow', x: 300, y: 360, r: 11 }, { f: 'p/lamp', x: 304, y: 420, r: 7 }, { f: 'p/lamp', x: 796, y: 420, r: 7 },
+    { f: 'p/bones', x: 372, y: 470, r: 0 }, { f: 'p/column_reu', x: 324, y: 540, r: 10 }, { f: 'p/column_reu', x: 776, y: 540, r: 10, fx: true }, { f: 'p/lamp', x: 424, y: 634, r: 7 },
+    { f: 'p/lamp', x: 676, y: 634, r: 7 }, { f: 'p/statue', x: 494, y: 658, r: 10 }, { f: 'p/statue', x: 606, y: 658, r: 10, fx: true }, { f: 'p/lamp', x: 490, y: 768, r: 7 },
+    { f: 'p/lamp', x: 610, y: 768, r: 7, fx: true }, { f: 'p/vtent', x: 700, y: 790, r: 16, fx: true }, { f: 'p/boulder_reu', x: 420, y: 792, r: 11 }, { f: 'p/willow', x: 330, y: 800, r: 11 },
+    { f: 'p/vbanner', x: 488, y: 800, r: 4 }, { f: 'p/vbanner', x: 612, y: 800, r: 4, fx: true }, { f: 'p/willow', x: 770, y: 800, r: 11, fx: true }, { f: 'p/vcamp', x: 664, y: 806, r: 6, fx: true },
+    { f: 'p/moss', x: 366, y: 826, r: 5 }, { f: 'p/vsign', x: 470, y: 830, r: 5 }, { f: 'p/bamboo', x: 322, y: 832, r: 9 }, { f: 'p/bamboo', x: 400, y: 836, r: 9 },
+    { f: 'p/bamboo', x: 776, y: 836, r: 9, fx: true }, { f: 'p/bamboo', x: 700, y: 838, r: 9, fx: true }, { f: 'p/tea', x: 640, y: 846, r: 4, fx: true }, { f: 'p/banyan', x: 262, y: 852, r: 15 },
+    { f: 'p/stump', x: 352, y: 852, r: 6 }, { f: 'p/banyan', x: 846, y: 852, r: 15, fx: true },
+],
+};

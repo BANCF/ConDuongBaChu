@@ -268,7 +268,7 @@ test('tải lại trang giữa Tuyết Nguyên vẫn đứng đúng chỗ; bản
     return { zone: T.world.zone.id, x: T.game.p.x, y: T.game.p.y };
   });
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('lkk.o1') || 'null'));
-  expect(stored.version).toBe(7);
+  expect(stored.version).toBe(8);
   expect(stored.world.zone).toBe('bt_nguyen');
   expect(Math.abs(stored.world.x - beforePos.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(stored.world.y - beforePos.y)).toBeLessThanOrEqual(1);

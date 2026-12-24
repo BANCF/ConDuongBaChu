@@ -261,7 +261,7 @@ export function drawHud() {
   bossEl.hidden = !bo;
   if (bo) {
     setText($('#boss b'), foeDisplayName(bo));
-    bossEl.classList.toggle('phased', bo.loai === 'bach_ho');
+    bossEl.classList.toggle('phased', bo.phase !== undefined);
     b('#boss', bo.hp / bo.max);
   }
 }

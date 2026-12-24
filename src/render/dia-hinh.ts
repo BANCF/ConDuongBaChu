@@ -1,0 +1,142 @@
+// Vẽ địa hình sống của khu (T24): bọt vũng độc, cát lún xoáy, lốc cát, và vòng sáng Truyền Tống Trận. Nền tĩnh đã vẽ sẵn trong ảnh khu.
+import type { Point, TerrainTrap } from '../types';
+import { TRAP_FLAT } from '../core/bay';
+import { prog } from '../core/progress';
+import { game } from '../core/state';
+import { TRAN_R, nearTran } from '../core/truyen-tong';
+import { world } from '../core/world';
+import { TAU } from '../core/math';
+import { drawSprite, gfx } from './view';
+
+type See = (o: Point, m?: number) => boolean;
+
+/** Số giả ngẫu nhiên đứng yên theo chỗ, để bọt không nhảy lung tung giữa các khung */
+const spot = (i: number, k: number) => {
+  const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+function drawPoison(b: TerrainTrap, T: number, still: boolean): void {
+  const pulse = still ? 0.5 : 0.5 + 0.5 * Math.sin(T * 1.6 + b.x);
+  gfx.ell(0, '#9a5cd0', b.x, b.y, b.r * 0.94, b.r * TRAP_FLAT * 0.94, 0.1 + 0.05 * pulse);
+  gfx.ring(0, '#c78cf0', b.x, b.y, b.r, b.r * TRAP_FLAT, 1.5, 0.28 + 0.14 * pulse);
+  if (still) {
+    return;
+  }
+  for (let i = 0; i < 9; i++) {
+    const c = (T * (0.35 + 0.25 * spot(i, b.x)) + spot(i, b.y)) % 1;
+    const n = Math.floor(T * (0.35 + 0.25 * spot(i, b.x)) + spot(i, b.y));
+    const a = spot(i + n, b.x) * TAU;
+    const d = Math.sqrt(spot(i + n, b.y)) * b.r * 0.84;
+    const x = b.x + Math.cos(a) * d;
+    const y = b.y + Math.sin(a) * d * TRAP_FLAT;
+    // bọt phồng lên rồi vỡ, hơi độc bay lên
+    if (c < 0.6) {
+      gfx.ell(0, '#c78cf0', x, y, 1 + c * 5, 0.8 + c * 3.8, 0.55);
+      gfx.ell(0, '#efd6ff', x - 0.8, y - 0.8, 0.6 + c * 1.6, 0.5 + c, 0.7);
+    } else {
+      const k = (c - 0.6) / 0.4;
+      gfx.ring(0, '#c78cf0', x, y, 3.6 + k * 5, 2.6 + k * 3.6, 1, 0.5 * (1 - k));
+      gfx.glow(x, y - 8 - k * 16, 10 + k * 7, '#a060d8', 0.2 * (1 - k));
+    }
+  }
+}
+
+function drawQuicksand(b: TerrainTrap, T: number, still: boolean): void {
+  gfx.ring(0, '#ffe2a0', b.x, b.y, b.r, b.r * TRAP_FLAT, 1.5, 0.3);
+  for (let i = 0; i < 4; i++) {
+    const k = still ? (i + 0.5) / 4 : 1 - ((T * 0.32 + i / 4) % 1);
+    gfx.ring(0, '#8a5c30', b.x, b.y, b.r * k, b.r * TRAP_FLAT * k, 2, 0.42 * (1 - Math.abs(k - 0.5)));
+  }
+  gfx.ell(0, '#5a3a20', b.x, b.y, 5, 3.4, 0.5);
+}
+
+function drawWhirl(b: TerrainTrap, T: number, still: boolean): void {
+  gfx.ell(0, '#d8a860', b.x, b.y, b.r, b.r * TRAP_FLAT, 0.16);
+  for (let i = 0; i < 26; i++) {
+    const h = i / 26;
+    const a = (still ? 0 : T * 7) + i * 0.9;
+    const w = b.r * (0.24 + 0.76 * h);
+    drawSprite('px', b.x + Math.cos(a) * w, b.y + Math.sin(a) * w * 0.4, {
+      z: h * 78,
+      s: 0.7 + h * 1.1,
+      a: 0.62 - h * 0.3,
+      t: i % 3 ? '#e8c07c' : '#fff0c8',
+    });
+  }
+}
+
+function drawFlame(b: TerrainTrap, T: number): void {
+  gfx.ell(0, '#ff6a2a', b.x, b.y, b.r, b.r * TRAP_FLAT, 0.2 + 0.06 * Math.sin(T * 5 + b.x));
+  gfx.glow(b.x, b.y, b.r * 0.9, '#ff8a3c', 0.24);
+}
+
+/** Vòng trận: khắc phù mờ khi chưa mở, sáng xanh và xoay chậm khi đã nhớ */
+function drawTran(at: Point, on: boolean, T: number, still: boolean): void {
+  const c = on ? '#7ae3ff' : '#c8d2d8';
+  const lit = game.tranLit !== undefined ? Math.max(0, 1 - (game.t - game.tranLit) / 1.4) : 0;
+  const a = on ? 0.62 + (still ? 0 : 0.2 * Math.sin(T * 2.4)) : 0.24;
+  const F = 0.72;
+  gfx.ell(0, on ? '#2f7fa8' : '#4a5058', at.x, at.y, TRAN_R, TRAN_R * F, on ? 0.26 : 0.2);
+  gfx.ring(0, c, at.x, at.y, TRAN_R, TRAN_R * F, 2.5, a);
+  gfx.ring(0, c, at.x, at.y, TRAN_R * 0.74, TRAN_R * 0.74 * F, 1.5, a * 0.8);
+  gfx.ring(0, c, at.x, at.y, TRAN_R * 0.34, TRAN_R * 0.34 * F, 1.5, a * 0.9);
+  // tám nét phù giữa hai vòng, xoay khi trận đã mở
+  const spin = on && !still ? T * 0.35 : 0;
+  for (let i = 0; i < 8; i++) {
+    const q = spin + (i * TAU) / 8;
+    const x = Math.cos(q);
+    const y = Math.sin(q) * F;
+    gfx.line(
+      0,
+      c,
+      at.x + x * TRAN_R * 0.4,
+      at.y + y * TRAN_R * 0.4,
+      at.x + x * TRAN_R * 0.7,
+      at.y + y * TRAN_R * 0.7,
+      1.5,
+      a * 0.75,
+    );
+    gfx.ell(0, c, at.x + x * TRAN_R * 0.87, at.y + y * TRAN_R * 0.87, 2.2, 1.6, a);
+  }
+  if (!on) {
+    return;
+  }
+  gfx.light(at.x, at.y - 6, 84, 0x7ae3ff, world.zone?.amb !== undefined ? 1.5 : 0.4);
+  gfx.glow(at.x, at.y, 30 + 40 * lit, '#7ae3ff', 0.2 + 0.4 * lit);
+  if (still) {
+    return;
+  }
+  // hạt sáng bay lên từ vòng ngoài, dày hơn khi có người đứng trong trận
+  const n = nearTran() ? 14 : 7;
+  for (let i = 0; i < n; i++) {
+    const k = (T * 0.5 + spot(i, 3)) % 1;
+    const q = spot(i, 7) * TAU + T * 0.5;
+    drawSprite('px', at.x + Math.cos(q) * TRAN_R * 0.86, at.y + Math.sin(q) * TRAN_R * 0.86 * F, {
+      z: k * 46,
+      s: 0.55,
+      a: (1 - k) * 0.85,
+      t: '#b8f2ff',
+      add: 1,
+    });
+  }
+}
+
+export function drawTerrain(see: See, T: number, still: boolean): void {
+  const z = world.zone;
+  if (!z || game.mode !== 'world') {
+    return;
+  }
+  for (const b of z.bay ?? []) {
+    if (!see(b, 120)) {
+      continue;
+    }
+    if (b.k === 'doc') drawPoison(b, T, still);
+    else if (b.k === 'lun') drawQuicksand(b, T, still);
+    else if (b.k === 'loc') drawWhirl(b, T, still);
+    else drawFlame(b, T);
+  }
+  if (z.tran && see(z.tran, 120)) {
+    drawTran(z.tran, prog.tran.includes(z.id), T, still);
+  }
+}

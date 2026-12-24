@@ -83,6 +83,12 @@ Cả 16 tên: Tự đặt. Bốn tên ở cột Khu 2 đã có trong game từ t
 
 Quái thêm ở Băng Thiên từ việc [T20](30-viec-T20-map-song-dong.md), đều Tự đặt: Hàn Sơn Tuyết Viên, Băng Nguyên U Hồn, Trấn Động Thạch Sư, Hàn Tủy Ngô Công, Sương Nha Lang Vương.
 
+Khu phụ của mỗi đại lục (T24, [32](32-mo-rong-the-gioi.md)), đều Tự đặt: Hàn Vụ Lâm, Mê Vụ Chiểu, Phong Thực Thạch Lâm, Lưu Huỳnh Tiêu Đảo.
+
+Quái thêm ở U Nguyên từ việc [T24](40-viec-T24-map-dai-luc.md), đều Tự đặt: Trúc Ảnh Linh Hồ, Thanh Phong Đường Lang Vương, Bích Lân Ngô Công, Cổ Mộc Yêu, Vụ Chiểu U Hồn, Trạch Lâm Nê Viên.
+
+Tên nhà ở Đăng Hỏa Trại, đều Tự đặt: Trường Minh Đăng, Lò rèn, Tàng Kinh Các, Đa Bảo Các, Nhà trọ, Quán trà, Trướng thợ săn, Chợ đêm, Kho lương, Chuồng ngựa.
+
 Tên nhà ở Tuyết Khê Thôn, hiện trên bản đồ lớn, đều Tự đặt: Từ đường, Lò rèn, Quán trà, Nhà trọ, Chợ, Sân khấu, Kho lúa, Tửu lầu, Bến cá, Tàng Kinh Các (T31), Đa Bảo Các (T32).
 
 ## Mạch chung của chương đầu (Tự đặt)
@@ -112,6 +118,10 @@ Cột Hình là số file trong `cong-cu/hinh/nguon/jade-pass/locals/`.
 | `lucthanh` | Lục Thanh | Đăng Hỏa Trại | Thợ săn trẻ | Nóng nảy, trọng lời hứa | huynh đệ | 7 |
 | `vantukinh` | Văn Tử Kính | Thanh Lam Trúc Hải | Học giả ghi chép yêu thú | Lơ đãng, say mê | các hạ | 5 |
 | `dautu` | Đậu Tử | Đăng Hỏa Trại | Trẻ mồ côi | Lém lỉnh | đại ca/đại tỷ | 8 |
+| `chumocson` | Chu Mộc Sơn | Đăng Hỏa Trại | Thợ rèn (T24) | Ít lời, chỉ tin vào tay mình | cậu/cô | 1 |
+| `lieuthuhien` | Liễu Thư Hiên | Đăng Hỏa Trại | Giữ Tàng Kinh Các (T24) | Hay quên, nhớ sách hơn nhớ người | đạo hữu | 5 |
+| `thientieubao` | Thiên Tiểu Bảo | Đăng Hỏa Trại | Chưởng quầy phân các Đa Bảo, cháu Thiên Vạn Bảo (T24) | Láu lỉnh, khoe chú mình suốt | khách quý | 6, áo vàng kim (`n/16`) |
+| `vanco` | Vân cô | Đăng Hỏa Trại | Thầy thuốc (T24) | Nhanh tay, hay mắng người liều | em | 4 |
 | `sathuaan` | Sa Thừa Ân | Nguyệt Tuyền Trấn | Quan trấn của Bạch Sa Hoàng Triều | Khách sáo, giấu chuyện | vị này | 6 |
 | `matamlo` | Mã Tam Lộ | Nguyệt Tuyền Trấn | Lái buôn | Lanh lợi, tính từng đồng | khách quan | 11 |
 | `nguyetvan` | Nguyệt Vãn | Nguyệt Tuyền Trấn | Người gảy đàn, thuộc chuyện xưa | Trầm, hay nói bằng điển tích | người lữ hành | 12 |

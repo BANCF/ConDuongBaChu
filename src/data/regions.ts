@@ -28,7 +28,7 @@ export const REGIONS: Record<RegionId, Region> = {
     d: 'Rừng trúc, sương sớm',
     dl: 'U Nguyên Đại Lục',
     dlD: 'Hoang nguyên, cổ thụ',
-    mo: false,
+    mo: true,
     amb: 0xe8f6dc,
     lamp: 0xffcf7a,
     p: '#b8dc78',

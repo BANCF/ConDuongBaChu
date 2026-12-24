@@ -1,6 +1,7 @@
 // Đường đi của người chơi mới: đặt tên, tạo, tay không, tới thợ rèn đánh thử rồi nhận vũ khí, vào lại không đổi được gì.
 import { expect, test, type Page } from '@playwright/test';
 import { finishMaking, playHero } from './chung';
+import { REGIONS } from '../../../src/data/regions';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false },
@@ -55,8 +56,10 @@ for (const s of SCREENS) {
 
       // màn tạo: không có vũ khí, đại lục chưa dựng thì khóa
       await expect(page.locator('#make')).not.toContainText('Vũ khí');
-      await expect(page.locator('#o-reg-tuyet')).toBeEnabled();
-      for (const r of ['truc', 'viem', 'dao']) await expect(page.locator(`#o-reg-${r}`)).toBeDisabled();
+      for (const [r, v] of Object.entries(REGIONS)) {
+        if (v.mo) await expect(page.locator(`#o-reg-${r}`)).toBeEnabled();
+        else await expect(page.locator(`#o-reg-${r}`)).toBeDisabled();
+      }
 
       // tên sai thì báo, chưa ghi gì vào máy; quay lại thì ô vẫn trống
       await page.locator('#nameInput').fill('Hàn Bá Tùng');
@@ -69,7 +72,7 @@ for (const s of SCREENS) {
       await finishMaking(page, 'Vân Hạc');
       await worldReady(page);
       const made = await saved(page);
-      expect([made.version, made.name, made.build.org, made.build.wp]).toEqual([7, 'Vân Hạc', 'ma', []]);
+      expect([made.version, made.name, made.build.org, made.build.wp]).toEqual([8, 'Vân Hạc', 'ma', []]);
 
       // tay không: chỉ có đánh, lướt, bình; có dòng chỉ việc
       await expect(page.locator('.sk')).toHaveCount(3);

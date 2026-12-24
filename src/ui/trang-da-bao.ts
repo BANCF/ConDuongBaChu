@@ -20,7 +20,7 @@ import { gradeColor, gradeName } from '../core/pham-cap';
 import { prog, type GearItem } from '../core/progress';
 import { build } from '../core/state';
 import { gearDef, gearLabel, gearScore } from '../core/trang-bi';
-import { NPCS } from '../data/the-gioi/nguoi';
+import { keeperOf } from '../core/vai-tro';
 import { GEAR_BAG_CAP } from '../data/trang-bi';
 import type { BookPage } from './sach';
 import { art, cell, esc, gearTip, thingTip, tien, vnd } from './sach-mon';
@@ -114,7 +114,7 @@ function backBox(k: string): string {
 }
 
 function left(): string {
-  const me = NPCS.thienvanbao;
+  const me = keeperOf('bao');
   const k = current();
   const tabs = `<div class="s-loc">${TABS.map(
     ([id, n]) =>

@@ -1,6 +1,7 @@
 // T33 (docs/39): mọi thần thông và vũ kỹ mới vẽ được trên máy thật, chụp lại để xem; mua sách rồi lắp vào là dùng được.
 import { expect, test, type Page } from '@playwright/test';
 import { fullSave, openWorld } from './chung';
+import { ARTS } from '../../../src/data/cong-phap';
 
 const T = (page: Page, code: string) => page.evaluate(`((T) => (${code}))(window.T)`);
 
@@ -56,12 +57,12 @@ async function snap(page: Page, steps: number, path: string) {
 test.describe('thần thông và vũ kỹ mới', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('23 thần thông đều vẽ được, có ô báo hồi trên màn chơi', async ({ page }, info) => {
+  test('mọi thần thông đều vẽ được, có ô báo hồi trên màn chơi', async ({ page }, info) => {
     test.setTimeout(150_000);
     const errors = await openWorld(page);
     await field(page);
     const ids = (await T(page, 'Object.keys(T.POWERS)')) as string[];
-    expect(ids.length).toBe(23);
+    expect(ids.sort()).toEqual(Object.keys(ARTS).sort());
     for (const id of ids) {
       await stage(page);
       await page.evaluate((k) => {

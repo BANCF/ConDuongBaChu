@@ -1,4 +1,5 @@
 // Trang Công pháp (T31): bên trái là người đang vận công với ba ô sách, bên phải là kệ sách.
+import { homeName } from '../core/vai-tro';
 import { realmName } from '../core/char-sheet';
 import { artBonus, artMaxTier, artSlotOf, equipArt, sideOpen, unequipArt, type ArtSlot } from '../core/cong-phap';
 import { prog } from '../core/progress';
@@ -73,7 +74,7 @@ function right(): string {
     4,
     3,
   )}</div><div class="s-day"><span>${
-    locked() ? 'Đang trong bí cảnh: chưa đổi công pháp được' : 'Chép thêm sách ở Tàng Kinh Các, Tuyết Khê Thôn'
+    locked() ? 'Đang trong bí cảnh: chưa đổi công pháp được' : `Chép thêm sách ở Tàng Kinh Các, ${homeName()}`
   }</span></div>`;
 }
 

@@ -4,10 +4,16 @@ import { WATER_MASK } from '../assets';
 import { clamp } from './math';
 import { build } from './state';
 import { REGIONS } from '../data/regions';
-import { BANG_THIEN_SECRET_ZONES, BANG_THIEN_ZONES } from '../data/the-gioi/bang-thien/khu';
+import { CONTINENTS, SECRET_ZONES, ZONES } from '../data/the-gioi/dai-luc';
 import { PAD_X, PAD_Y, UNIT, toPxX, toPxY, worldPxH, worldPxW } from '../render/view';
 
+/** Tên gốc của vật mang màu riêng từng đại lục: 'p/thome_reu' là nhà 'p/thome' phủ rêu (T24) */
+const baseSprite = (f: string) => f.replace(/_(reu|cat|bien)$/, '');
+
 const HOUSE_SPRITES = new Set([
+  'p/tdabao',
+  'p/co_thu',
+  'p/co_thu_dem',
   'p/thall',
   'p/tsmith',
   'p/tteahouse',
@@ -71,11 +77,25 @@ const TREE_SPRITES = new Set([
   'p/peach',
   'p/willow',
   'p/ginkgo',
+  'p/bamboo_nho',
+  'p/banyan_nho',
+  'p/snag_dam',
+  'p/dua',
+  'p/xuong_rong',
+  'p/xuong_rong_hoa',
 ]);
 
 const GLOW_FLORA_SPRITES = new Set(['p/mushroom', 'p/lingzhi', 'p/moss']);
 
 const GRID_CELL = 128;
+
+/** Khoảng cách từ điểm tới đoạn thẳng */
+function segDist(x: number, y: number, x0: number, y0: number, x1: number, y1: number): number {
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const t = clamp(((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+  return Math.hypot(x - x0 - t * dx, y - y0 - t * dy);
+}
 
 function buildSpatialGrid(w: number, h: number, props: any[], deco: any[], water: any[]): SpatialGrid {
   const cols = Math.max(1, Math.ceil(w / GRID_CELL));
@@ -98,7 +118,10 @@ function buildSpatialGrid(w: number, h: number, props: any[], deco: any[], water
   return { cell: GRID_CELL, cols, rows, props: gProps, deco: gDeco, water: gWater };
 }
 
-export const getZone = (id: ZoneId): Zone | undefined => BANG_THIEN_ZONES[id] ?? BANG_THIEN_SECRET_ZONES[id];
+export const getZone = (id: ZoneId): Zone | undefined => ZONES[id] ?? SECRET_ZONES[id];
+
+/** Đại lục theo mã vùng; đại lục chưa dựng xong thì tạm về Băng Thiên */
+export const continentOf = (reg: RegionId) => CONTINENTS.find((c) => c.region === reg) ?? CONTINENTS[0];
 
 export const currentRegion = (): RegionId => (world.zone ? world.zone.region : build.reg);
 
@@ -374,9 +397,10 @@ function buildZoneMap(zone: Zone) {
     } else if (isDark && GLOW_FLORA_SPRITES.has(pr.f)) {
       entry.l = 3;
     }
-    if (HOUSE_SPRITES.has(pr.f)) {
+    const base = baseSprite(pr.f);
+    if (HOUSE_SPRITES.has(base)) {
       entry.big = 1;
-    } else if (STALL_SPRITES.has(pr.f)) {
+    } else if (STALL_SPRITES.has(base)) {
       entry.stall = 1;
     }
     if (pr.f === 'p/tgate' || pr.f === 'p/varch') {
@@ -388,7 +412,7 @@ function buildZoneMap(zone: Zone) {
     if (SWAY_SPRITES.has(pr.f)) {
       entry.sway = 1;
     }
-    if (zone.id === 'bt_thon' && CHIMNEY_SPRITES.has(pr.f)) {
+    if (zone.safe && CHIMNEY_SPRITES.has(base)) {
       entry.chimney = 1;
     }
     world.props.push(entry);
@@ -447,6 +471,13 @@ function buildZoneMap(zone: Zone) {
         return true;
       }
     }
+    for (const road of zone.duong ?? []) {
+      for (let i = 1; i + 3 < road.length; i += 2) {
+        if (segDist(lx, ly, road[i], road[i + 1], road[i + 2], road[i + 3]) < road[0] + 16) {
+          return true;
+        }
+      }
+    }
     if (zone.id === 'bt_thon' && lx >= 246 && lx <= 354 && ly >= 642 && ly <= 758) {
       return true;
     }
@@ -463,18 +494,20 @@ function buildZoneMap(zone: Zone) {
       }
     }
     for (const pr of zone.props) {
-      const clearance = HOUSE_SPRITES.has(pr.f) ? 86 : STALL_SPRITES.has(pr.f) ? 56 : Math.max(40, pr.r + 34);
+      const base = baseSprite(pr.f);
+      const clearance = HOUSE_SPRITES.has(base) ? 86 : STALL_SPRITES.has(base) ? 56 : Math.max(40, pr.r + 34);
       if (Math.hypot(lx - pr.x, ly - pr.y) < clearance) {
         return true;
       }
     }
     return false;
   };
-  const borderPool = isDark ? ['boulder', 'icicle', 'quartz', 'cairn'] : r.tree;
+  const cave = isDark && !zone.vien;
+  const borderPool = zone.vien ?? (cave ? ['boulder', 'icicle', 'quartz', 'cairn'] : r.tree);
   const perimRatio = (w + h) / (720 + 560);
   const maxBorder = zone.props.length + Math.round(135 * perimRatio);
-  // cây và đá viền sinh dọc rìa khu, không đè lên đường, cổng, nhà, bãi quái (Bạch Hổ Nhai là mỏm núi đá nên không rải cây viền)
-  if (zone.id !== 'bt_nhai') {
+  // cây và đá viền sinh dọc rìa khu, không đè lên đường, cổng, nhà, bãi quái (vien rỗng: Bạch Hổ Nhai là mỏm núi đá)
+  if (borderPool.length) {
     for (let k = 0; k < Math.round(1600 * perimRatio) && world.props.length < maxBorder; k++) {
       const X = q() * worldW;
       const Y = 60 + q() * (worldH - 40);
@@ -489,15 +522,15 @@ function buildZoneMap(zone: Zone) {
       }
       if (far(X, Y, ed < 20 ? 54 : 46)) {
         const picked = pick(borderPool);
-        put(picked, X, Y, ed < 8 ? (isDark ? 11 : 8) : 0, {
-          t: isDark ? 0 : 1,
+        put(picked, X, Y, ed < 8 ? (cave ? 11 : 8) : 0, {
+          t: cave || !TREE_SPRITES.has('p/' + picked) ? 0 : 1,
           fx: q() < 0.5,
           ...(isDark && picked === 'quartz' ? { l: 2 } : {}),
         });
       }
     }
   }
-  const smallDeco = r.deco.filter((d) => !BIG_DECO.has(d));
+  const smallDeco = zone.deco ?? r.deco.filter((d) => !BIG_DECO.has(d));
   if (smallDeco.length) {
     const maxDeco = Math.round(90 * perimRatio);
     for (let k = 0; k < Math.round(280 * perimRatio) && world.deco.length < maxDeco; k++) {
@@ -518,6 +551,9 @@ function buildZoneMap(zone: Zone) {
         fx: q() < 0.5,
       });
     }
+  }
+  for (const f of zone.noi ?? []) {
+    world.water.push({ f: f.f, x: f.x, y: f.y, fx: f.fx });
   }
   const maxSparkles = Math.round(130 * perimRatio);
   for (let k = 0; k < Math.round(4000 * perimRatio) && world.sp.length < maxSparkles; k++) {

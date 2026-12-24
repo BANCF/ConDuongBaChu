@@ -9,15 +9,9 @@ import { QUAI } from '../data/quai';
 import { REGIONS } from '../data/regions';
 import { NPCS } from '../data/the-gioi/nguoi';
 import { getNpcLivePosition } from '../render/dan-lang';
-import type { Pack, RegionId, Zone } from '../types';
+import type { Pack, Zone } from '../types';
+import { initWorldMap, renderWorldMap, resetWorldPick } from './ban-do-the-gioi';
 import { MAP_COLORS, MIN_MAP_FONT_PX, drawMapDots, getZoneMapSurface, type MapDotRecord } from './ban-do-nen';
-
-const CONTINENT_NAMES: Record<RegionId, string> = {
-  tuyet: 'Băng Thiên Đại Lục',
-  truc: 'U Nguyên Đại Lục',
-  viem: 'Hoàng Sa Đại Lục',
-  dao: 'Hải Châu Đại Lục',
-};
 
 export interface RawMapLabel {
   id: string;
@@ -64,6 +58,8 @@ let ctx: CanvasRenderingContext2D | null = null;
 let npcListEl: HTMLElement | null = null;
 
 let open = false;
+/** thẻ đang xem: bản đồ khu này hay tranh thế giới (T24) */
+let tab: 'khu' | 'gioi' = 'khu';
 let lastNpcKey = '';
 let lastBigMapState: BigMapState | null = null;
 
@@ -249,6 +245,29 @@ export function getBigMapState(): BigMapState | null {
   return lastBigMapState;
 }
 
+export function setMapTab(t: 'khu' | 'gioi'): void {
+  tab = t;
+  ($('#bigMapBody') as HTMLElement).hidden = t !== 'khu';
+  ($('#worldMap') as HTMLElement).hidden = t !== 'gioi';
+  $('#bMapHere').setAttribute('aria-selected', String(t === 'khu'));
+  $('#bMapWorld').setAttribute('aria-selected', String(t === 'gioi'));
+  resetWorldPick();
+  if (open) {
+    drawBigMap();
+  }
+}
+
+export const mapTab = () => tab;
+
+/** Mở thẳng thẻ Thế giới, dùng khi đứng trong Truyền Tống Trận */
+export function openWorldMap(): boolean {
+  if (!openBigMap()) {
+    return false;
+  }
+  setMapTab('gioi');
+  return true;
+}
+
 export function openBigMap(): boolean {
   if (!rootEl || !game || game.mode !== 'world' || !world.zone || !running) {
     return false;
@@ -256,6 +275,7 @@ export function openBigMap(): boolean {
   open = true;
   rootEl.hidden = false;
   lastNpcKey = '';
+  setMapTab('khu');
   drawBigMap();
   closeBtn?.focus();
   return true;
@@ -293,6 +313,11 @@ export function initBigMap(): void {
     closeBtn.onclick = () => closeBigMap();
   }
   if (rootEl) {
+    $('#bMapHere').onclick = () => setMapTab('khu');
+    $('#bMapWorld').onclick = () => setMapTab('gioi');
+    initWorldMap(closeBigMap);
+  }
+  if (rootEl) {
     rootEl.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
       if (e.target === rootEl) {
@@ -306,7 +331,7 @@ function syncSidePanel(zone: Zone): void {
   if (titleEl && titleEl.textContent !== zone.name) {
     titleEl.textContent = zone.name;
   }
-  const sub = `${CONTINENT_NAMES[zone.region]}${zone.safe ? ' · Vùng an toàn' : ''}`;
+  const sub = `${REGIONS[zone.region].dl}${zone.safe ? ' · Vùng an toàn' : ''}`;
   if (subEl && subEl.textContent !== sub) {
     subEl.textContent = sub;
   }
@@ -364,6 +389,10 @@ export function drawBigMap(): void {
 
   const zone = world.zone;
   syncSidePanel(zone);
+  if (tab === 'gioi') {
+    renderWorldMap();
+    return;
+  }
 
   const rect = stageEl.getBoundingClientRect();
   const availW = Math.max(200, Math.floor(rect.width));
@@ -459,6 +488,10 @@ export function drawBigMap(): void {
       secret ? 'above' : 'below',
       yields,
     );
+  }
+
+  if (zone.tran) {
+    pushLabel('tran', 'Truyền Tống Trận', zone.tran.x * scale, zone.tran.y * scale, 3, '#a8ecff', 'below', compact);
   }
 
   for (const npc of zone.npcs ?? []) {

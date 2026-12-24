@@ -158,8 +158,8 @@ export function expose() {
       groundKeys: getLoadedGroundKeys(),
       phaserGroundTextures: scene ? Object.keys(scene.textures.list).filter((k: string) => k.startsWith('g_')) : [],
       phaserTotalTextures: scene ? Object.keys(scene.textures.list).length : 0,
-      zoneImages: Object.keys(IMAGES).filter((k) => k.startsWith('bt_')),
-      zoneMasks: Object.keys(WATER_MASK).filter((k) => k.startsWith('bt_')),
+      zoneImages: Object.keys(IMAGES).filter((k) => k.includes('_')),
+      zoneMasks: Object.keys(WATER_MASK).filter((k) => k.includes('_')),
     }),
   };
 }

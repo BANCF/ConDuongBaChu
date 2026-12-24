@@ -3,7 +3,7 @@ import { ELEMENTS } from '../data/elements';
 import { QUAI } from '../data/quai';
 import { REGIONS } from '../data/regions';
 import { realmName } from './char-sheet';
-import { LENH_ELITE_RATE } from '../data/bi-canh';
+import { LENH_ELITE_RATE, SECRETS } from '../data/bi-canh';
 import { ITEM_COLORS, ITEM_NAMES, KILL_KIND } from '../data/tu-vi';
 import type { ElementId, Foe } from '../types';
 import { addFx, addSparks, floatText } from './effects';
@@ -27,7 +27,7 @@ import {
   type KillInfo,
 } from './progress';
 import { dropScroll, rollArtDrop } from './bi-kip';
-import { dropLoot, dropThing } from './roi';
+import { dropLoot, dropMat, dropThing } from './roi';
 import { heldWeapon } from './rules';
 import { build, game } from './state';
 import { pushNews } from './tin';
@@ -93,10 +93,15 @@ export function onFoeKilled(e: Foe) {
   const cls = foeClass(e);
   if (exp > 0 && (cls == 'trum' || (cls == 'tinhAnh' && rand() < LENH_ELITE_RATE))) {
     const r = currentRegion();
-    addLenh(r);
-    floatText(e.x, e.y - 56, `+1 ${lenhName(r)}`, '#f4d873', 1.1);
-    pushNews(`Nhận ${lenhName(r)}`, '#f4d873');
-    addSparks(e.x, e.y - 20, '#f4d873', 14, 90);
+    if (Object.values(SECRETS).some((d) => d.region === r)) {
+      addLenh(r);
+      floatText(e.x, e.y - 56, `+1 ${lenhName(r)}`, '#f4d873', 1.1);
+      pushNews(`Nhận ${lenhName(r)}`, '#f4d873');
+      addSparks(e.x, e.y - 20, '#f4d873', 14, 90);
+    } else {
+      // đại lục chưa có bí cảnh (T24): thay lệnh bằng tinh thạch cùng hệ vùng đất
+      dropMat(e.x + rand(-12, 12), e.y + 8, el);
+    }
   }
   // linh thạch, trang bị, nguyên liệu rèn (T31), tạp vật (T32): gieo sau cùng để không đổi thứ tự các lần gieo cũ
   dropLoot(e.x, e.y, cls, k.realm, diffRow(kyDiff(k)).drop, [e.loai ?? '', `${currentRegion()}.${e.k}`]);

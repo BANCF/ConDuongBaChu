@@ -25,7 +25,14 @@ export function drawFoe(e: Foe) {
     drawFoeMarks(e, 46);
     return;
   }
+  if ((e.hideT ?? 0) > 0) {
+    // linh thú đang lặn: chỉ thấy vòng nước loang trên chỗ vừa mất dạng
+    const k = (T * 1.8) % 1;
+    gfx.ring(0, '#a8f0e0', e.x, e.y, 20 + 46 * k, (20 + 46 * k) * 0.68, 2, 0.6 * (1 - k));
+    return;
+  }
   const B0 = e.k == 'boss';
+  const beast = B0 && e.fightGen !== undefined;
   const R = REGIONS[currentRegion()];
   const info = foeSpriteInfo(e);
   const f = info.sprite;
@@ -77,14 +84,14 @@ export function drawFoe(e: Foe) {
   } else if ((e.invulnT ?? 0) > 0) {
     o.t = Math.floor(T * 14) % 2 ? '#c8f8ff' : '#8fd8ff';
   } else if ((e.st == 'win' || e.st == 'aim') && Math.floor(e.t * 13) % 2) {
-    // Bạch Hổ chớp hồng nhạt để vẫn ra hổ trắng
-    o.t = e.loai === 'bach_ho' ? '#ffc4b4' : '#ff7a5c';
+    // linh thú chớp hồng nhạt để vẫn ra màu lông màu vảy
+    o.t = beast ? '#ffc4b4' : '#ff7a5c';
   } else if (e.frozen > 0) {
     o.t = '#8fd8ff';
   } else if (e.slow > 0) {
     o.t = '#b8dcff';
   } else if (e.rg) {
-    o.t = e.loai === 'bach_ho' ? '#ffe6de' : '#ffb8a0';
+    o.t = beast ? '#ffe6de' : '#ffb8a0';
   } else if (info.tint) {
     o.t = info.tint;
   }
@@ -117,10 +124,10 @@ export function drawFoe(e: Foe) {
     gfx.ring(0, '#b2eef6', e.x, e.y, e.r + 14, (e.r + 14) * 0.72, 2.5, 0.75);
   }
   if (B0) {
-    gfx.light(e.x, e.y - 20, e.loai === 'bach_ho' ? 112 : 86, ELEMENTS[R.el].c, e.rg ? 1.1 : 0.6);
+    gfx.light(e.x, e.y - 20, beast ? 112 : 86, ELEMENTS[R.el].c, e.rg ? 1.1 : 0.6);
   }
   if (e.k == 'den') {
-    const glowCol = e.loai === 'u_hon' ? '#7fd8ff' : '#ff9a4e';
+    const glowCol = e.loai === 'u_hon' ? '#7fd8ff' : e.loai === 'chieu_hon' ? '#c78cf0' : '#ff9a4e';
     if (game.mode === 'world') {
       gfx.glow(e.x, e.y - 14, 14, glowCol, 0.24);
     } else {
@@ -128,7 +135,7 @@ export function drawFoe(e: Foe) {
     }
   }
   if (e.frozen > 0) {
-    const freezeScale = e.loai === 'bach_ho' ? 1.25 : e.loai === 'soi_dau_dan' ? 0.92 : B0 ? 0.9 : 0.62;
+    const freezeScale = e.fightGen !== undefined ? 1.25 : e.loai === 'soi_dau_dan' ? 0.92 : B0 ? 0.9 : 0.62;
     drawSprite('sp/bang/2', e.x, e.y + 2, {
       s: freezeScale,
       a: 0.75,
@@ -136,11 +143,11 @@ export function drawFoe(e: Foe) {
   }
   const H = info.headH;
   if (e.stun > 0 && !(e.frozen > 0)) {
-    const starR = e.loai === 'bach_ho' ? 16 : e.loai === 'soi_dau_dan' ? 12 : 9;
+    const starR = e.fightGen !== undefined ? 16 : e.loai === 'soi_dau_dan' ? 12 : 9;
     for (let j = 0; j < 3; j++) {
       const q = T * 6 + j * 2.1;
       drawSprite('px', e.x + Math.cos(q) * starR, e.y - H + Math.sin(q) * 3, {
-        s: e.loai === 'bach_ho' ? 0.75 : 0.5,
+        s: e.fightGen !== undefined ? 0.75 : 0.5,
         t: '#ffe07a',
         d: DEPTH_TOP + 30,
       });

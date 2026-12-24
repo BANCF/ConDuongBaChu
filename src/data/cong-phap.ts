@@ -133,6 +133,15 @@ export const ARTS: Record<string, ArtDef> = {
     src: 'Hạ Bạch Hổ ở Hàn Uyên Nhai',
     boss: 'bach_ho',
   },
+  thuong_long: {
+    n: 'Thương Long Trường Sinh Quyết',
+    g: 2,
+    el: 'moc',
+    fx: { max: 0.05, skill: 0.04 },
+    d: 'Sinh khí của Thương Long theo máu mà chảy, người luyện lâu mệt và bền sức.',
+    src: 'Hạ Thương Long ở Thương Long Đàm',
+    boss: 'thuong_long',
+  },
   kiem_y: {
     n: 'Tuyết Vực Kiếm Ý Kinh',
     g: 2,

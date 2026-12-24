@@ -14,6 +14,7 @@ import { defaultSkills, heldWeapon, isCommon, linkCode, linkPaths } from './rule
 import { build, game } from './state';
 import { isMeditating } from './thien';
 import { isBookSkill, masteryInfo, skillNeedTier, skillOpen } from './vu-ky';
+import { keeperOf } from './vai-tro';
 import { currentRegion, world } from './world';
 
 /** Câu chỉ dẫn hiện tại, hoặc null. touch: máy cảm ứng thì nói nút thay cho phím. */
@@ -42,8 +43,8 @@ export function guideText(touch: boolean): string | null {
     return 'Có Bí cảnh lệnh: tới Bí Cảnh Môn ở Tuyết Nguyên (dấu trên bản đồ)';
   }
   const junk = junkValue();
-  if (junk >= 10 && world.zone?.npcs?.some((n) => n.id == 'thienvanbao')) {
-    return `Túi có tạp vật đáng giá ${chuLinhThach(junk)}: ghé Đa Bảo Các bán cho Thiên Vạn Bảo`;
+  if (junk >= 10 && world.zone?.npcs?.some((n) => n.id == keeperOf('bao').id)) {
+    return `Túi có tạp vật đáng giá ${chuLinhThach(junk)}: ghé Đa Bảo Các bán cho ${keeperOf('bao').name}`;
   }
   const w = heldWeapon();
   if (w != 'tay') {

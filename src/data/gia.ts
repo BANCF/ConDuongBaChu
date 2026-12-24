@@ -46,3 +46,7 @@ export const COIN_DROP: Record<'thuong' | 'tinhAnh' | 'trum', [number, number]> 
   trum: [100, 150],
 };
 export const COIN_CHEST: [number, number] = [60, 100];
+
+/** Truyền Tống Trận sang đại lục khác (T24, docs/40): giá và cảnh giới tối thiểu [đại cảnh giới, kỳ]. Trong cùng đại lục thì miễn phí */
+export const CROSS_COST = 50;
+export const CROSS_NEED: [number, number] = [1, 2];

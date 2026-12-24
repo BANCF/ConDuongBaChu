@@ -1,0 +1,296 @@
+/* Thẻ Thế giới trên bản đồ lớn (T24, docs/40): tranh bốn đại lục, chấm từng khu, bảng chi tiết và nút dịch chuyển. */
+#bigMapTabs {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+#bigMapTabs button {
+  min-height: 44px;
+  padding: 0 16px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#bigMapTabs button[aria-selected='true'] {
+  background: var(--gold);
+  box-shadow: none;
+  color: var(--ink);
+}
+#bigMapBody[hidden],
+#worldMap[hidden] {
+  display: none;
+}
+#worldMap {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 292px;
+}
+#tgKhung {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: var(--ink);
+  container-type: size;
+  overflow: hidden;
+}
+/* tranh giữ tỉ lệ 720 x 440 và vừa khung cả hai chiều */
+#tgTranh {
+  position: relative;
+  width: min(100cqw, 100cqh * 720 / 440);
+  aspect-ratio: 720 / 440;
+  box-shadow:
+    0 0 0 2px #7a5230,
+    0 0 0 4px var(--ink);
+}
+#tgTranh img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.tg-ten {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: clamp(14px, 2.5cqw, 25px);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #fff4d2;
+  text-shadow:
+    0 2px 0 #3a2318,
+    0 0 6px #3a2318,
+    0 0 6px #3a2318;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tg-ten em {
+  display: block;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+  text-align: center;
+  color: #e6d3a8;
+}
+.tg-ten.khoa {
+  opacity: 0.82;
+}
+.tg-khu {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  box-shadow: none;
+}
+.tg-khu i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f3ead8;
+  box-shadow:
+    0 0 0 2px #3a2318,
+    0 2px 0 2px #3a2318;
+}
+.tg-khu.phu i {
+  width: 10px;
+  height: 10px;
+}
+.tg-khu.tran i {
+  background: #8fa6b0;
+  box-shadow:
+    0 0 0 2px #3a2318,
+    0 0 0 4px #dce6ea,
+    0 0 0 6px #3a2318;
+}
+.tg-khu.tran.mo i {
+  background: #7ae3ff;
+  box-shadow:
+    0 0 0 2px #12323e,
+    0 0 0 4px #c8f6ff,
+    0 0 0 6px #12323e,
+    0 0 14px 6px #7ae3ff99;
+}
+.tg-khu.trum i {
+  border-radius: 2px;
+  background: #ff6a4e;
+  transform: rotate(45deg);
+}
+.tg-khu.day::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  width: 0;
+  height: 0;
+  margin-left: -9px;
+  border: 9px solid transparent;
+  border-bottom-width: 0;
+  border-top: 13px solid #ffd84a;
+  filter: drop-shadow(0 2px 0 #3a2318);
+  animation: tg-nhun 1.1s ease-in-out infinite alternate;
+}
+@keyframes tg-nhun {
+  to {
+    transform: translateY(-5px);
+  }
+}
+.tg-khu span {
+  position: absolute;
+  top: 33px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px 2px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #2f2019;
+  background: #f2e2bcea;
+  box-shadow: 0 0 0 1px #7a5230;
+  white-space: nowrap;
+}
+.tg-khu.day span {
+  background: #ffe08a;
+}
+.tg-khu.chon {
+  z-index: 2;
+}
+.tg-khu.chon span {
+  background: #7d2114;
+  color: #fff2d4;
+}
+.tg-khu:hover i {
+  filter: brightness(1.2);
+}
+/* tranh nhỏ thì chỉ hiện tên khu đang chọn cho khỏi chồng chữ; khu đang đứng đã có mũi tên vàng */
+@container (max-width: 760px) {
+  .tg-khu:not(.chon) span {
+    display: none;
+  }
+}
+#tgTin {
+  background: var(--lac);
+  border-left: 1px solid var(--line);
+  padding: 16px;
+  overflow-y: auto;
+}
+#tgTin h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--gold);
+}
+.tg-luc {
+  margin: 2px 0 12px;
+  font-size: 14px;
+  color: var(--soft);
+}
+#tgTin dl {
+  margin: 0 0 14px;
+  display: grid;
+  gap: 8px;
+}
+#tgTin dl div {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+#tgTin dt {
+  color: var(--soft);
+}
+#tgTin dd {
+  margin: 0;
+}
+#bTruyenTong {
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px;
+  background: #1d5a72;
+  box-shadow: inset 0 0 0 2px #7ae3ff;
+  color: #eafcff;
+  font-size: 15px;
+  font-weight: 800;
+}
+#bTruyenTong:hover:not(:disabled) {
+  background: #267391;
+}
+#bTruyenTong:disabled {
+  background: var(--lac2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--soft);
+}
+.tg-loi {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.tg-loi.day {
+  color: #ffd84a;
+}
+.dot-tran {
+  width: 10px !important;
+  height: 10px !important;
+  margin: 0 1px;
+  background: transparent;
+  box-shadow:
+    inset 0 0 0 2px #a8ecff,
+    0 0 0 1px var(--ink);
+}
+@media (max-width: 760px) {
+  #worldMap {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(200px, 44%) minmax(0, 1fr);
+  }
+  #tgKhung {
+    padding: 8px;
+  }
+  #tgTin {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 12px;
+  }
+  #bigMapHead {
+    flex-wrap: wrap;
+  }
+}
+/* điện thoại ngang */
+@media (max-height: 480px) and (orientation: landscape) {
+  #worldMap {
+    grid-template-columns: minmax(0, 1fr) 236px;
+  }
+  #tgKhung {
+    padding: 6px;
+  }
+  #tgTin {
+    padding: 8px 12px;
+  }
+  #tgTin h3 {
+    font-size: 16px;
+  }
+  .tg-luc {
+    margin-bottom: 6px;
+  }
+  #tgTin dl {
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  #tgTin dl div {
+    grid-template-columns: 72px minmax(0, 1fr);
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-khu.day::after {
+    animation: none;
+  }
+}

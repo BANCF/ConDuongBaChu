@@ -90,6 +90,12 @@ function fromBase64(text: string): ArrayBuffer {
   return out.buffer;
 }
 
+/** Địa chỉ một hình trong public/assets để đặt vào thẻ img */
+export function assetUrl(file: string): string {
+  const inline = window.__TAI_NGUYEN__?.[file];
+  return inline ? `data:image/png;base64,${inline}` : `${base}assets/${file}`;
+}
+
 async function bytes(file: string): Promise<ArrayBuffer> {
   const inline = window.__TAI_NGUYEN__?.[file];
   if (inline) return fromBase64(inline);
@@ -99,9 +105,8 @@ async function bytes(file: string): Promise<ArrayBuffer> {
 }
 
 async function image(file: string): Promise<HTMLImageElement> {
-  const inline = window.__TAI_NGUYEN__?.[file];
   const img = new Image();
-  img.src = inline ? `data:image/png;base64,${inline}` : `${base}assets/${file}`;
+  img.src = assetUrl(file);
   await img.decode();
   return img;
 }

@@ -2,6 +2,7 @@
 import type { Foe, FoeKind, Point, RegionId } from '../types';
 import { boomFx, burstFx, clawFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
 import { playSound } from './audio';
+import { keepBeastInArena, stepBeast } from './linh-thu';
 import { keepBachHoInArena, stepBachHo } from './bach-ho';
 import { applyDamage, hurtHero } from './damage';
 import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
@@ -12,6 +13,7 @@ import { game } from './state';
 import { collide, currentRegion, walkTo } from './world';
 import { ELEMENTS } from '../data/elements';
 import { FOES } from '../data/foes';
+import { BEASTS } from '../data/linh-thu';
 import { QUAI } from '../data/quai';
 import { REGIONS } from '../data/regions';
 import { gfx } from '../render/view';
@@ -113,7 +115,7 @@ export function spawnFoe(k: FoeKind, x: number, y: number, loai?: string, rs?: [
   };
   if (loai && spec) {
     e.loai = loai;
-    if (loai === 'bach_ho') {
+    if (spec.base === 'boss') {
       e.phase = 1;
       e.fightGen = 0;
     }
@@ -345,6 +347,13 @@ export function stepFoe(e: Foe, dt: number) {
     if (e.home) {
       keepOutOfSanctuaries(e);
     }
+    return;
+  }
+  // ba linh thú còn lại (T24) dùng chung một bộ đòn ở src/core/linh-thu.ts
+  if (e.loai && BEASTS[e.loai]) {
+    stepBeast(e, dt);
+    keepBeastInArena(e);
+    keepOutOfSanctuaries(e);
     return;
   }
   walkTo(e, e.x + e.vx * dt, e.y + e.vy * dt);

@@ -93,7 +93,7 @@ export function heroLeft(): string {
 }
 
 const slotHint: Partial<Record<GearSlot, string>> = {
-  wp: 'Tìm thợ rèn Thạch Đại Ngưu ở Tuyết Khê Thôn để nhận món đầu tiên.',
+  wp: 'Tìm thợ rèn ở khu đầu của đại lục để nhận món đầu tiên.',
   wp2: 'Vũ khí thứ hai sẽ mở sau. Khi có thì đổi qua lại bằng phím Q.',
 };
 

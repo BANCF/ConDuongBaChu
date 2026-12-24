@@ -64,6 +64,12 @@ export const MIGRATORS: Record<number, Migrator> = {
     version: 7,
     progress: isRecord(data.progress) ? { ...data.progress, junk: {} } : data.progress,
   }),
+  // Truyền Tống Trận từ bản 8 (T24). Nhân vật cũ chưa mở trận nào, vị trí và đồ đạc giữ nguyên.
+  7: (data) => ({
+    ...data,
+    version: 8,
+    progress: isRecord(data.progress) ? { ...data.progress, tran: [] } : data.progress,
+  }),
 };
 
 export function migrateSave(

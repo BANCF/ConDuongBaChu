@@ -7,6 +7,7 @@ export const BT_THON: Zone = {
   region: 'tuyet',
   w: 1360,
   h: 1060,
+  tran: { x: 520, y: 510 },
   safe: { x: 640, y: 530, r: 430 },
   spawn: { x: 640, y: 555 },
   gates: [{ id: 'dong', x: 1275, y: 530, to: 'bt_nguyen', at: 'tay' }],

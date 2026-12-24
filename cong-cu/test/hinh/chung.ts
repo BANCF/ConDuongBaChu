@@ -106,7 +106,7 @@ export const GOOD_LAYOUT = { overlap: [], spill: [], small: [], tiny: [], off: [
 /** Nhân vật có đồ đang mặc, đồ trong túi, nguyên liệu và linh thạch */
 export const richSave = () =>
   fullSave({
-    version: 7,
+    version: 8,
     build: { reg: 'tuyet', org: 'tien', path: ['linh', 'hon'], root: ['bang', 'loi'], wp: ['kiem'] },
     progress: {
       realm: 1,

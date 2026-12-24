@@ -1,6 +1,7 @@
 // Dựng ảnh nền thật thu nhỏ của khu (dùng chung cho bản đồ nhỏ và bản đồ lớn) và vẽ chấm theo chuẩn docs/30.
 import { ATLAS, IMAGES } from '../assets';
 import { checkGateNeed } from '../core/packs';
+import { prog } from '../core/progress';
 import { game } from '../core/state';
 import { world } from '../core/world';
 import { getFolkLivePositions, getNpcLivePosition } from '../render/dan-lang';
@@ -17,6 +18,7 @@ export const MAP_COLORS = {
   foe: '#ff5a4a',
   gate: '#78ecff',
   gateLocked: '#e2644e',
+  tran: '#a8ecff',
   quest: '#7dff8a',
   other: '#6fb4ff',
   safe: '#7dff8a',
@@ -35,7 +37,7 @@ export interface ZoneMapSurface {
 }
 
 export interface MapDotRecord {
-  kind: 'player' | 'npc' | 'folk' | 'foe' | 'boss' | 'gate' | 'quest' | 'other';
+  kind: 'player' | 'npc' | 'folk' | 'foe' | 'boss' | 'gate' | 'tran' | 'quest' | 'other';
   id?: string;
   x: number;
   y: number;
@@ -457,6 +459,31 @@ export function drawMapDots(
       drawEdgeGatePointer(ctx, mx, my, tr.cw, tr.ch, col, destName, opts.fontsOut);
     }
     records.push({ kind: 'gate', id: gate.id, x: gate.x, y: gate.y, mx, my, color: col, radius: half, inView: inside });
+  }
+
+  // Truyền Tống Trận (T24): vòng xanh nhạt, rỗng ruột khi chưa kích hoạt
+  if (zone.tran) {
+    const mx = tr.toX(zone.tran.x);
+    const my = tr.toY(zone.tran.y);
+    const vis = inRect(mx, my, 10);
+    if (vis) {
+      const on = prog.tran.includes(zone.id);
+      ctx.beginPath();
+      ctx.arc(mx, my, 4.6 * ds, 0, Math.PI * 2);
+      ctx.lineWidth = 3.6;
+      ctx.strokeStyle = MAP_COLORS.ink;
+      ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = MAP_COLORS.tran;
+      ctx.stroke();
+      if (on) {
+        ctx.fillStyle = MAP_COLORS.tran;
+        ctx.beginPath();
+        ctx.arc(mx, my, 2 * ds, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    records.push({ kind: 'tran', x: zone.tran.x, y: zone.tran.y, mx, my, color: MAP_COLORS.tran, radius: 4.6 * ds, inView: vis });
   }
 
   // 6. Đánh dấu nhiệm vụ / mục tiêu (dấu ! xanh lá trên đầu chấm người)

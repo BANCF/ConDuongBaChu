@@ -12,7 +12,8 @@ import { game } from '../core/state';
 import { ARTS } from '../data/cong-phap';
 import { POWERS, type PowerWhen } from '../data/than-thong';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
-import { FIVE, POWER_RUN, color, type PowerCtx } from './than-thong-hinh';
+import { color, type PowerCtx } from './than-thong-chung';
+import { FIVE, POWER_RUN } from './than-thong-hinh';
 
 interface PowerState {
   of: unknown;

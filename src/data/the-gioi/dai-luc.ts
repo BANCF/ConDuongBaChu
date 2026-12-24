@@ -1,0 +1,43 @@
+// Bảng các đại lục đã mở: khu nào thuộc đâu, bắt đầu ở đâu, linh thú nào canh giữ (T24, docs/40). Chỉ dữ liệu.
+import type { RegionId, Zone, ZoneId } from '../../types';
+import { BANG_THIEN_SECRET_ZONES, BANG_THIEN_SIDE_ZONE_IDS, BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from './bang-thien/khu';
+import { U_NGUYEN_ZONES } from './u-nguyen/khu';
+
+export interface Continent {
+  region: RegionId;
+  /** khu 1: nhân vật chọn đại lục này bắt đầu ở đây, gục cũng tỉnh ở đây */
+  home: ZoneId;
+  /** khu chính theo thứ tự đi */
+  main: ZoneId[];
+  /** khu phụ và khu chính nó nối vào */
+  side: { id: ZoneId; from: ZoneId }[];
+  /** dòng phụ hiện khi gục rồi tỉnh lại */
+  wake: string;
+  /** linh thú canh giữ */
+  beast: string;
+}
+
+/** Mọi khu đi lại được, trừ bí cảnh */
+export const ZONES: Record<ZoneId, Zone> = { ...BANG_THIEN_ZONES, ...U_NGUYEN_ZONES };
+
+export const SECRET_ZONES: Record<ZoneId, Zone> = { ...BANG_THIEN_SECRET_ZONES };
+
+/** Đại lục đã dựng xong. Thứ tự này cũng là thứ tự ở thẻ Thế giới */
+export const CONTINENTS: Continent[] = [
+  {
+    region: 'tuyet',
+    home: 'bt_thon',
+    main: BANG_THIEN_ZONE_IDS,
+    side: [{ id: BANG_THIEN_SIDE_ZONE_IDS[0], from: 'bt_nguyen' }],
+    wake: 'Tỉnh lại ở thôn',
+    beast: 'Hàn Uyên Bạch Hổ',
+  },
+  {
+    region: 'truc',
+    home: 'un_trai',
+    main: ['un_trai', 'un_truc', 'un_moc', 'un_dam'],
+    side: [{ id: 'un_chieu', from: 'un_moc' }],
+    wake: 'Tỉnh lại bên ngọn đèn trại',
+    beast: 'Thanh Lam Thương Long',
+  },
+];

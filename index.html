@@ -60,6 +60,7 @@
   <div id="bigMapBox">
    <header id="bigMapHead">
     <div id="bigMapTitles"><h2 id="bigMapTitle"></h2><span id="bigMapSub"></span></div>
+    <div id="bigMapTabs" role="tablist" aria-label="Loại bản đồ"><button type="button" role="tab" id="bMapHere" aria-selected="true">Khu này</button><button type="button" role="tab" id="bMapWorld" aria-selected="false">Thế giới</button></div>
     <button type="button" id="bBigMapClose">Đóng (M hoặc Esc)</button>
    </header>
    <div id="bigMapBody">
@@ -74,6 +75,7 @@
        <li><i class="dot dot-other"></i><span>Người chơi khác</span></li>
        <li><i class="dot dot-foe"></i><span>Quái</span></li>
        <li><i class="dot dot-gate"></i><span>Cổng sang khu khác</span></li>
+       <li><i class="dot dot-tran"></i><span>Truyền Tống Trận</span></li>
       </ul>
      </section>
      <section class="map-sec">
@@ -82,6 +84,7 @@
      </section>
     </aside>
    </div>
+   <div id="worldMap" hidden><div id="tgKhung"><div id="tgTranh"></div></div><aside id="tgTin" aria-live="polite"></aside></div>
   </div>
  </div>
  <div class="hud" id="signBox" hidden role="dialog" aria-labelledby="signTitle"><h3 id="signTitle">Biển chỉ đường</h3><ul id="signList"></ul><button type="button" id="bSignClose">Đóng</button></div>

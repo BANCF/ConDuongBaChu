@@ -4,7 +4,7 @@ import { ELEMENTS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { ARTS } from '../data/cong-phap';
 import { SKILLS } from '../data/skills';
-import { BANG_THIEN_ZONES } from '../data/the-gioi/bang-thien/khu';
+import { CONTINENTS, ZONES } from '../data/the-gioi/dai-luc';
 import { WEAPONS } from '../data/weapons';
 import type { Build, ElementId, OriginId, PathId, RegionId, WeaponId, ZoneId } from '../types';
 import { checkNameForm } from './name';
@@ -13,12 +13,12 @@ import { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type Valida
 
 export { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult };
 
-export const SAVE_VERSION = 7 as const;
+export const SAVE_VERSION = 8 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
 
-/** Từ bản 6 có thêm linh thạch, trang bị, nguyên liệu rèn, sách chiêu, bộ chiêu nối (T31); từ bản 7 thêm tạp vật (T32, src/save/hanh-trang.ts) */
+/** Từ bản 6 có thêm linh thạch, trang bị, nguyên liệu rèn, sách chiêu, bộ chiêu nối (T31); từ bản 7 thêm tạp vật (T32), từ bản 8 thêm trận đã mở (T24) */
 export interface SaveProgress extends SaveTrove {
   realm: number;
   stage: number;
@@ -116,8 +116,9 @@ export interface SaveFile {
   world: SaveWorld;
 }
 
-export function createDefaultWorld(): SaveWorld {
-  const home = BANG_THIEN_ZONES.bt_thon;
+/** Nhân vật mới bắt đầu ở khu 1 của đại lục đã chọn (T24) */
+export function createDefaultWorld(reg: RegionId = 'tuyet'): SaveWorld {
+  const home = ZONES[(CONTINENTS.find((c) => c.region === reg) ?? CONTINENTS[0]).home];
   return {
     zone: home.id,
     x: home.spawn.x,
@@ -188,7 +189,7 @@ export function createNewSave(now = Date.now(), initialBuild?: Build, name = '')
       kills: 0,
       bossKills: 0,
     },
-    world: createDefaultWorld(),
+    world: createDefaultWorld(initialBuild?.reg),
   };
 }
 
@@ -258,10 +259,10 @@ export function validateWorld(raw: unknown): ValidationResult<SaveWorld> {
   if (!isRecord(raw)) {
     return { ok: false, error: 'Thiếu hoặc sai vị trí trong thế giới.' };
   }
-  if (!hasOwnKey(BANG_THIEN_ZONES, raw.zone)) {
+  if (!hasOwnKey(ZONES, raw.zone)) {
     return { ok: false, error: 'Mã khu trong thế giới không hợp lệ.' };
   }
-  const z = BANG_THIEN_ZONES[raw.zone];
+  const z = ZONES[raw.zone];
   if (!isNonNegFinite(raw.x) || !isNonNegFinite(raw.y) || raw.x > z.w || raw.y > z.h) {
     return { ok: false, error: 'Tọa độ trong khu không hợp lệ.' };
   }

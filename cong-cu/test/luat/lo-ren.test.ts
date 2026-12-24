@@ -213,7 +213,7 @@ describe('hành trang trong bản lưu', () => {
     const res = migrateSave({ ...rest, version: 5, progress: { ...old, exp: 77 } });
     expect(res.status).toBe('ok');
     if (res.status != 'ok') return;
-    expect(res.save.version).toBe(7);
+    expect(res.save.version).toBe(8);
     expect(res.save.progress.exp).toBe(77);
     expect(res.save.progress.gear.eq).toEqual({ wp: plain('kiem_dau', 0), wp2: plain('cung_dau', 0) });
     expect(res.save.progress.coin).toBe(0);

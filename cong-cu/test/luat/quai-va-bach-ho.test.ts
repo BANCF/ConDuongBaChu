@@ -45,7 +45,7 @@ function ensureMasks() {
 }
 
 describe('T20 đợt 3: dữ liệu quái mới, hình trong atlas và hàm đếm nhiệm vụ', () => {
-  it('src/data/quai.ts đủ 12 loại (Băng Tinh Thủ Vệ của T28, quái Hàn Vụ Lâm và Kiếm Trủng của T24), đủ khung trong atlas và lấy đúng tên + hình ưu tiên theo loai', () => {
+  it('src/data/quai.ts đủ 19 loại (Băng Tinh Thủ Vệ của T28, quái Hàn Vụ Lâm, Kiếm Trủng và U Nguyên của T24), đủ khung trong atlas và lấy đúng tên + hình ưu tiên theo loai', () => {
     const keys = [
       'tuyet_vien',
       'u_hon',
@@ -59,6 +59,13 @@ describe('T20 đợt 3: dữ liệu quái mới, hình trong atlas và hàm đ�
       'kiem_bia',
       'kiem_hon',
       'kiem_hon_co',
+      'thanh_ho',
+      'duong_lang_vuong',
+      'bich_ngo',
+      'co_moc_yeu',
+      'chieu_hon',
+      'dam_vien',
+      'thuong_long',
     ];
     expect(Object.keys(QUAI).sort()).toEqual([...keys].sort());
 

@@ -5,11 +5,13 @@ import { realmName } from './char-sheet';
 import { prog } from './progress';
 import { playSound } from './audio';
 import { initIcePillars, resetBachHoFight, stepIcePillars } from './bach-ho';
+import { stepTerrain } from './bay';
 import { emit } from './events';
 import { spawnFoe } from './foes';
 import { TAU, clamp, dist, rand } from './math';
 import { build, game } from './state';
-import { buildMap, getZone, mapObstacles, world } from './world';
+import { TRAN_SAFE_R, stepTran } from './truyen-tong';
+import { buildMap, continentOf, currentRegion, getZone, mapObstacles, world } from './world';
 
 export const AGGRO_R = 130;
 export const SLEEP_AGGRO_R = 70;
@@ -43,10 +45,10 @@ export function nearAnyGate(pt: Point, zone: Zone | undefined = world.zone, limi
       return true;
     }
   }
-  return false;
+  return !!zone.tran && Math.hypot(pt.x - zone.tran.x, pt.y - zone.tran.y) < Math.min(limit, TRAN_SAFE_R);
 }
 
-/** Đẩy quái ra khỏi vùng an toàn và vòng 150 đơn vị quanh cổng. */
+/** Đẩy quái ra khỏi vùng an toàn, vòng 150 đơn vị quanh cổng và vòng quanh Truyền Tống Trận. */
 export function keepOutOfSanctuaries(e: Foe): void {
   const z = world.zone;
   if (!z) {
@@ -64,16 +66,22 @@ export function keepOutOfSanctuaries(e: Foe): void {
       e.y = z.safe.y + ny * minD;
     }
   }
-  for (const g of z.gates) {
+  const pushOut = (g: Point, r: number) => {
     const dx = e.x - g.x;
     const dy = e.y - g.y;
     const d = Math.hypot(dx, dy);
-    if (d < GATE_SAFE_R) {
+    if (d < r) {
       const nx = d > 0.01 ? dx / d : e.home ? (e.home.x >= g.x ? 1 : -1) : 1;
       const ny = d > 0.01 ? dy / d : 0;
-      e.x = g.x + nx * GATE_SAFE_R;
-      e.y = g.y + ny * GATE_SAFE_R;
+      e.x = g.x + nx * r;
+      e.y = g.y + ny * r;
     }
+  };
+  for (const g of z.gates) {
+    pushOut(g, GATE_SAFE_R);
+  }
+  if (z.tran) {
+    pushOut(z.tran, TRAN_SAFE_R);
   }
 }
 
@@ -335,10 +343,11 @@ export function refreshZoneMap(zone: Zone): void {
 /** Chuyển sang khu mới, đặt người chơi đúng cổng đối ứng, tọa độ khôi phục (pos), hoặc spawn. */
 export function enterZone(zoneId: ZoneId, atGateId: string | null, subtitle = '', pos?: Point): Zone {
   const dest = getZone(zoneId) ?? getZone(HOME_ZONE_ID)!;
-  // Rời nhai giữa trận: hủy mọi đòn đang hẹn giờ để không nổ ở khu khác
-  if (world.zone?.id === 'bt_nhai') {
+  // Rời đài linh thú giữa trận: hủy mọi đòn đang hẹn giờ để không nổ ở khu khác
+  if (world.zone?.spots.some((s) => s.id === 'vong_tram')) {
     resetBachHoFight();
   }
+  game.trap = null;
   buildMap(dest);
   initIcePillars(dest);
   world.obs = mapObstacles();
@@ -394,7 +403,7 @@ export function enterZone(zoneId: ZoneId, atGateId: string | null, subtitle = ''
   return dest;
 }
 
-/** Gục ở chế độ world: tỉnh dậy ở thôn, hồi đầy, không mất gì, không dùng endGame. */
+/** Gục ở chế độ world: tỉnh dậy ở khu 1 của đại lục đang đứng, hồi đầy, không mất gì, không dùng endGame. */
 export function respawnAtVillage(): void {
   const p = game.p;
   p.hp = p.max;
@@ -415,9 +424,10 @@ export function respawnAtVillage(): void {
   }
   // gục trong bí cảnh thì bị đẩy ra cạnh Bí Cảnh Môn (T28), ngoài ra tỉnh lại ở thôn
   const out = world.zone?.instance ? world.zone.gates[0] : undefined;
-  const to = out ? out.to : HOME_ZONE_ID;
+  const land = continentOf(currentRegion());
+  const to = out ? out.to : land.home;
   const at = out ? out.at : null;
-  const sub = out ? 'Bị đẩy ra khỏi bí cảnh' : 'Tỉnh lại ở thôn';
+  const sub = out ? 'Bị đẩy ra khỏi bí cảnh' : land.wake;
   game.travel = {
     gateId: null,
     standT: 0,
@@ -454,7 +464,7 @@ export function stepPacks(dt: number): void {
       f.t += dt;
       if (f.t >= f.d) {
         tr.fade = { ...f, phase: 'in', t: 0 };
-        enterZone(f.to, f.at, f.subtitle ?? '');
+        enterZone(f.to, f.at, f.subtitle ?? '', f.pos);
       }
       return;
     }
@@ -519,6 +529,8 @@ export function stepPacks(dt: number): void {
   }
 
   stepIcePillars(dt);
+  stepTerrain(dt);
+  stepTran();
 
   const playerSafe = inSafeZone(p, z);
   if (playerSafe && !game.inSafe) {
@@ -549,7 +561,7 @@ export function stepPacks(dt: number): void {
         if (pr) {
           pr.bossOutT += dt;
           if (pr.bossOutT >= BOSS_OUT_RESET_T) {
-            if (e.loai === 'bach_ho') {
+            if (e.fightGen !== undefined) {
               resetBachHoFight(e);
             } else {
               startRetreat(e);

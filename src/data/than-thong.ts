@@ -152,6 +152,13 @@ export const POWERS: Record<string, PowerDef> = {
     v: 1.9,
     d: 'Đòn kết gọi bóng Bạch Hổ vồ tới trước, để lại ba vết vuốt gây {v} công.',
   },
+  thuong_long: {
+    n: 'Thương Long Xuất Đàm',
+    when: 'chieu',
+    cd: 5,
+    v: 1.7,
+    d: 'Tung chiêu gọi bóng Thương Long lướt thẳng tới trước, cuốn cả hàng quái, mỗi con chịu {v} công.',
+  },
   kiem_y: {
     n: 'Kiếm Ý Tam Thanh',
     when: 'chieu',

@@ -14,6 +14,7 @@ import { drawFoe } from './foes';
 import { drawHero } from './hero';
 import { drawSeals } from './seals';
 import { drawShot } from './shots';
+import { drawTerrain } from './dia-hinh';
 import { drawFog } from './suong';
 import { drawText } from './text';
 import {
@@ -166,10 +167,17 @@ function updateAndDrawFootprints(dt: number, isSnowGround: boolean, X: number, Y
   }
 }
 
+/** Khu tối nhẹ (trại đêm có đèn) thì hạ đèn động, kẻo nền đá sáng cháy trắng; hang tối giữ nguyên đủ sáng */
+function nightLight(amb: number) {
+  const lum = (((amb >> 16) & 255) * 0.3 + ((amb >> 8) & 255) * 0.59 + (amb & 255) * 0.11) / 255;
+  return clamp((1 - lum) / 0.43, 0.4, 1) ** 2;
+}
+
 export function drawFrame() {
   const p = game.p;
   const r = REGIONS[currentRegion()];
   const darkZone = game.mode === 'world' && world.zone?.amb !== undefined;
+  const darkK = darkZone ? nightLight(world.zone!.amb!) : 1;
   const RT = performance.now() / 1000;
   const dtFrame = lastFrameRt > 0 ? clamp(RT - lastFrameRt, 0, 0.05) : 1 / 60;
   lastFrameRt = RT;
@@ -267,6 +275,7 @@ export function drawFrame() {
           const q = wCell[i];
           if (see(q)) {
             WATER_OPT.z = Math.sin(RT * 1.3 + q.x) * 1;
+            WATER_OPT.fx = q.fx;
             drawSprite(q.f, q.x, q.y, WATER_OPT);
           }
         }
@@ -285,6 +294,7 @@ export function drawFrame() {
       const q = world.water[i];
       if (see(q)) {
         WATER_OPT.z = Math.sin(RT * 1.3 + q.x) * 1;
+        WATER_OPT.fx = q.fx;
         drawSprite(q.f, q.x, q.y, WATER_OPT);
       }
     }
@@ -299,7 +309,7 @@ export function drawFrame() {
 
   const snowWorld = game.mode === 'world' && r.pk === 'snow' && !darkZone;
   if (darkZone) {
-    gfx.light(p.x, p.y - 8, 120, 0xfff0d8, 2.2);
+    gfx.light(p.x, p.y - 8, 120, 0xfff0d8, 2.2 * darkK);
     gfx.glow(p.x, p.y - 10, 24, 0xffe4b8, 0.2);
   } else if (snowWorld) {
     // Trên nền tuyết sáng của thế giới mở, hạ nhẹ đèn quanh nhân vật để giữ vân tuyết không cháy trắng
@@ -329,6 +339,8 @@ export function drawFrame() {
       }
     }
   }
+
+  drawTerrain(see, RT, reducedMotion);
 
   // Vẽ cảnh vật trong khung và gom ứng viên đèn động để lấy tối đa 22 cái gần khung nhất
   let candCount = 0;
@@ -373,7 +385,7 @@ export function drawFrame() {
       let ly = q.y - 6;
       let lr = (darkZone ? 96 : snowWorld ? 48 : 66) * fl;
       let lcol = snowWorld ? 0xe09438 : r.lamp;
-      let lint = darkZone ? 2.4 : snowWorld ? 0.38 : 2;
+      let lint = darkZone ? 2.4 * darkK : snowWorld ? 0.38 : 2;
       let gh = 25;
       let gr = (darkZone ? 22 : snowWorld ? 13 : 17) * fl;
       let ga = darkZone ? 0.52 : snowWorld ? 0.18 : 0.42;
@@ -391,7 +403,7 @@ export function drawFrame() {
         lr = (snowWorld ? 56 : 76) * fl;
         gr = (snowWorld ? 16 : 24) * fl;
         ga = snowWorld ? 0.22 : 0.52;
-        lint = snowWorld ? 0.46 : 2.3;
+        lint = snowWorld ? 0.46 : 2.3 * darkK;
         if (!reducedMotion) {
           for (let s = 0; s < 3; s++) {
             const cyc = (RT * 0.9 + s * 0.33 + q.x * 0.05) % 1;
@@ -533,7 +545,7 @@ export function drawFrame() {
   }
   // không khí của vùng (tắt tuyết rơi khi máy bật "giảm chuyển động" theo docs/30; Bạch Hổ Nhai gió tuyết mạnh hơn hẳn)
   const nhaiStorm = game.mode === 'world' && world.zone?.id === 'bt_nhai';
-  const n = reducedMotion ? 0 : darkZone ? 18 : nhaiStorm ? 128 : r.pk == 'snow' ? 70 : 40;
+  const n = reducedMotion ? 0 : darkZone ? (world.zone?.vien ? 34 : 18) : nhaiStorm ? 128 : r.pk == 'snow' ? 70 : 40;
   for (let i = 0; i < n; i++) {
     const z = 1 + (i % 3);
     const kk = i * 97.3;

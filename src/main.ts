@@ -30,6 +30,7 @@ import {
 import { createSaveStore, type SaveStorage, type SaveStore } from './save/store';
 import './styles/main.css';
 import './styles/sach.css';
+import './styles/the-gioi.css';
 import { makeKillTally } from './core/kill-tally';
 import { defaultProgress, prog, setProgress } from './core/progress';
 import { grantStarterArt } from './core/cong-phap';
@@ -462,6 +463,7 @@ on('levelup', () => {
 on('mach', () => persistActiveSave(true));
 on('arts', () => persistActiveSave(true));
 on('gear', () => persistActiveSave(true));
+on('tran', () => persistActiveSave(true));
 on('hurt', () => {
   closeBigMap();
   // sách che giữa màn nên bị đánh thì tự đóng để còn thấy mà né (T31)

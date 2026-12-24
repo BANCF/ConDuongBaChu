@@ -17,6 +17,7 @@ import { heldPads, keys, mouse, moveInput } from './input';
 import { TAU, angleTo, clamp, rand } from './math';
 import { passiveSpeed } from './noi-tai';
 import { stepPacks } from './packs';
+import { terrainSpeed } from './bay';
 import { stepSecret } from './bi-canh';
 import { autoAim, game } from './state';
 import { collide, walkTo, world } from './world';
@@ -103,6 +104,7 @@ export function stepGame(dt: number) {
     96 *
     (p.spdMul ?? 1) *
     passiveSpeed() *
+    terrainSpeed() *
     (p.haste > 0 ? 1.35 : 1) *
     (p.form > 0 ? 1.25 : 1) *
     (p.castT > 0 ? 0.55 : 1) *

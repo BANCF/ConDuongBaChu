@@ -18,7 +18,7 @@ import {
   REFINE_ITEMS_PER_REALM,
   ROOT_RATE,
 } from '../data/tu-vi';
-import type { ElementId, PathId, RegionId, WeaponId } from '../types';
+import type { ElementId, PathId, RegionId, WeaponId, ZoneId } from '../types';
 import { REGIONS } from '../data/regions';
 import type { GearSlot, GearStat } from '../data/trang-bi';
 import { trainArts } from './cong-phap';
@@ -112,6 +112,8 @@ export interface Progress {
   sets: Partial<Record<WeaponId, string[]>>;
   /** tạp vật để bán, khóa 'nanh.0' là món và phẩm (T32) */
   junk: Record<string, number>;
+  /** các khu có Truyền Tống Trận đã kích hoạt (T24) */
+  tran: ZoneId[];
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -137,6 +139,7 @@ export function defaultProgress(): Progress {
     books: [],
     sets: {},
     junk: {},
+    tran: [],
   };
 }
 
@@ -156,6 +159,7 @@ export function cloneProgress(p: Progress): Progress {
     books: [...(p.books ?? [])],
     sets: Object.fromEntries(Object.entries(p.sets ?? {}).map(([k, v]) => [k, [...v!]])),
     junk: { ...(p.junk ?? {}) },
+    tran: [...(p.tran ?? [])],
   };
 }
 
