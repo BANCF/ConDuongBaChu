@@ -17,6 +17,15 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T36 (sách Huyền cấp ở Tàng Kinh Các và Đa Bảo Các), Claude, Chờ duyệt
+- Đã làm: thêm 12 công pháp và 12 vũ kỹ Huyền cấp (Sơ, Trung, Thượng), mỗi đại lục ba công pháp và ba vũ kỹ bán riêng; công pháp nào cũng có thần thông tự ra, vũ kỹ nào cũng có chiêu riêng, vẽ đủ hiệu ứng. Cần Trúc Cơ mới học.
+- Kệ sách của nơi đang đứng xếp trước, sách nơi khác xếp cuối và ghi bán ở đâu; giá theo bậc linh thạch, bìa sách Huyền cấp vẽ riêng.
+- File chính: `src/skills/than-thong-huyen.ts`, `sach-huyen-can.ts`, `sach-huyen-xa.ts`, `src/data/cong-phap.ts`, `than-thong.ts`, `gia.ts`, `src/core/cua-hang.ts`, `src/ui/trang-tang-kinh.ts`, `cong-cu/hinh/ve_do.py`.
+- Số đo: thần thông góp thêm sát thương Huyền Sơ 8,8 tới 18,4%, Trung 12,5 tới 18,6%, Thượng 25,4 tới 26,8%; vũ kỹ Huyền 32 tới 52 sát thương trên mỗi giây hồi chiêu (Hoàng cấp 24 tới 34).
+- Cân bằng: Cốt Kình Hồn giảm máu 9,5 xuống 8,8 lần, sức đánh 1,5 xuống 1,3 lần, vì bot Viên mãn chỉ thắng 5/8 (khung cần 6/8), nay 6/8.
+- Kiểm: `kiem-tra` 541/541; `can-bang` 25/25 sau khi hạ Cốt Kình Hồn; bài hình nhóm chung 129 đạt, 2 bỏ qua như cũ, nhóm đo 10/10; ảnh ở `BUILD/Conduongbachu/anh-T36/`.
+- Tự đặt: tên 24 quyển sách, ghi ở docs/09 và docs/39 mục 8.
+
 ## 2026-12-24, T28 (sáu bí cảnh còn lại, đủ tám nơi), Claude, Chờ duyệt
 - Đã làm: thêm sáu bí cảnh, mỗi nơi một luật riêng và một trùm. Vạn Đằng Mê Lộ: hái ba linh quả mở cửa giữa, Vạn Niên Đằng Yêu mọc rễ. Huyết Nguyệt Lâm: trụ ba phút, mỗi phút trăng đỏ hơn. Sa Táng Địa Cung: hố cát lún, giẫm phiến đá để tắt, Trầm Sa Thi Vương. Hỏa Linh Hạp: khe đất phun lửa có vạch báo, Địa Tâm Hỏa Linh. Thận Lâu Hải Cung: bọt khí hồi sinh lực, nước dâng thu hẹp sân, Thận Lâu Ảnh Long có bóng giả. Cự Kình Cốt Động: xương sườn chắn đạn, Cốt Kình Hồn lao dọc động.
 - Thêm: vạch máu trùm dưới dòng trạng thái; đang đánh dở thì phải đứng 1,6 giây ở cổng ra mới rời, có câu nhắc; sàn băng ở Băng Tinh Quật làm trượt khi lướt.

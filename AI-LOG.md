@@ -41,3 +41,4 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 24/12/2026 | Claude Opus 5.6 | T07, T08, T14, T15 đợt 2, T16: hộp thoại, 39 nhiệm vụ của bốn đại lục và Hệ Thống, dòng chỉ đường, trang Nhiệm vụ, bản lưu 10; trần 72 hình hiệu ứng. Lời thoại, tên người phụ, tên việc do AI viết theo docs/09 | chờ thầy Bằng |
 | 24/12/2026 | Claude Opus 5.6 | T03: Vấn Kiếp Đài, bảng Đột phá, ngưng tụ, Thiên Kiếp 3 đợt (Ma tu 5 đợt), lên Trúc Cơ; máy vẽ nền đài và cổng đá. Tên địa danh và câu chữ do AI đặt | chờ thầy Bằng |
 | 24/12/2026 | Claude Opus 5.6 | T28: sáu bí cảnh còn lại, luật riêng, năm trùm mới, máy vẽ nền và trùm (`khu_bi_canh.py`, `ve_trum.py`). Tên quái, trùm, câu chữ do AI đặt; hình tự vẽ bằng mã | chờ thầy Bằng |
+| 24/12/2026 | Claude Opus 5.6 | T36: 12 công pháp và 12 vũ kỹ Huyền cấp có thần thông và chiêu riêng, bìa sách Huyền cấp, kệ sách theo đại lục. Tên sách do AI đặt; hiệu ứng và bìa tự vẽ bằng mã | chờ thầy Bằng |
