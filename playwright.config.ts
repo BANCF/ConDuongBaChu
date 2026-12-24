@@ -5,7 +5,8 @@ export default defineConfig({
   testDir: 'cong-cu/test/hinh',
   timeout: 90000,
   workers: 1,
-  reporter: [['list']],
+  // trên GitHub: ghi tên bài hỏng và lý do ra trang lượt chạy, xem được không cần tải nhật ký
+  reporter: process.env.CI ? [['list'], ['github']] : [['list']],
   use: {
     baseURL: 'http://localhost:4173',
     launchOptions: {
