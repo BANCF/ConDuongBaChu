@@ -17,6 +17,16 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T13 (phần B: ngoại hình nam nữ, bản thể Yêu tu, đồ mặc hiện lên người), Claude, Chờ duyệt
+
+- Đã làm: màn tạo chọn được giới tính, 7 dáng, màu tóc, màu áo, màu da, nút Ngẫu nhiên, bấm vào nhân vật để xoay; Yêu tu chọn bản thể Hồ, Hổ, Xà. Món đang mặc (áo, mũ, giày, găng, đai, ngọc, pháp bảo, vũ khí) hiện lên người ngay khi thay, có mức tắt trong Cài đặt. Ô lưu có ảnh nhân vật. Bản lưu lên version 12, bản cũ tự mặc ngoại hình theo xuất thân.
+- File chính: `src/render/ngoai-hinh.ts`, `than-nhan-vat.ts`, `hero-pose.ts`, `src/core/ngoai-hinh.ts`, `src/data/ngoai-hinh.ts`, `src/ui/chon-ngoai-hinh.ts`, `src/save/schema.ts`, `migrate.ts`, `cong-cu/hinh/xuat_than.py`, `do_mac.py`, `public/assets/hinh/than/`.
+- Kiểm: `kiem-tra` 621/621, `can-bang` 39/39, bài hình 158 bài trên 7 cỡ màn. Lượt chạy trọn đỏ 2 bài, sửa xong chạy lại riêng từng file thì xanh (`luu` 12/12, `ban-do` 4/4). Ghép lại hình khi thay đồ: trung vị 8 ms, cao nhất 22 ms; đổi 160 lần bộ nhớ hình không tăng.
+- Sửa bài kiểm vì luật đổi thật: `Build` có thêm `look` và `beast` (các bộ mẫu, bài khóa `lkk` cũ); SAVE_VERSION 12; khung `h/` rời khỏi atlas nên `quy-chuan/du-lieu` kiểm `than.json` thay thế. `T.info().zoneImages` đếm ảnh có dấu `_` nên tính nhầm `than/anh_ve` là ảnh nền khu, đã sửa chỗ đếm, ngưỡng giữ nguyên.
+- Lệch so với trước: Tiên tu lệch tối đa 4 điểm ảnh mỗi khung. Ma tu, Yêu tu lệch tới 43 vì vũ khí nay giữ màu thật, không nhuộm theo xuất thân.
+- Tự đặt: tên màu tóc, áo, da ở `data/ngoai-hinh.ts`. Bóng váy của Cầm nữ nhuộm màu trung tính khi áo khác màu gốc, để không trông như hở da.
+- Đề xuất: tên quái chồng nhau khi đứng gần, nên chỉ hiện tên con gần nhất hoặc đang đánh; tên khu hiện lúc mới vào thôn đè tên người trong thôn.
+
 ## 2026-12-24, T10 (vũ khí bản mệnh), Claude, Chờ duyệt
 - Đã làm: ở lò rèn có thẻ "Bản mệnh": trích tinh huyết nhận một vũ khí làm bản mệnh. Vũ khí lớn theo số lần đánh trúng, chín trọng linh tính (Tam trọng, Lục trọng, Cửu trọng mở thêm năng lực), Lục trọng có khí linh bay cạnh người và tự đánh quái đang đánh dở, thăng phẩm theo cảnh giới của chủ, độ kiếp thì đỡ hộ. Món bản mệnh không bán, không nung được; đổi món thì linh tính giữ một phần.
 - File chính: `src/data/ban-menh.ts`, `src/core/ban-menh.ts`, `src/render/ban-menh.ts`, `src/ui/trang-lo-ren.ts`, `src/ui/sach-mon.ts`. Tài liệu ở docs/43. Bản lưu vẫn là bản 11 (thêm trường tùy chọn trên món đồ).
