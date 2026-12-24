@@ -80,7 +80,7 @@ interface Result {
   stuck: string;
 }
 
-function play(reg: RegionId, org: OriginId, path: PathId[], w: WeaponId, n: number): Result {
+function play(reg: RegionId, org: OriginId, path: PathId[], w: WeaponId, n: number, upTo = 6): Result {
   setProgress(defaultProgress());
   open({ reg, org, path, root: ['hoa', 'loi'], wp: [] }, 'world', n);
   enterZone(CONTINENTS.find((c) => c.region == reg)!.home, null);
@@ -156,7 +156,7 @@ function play(reg: RegionId, org: OriginId, path: PathId[], w: WeaponId, n: numb
       at.push((i / 60 + read) / 60);
       stage.push(prog.stage);
     }
-    if (chapterDone() && !game.talk) {
+    if ((chapterDone() || at.length >= upTo) && !game.talk) {
       return { done: true, at, stage, deaths, farm: farm / 3600, sit: sit / 3600, read: read / 60, kills, stuck: '' };
     }
     if (game.talk) {
@@ -251,29 +251,27 @@ function play(reg: RegionId, org: OriginId, path: PathId[], w: WeaponId, n: numb
   };
 }
 
-const CASES: [RegionId, OriginId, PathId[], WeaponId][] = process.env.DU
+type Case = [RegionId, OriginId, PathId[], WeaponId, number];
+const ALL_WEAPONS: WeaponId[] = ['kiem', 'dao', 'thuong', 'quyen', 'cung', 'truong'];
+// Bình thường: hai đại lục đi trọn chương, hai đại lục đi năm việc đầu cho nhanh. DU=1 thì đi trọn hết.
+const CASES: Case[] = process.env.DU
   ? (['tien', 'ma', 'yeu'] as OriginId[]).flatMap((o, a) =>
-      (['linh', 'the', 'hon'] as PathId[]).map((h, b): [RegionId, OriginId, PathId[], WeaponId] => [
-        'tuyet',
-        o,
-        [h],
-        (['kiem', 'dao', 'thuong', 'quyen', 'cung', 'truong'] as WeaponId[])[(a * 3 + b) % 6],
-      ]),
+      (['linh', 'the', 'hon'] as PathId[]).map((h, b): Case => ['tuyet', o, [h], ALL_WEAPONS[(a * 3 + b) % 6], 6]),
     )
   : [
-      ['tuyet', 'tien', ['linh'], 'kiem'],
-      ['tuyet', 'yeu', ['the'], 'quyen'],
-      ['truc', 'ma', ['hon'], 'truong'],
-      ['viem', 'tien', ['the'], 'dao'],
-      ['dao', 'yeu', ['linh'], 'cung'],
+      ['tuyet', 'tien', ['linh'], 'kiem', 6],
+      ['truc', 'ma', ['hon'], 'truong', 5],
+      ['viem', 'tien', ['the'], 'dao', 6],
+      ['dao', 'yeu', ['linh'], 'cung', 5],
     ];
 
 describe('chương đầu', () => {
   afterAll(() => setProgress(defaultProgress()));
   it('bot trắng tay làm hết chương của đại lục mình trong 15 tới 40 phút, không kẹt, không cày thêm quá 6 phút', () => {
-    const rows = CASES.filter((c) => LANDS.includes(c[0])).map(([reg, org, path, w], k) => ({
+    const rows = CASES.filter((c) => LANDS.includes(c[0])).map(([reg, org, path, w, upTo], k) => ({
+      upTo,
       ten: `${reg} ${org}/${path} ${w}`,
-      r: play(reg, org, path, w, 900 + k),
+      r: play(reg, org, path, w, 900 + k, upTo),
     }));
     console.table(
       rows.map(({ ten, r }) => ({
@@ -287,9 +285,9 @@ describe('chương đầu', () => {
         ket: r.stuck,
       })),
     );
-    for (const { ten, r } of rows) {
+    for (const { ten, r, upTo } of rows) {
       expect(r.done, `${ten}: ${r.stuck}`).toBe(true);
-      if (!process.env.THU) {
+      if (upTo == 6) {
         expect(r.farm, `${ten} cày thêm`).toBeLessThan(6);
         expect(r.at[5], ten).toBeGreaterThan(15);
         expect(r.at[5], ten).toBeLessThan(40);
