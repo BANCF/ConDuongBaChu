@@ -195,15 +195,22 @@ for (const s of SCREENS) {
       });
       await expect(page.locator('#mid')).toContainText('Hàn Uyên');
       const title = await page.evaluate(() => {
-        const r = document.createRange();
-        r.selectNodeContents(document.querySelector('#mid')!);
-        const t = r.getBoundingClientRect();
+        // đo đúng chỗ có chữ: thẻ small là khối rộng hết màn
+        const walk = document.createTreeWalker(document.querySelector('#mid')!, NodeFilter.SHOW_TEXT);
+        const text: DOMRect[] = [];
+        while (walk.nextNode()) {
+          const r = document.createRange();
+          r.selectNodeContents(walk.currentNode);
+          text.push(...r.getClientRects());
+        }
         return [...document.querySelectorAll('#viec > div, #top button')].filter((e) => {
           const b = e.getBoundingClientRect();
-          return (
-            b.width &&
-            Math.min(t.right, b.right) - Math.max(t.left, b.left) > 2 &&
-            Math.min(t.bottom, b.bottom) - Math.max(t.top, b.top) > 2
+          return text.some(
+            (t) =>
+              t.width &&
+              b.width &&
+              Math.min(t.right, b.right) - Math.max(t.left, b.left) > 2 &&
+              Math.min(t.bottom, b.bottom) - Math.max(t.top, b.top) > 2,
           );
         }).length;
       });
