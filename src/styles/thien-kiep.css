@@ -204,7 +204,11 @@
     width: 148px;
   }
   .k-an b {
-    font-size: 42px;
+    font-size: 38px;
+  }
+  .k-an span {
+    max-width: 74px;
+    line-height: 1.1;
   }
   #kiepNoi {
     grid-template-columns: 160px minmax(0, 1fr);

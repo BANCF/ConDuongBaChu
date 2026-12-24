@@ -101,6 +101,8 @@ Tên nhà ở Vọng Triều Ngư Thôn, đều Tự đặt: Hải Thần Từ, 
 
 Tên nhà ở Tuyết Khê Thôn, hiện trên bản đồ lớn, đều Tự đặt: Từ đường, Lò rèn, Quán trà, Nhà trọ, Chợ, Sân khấu, Kho lúa, Tửu lầu, Bến cá, Tàng Kinh Các (T31), Đa Bảo Các (T32).
 
+**Vấn Kiếp Đài** (T03, Tự đặt): đài đá tám quẻ trên đỉnh núi giữa biển mây, nơi người tu hành lên hỏi trời "ta có đáng đi tiếp không". Khu 1 của mỗi đại lục có một cổng đá dẫn lên; cổng chỉ mở cho người Viên mãn đầy tu vi, đã xong chương đầu. Lời dẫn khi lần đầu lên đài ở `src/data/thien-kiep.ts`, chờ thầy duyệt.
+
 ## Mạch chung của chương đầu (Tự đặt)
 
 Bốn đại lục, bốn linh thú canh giữ: Bạch Hổ, Thương Long, Chu Tước, Huyền Vũ. Chúng vốn che chở cho người quanh vùng, gần đây đồng loạt hóa cuồng. Người chơi đi tìm lý do ở quê mình, đánh bại linh thú và thấy trong vết thương của nó một mẩu **Huyết tinh** không thuộc về Việt Long Tinh.

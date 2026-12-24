@@ -242,8 +242,8 @@ export const HC_THON: Zone = {
       art: 'n/3',
       kind: 'dan',
       path: [
-        [340, 200],
-        [400, 260],
+        [400, 300],
+        [430, 270],
       ],
       wait: [2, 4],
     },

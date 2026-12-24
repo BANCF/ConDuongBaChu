@@ -42,16 +42,27 @@ Luyện Khí Viên mãn đầy tu vi thì đột phá lên Trúc Cơ: ngưng t�
 
 Hình và tiếng dùng thứ có sẵn: `pillarFx`, `boltFx`, `spikeFx` hệ Lôi, tiếng `explosion`, `boss_roar`. Trời tối dần theo đợt bằng màu ánh sáng nền.
 
+## Đã làm (24/12/2026), khác với đề bài chỗ nào
+
+- Đài là một khu riêng tên **Vấn Kiếp Đài** trên biển mây, bốn đại lục dùng chung một nền; cổng đá ở khu 1 của mỗi đại lục. Đứng giữa đài nhấn E (hoặc nút Ngưng tụ). Tên và lời dẫn tự đặt, `TODO-NOI-DUNG`.
+- Không thêm chế độ chơi mới: chạy ngay trong thế giới, trạng thái ở `game.kiep`. File thật: `src/data/thien-kiep.ts`, `src/core/thien-kiep.ts`, `src/render/thien-kiep.ts`, `src/ui/thien-kiep.ts`.
+- Ngưng tụ mất 2,2 giây rồi mới biết thành hay trượt.
+- Mỗi đợt đánh thành từng loạt chứ không rải lẻ từng tia: **rải** (một tia nhắm người, hai tia quanh), **đuổi** (ba tia theo chân), **vòng** (vòng tia chừa một lối), và **tia chính** to gấp đôi, báo trước 1,5 giây, luôn khép lại đợt. Đợt thứ n có 4 + 2n loạt, hai loạt cách nhau ít nhất 1,15 giây.
+- Mỗi đợt dài ít nhất 12 giây để còn chỗ thở, nên từ Nguyên Anh trở lên cả trận dài hơn 60 giây (Độ Kiếp 15 đợt là 3 phút).
+- Đang ngưng tụ hay đang bị sét đánh thì cổng xuống núi khóa, không ngồi thiền được, không tự hồi sinh lực.
+
+Bot đo 100 lượt mỗi loại: đứng yên 0%; bước ra khỏi vòng đỏ (phản xạ 0,25 giây và 0,5 giây, chỉ đi bộ) 100%; Ma tu 5 đợt 100% (40 lượt).
+
 ## Nghiệm thu
 
-- [ ] Chỉ mở khi Viên mãn đầy tu vi.
-- [ ] Mọi tia đều có vòng báo ít nhất 0,9 giây trước khi đánh, có bài kiểm.
-- [ ] Bot đứng yên: vượt dưới 5%. Bot đi ra khỏi vòng đỏ: vượt trên 90%. Mỗi loại 100 lượt.
-- [ ] Trượt và gục trừ đúng 10%, tỷ lệ lần sau đúng, còn nguyên sau khi tải lại trang.
-- [ ] Tắt trang giữa Thiên Kiếp: mở lại vẫn ở Viên mãn, không mất gì, không được gì.
-- [ ] Máy bật giảm chuyển động: không rung, không chớp toàn màn hình.
-- [ ] Không quá 3 lần chớp sáng mạnh trong một giây ở mọi trường hợp.
-- [ ] Chơi được bằng cảm ứng ở cả màn hình dọc và ngang.
+- [x] Chỉ mở khi Viên mãn đầy tu vi.
+- [x] Mọi tia đều có vòng báo ít nhất 0,9 giây trước khi đánh, có bài kiểm.
+- [x] Bot đứng yên: vượt dưới 5%. Bot đi ra khỏi vòng đỏ: vượt trên 90%. Mỗi loại 100 lượt.
+- [x] Trượt và gục trừ đúng 10%, tỷ lệ lần sau đúng, còn nguyên sau khi tải lại trang.
+- [x] Tắt trang giữa Thiên Kiếp: mở lại vẫn ở Viên mãn, không mất gì, không được gì.
+- [x] Máy bật giảm chuyển động: không rung, không chớp toàn màn hình.
+- [x] Không quá 3 lần chớp sáng mạnh trong một giây ở mọi trường hợp.
+- [x] Chơi được bằng cảm ứng ở cả màn hình dọc và ngang.
 
 ## Lưu ý
 

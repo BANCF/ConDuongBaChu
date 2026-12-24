@@ -89,8 +89,8 @@ export function openCondense() {
     `${here()} lên ${here(prog.realm + 1, 1)}`,
     `${seal(kiepRate(), bonus ? `có thêm ${pct(bonus)} nhờ ${prog.failStreak} lần trước` : 'tỷ lệ ngưng tụ')}<div>${rows([
       ['Ngưng tụ thành', `Thiên Kiếp giáng ${n} đợt sét, chừng ${sec >= 90 ? `${Math.round(sec / 60)} phút` : `${sec} giây`}`],
-      ['Trúng một tia', `mất ${pct(kiepHit())} sinh lực. Vòng đỏ dưới đất báo trước, bước ra là tránh được`],
-      ['Trượt hoặc gục', `mất ${vn(kiepLoss())} tu vi, lần sau tỷ lệ ${pct(next)}. Đồ và linh thạch giữ nguyên`],
+      ['Trúng một tia', `Mất ${pct(kiepHit())} sinh lực. Vòng đỏ dưới đất báo trước, bước ra là tránh được`],
+      ['Trượt hoặc gục', `Mất ${vn(kiepLoss())} tu vi, lần sau tỷ lệ ${pct(next)}. Đồ và linh thạch giữ nguyên`],
     ])}${notes.map((t) => `<p class="k-nhac">${t}</p>`).join('')}</div>`,
     [
       ['Để sau', () => {}],
@@ -138,8 +138,8 @@ function showPass(r: KiepRun) {
     here(),
     `<div class="k-bang"><table><thead><tr><th></th><th scope="col">Trước</th><th scope="col">Bây giờ</th><th scope="col">Tăng</th></tr></thead><tbody>${STATS.map(line).join('')}</tbody></table></div><div>${rows(
       [
-        ['Thiên Kiếp', r.hits ? `qua ${r.waves} đợt, trúng ${r.hits} tia` : `qua ${r.waves} đợt, không trúng tia nào`],
-        ['Kỳ kế tiếp', `cần ${vn(expNeed())} tu vi`],
+        ['Thiên Kiếp', r.hits ? `Qua ${r.waves} đợt, trúng ${r.hits} tia` : `Qua ${r.waves} đợt, không trúng tia nào`],
+        ['Kỳ kế tiếp', `Cần ${vn(expNeed())} tu vi`],
       ],
     )}</div>`,
     [

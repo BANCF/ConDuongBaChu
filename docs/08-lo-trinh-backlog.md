@@ -41,7 +41,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |
 | T16 | Chương đầu: nhiệm vụ và lời thoại U Nguyên, Hoàng Sa, Hải Châu (khu đã dựng ở T24) | T14, T24 | viết khi tới lượt, nội dung ở [09](09-noi-dung-truyen.md) | Chờ duyệt |
-| T03 | Đột phá và Thiên Kiếp lên Trúc Cơ | T14 | [12](12-viec-T03-thien-kiep.md) | Chưa làm |
+| T03 | Đột phá và Thiên Kiếp lên Trúc Cơ | T14 | [12](12-viec-T03-thien-kiep.md) | Chờ duyệt |
 
 ## Chặng 3: đưa lên mạng
 

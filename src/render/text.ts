@@ -31,7 +31,8 @@ export function drawText() {
     textCtx.lineWidth = 4 * dpr;
     textCtx.strokeStyle = '#140f1e';
     for (const g of world.zone.gates) {
-      if (dist(game.p, g) > 240) {
+      // đứng ngay dưới cổng đá thì tên cổng đè tên người, bỏ đi
+      if (dist(game.p, g) > 240 || (g.need?.kiep && dist(game.p, g) < 26)) {
         continue;
       }
       const dest = getZone(g.to);

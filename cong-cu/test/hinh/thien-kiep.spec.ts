@@ -151,7 +151,7 @@ test('trượt ngưng tụ: bảng ghi rõ mất gì, Esc thì ở lại đài',
   await page.screenshot({ path: info.outputPath('truot.png') });
   await page.keyboard.press('Escape');
   await expect(page.locator('#kiepDlg')).toBeHidden();
-  expect(await page.evaluate(() => (window as any).T.game.kiep ?? null)).toBeNull();
+  await page.waitForFunction(() => !(window as any).T.game.kiep);
   expect(await page.evaluate(() => (window as any).T.prog.exp)).toBe(FULL - Math.round(FULL * 0.1));
   expect(errors).toEqual([]);
 });
