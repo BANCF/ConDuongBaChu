@@ -184,7 +184,8 @@ export function expose() {
       groundKeys: getLoadedGroundKeys(),
       phaserGroundTextures: scene ? Object.keys(scene.textures.list).filter((k: string) => k.startsWith('g_')) : [],
       phaserTotalTextures: scene ? Object.keys(scene.textures.list).length : 0,
-      zoneImages: Object.keys(IMAGES).filter((k) => k.includes('_')),
+      // ảnh nền khu có dạng bt_thon; ảnh thân nhân vật (than/anh_ve) nạp một lần, không tính vào đây
+      zoneImages: Object.keys(IMAGES).filter((k) => k.includes('_') && !k.includes('/')),
       zoneMasks: Object.keys(WATER_MASK).filter((k) => k.includes('_')),
     }),
   };
