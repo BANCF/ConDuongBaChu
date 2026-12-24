@@ -413,7 +413,7 @@ class Khu:
         s.chan |= B
         return B
 
-    def con_cat(s, chu_ky=150, dam=0.16, mask=None):
+    def con_cat(s, chu_ky=150, dam=0.16, mask=None, soi=True):
         """Đụn cát: sườn đón gió sáng dần, sườn khuất tối, gợn cát nhỏ chạy theo."""
         ph = (s.yy * 0.86 + s.xx * 0.42) / chu_ky + s.n1 * 2.3 + s.n2 * 0.5
         t = ph % 1.0
@@ -422,6 +422,8 @@ class Khu:
         s.a[m] = (s.a * (1 + dam * k[..., None]))[m]
         crest = m & (t > 0.985)
         s.a[crest] = np.minimum(255, s.a[crest] * 1.12)
+        if not soi:  # bỏ gợn nhỏ cho ảnh nén nhẹ hơn
+            return
         g = m & (((s.yy + s.xx * 0.3 + s.n2 * 70 + s.n3 * 16) % 9.0) < 1.1) & (s.n3 > 0.44) & (t > 0.2)
         s.a[g] = s.a[g] * 0.92
 
@@ -596,6 +598,11 @@ class Khu:
                 loi.append(f"vật {p['f']} ({p['x']},{p['y']}) nằm trên nước hoặc vách")
             if not (40 <= p["x"] <= s.w - 40 and 50 <= p["y"] <= s.h - 40):
                 loi.append(f"vật {p['f']} ({p['x']},{p['y']}) ngoài biên")
+        for pts, hw, _ in s.duong_:  # đường rộng từ 50: không vật nào chắn giữa đường
+            for a, b in zip(pts, pts[1:]) if hw >= 25 else ():
+                for p in s.props:
+                    if p["r"] and seg(p["x"], p["y"], *a, *b) - p["r"] <= 4:
+                        loi.append(f"vật {p['f']} ({p['x']},{p['y']}) chắn giữa đường")
         for p in s.packs:
             for g in s.gates:
                 if math.hypot(p["x"] - g["x"], p["y"] - g["y"]) - p["r"] < 150:
@@ -678,7 +685,17 @@ class Khu:
         s.a = s.a * (1 - dk) + hx(s.mau["vien"]) * dk
 
     def luu_nen(s):
-        tn.save_zone(s.id, s.a, s.wm | s.chan, colors=160)
+        # nền nhiều cát, nhiều cỏ nén kém: bớt dần số màu tới khi dưới 1,15 MB (luật kho là 1,2 MB)
+        noi = os.path.join(KHO, "public", "assets", "nen", s.id)
+        im = Image.fromarray(np.clip(s.a, 0, 255).astype("uint8"))
+        for mau in (160, 112, 84, 64):
+            q = im.quantize(mau, method=Image.MEDIANCUT, kmeans=1, dither=Image.NONE)
+            q.save(noi + ".png", optimize=True)
+            nang = os.path.getsize(noi + ".png")
+            if nang < 1.15e6:
+                break
+        np.packbits((s.wm | s.chan)[::8, ::8]).tofile(noi + ".nuoc.bin")
+        print(f"{s.id}: {im.size}, {mau} màu, {nang / 1e6:.2f} MB")
 
     def ts(s):
         j = lambda v: json.dumps(v, ensure_ascii=False)

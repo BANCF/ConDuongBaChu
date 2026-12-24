@@ -441,7 +441,7 @@ export function stepSecret(dt: number) {
     r.t = 0;
     r.phase = 'thua';
     r.wait = 1.5;
-    game.zoneNotice = { text: 'Hết giờ. Bí cảnh khép lại.', t: 2 };
+    game.zoneNotice = { ten: 'Hết giờ', text: 'Hết giờ. Bí cảnh khép lại.', t: 2 };
     for (const e of game.foes) {
       if (e.secret) {
         e.dead = true;

@@ -1,10 +1,11 @@
 // Thần thông của bốn quyển công pháp do linh thú trấn giữ các đại lục để lại (T24, docs/40).
 import type { Foe } from '../types';
 import { burstFx, clawFx, ringFx, spikeFx } from '../combat/fx';
+import { playVfx } from '../combat/vfx';
 import { playSound } from '../core/audio';
 import { BODY_Y } from '../core/constants';
 import { addFx, later, shakeScreen } from '../core/effects';
-import { clamp, rand } from '../core/math';
+import { TAU, clamp, rand } from '../core/math';
 import { game } from '../core/state';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import { foesIn } from './shared';
@@ -124,5 +125,48 @@ export const BEAST_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
     }
     ringFx(x0, y0, 40, '#7ff0b0', 0.4);
     playSound('boss_roar', 1.35, 0.3);
+  },
+
+  chu_tuoc(v, q) {
+    const e = q.e;
+    if (!e) {
+      return false;
+    }
+    const x = e.x;
+    const y = e.y;
+    const left = Math.cos(q.a) < 0;
+    const dir = left ? -1 : 1;
+    // bóng Chu Tước sà chéo từ trời xuống rồi vút lên lại
+    addFx({
+      l: 0.72,
+      draw() {
+        const k = clamp(this.t / 0.6, 0, 1);
+        const u = k * 2 - 1;
+        const X = x + dir * u * 92;
+        const z = 18 + u * u * 96;
+        const a = Math.min(1, this.t * 9) * clamp((0.72 - this.t) * 6, 0, 1);
+        drawSprite('b/chu_tuoc/2', X, y + 8, { fx: left, s: 0.6, z, a: 0.85 * a, t: '#ffd0a0', d: DEPTH_TOP + 9 });
+        for (let i = 1; i < 6; i++) {
+          const w = u - i * 0.11;
+          gfx.glow(x + dir * w * 92, y - 14 - w * w * 60, 15 - i * 1.6, '#ff8a3c', 0.32 * a * (1 - i / 7));
+        }
+        gfx.light(X, y - 10, 80, '#ff9a4a', 0.4 * a);
+      },
+    });
+    later(0.3, () => {
+      burstFx(x, y - 8, 46, 'hoa');
+      ringFx(x, y, 62, '#ffa04a', 0.4, 0);
+      for (let i = 0; i < 6; i++) {
+        const w = (i * TAU) / 6 + 0.3;
+        playVfx('lua_dat', x + Math.cos(w) * 34, y + Math.sin(w) * 24, { el: 'hoa', s: 0.8, l: 1.1, v: 1.3, light: 26 });
+      }
+      for (const f of foesIn(x, y, 58)) {
+        hurt(f, v, 'hoa', { a: Math.atan2(f.y - y, f.x - x), knockback: 60 });
+        f.burn = Math.max(f.burn, 3);
+      }
+      shakeScreen(5);
+      playSound('fireball', 0.85, 0.4);
+    });
+    playSound('boss_roar', 1.6, 0.22);
   },
 };

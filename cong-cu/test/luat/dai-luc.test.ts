@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { ATLAS, WATER_MASK } from '../../../src/assets';
-import { TRAP_HURT, TRAP_SPEED, inTrap, terrainSpeed } from '../../../src/core/bay';
+import { TRAP_HURT, TRAP_SPEED, addFire, inTrap, terrainSpeed, trapPos } from '../../../src/core/bay';
 import { applyDamage } from '../../../src/core/damage';
 import { DIVE_T, beastArena } from '../../../src/core/linh-thu';
 import { GATE_SAFE_R, enterZone, respawnAtVillage } from '../../../src/core/packs';
@@ -316,7 +316,7 @@ describe('địa hình nguy hiểm', () => {
     const p = game.p;
     p.hp = p.max;
     run(2.2);
-    expect(game.zoneNotice?.text).toContain('Vũng độc');
+    expect(game.zoneNotice?.ten).toBe('Vũng độc');
     expect(terrainSpeed()).toBe(TRAP_SPEED.doc);
     const lost = 1 - p.hp / p.max;
     expect(lost).toBeGreaterThan(TRAP_HURT.doc * 3);
@@ -331,12 +331,48 @@ describe('địa hình nguy hiểm', () => {
     expect([terrainSpeed(), game.trap]).toEqual([1, null]);
   });
 
+  it('cát lún níu chân mà không mất máu; lốc cát đi lại và hất người ra; vệt lửa tạm tự tắt', () => {
+    open({ reg: 'viem' }, 'world');
+    const lun = ZONES.hs_thanh.bay!.find((b) => b.k === 'lun')!;
+    enterZone('hs_thanh', null, '', { x: lun.x, y: lun.y });
+    game.foes = [];
+    const p = game.p;
+    p.hp = p.max;
+    run(2);
+    expect([terrainSpeed(), p.hp]).toEqual([TRAP_SPEED.lun, p.max]);
+
+    const loc = ZONES.hs_thach.bay!.find((b) => b.k === 'loc')!;
+    enterZone('hs_thach', null, '', { x: loc.x, y: loc.y });
+    game.foes = [];
+    p.hp = p.max;
+    const at0 = trapPos(loc);
+    p.invulnT = 0; // hết nửa giây bất tử lúc mới vào khu
+    game.p.x = at0.x + 4;
+    game.p.y = at0.y;
+    run(2);
+    expect(Math.hypot(trapPos(loc).x - at0.x, trapPos(loc).y - at0.y), 'lốc có dời chỗ').toBeGreaterThan(8);
+    expect(Math.hypot(game.p.x - at0.x - 4, game.p.y - at0.y), 'người bị cuốn đi').toBeGreaterThan(20);
+    expect(game.p.hp).toBeLessThan(game.p.max);
+
+    enterZone('hs_tran', null);
+    game.foes = [];
+    addFire(game.p.x, game.p.y, 30, 1);
+    run(0.3);
+    expect(game.trap?.k).toBe('lua');
+    run(1);
+    expect(game.trap).toBeNull();
+  });
+
   it('không vũng nào nằm trên đường chính của khu, sát cổng hay giữa bãi quái', () => {
     for (const z of KHU)
       for (const b of z.bay ?? []) {
         for (const g of z.gates) expect(Math.hypot(b.x - g.x, b.y - g.y) - b.r, `${z.id} ${b.x},${b.y}`).toBeGreaterThan(60);
-        for (const p of z.packs) expect(inTrap(p, b), `${p.id}`).toBe(false);
-        expect(inTrap(z.spawn, b)).toBe(false);
+        // lốc cát đi qua đi lại: xét ở giữa và hai đầu đường đi
+        for (const k of b.di ? [-1, 0, 1] : [0]) {
+          const at = { k: b.k, r: b.r, x: b.x + (b.di?.[0] ?? 0) * k, y: b.y + (b.di?.[1] ?? 0) * k };
+          for (const p of z.packs) expect(inTrap(p, at), `${p.id}`).toBe(false);
+          expect(inTrap(z.spawn, at)).toBe(false);
+        }
       }
   });
 });

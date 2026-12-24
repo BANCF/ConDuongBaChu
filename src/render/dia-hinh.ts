@@ -1,6 +1,6 @@
 // Vẽ địa hình sống của khu (T24): bọt vũng độc, cát lún xoáy, lốc cát, và vòng sáng Truyền Tống Trận. Nền tĩnh đã vẽ sẵn trong ảnh khu.
 import type { Point, TerrainTrap } from '../types';
-import { TRAP_FLAT } from '../core/bay';
+import { TRAP_FLAT, trapPos } from '../core/bay';
 import { prog } from '../core/progress';
 import { game } from '../core/state';
 import { TRAN_R, nearTran } from '../core/truyen-tong';
@@ -51,7 +51,8 @@ function drawQuicksand(b: TerrainTrap, T: number, still: boolean): void {
   gfx.ell(0, '#5a3a20', b.x, b.y, 5, 3.4, 0.5);
 }
 
-function drawWhirl(b: TerrainTrap, T: number, still: boolean): void {
+function drawWhirl(b0: TerrainTrap, T: number, still: boolean): void {
+  const b = { ...trapPos(b0), r: b0.r };
   gfx.ell(0, '#d8a860', b.x, b.y, b.r, b.r * TRAP_FLAT, 0.16);
   for (let i = 0; i < 26; i++) {
     const h = i / 26;
@@ -135,6 +136,9 @@ export function drawTerrain(see: See, T: number, still: boolean): void {
     else if (b.k === 'lun') drawQuicksand(b, T, still);
     else if (b.k === 'loc') drawWhirl(b, T, still);
     else drawFlame(b, T);
+  }
+  for (const b of game.bayTam ?? []) {
+    if (b.het > game.t) drawFlame(b, T);
   }
   if (z.tran && see(z.tran, 120)) {
     drawTran(z.tran, prog.tran.includes(z.id), T, still);

@@ -142,6 +142,15 @@ export const ARTS: Record<string, ArtDef> = {
     src: 'Hạ Thương Long ở Thương Long Đàm',
     boss: 'thuong_long',
   },
+  chu_tuoc: {
+    n: 'Chu Tước Niết Bàn Kinh',
+    g: 2,
+    el: 'hoa',
+    fx: { crit: 0.03, el: 0.05 },
+    d: 'Lửa Chu Tước thiêu xong lại sinh, người luyện càng đánh càng nóng máu.',
+    src: 'Hạ Chu Tước ở Chu Tước Đài',
+    boss: 'chu_tuoc',
+  },
   kiem_y: {
     n: 'Tuyết Vực Kiếm Ý Kinh',
     g: 2,

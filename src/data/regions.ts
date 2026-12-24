@@ -49,7 +49,7 @@ export const REGIONS: Record<RegionId, Region> = {
     d: 'Cát đỏ, sông lửa',
     dl: 'Hoàng Sa Đại Lục',
     dlD: 'Sa mạc mênh mông',
-    mo: false,
+    mo: true,
     amb: 0xf6d2c4,
     lamp: 0xff8a3c,
     p: '#ffb35c',

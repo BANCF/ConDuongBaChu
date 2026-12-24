@@ -113,6 +113,7 @@ function breakPillar(pl: IcePillar, boss: Foe): void {
 export function resetBachHoFight(e?: Foe): void {
   const boss = e ?? game.foes.find((f) => !f.dead && f.fightGen !== undefined);
   game.dangerZones = [];
+  game.bayTam = [];
   restoreAllIcePillars();
   for (let i = game.foes.length - 1; i >= 0; i--) {
     if (game.foes[i].summonedByBoss) game.foes.splice(i, 1);

@@ -229,7 +229,7 @@ export function drawHud() {
       s = game.zoneBanner.name;
       u = game.zoneBanner.sub;
     } else if (game.zoneNotice && game.zoneNotice.t > 0) {
-      s = 'Chưa thể qua cổng';
+      s = game.zoneNotice.ten ?? 'Chưa thể qua cổng';
       u = game.zoneNotice.text;
     }
     setText($('#inf'), z ? z.name + (inSafeZone(p, z) ? ' · Vùng an toàn' : '') : REGIONS[currentRegion()].n);

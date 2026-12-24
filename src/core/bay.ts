@@ -1,10 +1,10 @@
-// Địa hình nguy hiểm trong khu (T24, docs/40): vũng độc rút máu, cát lún níu chân. Chỉ ảnh hưởng người chơi, quái quen đất nên không sao.
+// Địa hình nguy hiểm trong khu (T24, docs/40): vũng độc rút máu, cát lún níu chân, lốc cát cuốn người, đất cháy. Chỉ ảnh hưởng người chơi, quái quen đất nên không sao.
 import type { Point, TerrainTrap, Zone } from '../types';
 import { addSparks, floatText } from './effects';
 import { emit } from './events';
 import { rand } from './math';
 import { game } from './state';
-import { world } from './world';
+import { walkTo, world } from './world';
 
 /** Vòng dẹt theo mặt đất: cao bằng bấy nhiêu phần rộng */
 export const TRAP_FLAT = 0.72;
@@ -13,19 +13,43 @@ export const TRAP_TICK = 0.5;
 export const TRAP_HURT: Record<TerrainTrap['k'], number> = { doc: 0.025, lun: 0, loc: 0.02, lua: 0.035 };
 /** Chạy chậm lại còn bấy nhiêu khi giẫm vào */
 export const TRAP_SPEED: Record<TerrainTrap['k'], number> = { doc: 0.82, lun: 0.5, loc: 0.8, lua: 0.95 };
-const TRAP_WORD: Record<TerrainTrap['k'], string> = {
-  doc: 'Vũng độc: đứng trong đất tím thì mất máu dần, lướt né để băng qua',
-  lun: 'Cát lún: chân bị níu lại, lướt né để thoát nhanh',
-  loc: 'Lốc cát: bị cuốn đi và mất máu, tránh ra khỏi cột gió',
-  lua: 'Đất cháy: đứng trên lửa thì mất máu dần',
+/** Tên và lời nhắc hiện giữa màn hình ở lần đầu giẫm phải trong ván */
+const TRAP_WORD: Record<TerrainTrap['k'], [string, string]> = {
+  doc: ['Vũng độc', 'Đứng trong đất tím thì mất máu dần, lướt né để băng qua'],
+  lun: ['Cát lún', 'Chân bị níu lại, lướt né để thoát nhanh'],
+  loc: ['Lốc cát', 'Bị cuốn đi và mất máu, tránh ra khỏi cột gió'],
+  lua: ['Đất cháy', 'Đứng trên lửa thì mất máu dần'],
 };
 
-export const inTrap = (pt: Point, b: TerrainTrap): boolean => Math.hypot(pt.x - b.x, (pt.y - b.y) / TRAP_FLAT) < b.r;
+/** Chỗ của nó lúc này: lốc cát đi qua đi lại, loại khác đứng yên */
+export function trapPos(b: TerrainTrap, t = game.t): Point {
+  if (!b.di) {
+    return b;
+  }
+  const k = Math.sin(t * 0.55 + b.x);
+  return { x: b.x + b.di[0] * k, y: b.y + b.di[1] * k };
+}
+
+export function inTrap(pt: Point, b: TerrainTrap): boolean {
+  const q = trapPos(b);
+  return Math.hypot(pt.x - q.x, (pt.y - q.y) / TRAP_FLAT) < b.r;
+}
+
+/** Vệt lửa linh thú để lại trên đài, cháy bấy nhiêu giây */
+export function addFire(x: number, y: number, r: number, l: number): void {
+  const list = (game.bayTam = (game.bayTam ?? []).filter((b) => b.het > game.t));
+  list.push({ k: 'lua', x, y, r, het: game.t + l });
+}
 
 /** Chỗ nguy hiểm đang giẫm phải, hoặc null */
 export function trapAt(pt: Point, zone: Zone | undefined = world.zone): TerrainTrap | null {
   for (const b of zone?.bay ?? []) {
     if (inTrap(pt, b)) {
+      return b;
+    }
+  }
+  for (const b of game.bayTam ?? []) {
+    if (b.het > game.t && inTrap(pt, b)) {
       return b;
     }
   }
@@ -50,11 +74,20 @@ export function stepTerrain(dt: number): void {
   const told = (game.trapTold ??= {});
   if (!told[b.k]) {
     told[b.k] = true;
-    game.zoneNotice = { text: TRAP_WORD[b.k], t: 3.2 };
+    game.zoneNotice = { ten: TRAP_WORD[b.k][0], text: TRAP_WORD[b.k][1], t: 3.2 };
+  }
+  if (b.k === 'loc') {
+    // gió cuốn quanh tâm lốc rồi hất dần ra ngoài
+    const q = trapPos(b);
+    const a = Math.atan2(p.y - q.y, p.x - q.x) + 0.85;
+    walkTo(p, p.x + Math.cos(a) * 86 * dt, p.y + Math.sin(a) * 62 * dt);
   }
   st.t -= dt;
   if (st.t > 0) {
     return;
+  }
+  if (p.invulnT > 0) {
+    return; // vừa trúng đòn thì chờ hết lúc bất tử mới tính tiếp, khỏi mất máu dồn
   }
   st.t += TRAP_TICK;
   const hurt = TRAP_HURT[b.k];

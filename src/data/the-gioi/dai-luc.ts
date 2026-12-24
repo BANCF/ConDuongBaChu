@@ -1,6 +1,7 @@
 // Bảng các đại lục đã mở: khu nào thuộc đâu, bắt đầu ở đâu, linh thú nào canh giữ (T24, docs/40). Chỉ dữ liệu.
 import type { RegionId, Zone, ZoneId } from '../../types';
 import { BANG_THIEN_SECRET_ZONES, BANG_THIEN_SIDE_ZONE_IDS, BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from './bang-thien/khu';
+import { HOANG_SA_ZONES } from './hoang-sa/khu';
 import { U_NGUYEN_ZONES } from './u-nguyen/khu';
 
 export interface Continent {
@@ -18,7 +19,7 @@ export interface Continent {
 }
 
 /** Mọi khu đi lại được, trừ bí cảnh */
-export const ZONES: Record<ZoneId, Zone> = { ...BANG_THIEN_ZONES, ...U_NGUYEN_ZONES };
+export const ZONES: Record<ZoneId, Zone> = { ...BANG_THIEN_ZONES, ...U_NGUYEN_ZONES, ...HOANG_SA_ZONES };
 
 export const SECRET_ZONES: Record<ZoneId, Zone> = { ...BANG_THIEN_SECRET_ZONES };
 
@@ -39,5 +40,13 @@ export const CONTINENTS: Continent[] = [
     side: [{ id: 'un_chieu', from: 'un_moc' }],
     wake: 'Tỉnh lại bên ngọn đèn trại',
     beast: 'Thanh Lam Thương Long',
+  },
+  {
+    region: 'viem',
+    home: 'hs_tran',
+    main: ['hs_tran', 'hs_coc', 'hs_thanh', 'hs_dai'],
+    side: [{ id: 'hs_thach', from: 'hs_coc' }],
+    wake: 'Tỉnh lại bên hồ Nguyệt Tuyền',
+    beast: 'Xích Sa Chu Tước',
   },
 ];

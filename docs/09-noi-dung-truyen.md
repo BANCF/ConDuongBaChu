@@ -87,7 +87,11 @@ Khu phụ của mỗi đại lục (T24, [32](32-mo-rong-the-gioi.md)), đều T
 
 Quái thêm ở U Nguyên từ việc [T24](40-viec-T24-map-dai-luc.md), đều Tự đặt: Trúc Ảnh Linh Hồ, Thanh Phong Đường Lang Vương, Bích Lân Ngô Công, Cổ Mộc Yêu, Vụ Chiểu U Hồn, Trạch Lâm Nê Viên.
 
+Quái thêm ở Hoàng Sa, đều Tự đặt: Sa Mạc Cuồng Lang, Xích Giáp Hạt Vương, Cổ Thành Thạch Vệ, Trầm Sa Thi Binh, Phong Thực Sa Yêu.
+
 Tên nhà ở Đăng Hỏa Trại, đều Tự đặt: Trường Minh Đăng, Lò rèn, Tàng Kinh Các, Đa Bảo Các, Nhà trọ, Quán trà, Trướng thợ săn, Chợ đêm, Kho lương, Chuồng ngựa.
+
+Tên nhà ở Nguyệt Tuyền Trấn, đều Tự đặt: Trấn phủ, Lò rèn, Tàng Kinh Các, Đa Bảo Các, Nhà trọ, Quán trà, Tửu lầu, Hỏa Thần Miếu, Nguyệt Đình, Chợ lều, Trại đoàn buôn, Vọng Sa Tháp.
 
 Tên nhà ở Tuyết Khê Thôn, hiện trên bản đồ lớn, đều Tự đặt: Từ đường, Lò rèn, Quán trà, Nhà trọ, Chợ, Sân khấu, Kho lúa, Tửu lầu, Bến cá, Tàng Kinh Các (T31), Đa Bảo Các (T32).
 
@@ -123,9 +127,11 @@ Cột Hình là số file trong `cong-cu/hinh/nguon/jade-pass/locals/`.
 | `thientieubao` | Thiên Tiểu Bảo | Đăng Hỏa Trại | Chưởng quầy phân các Đa Bảo, cháu Thiên Vạn Bảo (T24) | Láu lỉnh, khoe chú mình suốt | khách quý | 6, áo vàng kim (`n/16`) |
 | `vanco` | Vân cô | Đăng Hỏa Trại | Thầy thuốc (T24) | Nhanh tay, hay mắng người liều | em | 4 |
 | `sathuaan` | Sa Thừa Ân | Nguyệt Tuyền Trấn | Quan trấn của Bạch Sa Hoàng Triều | Khách sáo, giấu chuyện | vị này | 6 |
-| `matamlo` | Mã Tam Lộ | Nguyệt Tuyền Trấn | Lái buôn | Lanh lợi, tính từng đồng | khách quan | 11 |
-| `nguyetvan` | Nguyệt Vãn | Nguyệt Tuyền Trấn | Người gảy đàn, thuộc chuyện xưa | Trầm, hay nói bằng điển tích | người lữ hành | 12 |
+| `matamlo` | Mã Tam Lộ | Nguyệt Tuyền Trấn | Lái buôn, trông Đa Bảo Các (T24) | Lanh lợi, tính từng đồng | khách quan | 11 |
+| `nguyetvan` | Nguyệt Vãn | Nguyệt Tuyền Trấn | Người gảy đàn, thuộc chuyện xưa, giữ Tàng Kinh Các (T24) | Trầm, hay nói bằng điển tích | người lữ hành | 12 |
 | `dolaocan` | Đỗ Lão Căn | Nguyệt Tuyền Trấn | Người đào giếng | Cục mịch, thật thà | cậu/cô | 3 |
+| `thietsahung` | Thiết Sa Hùng | Nguyệt Tuyền Trấn | Thợ rèn (T24) | Oang oang, quen thét át tiếng gió cát | huynh đệ | 1 |
+| `ninhba` | Ninh bà bà | Nguyệt Tuyền Trấn | Thầy thuốc (T24) | Hiền, chữa bệnh bằng xương rồng | con | 10 |
 | `hailaotu` | Hải Lão Tứ | Vọng Triều Ngư Thôn | Ngư ông già nhất thôn | Vui, hay kể quá lên | cháu | 15 |
 | `trieutamnuong` | Triệu Tam Nương | Vọng Triều Ngư Thôn | Chủ quán, chồng mất tích ngoài khơi | Cứng cỏi | em | 2 |
 | `lotruongphuc` | Lỗ Trường Phúc | Vọng Triều Ngư Thôn | Thợ đóng thuyền | Kỹ tính | người anh em | 1 |

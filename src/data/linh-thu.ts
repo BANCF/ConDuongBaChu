@@ -2,8 +2,10 @@
 import type { ElementId } from '../types';
 
 /** hoi: long tức hình quạt; quay: quật đuôi quanh thân; cot: gai mọc đuổi theo người; hang: rễ trồi theo hàng, chừa khe;
- * dan: đạn tỏa vòng; lan: lặn xuống rồi trồi lên dưới chân người; xoay: xoáy hút vào giữa đài */
-export type BeastMove = 'hoi' | 'quay' | 'cot' | 'hang' | 'dan' | 'lan' | 'xoay';
+ * dan: đạn tỏa vòng; lan: lặn xuống rồi trồi lên dưới chân người; xoay: xoáy hút vào giữa đài;
+ * lao: sà dọc đài để lại dải lửa; mua: lông lửa rơi khắp đài; niet: lửa kín đài chừa một khe, hai lượt;
+ * lon: rụt mai lăn nhiều lượt; dam: giậm đất, sóng lan từng vòng */
+export type BeastMove = 'hoi' | 'quay' | 'cot' | 'hang' | 'dan' | 'lan' | 'xoay' | 'lao' | 'mua' | 'niet' | 'lon' | 'dam';
 
 export interface BeastKit {
   el: ElementId;
@@ -11,6 +13,9 @@ export interface BeastKit {
   c: string;
   /** chữ hiện khi sang giai đoạn 2, 3 */
   cry: [string, string];
+  /** tên hiện lên khi ra đòn xoáy hút, đòn niết bàn */
+  xoay?: string;
+  niet?: string;
   /** đòn khi người chơi áp sát, xen kẽ với bảng đòn */
   near: BeastMove;
   /** bảng đòn của ba giai đoạn, đi vòng */
@@ -25,11 +30,24 @@ export const BEASTS: Record<string, BeastKit> = {
     el: 'moc',
     c: '#7ff0c0',
     cry: ['Thương Long nổi giận', 'Long Đàm dậy sóng'],
+    xoay: 'Long Đàm Hấp Thủy',
     near: 'quay',
     moves: [
       ['hoi', 'cot', 'dan', 'hang'],
       ['lan', 'hoi', 'hang', 'cot', 'dan'],
       ['xoay', 'lan', 'hoi', 'hang', 'cot'],
+    ],
+  },
+  chu_tuoc: {
+    el: 'hoa',
+    c: '#ffa04a',
+    cry: ['Chu Tước bừng lửa', 'Lửa Niết Bàn thức dậy'],
+    niet: 'Niết Bàn Chi Hỏa',
+    near: 'quay',
+    moves: [
+      ['lao', 'mua', 'hoi', 'dan'],
+      ['mua', 'lao', 'hang', 'hoi', 'dan'],
+      ['niet', 'lao', 'mua', 'hang', 'hoi'],
     ],
   },
 };

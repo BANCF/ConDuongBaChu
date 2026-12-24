@@ -10,6 +10,13 @@ const LANDS = [
     zones: ['un_trai', 'un_truc', 'un_moc', 'un_dam', 'un_chieu'],
     beast: 'thuong_long',
   },
+  {
+    reg: 'viem',
+    home: 'hs_tran',
+    far: 'hs_thanh',
+    zones: ['hs_tran', 'hs_coc', 'hs_thanh', 'hs_dai', 'hs_thach'],
+    beast: 'chu_tuoc',
+  },
 ];
 
 const heroOf = (reg: string, home: string) =>

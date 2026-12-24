@@ -16,6 +16,10 @@ export function wrapAngle(a: number): number {
 /** Kiểm tra một điểm có nằm trong vùng đỏ báo trước hay không (dùng chung cho sát thương và bot né). */
 export function isPointInDangerZone(pt: Point, z: DangerZone): boolean {
   if (z.kind === 'circle') return Math.hypot(pt.x - z.x, (pt.y - z.y) / 0.75) <= z.r;
+  if (z.kind === 'vanh') {
+    const q = Math.hypot(pt.x - z.x, (pt.y - z.y) / 0.75);
+    return q > (z.innerR ?? 0) && q <= z.r;
+  }
   if (z.kind === 'fan') {
     return dist(pt, z) <= z.r && Math.abs(wrapAngle(angleTo(z, pt) - (z.a ?? 0))) <= (z.arc ?? 0.82);
   }
@@ -132,10 +136,26 @@ export function drawCircleDanger(x: number, y: number, r: number, k: number): vo
   gfx.ring(0, '#ffb09a', x, y, r, r * 0.75, 2, 0.92);
 }
 
+/** Vành khăn: lõi trống là chỗ đứng được */
+function drawBandDanger(z: DangerZone, k: number): void {
+  const ox = toPxX(z.x);
+  const oy = toPxY(z.y);
+  const oval = (r: number, rev = false) =>
+    arcPts(0, 0, r * 1.6, 0, TAU, 40, rev).map((q) => ({ x: ox + q.x, y: oy + q.y * 0.75 }));
+  const inner = z.innerR ?? 0;
+  gLow.fillStyle(0xd8301c, 0.22 + 0.16 * k);
+  gLow.fillPoints([...oval(z.r), ...oval(inner, true)], true);
+  gLow.fillStyle(0xff5a3a, 0.36);
+  gLow.fillPoints([...oval(inner + (z.r - inner) * k), ...oval(inner, true)], true);
+  gfx.ring(0, '#ffb09a', z.x, z.y, z.r, z.r * 0.75, 2, 0.92);
+  gfx.ring(0, '#ffb09a', z.x, z.y, inner, inner * 0.75, 2, 0.92);
+}
+
 /** Vẽ một vùng đỏ theo loại, k từ 0 tới 1 là đã báo bao lâu */
 export function drawDanger(z: DangerZone, k: number): void {
   if (z.kind === 'fan') drawFanDanger(z, k);
   else if (z.kind === 'line') drawLineDanger(z, k);
+  else if (z.kind === 'vanh') drawBandDanger(z, k);
   else if (z.kind === 'circle') drawCircleDanger(z.x, z.y, z.r, k);
   else drawRingGapDanger(z, k);
 }

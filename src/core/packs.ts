@@ -348,6 +348,7 @@ export function enterZone(zoneId: ZoneId, atGateId: string | null, subtitle = ''
     resetBachHoFight();
   }
   game.trap = null;
+  game.bayTam = [];
   buildMap(dest);
   initIcePillars(dest);
   world.obs = mapObstacles();

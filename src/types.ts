@@ -55,7 +55,7 @@ export interface IcePillar {
 /** Vùng đỏ báo trước đang hiện trên sân của Bạch Hổ (dùng chung cho vẽ, sát thương và bot né) */
 export interface DangerZone {
   id: number;
-  kind: 'circle' | 'fan' | 'line' | 'ring_gap';
+  kind: 'circle' | 'fan' | 'line' | 'ring_gap' | 'vanh';
   x: number;
   y: number;
   /** thời điểm xuất hiện trên mặt đất và tổng thời gian báo trước */
@@ -69,7 +69,7 @@ export interface DangerZone {
   /** chiều dài và nửa bề rộng cho dải lao húc */
   len?: number;
   halfW?: number;
-  /** bán kính lõi cho vòng gai băng */
+  /** bán kính lõi: vòng gai băng thì lõi cũng trúng, vành khăn ('vanh') thì lõi là chỗ đứng được */
   innerR?: number;
 }
 
@@ -422,10 +422,7 @@ export interface ZoneBanner {
   t: number;
 }
 
-export interface ZoneNotice {
-  text: string;
-  t: number;
-}
+export type ZoneNotice = { text: string; t: number; ten?: string };
 
 /** Điểm đánh dấu trên bản đồ nhỏ (chừa cho mục tiêu nhiệm vụ, nhân vật phụ ở T07/T08) */
 export interface MinimapMarker {
@@ -496,9 +493,10 @@ export interface GameState {
   zoneBanner?: ZoneBanner | null;
   /** câu thông báo khi cổng bị khóa bởi need hoặc lỗi tải khu */
   zoneNotice?: ZoneNotice | null;
-  /** đang giẫm địa hình nguy hiểm nào, còn bao lâu tới nhịp sau; loại nào đã nhắc rồi (T24) */
+  /** đang giẫm địa hình nguy hiểm nào, còn bao lâu tới nhịp sau; loại nào đã nhắc rồi; vệt lửa tạm tự tắt khi đồng hồ ván tới `het` (T24) */
   trap?: { k: TerrainTrap['k']; t: number } | null;
   trapTold?: Partial<Record<TerrainTrap['k'], boolean>>;
+  bayTam?: (TerrainTrap & { het: number })[];
   /** lúc trận vừa được kích hoạt, để vẽ sáng bừng */
   tranLit?: number;
   /** mốc thời gian giao chiến gần nhất để tính hồi sinh lực ngoài trận */
@@ -601,6 +599,8 @@ export interface ZoneGate {
 export interface TerrainTrap extends Point {
   k: 'doc' | 'lun' | 'loc' | 'lua';
   r: number;
+  /** đi qua đi lại quanh chỗ của nó, xa nhất chừng này theo ngang và dọc (lốc cát) */
+  di?: [number, number];
 }
 
 /** Dữ liệu tĩnh của một khu trong thế giới (xem docs/23-the-gioi.md) */

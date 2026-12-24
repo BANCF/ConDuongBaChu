@@ -17,6 +17,8 @@ Mọi file trong `public/assets/` phải có tên ở đây ✔. Không có dòn
 | `bc_kiem_trung.png`, `bc_kiem_trung.nuoc.bin` | Nền và mặt nạ vực của bí cảnh Tuyết Vực Kiếm Trủng (T24), tự sinh bằng `cong-cu/hinh/tao-nen.py` | Của dự án |
 | `un_trai.png`, `un_moc.png`, `un_dam.png`, `un_truc.png`, `un_chieu.png` | Nền bốn khu và khu phụ của đại lục U Nguyên (T24 đợt 1), tự sinh bằng `cong-cu/hinh/khu_moi.py` với mô tả ở `khu_u_nguyen.py` | Của dự án |
 | `un_trai.nuoc.bin`, `un_moc.nuoc.bin`, `un_dam.nuoc.bin`, `un_truc.nuoc.bin`, `un_chieu.nuoc.bin` | Mặt nạ ô nước của năm khu U Nguyên, cùng công cụ | Của dự án |
+| `hs_tran.png`, `hs_coc.png`, `hs_thanh.png`, `hs_dai.png`, `hs_thach.png` | Nền bốn khu và khu phụ của Hoàng Sa Đại Lục (T24 đợt 2), tự sinh bằng `cong-cu/hinh/khu_moi.py` với mô tả ở `khu_hoang_sa.py` | Của dự án |
+| `hs_tran.nuoc.bin`, `hs_coc.nuoc.bin`, `hs_thanh.nuoc.bin`, `hs_dai.nuoc.bin`, `hs_thach.nuoc.bin` | Mặt nạ nước và dung nham của năm khu Hoàng Sa, cùng công cụ | Của dự án |
 | `the-gioi.png` | Tranh Việt Long Tinh trong thẻ Thế giới của bản đồ lớn, tự vẽ bằng `cong-cu/hinh/ve_the_gioi.py`; bốn đại lục và đường bờ đều tự đặt, không theo bản đồ thật nào | Của dự án |
 
 Tác giả Jade Pass ghi rõ hình gốc được vẽ có AI hỗ trợ. Khi giới thiệu game phải nói đúng như vậy.
