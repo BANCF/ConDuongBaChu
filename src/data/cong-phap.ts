@@ -1,5 +1,5 @@
 // Công pháp, phẩm cấp, thuần thục vũ khí và cảnh giới vũ kỹ (T29, docs/35). Chỉ dữ liệu.
-import type { ElementId } from '../types';
+import type { ElementId, RegionId } from '../types';
 
 /** Dòng hiệu quả của công pháp */
 export type ArtStat =
@@ -23,18 +23,21 @@ export const ART_STAT_NAME: Record<ArtStat, string> = {
   el: 'Sát thương hệ',
 };
 
-/** Tiểu phẩm Hoàng cấp: tên, tầng tối đa, tu vi mỗi tầng (nhân số tầng đang có), màu chữ */
+/** Tiểu phẩm từ Hoàng cấp sơ phẩm lên: tên, tầng tối đa, tu vi mỗi tầng (nhân số tầng đang có), màu chữ */
 export const ART_GRADES = [
   { n: 'Hoàng cấp sơ phẩm', max: 3, need: 150, c: '#d8d8d0' },
   { n: 'Hoàng cấp trung phẩm', max: 5, need: 200, c: '#8fdc7a' },
   { n: 'Hoàng cấp thượng phẩm', max: 7, need: 260, c: '#7fb8ff' },
   { n: 'Hoàng cấp cực phẩm', max: 9, need: 330, c: '#c79bff' },
+  { n: 'Huyền cấp sơ phẩm', max: 5, need: 460, c: '#d8d8d0' },
+  { n: 'Huyền cấp trung phẩm', max: 7, need: 600, c: '#8fdc7a' },
+  { n: 'Huyền cấp thượng phẩm', max: 9, need: 760, c: '#7fb8ff' },
 ] as const;
 
 export interface ArtDef {
   n: string;
   /** chỉ số trong ART_GRADES */
-  g: 0 | 1 | 2 | 3;
+  g: number;
   el: ElementId | null;
   /** giá trị tầng 1 ở ô chủ tu; phần trăm ghi dạng 0,06 */
   fx: Partial<Record<ArtStat, number>>;
@@ -48,6 +51,8 @@ export interface ArtDef {
   chest?: string;
   /** chỉ bán ở Tàng Kinh Các, không rơi (T33) */
   shop?: 1;
+  /** chỉ Tàng Kinh Các của đại lục này bán (T36) */
+  vung?: RegionId;
 }
 
 export const ARTS: Record<string, ArtDef> = {
@@ -270,6 +275,127 @@ export const ARTS: Record<string, ArtDef> = {
     d: 'Gom năm khí về một mối, bản gốc nằm trong hộp khóa của Tô Mặc Thư.',
     src: 'Chỉ bán ở Tàng Kinh Các',
     shop: 1,
+  },
+  // Huyền cấp (T36): mỗi đại lục giữ ba quyển, người Trúc Cơ mới chép được
+  cuu_han: {
+    n: 'Cửu Hàn Phong Nguyệt Kinh',
+    g: 4,
+    el: 'bang',
+    fx: { df: 0.06, el: 0.1, max: 0.04 },
+    d: 'Chín lớp hàn khí khóa một vầng trăng, chép từ băng bích trên Hàn Uyên.',
+    src: 'Tàng Kinh Các Băng Thiên, cần Trúc Cơ',
+    shop: 1,
+    vung: 'tuyet',
+  },
+  thai_bach: {
+    n: 'Thái Bạch Kim Tinh Điển',
+    g: 5,
+    el: 'kim',
+    fx: { atk: 0.05, pen: 0.05, el: 0.1 },
+    d: 'Sao Thái Bạch mọc trước bình minh, kiếm khí theo sao mà sắc.',
+    src: 'Tàng Kinh Các Băng Thiên, cần Trúc Cơ',
+    shop: 1,
+    vung: 'tuyet',
+  },
+  thai_hu: {
+    n: 'Thái Hư Ngự Kiếm Chân Giải',
+    g: 6,
+    el: null,
+    fx: { atk: 0.06, skill: 0.06, cd: 0.03 },
+    d: 'Lấy hư không làm vỏ, lấy thần thức làm kiếm, binh khí nào cũng hóa kiếm được.',
+    src: 'Tàng Kinh Các Băng Thiên, cần Trúc Cơ',
+    shop: 1,
+    vung: 'tuyet',
+  },
+  thanh_de: {
+    n: 'Thanh Đế Trường Sinh Điển',
+    g: 4,
+    el: 'moc',
+    fx: { max: 0.09, ls: 0.008, el: 0.08 },
+    d: 'Cây cổ thụ ngàn năm giữ hộ một hơi thở, người mệt thì cây trả lại.',
+    src: 'Tàng Kinh Các U Nguyên, cần Trúc Cơ',
+    shop: 1,
+    vung: 'truc',
+  },
+  cuong_phong: {
+    n: 'Cửu Thiên Cương Phong Quyết',
+    g: 5,
+    el: 'phong',
+    fx: { spd: 0.07, combo: 0.05, el: 0.1 },
+    d: 'Cương phong trên chín tầng trời gọt đá thành cát, gọt giáp thành bụi.',
+    src: 'Tàng Kinh Các U Nguyên, cần Trúc Cơ',
+    shop: 1,
+    vung: 'truc',
+  },
+  da_du: {
+    n: 'Dạ Du Nhiếp Phách Kinh',
+    g: 6,
+    el: null,
+    fx: { crit: 0.03, pen: 0.05, skill: 0.06 },
+    d: 'Đêm đi giữa Mê Vụ Chiểu mà không lạc, vì hồn phách trong đầm đều nhận mặt.',
+    src: 'Tàng Kinh Các U Nguyên, cần Trúc Cơ',
+    shop: 1,
+    vung: 'truc',
+  },
+  viem_long: {
+    n: 'Địa Tâm Viêm Long Kinh',
+    g: 4,
+    el: 'hoa',
+    fx: { atk: 0.05, el: 0.1 },
+    d: 'Dưới cát đỏ có một con rồng lửa ngủ, đánh đủ nhịp thì nó thức.',
+    src: 'Tàng Kinh Các Hoàng Sa, cần Trúc Cơ',
+    shop: 1,
+    vung: 'viem',
+  },
+  van_nhac: {
+    n: 'Vạn Nhạc Trấn Ma Công',
+    g: 5,
+    el: 'tho',
+    fx: { df: 0.08, max: 0.07, el: 0.08 },
+    d: 'Một thân gánh muôn ngọn núi, yêu ma đụng vào chỉ thấy đá.',
+    src: 'Tàng Kinh Các Hoàng Sa, cần Trúc Cơ',
+    shop: 1,
+    vung: 'viem',
+  },
+  kim_o: {
+    n: 'Đại Nhật Kim Ô Chân Kinh',
+    g: 6,
+    el: 'hoa',
+    fx: { atk: 0.06, crit: 0.03, el: 0.12 },
+    d: 'Quạ vàng cõng mặt trời đi qua sa mạc, bóng nó rọi tới đâu cát chảy tới đó.',
+    src: 'Tàng Kinh Các Hoàng Sa, cần Trúc Cơ',
+    shop: 1,
+    vung: 'viem',
+  },
+  nguyet_trieu: {
+    n: 'Nguyệt Triều Huyền Công',
+    g: 4,
+    el: 'thuy',
+    fx: { mp: 0.12, skill: 0.04, el: 0.08 },
+    d: 'Trăng lên thì triều lên, linh lực trong người cũng dâng theo.',
+    src: 'Tàng Kinh Các Hải Châu, cần Trúc Cơ',
+    shop: 1,
+    vung: 'dao',
+  },
+  tu_tieu: {
+    n: 'Tử Tiêu Ngự Lôi Chân Quyết',
+    g: 5,
+    el: 'loi',
+    fx: { crit: 0.04, el: 0.12 },
+    d: 'Ngư dân Hải Châu dựng cột sắt đón sét, đạo sĩ thì đứng thay cột sắt.',
+    src: 'Tàng Kinh Các Hải Châu, cần Trúc Cơ',
+    shop: 1,
+    vung: 'dao',
+  },
+  con_bang: {
+    n: 'Bắc Minh Côn Bằng Kinh',
+    g: 6,
+    el: 'phong',
+    fx: { spd: 0.06, atk: 0.05, el: 0.12 },
+    d: 'Dưới nước là Côn, lên trời là Bằng, một lần vỗ cánh đi chín vạn dặm.',
+    src: 'Tàng Kinh Các Hải Châu, cần Trúc Cơ',
+    shop: 1,
+    vung: 'dao',
   },
 };
 

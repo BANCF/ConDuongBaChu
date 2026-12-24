@@ -19,6 +19,8 @@ import { SEAL_INFO } from '../data/weapons';
 import { CUNG_SKILLS } from './cung';
 import { DAO_SKILLS } from './dao';
 import { SACH_CAN } from './sach-can';
+import { SACH_HUYEN_CAN } from './sach-huyen-can';
+import { SACH_HUYEN_XA } from './sach-huyen-xa';
 import { SACH_XA } from './sach-xa';
 import { firePowers } from './than-thong';
 import { KIEM_SKILLS } from './kiem';
@@ -38,10 +40,12 @@ export const SKILL_CAST = {
   ...ORIGIN_SKILLS,
   ...SACH_CAN,
   ...SACH_XA,
+  ...SACH_HUYEN_CAN,
+  ...SACH_HUYEN_XA,
 };
 
 /** Chiêu có động tác riêng nên không dùng thế bắt quyết chung */
-export const NO_CAST_POSE = /_(the|k|h|nguyet|cuong|long|vu|van|phuong|bo|an)$|^leap$|^quyen/;
+export const NO_CAST_POSE = /_(the|k|h|nguyet|cuong|long|vu|van|phuong|bo|an|ha|son|luan|loi|tru|nhat|tinh)$|^leap$|^quyen/;
 
 /** Ra chiêu ngay, không kiểm tra điều kiện */
 export function castNow(k: string, T: Target) {

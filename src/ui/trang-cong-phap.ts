@@ -13,7 +13,7 @@ import type { BookPage } from './sach';
 import { art, artCover, artTip, bookOn, esc, rowsHtml, shelfRows } from './sach-mon';
 import { mountainUrl } from './sach-ve';
 import { heroFigure } from './trang-nhan-vat';
-import { gradeColor } from '../core/pham-cap';
+import { gradeColor, gradeName } from '../core/pham-cap';
 
 const SLOTS: [ArtSlot, string, string][] = [
   ['chu', 'Chủ tu', 'chu'],
@@ -66,9 +66,7 @@ function right(): string {
         dim: !k,
         drag: k && !locked() ? 'cp:' + id : undefined,
         mark: slot === null ? undefined : slot == 'chu' ? 'Chủ tu' : 'Phụ tu',
-        sub: k
-          ? `Tầng ${k.t}/${artMaxTier(id)}`
-          : ART_GRADES[ARTS[id].g].n.replace('Hoàng cấp ', '').replace(/^./, (c) => c.toUpperCase()),
+        sub: k ? `Tầng ${k.t}/${artMaxTier(id)}` : gradeName(ARTS[id].g),
       });
     }),
     4,

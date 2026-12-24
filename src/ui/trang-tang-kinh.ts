@@ -4,17 +4,19 @@ import { artShelf, bookShelf, buy, canBuy, type ShopItem } from '../core/cua-han
 import { prog } from '../core/progress';
 import { gradeColor, gradeName, phamOf } from '../core/pham-cap';
 import { build } from '../core/state';
+import { world } from '../core/world';
 import { pct1, statName } from '../core/trang-bi';
 import { offPath, skillGrade, skillNeedTier } from '../core/vu-ky';
 import { isCommon } from '../core/rules';
 import { playSound } from '../core/audio';
 import { ARTS, MASTERY_TIERS } from '../data/cong-phap';
 import { ELEMENTS } from '../data/elements';
+import { REGIONS } from '../data/regions';
 import { SKILLS } from '../data/skills';
 import { keeperOf } from '../core/vai-tro';
 import { TRAI_DAO_MUL, type GearStat } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
-import type { WeaponId } from '../types';
+import type { RegionId, WeaponId } from '../types';
 import type { BookPage } from './sach';
 import {
   art,
@@ -41,6 +43,8 @@ const cur = (): ShopItem | undefined => {
   const open = l.filter((q) => !q.owned && q.price !== null);
   return l.find((q) => q.id == picked) ?? open.find((q) => q.type == 'art' && artFitsRoot(q.id)) ?? open[0] ?? l[0];
 };
+/** Tên gọn của đại lục: Băng Thiên, U Nguyên, Hoàng Sa, Hải Châu */
+const landName = (r: RegionId) => REGIONS[r].dl.replace(/ (Đại Lục|Đại lục)$/, '');
 const nameOf = (i: ShopItem) => (i.type == 'art' ? ARTS[i.id].n : SKILLS[i.id].n);
 const gOf = (i: ShopItem) => (i.type == 'art' ? ARTS[i.id].g : skillGrade(i.id));
 const coverOf = (i: ShopItem) => (i.type == 'art' ? artCover(i.id) : skillCover(i.id));
@@ -79,9 +83,13 @@ function left(): string {
     ? 'Đã học'
     : i.price === null
       ? 'Không bán'
-      : prog.coin < i.price
-        ? `Còn thiếu ${tien(i.price - prog.coin)}`
-        : `Chép với ${tien(i.price, phamOf(g))}`;
+      : i.xa
+        ? `Bán ở ${landName(i.xa)}`
+        : i.cao
+          ? 'Cần tới Trúc Cơ'
+          : prog.coin < i.price
+            ? `Còn thiếu ${tien(i.price - prog.coin)}`
+            : `Chép với ${tien(i.price, phamOf(g))}`;
   return `${say}<div class="s-xem" style="--c:${gradeColor(g)}"><div class="s-bia">${art(coverOf(i), 4)}${isArt ? '' : `<img class="s-hinhChieu" alt="" src="${skillSrc(i.id)}" width="80" height="80">`}</div><b>${esc(nameOf(i))}</b><p class="s-pham">${gradeName(g)}${
     d?.el ? ` · hệ ${ELEMENTS[d.el].n}` : ''
   }</p><p>${esc(d ? d.d : SKILLS[i.id].d)}</p>${isArt ? powerHtml(i.id) : ''}${rowsHtml(rows)}<p class="s-ghi">${esc(!i.owned && i.price === null && d ? `Lấy ở: ${d.src}` : fit)}</p></div><div class="s-day giua"><button type="button" class="s-nut son" data-do="chep" data-arg="${i.id}"${
@@ -103,22 +111,24 @@ function right(): string {
         key: (i.type == 'art' ? 'cp:' : 'sk:') + i.id,
         on: i.id == now?.id,
         mark: i.owned ? 'Đã học' : undefined,
-        dim: i.price === null && !i.owned,
+        dim: (i.price === null || !!i.xa) && !i.owned,
         sub: i.owned
           ? 'Đã có'
           : i.price === null
             ? 'Không bán'
-            : tien(i.price, phamOf(gOf(i)), prog.coin < i.price ? 'thieu' : ''),
+            : i.xa
+              ? `Ở ${landName(i.xa)}`
+              : tien(i.price, phamOf(gOf(i)), prog.coin < i.price ? 'thieu' : ''),
       }),
     ),
     tab == 'art' ? 4 : 3,
-  )}</div><div class="s-day">${purse()}<span class="s-gian"></span><span>Quyển mờ chỉ rơi từ trùm và rương</span></div>`;
+  )}</div><div class="s-day">${purse()}<span class="s-gian"></span><span>Quyển mờ bán ở đại lục khác hoặc chỉ rơi từ trùm, rương</span></div>`;
 }
 
 export const libraryPage: BookPage = {
   tab: 'Kệ sách',
   title: 'Tàng Kinh Các',
-  sig: () => [tab, picked, prog.coin, prog.arts.known, prog.books, build.wp],
+  sig: () => [tab, picked, prog.coin, prog.arts.known, prog.books, build.wp, prog.realm, world.zone?.id],
   left,
   right,
   tip(k) {

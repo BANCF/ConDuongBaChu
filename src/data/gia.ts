@@ -29,6 +29,10 @@ export const GIA_GOC = {
   tapVat: [3, 8, 25, 80],
 } as const;
 
+/** Sách Huyền cấp: quyển kém nhất vẫn đắt hơn Thượng phẩm Hoàng cấp. Mỗi cấp cao hơn nữa nhân thêm GIA_SACH_BAC (T36) */
+export const GIA_SACH_HUYEN = [3000, 7500, 18000, 45000] as const;
+export const GIA_SACH_BAC = 8;
+
 /** Nguyên liệu không chia phẩm */
 export const GIA_NGUYEN_LIEU = { yeuCot: 12, tinhThach: 60, yeuDan: 80, tinhHuyet: 80, yeuHon: 80 } as const;
 

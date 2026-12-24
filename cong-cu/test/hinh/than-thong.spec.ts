@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fullSave, openWorld } from './chung';
 import { ARTS } from '../../../src/data/cong-phap';
+import { SKILLS } from '../../../src/data/skills';
 
 const T = (page: Page, code: string) => page.evaluate(`((T) => (${code}))(window.T)`);
 
@@ -83,6 +84,7 @@ test.describe('thần thông và vũ kỹ mới', () => {
       await expect(page.locator('#than span')).toHaveCount(1);
       await snap(page, 16, info.outputPath(`tt-${id}-1.png`));
       await snap(page, 14, info.outputPath(`tt-${id}-2.png`));
+      if (ARTS[id].g >= 4) await snap(page, 18, info.outputPath(`tt-${id}-3.png`));
     }
     expect(errors).toEqual([]);
   });
@@ -95,7 +97,7 @@ test.describe('thần thông và vũ kỹ mới', () => {
         page,
         `Object.keys(T.SKILLS).filter((k) => T.SKILLS[k].g !== undefined && (k.startsWith('${w}_') || ('${w}' == 'kiem' && k.startsWith('chung_'))))`,
       )) as string[];
-      expect(list.length).toBe(w == 'kiem' ? 6 : 2);
+      expect(list.length).toBe(w == 'kiem' ? 8 : 4);
       for (const k of list) {
         await stage(page, w);
         await page.evaluate((id) => {
@@ -105,6 +107,8 @@ test.describe('thần thông và vũ kỹ mới', () => {
         await snap(page, 20, info.outputPath(`vk-${k}-1.png`));
         await snap(page, 22, info.outputPath(`vk-${k}-2.png`));
         await snap(page, 24, info.outputPath(`vk-${k}-3.png`));
+        // chiêu Huyền cấp diễn lâu hơn
+        if (SKILLS[k].g! >= 4) await snap(page, 24, info.outputPath(`vk-${k}-4.png`));
       }
       expect(errors).toEqual([]);
     });
@@ -139,6 +143,29 @@ test.describe('thần thông và vũ kỹ mới', () => {
     await page.waitForTimeout(400);
     await page.keyboard.up('Digit2');
     await expect.poll(() => T(page, 'T.prog.skillXp.kiem_tran !== undefined || T.game.p.cd.kiem_tran > 0')).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test('kệ sách Huyền cấp: ghi rõ cần Trúc Cơ, bán ở đại lục nào', async ({ page }, info) => {
+    const errors = await openWorld(page, fullSave());
+    await page.evaluate(() => {
+      const T = (window as any).T;
+      T.addCoin(9000);
+      T.openBook('tk');
+    });
+    await page.locator('.s-ke [data-tip="cp:cuu_han"]').click();
+    await expect(page.locator('.s-day .son')).toHaveText('Cần tới Trúc Cơ');
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: info.outputPath('huyen-can-truc-co.png') });
+    await page.locator('.s-ke [data-tip="cp:kim_o"]').click();
+    await expect(page.locator('.s-day .son')).toHaveText('Bán ở Hoàng Sa');
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: info.outputPath('huyen-noi-khac.png') });
+    await page.evaluate(() => ((window as any).T.prog.realm = 2));
+    await page.locator('.s-ke [data-tip="cp:cuu_han"]').click();
+    await expect(page.locator('.s-day .son')).toContainText('Chép với');
+    await page.locator('.s-day .son').click();
+    await expect(page.locator('.s-day .son')).toHaveText('Đã học');
     expect(errors).toEqual([]);
   });
 });

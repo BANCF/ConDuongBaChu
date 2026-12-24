@@ -2,7 +2,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { seedSeals } from '../../../src/combat/seals';
 import { activeArts, equipArt, powerValue, unequipArt } from '../../../src/core/cong-phap';
-import { bookShelf, buy } from '../../../src/core/cua-hang';
+import { pickPoolArt } from '../../../src/core/bi-kip';
+import { artShelf, bookShelf, buy } from '../../../src/core/cua-hang';
+import { giaSach } from '../../../src/core/gia';
 import { hurtHero } from '../../../src/core/damage';
 import { dodgeRoll } from '../../../src/core/hero-actions';
 import { guideText } from '../../../src/core/chi-dan';
@@ -225,12 +227,12 @@ describe('thần thông của công pháp', () => {
 });
 
 describe('vũ kỹ học từ sách', () => {
-  it('mỗi vũ khí có một vũ kỹ Trung phẩm và một Thượng phẩm, thêm loại dùng chung', () => {
+  it('mỗi vũ khí có Trung phẩm, Thượng phẩm Hoàng cấp, hai quyển Huyền cấp, thêm loại dùng chung', () => {
     for (const w of WEAPONS_ALL)
       expect(
         BOOKS.filter((k) => k.startsWith(w + '_')).map((k) => SKILLS[k].g),
         w,
-      ).toEqual([1, 2]);
+      ).toEqual([1, 2, 4, 5]);
     expect(BOOKS.filter(isCommon).length).toBeGreaterThanOrEqual(4);
   });
 
@@ -304,5 +306,49 @@ describe('vũ kỹ học từ sách', () => {
     expect(v({ kiem: ['k', 'the'] })!.sets).toEqual({});
     expect(v({})!.books).toEqual(['kiem_vu', 'chung_an']);
     expect(linkSkill('dao', 'chung_bo')).toBe('chung_bo');
+  });
+});
+
+describe('sách Huyền cấp (T36)', () => {
+  const HUYEN_ARTS = Object.keys(ARTS).filter((id) => ARTS[id].g >= 4);
+  const HUYEN_BOOKS = BOOKS.filter((k) => SKILLS[k].g! >= 4);
+
+  it('mỗi đại lục giữ riêng ba công pháp, ba vũ kỹ; vũ khí nào cũng có hai quyển', () => {
+    for (const v of ['tuyet', 'truc', 'viem', 'dao']) {
+      expect(HUYEN_ARTS.filter((id) => ARTS[id].vung == v).length, v).toBe(3);
+      expect(HUYEN_BOOKS.filter((k) => SKILLS[k].vung == v).length, v).toBe(3);
+    }
+    for (const w of WEAPONS_ALL) expect(HUYEN_BOOKS.filter((k) => k.startsWith(w + '_')).length, w).toBe(2);
+  });
+
+  it('Luyện Khí chưa chép được, Trúc Cơ thì được; sách đại lục khác chỉ bày cho biết', () => {
+    field();
+    prog.coin = 1e6;
+    const art = (id: string) => artShelf().find((i) => i.id == id)!;
+    expect(art('cuu_han').xa).toBeUndefined();
+    expect(art('cuu_han').cao).toBe(true);
+    expect(buy(art('cuu_han'))).toBe(false);
+    prog.realm = 2;
+    expect(art('viem_long').xa).toBe('viem');
+    expect(buy(art('viem_long'))).toBe(false);
+    expect(buy(art('cuu_han'))).toBe(true);
+    expect(prog.arts.known.cuu_han).toBeTruthy();
+    // sang Hoàng Sa thì đổi lại
+    enterZone('hs_tran', null);
+    expect(art('viem_long').xa).toBeUndefined();
+    expect(buy(art('viem_long'))).toBe(true);
+    // sách của đại lục đang đứng xếp trước sách nơi khác
+    const far = artShelf().map((i) => !!i.xa);
+    expect(far.lastIndexOf(false)).toBeLessThan(far.indexOf(true));
+  });
+
+  it('quyển kém nhất của Huyền cấp vẫn đắt hơn Thượng phẩm Hoàng cấp', () => {
+    expect(giaSach(4)).toBeGreaterThan(giaSach(2));
+    for (let g = 4; g < 7; g++) expect(giaSach(g + 1)).toBeGreaterThan(giaSach(g));
+  });
+
+  it('không rơi ngẫu nhiên từ tinh anh và rương', () => {
+    const got = new Set(Array.from({ length: 400 }, () => pickPoolArt()));
+    expect(HUYEN_ARTS.filter((id) => got.has(id))).toEqual([]);
   });
 });

@@ -109,10 +109,15 @@ MARK = {
 }
 
 
-def book(el, ph, seed=3):
-    """Sách đóng chỉ 46 x 56, bìa gấm theo hệ, góc bịt đồng theo phẩm 0 tới 3."""
+def night(C):
+    """Màu bìa Huyền cấp: gấm sẫm như trời đêm, vẫn nhận ra hệ."""
+    return [tuple(int(a * 0.5 + b * 0.5) for a, b in zip(c, n)) for c, n in zip(C, [(10, 8, 24), (20, 16, 44), (34, 28, 68), (70, 62, 116), (150, 146, 200)])]
+
+
+def book(el, ph, cap=0):
+    """Sách đóng chỉ 46 x 56, bìa gấm theo hệ, góc bịt đồng theo phẩm 0 tới 3. cap 1 là Huyền cấp: bìa đêm, vành trăng, sao bạc."""
     cv = Cv(48, 60)
-    C = COVER[el]
+    C = night(COVER[el]) if cap else COVER[el]
     X0, Y0, W, H = 3, 2, 36, 47
     M = METAL[ph]
     # ruột sách: mép dưới và mép phải, nhiều lớp giấy
@@ -169,7 +174,18 @@ def book(el, ph, seed=3):
     if ph >= 2:
         for a in range(8):
             cv.p(cx + round(math.cos(a * math.pi / 4) * 11.6), cy + round(math.sin(a * math.pi / 4) * 11.6), GOLD[4])
-    pal = {"a": C[4], "b": C[3], "c": C[2]}
+    if cap:
+        # vành trăng bạc quanh ấn và chùm sao rải trên bìa
+        for a in range(40):
+            z = a * math.pi / 20
+            if 0.18 < (a / 40) < 0.9:
+                cv.p(cx + round(math.cos(z - 1) * 13), cy + round(math.sin(z - 1) * 13), (226, 232, 250) if a % 3 else (150, 160, 206))
+        for x, y, b in [(12, 6, 1), (33, 9, 0), (13, 22, 0), (32, 20, 1), (12, 43, 1), (33, 42, 0), (30, 4, 0)]:
+            cv.p(X0 + x, Y0 + y, (240, 244, 255))
+            if b:
+                for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+                    cv.p(X0 + x + dx, Y0 + y + dy, (140, 148, 200))
+    pal = {"a": COVER[el][4], "b": COVER[el][3], "c": COVER[el][2]}
     if el == "khong":
         pal = {"a": (240, 234, 220), "b": (180, 170, 170), "c": (92, 80, 100)}
     if el == "kim":
@@ -209,9 +225,11 @@ def book(el, ph, seed=3):
 SLIP = [(88, 58, 26), (132, 92, 44), (176, 132, 70), (212, 174, 106), (238, 212, 150)]
 
 
-def slip(icon, ph):
+def slip(icon, ph, cap=0):
     """Trúc giản 54 x 50: thẻ tre mở giữa, hai đầu cuộn, dây lụa theo phẩm, hình vũ khí khắc giữa."""
     cv = Cv(56, 52)
+    # Huyền cấp: thẻ ngọc đêm thay cho thẻ tre
+    SL = [(16, 14, 36), (34, 32, 72), (60, 60, 116), (96, 102, 168), (160, 172, 226)] if cap else SLIP
     S = [[(92, 40, 34), (150, 62, 48), (196, 98, 72)], [(28, 78, 44), (50, 124, 66), (98, 172, 98)], [(26, 58, 120), (48, 96, 176), (100, 150, 222)],
          [(78, 36, 124), (124, 66, 182), (178, 122, 226)]][ph]
     # thẻ tre
@@ -225,14 +243,14 @@ def slip(icon, ph):
                     t = max(1, t - 1)
                 if y > 40 + dy and k < 4:
                     t = max(1, t - 1)
-                cv.p(x + k, y, SLIP[t])
+                cv.p(x + k, y, SL[t])
     # hai cuộn ở hai đầu
     for side in (0, 1):
         x0 = 3 if side == 0 else 44
         for k in range(9):
             t = [1, 2, 3, 4, 4, 3, 2, 1, 0][k]
             for y in range(4, 48):
-                cv.p(x0 + k, y, SLIP[t if (y + k) % 11 else max(0, t - 1)])
+                cv.p(x0 + k, y, SL[t if (y + k) % 11 else max(0, t - 1)])
         for yy, h in ((1, 3), (48, 3)):
             for k in range(1, 8):
                 cv.r(x0 + k, yy, 1, h, GOLD[[1, 2, 3, 4, 3, 2, 1][k - 1]])
@@ -568,11 +586,14 @@ def sprites(icon):
     for el in COVER:
         for ph in range(4):
             add(f"bk/{el}/{ph}", book(el, ph))
+            add(f"bk/{el}/{ph + 4}", book(el, ph, 1))
     for w, n in WEAPON.items():
         for ph in range(4):
             add(f"tg/{w}/{ph}", slip(icon(n), ph))
+            add(f"tg/{w}/{ph + 4}", slip(icon(n), ph, 1))
     for ph in range(4):
         add(f"tg/khac/{ph}", slip(icon("gourd"), ph))
+        add(f"tg/khac/{ph + 4}", slip(icon("gourd"), ph, 1))
     for k in ("ao_to", "ao_giap"):
         add("i/" + k, robe(k))
     for k in ("non", "quan"):

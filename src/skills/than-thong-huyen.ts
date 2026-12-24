@@ -305,7 +305,20 @@ export const HUYEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
       later(0.08 + i * 0.07, () => {
         const f = list[i % Math.max(1, list.length)];
         const a = f ? angleTo({ x, y }, f) : (i * TAU) / 5;
-        shot({ x, y: y - 14, a: a + rand(-0.5, 0.5), v: 210, l: 1.1, co: v / 2, k: 'soul', home: 9, r: 9, c, hd: 0.1 });
+        shot({
+          x,
+          y: y - 14,
+          a: a + rand(-0.5, 0.5),
+          v: 210,
+          l: 1.1,
+          co: v / 2,
+          el: 'loi',
+          k: 'soul',
+          home: 9,
+          r: 9,
+          c,
+          hd: 0.1,
+        });
       });
     }
     playSound('portal', 1.2, 0.35);
@@ -345,7 +358,13 @@ export const HUYEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
             px = x;
             py = y;
           }
-          drawSprite('b/long/2', px, py + 20, { s: 0.46, a: 0.95 * k, t: '#ffb070', fx: Math.sin(this.t * 7) < 0, d: DEPTH_TOP + 9 });
+          drawSprite('b/long/2', px, py + 20, {
+            s: 0.46,
+            a: 0.95 * k,
+            t: '#ffb070',
+            fx: Math.sin(this.t * 7) < 0,
+            d: DEPTH_TOP + 9,
+          });
           gfx.glow(px, py, 30, c, 0.5 * k);
           gfx.light(to.x, to.y - 30, 130, c, 0.8 * k);
         },
@@ -379,7 +398,12 @@ export const HUYEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
           const r = 34 + out * 30;
           const X = x + Math.cos(z) * r;
           const Y = y + Math.sin(z) * r * 0.68;
-          drawSprite('sp/tho/3', X, Y + 6, { s: 1.15 * up, a: k, r: Math.cos(z) * out * 0.7, d: Math.sin(z) > 0 ? DEPTH_TOP + 5 : undefined });
+          drawSprite('sp/tho/3', X, Y + 6, {
+            s: 1.15 * up,
+            a: k,
+            r: Math.cos(z) * out * 0.7,
+            d: Math.sin(z) > 0 ? DEPTH_TOP + 5 : undefined,
+          });
           gfx.ell(0, '#3c2a18', X, Y + 4, 19 * up, 9 * up, 0.35 * k);
         }
         gfx.ring(0, c, x, y, (30 + out * 44) * up, (20 + out * 30) * up, 3, 0.7 * k);
@@ -420,9 +444,23 @@ export const HUYEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
         gfx.ell(1, '#ffdf7a', q.x, q.y - 8, 17 * k, 17 * k, 0.55 * k);
         for (let i = 0; i < 12; i++) {
           const z = (i * TAU) / 12 + this.t * 1.2;
-          gfx.line(1, c, q.x + Math.cos(z) * 20, q.y - 8 + Math.sin(z) * 20, q.x + Math.cos(z) * 28, q.y - 8 + Math.sin(z) * 28, 2, 0.8 * k);
+          gfx.line(
+            1,
+            c,
+            q.x + Math.cos(z) * 20,
+            q.y - 8 + Math.sin(z) * 20,
+            q.x + Math.cos(z) * 28,
+            q.y - 8 + Math.sin(z) * 28,
+            2,
+            0.8 * k,
+          );
         }
-        drawSprite(`b/chu_tuoc/${Math.floor(this.t * 8) % 2 ? 1 : 2}`, q.x, q.y + 12, { s: 0.42, a: k, t: '#ffd25a', d: DEPTH_TOP + 9 });
+        drawSprite(`b/chu_tuoc/${Math.floor(this.t * 8) % 2 ? 1 : 2}`, q.x, q.y + 12, {
+          s: 0.42,
+          a: k,
+          t: '#ffd25a',
+          d: DEPTH_TOP + 9,
+        });
         gfx.light(p.x, p.y, 150, c, 0.6 * k);
       },
     });

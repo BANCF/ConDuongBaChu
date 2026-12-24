@@ -15,6 +15,7 @@ import { heroFrame, heroPose } from '../render/hero-pose';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import { fallFx, foesIn, threadFx } from './shared';
 import { area, color, hurt, shot, type PowerCtx } from './than-thong-chung';
+import { HUYEN_POWER } from './than-thong-huyen';
 import { BEAST_POWER } from './than-thong-linh-thu';
 
 /** Các quái gần một điểm nhất, tối đa n con */
@@ -426,6 +427,7 @@ export const POWER_RUN: Record<string, (v: number, q: PowerCtx) => boolean | voi
   },
 
   ...BEAST_POWER,
+  ...HUYEN_POWER,
 
   kiem_y(v, q) {
     const p = game.p;

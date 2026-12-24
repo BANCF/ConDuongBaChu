@@ -122,8 +122,9 @@ describe('Tàng Kinh Các', () => {
 
   it('chỉ bày sách của vũ khí đang có và loại dùng chung; giá tự đặt từ ngoài vào không có tác dụng', () => {
     world();
-    // T33: kệ có thêm vũ kỹ của Tàng Kinh Các, chiêu trái đại đạo xếp cuối
-    const ids = bookShelf().map((i) => i.id);
+    // T33: kệ có thêm vũ kỹ của Tàng Kinh Các, chiêu trái đại đạo xếp cuối; T36: sau cùng là sách chỉ bán ở đại lục khác
+    const near = () => bookShelf().filter((i) => !i.xa);
+    const ids = near().map((i) => i.id);
     expect(ids.filter((k) => !k.startsWith('kiem_') && !k.startsWith('chung_'))).toEqual([]);
     expect(ids.at(-1)).toBe('kiem_the');
     const price = giaSach(skillGrade('kiem_the'));
@@ -131,7 +132,7 @@ describe('Tàng Kinh Các', () => {
     expect(buy({ id: 'kiem_the', type: 'book', price: 0, owned: false })).toBe(false);
     prog.coin = price;
     expect(buy({ id: 'dao_the', type: 'book', price: 0, owned: false })).toBe(false);
-    expect(buy(bookShelf().at(-1)!)).toBe(true);
+    expect(buy(near().at(-1)!)).toBe(true);
     expect([prog.coin, prog.books]).toEqual([0, ['kiem_the']]);
   });
 });

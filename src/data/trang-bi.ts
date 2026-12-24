@@ -615,4 +615,6 @@ export const TRAI_DAO_MUL = 0.8;
 /** Tầng thuần thục để dùng chiêu trái đạo */
 export const TRAI_DAO_TIER = 3;
 /** Vũ kỹ từ sách theo phẩm Sơ, Trung, Thượng, Cực: cần tầng thuần thục nào mới dùng được (T33) */
-export const SACH_TIER = [1, 2, 3, 4];
+export const SACH_TIER = [1, 2, 3, 4, 4, 5, 5, 6];
+/** Sách từ Huyền cấp: phải tới đại cảnh giới này mới chép được (T36) */
+export const SACH_REALM = 2;

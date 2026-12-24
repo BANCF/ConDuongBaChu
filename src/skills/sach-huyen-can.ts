@@ -49,7 +49,7 @@ export const SACH_HUYEN_CAN: Record<string, SkillCast> = {
             const v = Math.abs((e.x - x0) * nx + (e.y - y0) * ny);
             if (k > -6 && k < u + 12 && v < HALF + e.r) {
               seen.add(e);
-              hitFoe(e, (w == 2 ? 1.75 : 1.1) + 0.06 * n, el, { sk: 1, a, knockback: w == 2 ? 130 : 30, stun: w == 2 ? 0.3 : 0 });
+              hitFoe(e, (w == 2 ? 2 : 1.28) + 0.07 * n, el, { sk: 1, a, knockback: w == 2 ? 130 : 30, stun: w == 2 ? 0.3 : 0 });
             }
           }
         },
@@ -71,7 +71,16 @@ export const SACH_HUYEN_CAN: Record<string, SkillCast> = {
             const y = y0 + Math.sin(a) * b + ny * s - 10;
             if (i > -7) {
               const thick = 13 - Math.abs(i) * 1.2;
-              gfx.line(1, c, px - Math.cos(a) * 6, py - Math.sin(a) * 6, x - Math.cos(a) * 6, y - Math.sin(a) * 6, thick, 0.45 * k);
+              gfx.line(
+                1,
+                c,
+                px - Math.cos(a) * 6,
+                py - Math.sin(a) * 6,
+                x - Math.cos(a) * 6,
+                y - Math.sin(a) * 6,
+                thick,
+                0.45 * k,
+              );
               gfx.line(1, c, px, py, x, y, thick * 0.6, 0.8 * k);
               gfx.line(1, '#ffffff', px, py, x, y, 2.6, 0.95 * k);
             }
@@ -112,7 +121,13 @@ export const SACH_HUYEN_CAN: Record<string, SkillCast> = {
           const X = x - 76 + u * 152;
           const Y = y - 118 - Math.sin(u * Math.PI) * 24 + Math.sin(this.t * 3 + i) * 2;
           gfx.glow(X, Y, 20, c, 0.3 * k);
-          drawSprite('px', X + ((i * 7) % 11) - 5, Y + ((i * 5) % 9) - 4, { s: 1 + (i % 3) * 0.5, r: this.t + i, t: '#ffffff', a: k, d: DEPTH_TOP + 8 });
+          drawSprite('px', X + ((i * 7) % 11) - 5, Y + ((i * 5) % 9) - 4, {
+            s: 1 + (i % 3) * 0.5,
+            r: this.t + i,
+            t: '#ffffff',
+            a: k,
+            d: DEPTH_TOP + 8,
+          });
         }
         gfx.ring(0, c, x, y, 62 * k, 42 * k, 2.2, 0.75 * k);
         gfx.ell(0, c, x, y, 60 * k, 40 * k, 0.12 * k);
@@ -125,20 +140,29 @@ export const SACH_HUYEN_CAN: Record<string, SkillCast> = {
         const u = (i + 0.5) / cnt;
         const X = x + Math.cos(a) * (u - 0.5) * 110 + rand(-26, 26);
         const Y = y + Math.sin(a) * (u - 0.5) * 80 + rand(-20, 20);
-        fallFx('fly', X, Y, 0.18, 1.5, c, () => {
-          hitArea(X, Y, 26, 0.36, el, AS_SKILL);
-          burstFx(X, Y - 4, 15, el, 0.9);
-          if (i % 4 == 0) {
-            shakeScreen(3);
-            playSound('slash', rand(1.1, 1.5), 0.3);
-          }
-        }, { el, R: 15, h: 240 });
+        fallFx(
+          'fly',
+          X,
+          Y,
+          0.18,
+          1.5,
+          c,
+          () => {
+            hitArea(X, Y, 27, 0.44, el, AS_SKILL);
+            burstFx(X, Y - 4, 15, el, 0.9);
+            if (i % 4 == 0) {
+              shakeScreen(3);
+              playSound('slash', rand(1.1, 1.5), 0.3);
+            }
+          },
+          { el, R: 15, h: 240 },
+        );
       });
     }
     later(1.42, () => {
       boomFx(x, y, 52, el);
       ringFx(x, y, 74, '#ffffff', 0.4, 0);
-      hitArea(x, y, 58, 1.6 + 0.1 * n, el, { sk: 1, stun: 0.35 });
+      hitArea(x, y, 58, 1.9 + 0.12 * n, el, { sk: 1, stun: 0.35 });
       elementVerb(el, { t: 'ring', x, y, a, r: 38, w: 'kiem' }, foesIn(x, y, 56));
       shakeScreen(8);
       playSound('explosion', 1, 0.5);
@@ -185,14 +209,14 @@ export const SACH_HUYEN_CAN: Record<string, SkillCast> = {
           }
           const k = (e.x - x0) * Math.cos(a) + (e.y - y0) * Math.sin(a);
           const v = Math.abs(-(e.x - x0) * Math.sin(a) + (e.y - y0) * Math.cos(a));
-          if (k > -8 && k < LEN + 10 && v < 24 + e.r) {
+          if (k > -8 && k < LEN + 10 && v < 30 + e.r) {
             hitFoe(e, co, el, { sk: 1, a, ...o });
             seen.push(e);
           }
         }
         return seen;
       };
-      hit(2.3 + 0.12 * n, { stun: 0.45, knockback: 40, lifesteal: 0.03 });
+      hit(3.9 + 0.18 * n, { stun: 0.45, knockback: 40, lifesteal: 0.03 });
       shakeScreen(10);
       game.stop = 0.06;
       playSound('explosion', 0.7, 0.6);
@@ -234,7 +258,7 @@ export const SACH_HUYEN_CAN: Record<string, SkillCast> = {
             burstFx(X, Y - 10, 22, el);
           });
         }
-        const h = hit(1.35 + 0.08 * n, { stun: 0.2 });
+        const h = hit(2.6 + 0.12 * n, { stun: 0.2 });
         elementVerb(el, { t: 'line', x: x0, y: y0, a, r: LEN * 0.8, w: 'dao', sm: 1 }, h);
         addSeal('dao', x0 + Math.cos(a) * 90, y0 + Math.sin(a) * 90, { a });
         shakeScreen(7);
@@ -259,7 +283,7 @@ export const SACH_HUYEN_CAN: Record<string, SkillCast> = {
           m++;
           const R = rad(this.t) + 20;
           for (const e of foesIn(p.x, p.y, R)) {
-            hitFoe(e, 0.6 + 0.03 * n, el, { sk: 1, a: angleTo(p, e), knockback: 16, lifesteal: 0.03 });
+            hitFoe(e, 0.7 + 0.03 * n, el, { sk: 1, a: angleTo(p, e), knockback: 16, lifesteal: 0.03 });
           }
           playSound('chop', 0.9 + m * 0.06, 0.3);
           shakeScreen(2);
@@ -280,7 +304,12 @@ export const SACH_HUYEN_CAN: Record<string, SkillCast> = {
           }
           gfx.ring(1, c, x, y, 17, 13, 3.4, 0.85 * k);
           for (const s of [0, TAU / 3, (TAU * 2) / 3]) {
-            drawSprite('daoh', x + Math.cos(t * 19 + s) * 8, y + Math.sin(t * 19 + s) * 7, { r: t * 19 + s, s: 0.85, a: k, d: DEPTH_TOP + 8 });
+            drawSprite('daoh', x + Math.cos(t * 19 + s) * 8, y + Math.sin(t * 19 + s) * 7, {
+              r: t * 19 + s,
+              s: 0.85,
+              a: k,
+              d: DEPTH_TOP + 8,
+            });
           }
           gfx.light(x, y, 50, c, 0.6 * k);
         }
@@ -340,7 +369,7 @@ export const SACH_HUYEN_CAN: Record<string, SkillCast> = {
         p.attackT = 0.12;
         if (e) {
           used.set(e, (used.get(e) ?? 0) + 1);
-          hitFoe(e, 0.78 + 0.035 * n, el, { sk: 1, a: z, stun: 0.12, knockback: 10 });
+          hitFoe(e, 0.85 + 0.035 * n, el, { sk: 1, a: z, stun: 0.12, knockback: 10 });
           burstFx(e.x, e.y - BODY_Y, 17, el);
           for (const f of foesIn(e.x, e.y, 24)) {
             if (f !== e) {
@@ -386,41 +415,59 @@ export const SACH_HUYEN_CAN: Record<string, SkillCast> = {
       const X = x + Math.cos(z) * 46;
       const Y = y + Math.sin(z) * 31;
       later(0.38 + i * 0.05, () =>
-        fallFx('spr', X, Y, 0.16, 0.95, c, () => {
-          hitArea(X, Y, 25, 0.48, el, AS_SKILL);
-          burstFx(X, Y - 5, 14, el, 0.8);
-          playSound('hit_heavy', 1.4 + i * 0.05, 0.22);
-          addFx({
-            l: 1,
-            draw() {
-              drawSprite('spr', X, Y, { r: Math.PI / 2, s: 0.95, z: 14, a: clamp((1 - this.t) * 4, 0, 1) });
-            },
-          });
-        }, { el, R: 13, h: 210 }),
+        fallFx(
+          'spr',
+          X,
+          Y,
+          0.16,
+          0.95,
+          c,
+          () => {
+            hitArea(X, Y, 27, 0.6, el, AS_SKILL);
+            burstFx(X, Y - 5, 14, el, 0.8);
+            playSound('hit_heavy', 1.4 + i * 0.05, 0.22);
+            addFx({
+              l: 1,
+              draw() {
+                drawSprite('spr', X, Y, { r: Math.PI / 2, s: 0.95, z: 14, a: clamp((1 - this.t) * 4, 0, 1) });
+              },
+            });
+          },
+          { el, R: 13, h: 210 },
+        ),
       );
     }
     later(0.86, () =>
-      fallFx('spr', x, y, 0.2, 3.1, c, () => {
-        boomFx(x, y, 58, el);
-        ringFx(x, y, 86, '#ffffff', 0.45, 0);
-        playVfx('song_chan', x, y, { el, rad: 76, v: 1.2, d: GROUND_D + 2 });
-        hitArea(x, y, 62, 2.9 + 0.17 * n, el, { sk: 1, stun: 0.7, knockback: 80 });
-        elementVerb(el, { t: 'ring', x, y, a, r: 44, w: 'thuong' }, foesIn(x, y, 60));
-        addSeal('thuong', x, y, { a });
-        addFx({
-          l: 1.1,
-          draw() {
-            const k = clamp((1.1 - this.t) * 3, 0, 1);
-            drawSprite('spr', x, y, { r: Math.PI / 2, s: 3, z: 46, a: k });
-            gfx.line(1, c, x, y - 20, x, y - 190, 12 * k, 0.4 * k);
-            gfx.line(1, '#ffffff', x, y - 20, x, y - 190, 3.5 * k, 0.6 * k);
-            gfx.light(x, y - 30, 130, c, 0.6 * k);
-          },
-        });
-        shakeScreen(12);
-        game.stop = 0.06;
-        playSound('explosion', 0.65, 0.65);
-      }, { el, R: 50, h: 260, z: 46, ts: 1.6 }),
+      fallFx(
+        'spr',
+        x,
+        y,
+        0.2,
+        3.1,
+        c,
+        () => {
+          boomFx(x, y, 58, el);
+          ringFx(x, y, 86, '#ffffff', 0.45, 0);
+          playVfx('song_chan', x, y, { el, rad: 76, v: 1.2, d: GROUND_D + 2 });
+          hitArea(x, y, 62, 3.7 + 0.2 * n, el, { sk: 1, stun: 0.7, knockback: 80 });
+          elementVerb(el, { t: 'ring', x, y, a, r: 44, w: 'thuong' }, foesIn(x, y, 60));
+          addSeal('thuong', x, y, { a });
+          addFx({
+            l: 1.1,
+            draw() {
+              const k = clamp((1.1 - this.t) * 3, 0, 1);
+              drawSprite('spr', x, y, { r: Math.PI / 2, s: 3, z: 46, a: k });
+              gfx.line(1, c, x, y - 20, x, y - 190, 12 * k, 0.4 * k);
+              gfx.line(1, '#ffffff', x, y - 20, x, y - 190, 3.5 * k, 0.6 * k);
+              gfx.light(x, y - 30, 130, c, 0.6 * k);
+            },
+          });
+          shakeScreen(12);
+          game.stop = 0.06;
+          playSound('explosion', 0.65, 0.65);
+        },
+        { el, R: 50, h: 260, z: 46, ts: 1.6 },
+      ),
     );
   },
 
@@ -462,7 +509,7 @@ export const SACH_HUYEN_CAN: Record<string, SkillCast> = {
         const h: Foe[] = [];
         for (const e of foesIn(x0, y0, R)) {
           if (angleDiff(angleTo({ x: x0, y: y0 }, e), a) < 0.85 || dist(e, { x: x0, y: y0 }) < 26) {
-            hitFoe(e, 1.05 + 0.07 * n + (i == 2 ? 0.5 : 0), el, { sk: 1, a, stun: 0.35, knockback: 60 + i * 50 });
+            hitFoe(e, 1.35 + 0.09 * n + (i == 2 ? 0.7 : 0), el, { sk: 1, a, stun: 0.35, knockback: 60 + i * 50 });
             h.push(e);
           }
         }
@@ -520,13 +567,22 @@ export const SACH_HUYEN_CAN: Record<string, SkillCast> = {
         p.attackT = 0.14;
         fistFX(z, el, 26, 0.7, i % 2 ? 8 : -8);
         pits.push({ x: X, y: Y });
-        fallFx(`bu/${el}/2`, X, Y, 0.12, 0.9, c, () => {
-          hitArea(X, Y, 32, 0.66 + 0.04 * n, el, { sk: 1, stun: 0.12, knockback: 0 });
-          burstFx(X, Y - 4, 20, el);
-          dustFx(X, Y, 5);
-          shakeScreen(4);
-          playSound('punch', 0.8 + i * 0.06, 0.45);
-        }, { el, R: 20, h: 120, trail: 0 });
+        fallFx(
+          `bu/${el}/2`,
+          X,
+          Y,
+          0.12,
+          0.9,
+          c,
+          () => {
+            hitArea(X, Y, 32, 0.66 + 0.04 * n, el, { sk: 1, stun: 0.12, knockback: 0 });
+            burstFx(X, Y - 4, 20, el);
+            dustFx(X, Y, 5);
+            shakeScreen(4);
+            playSound('punch', 0.8 + i * 0.06, 0.45);
+          },
+          { el, R: 20, h: 120, trail: 0 },
+        );
       });
     }
     addFx({
@@ -539,7 +595,16 @@ export const SACH_HUYEN_CAN: Record<string, SkillCast> = {
           gfx.ring(0, c, q.x, q.y, 18, 12, 2.4, (0.5 + 0.5 * Math.sin(this.t * 14 + i)) * k);
           for (let j = 0; j < 5; j++) {
             const z = (j * TAU) / 5 + i;
-            gfx.line(0, c, q.x + Math.cos(z) * 16, q.y + Math.sin(z) * 10, q.x + Math.cos(z) * 27, q.y + Math.sin(z) * 18, 2, 0.6 * k);
+            gfx.line(
+              0,
+              c,
+              q.x + Math.cos(z) * 16,
+              q.y + Math.sin(z) * 10,
+              q.x + Math.cos(z) * 27,
+              q.y + Math.sin(z) * 18,
+              2,
+              0.6 * k,
+            );
           }
         }
       },
@@ -556,7 +621,11 @@ export const SACH_HUYEN_CAN: Record<string, SkillCast> = {
       for (const e of seen) {
         hitFoe(e, 2.2 + 0.13 * n, el, { sk: 1, a: angleTo(mid, e), stun: 0.6, knockback: 130 });
       }
-      elementVerb(el, { t: 'pt', x: mid.x, y: mid.y, a, w: 'quyen', sm: 1 }, [...seen].filter((e) => !e.dead));
+      elementVerb(
+        el,
+        { t: 'pt', x: mid.x, y: mid.y, a, w: 'quyen', sm: 1 },
+        [...seen].filter((e) => !e.dead),
+      );
       ringFx(mid.x, mid.y, 78, '#ffffff', 0.45, 0);
       addSparks(mid.x, mid.y - 10, c, 26, 190, { up: 90, g: 260 });
       addSeal('quyen', p.x, p.y);

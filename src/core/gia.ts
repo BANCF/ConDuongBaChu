@@ -1,5 +1,17 @@
 // Tính giá theo quy chuẩn (T32, docs/38): tách số linh thạch ra bốn phẩm, giá sách, giá món, giá bán lại, giá rèn.
-import { BAN_LAI, GIA_BAC, GIA_CAP, GIA_DAN, GIA_GOC, GIA_NGUYEN_LIEU, GIA_REN, LINH_THACH, LINH_THACH_RATE } from '../data/gia';
+import {
+  BAN_LAI,
+  GIA_BAC,
+  GIA_CAP,
+  GIA_DAN,
+  GIA_GOC,
+  GIA_NGUYEN_LIEU,
+  GIA_REN,
+  GIA_SACH_BAC,
+  GIA_SACH_HUYEN,
+  LINH_THACH,
+  LINH_THACH_RATE,
+} from '../data/gia';
 import { GEAR } from '../data/trang-bi';
 import { capOf, phamOf } from './pham-cap';
 import type { GearItem } from './progress';
@@ -13,7 +25,10 @@ const viens = (v: number) => Math.max(1, Math.round(v));
 export const giaGoc = (loai: LoaiGia, g: number) => GIA_GOC[loai][phamOf(g)] * GIA_CAP ** capOf(g);
 
 /** Công pháp, vũ kỹ bậc g */
-export const giaSach = (g: number) => giaGoc('sach', g);
+export function giaSach(g: number): number {
+  const cap = capOf(g);
+  return cap ? GIA_SACH_HUYEN[phamOf(g)] * GIA_SACH_BAC ** (cap - 1) : giaGoc('sach', g);
+}
 
 const gearBase = (i: GearItem) => giaGoc('trangBi', GEAR[i.b].cap * 4 + phamOf(i.g));
 

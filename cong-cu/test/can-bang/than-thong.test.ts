@@ -87,8 +87,8 @@ describe('thần thông', () => {
           .join('\n'),
       );
     // không gây sát thương, hoặc chỉ chạy khi hạ quái (cọc không chết)
-    const skip = ['dan_khi', 'thiet_cot', 'thanh_moc', 'u_minh'];
-    const by = [0, 1, 2, 3].map((g) =>
+    const skip = ['dan_khi', 'thiet_cot', 'thanh_moc', 'u_minh', 'da_du'];
+    const by = [0, 1, 2, 3, 4, 5, 6].map((g) =>
       mean(
         Object.keys(gain)
           .filter((id) => ARTS[id].g == g && !skip.includes(id))
@@ -100,6 +100,10 @@ describe('thần thông', () => {
     expect(by[1]).toBeGreaterThan(by[0]);
     expect(by[2]).toBeGreaterThan(by[1]);
     expect(by[3]).toBeGreaterThan(by[1]);
+    // Huyền cấp (T36): Sơ phẩm đã hơn Thượng phẩm Hoàng cấp, rồi mạnh dần theo phẩm
+    expect(by[4]).toBeGreaterThan(by[2]);
+    expect(by[5]).toBeGreaterThan(by[4]);
+    expect(by[6]).toBeGreaterThan(by[5]);
   });
 });
 
@@ -119,6 +123,12 @@ describe('vũ kỹ từ sách', () => {
         const r = rate(k);
         rows.push(`   ${k} phẩm ${SKILLS[k].g}: ${r.toFixed(1)}`);
         if (k.startsWith('chung_')) continue;
+        // Huyền cấp phải hơn hẳn mức trung bình của ba chiêu nối, nhưng không quá xa chiêu mạnh nhất
+        if (SKILLS[k].g! >= 4) {
+          if (r < mid * 1.2 || r > best * 1.6)
+            bad.push(`${k} ${r.toFixed(1)} (tb ${mid.toFixed(1)}, cao nhất ${best.toFixed(1)})`);
+          continue;
+        }
         if (r < mid * 0.8 || r > best * (SKILLS[k].g == 2 ? 1.6 : 1.35))
           bad.push(`${k} ${r.toFixed(1)} (tb ${mid.toFixed(1)}, cao nhất ${best.toFixed(1)})`);
       }
