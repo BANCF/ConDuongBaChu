@@ -14,7 +14,7 @@
     "preview": "vite preview",
     "kieu": "tsc --noEmit",
     "dinh-dang": "prettier --write src cong-cu/test cong-cu/*.mjs",
-    "test": "vitest run --project luat --project quy-chuan",
+    "test": "vitest run --project luat --project quy-chuan --project csdl",
     "can-bang": "vitest run --project can-bang --reporter=verbose --silent=false",
     "test:hinh": "playwright test",
     "kiem-tra": "npm run kieu && prettier --check src cong-cu/test && npm test"
@@ -24,6 +24,7 @@
     "phaser": "4.2.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "prettier": "^3.10.3",

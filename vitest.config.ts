@@ -5,5 +5,5 @@ const project = (name: string, timeout = 20000) => ({
 });
 
 export default defineConfig({
-  test: { projects: [project('luat'), project('quy-chuan'), project('can-bang', 600000)] },
+  test: { projects: [project('luat'), project('quy-chuan'), project('csdl', 60000), project('can-bang', 600000)] },
 });

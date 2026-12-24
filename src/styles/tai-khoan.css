@@ -96,3 +96,28 @@
     grid-template-columns: 1fr;
   }
 }
+/* điện thoại ngang: thu gọn để thấy cả câu hỏi lẫn hai nút chọn mà không phải cuộn */
+@media (max-height: 480px) {
+  #saveDlg:has(.ver-grid) {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  #saveDlg:has(.ver-grid) h2 {
+    margin: 0 0 2px;
+    font-size: 20px;
+  }
+  #saveDlg:has(.ver-grid) p {
+    margin: 0;
+    font-size: 14px;
+  }
+  .ver-grid {
+    margin-top: 6px;
+  }
+  .ver-grid section {
+    gap: 4px;
+    padding: 8px 12px;
+  }
+  #saveDlg:has(.ver-grid) .btns {
+    margin-top: 8px;
+  }
+}

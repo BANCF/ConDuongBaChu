@@ -2,6 +2,14 @@
 
 Cần O01 và T15 xong trước. Đọc [13](13-kien-truc-online.md), [23](23-the-gioi.md).
 
+**Đã làm ngày 24/12/2026, khác bản thiết kế ở ba chỗ:**
+
+- Trần bản lưu trên mạng là 64.000 byte, không phải 20.000. Bản lưu to nhất người chơi có thể có đo được 24.402 byte (học hết công pháp và vũ kỹ, túi 60 món, xong mọi nhiệm vụ). `quyen.test.ts` sẽ đỏ khi con số này vượt 32.000, lúc đó thêm file SQL nâng trần.
+- Phần tài khoản của màn chọn nằm ở `src/ui/tai-khoan.ts`, không dồn vào `saves.ts`.
+- Đăng xuất khi còn phần chưa gửi thì hỏi lại. Phần đó nằm yên trên máy, lần sau đăng nhập đúng tài khoản thì gửi tiếp.
+
+Thầy bật bằng [huong-dan/bat-luu-nhan-vat.md](huong-dan/bat-luu-nhan-vat.md). Chưa chạy SQL thì game tự lưu trên máy như trước.
+
 **Đổi ngày 22/12/2026:** bản lưu lúc này đã có chỗ đứng, nhiệm vụ, mở khóa (xem mục Bản lưu ở [23](23-the-gioi.md)), và nhân vật mới có thể chưa có vũ khí. Khi hai máy lệch nhau thì lấy trọn một bản, không trộn nhiệm vụ của hai bản.
 
 ## Việc cần làm
@@ -15,7 +23,7 @@ Mỗi tài khoản có 3 nhân vật, mỗi nhân vật có đạo hiệu riêng
 | Đồng bộ | `src/save/sync.ts` | Ghi máy trước, gửi mạng sau |
 | Đạo hiệu | `src/save/name.ts`, màn tạo nhân vật | Hàm kiểm dùng chung |
 | Đưa bản chơi thử lên | `src/ui/saves.ts` | Hỏi, không tự làm |
-| Bài kiểm | `cong-cu/test/luat/dong-bo.test.ts`, `cong-cu/test/csdl/quyen.test.ts`, `cong-cu/test/hinh/nhan-vat.spec.ts` | |
+| Bài kiểm | `cong-cu/test/luat/dong-bo.test.ts`, `cong-cu/test/csdl/quyen.test.ts`, `cong-cu/test/hinh/tai-khoan.spec.ts` | |
 
 ## Bối cảnh
 
@@ -46,7 +54,7 @@ create table public.characters (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   slot smallint not null check (slot between 1 and 3),
   name text not null check (char_length(name) between 2 and 16 and name = btrim(name) and name is nfc normalized),
-  save jsonb not null check (octet_length(save::text) <= 20000),
+  save jsonb not null check (octet_length(save::text) <= 64000),
   revision integer not null default 1,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -105,17 +113,17 @@ create policy "xóa nhân vật của mình" on public.characters for delete to 
 
 ## Nghiệm thu
 
-- [ ] Tạo nhân vật ở máy A, đăng nhập ở máy B (hoặc cửa sổ ẩn danh) thấy đúng nhân vật.
-- [ ] Tài khoản 1 không đọc, sửa, xóa được nhân vật của tài khoản 2, kể cả gọi thẳng API. Có bài kiểm.
-- [ ] Sửa `user_id`, `slot`, `name`, `revision` qua API bị từ chối. Có bài kiểm.
-- [ ] Người ngoài danh sách mời không tạo được nhân vật qua API. Có bài kiểm.
-- [ ] Hai người cùng đặt một đạo hiệu, khác hoa thường: người sau bị báo trùng.
-- [ ] Ngắt mạng, chơi một trận, bật lại: trận đó lên tài khoản, không cần tải lại trang.
-- [ ] Chơi cùng nhân vật ở hai máy: hiện bảng chọn, không bản nào mất.
-- [ ] Đăng xuất, tài khoản khác đăng nhập cùng máy: không thấy nhân vật của người trước.
-- [ ] Bản lưu trên mạng bị hỏng hoặc mới hơn game: xử lý như ô hỏng của T01, không ghi đè.
-- [ ] Chưa đăng nhập: mọi thứ như T01.
-- [ ] `npm run kiem-tra` và `npm run test:hinh` xanh.
+- [x] Tạo nhân vật ở máy A, đăng nhập ở máy B (hoặc cửa sổ ẩn danh) thấy đúng nhân vật. (với máy chủ giả; còn chờ thầy thử trên Supabase thật)
+- [x] Tài khoản 1 không đọc, sửa, xóa được nhân vật của tài khoản 2, kể cả gọi thẳng API. Có bài kiểm.
+- [x] Sửa `user_id`, `slot`, `name`, `revision` qua API bị từ chối. Có bài kiểm.
+- [x] Người ngoài danh sách mời không tạo được nhân vật qua API. Có bài kiểm.
+- [x] Hai người cùng đặt một đạo hiệu, khác hoa thường: người sau bị báo trùng.
+- [x] Ngắt mạng, chơi một trận, bật lại: trận đó lên tài khoản, không cần tải lại trang.
+- [x] Chơi cùng nhân vật ở hai máy: hiện bảng chọn, không bản nào mất.
+- [x] Đăng xuất, tài khoản khác đăng nhập cùng máy: không thấy nhân vật của người trước.
+- [x] Bản lưu trên mạng bị hỏng hoặc mới hơn game: xử lý như ô hỏng của T01, không ghi đè.
+- [x] Chưa đăng nhập: mọi thứ như T01.
+- [x] `npm run kiem-tra` và `npm run test:hinh` xanh.
 
 ## Lưu ý
 

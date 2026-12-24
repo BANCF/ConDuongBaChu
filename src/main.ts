@@ -2,19 +2,17 @@
 import { exitSpot } from './core/bi-canh';
 import { meterFrame, setFxLite } from './combat/vfx';
 import * as Phaser from 'phaser';
-import { IMAGES, WATER_MASK, loadAssets, loadZoneAssets } from './assets';
+import { loadAssets } from './assets';
 import { $ } from './core/env';
 import { on } from './core/events';
 import { clamp } from './core/math';
-import { GATE_FADE_T, refreshZoneMap } from './core/packs';
 import { build, game, running, setBuild, setHeroName, setRunning, startMode } from './core/state';
 import { stepGame } from './core/step';
-import { currentRegion, getZone, world } from './core/world';
+import { getZone, world } from './core/world';
 import { REGIONS } from './data/regions';
 import { drawFrame } from './render/frame';
 import { createScene } from './render/scene';
 import { initText } from './render/text';
-import { cam, preloadGroundTexture, resize, showRegion, toPxX, toPxY } from './render/view';
 import { createOffAuth, createSupabaseAuth, type AuthPort, type AuthState } from './net/auth';
 import { isInAppBrowser, readNetConfig } from './net/config';
 import { checkName } from './save/name';
@@ -34,6 +32,7 @@ import './styles/sach.css';
 import './styles/the-gioi.css';
 import './styles/nhiem-vu.css';
 import './styles/thien-kiep.css';
+import './styles/tai-khoan.css';
 import { makeKillTally } from './core/kill-tally';
 import { defaultProgress, prog, setProgress } from './core/progress';
 import { grantStarterArt } from './core/cong-phap';
@@ -45,7 +44,7 @@ import { SKILLS } from './data/skills';
 import type { GameState } from './types';
 import { closeBigMap, drawBigMap, initBigMap, openBigMap } from './ui/ban-do';
 import { fxChosen } from './ui/cai-dat';
-import { openNameDialog } from './ui/dialog';
+import { openConfirmDialog, openNameDialog } from './ui/dialog';
 import { buildPads, drawHud, initHud } from './ui/hud';
 import { drawTalk } from './ui/hop-thoai';
 import { initInput } from './ui/input';
@@ -53,12 +52,25 @@ import { hideLoginScreen, initLogin, showLoginScreen } from './ui/login';
 import { initMenu, openMaking, openStage, setMenuWriteError } from './ui/menu';
 import { closeMenuList, paintMenuIcons } from './ui/menu-bar';
 import { drawMinimap, initMinimap, invalidateMinimap, setMinimapOpenHandler } from './ui/minimap';
-import { hideSavesScreen, initSaves, setSavesAccount, showSavesScreen } from './ui/saves';
+import { hideSavesScreen, initSaves, lockSaves, setSavesAccount, showSavesScreen } from './ui/saves';
 import { enterGame, setScreenHooks, showResult } from './ui/screens';
 import { closeBook, drawBook } from './ui/sach';
 import { setCharRecordSource, syncWho } from './ui/trang-nhan-vat';
 import { drawThienButton } from './ui/thien-nut';
+import { prefetchZone, showZone } from './ui/nap-khu';
 import { closeSignpost, initSignpost } from './ui/signpost';
+import {
+  createHere,
+  deskFlush,
+  deskOnline,
+  deskPlaying,
+  enterAccount,
+  exitAccount,
+  freshSlot,
+  initDesk,
+  onAccount,
+  sendBeforeExit,
+} from './ui/tai-khoan';
 import { drawSmith, initSmith, resetSmith } from './ui/tho-ren';
 import { drawKiepPanel, initKiep } from './ui/thien-kiep';
 import { drawTrack } from './ui/viec-hud';
@@ -187,6 +199,7 @@ function recordBattleResultIfNeeded() {
   activeSave.stats.kills += game.kills;
   activeSave.stats.bossKills += game.bossKills;
   persistActiveSave(true);
+  deskFlush();
 }
 
 /** Đạo hiệu của các ô khác trên máy này, để không đặt trùng */
@@ -210,11 +223,25 @@ function leaveCharacter() {
   setHeroName('');
   openStage();
   setRunning(false);
+  deskPlaying(null);
+  deskFlush();
 }
 
 function openSavesPicker() {
   leaveCharacter();
+  // đang chơi thử mà đăng nhập ở tab khác thì tới lúc này mới chuyển sang ô của tài khoản
+  syncDesk();
   showSavesScreen();
+}
+
+/** Kho lưu đi theo tài khoản đang đăng nhập (O02). Không gọi giữa lúc đang chơi. */
+function syncDesk() {
+  const st = authPort?.state();
+  if (st?.status === 'in') {
+    void enterAccount(st.account, authPort?.characters);
+  } else {
+    exitAccount();
+  }
 }
 
 function playSlot(slot: SlotId, save: SaveFile) {
@@ -230,17 +257,45 @@ function playSlot(slot: SlotId, save: SaveFile) {
   saveStore.setActiveSlot(slot);
   setHeroName(save.name);
   resetSmith();
+  deskPlaying(slot);
   startSavedWorld();
 }
 
-function createCharacter(name: string) {
+/** Trả về câu báo lỗi để hiện dưới ô đạo hiệu, null là xong */
+async function createCharacter(name: string): Promise<string | null> {
   if (!saveStore || makingSlot === null) {
-    return;
+    return null;
   }
   const slot = makingSlot;
   const save = createNewSave(Date.now(), build, name);
-  saveStore.writeSlot(slot, save);
-  playSlot(slot, save);
+  const bad = await createHere(slot, name, save);
+  if (bad) {
+    return bad;
+  }
+  // trong lúc chờ mà đã rời màn tạo thì để nhân vật nằm ở màn chọn
+  if (makingSlot === slot) {
+    playSlot(slot, save);
+  }
+  return null;
+}
+
+/** Ô của tài khoản: hỏi mạng xem máy khác có chơi thêm không rồi mới vào */
+async function openSlot(slot: SlotId, save: SaveFile, created: boolean) {
+  if (created || !onAccount()) {
+    enterSlot(slot, save, created);
+    return;
+  }
+  lockSaves(true);
+  const ready = await freshSlot(slot).finally(() => lockSaves(false));
+  if (!ready || ($('#saves') as HTMLElement).hidden) {
+    return;
+  }
+  const now = saveStore?.readSlot(slot);
+  if (now?.status === 'ok') {
+    enterSlot(slot, now.save, false);
+    return;
+  }
+  showSavesScreen(now?.status === 'empty' ? { text: 'Nhân vật này đã bị xóa ở máy khác.', kind: 'info' } : undefined);
 }
 
 /** Ô trống thì tạo nhân vật; ô đã có thì vào thẳng game. Nhân vật cũ chưa có tên phải đặt tên trước. */
@@ -344,6 +399,7 @@ function syncAuthScreen(state: AuthState) {
     hideLoginScreen();
     setSavesAccount(state.account);
     if (!isPlayingOrMaking()) {
+      syncDesk();
       showSavesScreen(initialNotice);
       initialNotice = undefined;
     }
@@ -356,6 +412,7 @@ function syncAuthScreen(state: AuthState) {
   if (isPlayingOrMaking()) {
     leaveCharacter();
   }
+  exitAccount();
   showLoginScreen(state);
 }
 
@@ -383,87 +440,19 @@ function boot() {
   syncAuthScreen(authPort ? authPort.state() : { status: 'off' });
 }
 
-function syncZoneVisuals() {
-  if (!game || game.mode !== 'world' || !world.zone) {
-    return;
-  }
-  const bossTitle = $('#boss b');
-  if (bossTitle) {
-    bossTitle.textContent = REGIONS[currentRegion()].boss[1];
-  }
-  showRegion();
-  resize();
-  invalidateMinimap();
-  cam.x = toPxX(game.p.x);
-  cam.y = toPxY(game.p.y);
-}
-
 function handleZoneEntered() {
   if (!game || game.mode !== 'world' || !world.zone) {
     return;
   }
   closeSignpost();
-  invalidateMinimap();
   persistActiveSave(true);
-  const z = world.zone;
-  const bgKey = z.bg ?? z.id;
-  if (IMAGES[bgKey] && WATER_MASK[bgKey]) {
-    if (game.travel) {
-      game.travel.loading = false;
-    }
-    syncZoneVisuals();
-    return;
-  }
-  const tr = (game.travel ??= { gateId: null, standT: 0, lockGateId: null });
-  tr.loading = true;
-  if (!tr.fade) {
-    tr.fade = { phase: 'in', t: 0, d: GATE_FADE_T, to: z.id, at: null };
-  }
-  void loadZoneAssets(bgKey)
-    .then(() => {
-      if (!game || game.mode !== 'world' || world.zone?.id !== z.id) {
-        return;
-      }
-      refreshZoneMap(z);
-      syncZoneVisuals();
-      if (game.travel) {
-        game.travel.loading = false;
-      }
-    })
-    .catch((err) => {
-      console.error(err);
-      if (game && game.mode === 'world' && world.zone?.id === z.id) {
-        if (game.travel) {
-          game.travel.loading = false;
-        }
-        game.zoneNotice = { text: 'Không tải được nền khu. Kiểm tra mạng rồi thử lại.', t: 3 };
-      }
-    });
-}
-
-function handleZonePrefetch() {
-  const id = game?.prefetchZone;
-  if (!id) {
-    return;
-  }
-  const z = getZone(id);
-  if (!z) {
-    return;
-  }
-  const bgKey = z.bg ?? z.id;
-  void loadZoneAssets(bgKey)
-    .then(() => {
-      if (IMAGES[bgKey]) {
-        preloadGroundTexture(bgKey, IMAGES[bgKey]);
-      }
-    })
-    .catch(() => undefined);
+  showZone();
 }
 
 on('ready', boot);
 on('zone', handleZoneEntered);
 on('safe', () => persistActiveSave(true));
-on('prefetch', handleZonePrefetch);
+on('prefetch', prefetchZone);
 // tu vi, món, tầng đổi thì lần tự lưu kế tiếp ghi lại; lên kỳ và luyện tầng thì ghi ngay
 on('progress', () => {
   worldDirty = true;
@@ -514,12 +503,18 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     recordBattleResultIfNeeded();
     flushPendingSaves();
+    deskFlush();
+  } else {
+    deskOnline();
   }
 });
+
+window.addEventListener('online', deskOnline);
 
 window.addEventListener('pagehide', () => {
   recordBattleResultIfNeeded();
   flushPendingSaves();
+  deskFlush();
 });
 
 window.addEventListener('beforeunload', () => {
@@ -535,7 +530,23 @@ async function start() {
     console.error(e);
     return;
   }
-  saveStore = createSaveStore(getSafeLocalStorage());
+  const base = getSafeLocalStorage();
+  saveStore = createSaveStore(base);
+  initDesk({
+    guest: saveStore,
+    base,
+    useStore: (store) => {
+      saveStore = store;
+      syncWriteWarning();
+    },
+    playing: () => activeSlot,
+    leave: openSavesPicker,
+    hold: () => {
+      const was = running;
+      setRunning(false);
+      return () => setRunning(was);
+    },
+  });
   const mig = saveStore.migrateLegacy();
   if (mig.migrated && mig.slot) {
     initialNotice = { text: `Đã chuyển nhân vật cũ sang ô lưu ${mig.slot}.`, kind: 'info' };
@@ -605,12 +616,23 @@ async function start() {
     }
   });
   initSaves(saveStore, {
-    onSelectSlot: enterSlot,
-    onSignOut: () => {
+    onSelectSlot: (slot, save, created) => void openSlot(slot, save, created),
+    onSignOut: async () => {
       choseGuest = false;
-      recordBattleResultIfNeeded();
-      flushPendingSaves();
-      void authPort?.signOut();
+      const out = () => void authPort?.signOut();
+      lockSaves(true);
+      const sent = await sendBeforeExit().finally(() => lockSaves(false));
+      if (sent) {
+        out();
+        return;
+      }
+      openConfirmDialog(
+        'Còn phần chơi chưa lên tài khoản',
+        'Đăng xuất bây giờ thì phần đó nằm lại trên máy này. Lần sau đăng nhập đúng tài khoản này ở máy này, game gửi tiếp.',
+        'Vẫn đăng xuất',
+        'Ở lại',
+        out,
+      );
     },
   });
   setScreenHooks({

@@ -13,8 +13,8 @@ export const OPEN_WAIT = 6_000;
 /** Một lần gửi treo lâu hơn mức này coi như hỏng */
 const SEND_WAIT = 20_000;
 
-/** xong: đã lưu lên tài khoản. dang: đang gửi hoặc sắp gửi. cho: gửi chưa được, đang giữ trên máy. */
-export type SyncState = 'xong' | 'dang' | 'cho';
+/** xong: đã lưu lên tài khoản. dang: đang gửi hoặc sắp gửi. cho: gửi chưa được, đang giữ trên máy. xa: chưa hỏi được tài khoản lần nào. */
+export type SyncState = 'xong' | 'dang' | 'cho' | 'xa';
 
 /** Sổ theo dõi của một ô, cất cạnh bản lưu */
 interface Mark {
@@ -94,7 +94,8 @@ export function createSync(port: CharacterPort, base: SaveStorage, account: stri
   /** số lần ghi của từng ô, để biết trong lúc gửi có ghi thêm không */
   const edits: Record<number, number> = {};
   const lastSent: Record<number, number> = {};
-  const busy = new Set<SlotId>();
+  /** lần gửi đang chạy của từng ô */
+  const busy = new Map<SlotId, Promise<void>>();
   /** bản vừa gửi, để nhận ra chính mình khi câu trả lời bị mất giữa đường */
   const sent: Partial<Record<SlotId, SaveFile>> = {};
   let playing: SlotId | null = null;
@@ -165,7 +166,14 @@ export function createSync(port: CharacterPort, base: SaveStorage, account: stri
   };
   const pending = () => SLOT_IDS.some((s) => marks[s]?.dirty || marks[s]?.del);
   const state = (): SyncState => {
-    if (loaded && !pending()) {
+    if (!loaded) {
+      return why ? 'xa' : 'dang';
+    }
+    // đang chờ người chơi chọn bản thì chưa có gì lên tài khoản cả
+    if (SLOT_IDS.some((s) => clashes[s])) {
+      return 'cho';
+    }
+    if (!pending()) {
       return busy.size ? 'dang' : 'xong';
     }
     return why ? 'cho' : 'dang';
@@ -267,8 +275,7 @@ export function createSync(port: CharacterPort, base: SaveStorage, account: stri
     for (const slot of SLOT_IDS) {
       const m = marks[slot];
       if (m?.del) {
-        await port.remove(m.id);
-        keepMark(slot, null);
+        await removeOld(slot, m.id);
       }
     }
     const [ok, rows] = await Promise.all([port.invited(), port.list()]);
@@ -292,18 +299,33 @@ export function createSync(port: CharacterPort, base: SaveStorage, account: stri
   let loading: Promise<OpenResult> | null = null;
   const loadOnce = () => (loading ??= load().finally(() => (loading = null)));
 
-  async function send(slot: SlotId) {
-    const m = marks[slot];
-    if (!m || !waiting(slot) || busy.has(slot)) {
-      return;
+  /** Xóa trên mạng xong thì bỏ sổ, trừ khi ô đã có nhân vật khác trong lúc chờ */
+  async function removeOld(slot: SlotId, id: string) {
+    await withTimeout(port.remove(id), SEND_WAIT);
+    if (marks[slot]?.id === id) {
+      keepMark(slot, null);
     }
-    busy.add(slot);
+  }
+
+  function send(slot: SlotId): Promise<void> {
+    const now = busy.get(slot);
+    if (now) {
+      return now;
+    }
+    const m = marks[slot];
+    if (!m || !waiting(slot)) {
+      return Promise.resolve();
+    }
+    const job = sendNow(slot, m).finally(() => busy.delete(slot));
+    busy.set(slot, job);
+    return job;
+  }
+
+  async function sendNow(slot: SlotId, m: Mark) {
     lastSent[slot] = Date.now();
-    report();
     try {
       if (m.del) {
-        await withTimeout(port.remove(m.id), SEND_WAIT);
-        keepMark(slot, null);
+        await removeOld(slot, m.id);
       } else {
         const save = local(slot);
         if (!save) {
@@ -314,31 +336,35 @@ export function createSync(port: CharacterPort, base: SaveStorage, account: stri
         const seq = edits[slot] ?? 0;
         sent[slot] = save;
         const row = await withTimeout(port.update(m.id, m.rev, save), SEND_WAIT);
-        if (row) {
-          keepMark(slot, { ...m, rev: row.revision, dirty: (edits[slot] ?? 0) !== seq });
-        } else {
-          await missed(slot, m, save);
+        const now = marks[slot];
+        if (!row) {
+          await missed(slot, m, save, seq);
+        } else if (now?.id === m.id) {
+          // trong lúc gửi có thể đã chơi tiếp, hoặc đã xóa nhân vật
+          keepMark(slot, { ...now, rev: row.revision, dirty: !now.del && (edits[slot] ?? 0) !== seq });
         }
       }
       fails = 0;
       why = null;
     } catch (e) {
       failed(e);
-    } finally {
-      busy.delete(slot);
     }
   }
 
   /** Không dòng nào đổi: máy khác ghi trước, nhân vật bị xóa, hay tài khoản không còn quyền ghi */
-  async function missed(slot: SlotId, m: Mark, save: SaveFile) {
+  async function missed(slot: SlotId, m: Mark, save: SaveFile, seq: number) {
     const row = (await withTimeout(port.list(), SEND_WAIT)).find((r) => r.id === m.id) ?? null;
+    const now = marks[slot];
+    if (now?.id !== m.id || now.del) {
+      return;
+    }
     if (row && row.revision === m.rev) {
       throw new CloudError('khong_moi');
     }
     const theirs = row && readable(row.save);
     if (row && theirs && isSame(save, theirs)) {
       // lần gửi trước tới nơi rồi nhưng câu trả lời bị mất
-      keepMark(slot, { ...m, rev: row.revision, dirty: false });
+      keepMark(slot, { ...now, rev: row.revision, dirty: (edits[slot] ?? 0) !== seq });
       return;
     }
     clash(slot, local(slot) ?? save, row);
@@ -357,7 +383,11 @@ export function createSync(port: CharacterPort, base: SaveStorage, account: stri
     } else {
       const t = Date.now();
       const due = SLOT_IDS.filter((s) => waiting(s) && (now || fails > 0 || t - (lastSent[s] ?? -Infinity) >= SEND_EVERY - 5));
-      await Promise.all(due.map(send));
+      const jobs = due
+        .map((s) => [s, busy.has(s)] as const)
+        .map(([s, was]) => send(s).then(() => (was && now ? send(s) : undefined)));
+      report();
+      await Promise.all(jobs);
     }
     report();
     plan();
@@ -392,8 +422,7 @@ export function createSync(port: CharacterPort, base: SaveStorage, account: stri
     // ô này vừa xóa mà trên mạng chưa kịp xóa thì xóa trước
     const old = marks[slot];
     if (old?.del) {
-      await withTimeout(port.remove(old.id), SEND_WAIT);
-      keepMark(slot, null);
+      await removeOld(slot, old.id);
     }
     const row = await withTimeout(port.create(slot, name, save), SEND_WAIT);
     setLocal(slot, { ...save, name: row.name });

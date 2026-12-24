@@ -308,6 +308,13 @@ export function setSavesAccount(account: Account | null) {
   name.textContent = account.name;
 }
 
+/** Khóa màn chọn trong lúc chờ máy chủ, để không bấm hai lần */
+export function lockSaves(on: boolean) {
+  for (const b of document.querySelectorAll<HTMLButtonElement>('#saves button')) {
+    b.disabled = on;
+  }
+}
+
 export function hideSavesScreen() {
   const saves = $('#saves') as HTMLElement | null;
   if (saves) {
@@ -522,7 +529,7 @@ export function initSaves(store: SaveStore, callbacks: SaveUiCallbacks) {
     }
     if (selectedSlot !== slot) {
       selectedSlot = slot;
-      store.setActiveSlot(slot);
+      storeRef?.setActiveSlot(slot);
       renderSaves();
     }
   });

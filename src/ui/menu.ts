@@ -127,18 +127,42 @@ export function openMaking() {
 export interface MenuCallbacks {
   onBack: () => void;
   checkName: (raw: string) => NameResult;
-  onCreate: (name: string) => void;
+  /** Trả về câu báo lỗi thì ở lại màn tạo, null là đã vào game */
+  onCreate: (name: string) => Promise<string | null>;
 }
 
 export function initMenu(callbacks: MenuCallbacks) {
   const nameInput = $('#nameInput') as HTMLInputElement;
+  const createBtn = $('#bCreate') as HTMLButtonElement;
+  const createLabel = createBtn.textContent;
+
+  const complain = (text: string) => {
+    showNameError(text);
+    nameInput.focus();
+    nameInput.scrollIntoView({ block: 'center' });
+  };
+
+  /** Có tài khoản thì máy chủ giữ đạo hiệu, phải chờ trả lời: khóa nút, xong mới mở lại */
+  const create = async (name: string) => {
+    const locked = [createBtn, $('#bBack') as HTMLButtonElement, nameInput];
+    locked.forEach((b) => (b.disabled = true));
+    createBtn.textContent = 'Đang giữ đạo hiệu…';
+    const bad = await callbacks.onCreate(name).finally(() => {
+      locked.forEach((b) => (b.disabled = false));
+      createBtn.textContent = createLabel;
+    });
+    if (bad) {
+      complain(bad);
+    }
+  };
 
   const askCreate = () => {
+    if (createBtn.disabled) {
+      return;
+    }
     const res = callbacks.checkName(nameInput.value);
     if (res.ok === false) {
-      showNameError(res.error);
-      nameInput.focus();
-      nameInput.scrollIntoView({ block: 'center' });
+      complain(res.error);
       return;
     }
     showNameError('');
@@ -152,8 +176,8 @@ export function initMenu(callbacks: MenuCallbacks) {
         'Tạo xong thì không đổi được tên, dáng người và căn cơ nữa.',
       'Tạo nhân vật',
       'Xem lại',
-      () => callbacks.onCreate(res.name),
-      () => $('#bCreate').focus(),
+      () => void create(res.name),
+      () => createBtn.focus(),
     );
   };
 
@@ -204,6 +228,6 @@ export function initMenu(callbacks: MenuCallbacks) {
   });
   $('#stage').onclick = () => game?.mode == 'menu' && turnShow();
   $('#bBack').onclick = () => callbacks.onBack();
-  $('#bCreate').onclick = askCreate;
+  createBtn.onclick = askCreate;
   $('#bCred').onclick = () => $('#cred').showModal();
 }

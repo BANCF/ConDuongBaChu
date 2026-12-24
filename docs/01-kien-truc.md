@@ -64,7 +64,7 @@ Phaser có bản mới hơn 4.2.1. Nâng bản là một việc riêng: nâng xo
 | Lệnh | Làm gì |
 | --- | --- |
 | `npm run dev` | Chạy thử ở http://localhost:5180, sửa code là trang tự cập nhật. Có `window.T` trong Console |
-| `npm run kiem-tra` | Kiểu, định dạng, luật chơi, quy chuẩn. Phải xanh trước khi nộp |
+| `npm run kiem-tra` | Kiểu, định dạng, luật chơi, quy chuẩn, quyền trên cơ sở dữ liệu (Postgres trong bộ nhớ). Phải xanh trước khi nộp |
 | `npm run can-bang` | Bảng sát thương mỗi giây và tỷ lệ thắng của bot |
 | `npm run test:hinh` | Mở game thật ở 3 cỡ màn hình và chụp ảnh vào `test-results/` |
 | `npm run dinh-dang` | Tự sửa định dạng |

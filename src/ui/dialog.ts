@@ -106,7 +106,9 @@ export function openVersionDialog(title: string, body: string, sides: VersionSid
   later.onclick = () => dlg.close();
   btns.append(later);
   dlg.showModal();
-  later.focus();
+  // màn thấp thì nút nằm dưới: vẫn phải thấy câu hỏi trước
+  later.focus({ preventScroll: true });
+  dlg.scrollTop = 0;
 }
 
 /** Đặt đạo hiệu: nhân vật tạo từ trước khi có đạo hiệu, hoặc bản chơi thử đưa lên tài khoản. onName trả về câu báo lỗi thì hỏi lại. */

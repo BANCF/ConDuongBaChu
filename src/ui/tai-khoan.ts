@@ -33,6 +33,7 @@ const LINE: Record<SyncState, string> = {
   xong: 'Đã lưu lên tài khoản',
   dang: 'Đang lưu…',
   cho: 'Chưa gửi được, đang giữ trên máy này',
+  xa: 'Chưa tới được tài khoản, đang thử lại',
 };
 
 const CREATE_ERROR: Record<CloudErrorKind, string> = {
@@ -120,7 +121,7 @@ function show(loading: boolean) {
 
 function onState(state: SyncState, why: CloudErrorKind | null) {
   const text = state === 'cho' && why === 'khong_moi' ? 'Tài khoản không còn quyền lưu, đang giữ trên máy này' : LINE[state];
-  setCloudLine(text, state === 'cho');
+  setCloudLine(text, state === 'cho' || state === 'xa');
 }
 
 const sideLines = (s: SaveFile): string[] => [
@@ -242,11 +243,12 @@ export function exitAccount() {
   setSavesStore(hooks.guest, null);
 }
 
-/** Gửi nốt trước khi đăng xuất, vì đăng xuất rồi thì không còn quyền gửi. Chờ tối đa 3 giây. */
-export async function sendBeforeExit() {
+/** Gửi nốt trước khi đăng xuất, vì đăng xuất rồi thì không còn quyền gửi. Chờ tối đa 3 giây. Trả về true nếu đã gửi hết. */
+export async function sendBeforeExit(): Promise<boolean> {
   if (sync?.pending()) {
     await Promise.race([sync.flush(), new Promise((r) => setTimeout(r, 3000))]);
   }
+  return !sync?.pending();
 }
 
 /** Tạo nhân vật trên tài khoản. Trả về câu báo lỗi, null là xong. */
@@ -267,6 +269,9 @@ export async function createHere(slot: SlotId, name: string, save: SaveFile): Pr
   }
   return createOnAccount(slot, name, save);
 }
+
+/** Ô đang hiện là của tài khoản */
+export const onAccount = () => sync !== null;
 
 /** Trước khi vào chơi: hỏi lại mạng xem máy khác có chơi thêm không. false là đang chờ người chơi chọn bản. */
 export async function freshSlot(slot: SlotId): Promise<boolean> {
