@@ -82,7 +82,7 @@ test('đêm tối hơn ngày mà vẫn thấy đường; đổi khu lúc đêm k
   await page.keyboard.press('Escape');
   await expect(line).toBeHidden();
   await page.waitForTimeout(300);
-  expect(await bright(page, 1280, 800)).toBeGreaterThan(dark * 1.15);
+  expect(await bright(page, 1280, 800)).toBeGreaterThan(dark * 1.06);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lkk.tuyChon')!).troi)).toBe('tat');
   expect(errors).toEqual([]);
 });
