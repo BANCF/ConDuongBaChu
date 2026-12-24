@@ -70,7 +70,7 @@ function right(): string {
         : `<li class="kin"><b>${['Tập tính', 'Cách đánh', 'Chuyện bên lề'][i]}</b>Hạ đủ ${steps[i]} con thì chép tiếp dòng này.</li>`,
     )
     .join('');
-  return `<h3>${esc(b.name)}<small>${b.boss ? 'Trùm' : ELEMENTS[b.el].n} · ${REGIONS[b.region].dl}</small></h3><div class="s-cuon d-chi" data-cuon="giamChi"><div class="d-hinh">${face(b, 150)}</div>${rowsHtml(
+  return `<h3>${esc(b.name)}<small>${b.boss ? 'Trùm' : `Hệ ${ELEMENTS[b.el].n}`}</small></h3><div class="s-cuon d-chi" data-cuon="giamChi"><div class="d-hinh">${face(b, 150)}</div>${rowsHtml(
     [
       ['Cảnh giới', b.band[0] === b.band[1] ? name(b.band[0]) : `${name(b.band[0])} tới ${name(b.band[1])}`],
       ['Thường ở', b.places.join(', ')],

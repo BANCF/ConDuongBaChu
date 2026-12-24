@@ -471,6 +471,13 @@ body:not(.touch) #news {
   padding-bottom: 6px;
   background: radial-gradient(ellipse 45% 14% at 50% 94%, #3a1a1240, transparent);
 }
+.d-chi .s-so {
+  grid-template-columns: 1fr;
+}
+.d-chi .s-so dd {
+  white-space: normal;
+  text-align: right;
+}
 .d-ghi {
   display: grid;
   gap: 8px;

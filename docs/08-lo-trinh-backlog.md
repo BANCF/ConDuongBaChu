@@ -70,18 +70,18 @@ Xong khi 10 người thử kín cùng ở trong một thế giới cả buổi k
 
 | Mã | Việc | Cần xong trước | Chờ nội dung | Trạng thái |
 | --- | --- | --- | --- | --- |
-| T04 | Cài đặt: âm lượng, độ rung, cỡ nút cảm ứng, đổi phím | T01 | Không | Chưa làm |
+| T04 | Cài đặt: âm lượng, độ rung, cỡ nút cảm ứng, đổi phím | T01 | Không | Chờ duyệt, xem [41](41-viec-goi-trai-nghiem.md) |
 | T09 | Hành trang (docs/34): phần A khung trang bị và túi chứa món T02; phần B rơi đồ, 8 ô trang bị, phẩm cấp | A: T02. B: T14 | Tên trang bị | Gộp vào T31 |
 | T10 | Vũ khí bản mệnh | T09 | Không | Chưa làm |
 | T11 | Gộp vào T24 | | | Gộp |
-| T21 | Bấm vào bản đồ lớn để tự đi, có tìm đường tránh vật cản | T20 | Không | Chưa làm |
-| T25 | Đồ giám yêu thú (phím U) | T02 | [33](33-tinh-nang-bo-sung.md) mục 5 | Chưa làm |
+| T21 | Bấm vào bản đồ lớn để tự đi, có tìm đường tránh vật cản | T20 | Không | Chờ duyệt, xem [41](41-viec-goi-trai-nghiem.md) |
+| T25 | Đồ giám yêu thú (phím U) | T02 | [33](33-tinh-nang-bo-sung.md) mục 5 | Chờ duyệt, xem [41](41-viec-goi-trai-nghiem.md) |
 | T26 | Ngày đêm và thời tiết theo đại lục | T24 | [33](33-tinh-nang-bo-sung.md) mục 6 | Chưa làm |
-| T37 | Bật lại rồng, khí tức, khí mờ quanh nhân vật, làm gọn hơn và có nút tắt. Đang tắt bằng `AURA_ENABLED` vì rối mắt; thầy bảo sẽ thêm vào sau | T23 | Không | Chưa làm |
+| T37 | Bật lại rồng, khí tức, khí mờ quanh nhân vật, làm gọn hơn và có nút tắt. Đang tắt bằng `AURA_ENABLED` vì rối mắt; thầy bảo sẽ thêm vào sau | T23 | Không | Chờ duyệt, xem [41](41-viec-goi-trai-nghiem.md) |
 | T27 | Gộp vào T29 (thẻ Vũ kỹ của bảng Tu luyện) | | | Gộp |
 | T12 | Nhạc nền theo khu và lúc đánh trùm | T04 | Không | Để sau, thầy bảo bỏ qua ngày 24/12/2026 |
 | T19 | Bộ chiêu riêng cho từng bản thể Yêu tu: Hồ tộc, Hổ tộc, Xà tộc | T15 | Tên chiêu | Chưa làm |
-| T17 | Lỗi nhỏ của bản lưu hỏng, xem dưới | T01 | Không | Chưa làm |
+| T17 | Lỗi nhỏ của bản lưu hỏng, xem dưới | T01 | Không | Chờ duyệt, xem [41](41-viec-goi-trai-nghiem.md) |
 
 **T17**, sửa kèm một việc khác được, ở `src/save/store.ts`, `src/ui/saves.ts`:
 

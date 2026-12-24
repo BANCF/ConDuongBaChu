@@ -20,7 +20,7 @@ Cách rà: chụp màn chơi ở 3 cỡ (máy tính 1280×800, điện thoại n
 | 10 | Chưa có nhiệm vụ và ô theo dõi nhiệm vụ | Mục tiêu dài hạn | Để T08 |
 | 11 | Chưa có đồ giám yêu thú | Thú sưu tầm | Để T25 |
 | 12 | Chưa có ngày đêm, thời tiết, nhạc nền | Thế giới trông tĩnh | Để T26, T12 |
-| 13 | Chưa bấm bản đồ lớn để tự đi | Đi xa mỏi tay trên điện thoại | Để T21 |
+| 13 | Chưa bấm bản đồ lớn để tự đi | Đi xa mỏi tay trên điện thoại | Xong ở T21 |
 
 ## 2. Dòng chỉ dẫn
 
