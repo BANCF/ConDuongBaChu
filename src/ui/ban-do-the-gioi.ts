@@ -73,6 +73,7 @@ function node(id: ZoneId, r: RegionId): string {
     'tg-khu',
     sideOf(id) ? 'phu' : '',
     z.city ? 'thanh' : '',
+    z.hiem ? 'hiem' : '',
     z.packs.some((p) => p.k === 'boss') ? 'trum' : '',
     z.tran ? (prog.tran.includes(id) ? 'tran mo' : 'tran') : '',
     here ? 'day' : '',
@@ -109,6 +110,7 @@ function detail(id: ZoneId): string {
   const traps = [...new Set((z.bay ?? []).map((b) => TRAPS[b.k]))];
   const rows: [string, string][] = [
     ...(z.city ? [['Loại', 'Thành lớn, không có yêu thú'] as [string, string]] : []),
+    ...(z.hiem ? [['Loại', 'Khu hiểm: yêu thú hung hơn, tu vi nhiều hơn'] as [string, string]] : []),
     ['Cảnh giới', zoneBand(z)],
     ['Yêu thú', zoneFoes(z).join(', ') || 'Không có'],
   ];

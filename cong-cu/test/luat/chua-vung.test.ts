@@ -1,12 +1,14 @@
-// Chúa vùng của khu Trúc Cơ (T35, docs/42): đòn nào cũng báo trước, một phát không quá 35% sinh lực, nổi giận khi còn nửa máu, bỏ chạy thì đòn hẹn không rơi.
+// Chúa vùng (T35, docs/42): mỗi đại lục một con Trung kỳ, một con Hậu kỳ; đòn nào cũng báo trước, một phát không quá 35% sinh lực, nổi giận khi còn nửa máu, bỏ chạy thì đòn hẹn không rơi.
 import { afterEach, describe, expect, it } from 'vitest';
 import { applyDamage } from '../../../src/core/damage';
 import { LEASH_R, enterZone } from '../../../src/core/packs';
 import { defaultProgress, prog, setProgress } from '../../../src/core/progress';
 import { game } from '../../../src/core/state';
+import { isPointInDangerZone } from '../../../src/core/vung-do';
 import { LORDS, LORD_HIT } from '../../../src/data/chua-vung';
 import { QUAI } from '../../../src/data/quai';
 import { CONTINENTS, ZONES } from '../../../src/data/the-gioi/dai-luc';
+import type { DangerZone } from '../../../src/types';
 import { open, run } from '../san';
 
 afterEach(() => setProgress(defaultProgress()));
@@ -28,13 +30,46 @@ function enter(id: string) {
 }
 
 describe('chúa vùng', () => {
-  it('mỗi đại lục đúng một con, ở khu cuối, là tinh anh', () => {
-    expect(Object.keys(LORDS)).toHaveLength(CONTINENTS.length);
+  it('mỗi đại lục đúng hai con: khu Trúc Cơ thứ hai và khu cuối, đều là tinh anh, lối đánh khác nhau', () => {
+    expect(Object.keys(LORDS)).toHaveLength(CONTINENTS.length * 2);
     for (const c of CONTINENTS) {
-      const id = ZONES[c.far.at(-1)!].packs.map((p) => p.loai).find((l) => l && LORDS[l]);
-      expect(id, c.region).toBeDefined();
-      expect(QUAI[id!].elite).toBe(true);
+      const lords = c.far.map((z) => ZONES[z].packs.map((p) => p.loai).filter((l) => l && LORDS[l]));
+      expect(
+        lords.map((l) => l.length),
+        c.region,
+      ).toEqual([0, 1, 0, 1]);
+      for (const [id] of [lords[1], lords[3]]) expect(QUAI[id!].elite).toBe(true);
     }
+    expect(new Set(Object.values(LORDS).map((l) => l.moves.join())).size).toBe(Object.keys(LORDS).length);
+  });
+
+  it('chữ thập xoay: mỗi nhịp đứng đâu cũng chỉ trúng nhiều nhất một vệt, và luôn có khe để đứng', () => {
+    const e = enter('bang_hau');
+    let seen = 0;
+    for (let i = 0; i < 60 * 30; i++) {
+      game.p.hp = game.p.max;
+      e.hp = e.max;
+      run(1 / 60);
+      // gom các vệt cùng một nhịp: ra cùng lúc
+      const byBeat = new Map<number, DangerZone[]>();
+      for (const z of game.dangerZones ?? [])
+        if (z.kind === 'line' && z.halfW === LORD_HIT.xoay.half) byBeat.set(z.createdAt, [...(byBeat.get(z.createdAt) ?? []), z]);
+      for (const beat of byBeat.values()) {
+        if (beat.length !== 3) continue;
+        seen++;
+        if (seen % 20) continue;
+        let free = 0;
+        for (let k = 0; k < 72; k++)
+          for (const d of [0, 20, 40, 70, 120, 170]) {
+            const at = { x: e.x + Math.cos(k * 0.0873) * d, y: e.y + Math.sin(k * 0.0873) * d };
+            const n = beat.filter((z) => isPointInDangerZone(at, z)).length;
+            expect(n).toBeLessThanOrEqual(1);
+            if (d === 70 && !n) free++;
+          }
+        expect(free).toBeGreaterThan(20);
+      }
+    }
+    expect(seen).toBeGreaterThan(40);
   });
 
   it('đòn nào cũng báo trước ít nhất 0,7 giây', () => {

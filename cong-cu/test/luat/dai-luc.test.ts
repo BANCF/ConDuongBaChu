@@ -31,9 +31,10 @@ import { webpSize } from '../webp';
 /** Khu dựng bằng khu_moi.py; năm khu đầu của Băng Thiên có bài kiểm riêng từ T20 */
 const MOI = CONTINENTS.filter((c) => c.region !== 'tuyet');
 const idsOf = zonesOfLand;
-const KHU: Zone[] = [...MOI.flatMap(idsOf), ...CONTINENTS.filter((c) => !MOI.includes(c)).flatMap((c) => [c.city, ...c.far])].map(
-  (id) => ZONES[id],
-);
+const KHU: Zone[] = [
+  ...MOI.flatMap(idsOf),
+  ...CONTINENTS.filter((c) => !MOI.includes(c)).flatMap((c) => [c.city, ...c.far, c.hiem]),
+].map((id) => ZONES[id]);
 const nen = (id: string) => join(ROOT, 'public/assets/nen', id);
 
 beforeAll(() => {
@@ -201,7 +202,7 @@ describe('bản đồ các đại lục mới', () => {
     }
   });
 
-  it('thành lớn và khu Trúc Cơ (T35): thành đủ dịch vụ, đông người, không yêu thú; khu sau thành đông yêu thú Trúc Cơ, có một chúa vùng', () => {
+  it('thành lớn và khu Trúc Cơ (T35): thành đủ dịch vụ, đông người, không yêu thú; khu sau thành đông yêu thú Trúc Cơ, càng đi càng mạnh, hai chúa vùng', () => {
     for (const c of CONTINENTS) {
       const z = ZONES[c.city];
       expect(z.city, z.id).toBe(true);
@@ -220,7 +221,7 @@ describe('bản đồ các đại lục mới', () => {
         z.props.filter((p) => /^p\/t(home|hut|inn|smith|library|dabao|tavern|teahouse|bamboo|hall|tower)/.test(p.f)).length,
         z.id,
       ).toBeGreaterThanOrEqual(35);
-      expect(c.far.length).toBeGreaterThanOrEqual(2);
+      expect(c.far).toHaveLength(4);
       c.far.forEach((id, i) => {
         const q = ZONES[id];
         expect(q.far, id).toBe(true);
@@ -230,12 +231,30 @@ describe('bản đồ các đại lục mới', () => {
         ).toBe(true);
         expect(q.packs.every((p) => p.realm === 2)).toBe(true);
         expect(q.packs.reduce((s, p) => s + p.n, 0)).toBeGreaterThanOrEqual(45);
+        // hai khu sau là Hậu kỳ trở lên
+        if (i >= 2) expect(Math.min(...q.packs.map((p) => p.stage)), id).toBeGreaterThanOrEqual(3);
       });
-      // khu cuối có đúng một chúa vùng, đứng một mình
+      // khu thứ hai và khu cuối có đúng một chúa vùng, đứng một mình
       const lords = c.far.map(
         (id) => ZONES[id].packs.filter((p) => p.loai && QUAI[p.loai].elite && p.n === 1 && p.stage === 4).length,
       );
-      expect(lords.at(-1), c.region).toBe(1);
+      expect(lords, c.region).toEqual([0, 1, 0, 1]);
+      expect(ZONES[c.far[2]].tran, `${c.far[2]} có trận`).toBeDefined();
+    }
+  });
+
+  it('khu hiểm (T35 bước 2): rẽ từ khu Hậu kỳ đầu, cần Trúc Cơ Hậu kỳ mới vào, toàn quái Viên mãn, một tinh anh giữ', () => {
+    for (const c of CONTINENTS) {
+      const z = ZONES[c.hiem];
+      expect(z.hiem, z.id).toBe(true);
+      const door = ZONES[c.far[2]].gates.find((g) => g.to === c.hiem)!;
+      expect(door.need, z.id).toEqual({ realm: [2, 3] });
+      expect(z.gates).toHaveLength(1);
+      expect(z.gates[0].need, 'đường ra luôn mở').toBeUndefined();
+      expect(z.tran).toBeUndefined();
+      expect(z.packs.every((p) => p.realm === 2 && p.stage === 4)).toBe(true);
+      expect(z.packs.reduce((s, p) => s + p.n, 0)).toBeGreaterThanOrEqual(25);
+      expect(z.packs.filter((p) => QUAI[p.loai!].elite)).toHaveLength(1);
     }
   });
 

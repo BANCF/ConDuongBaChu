@@ -23,6 +23,8 @@ export const GATE_SAFE_R = 150;
 export const RESPAWN_EACH_T = 15;
 export const RESPAWN_MIN_DIST = 160;
 export const RESPAWN_BORN_T = 0.8;
+/** Quái ở khu hiểm dai hơn, đánh đau hơn, bù lại cho nhiều tu vi hơn (T35 bước 2) */
+export const HIEM = { hp: 1.25, at: 1.8, exp: 1.3 } as const;
 export const MAX_CHASERS = 8;
 export const GATE_R = 34;
 export const GATE_STAND_T = 0.4;
@@ -309,6 +311,12 @@ function spawnOneFromPack(pack: Pack, zone: Zone, isRespawn: boolean): Foe | nul
     e.max = e.hp;
     e.at = Math.round(e.at * sc);
     e.scale = sc;
+  }
+  if (zone.hiem) {
+    e.hp = Math.round(e.hp * HIEM.hp);
+    e.max = e.hp;
+    e.at = Math.round(e.at * HIEM.at);
+    e.scale = HIEM.exp;
   }
   e.born = isRespawn ? (pack.k === 'boss' ? 0.6 : RESPAWN_BORN_T) : 0;
   e.bornDur = e.born || 0.6;
