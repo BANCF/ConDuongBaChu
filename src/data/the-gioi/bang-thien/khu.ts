@@ -7,6 +7,9 @@ import { BT_THON } from './bt-thon';
 import { BC_BANG_TINH } from './bc-bang-tinh';
 import { BC_KIEM_TRUNG } from './bc-kiem-trung';
 import { BT_LAM } from './bt-lam';
+import { BT_THANH } from './bt-thanh';
+import { BT_LINH } from './bt-linh';
+import { BT_HO } from './bt-ho';
 
 export const BANG_THIEN_ZONES: Record<ZoneId, Zone> = {
   bt_thon: BT_THON,
@@ -14,6 +17,9 @@ export const BANG_THIEN_ZONES: Record<ZoneId, Zone> = {
   bt_dong: BT_DONG,
   bt_nhai: BT_NHAI,
   bt_lam: BT_LAM,
+  bt_thanh: BT_THANH,
+  bt_linh: BT_LINH,
+  bt_ho: BT_HO,
 };
 
 /** Bí cảnh của Băng Thiên: khu riêng, không lưu vị trí bên trong (T28) */

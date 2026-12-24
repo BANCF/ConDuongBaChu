@@ -12,13 +12,13 @@ import { defaultProgress, prog, setProgress } from '../../../src/core/progress';
 import { game } from '../../../src/core/state';
 import { TRAN_R, TRAN_SAFE_R, nearTran, travelCost, travelDeny, travelTo } from '../../../src/core/truyen-tong';
 import { homeName, keeperOf } from '../../../src/core/vai-tro';
-import { buildMap, getZone, mapObstacles, world } from '../../../src/core/world';
+import { buildMap, getZone, mapObstacles, world, zonesOfLand } from '../../../src/core/world';
 import { BEASTS, BEAST_PHASE } from '../../../src/data/linh-thu';
 import { CROSS_COST } from '../../../src/data/gia';
 import { QUAI } from '../../../src/data/quai';
 import { REGIONS } from '../../../src/data/regions';
 import { TAP_VAT_CUA } from '../../../src/data/tap-vat';
-import { WORLD_ART, WORLD_SPOTS } from '../../../src/data/the-gioi/ban-do';
+import { LAND_CORNER, LAND_ZOOM, WORLD_ART, WORLD_SPOTS } from '../../../src/data/the-gioi/ban-do';
 import { CONTINENTS, ZONES } from '../../../src/data/the-gioi/dai-luc';
 import { NPCS } from '../../../src/data/the-gioi/nguoi';
 import { PAD_X, PAD_Y, UNIT } from '../../../src/render/view';
@@ -27,10 +27,12 @@ import { createDefaultBuild, createNewSave, validateSave } from '../../../src/sa
 import type { Zone } from '../../../src/types';
 import { ROOT, open, run } from '../san';
 
-/** Đại lục dựng bằng khu_moi.py; Băng Thiên có bài kiểm riêng từ T20 */
+/** Khu dựng bằng khu_moi.py; năm khu đầu của Băng Thiên có bài kiểm riêng từ T20 */
 const MOI = CONTINENTS.filter((c) => c.region !== 'tuyet');
-const idsOf = (c: (typeof CONTINENTS)[number]) => [...c.main, ...c.side.map((s) => s.id)];
-const KHU: Zone[] = MOI.flatMap(idsOf).map((id) => ZONES[id]);
+const idsOf = zonesOfLand;
+const KHU: Zone[] = [...MOI.flatMap(idsOf), ...CONTINENTS.filter((c) => !MOI.includes(c)).flatMap((c) => [c.city, ...c.far])].map(
+  (id) => ZONES[id],
+);
 const nen = (id: string) => join(ROOT, 'public/assets/nen', id);
 
 beforeAll(() => {
@@ -108,7 +110,7 @@ describe('bản đồ các đại lục mới', () => {
   });
 
   it('cổng nào cũng có cổng đối ứng; đi bộ từ khu 1 tới được mọi khu của đại lục', () => {
-    for (const c of MOI) {
+    for (const c of CONTINENTS) {
       const seen = new Set([c.home]);
       const st = [c.home];
       while (st.length) {
@@ -201,12 +203,67 @@ describe('bản đồ các đại lục mới', () => {
     }
   });
 
-  it('tranh thế giới có chỗ cho mọi khu, chấm không chồng nhau', () => {
-    const ps = Object.keys(ZONES).map((id) => [id, ...WORLD_SPOTS[id]] as const);
-    for (const [id, x, y] of ps) {
-      expect(x > 20 && x < WORLD_ART.w - 20 && y > 20 && y < WORLD_ART.h - 20, id).toBe(true);
-      for (const [o, u, v] of ps) if (o !== id) expect(Math.hypot(x - u, y - v), `${id} ${o}`).toBeGreaterThan(36);
+  it('thành lớn và khu Trúc Cơ (T35): thành đủ dịch vụ, đông người, không yêu thú; khu sau thành đông yêu thú Trúc Cơ, có một chúa vùng', () => {
+    for (const c of CONTINENTS) {
+      const z = ZONES[c.city];
+      expect(z.city, z.id).toBe(true);
+      expect(ZONES[c.home].gates.some((g) => g.to === z.id && !g.need)).toBe(true);
+      expect(z.packs).toEqual([]);
+      expect(z.tran, z.id).toBeDefined();
+      expect(z.spots.some((s) => s.id.startsWith('linh_tuyen'))).toBe(true);
+      expect(
+        z.npcs
+          .map((n) => NPCS[n.id].viec)
+          .filter(Boolean)
+          .sort(),
+      ).toEqual(['bao', 'ren', 'sach']);
+      expect(z.folk.filter((f) => f.kind !== 'thu').length, z.id).toBeGreaterThanOrEqual(30);
+      expect(
+        z.props.filter((p) => /^p\/t(home|hut|inn|smith|library|dabao|tavern|teahouse|bamboo|hall|tower)/.test(p.f)).length,
+        z.id,
+      ).toBeGreaterThanOrEqual(35);
+      expect(c.far.length).toBeGreaterThanOrEqual(2);
+      c.far.forEach((id, i) => {
+        const q = ZONES[id];
+        expect(q.far, id).toBe(true);
+        expect(
+          q.gates.some((g) => g.to === (i ? c.far[i - 1] : c.city)),
+          id,
+        ).toBe(true);
+        expect(q.packs.every((p) => p.realm === 2)).toBe(true);
+        expect(q.packs.reduce((s, p) => s + p.n, 0)).toBeGreaterThanOrEqual(45);
+      });
+      // khu cuối có đúng một chúa vùng, đứng một mình
+      const lords = c.far.map(
+        (id) => ZONES[id].packs.filter((p) => p.loai && QUAI[p.loai].elite && p.n === 1 && p.stage === 4).length,
+      );
+      expect(lords.at(-1), c.region).toBe(1);
     }
+  });
+
+  it('đứng ở thành lớn thì người lo việc là người trong thành (T35)', () => {
+    for (const c of CONTINENTS) {
+      open({ reg: c.region }, 'world');
+      enterZone(c.city, null);
+      for (const j of ['ren', 'sach', 'bao'] as const) expect(keeperOf(j).zone).toBe(c.city);
+      enterZone(c.main[1], null);
+      for (const j of ['ren', 'sach', 'bao'] as const) expect(keeperOf(j).zone).toBe(c.home);
+    }
+  });
+
+  it('tranh thế giới có chỗ cho mọi khu; ở tranh riêng từng đại lục các chấm không chồng nhau và nằm trọn trong khung', () => {
+    for (const c of CONTINENTS) {
+      const [cx, cy] = LAND_CORNER[c.region];
+      const ps = idsOf(c).map(
+        (id) => [id, (WORLD_SPOTS[id][0] - cx) * LAND_ZOOM, (WORLD_SPOTS[id][1] - cy) * LAND_ZOOM] as const,
+      );
+      for (const [id, x, y] of ps) {
+        expect(x > 40 && x < WORLD_ART.w - 40 && y > 40 && y < WORLD_ART.h - 40, `${id} ${x},${y}`).toBe(true);
+        for (const [o, u, v] of ps) if (o !== id) expect(Math.hypot(x - u, y - v), `${id} ${o}`).toBeGreaterThan(72);
+      }
+      expect(existsSync(join(ROOT, `public/assets/hinh/the-gioi-${c.region}.png`))).toBe(true);
+    }
+    expect(Object.keys(WORLD_SPOTS).sort()).toEqual(Object.keys(ZONES).sort());
   });
 });
 

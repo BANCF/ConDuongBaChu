@@ -35,8 +35,13 @@ const real = (id: string) => (id[0] == '*' ? mainId(+id.slice(1)) : id);
 
 export const isDone = (id: string) => prog.nv.done.includes(real(id));
 export const isActive = (id: string) => id in prog.nv.active;
+/** Chương đầu của mỗi đại lục có bấy nhiêu việc chính; các việc sau là chương hai, từ Trúc Cơ (T35, docs/42) */
+export const CHAPTER_ONE = 6;
 /** Xong cả chương đầu của một đại lục */
-export const chapterDone = (r: RegionId = build.reg) => mainOf(r).every((q) => prog.nv.done.includes(q.id));
+export const chapterDone = (r: RegionId = build.reg) =>
+  mainOf(r)
+    .slice(0, CHAPTER_ONE)
+    .every((q) => prog.nv.done.includes(q.id));
 /** Thợ rèn chỉ đưa vũ khí sau việc số 2, lúc Hệ Thống thức tỉnh (T15) */
 export const weaponOpen = () => isDone('*2');
 

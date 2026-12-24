@@ -214,7 +214,8 @@ describe('phiên nói chuyện', () => {
     skipAll();
     run(1);
     prog.nv.done.push('bt1', 'bt2', 'bt3', 'bt4', 'bt5', 'bt6', 'btp1', 'btp2', 'btp3', 'ht1', 'ht2', 'ht3');
-    const who = Object.keys(NPCS).find((id) => NPCS[id].zone == 'bt_thon' && NPCS[id].xong)!;
+    const free = (id: string) => !hasQuestTalk(id); // trưởng thôn còn việc của chương hai (T35)
+    const who = Object.keys(NPCS).find((id) => NPCS[id].zone == 'bt_thon' && NPCS[id].xong && free(id))!;
     talkTo(who);
     expect(game.talk?.lines[0][1]).toBe(NPCS[who].xong);
   });

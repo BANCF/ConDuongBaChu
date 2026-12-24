@@ -1,0 +1,46 @@
+# T35: mở rộng thế giới lần hai
+
+**Trạng thái: bước 1 xong, chờ duyệt.** Thầy giao ngày 24/12/2026: năm khu mỗi đại lục là ít, thế giới phải hoành tráng. Kế hoạch ba bước ở [32](32-mo-rong-the-gioi.md), mục "Lần mở rộng thứ hai".
+
+## Bước 1: mỗi đại lục thêm ba khu
+
+Từ khu 1 có một con đường mới dẫn ra **thành lớn**, sau thành là hai khu **Trúc Cơ**. Mỗi đại lục giờ có 8 khu, cả thế giới 32 khu và 8 bí cảnh.
+
+| Đại lục | Thành lớn | Khu Trúc Cơ thứ nhất | Khu Trúc Cơ thứ hai |
+| --- | --- | --- | --- |
+| Băng Thiên | Hàn Nguyệt Thành: thành đá dưới tuyết | Vạn Tùng Tuyết Lĩnh: rừng tùng, vách đá, miếu cũ | Huyền Băng Hồ: mặt hồ đóng băng, lính chết đứng |
+| U Nguyên | Dạ Lan Thành: phố đèn lồng quanh cổ thụ | Linh Cô Cốc: nấm to bằng nhà, bào tử độc | Vong Nguyệt Cổ Tự: chùa hoang trong sương |
+| Hoàng Sa | Kim Ô Thành: trụ vàng, chợ lều, hai ốc đảo | Cốt Long Sa Hải: bộ xương rồng giữa biển cát | Xích Diễm Hiệp: hẻm sông lửa |
+| Hải Châu | Trấn Hải Thành: thành cảng, hải đăng, kênh đào | Vạn San Quần Đảo: bảy hòn đảo nối cầu gỗ | Lôi Minh Hải Nhai: vách đá sấm sét, xác thuyền |
+
+- **Thành lớn** rộng 1480 × 1160, không có yêu thú, hơn 40 người dân đi lại, đủ lò rèn, Tàng Kinh Các, Đa Bảo Các, linh tuyền, Truyền Tống Trận. Ai cũng vào được, không cần cảnh giới. Đa Bảo Các trong thành dễ gặp hàng Thượng phẩm hơn khu 1 ([38](38-viec-T32-kinh-te.md)).
+- **Khu Trúc Cơ:** mỗi khu 48 tới 61 yêu thú từ Trúc Cơ Sơ kỳ tới Hậu kỳ. Khu cuối có một **chúa vùng** Viên mãn đứng một mình, 90 giây hiện lại.
+- 16 loài quái mới ở `src/data/quai-truc-co.ts`, có tạp vật riêng và đủ ba dòng đồ giám. Tên ở [09](09-noi-dung-truyen.md).
+
+## Chương hai: bốn trận máu
+
+Mỗi đại lục thêm bốn việc chính nối sau chương đầu (`bt7` tới `bt10`, tương tự `un`, `hs`, `hc`). Việc đầu yêu cầu lên Trúc Cơ. Cả bốn nơi cùng một chuyện: có kẻ vẽ trận máu, mỗi trận là một phần tư của "một cái cửa", và ở đâu cũng đã có một kẻ lặng lẽ giữ cho trận khỏi khép kín (con cáo, con quỷ quét chùa, người khổng lồ lửa, con chương hứng sét). Bốn trận cùng hướng về vùng biển ở giữa: đó là chỗ dành cho bước 3.
+
+"Xong chương đầu" vẫn là sáu việc đầu (`CHAPTER_ONE` trong `src/core/nhiem-vu.ts`), nên Vấn Kiếp Đài và việc ở đại lục khác mở như cũ.
+
+## Thẻ Thế giới hai mức
+
+Bấm M, chọn Thế giới: mở thẳng tranh gần của đại lục đang đứng, tám chấm và đường mòn. Nút "Cả Việt Long Tinh" lùi ra tranh lớn; bấm tên một đại lục để vào. Năm tranh đều do `cong-cu/hinh/ve_the_gioi.py` vẽ, vị trí chấm ở `src/data/the-gioi/ban-do.ts`.
+
+## Cách làm một khu mới
+
+1. Viết mô tả trong `cong-cu/hinh/khu_mo_rong.py` (thành thì dùng khung ở `khu_thanh.py`), chạy `python khu_moi.py <mã> --xem` để xem và để máy tự soát: vật chắn đường, bãi quái đè cổng, chỗ không tới được. Bãi quái lỗi thì máy gợi ý chỗ gần nhất đặt được.
+2. Hết lỗi thì chạy không có `--xem`: ra `public/assets/nen/<mã>.png`, mặt nạ nước, và file khu trong `src/data/the-gioi/`.
+3. Thêm khu vào `khu.ts` của đại lục, vào `city` hoặc `far` trong `dai-luc.ts`, chấm vào `ban-do.ts` rồi chạy lại `ve_the_gioi.py`; tên vào docs/09, file vào docs/06.
+
+## Nghiệm thu
+
+- `luat/dai-luc`: 32 khu nối thông hai chiều, đi bộ tới được mọi cổng, người, bãi quái; thành đủ dịch vụ; khu cuối đúng một chúa vùng; chấm trên tranh không chồng nhau.
+- `luat/nhiem-vu`, `luat/thoai`: chương hai nối đúng, mọi chỗ phải tới đi được.
+- `hinh/dai-luc`: chụp mọi khu, dịch chuyển bằng thẻ Thế giới ở ba cỡ màn hình.
+
+## Còn lại
+
+- Bước 2: hai khu Trúc Cơ Hậu kỳ và một khu hiểm mỗi đại lục.
+- Bước 3: vùng biển ở giữa nối bốn đại lục, đi bằng thuyền. Cửa chưa mở, khách áo tím hẹn gặp ở đó.
+- Trần dung lượng của cả `public/assets` là 35 MB; 12 khu này thêm khoảng 12 MB. Bước 2 cần cách vẽ nền nhẹ hơn.

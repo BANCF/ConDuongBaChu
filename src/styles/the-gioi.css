@@ -56,16 +56,20 @@
 .tg-ten {
   position: absolute;
   transform: translate(-50%, -50%);
-  font-size: clamp(14px, 2.5cqw, 25px);
+  min-height: 56px;
+  padding: 6px 14px;
+  background: none;
+  box-shadow: none;
+  font-size: clamp(16px, 3.4cqw, 32px);
   font-weight: 800;
   letter-spacing: 0.02em;
+  line-height: 1.2;
   color: #fff4d2;
   text-shadow:
     0 2px 0 #3a2318,
     0 0 6px #3a2318,
     0 0 6px #3a2318;
   white-space: nowrap;
-  pointer-events: none;
 }
 .tg-ten em {
   display: block;
@@ -73,10 +77,64 @@
   font-style: normal;
   font-weight: 600;
   text-align: center;
-  color: #e6d3a8;
+  color: #f0dfb6;
 }
-.tg-ten.khoa {
-  opacity: 0.82;
+.tg-ten.day em {
+  color: #ffd84a;
+}
+.tg-ten:hover,
+.tg-ten:focus-visible {
+  background: #3a231899;
+  box-shadow: 0 0 0 2px #ffd84a;
+}
+/* tranh gần của một đại lục: nút về tranh lớn, tên đại lục */
+.tg-ve {
+  position: absolute;
+  z-index: 3;
+  left: 8px;
+  top: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  background: #3a2318e6;
+  box-shadow: 0 0 0 1px #d9b36a;
+  color: #fff4d2;
+  font-size: 14px;
+  font-weight: 700;
+}
+.tg-ve:hover {
+  background: #5a3524;
+}
+.tg-tua {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  font-size: clamp(14px, 2.6cqw, 24px);
+  font-weight: 800;
+  color: #fff4d2;
+  text-shadow:
+    0 2px 0 #3a2318,
+    0 0 6px #3a2318;
+  pointer-events: none;
+}
+.tg-luc-nut {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  gap: 2px;
+  text-align: left;
+  background: var(--lac2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 13px;
+  color: var(--soft);
+}
+.tg-luc-nut b {
+  font-size: 16px;
+  color: var(--gold);
+}
+.tg-luc-nut.day {
+  box-shadow: inset 0 0 0 2px #ffd84a;
 }
 .tg-khu {
   position: absolute;
@@ -103,6 +161,12 @@
   width: 10px;
   height: 10px;
 }
+.tg-khu.thanh i {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: #ffd98a;
+}
 .tg-khu.tran i {
   background: #8fa6b0;
   box-shadow:
@@ -117,6 +181,9 @@
     0 0 0 4px #c8f6ff,
     0 0 0 6px #12323e,
     0 0 14px 6px #7ae3ff99;
+}
+.tg-khu.thanh.tran:not(.mo) i {
+  background: #ffd98a;
 }
 .tg-khu.trum i {
   border-radius: 2px;

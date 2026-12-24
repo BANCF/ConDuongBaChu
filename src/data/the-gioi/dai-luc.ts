@@ -14,6 +14,10 @@ export interface Continent {
   main: ZoneId[];
   /** khu phụ và khu chính nó nối vào */
   side: { id: ZoneId; from: ZoneId }[];
+  /** thành lớn, đi từ khu 1 (T35, docs/42) */
+  city: ZoneId;
+  /** các khu Trúc Cơ sau thành lớn, theo thứ tự đi */
+  far: ZoneId[];
   /** dòng phụ hiện khi gục rồi tỉnh lại */
   wake: string;
   /** linh thú canh giữ */
@@ -39,6 +43,8 @@ export const CONTINENTS: Continent[] = [
     home: 'bt_thon',
     main: BANG_THIEN_ZONE_IDS,
     side: [{ id: BANG_THIEN_SIDE_ZONE_IDS[0], from: 'bt_nguyen' }],
+    city: 'bt_thanh',
+    far: ['bt_linh', 'bt_ho'],
     wake: 'Tỉnh lại ở thôn',
     beast: 'Hàn Uyên Bạch Hổ',
   },
@@ -47,6 +53,8 @@ export const CONTINENTS: Continent[] = [
     home: 'un_trai',
     main: ['un_trai', 'un_truc', 'un_moc', 'un_dam'],
     side: [{ id: 'un_chieu', from: 'un_moc' }],
+    city: 'un_thanh',
+    far: ['un_co', 'un_tu'],
     wake: 'Tỉnh lại bên ngọn đèn trại',
     beast: 'Thanh Lam Thương Long',
   },
@@ -55,6 +63,8 @@ export const CONTINENTS: Continent[] = [
     home: 'hs_tran',
     main: ['hs_tran', 'hs_coc', 'hs_thanh', 'hs_dai'],
     side: [{ id: 'hs_thach', from: 'hs_coc' }],
+    city: 'hs_kim',
+    far: ['hs_cot', 'hs_hiep'],
     wake: 'Tỉnh lại bên hồ Nguyệt Tuyền',
     beast: 'Xích Sa Chu Tước',
   },
@@ -63,6 +73,8 @@ export const CONTINENTS: Continent[] = [
     home: 'hc_thon',
     main: ['hc_thon', 'hc_van', 'hc_loan', 'hc_tieu'],
     side: [{ id: 'hc_dao', from: 'hc_loan' }],
+    city: 'hc_thanh',
+    far: ['hc_san', 'hc_loi'],
     wake: 'Sóng đưa về bãi Vọng Triều',
     beast: 'Thương Lãng Huyền Vũ',
   },

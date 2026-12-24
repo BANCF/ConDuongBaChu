@@ -11,7 +11,7 @@ import { gradeColor } from './pham-cap';
 import { addLenh, lenhName, prog, type GearItem } from './progress';
 import { pushNews } from './tin';
 import { addGear, gearDef, makeGear } from './trang-bi';
-import { currentRegion } from './world';
+import { currentRegion, world } from './world';
 
 /** Món gốc bán được: mọi món trừ vũ khí thợ rèn tặng */
 const goods = (weapon: boolean) => Object.keys(GEAR).filter((b) => !GEAR[b].dau && (GEAR[b].k == 'vuKhi') == weapon);
@@ -30,7 +30,7 @@ export function restock() {
   prog.quay = {
     left: QUAY.moi,
     hang: Array.from({ length: QUAY.mon }, (_, i) => {
-      const pham = rand() < QUAY.thuong ? 2 : 1;
+      const pham = rand() < (world.zone?.city ? QUAY.thuongThanh : QUAY.thuong) ? 2 : 1;
       return makeGear(pickFrom(i < QUAY.vuKhi ? goods(true) : all), pham);
     }).sort((a, b) => b.g - a.g),
     lenh: 1,

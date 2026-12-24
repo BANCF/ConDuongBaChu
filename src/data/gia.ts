@@ -48,7 +48,7 @@ export const GIA_DAN: Record<string, number> = {
 
 /** Quầy quý của Đa Bảo Các (T34): hạ đủ `moi` yêu thú thì đổi hàng; `mon` món, trong đó `vuKhi` món đầu là vũ khí,
  * `thuong` là phần món Thượng phẩm, còn lại Trung phẩm. Cực phẩm không bán. */
-export const QUAY = { moi: 80, mon: 12, vuKhi: 5, thuong: 0.3, giaLenh: 300 } as const;
+export const QUAY = { moi: 80, mon: 12, vuKhi: 5, thuong: 0.3, thuongThanh: 0.5, giaLenh: 300 } as const;
 
 /** Đa Bảo Các mua vào bằng phần này của giá gốc; mỗi bậc cường hóa thêm GIA_BAC phần giá gốc */
 export const BAN_LAI = { tapVat: 1, trangBi: 0.25, nguyenLieu: 0.25, dan: 0.25 } as const;

@@ -654,7 +654,6 @@ export const BT_THON: Zone = {
     { f: 'p/bui_tuyet', x: 1246, y: 185, r: 6 },
     { f: 'p/fir', x: 1215, y: 228, r: 10, fx: true },
     { f: 'p/pine_nho', x: 1214, y: 189, r: 8 },
-    { f: 'p/bui_tuyet', x: 1169, y: 125, r: 6 },
     { f: 'p/snag', x: 1245, y: 417, r: 8 },
     { f: 'p/log', x: 1291, y: 441, r: 6, fx: true },
     { f: 'p/stump', x: 1211, y: 384, r: 6 },

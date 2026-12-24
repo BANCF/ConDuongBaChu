@@ -85,6 +85,24 @@ Quái thêm ở Băng Thiên từ việc [T20](30-viec-T20-map-song-dong.md), đ
 
 Khu phụ của mỗi đại lục (T24, [32](32-mo-rong-the-gioi.md)), đều Tự đặt: Hàn Vụ Lâm, Mê Vụ Chiểu, Phong Thực Thạch Lâm, Lưu Huỳnh Tiêu Đảo.
 
+### Các khu của chương hai (T35, [42](42-viec-T35-the-gioi-lon.md))
+
+| Đại lục | Thành lớn | Khu Trúc Cơ thứ nhất | Khu Trúc Cơ thứ hai |
+| --- | --- | --- | --- |
+| Băng Thiên | Hàn Nguyệt Thành | Vạn Tùng Tuyết Lĩnh | Huyền Băng Hồ |
+| U Nguyên | Dạ Lan Thành | Linh Cô Cốc | Vong Nguyệt Cổ Tự |
+| Hoàng Sa | Kim Ô Thành | Cốt Long Sa Hải | Xích Diễm Hiệp |
+| Hải Châu | Trấn Hải Thành | Vạn San Quần Đảo | Lôi Minh Hải Nhai |
+
+Cả 12 tên: Tự đặt. Quái Trúc Cơ, đều Tự đặt, tên in đậm là chúa vùng:
+
+- Băng Thiên: Băng Nha Dã Trư, Tuyết Lĩnh Cự Nhân, Huyền Băng Cương Thi, **Tuyết Vực Hồ Vương**.
+- U Nguyên: Lân Quang Cô Hạt, U Lâm Dã Trư, Cổ Tự Thạch Tăng, **Vong Nguyệt Quỷ Vương**.
+- Hoàng Sa: Tiềm Sa Ngô Công, Thiết Nha Sa Trư, Hỏa Vân Đường Lang, **Xích Diễm Cự Nhân**.
+- Hải Châu: San Hô Thụ Yêu, Triều Nha Lang, Lôi Quang Kính Yêu, **Lôi Minh Chương Vương**.
+
+Tên nhà ở bốn thành lớn, đều Tự đặt. Thành nào cũng có Lò rèn, Tàng Kinh Các, Đa Bảo Các, Nhà trọ, Quán trà. Riêng từng thành: Hàn Nguyệt Thành có Phủ thành chủ, Tửu lầu, Sân khấu, Hàn Nguyệt Miếu, Chuồng ngựa, Vọng Tuyết Tháp, Kho lương; Dạ Lan Thành có Phủ thành chủ, Dạ Lan Tửu Lầu, Sân khấu đèn, Miếu Trường Minh, Chuồng ngựa, Tháp Đèn, Cối xay nước; Kim Ô Thành có Kim Ô Điện, Tửu lầu, Sân đấu vật, Thái Dương Miếu, Chuồng lạc đà, Vọng Nhật Tháp, Đình ốc đảo; Trấn Hải Thành có Phủ thành chủ, Vọng Hải Lâu, Sân khấu, Hải Thần Miếu, Chuồng ngựa, Vọng Triều Tháp, Cối xay nước.
+
 Đan dược bán ở Đa Bảo Các từ việc [T34](38-viec-T32-kinh-te.md), đều Tự đặt: Hồi Xuân Đan, Thanh Linh Đan, Tật Phong Đan, Bạo Linh Đan, Thạch Phu Đan, Tụ Linh Đan.
 
 Quái thêm ở U Nguyên từ việc [T24](40-viec-T24-map-dai-luc.md), đều Tự đặt: Trúc Ảnh Linh Hồ, Thanh Phong Đường Lang Vương, Bích Lân Ngô Công, Cổ Mộc Yêu, Vụ Chiểu U Hồn, Trạch Lâm Nê Viên.
@@ -151,7 +169,27 @@ Cột Hình là số file trong `cong-cu/hinh/nguon/jade-pass/locals/`.
 | `machaisinh` | Mặc Hải Sinh | Vọng Triều Ngư Thôn | Thư sinh đắm thuyền dạt vào bờ, giữ Tàng Kinh Các (T24) | Lễ phép, mê sách hơn mê cơm | huynh đài/cô nương | 5 |
 | `thienkimnhi` | Thiên Kim Nhi | Vọng Triều Ngư Thôn | Chưởng quầy phân các Đa Bảo, con gái Thiên Vạn Bảo (T24) | Nhanh miệng, cân đo từng đồng nhưng thương dân chài | khách nhân | 12 |
 | `havancuu` | Hà Vân Cửu | Vọng Triều Ngư Thôn | Thầy thuốc (T24) | Điềm tĩnh, nói chậm | tiểu hữu | 0 |
-| `aotim` | Khách áo tím | Khu 4 của cả bốn đại lục | Người biết về Huyết tinh | Bí ẩn, không nói tên | tiểu tu sĩ | 14 |
+| `hannguyet` | Hàn Nguyệt Dao | Hàn Nguyệt Thành | Thành chủ (T35) | Thẳng, nói ít mà nhớ kỹ | đạo hữu | 4 |
+| `thietvosuong` | Thiết Vô Sương | Hàn Nguyệt Thành | Thợ rèn, sư huynh của Thạch Đại Ngưu (T35) | Chậm mà chắc | đạo hữu | 1 |
+| `tongiaosinh` | Tống giáo sinh | Hàn Nguyệt Thành | Giữ Tàng Kinh Các (T35) | Xếp sách theo mùa | tiểu hữu | 5 |
+| `kimtamthap` | Kim Tam Thập | Hàn Nguyệt Thành | Chưởng quầy Đa Bảo Các (T35) | Vui tính, tự giễu cái tên mình | khách quý | `n/16` |
+| `lacbattuyet` | Lạc Bất Tuyết | Hàn Nguyệt Thành | Kể chuyện ở tửu lầu (T35) | Hay thêm bớt, nhưng thương người trong chuyện | khách quan | 11 |
+| `dalan` | Dạ Lan | Dạ Lan Thành | Thành chủ, lớn lên ở Đăng Hỏa Trại (T35) | Đêm nào cũng đếm đèn | đạo hữu | 2 |
+| `mocthiettam` | Mộc Thiết Tâm | Dạ Lan Thành | Thợ rèn (T35) | Rèn bằng gỗ trầm, nói nhẹ | bằng hữu | 1 |
+| `vohuthu` | Vô Hư Thư | Dạ Lan Thành | Giữ Tàng Kinh Các (T35) | Kiên nhẫn, hơi tinh nghịch | tiểu hữu | 0 |
+| `thienkhaibinh` | Thiên Khai Bình | Dạ Lan Thành | Chưởng quầy Đa Bảo Các, họ hàng Thiên Vạn Bảo (T35) | Mở hàng cả ngày lẫn đêm | khách quý | `n/16` |
+| `dangda` | Đăng Dạ | Dạ Lan Thành | Người đếm đèn (T35) | Tỉ mỉ, nói chuyện như đang soi đèn | cô cậu | 3 |
+| `xichbachthien` | Xích Bách Thiên | Kim Ô Thành | Thành chủ (T35) | Sang sảng, dám nhận sai | tiểu hữu | 6 |
+| `hoalo` | Hỏa lão đầu | Kim Ô Thành | Thợ rèn, thầy của Thiết Sa Hùng (T35) | Nặng tai, gan lì | nhóc | 1 |
+| `cattuong` | Cát Tường | Kim Ô Thành | Giữ Tàng Kinh Các (T35) | Nhẹ nhàng, lúc nào cũng rũ cát | khách quý | 12 |
+| `thienkimsa` | Thiên Kim Sa | Kim Ô Thành | Chưởng quầy Đa Bảo Các, họ hàng Thiên Vạn Bảo (T35) | Khéo bán hàng | khách quý | 2 |
+| `dalac` | Đà Lạc | Kim Ô Thành | Người dẫn đường sa mạc, có con lạc đà tên Bướu Nhỏ (T35) | Nói thay lạc đà | khách | 3 |
+| `trieuthienlan` | Triều Thiên Lan | Trấn Hải Thành | Thành chủ, từng học lái thuyền với Hải Lão Tứ (T35) | Nhanh, thích đếm | bằng hữu | 12 |
+| `lohai` | Lỗ Hải | Trấn Hải Thành | Thợ rèn, em Lỗ Trường Phúc (T35) | Nhanh tay, ẩu hơn anh | anh bạn/cô bạn | 1 |
+| `ngusinh` | Ngư tiên sinh | Trấn Hải Thành | Giữ Tàng Kinh Các (T35) | Chép sách trên da cá, sợ mèo | tiểu hữu | 0 |
+| `thienhaibao` | Thiên Hải Bảo | Trấn Hải Thành | Chưởng quầy Đa Bảo Các, họ hàng Thiên Vạn Bảo (T35) | Món nào cũng có chuyện kể | khách quý | 11 |
+| `thuyenlaodai` | Thuyền lão đại | Trấn Hải Thành | Chủ đội thuyền buôn, mất năm chiếc (T35) | Kiệm lời, tính tiền kỹ | cậu/cô | 15 |
+| `aotim` | Khách áo tím | Khu 4 của cả bốn đại lục, rồi khu cuối của chương hai | Người biết về Huyết tinh | Bí ẩn, không nói tên | tiểu tu sĩ | 14 |
 
 Hai người nói không đứng trong khu, đều Tự đặt: **Người đoàn buôn** (trong tháp Trầm Sa Cổ Thành, việc `hs5`), **Nhật ký Vọng Quy** (cuốn nhật ký ở xác thuyền Vọng Quy, việc `hc5`; Vọng Quy là tên thuyền của chồng Triệu Tam Nương). Con sói nhỏ của Tiểu Tuyết tên **Tiểu Bạch**.
 
@@ -204,6 +242,29 @@ Mỗi đại lục 6 nhiệm vụ, làm lần lượt. Tu vi thưởng: 60, 120,
 | `hc4` | Dưới mặt nước | Triệu Tam Nương | Hạ 8 Tử Hải Chương Yêu, nói chuyện với Tiểu Ngư | Tiểu Ngư kể đêm nào cũng thấy người đi trên bãi |
 | `hc5` | Trầm Chu Loan | Triệu Tam Nương | Hạ 12 U Minh Cương Thi, tìm nhật ký thuyền | Người mất tích đã thành cương thi. Nhật ký kể con rùa lớn từng dẫn thuyền về, rồi quay ra đâm thuyền |
 | `hc6` | Huyền Vũ Tiều | Hải Lão Tứ | Hạ Thương Lãng Huyền Vũ | Rút Huyết tinh, sóng yên. Khách áo tím xuất hiện |
+
+### Chương hai, từ Trúc Cơ (T35)
+
+Đều Tự đặt. Mỗi đại lục bốn việc nối sau việc số 6, tu vi thưởng 320, 420, 560, 760. Ở đâu cũng có một trận vẽ bằng máu, là một phần tư của "một cái cửa"; phá xong thì khách áo tím hẹn gặp ở vùng biển giữa bốn đại lục. Vẫn không nhắc tên Huyết Hoàng Địa.
+
+| Mã | Tên | Giao | Phải làm | Chuyện gì xảy ra |
+| --- | --- | --- | --- | --- |
+| `bt7` | Thư từ Hàn Nguyệt Thành | Hàn Bá Tùng | Lên Trúc Cơ, gặp Hàn Nguyệt Dao | Lính tuần thấy người lạ trên lĩnh, máu nhỏ xuống tuyết mà không đông |
+| `bt8` | Máu không đông | Hàn Nguyệt Dao | Hạ 12 Băng Nha Dã Trư, tới miếu trên lĩnh | Trong miếu có trận máu, ông từ biến mất |
+| `bt9` | Sổ tên lính giữ hồ | Lạc Bất Tuyết | Lấy 8 thẻ tên từ Huyền Băng Cương Thi | Một thẻ mới khắc mang tên ông từ |
+| `bt10` | Bệ đá giữa hồ | Hàn Nguyệt Dao | Hạ Tuyết Vực Hồ Vương, gặp khách áo tím | Con cáo canh trận, không cho nó khép kín |
+| `un7` | Thành không ngủ | Mặc lão bà | Lên Trúc Cơ, gặp Dạ Lan | Đêm nào thành cũng mất vài ngọn đèn |
+| `un8` | Ba ngọn đèn thiếu | Dạ Lan | Hạ 12 Lân Quang Cô Hạt, tới tế đàn ở Linh Cô Cốc | Đèn bị lấy đi để soi mà vẽ trận máu |
+| `un9` | Dầu từ rêu | Đăng Dạ | Lấy 8 mảng rêu sáng từ U Lâm Dã Trư | Có ngọn đèn cháy cả khi quỷ thổi |
+| `un10` | Trụ trì chờ trăng | Dạ Lan | Hạ Vong Nguyệt Quỷ Vương, gặp khách áo tím | Con quỷ đêm nào cũng quét trận đi |
+| `hs7` | Lệnh triệu từ Kim Ô Thành | Sa Thừa Ân | Lên Trúc Cơ, gặp Xích Bách Thiên | Trụ Kim Ô lạnh ngắt bảy ngày nay |
+| `hs8` | Xương rồng biết nói | Xích Bách Thiên | Hạ 12 Tiềm Sa Ngô Công, tới đầu bộ xương rồng | Có người ngồi trong sọ rồng vẽ thử trận |
+| `hs9` | Móng sắt cho lạc đà | Đà Lạc | Lấy 8 nanh sắt từ Thiết Nha Sa Trư | Trong hẻm có người khổng lồ lửa ngồi ôm gối |
+| `hs10` | Ngọn lửa bị lấy cắp | Xích Bách Thiên | Hạ Xích Diễm Cự Nhân, gặp khách áo tím | Nó nằm đè lên trận bảy ngày để giữ lửa |
+| `hc7` | Con cá của thành chủ | Hải Lão Tứ | Lên Trúc Cơ, gặp Triều Thiên Lan | Năm thuyền buôn bị sét đánh giữa trời quang |
+| `hc8` | Sét giữa trời quang | Triều Thiên Lan | Hạ 12 Triều Nha Lang, tới thủy đình đảo giữa | Sét nhắm vào trận máu trên trần đình |
+| `hc9` | Keo san hô | Thuyền lão đại | Lấy 8 cục keo san hô từ San Hô Thụ Yêu | Con chương lớn ôm cột sét mà ngủ |
+| `hc10` | Kẻ hứng sét | Triều Thiên Lan | Hạ Lôi Minh Chương Vương, gặp khách áo tím | Nó hứng sét quật xuống trận, tia trượt mới trúng thuyền |
 
 ### Nhiệm vụ phụ và Hệ Thống giao
 

@@ -234,8 +234,8 @@ describe('T20 đợt 2 bổ sung: số lượng nhà, vật, người, thú và 
   });
 
   it('tên và hình 7 nhân vật có tên của Băng Thiên khớp docs/09 từng chữ', () => {
-    // các đại lục khác (T24) kiểm ở dai-luc.test.ts
-    const here = Object.values(NPCS).filter((n) => BANG_THIEN_ZONES[n.zone]);
+    // các đại lục khác (T24), thành lớn (T35) kiểm ở dai-luc.test.ts
+    const here = Object.values(NPCS).filter((n) => BANG_THIEN_ZONES[n.zone] && !BANG_THIEN_ZONES[n.zone].city);
     expect(here.map((n) => n.id).sort()).toEqual([
       'bachtocam',
       'hanbatung',

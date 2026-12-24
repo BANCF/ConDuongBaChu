@@ -87,6 +87,23 @@ describe('T20 đợt 3: dữ liệu quái mới, hình trong atlas và hàm đ�
       'anh_long',
       'cot_binh',
       'cot_kinh',
+      // vùng Trúc Cơ (T35)
+      'bang_tru',
+      'tuyet_nhan',
+      'bang_thi',
+      'ho_vuong',
+      'co_hat',
+      'lam_tru',
+      'thach_tang',
+      'quy_vuong',
+      'sa_ngo',
+      'sa_tru',
+      'hoa_lang',
+      'viem_nhan_vuong',
+      'san_ho_yeu',
+      'trieu_lang',
+      'loi_kinh',
+      'loi_chuong',
     ];
     expect(Object.keys(QUAI).sort()).toEqual([...keys].sort());
 

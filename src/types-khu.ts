@@ -88,6 +88,10 @@ export interface Zone {
   kiep?: boolean;
   /** khu phụ (T24): nhãn cổng dẫn tới khu này nhường chỗ trên bản đồ nhỏ như Bí Cảnh Môn */
   side?: boolean;
+  /** thành lớn (T35): không có yêu thú, đủ lò rèn, Tàng Kinh Các, Đa Bảo Các */
+  city?: boolean;
+  /** khu cảnh giới cao sau thành lớn (T35) */
+  far?: boolean;
   /** vùng an toàn: quái không vào, không đánh nhau */
   safe?: { x: number; y: number; r: number };
   /** cây đá sinh ở viền khu và cỏ hoa nhỏ rải trong khu; bỏ trống thì theo đại lục (T24) */

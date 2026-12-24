@@ -139,6 +139,13 @@ export function getZone(id: ZoneId): Zone | undefined {
 
 /** Đại lục theo mã vùng; đại lục chưa dựng xong thì tạm về Băng Thiên */
 export const continentOf = (reg: RegionId) => CONTINENTS.find((c) => c.region === reg) ?? CONTINENTS[0];
+/** Mọi khu của một đại lục theo thứ tự đi: khu chính, khu phụ, thành lớn, khu Trúc Cơ (T35) */
+export const zonesOfLand = (c: (typeof CONTINENTS)[number]): ZoneId[] => [
+  ...c.main,
+  ...c.side.map((s) => s.id),
+  c.city,
+  ...c.far,
+];
 
 export const currentRegion = (): RegionId => (world.zone ? world.zone.region : build.reg);
 

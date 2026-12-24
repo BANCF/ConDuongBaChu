@@ -7,6 +7,9 @@ import { HC_LOAN } from './hc-loan';
 import { HC_THON } from './hc-thon';
 import { HC_TIEU } from './hc-tieu';
 import { HC_VAN } from './hc-van';
+import { HC_THANH } from './hc-thanh';
+import { HC_SAN } from './hc-san';
+import { HC_LOI } from './hc-loi';
 
 export const HAI_CHAU_ZONES: Record<ZoneId, Zone> = {
   hc_thon: HC_THON,
@@ -14,6 +17,9 @@ export const HAI_CHAU_ZONES: Record<ZoneId, Zone> = {
   hc_loan: HC_LOAN,
   hc_tieu: HC_TIEU,
   hc_dao: HC_DAO,
+  hc_thanh: HC_THANH,
+  hc_san: HC_SAN,
+  hc_loi: HC_LOI,
 };
 
 /** Hai bí cảnh: khu riêng, không lưu vị trí bên trong (T28) */

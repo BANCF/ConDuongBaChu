@@ -2,24 +2,36 @@
 import type { Feat, Quest, QuestItem, QuestPlaces } from '../types';
 import { BANG_THIEN_PLACES, BANG_THIEN_QUESTS } from './the-gioi/bang-thien/nhiem-vu';
 import { HAI_CHAU_PLACES, HAI_CHAU_QUESTS } from './the-gioi/hai-chau/nhiem-vu';
+import { BANG_THIEN_PLACES_2, BANG_THIEN_QUESTS_2 } from './the-gioi/chuong-hai/bang-thien';
+import { HAI_CHAU_PLACES_2, HAI_CHAU_QUESTS_2 } from './the-gioi/chuong-hai/hai-chau';
+import { HOANG_SA_PLACES_2, HOANG_SA_QUESTS_2 } from './the-gioi/chuong-hai/hoang-sa';
+import { U_NGUYEN_PLACES_2, U_NGUYEN_QUESTS_2 } from './the-gioi/chuong-hai/u-nguyen';
 import { HE_THONG_QUESTS } from './the-gioi/he-thong';
 import { HOANG_SA_PLACES, HOANG_SA_QUESTS } from './the-gioi/hoang-sa/nhiem-vu';
 import { U_NGUYEN_PLACES, U_NGUYEN_QUESTS } from './the-gioi/u-nguyen/nhiem-vu';
 
 export const QUEST_LIST: Quest[] = [
   ...BANG_THIEN_QUESTS,
+  ...BANG_THIEN_QUESTS_2,
   ...U_NGUYEN_QUESTS,
+  ...U_NGUYEN_QUESTS_2,
   ...HOANG_SA_QUESTS,
+  ...HOANG_SA_QUESTS_2,
   ...HAI_CHAU_QUESTS,
+  ...HAI_CHAU_QUESTS_2,
   ...HE_THONG_QUESTS,
 ];
 
 /** Người, chỗ phải tới, món nhặt và bãi quái nhiệm vụ thêm vào từng khu */
 export const QUEST_PLACES: QuestPlaces = {
   ...BANG_THIEN_PLACES,
+  ...BANG_THIEN_PLACES_2,
   ...U_NGUYEN_PLACES,
+  ...U_NGUYEN_PLACES_2,
   ...HOANG_SA_PLACES,
+  ...HOANG_SA_PLACES_2,
   ...HAI_CHAU_PLACES,
+  ...HAI_CHAU_PLACES_2,
 };
 
 /** Người nói không phải nhân vật đứng trong khu. art bỏ trống thì khung thoại không có mặt. */
@@ -47,6 +59,10 @@ export const QUEST_ITEMS: Record<string, QuestItem> = {
   oc_xanh: { n: 'vỏ ốc xanh', c: '#7de0e8', ic: 'i/shell', s: 0.85 },
   tui_muc: { n: 'túi mực', c: '#a890ff', ic: 'i/pearl', s: 0.6 },
   trang_sach: { n: 'trang sách', c: '#f0dca0', ic: 'i/scroll', s: 0.85 },
+  the_ten: { n: 'thẻ tên', c: '#bfe0f4', ic: 'i/seal', s: 0.6 },
+  reu_sang: { n: 'mảng rêu sáng', c: '#7df0c8', ic: 'i/leaves', s: 0.7 },
+  nanh_sat: { n: 'nanh sắt', c: '#d8c8b0', ic: 'i/fang', s: 0.65 },
+  keo_san: { n: 'cục keo san hô', c: '#ff9ab0', ic: 'i/crystal', s: 0.6 },
 };
 
 export const FEAT_TEXT: Record<Feat, string> = {

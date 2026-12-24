@@ -13,7 +13,7 @@ import { skillsOf } from '../core/rules';
 import { build, game, running, setRunning } from '../core/state';
 import { hasQuestTalk, talkTo } from '../core/thoai';
 import { nearTran } from '../core/truyen-tong';
-import { homeName, keeperOf } from '../core/vai-tro';
+import { keeperOf, placeOf } from '../core/vai-tro';
 import { world } from '../core/world';
 import { WEAPON_ICON } from '../data/icons';
 import { SKILLS } from '../data/skills';
@@ -125,7 +125,7 @@ export function openSmith() {
   setRunning(false);
   const me = keeperOf('ren');
   $('#smithTitle').textContent = me.name;
-  $('#smithRole').textContent = `${me.role}, ${homeName()}`;
+  $('#smithRole').textContent = `${me.role}, ${placeOf(me)}`;
   renderSmith();
   dlg().showModal();
   ($(picked ? '#w-' + picked : '#smithWeps button') as HTMLElement)?.focus();

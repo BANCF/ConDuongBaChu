@@ -112,7 +112,7 @@ Mỗi đợt nghiệm thu như T06 và T20: đi thông 4 khu bằng bot, ảnh 3
 
 ## Lần mở rộng thứ hai (T35)
 
-Thầy giao ngày 24/12/2026, sau khi xem đủ bốn đại lục: năm khu mỗi đại lục là ít, sau này phải mở rộng thêm, thế giới phải hoành tráng. Đề xuất, chưa làm:
+Thầy giao ngày 24/12/2026, sau khi xem đủ bốn đại lục: năm khu mỗi đại lục là ít, sau này phải mở rộng thêm, thế giới phải hoành tráng. **Bước 1 đã làm, xem [42](42-viec-T35-the-gioi-lon.md).**
 
 | Bước | Thêm gì | Mỗi đại lục có |
 | --- | --- | --- |

@@ -8,6 +8,7 @@ import { hurtHero, killFoe } from '../../../src/core/damage';
 import { foeQuestCountKey, spawnFoe } from '../../../src/core/foes';
 import { dodgeRoll } from '../../../src/core/hero-actions';
 import {
+  CHAPTER_ONE,
   acceptQuest,
   activeQuests,
   bumpGoal,
@@ -70,11 +71,14 @@ afterEach(() => {
 });
 
 describe('bảng nhiệm vụ', () => {
-  it('mỗi đại lục sáu việc chính nối tiếp nhau và ba việc phụ, mã không trùng', () => {
+  it('mỗi đại lục có chương đầu sáu việc chính, chương hai bốn việc (T35), nối tiếp nhau, và ba việc phụ; mã không trùng', () => {
     expect(new Set(QUEST_LIST.map((q) => q.id)).size).toBe(QUEST_LIST.length);
     for (const r of LANDS) {
       const m = mains(r);
-      expect(m, r).toHaveLength(6);
+      expect(m, r).toHaveLength(CHAPTER_ONE + 4);
+      // chương hai mở đầu bằng việc lên Trúc Cơ
+      expect(m[CHAPTER_ONE].goals[0]).toEqual({ t: 'realm', realm: 2, stage: 1 });
+      expect(m[CHAPTER_ONE].lanLuot).toBe(true);
       m.forEach((q, i) => expect(q.sau ?? [], q.id).toEqual(i ? [m[i - 1].id] : []));
       expect(QUEST_LIST.filter((q) => q.loai == 'phu' && q.vung == r)).toHaveLength(3);
     }
@@ -146,7 +150,13 @@ describe('nhận, làm, trả', () => {
           .filter((q) => q.loai == 'chinh')
           .map((q) => q.vung),
       );
-      expect(lands, r).toEqual(new Set(LANDS.filter((x) => x != r)));
+      // chương đầu của ba nơi kia, và chương hai ở nơi mình (T35)
+      expect(lands, r).toEqual(new Set(LANDS));
+      expect(
+        openQuests()
+          .filter((q) => q.loai == 'chinh' && q.vung == r)
+          .map((q) => q.id),
+      ).toEqual([mainId(CHAPTER_ONE + 1)]);
     }
   });
 

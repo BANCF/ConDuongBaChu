@@ -127,7 +127,7 @@ Thầy giao: vũ khí mới chỉ có rèn, chưa có chỗ mua; Đa Bảo Các 
 | Nguyên liệu | Yêu cốt, tinh thạch, món luyện mạch | Như mục 5 |
 
 - **Cực phẩm không bán**, để phần này cho trùm, rương và tinh luyện.
-- **Đổi hàng quý** sau mỗi 80 yêu thú hạ được, không theo giờ thật. Đổi khi ghé xem, nên không có hàng nào biến mất trước mắt. Dòng phụ gieo lúc nhập hàng, xem được trước khi trả tiền.
+- **Đổi hàng quý** sau mỗi 80 yêu thú hạ được, không theo giờ thật. Đổi khi ghé xem, nên không có hàng nào biến mất trước mắt. Dòng phụ gieo lúc nhập hàng, xem được trước khi trả tiền. Nhập hàng lúc đang đứng ở thành lớn (T35) thì nửa số món là Thượng phẩm.
 - **Ô vũ khí phụ mở từ Luyện Khí Hậu kỳ.** Trước T34 nhân vật mới không có cách nào lấy món thứ hai. Mua, nhặt hay rèn được món khác loại với món đang cầm thì lắp vào ô phụ, đổi bằng phím Q. Chưa tới Hậu kỳ thì món đó hiện mờ trên quầy, vẫn mua để dành được.
 - Trang trái ghi thẳng thuộc tính món và chênh lệch so với món đang mặc, vì điện thoại không có chuột để mở bảng.
 - Sách vẫn mua ở Tàng Kinh Các. Quyển hiếm theo lượt hàng để tới T36.
