@@ -17,6 +17,17 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, gói trải nghiệm T21, T04, T17, T25, T37, Claude, Chờ duyệt
+- Đã làm T21: nút Tự đi (phím G) dẫn tới việc đang theo dõi, tránh vũng độc, cát lún và bãi quái; bấm một chỗ trên bản đồ hay một khu ở thẻ Thế giới thì nhân vật tự đi tới. Không tự đánh; bị đuổi hay người chơi bấm hướng thì dừng.
+- T04: Cài đặt chia bốn thẻ, có âm lượng, rung màn, cỡ nút, đổi 25 phím; nhãn phím trong game theo phím đã đổi.
+- T37: khí tức quanh nhân vật ba mức Tắt, Gọn, Đầy đủ. Mặc định Gọn: vòng mỏng dưới chân, rồng chỉ bay lên khi ra chiêu hợp linh căn.
+- T25: đồ giám yêu thú (phím U), mỗi loài mở ba dòng theo số lần hạ. Bản lưu lên version 11.
+- T17: ô lưu hỏng tải được đúng bản đang hỏng, xóa không mất bản đã cất.
+- File chính: `src/core/tu-di.ts`, `tim-duong.ts`, `tuy-chon.ts`, `do-giam.ts`, `src/ui/tu-di-nut.ts`, `tuy-chon-nho.ts`, `trang-do-giam.ts`, `src/data/do-giam.ts`, `src/render/aura.ts`, `src/save/`. Tài liệu ở docs/41.
+- Kiểm: `kiem-tra` 561/561; bài hình nhóm chung 136 đạt, 2 bỏ qua như cũ, nhóm đo 10/10; ảnh ở `BUILD/Conduongbachu/anh-T21/`. Không đụng chỉ số nên không chạy lại `can-bang`.
+- Bài kiểm sửa vì luật đổi thật: `luat/canh-vat` (cờ `AURA_ENABLED` thay bằng mức Tắt trong Cài đặt), `hinh/nhan-vat` (Cài đặt ba thẻ thành bốn), `luat/the-gioi` (SAVE_VERSION 10 lên 11).
+- Tự đặt: lời ba dòng của khoảng 50 loài trong đồ giám, mốc 10, 50, 200 lần hạ (trùm 1, 3, 10).
+
 ## 2026-12-24, T36 (sách Huyền cấp ở Tàng Kinh Các và Đa Bảo Các), Claude, Chờ duyệt
 - Đã làm: thêm 12 công pháp và 12 vũ kỹ Huyền cấp (Sơ, Trung, Thượng), mỗi đại lục ba công pháp và ba vũ kỹ bán riêng; công pháp nào cũng có thần thông tự ra, vũ kỹ nào cũng có chiêu riêng, vẽ đủ hiệu ứng. Cần Trúc Cơ mới học.
 - Kệ sách của nơi đang đứng xếp trước, sách nơi khác xếp cuối và ghi bán ở đâu; giá theo bậc linh thạch, bìa sách Huyền cấp vẽ riêng.
