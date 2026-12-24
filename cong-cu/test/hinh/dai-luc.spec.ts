@@ -1,4 +1,4 @@
-// Bài kiểm trình duyệt T24 (docs/40): mỗi đại lục vào được mọi khu, thẻ Thế giới đọc được trên ba cỡ màn, truyền tống chạy.
+// Bài kiểm trình duyệt T24, T35 (docs/40, docs/42): mỗi đại lục vào được mọi khu, thẻ Thế giới đọc được trên ba cỡ màn, truyền tống chạy.
 import { expect, test, type Page } from '@playwright/test';
 import { SCREENS, T, fullSave, openWorld } from './chung';
 
@@ -50,6 +50,52 @@ const toTran = (page: Page) =>
     G.game.p.x = s.x;
     G.game.p.y = s.y + 4;
     for (let i = 0; i < 12; i++) G.stepGame(1 / 60);
+  });
+
+/** Thành lớn và khu Trúc Cơ (T35) */
+const MOI = [
+  { reg: 'tuyet', home: 'bt_thon', zones: ['bt_thanh', 'bt_linh', 'bt_ho'] },
+  { reg: 'truc', home: 'un_trai', zones: ['un_thanh', 'un_co', 'un_tu'] },
+  { reg: 'viem', home: 'hs_tran', zones: ['hs_kim', 'hs_cot', 'hs_hiep'] },
+  { reg: 'dao', home: 'hc_thon', zones: ['hc_thanh', 'hc_san', 'hc_loi'] },
+];
+
+for (const land of MOI)
+  test(`T35, thành lớn và khu Trúc Cơ của ${land.reg}: vào được, không lỗi trang; thẻ Thế giới xem được cả hai mức`, async ({
+    page,
+  }, info) => {
+    test.setTimeout(120000);
+    const errors = await openWorld(page, heroOf(land.reg, land.home));
+    for (const z of land.zones) {
+      await goZone(page, z);
+      expect(await T<number>(page, 'T.info().groundKeys.length'), z).toBeLessThanOrEqual(2);
+      expect(await T<number>(page, 'T.world.props.length'), z).toBeGreaterThan(80);
+      await page.screenshot({ path: info.outputPath(`${z}.png`) });
+      // giữa khu, nơi đông nhất
+      await page.evaluate(() => {
+        const G = (window as any).T;
+        const w = G.world.zone;
+        G.game.p.x = w.city ? 740 : w.w / 2;
+        G.game.p.y = w.city ? 690 : w.h / 2;
+        G.game.p.invulnT = 9;
+      });
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: info.outputPath(`${z}-giua.png`) });
+    }
+    await page.locator('#game').press('m');
+    await page.locator('#bMapWorld').click();
+    await expect(page.locator('.tg-khu')).toHaveCount(8);
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: info.outputPath(`the-gioi-${land.reg}.png`) });
+    await page.locator('.tg-ve').click();
+    await expect(page.locator('.tg-ten')).toHaveCount(4);
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: info.outputPath(`the-gioi-ca-${land.reg}.png`) });
+    const other = land.reg === 'dao' ? 'tuyet' : 'dao';
+    await page.locator(`.tg-ten[data-luc="${other}"]`).click();
+    await expect(page.locator('.tg-khu')).toHaveCount(8);
+    await expect(page.locator('.tg-khu.chon')).toHaveAttribute('data-khu', other === 'dao' ? 'hc_thon' : 'bt_thon');
+    expect(errors).toEqual([]);
   });
 
 for (const land of LANDS) {
