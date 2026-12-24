@@ -183,6 +183,12 @@ export function tapSmith(pt: Point): boolean {
   return talkAction();
 }
 
+/** Dòng chỉ dẫn tính lại năm lần mỗi giây là đủ, khỏi dò khu và túi đồ ở mọi khung hình */
+const GUIDE_MS = 200;
+let guideAt = -1e9;
+let guideNeed = false;
+let guide: string | null = null;
+
 /** Gọi mỗi khung: dòng chỉ dẫn, nút nói chuyện */
 export function drawSmith() {
   if (!game || game.mode === 'menu') {
@@ -194,7 +200,12 @@ export function drawSmith() {
   const need = needsWeapon();
   const goal = $('#goal') as HTMLElement;
   // chỉ dẫn việc kế tiếp (T30); đã có dòng theo dõi nhiệm vụ thì chỉ nói chuyện gấp
-  const guide = need ? null : guideText(document.body.classList.contains('touch'), hasTrack());
+  const now = performance.now();
+  if (now - guideAt > GUIDE_MS || need != guideNeed) {
+    guideAt = now;
+    guideNeed = need;
+    guide = need ? null : guideText(document.body.classList.contains('touch'), hasTrack());
+  }
   goal.hidden = !guide;
   goal.classList.toggle('guide', !!guide);
   if (guide) {

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { WATER_MASK } from '../../../src/assets';
 import { TRAP_SPEED, terrainSpeed } from '../../../src/core/bay';
+import { huntZone } from '../../../src/core/chi-dan';
 import { spawnFoe } from '../../../src/core/foes';
 import { WILD_CLOSED, wildClosed, wildName } from '../../../src/core/giang-ho';
 import { acceptQuest, bumpGoal, canOffer, goalNeed, isDone, questOf, questStep, turnIn } from '../../../src/core/nhiem-vu';
@@ -98,6 +99,26 @@ describe('đường vào', () => {
     enterZone('tl_tram', null);
     expect(landRegion()).toBe('viem');
     expect(build.reg).toBe('viem');
+  });
+});
+
+describe('dòng chỉ dẫn nói săn ở đâu', () => {
+  it('đứng chỗ hợp sức thì thôi; đứng thành hay chỗ quá yếu thì chỉ đúng khu; Kim Đan được chỉ tới Hiểm Địa Tứ Lục', () => {
+    const say = (realm: number, stage: number, zone: string) => {
+      at(realm, stage);
+      enterZone(zone, null);
+      return huntZone();
+    };
+    expect(say(1, 1, 'bt_nguyen')).toBeNull();
+    expect(say(2, 1, 'bt_thanh')).toBe('Vạn Tùng Tuyết Lĩnh');
+    expect(say(3, 1, 'bt_thon')).toBe('Vạn Ti Khô Lâm');
+    expect(say(3, 1, 'tl_lam')).toBeNull();
+    expect(say(3, 3, 'tl_tram')).toBe('Xích Chướng Đại Trạch');
+    expect(say(4, 1, 'bt_thon')).toBe('Phùng Thiên Đài');
+    // chưa có đất cho Nguyên Anh Viên mãn trở lên, nói thật cho người chơi biết
+    expect(say(4, 4, 'bt_thon')).toBe('het');
+    expect(say(4, 4, 'tl_dai')).toBe('het');
+    expect(say(6, 2, 'bt_thon')).toBe('het');
   });
 });
 

@@ -20,6 +20,7 @@ Mới nhất ở trên. Mẫu:
 ## 25/12/2026, T35 bước 3, Hiểm Địa Tứ Lục và chương ba, Claude, Chờ duyệt
 - Đã làm: vùng thứ năm ở giữa bốn đại lục cho Kim Đan, năm khu (Đoạn Lộ Dịch Trạm, Vạn Ti Khô Lâm, Táng Cốt Cổ Đạo, Xích Chướng Đại Trạch, Phùng Thiên Đài), 16 loài quái, bốn chúa vùng với ba đòn mới, địa hình mạng tơ, linh khí mỏng, bốn nhân vật, sáu việc chính và ba việc phụ. Chi tiết ở `docs/42`, tên ở `docs/09`.
 - Theo truyện: vùng hoang nhiều hung thú, linh khí mỏng (chương 395); từ Luyện Hư Trung kỳ tới trước Độ Kiếp bị Huyết Linh Tông chiếm nên đường vào đóng. Tên khu, tên quái, chuyện vá trời đều Tự đặt, đã dò không trùng. Lời thoại không nhắc Lạc Nam hay Huyết Hoàng Địa.
+- Dòng chỉ dẫn góc trái nay chỉ đúng khu hợp sức để săn. Trước đó nó bảo "hạ yêu thú" cả khi quái trong khu đã quá yếu, không cho tu vi nữa. Từ Nguyên Anh Viên mãn trở lên chưa khu nào cho tu vi, dòng này nói thẳng điều đó.
 - Sửa kèm hai lỗi chỉ hiện trên GitHub của nhánh T41: máy ở đó chạy giờ UTC nên lịch kỳ ngộ lệch bảy tiếng (đặt múi giờ Việt Nam cho bài kiểm trình duyệt); chữ rộng hơn làm thanh bí cảnh chạm hàng nút ở điện thoại ngang (hạ thanh xuống 12 điểm).
 - Bài kiểm bắt được khi làm: hai cổng của trạm nối sai cổng bên kia; nhân vật mới thấy cả việc phụ của Kim Đan; hai chúa vùng trâu gấp rưỡi các con khác; năm tên trên tranh thế giới chồng nhau ở điện thoại dọc. Đều đã sửa.
 - Kiểm: `luat` + `quy-chuan` 786/786; `can-bang` gồm bài mới `vung-kim-dan`; `hinh/hiem-dia` ở bốn cỡ màn, đã mở xem từng ảnh. Chưa thử trên điện thoại thật.
