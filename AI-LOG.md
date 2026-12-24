@@ -43,3 +43,5 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 24/12/2026 | Claude Opus 5.6 | T28: sáu bí cảnh còn lại, luật riêng, năm trùm mới, máy vẽ nền và trùm (`khu_bi_canh.py`, `ve_trum.py`). Tên quái, trùm, câu chữ do AI đặt; hình tự vẽ bằng mã | chờ thầy Bằng |
 | 24/12/2026 | Claude Opus 5.6 | T36: 12 công pháp và 12 vũ kỹ Huyền cấp có thần thông và chiêu riêng, bìa sách Huyền cấp, kệ sách theo đại lục. Tên sách do AI đặt; hiệu ứng và bìa tự vẽ bằng mã | chờ thầy Bằng |
 | 24/12/2026 | Claude Opus 5.6 | T21, T04, T17, T25, T37: tự đi, cài đặt và đổi phím, khí tức ba mức, đồ giám yêu thú, giữ bản lưu hỏng. Lời đồ giám do AI viết | chờ thầy Bằng |
+| 24/12/2026 | Claude Opus 5.6 | T35 bước 1: 12 khu mới (4 thành lớn, 8 khu Trúc Cơ), 20 người dân, 16 loài quái, 4 chúa vùng, chương hai. Tên, lời thoại, cốt truyện do AI đặt; nền và tranh thế giới tự vẽ bằng mã | chờ thầy Bằng |
+| 24/12/2026 | Claude Opus 5.6 | T26: ngày đêm 24 phút, thời tiết theo đại lục, đèn đêm, dòng giờ cạnh bản đồ nhỏ | chờ thầy Bằng |

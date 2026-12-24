@@ -17,6 +17,23 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T26 (ngày đêm và thời tiết), Claude, Chờ duyệt
+- Đã làm: một ngày trong game dài 24 phút thật, đêm ánh trăng, nắng sớm nắng chiều, nhà và đèn tự sáng; mỗi đại lục một kiểu trời (tuyết, mưa bụi, gió cát, mưa giông có chớp), bốn giờ trong game đổi một lần. Dòng giờ và trời ở dưới bản đồ nhỏ. Cài đặt có ba mức Tắt, Ngày đêm, Đầy đủ. Chỉ là cảnh, không đụng luật đánh.
+- File chính: `src/data/troi.ts`, `src/core/troi.ts`, `src/render/troi.ts`, `src/render/frame.ts`, `src/ui/minimap.ts`. Mô tả ở docs/33 mục 6.
+- Kiểm: `luat/troi` 10 bài, `hinh/troi` 6 bài; bão đêm 16,6 ms mỗi khung, bằng ban ngày. Ảnh ở `BUILD/Conduongbachu/anh-T26/`.
+- Tự đặt: tỉ lệ gặp từng kiểu trời, màu đêm từng đại lục.
+
+## 2026-12-24, T35 (mở rộng thế giới, bước 1), Claude, Chờ duyệt
+- Đã làm: mỗi đại lục thêm một thành lớn và hai khu Trúc Cơ, cả thế giới 32 khu; 20 người dân có tên, 16 loài quái mới, bốn chúa vùng có bộ đòn riêng; chương hai bốn việc chính mỗi đại lục; thẻ Thế giới hai mức xa gần.
+- Sửa thêm: Hồ Vương lao quá mép bãi rồi bị kéo về hồi đầy máu; quái dò chỗ hiện lại mỗi khung hình khi người chơi đứng trong bãi đã sạch (tốn 2 tới 6 ms), nay nửa giây dò một lần.
+- File chính: `src/data/the-gioi/`, `src/data/quai-truc-co.ts`, `src/data/chua-vung.ts`, `src/core/chua-vung.ts`, `src/core/packs.ts`, `cong-cu/hinh/khu_mo_rong.py`, `khu_thanh.py`, `ve_the_gioi.py`. Tài liệu ở docs/42.
+- Số đo chúa vùng, người Trúc Cơ Hậu kỳ cầm kiếm / trượng: Hồ Vương 41 / 34 giây, Quỷ Vương 31 / 28, Viêm Nhân Vương 28 / 28, Lôi Chương 28 / 28; đứng yên 25 giây mất 1,9 tới 2,8 lần sinh lực.
+- Số đo bãi đầu, tay không, trung vị 8 lượt mỗi bộ: 21 tới 36 giây, mất 0 tới 57% sinh lực ở cả bốn đại lục.
+- Bài kiểm sửa vì luật đổi thật: hệ số bãi đầu 1,3 còn 1,15 (`luat/the-gioi`, `luat/tu-vi`) vì đo nhiều lượt thấy 1,3 làm mất 60 tới 80% sinh lực, vượt khung docs/27; `can-bang/soi-thon` viết lại, đo 8 lượt cho cả bốn đại lục thay vì một lượt ở Băng Thiên, khung số giữ nguyên; các bài đếm khu, người, việc thêm phần mới.
+- Kiểm (cả T35 và T26): `kiem-tra` 594/594; bài hình nhóm chung 147 đạt, 2 bỏ qua như cũ, nhóm đo 10/10; `can-bang` 29/30, bài còn lại là `soi-thon` ở Băng Thiên quá giờ 0,3 giây (số đo vẫn trong khung), đã tách thành ba bài theo xuất thân và chạy lại đạt 12/12. Ảnh ở `BUILD/Conduongbachu/anh-T35/`.
+- Tự đặt: tên 12 khu, 20 người dân, 16 loài quái, cốt truyện bốn trận máu, ghi ở docs/09.
+- Đề xuất: bài `can-bang/kiem-trung` chỉ đo một lượt nên dễ đổi kết quả; đo 32 lượt thì Trúc Cơ Hậu kỳ thắng 69% trong khi khung là 50%, nên viết lại bài và chỉnh trùm Kiếm Trủng một lượt.
+
 ## 2026-12-24, gói trải nghiệm T21, T04, T17, T25, T37, Claude, Chờ duyệt
 - Đã làm T21: nút Tự đi (phím G) dẫn tới việc đang theo dõi, tránh vũng độc, cát lún và bãi quái; bấm một chỗ trên bản đồ hay một khu ở thẻ Thế giới thì nhân vật tự đi tới. Không tự đánh; bị đuổi hay người chơi bấm hướng thì dừng.
 - T04: Cài đặt chia bốn thẻ, có âm lượng, rung màn, cỡ nút, đổi 25 phím; nhãn phím trong game theo phím đã đổi.
