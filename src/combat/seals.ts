@@ -90,7 +90,8 @@ export const ensureSeals = (w: WeaponId, n: number, T: Point) => {
 
 export const seedSeals = (w: WeaponId, n: number) => {
   const T = game.foes[0];
-  for (let i = 0; i < n; i++) {
+  // sân hết quái thì không có chỗ cắm ấn
+  for (let i = 0; T && i < n; i++) {
     const z = (i * TAU) / n + 0.6;
     if (w == 'cung') {
       addSeal(w, 0, 0, {
