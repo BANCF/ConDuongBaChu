@@ -173,7 +173,16 @@ test('chuyển khóa lkk cũ và không sinh lại khóa lkk khi vào chơi (B�
   expect(await page.evaluate(() => localStorage.getItem('lkk'))).toBeNull();
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('lkk.o1')!));
   expect(kept.name).toBe('Mặc Vũ');
-  expect(kept.build).toEqual({ reg: 'dao', org: 'yeu', path: ['the'], root: ['bang'], wp: ['dao', 'cung'] });
+  // T13: nhân vật cũ được mặc sẵn ngoại hình mặc định, Yêu tu cũ là Hồ tộc
+  expect(kept.build).toEqual({
+    reg: 'dao',
+    org: 'yeu',
+    path: ['the'],
+    root: ['bang'],
+    wp: ['dao', 'cung'],
+    look: { sex: 'nam', body: 'hiep_khach', hair: 0, cloth: 2, skin: 0 },
+    beast: 'ho_ly',
+  });
   expect(await page.evaluate(() => (window as any).T.world.zone.id)).toBe('hc_thon');
 });
 
