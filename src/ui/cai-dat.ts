@@ -4,9 +4,10 @@ import { setSoundOn, soundOn } from '../core/audio';
 import { $ } from '../core/env';
 import { autoAim, setAutoAim, setRunning } from '../core/state';
 import { autoRefine, setAutoRefine } from '../core/thien';
+import { keysHtml, looksHtml, stopBinding, wireKeys, wireLooks } from './tuy-chon-nho';
 import { getZoomLevel, getZoomOptions, setZoomLevel, type ZoomLevel } from '../render/view';
 
-export type SettingsTab = 'chung' | 'phim' | 'khac';
+export type SettingsTab = 'chung' | 'phim' | 'khac' | 'hinh';
 
 export interface SettingsOptions {
   /** dòng dưới tiêu đề: đạo hiệu, vũ khí, cảnh báo lưu */
@@ -17,27 +18,9 @@ export interface SettingsOptions {
   onSwitchCharacter: () => void;
 }
 
-const KEYS: [string, string][] = [
-  ['WASD', 'Di chuyển'],
-  ['J, chuột trái', 'Đánh, giữ để ra hết chuỗi đòn'],
-  ['K, chuột phải', 'Trọng kích: giữ để tụ, thả để đánh'],
-  ['Lướt rồi J', 'Đòn sau lướt'],
-  ['1 đến 6', 'Chiêu: khởi, nối, hợp, xuất thân'],
-  ['Phím cách', 'Lướt né'],
-  ['G', 'Tự đi tới nhiệm vụ đang theo dõi, bấm lại để dừng'],
-  ['Q', 'Đổi vũ khí, khí ấn cũ bắn ra'],
-  ['H', 'Hồi sinh lực'],
-  ['E', 'Nói chuyện, vào lò rèn hoặc Tàng Kinh Các'],
-  ['V', 'Ngồi thiền hoặc đứng dậy'],
-  ['C, B', 'Trang nhân vật, túi đồ'],
-  ['L, P', 'Trang vũ kỹ, công pháp'],
-  ['M', 'Bản đồ lớn'],
-  ['- / =', 'Thu xa hoặc phóng gần khung hình'],
-  ['Esc', 'Đóng bảng hoặc mở Cài đặt'],
-];
-
 const TABS: [SettingsTab, string][] = [
   ['chung', 'Chung'],
+  ['hinh', 'Hình, tiếng'],
   ['phim', 'Phím'],
   ['khac', 'Khác'],
 ];
@@ -90,7 +73,10 @@ const onOff = (v: boolean) => (v ? 'Bật' : 'Tắt');
 
 function bodyHtml(t: SettingsTab): string {
   if (t == 'phim') {
-    return `<dl id="keys">${KEYS.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+    return keysHtml();
+  }
+  if (t == 'hinh') {
+    return looksHtml();
   }
   if (t == 'khac') {
     const extra = current?.extra ?? [];
@@ -176,6 +162,7 @@ function wireBody(box: HTMLElement) {
 }
 
 function showTab(t: SettingsTab) {
+  stopBinding();
   tab = t;
   const o = $('#ov') as HTMLElement;
   o.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => {
@@ -186,6 +173,11 @@ function showTab(t: SettingsTab) {
   const body = o.querySelector('#setBody') as HTMLElement;
   body.innerHTML = bodyHtml(t);
   wireBody(body);
+  if (t == 'hinh') {
+    wireLooks(body);
+  } else if (t == 'phim') {
+    wireKeys(body);
+  }
 }
 
 export function isSettingsOpen(): boolean {
@@ -221,5 +213,6 @@ export function openSettings(opts: SettingsOptions, start: SettingsTab = tab) {
 }
 
 export function closeSettings() {
+  stopBinding();
   current = null;
 }

@@ -1,4 +1,5 @@
 // Hạ quái: nhận tu vi, linh khí vào đan điền, món rơi nằm trên đất tự hút vào người (docs/11).
+import { keyLabel } from './tuy-chon';
 import { ELEMENTS } from '../data/elements';
 import { QUAI } from '../data/quai';
 import { REGIONS } from '../data/regions';
@@ -117,7 +118,7 @@ function noticeFull(e: Foe) {
     return;
   }
   fullNoticed = true;
-  floatText(e.x, e.y - 58, 'Đan điền đầy, nên ngồi thiền (V)', '#8fd0ff', 1);
+  floatText(e.x, e.y - 58, `Đan điền đầy, nên ngồi thiền (${keyLabel('KeyV')})`, '#8fd0ff', 1);
   emit('danDienFull');
 }
 

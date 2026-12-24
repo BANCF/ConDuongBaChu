@@ -6,7 +6,7 @@ import { ATLAS, WATER_MASK } from '../../../src/assets';
 import { enterZone } from '../../../src/core/packs';
 import { game } from '../../../src/core/state';
 import { buildMap, world } from '../../../src/core/world';
-import { AURA_ENABLED } from '../../../src/data/aura';
+import { opts } from '../../../src/core/tuy-chon';
 import { BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from '../../../src/data/the-gioi/bang-thien/khu';
 import { NPCS } from '../../../src/data/the-gioi/nguoi';
 import { drawAura } from '../../../src/render/aura';
@@ -527,8 +527,8 @@ describe('T20 đợt 2 bổ sung: bản lưu cũ rơi xuống vực Bạch Hổ 
     expect(game.p.y).toBe(420);
   });
 
-  it('cờ AURA_ENABLED mặc định tắt: aura.ts không vẽ gì ở mọi chế độ kể cả menu và lúc ra chiêu', () => {
-    expect(AURA_ENABLED).toBe(false);
+  it('Cài đặt chọn khí tức Tắt: aura.ts không vẽ gì ở mọi chế độ kể cả menu và lúc ra chiêu (T37)', () => {
+    opts.khi = 'tat';
     let gfxCalls = 0;
     const origI = gfx.I;
     const origRing = gfx.ring;
@@ -566,6 +566,7 @@ describe('T20 đợt 2 bổ sung: bản lưu cũ rơi xuống vực Bạch Hổ 
         expect(gfxCalls).toBe(0);
       }
     } finally {
+      opts.khi = 'gon';
       gfx.I = origI;
       gfx.ring = origRing;
       gfx.light = origLight;

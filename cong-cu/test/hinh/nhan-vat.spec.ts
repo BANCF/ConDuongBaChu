@@ -124,15 +124,17 @@ test.describe('bảng nhân vật trên máy tính', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Cài đặt có ba thẻ, đổi thẻ bằng phím mũi tên, tắt âm nhớ được', async ({ page }) => {
+  test('Cài đặt có bốn thẻ, đổi thẻ bằng phím mũi tên, tắt âm nhớ được', async ({ page }) => {
     const errors = await openWorld(page);
     await page.keyboard.press('Escape');
     const tabs = page.locator('.set-tabs [role="tab"]');
-    await expect(tabs).toHaveText(['Chung', 'Phím', 'Khác']);
+    await expect(tabs).toHaveText(['Chung', 'Hình, tiếng', 'Phím', 'Khác']);
     await tabs.first().focus();
     await page.keyboard.press('ArrowRight');
     await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('#keys')).toContainText('Trang nhân vật, túi đồ');
+    await expect(page.locator('#optAm')).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#keys')).toContainText('Trang nhân vật');
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('#setBody')).toContainText('Ra sân luyện công');
     await tabs.first().click();

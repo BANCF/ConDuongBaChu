@@ -17,6 +17,7 @@ import { chapterDone, mainId, questOf } from './nhiem-vu';
 import { isMeditating } from './thien';
 import { kiepDeny, nextRealmName } from './thien-kiep';
 import { isBookSkill, masteryInfo, skillNeedTier, skillOpen } from './vu-ky';
+import { keyLabel } from './tuy-chon';
 import { homeName, keeperOf } from './vai-tro';
 import { currentRegion, getZone, world } from './world';
 
@@ -33,7 +34,7 @@ export function guideText(touch: boolean, urgent = false): string | null {
   if (!game || game.mode != 'world' || !build.wp.length || secretRun() || game.kiep) {
     return null;
   }
-  const key = (k: string, btn: string) => (touch ? `bấm ${btn}` : `nhấn ${k}`);
+  const key = (k: string, btn: string) => (touch ? `bấm ${btn}` : `nhấn ${keyLabel('Key' + k)}`);
   if (waitingBreakthrough()) {
     if (kiepDeny()) {
       return chapterDone()

@@ -1,0 +1,152 @@
+// Đọc, ghi tùy chọn (T04) vào trình duyệt và áp lên trang; hai thẻ "Hình, tiếng" và "Phím" của Cài đặt.
+import { playSound } from '../core/audio';
+import { emit } from '../core/events';
+import {
+  ACTIONS,
+  KHI_LEVELS,
+  NUT_LEVELS,
+  RUNG_LEVELS,
+  bindKey,
+  canBind,
+  keyLabel,
+  loadOptions,
+  opts,
+  resetKeys,
+  type AuraLevel,
+} from '../core/tuy-chon';
+
+const KEY = 'lkk.tuyChon';
+
+function apply() {
+  document.body.style.setProperty('--nut', String(opts.nut));
+}
+
+export function initOptions(): void {
+  try {
+    loadOptions(JSON.parse(localStorage.getItem(KEY) ?? 'null'));
+  } catch {
+    // không đọc được thì giữ mặc định
+  }
+  apply();
+}
+
+function save() {
+  apply();
+  try {
+    localStorage.setItem(KEY, JSON.stringify(opts));
+  } catch {
+    // máy không ghi được thì chỉ giữ trong lần mở này
+  }
+}
+
+const picks = (
+  id: string,
+  label: string,
+  list: readonly (readonly [string | number, string])[],
+  now: string | number,
+  note = '',
+) =>
+  `<div class="opt-hang"><span class="zoom-label">${label}${note ? `<small>${note}</small>` : ''}</span><div class="zoom-btns" role="group" aria-label="${label}">${list
+    .map(
+      ([v, n]) =>
+        `<button type="button" class="zoom-btn" data-tc="${id}" data-v="${v}" aria-pressed="${v === now}">${n}</button>`,
+    )
+    .join('')}</div></div>`;
+
+export function looksHtml(): string {
+  const touch = document.body.classList.contains('touch');
+  return `<div class="opt-hang"><label class="zoom-label" for="optAm">Âm lượng <output id="optAmSo">${Math.round(opts.am * 100)}%</output></label><input type="range" id="optAm" min="0" max="100" step="5" value="${Math.round(opts.am * 100)}"></div>${picks(
+    'rung',
+    'Rung màn hình',
+    RUNG_LEVELS,
+    opts.rung,
+  )}${picks('khi', 'Khí tức quanh người', KHI_LEVELS, opts.khi, 'Gọn: rồng chỉ hiện lúc ra chiêu hợp')}${
+    touch ? picks('nut', 'Cỡ nút chiêu', NUT_LEVELS, opts.nut) : ''
+  }`;
+}
+
+export function wireLooks(box: HTMLElement): void {
+  const am = box.querySelector('#optAm') as HTMLInputElement;
+  am.oninput = () => {
+    opts.am = +am.value / 100;
+    (box.querySelector('#optAmSo') as HTMLElement).textContent = `${am.value}%`;
+  };
+  am.onchange = () => {
+    save();
+    playSound('unlock', 1, 0.5);
+  };
+  box.querySelectorAll<HTMLButtonElement>('[data-tc]').forEach((b) => {
+    b.onclick = () => {
+      const { tc, v } = b.dataset;
+      if (tc == 'rung') {
+        opts.rung = +v!;
+      } else if (tc == 'nut') {
+        opts.nut = +v!;
+      } else {
+        opts.khi = v as AuraLevel;
+      }
+      save();
+      box.querySelectorAll(`[data-tc="${tc}"]`).forEach((q) => q.setAttribute('aria-pressed', String(q === b)));
+    };
+  });
+}
+
+export function keysHtml(): string {
+  return `<p class="phim-nhac" aria-live="polite">Bấm vào một phím rồi nhấn phím mới. Trùng phím thì hai việc đổi cho nhau.</p><dl id="keys">${ACTIONS.map(
+    ([id, n]) => `<dt><button type="button" data-phim="${id}">${keyLabel(id)}</button></dt><dd>${n}</dd>`,
+  ).join(
+    '',
+  )}<dt>- / =</dt><dd>Thu xa hoặc phóng gần khung hình</dd><dt>Esc</dt><dd>Đóng bảng hoặc mở Cài đặt</dd></dl><button type="button" class="opt-sw" id="optPhimGoc">Về phím gốc</button>`;
+}
+
+let waiting: ((e: KeyboardEvent) => void) | null = null;
+
+/** Thôi chờ phím mới, gọi khi đổi thẻ hoặc đóng Cài đặt */
+export function stopBinding(): void {
+  if (waiting) {
+    removeEventListener('keydown', waiting, true);
+    waiting = null;
+  }
+}
+
+export function wireKeys(box: HTMLElement): void {
+  const redraw = () => {
+    box.querySelectorAll<HTMLButtonElement>('[data-phim]').forEach((b) => {
+      b.textContent = keyLabel(b.dataset.phim!);
+      b.classList.remove('cho');
+    });
+  };
+  const said = box.querySelector('.phim-nhac') as HTMLElement;
+  box.querySelectorAll<HTMLButtonElement>('[data-phim]').forEach((b) => {
+    b.onclick = () => {
+      stopBinding();
+      redraw();
+      b.textContent = 'Nhấn phím';
+      b.classList.add('cho');
+      waiting = (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (e.code != 'Escape' && !canBind(e.code)) {
+          said.textContent = 'Phím đó không dùng được, chọn phím chữ, số, dấu cách hoặc Shift.';
+          return;
+        }
+        if (e.code != 'Escape') {
+          bindKey(b.dataset.phim!, e.code);
+          save();
+          emit('loadout');
+        }
+        stopBinding();
+        redraw();
+        said.textContent = 'Bấm vào một phím rồi nhấn phím mới. Trùng phím thì hai việc đổi cho nhau.';
+      };
+      addEventListener('keydown', waiting, true);
+    };
+  });
+  (box.querySelector('#optPhimGoc') as HTMLButtonElement).onclick = () => {
+    stopBinding();
+    resetKeys();
+    save();
+    emit('loadout');
+    redraw();
+  };
+}

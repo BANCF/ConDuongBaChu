@@ -1,6 +1,7 @@
 // Phím E và nút Nói chuyện: có việc thì mở hộp thoại (T07), thợ rèn tặng món vũ khí đầu tiên (bảng chọn, đánh thử),
 // giữa Vấn Kiếp Đài thì ngưng tụ (T03),
 // người giữ chỗ hết chuyện thì mở Lò rèn, Tàng Kinh Các (T31), Đa Bảo Các (T32), đại lục nào cũng có (T24).
+import { keyLabel } from '../core/tuy-chon';
 import { guideText } from '../core/chi-dan';
 import { playSound } from '../core/audio';
 import { $ } from '../core/env';
@@ -213,7 +214,7 @@ export function drawSmith() {
           : '';
   btn.hidden = !label;
   if (label) {
-    setText(btn, document.body.classList.contains('touch') ? label : `${label} (E)`);
+    setText(btn, document.body.classList.contains('touch') ? label : `${label} (${keyLabel('KeyE')})`);
   }
   if (reopen && need && running && !game.travel?.fade && !game.travel?.loading) {
     reopen = false;

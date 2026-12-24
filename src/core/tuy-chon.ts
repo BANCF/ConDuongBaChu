@@ -1,0 +1,153 @@
+// Tùy chọn của người chơi trên máy này (T04, T37): âm lượng, rung màn hình, khí tức quanh người, cỡ nút, phím.
+// Lõi chỉ giữ số; đọc ghi vào trình duyệt nằm ở ui/tuy-chon-nho.ts.
+
+export type AuraLevel = 'tat' | 'gon' | 'day';
+
+export interface Options {
+  /** 0 tới 1 */
+  am: number;
+  /** 0 là không rung, 1 là như cũ */
+  rung: number;
+  khi: AuraLevel;
+  /** hệ số cỡ cụm nút cảm ứng */
+  nut: number;
+  /** việc -> phím đang gán; chỉ ghi việc nào khác mặc định */
+  phim: Record<string, string>;
+}
+
+export const DEFAULT_OPTIONS: Options = { am: 1, rung: 1, khi: 'gon', nut: 1, phim: {} };
+
+export const opts: Options = { ...DEFAULT_OPTIONS, phim: {} };
+
+export const RUNG_LEVELS: [number, string][] = [
+  [0, 'Tắt'],
+  [0.5, 'Nhẹ'],
+  [1, 'Đủ'],
+];
+export const KHI_LEVELS: [AuraLevel, string][] = [
+  ['tat', 'Tắt'],
+  ['gon', 'Gọn'],
+  ['day', 'Đầy đủ'],
+];
+export const NUT_LEVELS: [number, string][] = [
+  [0.88, 'Nhỏ'],
+  [1, 'Vừa'],
+  [1.15, 'To'],
+];
+
+/** Các việc đổi phím được: mã phím gốc và tên việc */
+export const ACTIONS: [string, string][] = [
+  ['KeyW', 'Đi lên'],
+  ['KeyS', 'Đi xuống'],
+  ['KeyA', 'Đi sang trái'],
+  ['KeyD', 'Đi sang phải'],
+  ['KeyJ', 'Đánh, giữ để ra hết chuỗi đòn (hoặc chuột trái)'],
+  ['KeyK', 'Trọng kích: giữ để tụ, thả để đánh (hoặc chuột phải)'],
+  ['Space', 'Lướt né'],
+  ['Digit1', 'Chiêu khởi'],
+  ['Digit2', 'Chiêu nối 1'],
+  ['Digit3', 'Chiêu nối 2'],
+  ['Digit4', 'Chiêu nối 3'],
+  ['Digit5', 'Chiêu hợp'],
+  ['Digit6', 'Chiêu xuất thân'],
+  ['KeyQ', 'Đổi vũ khí, khí ấn cũ bắn ra'],
+  ['KeyH', 'Hồi sinh lực'],
+  ['KeyE', 'Nói chuyện, vào lò rèn hoặc Tàng Kinh Các'],
+  ['KeyG', 'Tự đi tới nhiệm vụ đang theo dõi'],
+  ['KeyV', 'Ngồi thiền hoặc đứng dậy'],
+  ['KeyM', 'Bản đồ lớn'],
+  ['KeyC', 'Trang nhân vật'],
+  ['KeyB', 'Trang túi đồ'],
+  ['KeyL', 'Trang vũ kỹ'],
+  ['KeyP', 'Trang công pháp'],
+  ['KeyT', 'Trang nhiệm vụ'],
+  ['KeyU', 'Đồ giám yêu thú'],
+];
+
+const IDS = new Set(ACTIONS.map(([id]) => id));
+
+/** Phím nhận gán: chữ, số, dấu cách, Shift, vài dấu câu. Esc, mũi tên, - và = giữ nguyên việc của chúng. */
+export const canBind = (code: string): boolean =>
+  /^(Key[A-Z]|Digit[0-9]|Space|ShiftLeft|ShiftRight|Backquote|Comma|Period|Slash|Semicolon|Quote|BracketLeft|BracketRight|Backslash)$/.test(
+    code,
+  );
+
+/** Phím đang làm việc này */
+export const keyOf = (id: string): string => opts.phim[id] ?? id;
+
+/** Phím vừa bấm là việc nào. Phím gốc của việc đã dời đi chỗ khác thì thành phím trống. */
+export function actionOf(code: string): string {
+  for (const id in opts.phim) {
+    if (opts.phim[id] === code) {
+      return id;
+    }
+  }
+  return IDS.has(code) && opts.phim[code] && opts.phim[code] !== code ? '' : code;
+}
+
+/** Gán phím cho một việc; phím đang thuộc việc khác thì hai việc đổi phím cho nhau */
+export function bindKey(id: string, code: string): boolean {
+  if (!IDS.has(id) || !canBind(code)) {
+    return false;
+  }
+  const old = keyOf(id);
+  const other = ACTIONS.find(([k]) => k !== id && keyOf(k) === code)?.[0];
+  const put = (k: string, c: string) => {
+    if (k === c) {
+      delete opts.phim[k];
+    } else {
+      opts.phim[k] = c;
+    }
+  };
+  put(id, code);
+  if (other) {
+    put(other, old);
+  }
+  return true;
+}
+
+export function resetKeys(): void {
+  opts.phim = {};
+}
+
+const NAMES: Record<string, string> = {
+  Space: 'Cách',
+  ShiftLeft: 'Shift',
+  ShiftRight: 'Shift phải',
+  Backquote: '`',
+  Comma: ',',
+  Period: '.',
+  Slash: '/',
+  Semicolon: ';',
+  Quote: "'",
+  BracketLeft: '[',
+  BracketRight: ']',
+  Backslash: '\\',
+};
+
+/** Chữ in trên phím của một việc */
+export function keyLabel(id: string): string {
+  const c = keyOf(id);
+  return NAMES[c] ?? c.replace(/^(Key|Digit)/, '');
+}
+
+/** Dọn dữ liệu đọc từ trình duyệt: sai kiểu, lạ mã, trùng phím thì về mặc định */
+export function loadOptions(raw: unknown): void {
+  const o = (raw && typeof raw == 'object' ? raw : {}) as Partial<Options>;
+  const num = (v: unknown, lo: number, hi: number, d: number) =>
+    typeof v == 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
+  opts.am = num(o.am, 0, 1, DEFAULT_OPTIONS.am);
+  opts.rung = num(o.rung, 0, 1, DEFAULT_OPTIONS.rung);
+  opts.nut = num(o.nut, 0.88, 1.15, DEFAULT_OPTIONS.nut);
+  opts.khi = KHI_LEVELS.some(([k]) => k === o.khi) ? o.khi! : DEFAULT_OPTIONS.khi;
+  opts.phim = {};
+  for (const [id, code] of Object.entries(o.phim ?? {})) {
+    if (IDS.has(id) && typeof code == 'string' && canBind(code) && id !== code) {
+      opts.phim[id] = code;
+    }
+  }
+  const used = ACTIONS.map(([id]) => keyOf(id));
+  if (new Set(used).size !== used.length) {
+    opts.phim = {};
+  }
+}

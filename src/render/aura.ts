@@ -4,7 +4,8 @@ import type { ElementId, Hero } from '../types';
 import { reducedMotion } from '../core/env';
 import { TAU, clamp } from '../core/math';
 import { build, game } from '../core/state';
-import { AURA_ENABLED, AURA_STYLE, DRAGON_COUNT } from '../data/aura';
+import { opts } from '../core/tuy-chon';
+import { AURA_STYLE, DRAGON_COUNT } from '../data/aura';
 import { ELEMENTS } from '../data/elements';
 import { DEPTH_TOP, UNIT, drawSprite, gfx, toPxY } from './view';
 
@@ -14,7 +15,9 @@ const JOINTS = [0, 24, 23, 15];
 const GAP = 5;
 
 /** Đồng hồ của khí tức: heat 0 tới 1 là đang giao chiến tới đâu, surge bùng lên khi ra chiêu */
-const aura = { of: null as unknown, t: 0, heat: 0, surge: 0, casts: 0, turn: 0 };
+const aura = { of: null as unknown, t: 0, heat: 0, surge: 0, casts: 0, turn: 0, hop: 0 };
+/** Bản gọn: ra chiêu hợp thì rồng hiện bấy nhiêu giây rồi tan (T37) */
+const HOP_T = 1.6;
 
 function fighting(): boolean {
   if (game.over) return false;
@@ -28,15 +31,20 @@ function fighting(): boolean {
 }
 
 function tick() {
-  if (aura.of !== game) Object.assign(aura, { of: game, t: game.t, heat: 0, surge: 0, casts: game.casts || 0 });
+  if (aura.of !== game) Object.assign(aura, { of: game, t: game.t, heat: 0, surge: 0, casts: game.casts || 0, hop: 0 });
   const dt = clamp(game.t - aura.t, 0, 0.05);
   aura.t = game.t;
   aura.heat += ((fighting() ? 1 : 0) - aura.heat) * Math.min(1, dt * (fighting() ? 3 : 1.6));
   if ((game.casts || 0) > aura.casts) {
     aura.casts = game.casts;
-    aura.surge = game.p.lastSkill?.endsWith('_h') ? 1.5 : 0.8;
+    const hop = !!game.p.lastSkill?.endsWith('_h');
+    aura.surge = hop ? 1.5 : 0.8;
+    if (hop) {
+      aura.hop = HOP_T;
+    }
   }
   aura.surge = Math.max(0, aura.surge - dt * 1.1);
+  aura.hop = Math.max(0, aura.hop - dt);
   aura.turn += dt * (1.5 + 2.4 * Math.min(1, aura.surge));
 }
 
@@ -164,7 +172,7 @@ function drawQi(p: Hero, a0: number) {
 }
 
 export function drawAura(p: Hero) {
-  if (!AURA_ENABLED) {
+  if (opts.khi === 'tat') {
     return;
   }
   tick();
@@ -174,6 +182,19 @@ export function drawAura(p: Hero) {
   }
   const c = ELEMENTS[build.root[0]].c;
   const pulse = 0.5 + 0.5 * Math.sin(aura.t * 5);
+  // bản gọn: chỉ một vòng sáng mỏng dưới chân lúc đánh nhau, rồng bay lên một thoáng khi ra chiêu hợp
+  const slim = opts.khi === 'gon';
+  if (slim) {
+    const up = Math.min(1, aura.hop / 0.5) * Math.min(1, (HOP_T - aura.hop) / 0.2 + 0.2);
+    gfx.ring(0, c, p.x, p.y, 17 + pulse + 14 * aura.surge, 9 + 0.5 * pulse + 8 * aura.surge, 1, (0.28 + 0.4 * up) * k);
+    if (aura.hop > 0) {
+      const m = DRAGON_COUNT[build.root.length];
+      for (let i = 0; i < m; i++) {
+        drawDragon(p, build.root[i % build.root.length], i, m, (p.form > 0 ? 0.35 : 0.75) * up);
+      }
+    }
+    return;
+  }
   drawSprite('glow', p.x, p.y, {
     s: 0.85 + 0.35 * aura.surge,
     sy: 0.45 + 0.2 * aura.surge,

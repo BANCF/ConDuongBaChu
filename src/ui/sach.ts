@@ -1,5 +1,6 @@
 // Cuốn sách của người chơi (T31, docs/37): Nhân vật (C), Túi đồ (B), Vũ kỹ (L), Công pháp (P), Nhiệm vụ (T), và ba chỗ có người giữ:
 // Tàng Kinh Các, Lò rèn, Đa Bảo Các. Không dừng game; bị đánh thì sách tự đóng. Mỗi trang chỉ lo dựng chữ và việc của nó.
+import { keyLabel } from '../core/tuy-chon';
 import { playSound } from '../core/audio';
 import { $ } from '../core/env';
 import { game } from '../core/state';
@@ -67,7 +68,7 @@ function drawTabs() {
     .map((id) => {
       const p = PAGES[id];
       return `<button type="button" role="tab" data-page="${id}" class="${id == open ? 'on' : ''}" aria-selected="${id == open}">${p.tab}${
-        p.key ? `<kbd>${p.key}</kbd>` : ''
+        p.key ? `<kbd>${keyLabel('Key' + p.key)}</kbd>` : ''
       }</button>`;
     })
     .join('');

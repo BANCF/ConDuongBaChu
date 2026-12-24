@@ -5,6 +5,7 @@ import { dist } from '../core/math';
 import { checkGateNeed, npcHere } from '../core/packs';
 import { game, running } from '../core/state';
 import { firstLine, stopWalk, takeArrived, walkToNpc, walkToPoint, walkToQuest, walkToZone, walking } from '../core/tu-di';
+import { keyLabel } from '../core/tuy-chon';
 import { getZone, world } from '../core/world';
 import type { Point } from '../types';
 import { closeBigMap } from './ban-do';
@@ -115,7 +116,10 @@ export function drawWalkButton(): void {
   const w = game && game.mode === 'world' ? walking() : null;
   btn.hidden = !w;
   if (w) {
-    setText(btn, `Đang tới ${w.ten} · ${document.body.classList.contains('touch') ? 'chạm để dừng' : 'G để dừng'}`);
+    setText(
+      btn,
+      `Đang tới ${w.ten} · ${document.body.classList.contains('touch') ? 'chạm để dừng' : `${keyLabel('KeyG')} để dừng`}`,
+    );
   }
   if (game && running && !game.travel?.fade) {
     const who = takeArrived();

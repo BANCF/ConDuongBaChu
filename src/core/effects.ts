@@ -1,4 +1,5 @@
 // Thêm chữ nổi, hạt, rung, đạn và hiệu ứng có thời hạn.
+import { opts } from './tuy-chon';
 import type { Effect, Foe, Shot } from '../types';
 import { reducedMotion } from './env';
 import { TAU, rand } from './math';
@@ -54,7 +55,7 @@ export const addSparks = (x: number, y: number, c: string, n = 6, v = 90, o: any
 /** Bỏ qua khi máy bật giảm chuyển động */
 export const shakeScreen = (v: number) => {
   if (!reducedMotion) {
-    game.shake = Math.max(game.shake, v);
+    game.shake = Math.max(game.shake, v * opts.rung);
   }
 };
 

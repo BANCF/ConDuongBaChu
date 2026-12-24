@@ -4,6 +4,8 @@ import { $ } from '../core/env';
 import { dodgeRoll, drinkPotion, swapWeapon } from '../core/hero-actions';
 import { keys, mouse, setHeldPads, setJoystick, setMouse } from '../core/input';
 import { game, running, setAutoAim } from '../core/state';
+import { actionOf } from '../core/tuy-chon';
+import { initOptions } from './tuy-chon-nho';
 import { world } from '../core/world';
 import { resize, stepZoomLevel, toWorld } from '../render/view';
 import { closeBigMap, isBigMapOpen, toggleBigMap } from './ban-do';
@@ -84,7 +86,10 @@ export const setTouch = () => {
 };
 
 export function initInput() {
+  initOptions();
   addEventListener('keydown', (e) => {
+    // phím đổi được (T04): từ đây chỉ nói tới việc, không nói tới phím vật lý
+    const code = actionOf(e.code);
     if (!game || game.mode == 'menu') {
       return;
     }
@@ -95,7 +100,7 @@ export function initInput() {
       talkKey(e);
       return;
     }
-    if (e.code == 'Escape') {
+    if (code == 'Escape') {
       if (isBigMapOpen()) {
         closeBigMap();
         return;
@@ -119,46 +124,46 @@ export function initInput() {
       return;
     }
     if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-      if (e.code == 'KeyE' && !e.repeat && talkAction()) {
+      if (code == 'KeyE' && !e.repeat && talkAction()) {
         e.preventDefault();
         return;
       }
-      if (BOOK_KEYS[e.code]) {
+      if (BOOK_KEYS[code]) {
         if (!e.repeat) {
           e.preventDefault();
-          toggleBook(BOOK_KEYS[e.code]);
+          toggleBook(BOOK_KEYS[code]);
         }
         return;
       }
-      if (e.code == 'KeyG') {
+      if (code == 'KeyG') {
         if (!e.repeat && game.mode === 'world') {
           e.preventDefault();
           toggleWalk();
         }
         return;
       }
-      if (e.code == 'KeyV') {
+      if (code == 'KeyV') {
         if (!e.repeat && game.mode === 'world') {
           e.preventDefault();
           toggleThien();
         }
         return;
       }
-      if (e.code == 'KeyM') {
+      if (code == 'KeyM') {
         if (!e.repeat && game.mode === 'world') {
           e.preventDefault();
           toggleBigMap();
         }
         return;
       }
-      if (e.code == 'Minus' || e.code == 'NumpadSubtract') {
+      if (code == 'Minus' || code == 'NumpadSubtract') {
         if (!e.repeat && !isBigMapOpen()) {
           e.preventDefault();
           stepZoomLevel(1);
         }
         return;
       }
-      if (e.code == 'Equal' || e.code == 'NumpadAdd') {
+      if (code == 'Equal' || code == 'NumpadAdd') {
         if (!e.repeat && !isBigMapOpen()) {
           e.preventDefault();
           stepZoomLevel(-1);
@@ -166,28 +171,28 @@ export function initInput() {
         return;
       }
     }
-    if (/^(Arrow|Space)/.test(e.code)) {
+    if (/^(Arrow|Space)/.test(code)) {
       e.preventDefault();
     }
     if (e.repeat) {
       return;
     }
-    keys[e.code] = 1;
-    if (e.code == 'Space') {
+    keys[code] = 1;
+    if (code == 'Space') {
       dodgeRoll();
     }
-    if (e.code == 'KeyJ') {
+    if (code == 'KeyJ') {
       game.p.buf = 0.15;
     }
-    if (e.code == 'KeyQ') {
+    if (code == 'KeyQ') {
       swapWeapon();
     }
-    if (e.code == 'KeyH') {
+    if (code == 'KeyH') {
       drinkPotion();
     }
   });
   addEventListener('keyup', (e) => {
-    delete keys[e.code];
+    delete keys[actionOf(e.code)];
   });
   addEventListener('blur', () => {
     for (const k in keys) {

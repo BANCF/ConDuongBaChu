@@ -22,6 +22,7 @@ import { REGIONS } from '../data/regions';
 import { SKILLS } from '../data/skills';
 import { HEAVY_TEXT, SEAL_INFO, WEAPONS } from '../data/weapons';
 import type { WeaponId } from '../types';
+import { keyLabel, keyOf } from '../core/tuy-chon';
 import { makeIcon, skillIcon } from './icons';
 import { skillTip } from './sach-mon';
 import { hideTip, showTip, tipKey } from './sach-tip';
@@ -39,17 +40,17 @@ export function buildPads() {
   const L: any[] = [
     [
       'atk',
-      'J',
+      keyLabel('KeyJ'),
       f ? makeIcon('i/claw', 'hoa') : makeIcon(WEAPON_ICON[w == 'tay' ? 'quyen' : w], w == 'tay' ? null : build.root[0]),
       f ? 'Vuốt hồ' : w == 'tay' ? 'Tay không' : WEAPONS[w].t,
     ],
     ...(f || w == 'tay'
       ? []
-      : [['hv', 'K', makeIcon(HEAVY_ICON[w][0], rootAt(1), HEAVY_ICON[w][1], HEAVY_ICON[w][2]), HEAVY_TEXT[w][0]]]),
-    ...ks.map((k, i) => ['s' + i, i + 1, skillIcon(k, skillElement(k)), SKILLS[k].n]),
-    ['dash', '␣', makeIcon('i/boot', 'phong'), 'Lướt né'],
-    ...(w2 ? [['swap', 'Q', makeIcon(WEAPON_ICON[w2], null), 'Đổi: ' + WEAPONS[w2].t]] : []),
-    ['pot', 'H', makeIcon('i/potion', 'moc'), 'Hồi sinh lực'],
+      : [['hv', keyLabel('KeyK'), makeIcon(HEAVY_ICON[w][0], rootAt(1), HEAVY_ICON[w][1], HEAVY_ICON[w][2]), HEAVY_TEXT[w][0]]]),
+    ...ks.map((k, i) => ['s' + i, keyLabel('Digit' + (i + 1)), skillIcon(k, skillElement(k)), SKILLS[k].n]),
+    ['dash', keyOf('Space') == 'Space' ? '␣' : keyLabel('Space'), makeIcon('i/boot', 'phong'), 'Lướt né'],
+    ...(w2 ? [['swap', keyLabel('KeyQ'), makeIcon(WEAPON_ICON[w2], null), 'Đổi: ' + WEAPONS[w2].t]] : []),
+    ['pot', keyLabel('KeyH'), makeIcon('i/potion', 'moc'), 'Hồi sinh lực'],
   ];
   $('#pad').innerHTML = L.map(
     ([id, k, h, n]) =>

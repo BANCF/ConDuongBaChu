@@ -1,4 +1,5 @@
 // Hộp thoại ở cạnh dưới màn hình (T07, docs/25): mặt người nói, chữ hiện dần, lựa chọn cuối. Luật phiên nói chuyện ở core/thoai.ts.
+import { actionOf } from '../core/tuy-chon';
 import { $ } from '../core/env';
 import { on } from '../core/events';
 import { questOf } from '../core/nhiem-vu';
@@ -122,16 +123,17 @@ export function pressTalk() {
 
 /** Phím lúc đang nói chuyện. Mọi phím khác bị giữ lại, không rơi xuống trận đánh. */
 export function talkKey(e: KeyboardEvent) {
+  const code = actionOf(e.code);
   const btns = [...document.querySelectorAll<HTMLButtonElement>('#thoaiChon button')];
-  if (e.code == 'Escape') {
+  if (code == 'Escape') {
     talkSkip();
-  } else if (/^(Digit|Numpad)[1-9]$/.test(e.code) && btns[+e.code.slice(-1) - 1]) {
-    talkChoose(btns[+e.code.slice(-1) - 1].dataset.ma!);
-  } else if (btns.length && /^(Arrow|Key[AWSD]$|Tab)/.test(e.code)) {
+  } else if (/^(Digit|Numpad)[1-9]$/.test(code) && btns[+code.slice(-1) - 1]) {
+    talkChoose(btns[+code.slice(-1) - 1].dataset.ma!);
+  } else if (btns.length && /^(Arrow|Key[AWSD]$|Tab)/.test(code)) {
     const i = btns.indexOf(document.activeElement as HTMLButtonElement);
-    const back = /Left|Up|KeyA|KeyW/.test(e.code) || (e.code == 'Tab' && e.shiftKey);
+    const back = /Left|Up|KeyA|KeyW/.test(code) || (code == 'Tab' && e.shiftKey);
     btns[(i + (back ? btns.length - 1 : 1)) % btns.length].focus();
-  } else if (['KeyE', 'Enter', 'NumpadEnter', 'Space', 'KeyJ'].includes(e.code)) {
+  } else if (['KeyE', 'Enter', 'NumpadEnter', 'Space', 'KeyJ'].includes(code)) {
     if (e.repeat) {
       // giữ phím thì không trôi hết câu chuyện
     } else if (btns.length) {

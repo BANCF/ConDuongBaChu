@@ -2,6 +2,7 @@
 import { SOUNDS } from '../assets';
 import { rand } from './math';
 import { game } from './state';
+import { opts } from './tuy-chon';
 
 export let soundOn = true;
 
@@ -29,7 +30,7 @@ export const wakeAudio = () => {
 const lastPlayed: Record<string, number> = {};
 
 export const playSound = (k: string, rate = 1, v = 0.5) => {
-  if (!soundOn || !audioCtx || !soundBuffers[k] || !game || game.mode == 'menu') {
+  if (!soundOn || !opts.am || !audioCtx || !soundBuffers[k] || !game || game.mode == 'menu') {
     return;
   }
   const n = audioCtx.currentTime;
@@ -41,7 +42,7 @@ export const playSound = (k: string, rate = 1, v = 0.5) => {
   const g = audioCtx.createGain();
   s.buffer = soundBuffers[k];
   s.playbackRate.value = rate * rand(0.94, 1.06);
-  g.gain.value = v;
+  g.gain.value = v * opts.am;
   s.connect(g).connect(audioCtx.destination);
   s.start();
 };

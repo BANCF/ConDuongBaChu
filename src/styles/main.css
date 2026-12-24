@@ -1569,6 +1569,7 @@ dialog h2 {
 #keys {
   font-size: 14px;
   display: grid;
+  align-items: center;
   grid-template-columns: auto 1fr;
   gap: 4px 14px;
   margin: 0 0 16px;
@@ -1855,6 +1856,53 @@ dialog pre {
 }
 #setBody {
   margin: 0 0 14px;
+}
+/* T04: phím đổi được, thanh âm lượng, cỡ nút */
+#keys dt button {
+  min-width: 52px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: var(--lac2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--paper);
+}
+#keys dt button.cho {
+  background: #4a231f;
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+#setBody .phim-nhac {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+.opt-hang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  padding: 6px 6px 6px 12px;
+  margin: 0 0 6px;
+  background: var(--lac2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.opt-hang small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--soft);
+}
+#optAm {
+  flex: 1;
+  min-width: 160px;
+  max-width: 300px;
+  height: 44px;
+  accent-color: var(--gold);
+}
+.touch #pad {
+  transform: scale(var(--nut, 1));
+  transform-origin: 100% 100%;
 }
 #setBody #keys {
   margin: 0;

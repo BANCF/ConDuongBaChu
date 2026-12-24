@@ -2,6 +2,7 @@
 import { $ } from '../core/env';
 import { clamp } from '../core/math';
 import { game } from '../core/state';
+import { keyLabel } from '../core/tuy-chon';
 import { getZone, world } from '../core/world';
 import type { MinimapMarker, Zone } from '../types';
 import { drawWalkPath } from './tu-di-nut';
@@ -194,7 +195,7 @@ export function drawMinimap(): void {
     coordEl.textContent = coordText;
   }
   const touch = document.body.classList.contains('touch');
-  const hintText = touch ? 'Chạm: bản đồ lớn' : 'M: bản đồ lớn';
+  const hintText = touch ? 'Chạm: bản đồ lớn' : `${keyLabel('KeyM')}: bản đồ lớn`;
   if (hintEl && hintEl.textContent !== hintText) {
     hintEl.textContent = hintText;
   }
