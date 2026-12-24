@@ -59,6 +59,7 @@ import { closeSignpost, initSignpost } from './ui/signpost';
 import { drawSmith, initSmith, resetSmith } from './ui/tho-ren';
 import { drawKiepPanel, initKiep } from './ui/thien-kiep';
 import { drawTrack } from './ui/viec-hud';
+import { drawWalkButton } from './ui/tu-di-nut';
 
 let accumulator = 0;
 let saveStore: SaveStore | null = null;
@@ -308,6 +309,7 @@ function onFrame(dt: number) {
   drawMinimap();
   drawBigMap();
   drawTrack();
+  drawWalkButton();
   drawSmith();
   drawKiepPanel();
   drawTalk();

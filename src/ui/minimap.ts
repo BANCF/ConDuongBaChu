@@ -4,6 +4,7 @@ import { clamp } from '../core/math';
 import { game } from '../core/state';
 import { getZone, world } from '../core/world';
 import type { MinimapMarker, Zone } from '../types';
+import { drawWalkPath } from './tu-di-nut';
 import { drawMapDots, getMinimapBgSurface, releaseZoneMapSurface, type MapDotRecord } from './ban-do-nen';
 
 /** Bề ngang vùng nhìn logic quanh người chơi trên bản đồ nhỏ */
@@ -221,6 +222,7 @@ export function drawMinimap(): void {
   ctx.drawImage(miniBg.canvas, sx, sy, bw, bh, 0, 0, bw, bh);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+  drawWalkPath(ctx, { toX: (x) => (x - vx) * scale, toY: (y) => (y - vy) * scale, cw, ch });
   const dots = drawMapDots(
     ctx,
     zone,

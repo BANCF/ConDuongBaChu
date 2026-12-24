@@ -6,6 +6,7 @@ import { chuLinhThach } from '../core/gia';
 import { prog } from '../core/progress';
 import { build, game } from '../core/state';
 import { isCross, nearTran, tranKnown, travelCost, travelDeny, travelTo } from '../core/truyen-tong';
+import { walkDeny, walkToZone } from '../core/tu-di';
 import { getZone, world } from '../core/world';
 import { REGIONS } from '../data/regions';
 import { LAND_SPOTS, WORLD_ART, WORLD_SPOTS } from '../data/the-gioi/ban-do';
@@ -98,7 +99,8 @@ function detail(id: ZoneId): string {
       : btn
         ? `<button type="button" id="bTruyenTong"${why ? ' disabled' : ''}>Dịch chuyển${isCross(id) ? `, ${chuLinhThach(cost)} linh thạch` : ', miễn phí'}</button>` +
           (why ? `<p class="tg-loi">${why}</p>` : '')
-        : '<p class="tg-loi">Khu này không có Truyền Tống Trận, đi bộ qua cổng.</p>')
+        : '<p class="tg-loi">Khu này không có Truyền Tống Trận, đi bộ qua cổng.</p>') +
+    (here || walkDeny(id) ? '' : '<button type="button" id="bDiBo">Tự đi bộ tới đây</button>')
   );
 }
 
@@ -143,6 +145,8 @@ export function initWorldMap(cb: () => void): void {
       renderWorldMap(true);
       ($(`#tgTranh [data-khu="${picked}"]`) as HTMLElement | null)?.focus({ preventScroll: true });
     } else if (t.closest('#bTruyenTong') && picked && travelTo(picked)) {
+      onTravel();
+    } else if (t.closest('#bDiBo') && picked && walkToZone(picked)) {
       onTravel();
     }
   });

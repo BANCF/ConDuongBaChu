@@ -20,6 +20,7 @@ import {
 import { lenhName, prog } from '../core/progress';
 import { build } from '../core/state';
 import { fillText } from '../core/thoai';
+import { walkToQuest } from '../core/tu-di';
 import { getZone, world } from '../core/world';
 import { DAN } from '../data/dan-duoc';
 import { ELEMENTS } from '../data/elements';
@@ -28,7 +29,7 @@ import { REGIONS } from '../data/regions';
 import { NPCS } from '../data/the-gioi/nguoi';
 import { TINH_THACH, YEU_COT } from '../data/trang-bi';
 import type { ElementId, Quest } from '../types';
-import type { BookPage } from './sach';
+import { closeBook, type BookPage } from './sach';
 import { art, bar, esc, tien } from './sach-mon';
 
 let picked = '';
@@ -133,10 +134,10 @@ function right(): string {
   const dang =
     act && !isReady(q.id) && q.thoai.dang[0] ? `<p class="v-nhac">“${esc(fillText(q.thoai.dang[0], q.giao ?? null))}”</p>` : '';
   const btn = act
-    ? `<button type="button" class="s-nut son" data-do="theo" data-arg="${q.id}">${on ? 'Bỏ theo dõi' : 'Theo dõi'}</button>`
+    ? `<button type="button" class="s-nut son" data-do="di" data-arg="${q.id}">Tự đi tới</button><button type="button" class="s-nut" data-do="theo" data-arg="${q.id}">${on ? 'Bỏ theo dõi' : 'Theo dõi'}</button>`
     : over
       ? ''
-      : `<span>Tới gặp ${esc(who?.name ?? '')} để nhận việc</span>`;
+      : `<span>Tới gặp ${esc(who?.name ?? '')} để nhận việc</span><button type="button" class="s-nut son" data-do="di" data-arg="${q.id}">Tự đi tới</button>`;
   return `<h3>${esc(q.ten)}<small>${KIND[q.loai]}${q.vung ? ` · ${REGIONS[q.vung].dl}` : ''}</small></h3>${say}<div class="s-cuon v-chi" data-cuon="viecChi"><h3>Phải làm</h3><ul class="v-muc">${goals || (tra ? '' : '<li>· Không có gì khó</li>')}${tra}</ul>${dang}<h3>Thưởng</h3><p class="v-thuong">${rewardHtml(q)}</p>${over ? `<h3>Chuyện đã xảy ra</h3><p>${esc(q.ket)}</p>` : ''}</div><div class="s-day giua">${btn}</div>`;
 }
 
@@ -153,6 +154,8 @@ export const questPage: BookPage = {
       picked = arg;
     } else if (name == 'theo') {
       setTracked(arg, !prog.nv.theo.includes(arg));
+    } else if (name == 'di' && walkToQuest(arg)) {
+      closeBook();
     }
   },
   open() {

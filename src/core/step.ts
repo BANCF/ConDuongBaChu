@@ -29,6 +29,7 @@ import { castSlot } from '../skills/index';
 import { stepPowers } from '../skills/than-thong';
 import { stepDan } from './dan-duoc';
 import { stepGuide } from './chi-duong';
+import { stepWalk } from './tu-di';
 import { noteDodge, stepQuests } from './nhiem-vu';
 import { stepTalk } from './thoai';
 
@@ -101,7 +102,7 @@ export function stepGame(dt: number) {
           x: 0,
           y: 0,
         }
-      : moveInput();
+      : (stepWalk(dt) ?? moveInput());
   p.moving = Math.hypot(m.x, m.y) > 0.1;
   if (p.moving) {
     p.ma = Math.atan2(m.y, m.x);

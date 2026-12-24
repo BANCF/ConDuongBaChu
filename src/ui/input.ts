@@ -16,6 +16,8 @@ import { closeBook, initBook, isBookOpen, toggleBook, type PageId } from './sach
 import { togglePause } from './screens';
 import { isKiepOpen } from './thien-kiep';
 import { isSmithOpen, talkAction, tapSmith } from './tho-ren';
+import { initWalkButton, toggleWalk } from './tu-di-nut';
+import { initTrack } from './viec-hud';
 import { closeSignpost, findSignpostAt, isSignpostOpen, openSignpost } from './signpost';
 
 /** Phím mở thẳng từng trang của cuốn sách (T31) */
@@ -125,6 +127,13 @@ export function initInput() {
         if (!e.repeat) {
           e.preventDefault();
           toggleBook(BOOK_KEYS[e.code]);
+        }
+        return;
+      }
+      if (e.code == 'KeyG') {
+        if (!e.repeat && game.mode === 'world') {
+          e.preventDefault();
+          toggleWalk();
         }
         return;
       }
@@ -341,6 +350,8 @@ export function initInput() {
     who.blur();
   };
   initThienButton();
+  initWalkButton();
+  initTrack();
   addEventListener('resize', resize);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && game && running && !game.over) {

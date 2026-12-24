@@ -105,6 +105,22 @@ export function questWay(id: string): Way | null {
   return wayToGoal(q, goalsOf(q)[questStep(id)]);
 }
 
+/** Việc này lúc này là đi gặp ai */
+export function questWho(id: string): string | null {
+  const q = questOf(id);
+  if (!q) {
+    return null;
+  }
+  if (!(id in prog.nv.active)) {
+    return q.giao ?? null;
+  }
+  if (isReady(id)) {
+    return turnInNpc(q) ?? null;
+  }
+  const g = goalsOf(q)[questStep(id)];
+  return g?.t == 'talk' ? g.npc : null;
+}
+
 /** Tên quái theo mã đếm của một đại lục */
 export const foeNameOf = (la: string, r: RegionId = currentRegion()): string =>
   la in REGIONS[r].foe || la == 'boss' ? foeDisplayName({ k: la as 'da' }, r) : foeDisplayName({ k: 'da', loai: la }, r);
@@ -116,6 +132,8 @@ export interface TrackLine {
   /** đã xong hết, chờ trả */
   xong: boolean;
   way: Way | null;
+  /** nơi phải tới là một người: tự đi tới nơi thì nói chuyện luôn (T21) */
+  nguoi?: string;
 }
 
 /** Tên người và cách nói "về gặp" */
@@ -126,7 +144,7 @@ export function trackLines(): TrackLine[] {
   const out: TrackLine[] = [];
   if (!build.wp.length && weaponOpen()) {
     const who = keeperOf('ren');
-    out.push({ id: '', ten: 'Nhận vũ khí', chu: `Tìm thợ rèn ${who.name}`, xong: true, way: wayToNpc(who.id) });
+    out.push({ id: '', ten: 'Nhận vũ khí', chu: `Tìm thợ rèn ${who.name}`, xong: true, way: wayToNpc(who.id), nguoi: who.id });
   }
   for (const id of prog.nv.theo) {
     const q = questOf(id);
@@ -144,12 +162,13 @@ export function trackLines(): TrackLine[] {
       chu: xong ? goBack(q) : goalText(q, g, foeNameOf) + (n > 1 ? ` ${goalCount(id, i)}/${n}` : ''),
       xong,
       way: questWay(id),
+      nguoi: questWho(id) ?? undefined,
     });
   }
   if (!activeQuests().some((q) => q.loai == 'chinh') && (build.wp.length || !weaponOpen())) {
     const q = openQuests()[0];
     if (q?.loai == 'chinh') {
-      out.unshift({ id: q.id, ten: q.ten, chu: `Gặp ${NPCS[q.giao!].name}`, xong: false, way: wayToNpc(q.giao!) });
+      out.unshift({ id: q.id, ten: q.ten, chu: `Gặp ${NPCS[q.giao!].name}`, xong: false, way: wayToNpc(q.giao!), nguoi: q.giao });
     }
   }
   return out;

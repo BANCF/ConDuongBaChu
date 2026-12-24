@@ -10,6 +10,8 @@ import { REGIONS } from '../data/regions';
 import { NPCS } from '../data/the-gioi/nguoi';
 import { getNpcLivePosition } from '../render/dan-lang';
 import type { Pack, Zone } from '../types';
+import { drawWalkPath, walkFromMap } from './tu-di-nut';
+import { walkToNpc } from '../core/tu-di';
 import { initWorldMap, renderWorldMap, resetWorldPick } from './ban-do-the-gioi';
 import { MAP_COLORS, MIN_MAP_FONT_PX, drawMapDots, getZoneMapSurface, type MapDotRecord } from './ban-do-nen';
 
@@ -317,6 +319,20 @@ export function initBigMap(): void {
     $('#bMapWorld').onclick = () => setMapTab('gioi');
     initWorldMap(closeBigMap);
   }
+  // bấm bản đồ hay tên người là tự đi tới (T21)
+  canvasEl?.addEventListener('click', (e) => {
+    const s = lastBigMapState;
+    if (s && open && s.zoneId === world.zone?.id) {
+      const r = canvasEl!.getBoundingClientRect();
+      walkFromMap({ x: (e.clientX - r.left) / s.scale, y: (e.clientY - r.top) / s.scale }, 16 / s.scale);
+    }
+  });
+  npcListEl?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('[data-di]') as HTMLElement | null;
+    if (b) {
+      walkToNpc(b.dataset.di!);
+    }
+  });
   if (rootEl) {
     rootEl.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
@@ -364,14 +380,19 @@ function syncSidePanel(zone: Zone): void {
   for (const npc of activeNpcs) {
     const profile = NPCS[npc.id];
     const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.di = npc.id;
+    btn.title = 'Tự đi tới đây';
+    li.appendChild(btn);
     const b = document.createElement('b');
     b.textContent = npc.name ?? profile?.name ?? npc.id;
-    li.appendChild(b);
+    btn.appendChild(b);
     const role = npc.role ?? profile?.role;
     if (role) {
       const span = document.createElement('span');
       span.textContent = role;
-      li.appendChild(span);
+      btn.appendChild(span);
     }
     ul.appendChild(li);
   }
@@ -448,6 +469,7 @@ export function drawBigMap(): void {
     },
     { dotScale, edgeGates: false, fontsOut: fontSizes },
   );
+  drawWalkPath(ctx, { toX: (x) => x * scale, toY: (y) => y * scale, cw, ch });
 
   // Dựng danh sách nhãn: cổng (1) -> người (2) -> nhà lớn (3) -> bãi quái (4) -> bạn (5)
   const fontSize = bigMapFontSize(cw);

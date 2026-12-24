@@ -72,13 +72,13 @@ function freeCell(g: Grid, p: Point, max: number): number {
   return best;
 }
 
-/** Đi thẳng từ a tới b không vướng gì */
-function clear(g: Grid, a: Point, b: Point): boolean {
+/** Đi thẳng từ a tới b không vướng gì; có `heavy` thì cũng không cắt ngang vòng nên tránh */
+function clear(g: Grid, a: Point, b: Point, heavy: Float32Array | null = null): boolean {
   const d = Math.hypot(b.x - a.x, b.y - a.y);
   const n = Math.ceil(d / 5);
   for (let i = 0; i <= n; i++) {
     const { c, r } = cellOf(g, { x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n });
-    if (g.bad[r * g.cols + c]) {
+    if (g.bad[r * g.cols + c] || heavy?.[r * g.cols + c]) {
       return false;
     }
   }
@@ -116,9 +116,37 @@ function pop(h: number[], f: Float32Array): number {
   return top;
 }
 
+/** Vòng tròn nên đi vòng qua: mỗi ô trong vòng coi như dài gấp `nang` lần, hết đường khác thì vẫn đi xuyên */
+export interface Shun extends Point {
+  r: number;
+  nang: number;
+}
+
+/** Độ nặng từng ô theo các vòng nên tránh; vòng nào trùm lên điểm đến thì thu lại cho vừa */
+function weigh(g: Grid, shun: Shun[], to: Point): Float32Array {
+  const w = new Float32Array(g.cols * g.rows);
+  for (const s of shun) {
+    const r = Math.min(s.r, Math.hypot(to.x - s.x, to.y - s.y) - CELL);
+    if (r <= 0) {
+      continue;
+    }
+    const a = cellOf(g, { x: s.x - r, y: s.y - r });
+    const b = cellOf(g, { x: s.x + r, y: s.y + r });
+    for (let y = a.r; y <= b.r; y++) {
+      for (let x = a.c; x <= b.c; x++) {
+        if (Math.hypot((x + 0.5) * CELL - s.x, (y + 0.5) * CELL - s.y) <= r) {
+          w[y * g.cols + x] = Math.max(w[y * g.cols + x], s.nang);
+        }
+      }
+    }
+  }
+  return w;
+}
+
 /** Các điểm phải đi qua để tới `to`, điểm cuối là chỗ đứng được gần `to` nhất. Không có đường thì null. */
-export function findPath(from: Point, to: Point): Point[] | null {
+export function findPath(from: Point, to: Point, shun: Shun[] = []): Point[] | null {
   const g = gridNow();
+  const heavy = shun.length ? weigh(g, shun, to) : null;
   const a = freeCell(g, from, 4);
   const b = freeCell(g, to, 8);
   if (a < 0 || b < 0) {
@@ -163,7 +191,7 @@ export function findPath(from: Point, to: Point): Point[] | null {
         if (g.bad[w] || shut[w] || (x && y && (g.bad[r * g.cols + nc] || g.bad[nr * g.cols + c]))) {
           continue;
         }
-        const k = cost[v] + (x && y ? 1.414 : 1);
+        const k = cost[v] + (x && y ? 1.414 : 1) * (1 + (heavy ? heavy[w] : 0));
         if (k < cost[w] - 1e-4) {
           cost[w] = k;
           f[w] = k + guess(w);
@@ -180,12 +208,19 @@ export function findPath(from: Point, to: Point): Point[] | null {
   for (let v = b; v >= 0; v = prev[v]) {
     raw.unshift({ x: ((v % g.cols) + 0.5) * CELL, y: (((v / g.cols) | 0) + 0.5) * CELL });
   }
+  // số ô nặng tính tới từng điểm: đoạn nào vốn không qua ô nặng thì kéo thẳng cũng không được cắt qua
+  const sum = [0];
+  for (const q of raw) {
+    const { c, r } = cellOf(g, q);
+    sum.push(sum[sum.length - 1] + (heavy?.[r * g.cols + c] ? 1 : 0));
+  }
+  const free = (i: number, j: number) => (sum[j + 1] == sum[i] ? heavy : null);
   // kéo thẳng: từ mỗi điểm nhảy tới điểm xa nhất còn nhìn thấy
   const out: Point[] = [];
   let at: Point = raw[0];
   for (let i = 0; i < raw.length - 1;) {
     let j = raw.length - 1;
-    while (j > i + 1 && !clear(g, at, raw[j])) {
+    while (j > i + 1 && !clear(g, at, raw[j], free(i, j))) {
       j--;
     }
     out.push(raw[j]);

@@ -24,6 +24,7 @@ const KEYS: [string, string][] = [
   ['Lướt rồi J', 'Đòn sau lướt'],
   ['1 đến 6', 'Chiêu: khởi, nối, hợp, xuất thân'],
   ['Phím cách', 'Lướt né'],
+  ['G', 'Tự đi tới nhiệm vụ đang theo dõi, bấm lại để dừng'],
   ['Q', 'Đổi vũ khí, khí ấn cũ bắn ra'],
   ['H', 'Hồi sinh lực'],
   ['E', 'Nói chuyện, vào lò rèn hoặc Tàng Kinh Các'],

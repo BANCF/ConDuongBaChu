@@ -6,6 +6,7 @@ import { isActive } from '../core/nhiem-vu';
 import { game } from '../core/state';
 import { getZone, world } from '../core/world';
 import { esc } from './sach-mon';
+import { tapTrack } from './tu-di-nut';
 
 let lines: TrackLine[] = [];
 let sig = '';
@@ -16,6 +17,17 @@ const NEAR = 60;
 
 /** Đang theo dõi việc đã nhận: có thì dòng chỉ dẫn chỉ nói chuyện gấp */
 export const hasTrack = () => lines.some((l) => isActive(l.id));
+
+export function initTrack() {
+  const el = $('#viec') as HTMLElement;
+  el.addEventListener('pointerdown', (e) => e.stopPropagation());
+  el.addEventListener('click', (e) => {
+    const row = (e.target as HTMLElement).closest('[data-di]') as HTMLElement | null;
+    if (row) {
+      tapTrack(row.dataset.di!);
+    }
+  });
+}
 
 export function drawTrack() {
   const el = $('#viec') as HTMLElement;
@@ -38,7 +50,7 @@ export function drawTrack() {
     el.innerHTML = lines
       .map((l) => {
         const far = l.way && l.way.zone != world.zone?.id ? ` <small>· ở ${esc(getZone(l.way.zone)!.name)}</small>` : '';
-        return `<div class="${l.xong ? 'xong' : ''}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l6 15-6-4-6 4z"/></svg><p><b>${esc(l.ten)}</b><span>${esc(l.chu)}${far}</span></p><i></i></div>`;
+        return `<div class="${l.xong ? 'xong' : ''}" role="button" data-di="${l.id}" title="Bấm để tự đi tới"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l6 15-6-4-6 4z"/></svg><p><b>${esc(l.ten)}</b><span>${esc(l.chu)}${far}</span></p><i></i></div>`;
       })
       .join('');
   }

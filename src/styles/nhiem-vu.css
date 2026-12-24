@@ -251,6 +251,14 @@ body:not(.touch) #news {
   padding: 4px 8px 5px 6px;
   background: #140f1ecc;
   border-left: 3px solid #a87b42;
+  pointer-events: auto;
+  cursor: pointer;
+}
+#viec > div:hover {
+  background: #2a2036e6;
+}
+.touch #viec > div {
+  min-height: 44px;
 }
 #viec > .xong {
   border-color: #7dff8a;
