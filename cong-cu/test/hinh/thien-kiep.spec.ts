@@ -141,6 +141,8 @@ test('trượt ngưng tụ: bảng ghi rõ mất gì, Esc thì ở lại đài',
   await toDai(page, 'dao');
   await skipTalk(page);
   await center(page);
+  // nút hành động hiện ra rồi phím E mới có việc để làm
+  await expect(page.getByRole('button', { name: 'Ngưng tụ (E)' })).toBeVisible();
   await page.keyboard.press('e');
   await goodPanel(page);
   await page.getByRole('button', { name: 'Ngưng tụ', exact: true }).last().click();
