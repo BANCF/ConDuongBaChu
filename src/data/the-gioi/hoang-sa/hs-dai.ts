@@ -15,7 +15,7 @@ export const HS_DAI: Zone = {
   gates: [{ id: 'nam', x: 550, y: 825, to: 'hs_thanh', at: 'dong' }],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[430, 850]], wait: [2, 5], shy: 110 },
+    { art: 's/18', kind: 'thu', path: [[430, 850]], wait: [2, 5], shy: 110 },
     { art: 's/16', kind: 'thu', path: [[740, 846]], wait: [2, 5], shy: 90 },
     {
       art: 'n/13',

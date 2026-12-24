@@ -21,8 +21,8 @@ export const HC_LOAN: Zone = {
   ],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[620, 170]], wait: [2, 5], shy: 110 },
-    { art: 's/14', kind: 'thu', path: [[1000, 340]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[620, 170]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[1000, 340]], wait: [2, 5], shy: 110 },
     {
       art: 'n/15',
       kind: 'dan',

@@ -20,7 +20,7 @@ export const HS_THANH: Zone = {
   ],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[470, 380]], wait: [2, 5], shy: 110 },
+    { art: 's/18', kind: 'thu', path: [[470, 380]], wait: [2, 5], shy: 110 },
     { art: 's/16', kind: 'thu', path: [[1000, 330]], wait: [2, 5], shy: 90 },
     { art: 's/9', kind: 'thu', path: [[240, 720]], wait: [2, 5], shy: 90 },
     {

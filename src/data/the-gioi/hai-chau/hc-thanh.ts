@@ -387,8 +387,8 @@ export const HC_THANH: Zone = {
       wait: [2, 5],
       shy: 90,
     },
-    { art: 's/14', kind: 'thu', path: [[900, 1036]], wait: [2, 5], shy: 90 },
-    { art: 's/14', kind: 'thu', path: [[400, 1036]], wait: [2, 5], shy: 90 },
+    { art: 's/1', kind: 'thu', path: [[900, 1036]], wait: [2, 5], shy: 90 },
+    { art: 's/1', kind: 'thu', path: [[400, 1036]], wait: [2, 5], shy: 90 },
     {
       art: 's/2',
       kind: 'thu',

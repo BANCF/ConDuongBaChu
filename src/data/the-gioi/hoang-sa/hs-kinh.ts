@@ -15,8 +15,8 @@ export const HS_KINH: Zone = {
   gates: [{ id: 'tay', x: 85, y: 540, to: 'hs_lau', at: 'dong' }],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[560, 480]], wait: [2, 5], shy: 110 },
-    { art: 's/14', kind: 'thu', path: [[960, 740]], wait: [2, 5], shy: 110 },
+    { art: 's/18', kind: 'thu', path: [[560, 480]], wait: [2, 5], shy: 110 },
+    { art: 's/18', kind: 'thu', path: [[960, 740]], wait: [2, 5], shy: 110 },
     {
       art: 's/2',
       kind: 'thu',

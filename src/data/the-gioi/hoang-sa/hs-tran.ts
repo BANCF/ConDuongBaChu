@@ -294,7 +294,7 @@ export const HS_TRAN: Zone = {
       wait: [2, 5],
       shy: 90,
     },
-    { art: 's/14', kind: 'thu', path: [[1210, 330]], wait: [2, 5], shy: 110 },
+    { art: 's/18', kind: 'thu', path: [[1210, 330]], wait: [2, 5], shy: 110 },
   ],
   places: [
     { name: 'Trấn phủ', x: 610, y: 232 },

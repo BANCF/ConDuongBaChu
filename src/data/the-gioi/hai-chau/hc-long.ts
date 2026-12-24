@@ -20,8 +20,8 @@ export const HC_LONG: Zone = {
   ],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[600, 380]], wait: [2, 5], shy: 110 },
-    { art: 's/14', kind: 'thu', path: [[1060, 640]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[600, 380]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[1060, 640]], wait: [2, 5], shy: 110 },
     {
       art: 's/0',
       kind: 'thu',

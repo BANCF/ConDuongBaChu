@@ -19,8 +19,8 @@ export const BT_HO: Zone = {
   ],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[960, 230]], wait: [2, 5], shy: 110 },
-    { art: 's/14', kind: 'thu', path: [[560, 960]], wait: [2, 5], shy: 110 },
+    { art: 's/8', kind: 'thu', path: [[960, 230]], wait: [2, 5], shy: 110 },
+    { art: 's/8', kind: 'thu', path: [[560, 960]], wait: [2, 5], shy: 110 },
     { art: 's/7', kind: 'thu', path: [[180, 640]], wait: [2, 5], shy: 90 },
     {
       art: 'n/13',

@@ -18,8 +18,8 @@ export const HS_COT: Zone = {
   ],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[520, 380]], wait: [2, 5], shy: 110 },
-    { art: 's/14', kind: 'thu', path: [[880, 420]], wait: [2, 5], shy: 110 },
+    { art: 's/18', kind: 'thu', path: [[520, 380]], wait: [2, 5], shy: 110 },
+    { art: 's/18', kind: 'thu', path: [[880, 420]], wait: [2, 5], shy: 110 },
     { art: 's/9', kind: 'thu', path: [[640, 720]], wait: [2, 5], shy: 90 },
     { art: 's/17', kind: 'thu', path: [[1090, 900]], wait: [2, 5], shy: 90 },
     {

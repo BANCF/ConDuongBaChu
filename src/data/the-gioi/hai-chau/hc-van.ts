@@ -30,7 +30,7 @@ export const HC_VAN: Zone = {
   ],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[510, 160]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[510, 160]], wait: [2, 5], shy: 110 },
     {
       art: 's/0',
       kind: 'thu',
@@ -52,7 +52,7 @@ export const HC_VAN: Zone = {
       wait: [2, 5],
       shy: 90,
     },
-    { art: 's/14', kind: 'thu', path: [[1120, 800]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[1120, 800]], wait: [2, 5], shy: 110 },
     {
       art: 'n/15',
       kind: 'dan',

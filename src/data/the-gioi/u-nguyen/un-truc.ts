@@ -75,7 +75,7 @@ export const UN_TRUC: Zone = {
       shy: 90,
     },
     { art: 's/11', kind: 'thu', path: [[620, 240]], wait: [2, 5], shy: 90 },
-    { art: 's/14', kind: 'thu', path: [[120, 200]], wait: [2, 5], shy: 120 },
+    { art: 's/23', kind: 'thu', path: [[120, 200]], wait: [2, 5], shy: 120 },
     {
       art: 'n/3',
       kind: 'dan',

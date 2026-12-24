@@ -20,7 +20,7 @@ export const HS_LAU: Zone = {
   ],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[640, 500]], wait: [2, 5], shy: 110 },
+    { art: 's/18', kind: 'thu', path: [[640, 500]], wait: [2, 5], shy: 110 },
     { art: 's/9', kind: 'thu', path: [[760, 820]], wait: [2, 5], shy: 90 },
     { art: 's/17', kind: 'thu', path: [[1180, 820]], wait: [2, 5], shy: 90 },
     {

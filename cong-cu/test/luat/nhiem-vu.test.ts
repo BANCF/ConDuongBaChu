@@ -303,6 +303,15 @@ describe('nhận, làm, trả', () => {
 });
 
 describe('chỉ đường và người trong khu', () => {
+  it('việc chưa nhận thì chỉ tới người giao, trả xong thì thôi (lỗi cũ: mở trang Nhiệm vụ trước khi nhận việc đầu là văng lỗi)', () => {
+    const giver = getZone('bt_thon')!.npcs.find((n) => n.id == 'hanbatung')!;
+    expect(questWay('bt1')).toEqual({ zone: 'bt_thon', x: giver.x, y: giver.y });
+    prog.nv.done = ['bt1', 'bt2'];
+    prog.nv.active = {};
+    expect(questWay('bt1')).toBeNull();
+    expect(questWay('bt2')).toBeNull();
+  });
+
   it('dòng theo dõi chỉ tới người giao, rồi tới bãi quái, rồi về trả', () => {
     expect(trackLines()[0]).toMatchObject({ id: 'bt1', chu: 'Gặp Hàn Bá Tùng', way: { zone: 'bt_thon' } });
     doQuest('bt1');

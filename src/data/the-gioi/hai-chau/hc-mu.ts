@@ -27,9 +27,9 @@ export const HC_MU: Zone = {
   gates: [{ id: 'tay', x: 85, y: 560, to: 'hc_long', at: 'dong' }],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[560, 540]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[560, 540]], wait: [2, 5], shy: 110 },
     { art: 's/12', kind: 'thu', path: [[400, 300]], wait: [2, 5], shy: 90 },
-    { art: 's/14', kind: 'thu', path: [[1000, 780]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[1000, 780]], wait: [2, 5], shy: 110 },
     {
       art: 'n/15',
       kind: 'dan',

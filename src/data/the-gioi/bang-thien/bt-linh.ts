@@ -30,7 +30,7 @@ export const BT_LINH: Zone = {
       shy: 90,
     },
     { art: 's/7', kind: 'thu', path: [[980, 620]], wait: [2, 5], shy: 90 },
-    { art: 's/14', kind: 'thu', path: [[840, 300]], wait: [2, 5], shy: 110 },
+    { art: 's/8', kind: 'thu', path: [[840, 300]], wait: [2, 5], shy: 110 },
     {
       art: 's/2',
       kind: 'thu',

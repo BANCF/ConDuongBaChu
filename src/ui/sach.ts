@@ -15,6 +15,7 @@ import { forgePage } from './trang-lo-ren';
 import { tradePage } from './trang-da-bao';
 import { questPage } from './trang-nhiem-vu';
 import { beastPage } from './trang-do-giam';
+import { talesPage } from './trang-giang-ho';
 
 export interface BookPage {
   /** tên trên thẻ và trên biển son */
@@ -35,7 +36,7 @@ export interface BookPage {
   open?(): void;
 }
 
-export type PageId = 'nv' | 'tui' | 'vk' | 'cp' | 'viec' | 'giam' | 'tk' | 'ren' | 'db';
+export type PageId = 'nv' | 'tui' | 'vk' | 'cp' | 'viec' | 'giam' | 'gh' | 'tk' | 'ren' | 'db';
 
 const PAGES: Record<PageId, BookPage> = {
   nv: heroPage,
@@ -44,13 +45,14 @@ const PAGES: Record<PageId, BookPage> = {
   cp: artPage,
   viec: questPage,
   giam: beastPage,
+  gh: talesPage,
   tk: libraryPage,
   ren: forgePage,
   db: tradePage,
 };
 /** Ba trang này chỉ mở khi nói chuyện với người giữ */
 const SHOPS: PageId[] = ['tk', 'ren', 'db'];
-const OWN: PageId[] = ['nv', 'tui', 'vk', 'cp', 'viec', 'giam'];
+const OWN: PageId[] = ['nv', 'tui', 'vk', 'cp', 'viec', 'giam', 'gh'];
 const BUTTON: Partial<Record<PageId, string>> = { nv: 'bChar', tui: 'bBag', vk: 'bArts', cp: 'bArts', viec: 'bQuest' };
 
 let open: PageId | null = null;
@@ -74,6 +76,8 @@ function drawTabs() {
       }</button>`;
     })
     .join('');
+  // điện thoại dọc không đủ chỗ cho bảy thẻ, hàng thẻ kéo ngang được: đưa thẻ đang mở vào tầm mắt
+  $('#sachThe .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 /** Vẽ lại hai trang, giữ chỗ cuộn và chỗ đang chọn */

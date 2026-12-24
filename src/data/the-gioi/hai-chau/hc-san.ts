@@ -28,9 +28,9 @@ export const HC_SAN: Zone = {
   ],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[480, 260]], wait: [2, 5], shy: 110 },
-    { art: 's/14', kind: 'thu', path: [[1000, 760]], wait: [2, 5], shy: 110 },
-    { art: 's/14', kind: 'thu', path: [[700, 590]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[480, 260]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[1000, 760]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[700, 590]], wait: [2, 5], shy: 110 },
     {
       art: 's/0',
       kind: 'thu',

@@ -30,8 +30,8 @@ export const BT_DINH: Zone = {
       wait: [2, 5],
       shy: 90,
     },
-    { art: 's/14', kind: 'thu', path: [[680, 240]], wait: [2, 5], shy: 110 },
-    { art: 's/14', kind: 'thu', path: [[980, 780]], wait: [2, 5], shy: 110 },
+    { art: 's/8', kind: 'thu', path: [[680, 240]], wait: [2, 5], shy: 110 },
+    { art: 's/8', kind: 'thu', path: [[980, 780]], wait: [2, 5], shy: 110 },
     { art: 's/2', kind: 'thu', path: [[520, 480]], wait: [2, 5], shy: 90 },
     {
       art: 'n/13',

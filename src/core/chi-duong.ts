@@ -98,11 +98,16 @@ export function questWay(id: string): Way | null {
   if (!q) {
     return null;
   }
+  // chưa nhận thì tới người giao; đã trả xong thì không còn chỗ nào phải tới
+  if (!(id in prog.nv.active)) {
+    return q.giao && !prog.nv.done.includes(id) ? wayToNpc(q.giao) : null;
+  }
   if (isReady(id)) {
     const who = turnInNpc(q);
     return who ? wayToNpc(who) : null;
   }
-  return wayToGoal(q, goalsOf(q)[questStep(id)]);
+  const g = goalsOf(q)[questStep(id)];
+  return g ? wayToGoal(q, g) : null;
 }
 
 /** Việc này lúc này là đi gặp ai */

@@ -51,6 +51,14 @@ const talkLayout = (page: Page) =>
     return out;
   });
 
+test('người mới mở trang Nhiệm vụ trước khi nhận việc đầu tiên: trang hiện đủ, không lỗi', async ({ page }) => {
+  const errors = await openWorld(page, newborn());
+  await page.keyboard.press('KeyT');
+  await expect(page.locator('#sachPhai')).toContainText('Tỉnh giữa gió tuyết');
+  await playFor(page, 300);
+  expect(errors).toEqual([]);
+});
+
 test('máy chậm, bấm liền ba lần trong một khung hình: không câu thoại nào bị nhảy qua', async ({ page }) => {
   await openWorld(page, newborn());
   await near(page, 'hanbatung');

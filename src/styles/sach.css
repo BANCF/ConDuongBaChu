@@ -1511,12 +1511,15 @@
     right: auto;
     display: flex;
     gap: 5px;
-    padding: 0 48px 5px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-right: 48px;
+    padding: 0 0 5px;
     background: #3a2018;
   }
   #sachThe button,
   #sachThe button.on {
-    flex: 1;
+    flex: 1 0 58px;
     width: auto;
     min-height: 46px;
   }

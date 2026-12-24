@@ -19,9 +19,9 @@ export const HC_LOI: Zone = {
   ],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[500, 440]], wait: [2, 5], shy: 110 },
-    { art: 's/14', kind: 'thu', path: [[1080, 720]], wait: [2, 5], shy: 110 },
-    { art: 's/14', kind: 'thu', path: [[620, 380]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[500, 440]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[1080, 720]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[620, 380]], wait: [2, 5], shy: 110 },
     { art: 's/9', kind: 'thu', path: [[260, 580]], wait: [2, 5], shy: 90 },
     {
       art: 'n/13',

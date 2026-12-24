@@ -15,7 +15,7 @@ export const HC_TIEU: Zone = {
   gates: [{ id: 'nam', x: 550, y: 825, to: 'hc_loan', at: 'dong' }],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[430, 850]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[430, 850]], wait: [2, 5], shy: 110 },
     {
       art: 'n/13',
       kind: 'dan',

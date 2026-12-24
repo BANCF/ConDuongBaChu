@@ -116,7 +116,7 @@ def hs_tran():
     D("n/11", (640, 860), (612, 940)); D("n/12", (240, 590), (330, 566)); D("n/7", (960, 280), (870, 360)); D("n/15", (930, 750), (910, 840)); D("n/2", (470, 240), (490, 300))
     D("n/3", (1040, 880), (1060, 896)); D("n/6", (1010, 868)); D("n/10", (534, 664), (556, 700), cho=(4, 8)); D("n/4", (700, 470)); D("n/12", (690, 320), (560, 330)); D("n/7", (370, 790), (420, 700)); D("n/11", (820, 390), (740, 430)); D("n/13", (640, 300), (580, 300))
     k.thu("s/21", (1026, 790), shy=None); k.thu("s/22", (976, 790), shy=None); k.thu("s/21", (1112, 900), shy=None); k.thu("s/3", (470, 860), (500, 870)); k.thu("s/11", (330, 300), (360, 310)); k.thu("s/17", (250, 830), (290, 850))
-    k.thu("s/10", (270, 850), (310, 866)); k.thu("s/12", (860, 560)); k.thu("s/0", (780, 640), (800, 660)); k.thu("s/2", (1210, 700), (1180, 740)); k.thu("s/14", (1210, 330), shy=110)
+    k.thu("s/10", (270, 850), (310, 866)); k.thu("s/12", (860, 560)); k.thu("s/0", (780, 640), (800, 660)); k.thu("s/2", (1210, 700), (1180, 740)); k.thu("s/18", (1210, 330), shy=110)
     for q in [("dinh", "Trấn phủ", "dinh", 610, 232), ("lo_ren", "Lò rèn", "ren", 956, 616), ("tang_kinh", "Tàng Kinh Các", "sach", 420, 282), ("da_bao", "Đa Bảo Các", "bao", 776, 806), ("nha_tro", "Nhà trọ", "tro", 262, 470),
               ("quan_tra", "Quán trà", "tra", 268, 676), ("tuu_lau", "Tửu lầu", "tuu", 498, 808), ("mieu", "Hỏa Thần Miếu", "chua", 960, 214), ("ho", "Nguyệt Đình", "ho", 676, 430), ("cho", "Chợ lều", "cho", 1000, 524),
               ("trai", "Trại đoàn buôn", "trai", 1040, 874), ("thap", "Vọng Sa Tháp", "thap", 800, 250)]:
@@ -171,7 +171,7 @@ def hs_coc():
     k.bai("hat_1", "da", None, 7, 340, 440 - 6, 58, 1); k.bai("hat_2", "da", None, 7, 500, 700 + 60, 56, 1, "ngu"); k.bai("hat_3", "da", None, 7, 900, 680, 62, 2)
     k.bai("la_1", "truc", None, 5, 480, 170 + 10, 54, 1, "canh"); k.bai("la_2", "truc", None, 5, 1190, 920, 54, 2, "canh"); k.bai("la_3", "truc", None, 5, 1180, 350, 48, 2, "canh"); k.bai("la_4", "truc", None, 4, 240, 890, 56, 1, "canh")
     k.bai("lang_1", "da", "xich_lang", 6, 900, 170, 52, 2, "dao"); k.bai("lang_2", "da", "xich_lang", 6, 650, 960 - 6, 48, 2, "ngu"); k.bai("lang_3", "da", "xich_lang", 5, 130, 300, 48, 1, "dao"); k.bai("vuong", "da", "hat_vuong", 1, 1130, 680, 32, 2, "canh", 40)
-    k.thu("s/14", (600, 430), shy=110); k.thu("s/9", (330, 760)); k.thu("s/16", (980, 460)); k.thu("s/9", (1050, 330)); k.thu("s/2", (520, 330), (560, 350))
+    k.thu("s/18", (600, 430), shy=110); k.thu("s/9", (330, 760)); k.thu("s/16", (980, 460)); k.thu("s/9", (1050, 330)); k.thu("s/2", (520, 330), (560, 350))
     k.dan("n/11", (1130, 500), (1100, 480)); k.dan("n/3", (1170, 498)); k.dan("n/13", (200, 516), (200, 556)); k.dan("n/7", (460, 526), (540, 540))
     k.tinh_nuoc(); k.tinh_duong(1.2)
     kd = lambda x, y: all(math.hypot(b["x"] - x, b["y"] - y) > b["r"] + 8 for b in k.bay)
@@ -245,7 +245,7 @@ def hs_thanh():
     k.bai("den_1", "den", None, 6, 460, 320 - 100, 46, 3, "dao"); k.bai("den_2", "den", None, 6, 760, 300, 40, 3, "ngu"); k.bai("den_3", "den", None, 6, 560, 780, 46, 3, "dao"); k.bai("den_4", "den", None, 6, 880, 790, 44, 3, "ngu")
     k.bai("thi_1", "truc", "sa_thi", 5, 350, 540, 38, 3, "dao"); k.bai("thi_2", "truc", "sa_thi", 5, 1060, 620, 40, 3, "dao"); k.bai("thi_3", "truc", "sa_thi", 5, 1020, 180, 44, 3, "dao")
     k.bai("ve_1", "truc", "thach_ve", 2, 560, 640, 36, 3, "canh", 25); k.bai("ve_2", "truc", "thach_ve", 2, 244, 316, 34, 3, "canh", 25); k.bai("ve_3", "truc", "thach_ve", 2, 1190, 640, 30, 3, "canh", 25)
-    k.thu("s/14", (470, 380), shy=110); k.thu("s/16", (1000, 330)); k.thu("s/9", (240, 720)); k.dan("n/7", (240, 632), (256, 650)); k.dan("n/13", (160, 470), (200, 440))
+    k.thu("s/18", (470, 380), shy=110); k.thu("s/16", (1000, 330)); k.thu("s/9", (240, 720)); k.dan("n/7", (240, 632), (256, 650)); k.dan("n/13", (160, 470), (200, 440))
     k.tinh_nuoc(); k.tinh_duong(0.5)
     kd = lambda x, y: all(math.hypot(b["x"] - x, b["y"] - y) > b["r"] + 8 for b in k.bay)
     k.rai([("column_cat", 3), ("ruins_cat", 1.4), ("boulder_cat", 2), ("cairn_cat", 1.6), ("statue_cat", 0.7), ("twall_cat", 1.6), ("thorn", 2), (XR, 1.2), ("snag", 1.2), ("skull", 1), ("bones", 1), ("grave", 0.8), ("vwine", 0.8)], 128, 38, 8, kd)
@@ -285,7 +285,7 @@ def hs_dai():
                     ("lamp", 490, 768), ("lamp", 610, 768), ("vsign", 470, 830), ("cot_da", 330, 800), ("cot_da", 770, 800), ("cot_da_to", 262, 852), ("cot_da_to", 846, 852), ("cot_da_nho", 322, 846), ("spike_cat", 400, 836), ("spike_cat", 700, 838),
                     ("cot_da_nho", 776, 846), ("vtent", 700, 790), ("vcamp", 664, 806), ("boulder_cat", 420, 792), ("thorn", 366, 826), ("column_cat", 300, 356), ("column_cat", 802, 356), ("column_cat", 306, 486), ("column_cat", 796, 486)]:
         k.dat(f, x, y, fx=x > 550)
-    k.thu("s/14", (430, 850), shy=110); k.thu("s/16", (740, 846)); k.dan("n/13", (520, 836), (590, 836))
+    k.thu("s/18", (430, 850), shy=110); k.thu("s/16", (740, 846)); k.dan("n/13", (520, 836), (590, 836))
     k.tinh_nuoc(); k.tinh_duong(0.3)
     k.lop_nen(); k.manh(["#7a3828", "#6b3024"], 0.6, "n2", dam=0.5); k.ve_duong()
     # chim lửa tám cánh khắc trên sân
@@ -326,7 +326,7 @@ def hs_thach():
     k.bai("lang_1", "da", "xich_lang", 6, 400, 700, 48, 2, "dao"); k.bai("lang_2", "da", "xich_lang", 6, 840, 230 - 30, 44, 2, "ngu"); k.bai("lang_3", "da", "xich_lang", 5, 1080, 740, 44, 2, "dao")
     k.bai("yeu_1", "den", "sa_yeu", 6, 620, 640 - 30, 40, 2, "ngu"); k.bai("yeu_2", "den", "sa_yeu", 6, 960, 640, 46, 2, "dao"); k.bai("yeu_3", "den", "sa_yeu", 6, 150, 520, 44, 2, "dao")
     k.bai("hat_1", "da", None, 6, 250, 840, 52, 2, "dao"); k.bai("hat_2", "da", None, 5, 1080, 440, 40, 2, "dao"); k.bai("la_1", "truc", None, 3, 340, 400, 36, 2, "canh"); k.bai("la_2", "truc", None, 3, 560, 900 - 10, 34, 2, "canh")
-    k.thu("s/14", (680, 300), shy=110); k.thu("s/16", (220, 720)); k.thu("s/9", (860, 700)); k.dan("n/11", (300, 170), (330, 200))
+    k.thu("s/18", (680, 300), shy=110); k.thu("s/16", (220, 720)); k.thu("s/9", (860, 700)); k.dan("n/11", (300, 170), (330, 200))
     k.tinh_nuoc(); k.tinh_duong(1.3)
     kd = lambda x, y: all(math.hypot(b["x"] - x, b["y"] - y) > b["r"] + 30 for b in k.bay)
     k.rai([("cot_da", 6), ("cot_da_nho", 5), ("boulder_cat", 2.6), ("cairn_cat", 2), ("scholar_cat", 2), ("spike_cat", 1.4), ("thorn", 2), (XR, 1.6), ("xuong_rong_hoa", 0.6), ("bones", 0.8)], 168, 36, 9, kd)

@@ -26,7 +26,7 @@ export const HS_HIEP: Zone = {
   npcs: [],
   folk: [
     { art: 's/9', kind: 'thu', path: [[180, 600]], wait: [2, 5], shy: 90 },
-    { art: 's/14', kind: 'thu', path: [[900, 460]], wait: [2, 5], shy: 110 },
+    { art: 's/18', kind: 'thu', path: [[900, 460]], wait: [2, 5], shy: 110 },
     { art: 's/16', kind: 'thu', path: [[560, 640]], wait: [2, 5], shy: 90 },
     {
       art: 'n/13',

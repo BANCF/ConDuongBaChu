@@ -22,7 +22,7 @@ export const HC_DAO: Zone = {
   ],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[560, 270]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[560, 270]], wait: [2, 5], shy: 110 },
     { art: 's/16', kind: 'thu', path: [[900, 700]], wait: [2, 5], shy: 90 },
     {
       art: 'n/15',

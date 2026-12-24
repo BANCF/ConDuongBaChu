@@ -337,7 +337,7 @@ export const HS_KIM: Zone = {
       wait: [2, 5],
       shy: 90,
     },
-    { art: 's/14', kind: 'thu', path: [[1370, 300]], wait: [2, 5], shy: 90 },
+    { art: 's/18', kind: 'thu', path: [[1370, 300]], wait: [2, 5], shy: 90 },
     {
       art: 's/2',
       kind: 'thu',

@@ -154,7 +154,7 @@ def hc_thon():
     D("n/8", (620, 590), (690, 566), (660, 530), cho=(0.2, 0.6), kind="tre"); D("n/9", (700, 590), (600, 600), (640, 560), cho=(0.2, 0.6), kind="tre"); D("n/8", (520, 770), (600, 774), (560, 762), cho=(0.2, 0.8), kind="tre")
     D("n/12", (420, 530), (540, 540)); D("n/6", (640, 320), (640, 440)); D("n/2", (400, 420), (420, 300)); D("n/4", (880, 310), (900, 400)); D("n/13", (1160, 480), (1160, 524)); D("n/13", (1220, 526), (1220, 478)); D("n/7", (1000, 510), (1100, 500), (900, 516))
     D("n/10", (300, 560), (256, 650)); D("n/3", (1040, 620), (1040, 720)); D("n/12", (640, 270), (560, 270)); D("n/0", (610, 430)); D("n/15", (300, 760), (380, 748)); D("n/2", (470, 690)); D("n/11", (960, 470)); D("n/7", (1108, 760), (1080, 756)); D("n/3", (400, 300), (430, 270)); D("n/4", (960, 220)); D("n/13", (1110, 340)); D("n/6", (820, 750), (720, 756))
-    k.thu("s/10", (300, 510), (330, 520)); k.thu("s/12", (546, 460)); k.thu("s/0", (850, 690), (870, 704)); k.thu("s/3", (450, 700), (430, 704)); k.thu("s/11", (780, 260), (800, 280)); k.thu("s/17", (1130, 650), (1160, 640)); k.thu("s/2", (1200, 640), (1190, 680)); k.thu("s/14", (180, 170), shy=110); k.thu("s/12", (900, 760), (930, 750))
+    k.thu("s/10", (300, 510), (330, 520)); k.thu("s/12", (546, 460)); k.thu("s/0", (850, 690), (870, 704)); k.thu("s/3", (450, 700), (430, 704)); k.thu("s/11", (780, 260), (800, 280)); k.thu("s/17", (1130, 650), (1160, 640)); k.thu("s/2", (1200, 640), (1190, 680)); k.thu("s/1", (180, 170), shy=110); k.thu("s/12", (900, 760), (930, 750))
     for q in [("tu", "Hải Thần Từ", "chua", 960, 190), ("dinh", "Đình làng", "dinh", 640, 206), ("lo_ren", "Lò rèn", "ren", 316, 640), ("tang_kinh", "Tàng Kinh Các", "sach", 454, 236), ("da_bao", "Đa Bảo Các", "bao", 818, 452), ("nha_tro", "Nhà trọ", "tro", 520, 408),
               ("quan_tra", "Quán trà", "tra", 1006, 424), ("tuu_quan", "Tam Nương tửu quán", "tuu", 760, 664), ("cho_ca", "Chợ cá", "cho", 600, 716), ("san_khau", "Sân khấu", "hat", 470, 640), ("xuong", "Xưởng thuyền", "xuong", 1130, 690), ("hai_dang", "Vọng Triều Đăng", "thap", 210, 246), ("ben", "Bến lớn", "ben", 640, 850)]:
         k.noi_chon(*q)
@@ -204,7 +204,7 @@ def hc_van():
     k.bai("tru_1", "da", None, 7, 420, 284, 46, 1, "dao"); k.bai("tru_2", "da", None, 6, 566, 236, 40, 1, "ngu"); k.bai("tru_3", "da", None, 7, 730, 596, 46, 1, "dao"); k.bai("tru_4", "da", None, 6, 590, 650, 38, 2, "ngu"); k.bai("tru_5", "da", None, 6, 400, 900, 44, 2, "dao")
     k.bai("chuong_1", "den", None, 5, 880, 310, 44, 2, "dao"); k.bai("chuong_2", "den", None, 6, 1050, 250, 44, 2, "ngu"); k.bai("chuong_3", "den", None, 6, 1050, 830, 44, 2, "dao"); k.bai("chuong_4", "den", None, 5, 540, 906, 40, 2, "dao"); k.bai("chuong_5", "den", None, 5, 280, 630, 36, 1, "dao")
     k.bai("tru_6", "da", None, 5, 1128, 656, 32, 2, "ngu"); k.bai("vuong", "den", "chuong_vuong", 1, 900, 850, 34, 2, "canh", 40)
-    k.thu("s/14", (510, 160), shy=110); k.thu("s/0", (660, 670), (690, 660)); k.thu("s/12", (260, 500)); k.thu("s/2", (980, 330), (1010, 340)); k.thu("s/14", (1120, 800), shy=110)
+    k.thu("s/1", (510, 160), shy=110); k.thu("s/0", (660, 670), (690, 660)); k.thu("s/12", (260, 500)); k.thu("s/2", (980, 330), (1010, 340)); k.thu("s/1", (1120, 800), shy=110)
     k.dan("n/15", (190, 740), (190, 820)); k.dan("n/3", (350, 560), (440, 560)); k.dan("n/13", (220, 516), (220, 560)); k.dan("n/7", (900, 560), (1000, 560)); k.dan("n/11", (1200, 516))
     k.tinh_nuoc(); k.tinh_duong(0.8)
     ven_ho(k, 52, 40)
@@ -244,7 +244,7 @@ def hc_loan():
     k.bai("thi_1", "truc", None, 6, 390, 370, 40, 3, "dao"); k.bai("thi_2", "truc", None, 6, 760, 460, 40, 3, "ngu"); k.bai("thi_3", "truc", None, 6, 1020, 380, 40, 3, "dao"); k.bai("thi_4", "truc", None, 6, 560, 510, 40, 3, "dao"); k.bai("thi_5", "truc", None, 6, 730, 270, 40, 3, "ngu")
     k.bai("chuong_1", "den", None, 5, 260, 540, 34, 3, "dao"); k.bai("chuong_2", "den", None, 5, 1130, 650, 40, 3, "dao"); k.bai("chuong_3", "den", None, 5, 860, 506, 34, 3, "dao")
     k.bai("kinh_1", "den", "thuy_kinh", 5, 460, 220, 40, 3, "canh"); k.bai("kinh_2", "den", "thuy_kinh", 5, 940, 260, 38, 3, "canh"); k.bai("kinh_3", "den", "thuy_kinh", 4, 1160, 190, 38, 3, "canh"); k.bai("kinh_4", "den", "thuy_kinh", 4, 220, 172, 34, 3, "canh")
-    k.thu("s/14", (620, 170), shy=110); k.thu("s/14", (1000, 340), shy=110); k.dan("n/15", (700, 700), (700, 780)); k.dan("n/13", (180, 400), (180, 446)); k.dan("n/7", (276, 366), (290, 380))
+    k.thu("s/1", (620, 170), shy=110); k.thu("s/1", (1000, 340), shy=110); k.dan("n/15", (700, 700), (700, 780)); k.dan("n/13", (180, 400), (180, 446)); k.dan("n/7", (276, 366), (290, 380))
     k.tinh_nuoc(); k.tinh_duong(0.8)
     kd = lambda x, y: all(math.hypot(b["x"] - x, b["y"] - y) > b["r"] + 8 for b in k.bay)
     ven_ho(k, 36, 42, ("reed", "scholar_bien", "san_ho", TIM, "bones"))
@@ -293,7 +293,7 @@ def hc_tieu():
                     ("san_ho", 380, 852), (VANG, 736, 850), ("luoi", 420, 812), ("vbarrel", 690, 812), ("xac_thuyen", 330, 848), ("vtent", 740, 822)]:
         k.dat(f, x, y, fx=x > 550, light=f == "lamp")
     thuyen(k, ("xac_thuyen_hai", 150, 640), ("xac_thuyen", 960, 700, 1), ("thuyen", 640, 740), ("xac_thuyen", 180, 240, 1), ("xac_thuyen_hai", 940, 260), ("thuyen_buom", 900, 520, 1))
-    k.thu("s/14", (430, 850), shy=110); k.dan("n/13", (520, 836), (590, 836)); k.dan("n/15", (640, 826))
+    k.thu("s/1", (430, 850), shy=110); k.dan("n/13", (520, 836), (590, 836)); k.dan("n/15", (640, 826))
     k.tinh_nuoc(); k.tinh_duong(0.3)
     k.rai([("boulder_den", 2), ("spike_den", 1.6), ("scholar_bien", 2), ("san_ho", 1), (TIM, 1), (VANG, 1)], 60, 34, 8, lambda x, y: math.hypot((x - 550) / 246, (y - 415) / 214) > 1.0, nuoc=12)
     k.lop_nen(1.5, 0.12); k.manh(["#46605e", "#3e5654"], 0.58, "n2", dam=0.6); k.ve_duong()
@@ -368,7 +368,7 @@ def hc_dao():
     k.bai("nham_1", "truc", "dung_nham", 4, 500, 350, 36, 3, "canh"); k.bai("nham_2", "truc", "dung_nham", 4, 840, 740, 40, 3, "canh"); k.bai("nham_3", "truc", "dung_nham", 4, 580, 720, 36, 3, "canh"); k.bai("nham_4", "truc", "dung_nham", 3, 940, 526, 32, 3, "canh")
     k.bai("ho_1", "da", "hoa_ho", 6, 340, 454, 42, 3, "dao"); k.bai("ho_2", "da", "hoa_ho", 6, 850, 370, 42, 3, "dao"); k.bai("ho_3", "da", "hoa_ho", 6, 460, 820, 42, 3, "dao"); k.bai("ho_4", "da", "hoa_ho", 6, 1020, 620, 40, 3, "ngu"); k.bai("ho_5", "da", "hoa_ho", 5, 210, 610, 38, 3, "dao")
     k.bai("tru_1", "da", None, 5, 720, 780, 36, 3, "dao"); k.bai("chuong_1", "den", None, 5, 1000, 414, 34, 3, "dao"); k.bai("chuong_2", "den", None, 5, 160, 506, 34, 3, "dao")
-    k.thu("s/14", (560, 270), shy=110); k.thu("s/16", (900, 700)); k.dan("n/15", (600, 130), (600, 200)); k.dan("n/11", (506, 300), (480, 310))
+    k.thu("s/1", (560, 270), shy=110); k.thu("s/16", (900, 700)); k.dan("n/15", (600, 130), (600, 200)); k.dan("n/11", (506, 300), (480, 310))
     k.tinh_nuoc()
     # tách biển và dung nham: dung nham là phần nước nằm trong lòng đảo
     f = np.full((k.H, k.W), 1e9, np.float32)

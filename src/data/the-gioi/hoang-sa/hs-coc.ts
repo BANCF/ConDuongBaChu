@@ -22,7 +22,7 @@ export const HS_COC: Zone = {
   ],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[600, 430]], wait: [2, 5], shy: 110 },
+    { art: 's/18', kind: 'thu', path: [[600, 430]], wait: [2, 5], shy: 110 },
     { art: 's/9', kind: 'thu', path: [[330, 760]], wait: [2, 5], shy: 90 },
     { art: 's/16', kind: 'thu', path: [[980, 460]], wait: [2, 5], shy: 90 },
     { art: 's/9', kind: 'thu', path: [[1050, 330]], wait: [2, 5], shy: 90 },

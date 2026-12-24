@@ -16,8 +16,8 @@ export const BT_PHE: Zone = {
   gates: [{ id: 'tay', x: 85, y: 560, to: 'bt_dinh', at: 'dong' }],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[560, 440]], wait: [2, 5], shy: 110 },
-    { art: 's/14', kind: 'thu', path: [[940, 730]], wait: [2, 5], shy: 110 },
+    { art: 's/8', kind: 'thu', path: [[560, 440]], wait: [2, 5], shy: 110 },
+    { art: 's/8', kind: 'thu', path: [[940, 730]], wait: [2, 5], shy: 110 },
     { art: 's/15', kind: 'thu', path: [[400, 580]], wait: [2, 5], shy: 90 },
     {
       art: 'n/13',

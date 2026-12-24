@@ -320,7 +320,7 @@ export const HC_THON: Zone = {
       wait: [2, 5],
       shy: 90,
     },
-    { art: 's/14', kind: 'thu', path: [[180, 170]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[180, 170]], wait: [2, 5], shy: 110 },
     {
       art: 's/12',
       kind: 'thu',

@@ -7,11 +7,13 @@ import { chuLinhThach } from '../core/gia';
 import { prog } from '../core/progress';
 import { build, game } from '../core/state';
 import { isCross, nearTran, tranKnown, travelCost, travelDeny, travelTo } from '../core/truyen-tong';
+import { wildName } from '../core/giang-ho';
 import { walkDeny, walkToZone } from '../core/tu-di';
 import { currentRegion, getZone, world, zonesOfLand } from '../core/world';
 import { REGIONS } from '../data/regions';
 import { HIEM_DIA, LAND_ART, LAND_CORNER, LAND_SPOTS, LAND_ZOOM, WORLD_ART, WORLD_SPOTS } from '../data/the-gioi/ban-do';
 import { CONTINENTS } from '../data/the-gioi/dai-luc';
+import { TEN_DAT } from '../data/the-luc';
 import { NPCS, type NpcJob } from '../data/the-gioi/nguoi';
 import { QUAI } from '../data/quai';
 import type { RegionId, TerrainTrap, Zone, ZoneId } from '../types';
@@ -157,8 +159,10 @@ export function renderWorldMap(force = false): void {
       const at = getZone(here)!.region === r;
       return `<button type="button" class="tg-ten${at ? ' day' : ''}" data-luc="${r}" style="${pct(LAND_SPOTS[r], WORLD_ART)}">${shortName(r)}<em>${at ? 'Bạn đang ở đây' : 'Bấm để xem gần'}</em></button>`;
     });
-    const wild = `<p class="tg-ten hoang" style="${pct(HIEM_DIA, WORLD_ART)}">Hiểm Địa Tứ Lục<em>Chưa có đường vào</em></p>`;
-    art.innerHTML = `<img src="${assetUrl('hinh/the-gioi.webp')}" alt="">${names.join('')}${wild}`;
+    const [n, now] = wildName();
+    const wild = `<p class="tg-ten hoang" style="${pct(HIEM_DIA, WORLD_ART)}">${n}<em>${now}</em></p>`;
+    const marks = TEN_DAT.map((d) => `<span class="tg-dat" style="${pct(d.at, WORLD_ART)}">${d.n}</span>`);
+    art.innerHTML = `<img src="${assetUrl('hinh/the-gioi.webp')}" alt="">${marks.join('')}${names.join('')}${wild}`;
     info.innerHTML = `<h3>Việt Long Tinh</h3><p class="tg-luc">Bốn đại lục quanh Hiểm Địa Tứ Lục</p>${landRows()}`;
     return;
   }

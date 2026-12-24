@@ -23,7 +23,15 @@ import { initTrack } from './viec-hud';
 import { closeSignpost, findSignpostAt, isSignpostOpen, openSignpost } from './signpost';
 
 /** Phím mở thẳng từng trang của cuốn sách (T31) */
-const BOOK_KEYS: Record<string, PageId> = { KeyC: 'nv', KeyB: 'tui', KeyL: 'vk', KeyP: 'cp', KeyT: 'viec', KeyU: 'giam' };
+const BOOK_KEYS: Record<string, PageId> = {
+  KeyC: 'nv',
+  KeyB: 'tui',
+  KeyL: 'vk',
+  KeyP: 'cp',
+  KeyT: 'viec',
+  KeyU: 'giam',
+  KeyO: 'gh',
+};
 
 const TAP_MS = 250;
 const TAP_PX = 10;

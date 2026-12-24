@@ -18,7 +18,7 @@ export const HS_THACH: Zone = {
   ],
   npcs: [],
   folk: [
-    { art: 's/14', kind: 'thu', path: [[680, 300]], wait: [2, 5], shy: 110 },
+    { art: 's/18', kind: 'thu', path: [[680, 300]], wait: [2, 5], shy: 110 },
     { art: 's/16', kind: 'thu', path: [[220, 720]], wait: [2, 5], shy: 90 },
     { art: 's/9', kind: 'thu', path: [[860, 700]], wait: [2, 5], shy: 90 },
     {
