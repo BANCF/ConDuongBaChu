@@ -23,7 +23,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T06 | Khu nối nhau, cổng, bãi quái, bản đồ nhỏ | T01 | [24](24-viec-T06-khu-va-cong.md) | Xong |
 | T20 | Map sống động, khung hình xa hơn, bản đồ nhỏ và lớn có chấm người, quái | T06 | [30](30-viec-T20-map-song-dong.md) | Xong |
 | T22 | Bảng nhân vật (phím C), gom nút vào Cài đặt, tên cảnh giới theo đại đạo, lưu số quái hạ trong thế giới | T15 đợt 1 | [31](31-viec-T22-bang-nhan-vat.md) | Xong |
-| T13 | Ngoại hình: nam nữ, dáng, màu tóc, áo, da; bản thể Yêu tu | T06, T13A được duyệt | [29](29-viec-T13-ngoai-hinh.md), phần B | Chưa làm |
+| T13 | Ngoại hình: nam nữ, dáng, màu tóc, áo, da; bản thể Yêu tu | T06, T13A được duyệt | [29](29-viec-T13-ngoai-hinh.md), phần B | Chờ duyệt |
 | T07 | Nhân vật phụ và hộp thoại, xưng hô theo giới tính | T20, T13 | [25](25-viec-T07-nhan-vat-phu.md) | Chờ duyệt |
 | T02 | Tu vi từ quái theo chênh lệch cảnh giới, linh khí và ngồi thiền (phím V), ba mạch lớn bằng Yêu đan, Tinh huyết, Yêu hồn (bỏ điểm đạo, thầy chốt 23/12/2026) | T22 | [11](11-viec-T02-tu-vi-canh-gioi.md) | Xong (thầy thử 24/12/2026) |
 | T23 | Hiệu ứng chiêu đẹp hơn: lớp sáng, vòng phù văn, hình theo hệ, chế độ Gọn cho máy yếu | | [33](33-tinh-nang-bo-sung.md) mục 1 | Chờ duyệt |

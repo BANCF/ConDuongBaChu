@@ -104,6 +104,7 @@ test.describe('ngoại hình trong game', () => {
     await page.screenshot({ path: info.outputPath('mac-do.png') });
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
+    await page.getByRole('tab', { name: 'Hình, tiếng' }).click();
     await page.locator('[data-tc="mac"][data-v="tat"]').scrollIntoViewIfNeeded();
     await page.locator('[data-tc="mac"][data-v="tat"]').click();
     await page.keyboard.press('Escape');

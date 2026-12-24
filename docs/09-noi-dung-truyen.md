@@ -43,7 +43,7 @@ Cột "Nguồn" dùng ba chữ:
 
 Ảnh thử ở gói T13 cho thầy xem trước. `anh_ve` và `nu_tuong` xếp giới theo ảnh thử, thầy thấy sai thì đổi.
 
-**Bản thể của Yêu tu** (theo [00](00-thiet-ke-tong-the.md); tên hiện: Tự đặt). Chọn lúc tạo, không đổi được. Bản thể quyết định yêu hình lúc hóa hình. Bộ chiêu riêng cho từng bản thể làm ở việc T19, trước đó cả năm dùng chung chiêu Yêu tu hiện có.
+**Bản thể của Yêu tu** (theo [00](00-thiet-ke-tong-the.md); tên hiện: Tự đặt). Chọn lúc tạo, không đổi được. Bản thể quyết định yêu hình lúc hóa hình. Từ T13 chọn được ba bản thể đầu ở màn tạo nhân vật. Bộ chiêu riêng cho từng bản thể làm ở việc T19, trước đó dùng chung chiêu Yêu tu hiện có.
 
 | Mã | Tên hiện | Yêu hình | Mở |
 | --- | --- | --- | --- |

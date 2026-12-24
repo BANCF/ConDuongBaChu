@@ -106,6 +106,16 @@ interface Build {
 - Ba cỡ màn hình của [03](03-chuan-giao-dien.md) phải vừa. Không vừa một màn thì chia hai bước: "Căn cơ" (đại lục, xuất thân, đại đạo, linh căn) và "Ngoại hình", có nút quay lại.
 - Màn chọn ô lưu hiện thêm hình nhỏ của nhân vật trong mỗi ô.
 
+### Đã làm thế nào (24/12/2026)
+
+- **Ghép lúc chạy, một tấm hình cho mỗi nhân vật.** `cong-cu/hinh/xuat_than.py` xuất mỗi dáng một file 64 × 64 mỗi khung, nửa dưới là mặt nạ chia nhóm: tóc, áo, áo phụ, da mặt, giày, bàn tay, đai, váy lót. `src/render/ngoai-hinh.ts` đổi màu từng nhóm, đặt vũ khí bằng phép xoay giống hệt công cụ Python, rồi thêm mũ, vai giáp, ngọc bội, túi, mặt nạ. `src/render/than-nhan-vat.ts` ghép lại khi đổi đồ hay đổi màu, đưa cho Phaser thành texture `n`; khung tên `h/<ô cầm>/<hướng>/<khung>`, ô cầm 0 là tay không, 1 và 2 là hai vũ khí.
+- **Đồ mặc hiện lên người:** bảng `WEAR` ở `src/data/ngoai-hinh.ts`, khóa là trường `look` của món. Áo nhuộm cả bộ và viền, giáp có vai lông sói, giày và đai nhuộm nhóm của mình, hộ oản là vòng quanh cổ tay, quyền sáo nhuộm bàn tay, vũ khí lấy đúng hình của món đang cầm. Trấn Yêu Tháp, U Minh Nhãn, Tụ Linh Đăng, Trấn Hồn Linh không đeo trên người nên không hiện. Ảnh vệ, cầm nữ, tuyết nữ giấu tay nên không thấy hộ oản và quyền sáo.
+- **Thêm món mới:** đặt `look`, thêm một dòng vào `WEAR`; cần hình rời thì vẽ trong `do_mac.py` rồi chạy `xuat_than.py`. Bài `luat/ngoai-hinh` bắt món nào thiếu.
+- **Tùy chọn** "Đồ mặc hiện trên người" trong Cài đặt: Đủ bộ, Ẩn mũ, Chỉ vũ khí (thấy đúng màu áo đã chọn lúc tạo).
+- **Khác với dự kiến ở trên:** nạp cả bảy dáng lúc mở game vì tổng chỉ khoảng 370 KB, đỡ phải chờ khi có người chơi khác; không cần file `xem.png` vì ảnh ở màn tạo cũng ghép lúc chạy; yêu thân người hổ, người rắn nằm trong `atlas.png` (`y/ho`, `y/xa`); màn tạo giữ một trang cuộn, không chia hai bước.
+- Nhân vật cũ: khung ghép lệch atlas cũ nhiều nhất 4 điểm ảnh; riêng Ma tu và Yêu tu cũ thì vũ khí giờ giữ màu thật, trước bị nhuộm theo áo.
+- Atlas giảm từ 2,6 MB xuống 2,2 MB, còn 971 khung.
+
 ### Nghiệm thu phần B
 
 - [ ] Tạo nhân vật nữ, mỗi dáng một lần, vào thế giới: thấy đúng dáng, đúng màu ở 3 hướng, khi chạy, đánh, ngã. Ảnh chụp ở 3 cỡ màn hình.
