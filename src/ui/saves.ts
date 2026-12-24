@@ -118,6 +118,14 @@ function focusTargetButton(target?: FocusTarget | null) {
   (exact ?? fallback)?.focus();
 }
 
+/** Hộp thoại vừa đóng: trả tiêu điểm về nút đã mở nó. Trình duyệt báo đóng trễ một nhịp, người dùng đã sang nút khác thì thôi. */
+function returnFocus(target: FocusTarget) {
+  const at = document.activeElement;
+  if (!at || at === document.body || at.closest('dialog')) {
+    focusTargetButton(target);
+  }
+}
+
 function currentFocusTarget(): FocusTarget | null {
   const active = document.activeElement as HTMLElement | null;
   const btn = active?.closest('#slotList button[data-act]') as HTMLElement | null;
@@ -377,7 +385,7 @@ function handleAction(slot: SlotId, act: string) {
         setNotice({ text: `Đã xóa ô lưu ${slot}.`, kind: 'info' });
         renderSaves({ slot, act: 'play' });
       },
-      () => focusTargetButton({ slot, act: 'delete' }),
+      () => returnFocus({ slot, act: 'delete' }),
     );
     return;
   }
@@ -433,7 +441,7 @@ function handleAction(slot: SlotId, act: string) {
         setNotice({ text: `Ô lưu ${slot} đã sẵn sàng tạo nhân vật mới.`, kind: 'info' });
         renderSaves({ slot, act: 'play' });
       },
-      () => focusTargetButton({ slot, act: 'reset-corrupt' }),
+      () => returnFocus({ slot, act: 'reset-corrupt' }),
     );
     return;
   }
@@ -506,7 +514,7 @@ async function handleImportFile(file: File) {
     'Ghi đè ô lưu',
     'Giữ ô cũ',
     commitImport,
-    () => focusTargetButton({ slot, act: 'import' }),
+    () => returnFocus({ slot, act: 'import' }),
   );
 }
 

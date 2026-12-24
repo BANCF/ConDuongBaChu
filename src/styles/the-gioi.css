@@ -99,14 +99,24 @@
   color: #f2c9a8;
   font-size: clamp(14px, 2.4cqw, 22px);
 }
-/* tranh nhỏ (điện thoại dọc): năm tên nằm sát nhau, chỉ giữ dòng nhỏ của nơi đang đứng */
+/* tranh nhỏ (điện thoại dọc): năm tên nằm sát nhau, cất dòng nhỏ; nơi đang đứng thì tô vàng và có dấu ▾ */
 @container (max-width: 520px) {
-  .tg-ten:not(.day) em {
+  .tg-ten em {
     display: none;
   }
+  .tg-ten.day {
+    color: #ffd84a;
+  }
+  .tg-ten.day::before {
+    content: '▾ ';
+  }
   .tg-ten.hoang {
-    padding: 6px 4px;
+    justify-items: center;
+    width: 5.6em;
+    padding: 6px 0;
     font-size: 13px;
+    white-space: normal;
+    text-align: center;
   }
 }
 /* tên đất trong truyện trên tranh lớn (T38): chỉ để đọc, không bấm; tranh nhỏ thì cất đi cho khỏi chồng chữ */

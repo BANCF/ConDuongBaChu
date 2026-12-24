@@ -121,18 +121,24 @@ for (const s of SCREENS)
       await expect(page.locator('.tg-ten.hoang')).toContainText('Bạn đang ở đây');
       await playFor(page, 200);
       await page.screenshot({ path: info.outputPath(`ca-${s.name}.png`) });
-      const clash = await page.evaluate(() => {
-        const box = [...document.querySelectorAll<HTMLElement>('.tg-dat, .tg-ten')].flatMap((e) => {
-          const r = document.createRange();
-          r.selectNodeContents(e);
-          const q = r.getBoundingClientRect();
-          return q.width ? [{ n: e.textContent, l: q.left, r: q.right, t: q.top, b: q.bottom }] : [];
+      const clashes = () =>
+        page.evaluate(() => {
+          const box = [...document.querySelectorAll<HTMLElement>('.tg-dat, .tg-ten')].flatMap((e) => {
+            const r = document.createRange();
+            r.selectNodeContents(e);
+            const q = r.getBoundingClientRect();
+            return q.width ? [{ n: e.textContent, l: q.left, r: q.right, t: q.top, b: q.bottom }] : [];
+          });
+          return box.flatMap((a, i) =>
+            box.slice(i + 1).flatMap((b) => (a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b ? [`${a.n} đè ${b.n}`] : [])),
+          );
         });
-        return box.flatMap((a, i) =>
-          box.slice(i + 1).flatMap((b) => (a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b ? [`${a.n} đè ${b.n}`] : [])),
-        );
-      });
-      expect(clash).toEqual([]);
+      expect(await clashes()).toEqual([]);
+      // máy thiếu phông của game thì chữ rộng hơn: vẫn không được chạm nhau
+      await page.addStyleTag({ content: '.tg-dat, .tg-ten { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
+      await playFor(page, 100);
+      await page.screenshot({ path: info.outputPath(`ca-phong-rong-${s.name}.png`) });
+      expect(await clashes()).toEqual([]);
       expect(errors).toEqual([]);
     });
   });
