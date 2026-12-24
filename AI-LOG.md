@@ -52,3 +52,4 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 24/12/2026 | Claude Opus 5.6 | O03: phần mã cho bản thử kín, sổ tay phát hành, trang riêng tư (nháp), xóa tài khoản; tên không đè nhau (T30) | chờ thầy Bằng |
 | 25/12/2026 | Claude Opus 5.6 | T35 bước 2: 12 khu, 28 loài quái, 4 chúa vùng, nền tự sinh bằng mã. Tên do AI đặt | chờ thầy Bằng |
 | 25/12/2026 | Claude Opus 5.6 | T38: đọc truyện do thầy đưa, viết trang Giang hồ (tin đồn, bảng vàng, thế lực) bằng lời riêng, vẽ lại tranh thế giới, sửa chỗ lệch truyện | chờ thầy Bằng |
+| 25/12/2026 | Claude Opus 5.6 | Sửa hàng thẻ sách bị ép dẹp trên điện thoại cầm dọc, thêm phép đo | chờ thầy Bằng |

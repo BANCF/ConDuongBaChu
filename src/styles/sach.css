@@ -1507,6 +1507,8 @@
   }
   #sachThe {
     position: sticky;
+    /* hàng thẻ tự cuộn ngang nên khung cha được phép ép nó dẹp xuống; giữ nguyên cao cho còn bấm được */
+    flex: none;
     top: 0;
     right: auto;
     display: flex;

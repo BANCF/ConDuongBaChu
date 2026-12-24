@@ -116,6 +116,9 @@ export const bookLayout = (page: Page) =>
     const small = box('.o[data-tip], .s-nut, #bSachDong, #sachThe button, .s-cong')
       .filter((b) => b.r.width < 41.5 || b.r.height < 41.5)
       .map((b) => `${b.id} ${Math.round(b.r.width)}x${Math.round(b.r.height)}`);
+    // hàng thẻ có thanh cuộn riêng: nút đủ cao mà khung bị ép dẹp thì vẫn không bấm được
+    const tabs = book.querySelector('#sachThe') as HTMLElement;
+    if (getComputedStyle(tabs).overflowX == 'auto' && tabs.clientHeight < 44) small.push(`hàng thẻ cao ${tabs.clientHeight}`);
     const tiny = [...document.querySelectorAll('#book *, #tips *')]
       .filter((e) => [...e.childNodes].some((n) => n.nodeType == 3 && n.textContent!.trim()))
       .filter((e) => parseFloat(getComputedStyle(e).fontSize) < 13)
