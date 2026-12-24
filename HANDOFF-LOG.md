@@ -17,6 +17,16 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T34 (Đa Bảo Các mua bán mọi thứ), Claude, Chờ duyệt
+- Đã làm: thầy bảo vũ khí mới chỉ có rèn, chưa có chỗ mua, và Đa Bảo Các mua bán tất cả. Các chủ Thiên Vạn Bảo (và bao nhân ở ba đại lục kia) nay có năm quầy bán: Vũ khí, Trang bị, Hàng quý, Đan dược, Nguyên liệu; mua lại mọi thứ người chơi có. Hàng quý đổi sau mỗi 80 yêu thú, có Trung và Thượng phẩm, có Bí cảnh lệnh. Sáu loại đan uống trong túi. Mua xong thấy ngay chỉ số món và chênh so với món đang mặc. Ô vũ khí phụ mở từ Luyện Khí Hậu kỳ nên mua món khác loại là dùng được, đổi bằng phím Q. Bản lưu version 9.
+- File chính: `src/data/dan-duoc.ts`, `gia.ts`; `src/core/dan-duoc.ts`, `quay-quy.ts`, `da-bao.ts`, `trang-bi.ts` (`wp2Open`, `slotsFor`); `src/ui/trang-da-bao.ts`, `trang-nhan-vat.ts`, `sach-mon.ts`; `src/save/hanh-trang.ts`, `migrate.ts` (8 sang 9); `cong-cu/hinh/ve_do.py` (hình đan). Luật và giá ở docs/38 mục 10.
+- Kiểm: `kiem-tra` 442/442 (thêm `luat/quay-quy`). `can-bang` 14/14, số cũ giữ nguyên. Bài hình 113 đạt, 2 bỏ qua như cũ, 1 hỏng vì luật đổi (ghi dưới), sửa rồi chạy lại cả file đạt 8/8. Đã mở ảnh năm quầy ở bốn cỡ màn.
+- Lỗi tự thấy khi xem ảnh và đã sửa: điện thoại ngang nút Mua tụt xuống dưới mép trang, nay ghim ở đáy; điện thoại không rê chuột được nên không xem được thuộc tính món, nay ghi thẳng trên trang.
+- Sửa bài kiểm vì luật đổi thật: version 8 thành 9 (`the-gioi`, `lo-ren`, `tao-nhan-vat`, nay lấy từ `SAVE_VERSION`); `hinh/hanh-trang` giữ nguyên lời kiểm "đao chưa dùng được khi chỉ có kiếm" ở Trung kỳ và thêm lời kiểm từ Hậu kỳ đao vào ô phụ.
+- Atlas: 1601 khung cũ không đổi điểm ảnh nào, thêm `i/dan`.
+- Tự quyết định: Cực phẩm không bán; ô phụ mở ở Hậu kỳ; tên sáu loại đan Tự đặt, đã ghi docs/09.
+- Chưa làm: đo khung hình trên máy thật.
+
 ## 2026-12-24, T24 đợt 3 (Hải Châu), Claude, Chờ duyệt
 - Đã làm: mở Hải Châu Đại Lục năm khu: Vọng Triều Ngư Thôn, Thương Lãng Vân Đảo, Trầm Chu Loan, Huyền Vũ Tiều, khu phụ Lưu Huỳnh Tiêu Đảo. Đủ bốn đại lục, chọn nơi nào lúc tạo nhân vật thì bắt đầu ở nơi đó. Linh thú Thương Lãng Huyền Vũ (thu mai lăn, giậm sóng ba lớp), rơi Huyền Vũ Trấn Hải Công có thần thông Huyền Vũ Trấn Hải. Năm quái mới, bảy nhân vật ở làng chài.
 - File chính: `src/data/the-gioi/hai-chau/`, `src/core/linh-thu-don.ts`, `src/data/linh-thu.ts`, `src/skills/than-thong-linh-thu.ts`, `src/ui/ban-do-nen.ts` (nhãn cổng trên bản đồ nhỏ tự tránh nhau), `cong-cu/hinh/khu_hai_chau.py`.
