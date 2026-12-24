@@ -11,6 +11,8 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['github']] : [['list']],
   use: {
     baseURL: 'http://localhost:4173',
+    // giờ của người chơi: bài kiểm lễ hội, kỳ ngộ tính theo giờ Việt Nam ở máy nào cũng như nhau
+    timezoneId: 'Asia/Ho_Chi_Minh',
     launchOptions: {
       // dùng Chromium có sẵn nếu máy không tải được bản của Playwright
       executablePath: process.env.CHROMIUM_PATH || undefined,

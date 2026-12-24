@@ -130,7 +130,8 @@ test('bấm dòng báo thì tự đi sang khu có kỳ ngộ; xong thì dòng b�
   await T(page, `T.fixNow(${FEAST})`);
   await page.locator('#kyNgo').click();
   await expect(page.locator('#game')).toContainText('Hàn Uyên');
-  expect(await T(page, '!!T.game.walk || !!T.game.tuDi || T.game.p.moving')).toBeTruthy();
+  // máy vẽ chậm thì phải chờ vài khung mới thấy nhân vật nhấc chân
+  await expect.poll(() => T(page, 'T.game.p.moving')).toBe(true);
   const at = await T<string>(page, 'T.knZoneOf(T.luotAt(T.now()).luot)');
   await page.evaluate((z) => (window as any).T.enterZone(z, null), at);
   await page.waitForFunction((z) => (window as any).T.world.zone.id == z && !(window as any).T.game.travel?.fade, at);
