@@ -14,6 +14,7 @@ from PIL import Image
 
 import ve_do
 from chung import AX, AY, CH, CW, DX, DY, G, H, L, bare, cell48, cell64, cells, hue
+from dung_yen import cham_mat, dung
 from than import _HERO_ORG, BANG_AO, BANG_DA, BANG_TOC, NGUON_THAN, NHOM_MAU_DANG, TAY, hex_to_rgb, region_mask, sample_ramp, sample_skin_ramp
 
 RA = os.path.join(G, "..", "..", "public", "assets", "hinh", "than")
@@ -35,11 +36,10 @@ def frames(body):
     if body == "hiep_khach":
         a = cells(L("actions.png"), 64, 64)
         sp = cells(L("sprint.png"), 64, 64)
-        w = cells(L("hero.png"), 48, 48)
         c = cells(L("magic/hero_cast.png"), 64, 64)[0]
         rows = []
-        for r, (ar, sr, wr) in enumerate([(1, 1, 0), (0, 0, 1), (2, 2, 2)]):
-            row = [c64(w[wr][0])] + sp[sr][:4] + [bare(a[ar][k], r, k) for k in range(4)] + [a[ar][k] for k in range(4)]
+        for r, ar in enumerate((1, 0, 2)):
+            row = [dung(bare(a[ar][0], r, 0), r)] + sp[ar][:4] + [bare(a[ar][k], r, k) for k in range(4)] + [a[ar][k] for k in range(4)]
             rows.append(row + [a[3][1], c[r * 2], c[r * 2 + 1], a[3][2], a[3][3]])
         std = [0, 1, 2, 3, 4]
         end = [13, 14, 15, 16, 17]
@@ -117,6 +117,8 @@ def draws(body, kind, mp):
 HX = lambda *a: [tuple(int(h[i : i + 2], 16) for i in (0, 2, 4)) for h in a]
 TOI = HX("201d31", "333049", "505069")
 NAU = HX("461631", "613629", "945332", "c58345")
+# khung chấm lại mắt cho rõ (T40); khung đứng của hiệp khách đã vẽ sẵn
+MAT_KHUNG = {b: (1, 2, 3, 4, 5, 6, 7, 8) if b == "hiep_khach" else (0, 1, 2, 3, 4) for b in BODIES}
 # giày: mấy dòng cuối, những màu nào; đai: những màu nào trong khoảng eo
 GIAY_DAI = {
     "hiep_khach": (11, TOI, HX("613629", "945332", "c58345", "f3b854")),
@@ -292,6 +294,8 @@ def xuat():
                 if k >= n - 2 and r:
                     continue
                 f = rows[r][k].convert("RGBA")
+                if k in MAT_KHUNG[b]:
+                    f = cham_mat(f, b, r, k, dau[b][r][0], dau[b][r][k])
                 sh.paste(f, (k * 64, r * 64))
                 sh.paste(mask(b, f, src, r, k, n, (dau[b][r][k] or dau[b][r][0])[0]), (k * 64, (r + 3) * 64))
         sh.save(os.path.join(RA, b + ".png"), optimize=True)

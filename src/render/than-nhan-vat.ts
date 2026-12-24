@@ -17,6 +17,7 @@ import {
   type Outfit,
   type Pix,
 } from './ngoai-hinh';
+import { crisp } from './got-net';
 import { scene } from './view';
 
 /** Ba ô cầm (tay không, vũ khí, vũ khí phụ), mỗi ô ba hướng nhìn */
@@ -73,7 +74,7 @@ export function syncHero(): void {
       for (let i = 0; i < HERO_FRAMES; i++) {
         // hai khung ngã chỉ vẽ một hướng
         if (i < 12 || !r) {
-          g.putImageData(toImage(mk.frame(o, h, r, i)), i * CW, (s * DIRS + r) * CH);
+          g.putImageData(toImage(crisp(mk.frame(o, h, r, i))), i * CW, (s * DIRS + r) * CH);
         }
       }
     }
@@ -120,7 +121,7 @@ export function standing(o: Outfit, hold = 0, r = 0): Portrait {
     if (!mk) {
       return NONE;
     }
-    const f = mk.frame(o, o.hold[hold], r, 0);
+    const f = crisp(mk.frame(o, o.hold[hold], r, 0));
     s = toUrl(cut(f, ...bounds(f)));
     if (shots.size > 120) {
       shots.clear();
@@ -139,7 +140,7 @@ export function bust(o: Outfit, w = 22, h = 24): Portrait {
     if (!mk) {
       return NONE;
     }
-    const f = mk.frame(o, o.hold[0], 0, 0);
+    const f = crisp(mk.frame(o, o.hold[0], 0, 0));
     const out = newPix(w, h);
     const [x, y, bw] = bounds(f);
     const src = cut(f, Math.max(0, Math.round(x + bw / 2 - w / 2)), Math.max(0, y - 1), w, h);

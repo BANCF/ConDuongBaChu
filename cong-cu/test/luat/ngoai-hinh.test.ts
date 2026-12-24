@@ -9,6 +9,7 @@ import { callName } from '../../../src/core/thoai';
 import { opts } from '../../../src/core/tuy-chon';
 import { BEASTS, BODIES, CLOTH_COLORS, DEFAULT_LOOK, HAIR_COLORS, SKIN_COLORS, WEAR } from '../../../src/data/ngoai-hinh';
 import { GEAR } from '../../../src/data/trang-bi';
+import { crisp, tone } from '../../../src/render/got-net';
 import { HERO_FRAMES, HeroMaker, outfitKey, toPix, type Outfit, type Pix } from '../../../src/render/ngoai-hinh';
 import { migrateSave } from '../../../src/save/migrate';
 import { cloneBuild, createDefaultBuild, createNewSave, validateBuild, validateSave } from '../../../src/save/schema';
@@ -123,7 +124,8 @@ describe('ghép hình', () => {
   });
 
   it('nhân vật tạo từ trước T13 giữ đúng hình cũ', () => {
-    // số đã đối chiếu với các khung h/... của atlas cũ ngày 24/12/2026: lệch nhiều nhất 4 điểm ảnh mỗi khung
+    // số đã đối chiếu với các khung h/... của atlas cũ ngày 24/12/2026: lệch nhiều nhất 4 điểm ảnh mỗi khung.
+    // 25/12/2026 thầy bảo nhân vật phải nét hơn (T40): khung đứng dựng lại từ bộ khung đánh, mọi khung có mắt, nên đổi số một lần.
     const seen = [0, 1, 2].map((cloth) => {
       let h = 2166136261;
       for (const w of WEAPONS_ALL) {
@@ -140,9 +142,9 @@ describe('ghép hình', () => {
     });
     expect(seen).toMatchInlineSnapshot(`
       [
-        3910703826,
-        3458531395,
-        863987225,
+        2108906645,
+        4058702652,
+        3391248223,
       ]
     `);
   });
@@ -242,5 +244,27 @@ describe('luật chơi', () => {
     const nu = callName('chumocson');
     build.look = look('hiep_khach');
     expect([nu, callName('chumocson')]).toEqual(['cô', 'cậu']);
+  });
+
+  it('gọt nét: mép sáng nào cũng có viền tối, hình bên trong giữ nguyên dáng', () => {
+    const o = outfitOf({ ...build, look: look('hiep_khach', {}), wp: ['kiem'] }, {});
+    for (const r of [0, 1, 2]) {
+      const raw = maker.frame(o, o.hold[1], r, 0);
+      const cut = crisp({ ...raw, d: raw.d.slice() });
+      const lum = (c: number) => 0.299 * (c & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * ((c >> 16) & 255);
+      let bare = 0;
+      raw.d.forEach((c, i) => {
+        // điểm có hình thì vẫn có hình; điểm trống chỉ được thêm viền tối
+        expect(!c || cut.d[i] != 0).toBe(true);
+        if (!c && cut.d[i]) {
+          expect(lum(cut.d[i])).toBeLessThan(40);
+        }
+        if (c && lum(c) > 58) {
+          bare += [i - 1, i + 1, i - raw.w, i + raw.w].filter((q) => !cut.d[q]).length;
+        }
+      });
+      expect(bare, `hướng ${r}`).toBe(0);
+    }
+    expect(tone(0xff000000 >>> 0)).toBe(0xff000000 >>> 0);
   });
 });
