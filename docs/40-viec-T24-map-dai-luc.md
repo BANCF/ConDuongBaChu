@@ -6,7 +6,7 @@ Thầy giao 24/12/2026: "Mở thêm các map luôn đi". Bản thiết kế gố
 | --- | --- | --- |
 | 0 | Hàn Vụ Lâm, Tuyết Vực Kiếm Trủng (Băng Thiên) | Xong 24/12 |
 | 1 | U Nguyên, thẻ Thế giới, Truyền Tống Trận | Xong 24/12 |
-| 2 | Hoàng Sa | Đang làm |
+| 2 | Hoàng Sa | Xong 24/12 |
 | 3 | Hải Châu | Chưa làm |
 | 4 | Sáu bí cảnh còn lại | Chưa làm |
 
@@ -26,6 +26,11 @@ Thầy giao 24/12/2026: "Mở thêm các map luôn đi". Bản thiết kế gố
 | `un_moc` | Cổ Mộc Khư | Tối, mười hai cổ thụ khổng lồ, rễ nổi, nấm sáng, tế đàn đổ | Quỷ Diện Đăng, Bích Lân Ngô Công, Cổ Mộc Yêu | Hậu kỳ |
 | `un_dam` | Thương Long Đàm | Đài đá giữa đầm sâu, thác đổ phía bắc | Thanh Lam Thương Long | Viên mãn |
 | `un_chieu` | Mê Vụ Chiểu (khu phụ) | Đầm sương, tầm nhìn ngắn, tám vũng độc | Vụ Chiểu U Hồn, Ngô Công, Trạch Lâm Nê Viên, Cổ Mộc Yêu | Hậu kỳ |
+| `hs_tran` | Nguyệt Tuyền Trấn | Trấn ôm hồ trăng khuyết, dừa, chợ lều, trại đoàn buôn, tường thành | Dung Giáp Hạt ngoài tường | Sơ kỳ |
+| `hs_coc` | Xích Sa Viêm Cốc | Cát đỏ, sông lửa chia đôi khu, hai cầu, tám chỗ đất cháy | Dung Giáp Hạt, Xích Diện La Sát, Sa Mạc Cuồng Lang, tinh anh Xích Giáp Hạt Vương | Sơ kỳ, Trung kỳ |
+| `hs_thanh` | Trầm Sa Cổ Thành | Thành cổ vùi nửa trong cát lúc chiều tà, tháp giữa thành, tám chỗ cát lún | Hỏa Diện Đăng, Trầm Sa Thi Binh, Cổ Thành Thạch Vệ | Hậu kỳ |
+| `hs_dai` | Chu Tước Đài | Đài đá nung giữa biển lửa, một cầu dẫn vào, chim lửa khắc trên sân | Xích Sa Chu Tước | Viên mãn |
+| `hs_thach` | Phong Thực Thạch Lâm (khu phụ) | Rừng cột đá gió mài, bóng dài, sáu lốc cát đi lại | Sa Mạc Cuồng Lang, Phong Thực Sa Yêu, Dung Giáp Hạt, Xích Diện La Sát | Trung kỳ |
 
 ## 3. Địa hình nguy hiểm
 
@@ -38,6 +43,8 @@ Trường `bay` của khu, luật ở `src/core/bay.ts`, hình ở `src/render/d
 | `loc` | Lốc cát | 2% | 80% |
 | `lua` | Đất cháy | 3,5% | 95% |
 
+Lốc cát đi qua đi lại quanh chỗ của nó theo trường `di`, đứng trong thì bị cuốn văng ra. Linh thú cũng để lại vệt lửa tạm bằng `addFire`, tự tắt sau vài giây. Vừa trúng đòn thì địa hình không trừ thêm máu cho tới khi hết lúc bất tử.
+
 ## 4. Truyền Tống Trận
 
 - Khu 1 và khu 3 mỗi đại lục có một trận. Đi vào trận là trận nhớ mình, lưu vào `progress.tran` (bản lưu version 8).
@@ -48,7 +55,7 @@ Trường `bay` của khu, luật ở `src/core/bay.ts`, hình ở `src/render/d
 
 ## 5. Linh thú
 
-Bảng đòn ở `src/data/linh-thu.ts`, đòn viết ở `src/core/linh-thu.ts`. Ba giai đoạn (dưới 65% và dưới 30% sinh lực). Đòn nào cũng báo vùng đỏ trước ít nhất 0,85 giây; một phát không lấy quá 35% sinh lực đầy.
+Bảng đòn ở `src/data/linh-thu.ts`, đòn viết ở `src/core/linh-thu-don.ts`, trình tự ở `src/core/linh-thu.ts`. Ba giai đoạn (dưới 65% và dưới 30% sinh lực). Đòn nào cũng báo vùng đỏ trước ít nhất 0,85 giây; một phát không lấy quá 35% sinh lực đầy.
 
 Khung số đo (`can-bang/linh-thu.test.ts`, 18 bộ nhân vật Viên mãn không trang bị): bot không né thắng dưới 20%, bot biết né trễ 0,25 giây thắng 55 tới 95%, trận trung vị 1,5 tới 4,5 phút.
 
@@ -56,6 +63,7 @@ Khung số đo (`can-bang/linh-thu.test.ts`, 18 bộ nhân vật Viên mãn khô
 | --- | --- | --- | --- | --- | --- |
 | Hàn Uyên Bạch Hổ (T20) | xem [30](30-viec-T20-map-song-dong.md) | 8% | 78% | 213 giây | Bạch Hổ |
 | Thanh Lam Thương Long | 19500, 80 | 0% | 67% | 191 giây | Thương Long Trường Sinh Quyết, Thương Long Xuất Đàm |
+| Xích Sa Chu Tước | 19000, 80 | 0% | 67% | 200 giây | Chu Tước Niết Bàn Kinh, Chu Tước Hạ Phàm |
 
 ## 6. Thêm một đại lục hay một khu
 

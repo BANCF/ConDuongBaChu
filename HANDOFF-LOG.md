@@ -17,6 +17,14 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T24 đợt 2 (Hoàng Sa), Claude, Chờ duyệt
+- Đã làm: mở Hoàng Sa Đại Lục năm khu: Nguyệt Tuyền Trấn, Xích Sa Viêm Cốc, Trầm Sa Cổ Thành, Chu Tước Đài, khu phụ Phong Thực Thạch Lâm. Ba địa hình mới: đất cháy, cát lún níu chân, lốc cát đi lại cuốn người. Linh thú Xích Sa Chu Tước ba giai đoạn (sà dọc đài để lại dải lửa, mưa lông lửa, long tức, lửa trồi theo hàng, Niết Bàn Chi Hỏa kín đài chừa một khe), rơi Chu Tước Niết Bàn Kinh có thần thông Chu Tước Hạ Phàm. Năm quái mới, sáu nhân vật ở trấn.
+- File chính: `src/data/the-gioi/hoang-sa/`, `src/core/linh-thu-don.ts` (tách các đòn khỏi `linh-thu.ts`), `bay.ts`, `vung-do.ts` (vùng đỏ vành khăn), `src/render/dia-hinh.ts`, `src/skills/than-thong-linh-thu.ts`, `cong-cu/hinh/khu_hoang_sa.py`.
+- Kiểm: `kiem-tra` 418/418. `can-bang` 13/13; Chu Tước: bot không né thắng 0%, biết né 67%, trung vị 200 giây; hai linh thú cũ giữ nguyên số. Bài hình: 109 đạt, 2 bỏ qua như cũ, 1 hỏng (`tu-vi`, ngồi thiền) đúng lúc máy đang sinh năm nền khu cùng lúc, chạy riêng đạt 5/5. Đã mở ảnh năm khu, trận Chu Tước, thẻ Thế giới.
+- Lỗi cũ tự thấy khi xem ảnh và đã sửa: giẫm địa hình nguy hiểm thì tiêu đề hiện "Chưa thể qua cổng" (có từ đợt 1), hết giờ bí cảnh cũng vậy; giờ mỗi câu nhắc có tiêu đề riêng.
+- Sửa bài kiểm vì luật đổi thật: danh sách quái thêm sáu loại (`quai-va-bach-ho`); câu nhắc vũng độc nay tách tiêu đề và nội dung (`dai-luc`); `hinh/dai-luc` thêm Hoàng Sa.
+- Tự quyết định: tên năm quái, hai nhân vật (Thiết Sa Hùng, Ninh bà bà), bí kíp đều Tự đặt, đã ghi docs/09. Vừa trúng đòn thì địa hình không trừ thêm máu, để một đòn của linh thú không lấy quá 36% sinh lực.
+
 ## 2026-12-24, T24 đợt 1 (U Nguyên, thẻ Thế giới, Truyền Tống Trận), Claude, Chờ duyệt
 - Đã làm: thầy bảo mở thêm map. Mở U Nguyên Đại Lục năm khu: Đăng Hỏa Trại, Thanh Lam Trúc Hải, Cổ Mộc Khư, Thương Long Đàm, khu phụ Mê Vụ Chiểu. Chọn U Nguyên lúc tạo nhân vật thì bắt đầu ở Đăng Hỏa Trại, trại đủ thợ rèn, Tàng Kinh Các, Đa Bảo Các, chỗ thiền. Linh thú Thanh Lam Thương Long ba giai đoạn (long tức, quật đuôi, rễ trồi, lặn xuống trồi lên, xoáy hút), rơi Thương Long Trường Sinh Quyết có thần thông Thương Long Xuất Đàm. Sáu quái mới, vũng độc ở Mê Vụ Chiểu. Phím M có thẻ Thế giới vẽ bốn đại lục. Truyền Tống Trận ở khu 1 và khu 3. Bản lưu version 8, nhân vật cũ giữ nguyên.
 - File chính: `src/data/the-gioi/dai-luc.ts`, `ban-do.ts`, `u-nguyen/`, `src/data/linh-thu.ts`; `src/core/linh-thu.ts`, `vung-do.ts`, `bay.ts`, `truyen-tong.ts`, `vai-tro.ts`; `src/render/dia-hinh.ts`; `src/ui/ban-do-the-gioi.ts`; công cụ dựng khu `cong-cu/hinh/khu_moi.py`, `khu_u_nguyen.py`, `ve_vat.py`, `ve_the_gioi.py`. Gói việc và cách thêm khu ở docs/40.
