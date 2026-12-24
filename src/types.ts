@@ -1,4 +1,7 @@
 // Từ điển kiểu dữ liệu của game. Tên trường ngắn trong vòng lặp nóng được giải nghĩa ở đây.
+import type { Pack, TerrainTrap, Zone, ZoneId } from './types-khu';
+
+export * from './types-khu';
 
 export type RegionId = 'tuyet' | 'truc' | 'viem' | 'dao';
 export type OriginId = 'tien' | 'ma' | 'yeu';
@@ -439,33 +442,6 @@ export interface OtherPlayer extends Point {
   name?: string;
 }
 
-/** Dân làng, trẻ con hoặc thú chạy cảnh (chỉ vẽ và hiện chấm trên bản đồ) */
-export interface Folk {
-  art: string;
-  kind: 'dan' | 'tre' | 'thu';
-  path: [number, number][];
-  wait: [number, number];
-  shy?: number;
-}
-
-/** Nhà lớn hoặc địa điểm có tên hiện trên bản đồ lớn */
-export interface ZonePlace {
-  name: string;
-  x: number;
-  y: number;
-}
-
-/** Nhân vật có tên đặt trong khu */
-export interface ZoneNpc {
-  id: string;
-  x: number;
-  y: number;
-  need?: Need;
-  /** tên và vai trò (dùng khi hiện trên bản đồ lớn trước T07 hoặc trong bài kiểm) */
-  name?: string;
-  role?: string;
-}
-
 export interface GameState {
   mode: GameMode;
   t: number;
@@ -546,106 +522,6 @@ export interface World {
   obs?: any[] | null;
   wet?: (x: number, y: number) => boolean;
   block?: boolean;
-}
-
-/** Mã định danh một khu trong thế giới (vd: 'bt_thon', 'bt_nguyen', 'bt_dong', 'bt_nhai') */
-export type ZoneId = string;
-
-/** Điều kiện mở khóa cổng hoặc hiện nhân vật phụ */
-export type Need = {
-  /** cần 1 Bí cảnh lệnh của vùng này, bước vào thì mất (T28) */
-  lenh?: RegionId;
-  quest?: string;
-  done?: string;
-  realm?: [number, number];
-};
-
-/** Một bãi quái sống cố định trong khu */
-export interface Pack {
-  id: string;
-  k: FoeKind;
-  /** số con tối đa của bãi */
-  n: number;
-  x: number;
-  y: number;
-  /** bán kính rải quái quanh tâm bãi */
-  r: number;
-  /** đại cảnh giới (1 = Luyện Khí) */
-  realm: number;
-  /** tiểu kỳ (1 = Sơ, 2 = Trung, 3 = Hậu, 4 = Viên mãn) */
-  stage: number;
-  /** hệ số nhân sinh lực và công, mặc định 1 */
-  scale?: number;
-  /** giây để hồi lại một con */
-  every: number;
-  /** mã loại quái mở rộng (đợt 3) */
-  loai?: string;
-  /** nếp sống khi chưa thấy người (đợt 3) */
-  nep?: FoeHabit;
-}
-
-/** Cổng nối sang khu khác */
-export interface ZoneGate {
-  id: string;
-  x: number;
-  y: number;
-  to: ZoneId;
-  /** mã cổng đối ứng ở khu đích */
-  at: string;
-  need?: Need;
-}
-
-/** Một chỗ địa hình nguy hiểm, vòng dẹt theo mặt đất */
-export interface TerrainTrap extends Point {
-  k: 'doc' | 'lun' | 'loc' | 'lua';
-  r: number;
-  /** đi qua đi lại quanh chỗ của nó, xa nhất chừng này theo ngang và dọc (lốc cát) */
-  di?: [number, number];
-}
-
-/** Dữ liệu tĩnh của một khu trong thế giới (xem docs/23-the-gioi.md) */
-export interface Zone {
-  id: ZoneId;
-  name: string;
-  region: RegionId;
-  /** kích thước khu, tính bằng đơn vị logic */
-  w: number;
-  h: number;
-  /** mã file ảnh nền trong public/assets/nen/ nếu khác id (vd: bt_nhai dùng 'tuyet') */
-  bg?: string;
-  /** màu ánh sáng nền riêng cho khu tối (vd: hang động), bỏ trống thì dùng theo đại lục */
-  amb?: number;
-  /** sương mù: bán kính nhìn rõ quanh người (đơn vị logic), ngoài đó sương dày dần (T24, Hàn Vụ Lâm) */
-  fog?: number;
-  /** bí cảnh: khu riêng có giờ đếm, đợt quái, rương (T28) */
-  instance?: boolean;
-  /** khu phụ (T24): nhãn cổng dẫn tới khu này nhường chỗ trên bản đồ nhỏ như Bí Cảnh Môn */
-  side?: boolean;
-  /** vùng an toàn: quái không vào, không đánh nhau */
-  safe?: { x: number; y: number; r: number };
-  /** cây đá sinh ở viền khu và cỏ hoa nhỏ rải trong khu; bỏ trống thì theo đại lục (T24) */
-  vien?: string[];
-  deco?: string[];
-  /** đường và sân vẽ trên nền: [nửa rộng, x0, y0, x1, y1, ...], không rải cỏ lên */
-  duong?: number[][];
-  /** địa hình nguy hiểm (T24, src/core/bay.ts): vũng độc, cát lún, lốc cát, vệt lửa */
-  bay?: TerrainTrap[];
-  /** hoa, lá, thuyền nổi trên mặt nước, không cản đường */
-  noi?: { f: string; x: number; y: number; fx?: boolean }[];
-  /** tâm Truyền Tống Trận (T24, src/core/truyen-tong.ts) */
-  tran?: Point;
-  /** mặt cầu vẽ sẵn trên nền: không rải sỏi, cỏ, đá đè lên */
-  bridges?: { x0: number; x1: number; y: number; r: number }[];
-  /** chỗ hiện ra lần đầu */
-  spawn: Point;
-  gates: ZoneGate[];
-  npcs: ZoneNpc[];
-  folk: Folk[];
-  places: ZonePlace[];
-  packs: Pack[];
-  pickups: { item: string; x: number; y: number; every: number }[];
-  spots: { id: string; x: number; y: number; r: number }[];
-  props: { f: string; x: number; y: number; r: number; fx?: boolean; light?: boolean }[];
 }
 
 export interface SpriteOptions {
