@@ -202,6 +202,9 @@ def un_trai():
     k.ve_cau(); k.co(6400, 2200); la_truc(k, 900); k.bong_cay(["#6f7a3c", "#8a7a3e", "#4d6a3c"]); quang_den(k); k.vien_toi(0.4)
     # cổng lên Vấn Kiếp Đài (T03): thêm sau cùng để không xê dịch vật đã rải
     k.cong("kiep", 602, 234, "vk_truc", "ra", need=dict(kiep=True)); k.dat("cong_kiep", 602, 218, r=0)
+    # đường nam ra Dạ Lan Thành (T35)
+    k.props = [p for p in k.props if not (p["f"] == "vlantern" and 596 < p["x"] < 622 and 780 < p["y"] < 950)]  # nới lối ra cổng
+    k.mo_cho(628, 996); k.cong("nam", 628, 996, "un_thanh", "tay"); k.dat("vsign", 584, 966); k.dat("lamp", 668, 972, light=True); k.dat("lamp", 586, 1010, light=True)
     return k
 
 

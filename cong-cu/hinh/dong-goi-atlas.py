@@ -41,6 +41,7 @@ from chung import (
 import rong
 import ve_do
 import ve_trum
+import ve_mo_rong
 import ve_vat
 
 _ap = argparse.ArgumentParser(description="Đóng gói atlas từ Jade Pass")
@@ -421,6 +422,9 @@ for y in range(20):
 add("sh", Image.fromarray(S), 26, 10)
 # cảnh vật ba đại lục mới (T24): cổ thụ, cột đá, thuyền, san hô, nhà lợp màu khác
 for n, im, ax, ay in ve_vat.sprites(L, hue_region, scale_pixel):
+    add(n, im, ax, ay)
+# mở rộng T35: nấm khổng lồ, tháp băng, hải đăng, trụ Kim Ô
+for n, im, ax, ay in ve_mo_rong.sprites(L):
     add(n, im, ax, ay)
 # sáu bí cảnh mới (T28): ba trùm tự vẽ và vật cảnh riêng
 for n, im, ax, ay in ve_trum.sprites():

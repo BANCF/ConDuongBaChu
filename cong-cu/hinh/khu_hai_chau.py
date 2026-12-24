@@ -159,7 +159,7 @@ def hc_thon():
               ("quan_tra", "Quán trà", "tra", 1006, 424), ("tuu_quan", "Tam Nương tửu quán", "tuu", 760, 664), ("cho_ca", "Chợ cá", "cho", 600, 716), ("san_khau", "Sân khấu", "hat", 470, 640), ("xuong", "Xưởng thuyền", "xuong", 1130, 690), ("hai_dang", "Vọng Triều Đăng", "thap", 210, 246), ("ben", "Bến lớn", "ben", 640, 850)]:
         k.noi_chon(*q)
     k.spots.append(dict(id="linh_tuyen", x=710, y=474, r=48))
-    k.bai("tru_1", "da", None, 3, 1236, 270, 50, 1, "dao"); k.bai("tru_2", "da", None, 3, 1230, 720, 44, 1, "ngu")
+    k.bai("tru_1", "da", None, 3, 1176, 160, 44, 1, "dao"); k.bai("tru_2", "da", None, 3, 1230, 720, 44, 1, "ngu")
     k.tinh_nuoc(); k.tinh_duong()
     trong_ = lambda x, y: 220 < x < 1160 and 130 < y < 760
     bien_ = lambda x, y: y > 740 or x < 190
@@ -167,11 +167,14 @@ def hc_thon():
     k.rai([("dua", 2.4), ("vbasket", 1.4), ("vbarrel", 1.2), ("boulder", 1), ("scholar_bien", 1.4), ("san_ho", 0.8)], 26, 44, 12, bien_)
     k.rai([("peach", 3), ("pine", 1.6), ("willow", 1), ("boulder", 1.4), ("scholar", 0.8), ("berry", 1), ("tea", 1), ("banana", 1)], 60, 44, 12, lambda x, y: not trong_(x, y) and not bien_(x, y))
     k.rai([("peach", 2.4), ("berry", 1.2), ("tea", 1.2), ("vbasket", 1), ("vbarrel", 0.8), ("banana", 1), ("vwine", 0.6), ("willow", 0.6), ("orchid", 1), ("sunflower", 0.8)], 70, 44, 11, trong_)
+    k.them_loi([(1130, 500), (1196, 420), (1230, 334), (1360, 330)], 46)  # đường đông bắc lên Trấn Hải Thành (T35)
+    k.them_loi([(1230, 334), (1216, 240), (1176, 160)], 44)  # lối lên bãi Dã Trư góc bắc
     k.lop_nen(1.4, 0.10); k.manh(["#86ae66", "#7ca35e"], 0.62, "n2", dam=0.6)
     k.ve_duong(); k.ve_nuoc(74, "bien"); buoc_cau(k); k.ve_cau(); ve_tran(k); ngan_cat(k)
     k.co(3600, 2600, k_xa_bo(k) > 96); k.bong_cay(["#f4b4c8", "#ffd6e0", "#e890ac"], 0.26); k.vien_toi(0.24)
     # cổng lên Vấn Kiếp Đài (T03): thêm sau cùng để không xê dịch vật đã rải
     k.cong("kiep", 354, 210, "vk_dao", "ra", need=dict(kiep=True)); k.dat("cong_kiep", 354, 194, r=0)
+    k.mo_cho(1275, 330); k.cong("dongbac", 1275, 330, "hc_thanh", "tay"); k.dat("vsign", 1234, 290); k.dat("lamp", 1282, 378, light=True)
     return k
 
 

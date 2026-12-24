@@ -41,6 +41,7 @@ BK = {
     "buddha": 18, "log": 7, "stump": 6, "skull": 0, "bones": 0, "berry": 4, "tea": 4, "moss": 5, "thorn": 4,
     "cot_da": 14, "cot_da_to": 20, "xuong_rong": 6, "dua": 6, "san_ho": 6, "xac_thuyen": 30, "thuyen_can": 18,
     "luoi": 10, "day_gai": 17, "suon": 13, "dau_kinh": 0, "quan_tai": 14, "quan_tai_mo": 14, "cot_ngoc": 12, "cot_ngoc_gay": 11, "trai_ngoc": 11, "truyen_tong": 0, "bia_rong": 12, "long_cot": 0, "loi_thach": 12,
+    "nam_to": 15, "nam_to_nho": 9, "thap_bang": 18, "thap_bang_nho": 13, "hai_dang": 26, "so_rong": 36, "tru_kim_o": 24, "tru_loi": 9, "cot_bang": 9, "bui_tuyet": 4,
 }
 NHA = {
     "thall", "tsmith", "tteahouse", "tinn", "tbarn", "tstable", "ttavern", "tdabao", "tstage", "tmill", "tcell", "tfort",
@@ -124,8 +125,8 @@ class Khu:
     def noi_chon(s, id, ten, icon, x, y):
         s.places.append(dict(name=ten, x=x, y=y))
 
-    def bai(s, ma, k, loai, n, x, y, r, stage, nep="dao", every=15, scale=None):
-        d = dict(id=f"{s.id}_{ma}", k=k, loai=loai, n=n, x=x, y=y, r=r, realm=1, stage=stage, every=every, nep=nep, scale=scale)
+    def bai(s, ma, k, loai, n, x, y, r, stage, nep="dao", every=15, scale=None, realm=1):
+        d = dict(id=f"{s.id}_{ma}", k=k, loai=loai, n=n, x=x, y=y, r=r, realm=realm, stage=stage, every=every, nep=nep, scale=scale)
         s.packs.append({a: b for a, b in d.items() if b is not None})
 
     def dat(s, f, x, y, r=None, fx=False, light=False):
@@ -142,6 +143,13 @@ class Khu:
     def mo_cho(s, x, y, r=62):
         """Dọn vật nhỏ quanh một chỗ để đặt cổng thêm sau khi đã rải; nhà và cổ thụ giữ nguyên."""
         s.props = [p for p in s.props if not p["r"] or la_nha(p["f"]) or goc(p["f"]) == "co_thu" or math.hypot(p["x"] - x, (p["y"] - y) * 1.25) >= r]
+
+    def them_loi(s, pts, rong=48, uon=1.0):
+        """Mở thêm một lối sau khi đã rải vật: vẽ như đường thường, dọn cây và đồ nhỏ nằm trên lối."""
+        s.duong(pts, rong)
+        s.tinh_duong(uon)
+        gan = lambda p: min(seg(p["x"], p["y"], *a, *b) for a, b in zip(pts, pts[1:])) - p["r"] < rong / 2 + 6
+        s.props = [p for p in s.props if not gan(p)]
 
     def doi_bai(s, ma, x, y):
         """Dời một bãi quái sau khi đã rải vật, cho xa cổng mới."""
@@ -666,7 +674,13 @@ class Khu:
                 loi.append(f"cổng {g['id']} không tới được bằng lối rộng 40")
         for p in s.packs:
             if not toi(rong, p["x"], p["y"], 3):
-                loi.append(f"bãi {p['id']} không tới được bằng lối rộng 40")
+                ung = [  # gợi ý chỗ gần nhất đứng được, đủ xa cổng và vùng an toàn
+                    (math.hypot(i * O_CELL - p["x"], j * O_CELL - p["y"]), i * O_CELL, j * O_CELL)
+                    for j, i in zip(*np.nonzero(rong))
+                    if all(math.hypot(i * O_CELL - g["x"], j * O_CELL - g["y"]) - p["r"] >= 152 for g in s.gates)
+                    and (not s.safe or math.hypot(i * O_CELL - s.safe[0], j * O_CELL - s.safe[1]) - p["r"] >= s.safe[2] + 2)
+                ]
+                loi.append(f"bãi {p['id']} không tới được bằng lối rộng 40, gần nhất có thể đặt: {min(ung)[1:] if ung else 'không có'}")
         for p in s.npcs + s.places:
             if not toi(hep, p["x"], p["y"], 8):
                 loi.append(f"{p['id']} không tới được")
@@ -857,7 +871,7 @@ def _nguoi(id):
     return _AT["ng"].get(id, "n/0")
 
 
-NHOM = {"un": "khu_u_nguyen", "hs": "khu_hoang_sa", "hc": "khu_hai_chau", "bc": "khu_bi_canh"}
+NHOM = {"bt": ["khu_mo_rong"], "un": ["khu_u_nguyen", "khu_mo_rong"], "hs": ["khu_hoang_sa", "khu_mo_rong"], "hc": ["khu_hai_chau", "khu_mo_rong"], "bc": ["khu_bi_canh"]}
 
 
 def main(args):
@@ -865,8 +879,7 @@ def main(args):
     args = [a for a in args if not a.startswith("--")]
     sys.path.insert(0, G)
     for a in args or list(NHOM):
-        m = __import__(NHOM[a.split("_")[0]])
-        for id, fn in m.KHU.items():
+        for m, id, fn in [(m, id, fn) for m in map(__import__, NHOM[a.split("_")[0]]) for id, fn in m.KHU.items()]:
             if a != id and a != id.split("_")[0]:
                 continue
             k = fn()

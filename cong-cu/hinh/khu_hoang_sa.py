@@ -128,6 +128,7 @@ def hs_tran():
     k.rai([(XR, 4), ("xuong_rong_hoa", 1.6), ("scholar_cat", 1.6), ("boulder_cat", 2), ("cairn_cat", 1), ("dua", 1), ("thorn", 1.6), ("bones", 0.6), ("cot_da_nho", 0.8)], 74, 44, 12, lambda x, y: not trong_(x, y))
     k.rai([("dua", 2.4), ("vbasket", 1.2), ("vbarrel", 1.2), ("vwine", 1), ("thorn", 0.8), (XR, 1.4), ("berry", 1), ("xuong_rong_hoa", 1), ("vhay", 0.4)], 62, 46, 12, trong_)
     k.rai_noi(["lotus", "lily", "lily"], 20)
+    k.them_loi([(604, 950), (606, 1060)], 46)  # đường nam ra Kim Ô Thành (T35)
     k.lop_nen(1.3, 0.08); k.manh(["#c2a468", "#b8955a"], 0.6, "n2", dam=0.5)
     ngoai = np.hypot((k.xx - k.px(640, 0)[0]) / (490 * 1.6), (k.yy - k.px(0, 540)[1]) / (430 * 1.6)) > 1
     k.con_cat(170, 0.13, ngoai)
@@ -141,6 +142,7 @@ def hs_tran():
     k.ve_duong(); k.ve_nuoc(6); vet_banh(k, truc); ve_tran(k); k.co(2600, 1500); k.bong_cay(["#b8a050", "#8a9a4c"], 0.26); quang_lua(k, 0.2); k.vien_toi(0.26)
     # cổng lên Vấn Kiếp Đài (T03): thêm sau cùng để không xê dịch vật đã rải
     k.cong("kiep", 437, 728, "vk_viem", "ra", need=dict(kiep=True)); k.dat("cong_kiep", 437, 712, r=0)
+    k.cong("nam", 606, 1002, "hs_kim", "tay")
     return k
 
 

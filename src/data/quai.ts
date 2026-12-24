@@ -1,5 +1,6 @@
 // Dữ liệu quái mở rộng (T20 đợt 3): tên, hình, hành vi mượn, hệ số, tu vi tv và mã đếm nhiệm vụ.
 import type { QuaiSpec } from '../types';
+import { QUAI_TRUC_CO } from './quai-truc-co';
 
 export const QUAI: Record<string, QuaiSpec> = {
   tuyet_vien: {
@@ -601,4 +602,5 @@ export const QUAI: Record<string, QuaiSpec> = {
     art: 'bc/cot_kinh',
     artN: 4,
   },
+  ...QUAI_TRUC_CO,
 };

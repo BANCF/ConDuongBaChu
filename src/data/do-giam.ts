@@ -257,4 +257,85 @@ export const BEAST_NOTES: Record<string, readonly [string, string, string]> = {
     'Nó lao hết chiều dài động rồi choáng một lúc ở vách. Đợi ở đó.',
     'Lúc nó hát, thuyền ngoài khơi đều dừng. Người ta bảo đó là bài gọi con.',
   ],
+  // Vùng Trúc Cơ (T35)
+  bang_tru: [
+    'Lợn rừng nanh băng, húc đổ được cây thông ba người ôm. Nó ủi tuyết tìm rễ, lưng lúc nào cũng trắng.',
+    'Nó lao thẳng và không biết rẽ. Đứng trước gốc thông, tránh sang bên, rồi đánh lúc nó còn choáng.',
+    'Nanh nó tan chậm tới mức thợ săn dùng thay kim cương mà rạch kính. Tan hết thì phải đi săn con khác.',
+  ],
+  tuyet_nhan: [
+    'Cao gấp rưỡi người, ở trần giữa tuyết mà không rùng mình. Bước chậm, để lại dấu chân sâu như giếng.',
+    'Tay nó dài, đứng gần hay xa vừa đều ăn đòn. Hoặc bắn từ thật xa, hoặc áp sát hẳn vào bụng.',
+    'Nó xếp đá thành từng chồng trên đỉnh lĩnh. Không ai biết để làm gì, chồng nào cũng quay về mặt trăng.',
+  ],
+  bang_thi: [
+    'Lính giữ hồ từ ba đời trước, chết đứng rồi đông luôn trong giáp. Nghe tiếng băng nứt là chúng tỉnh.',
+    'Hỏa làm khớp nó mềm ra, đánh đau hơn hẳn. Đừng để cả toán vây, chúng nhảy tới cùng một nhịp.',
+    'Trên giáp còn khắc tên từng người. Hàn Nguyệt Thành giữ một cuốn sổ, mỗi năm gạch đi vài dòng.',
+  ],
+  ho_vuong: [
+    'Hồ ly trắng ngồi giữa hồ, canh cái bệ đá nơi chủ cũ nó từng thiền. Nó nhớ mùi từng người bước lên băng.',
+    'Nhanh và khôn. Chừa một lần lướt cho lúc nó vồ, đừng dùng hết vào việc chạy theo nó.',
+    'Có người để lại con cá trên bệ, sáng ra thấy một nhánh linh thảo đặt đúng chỗ ấy.',
+  ],
+  co_hat: [
+    'Bọ cạp ăn bào tử nấm nên lưng phát sáng. Thấy một chấm xanh biết bò thì đừng cúi xuống nhìn.',
+    'Nó sáng nên dễ nhắm, nhưng bầy nó đông. Đánh ở chỗ trống, xa mấy vũng độc.',
+    'Trẻ con Dạ Lan Thành nhặt vỏ lột của nó làm đèn chơi. Mỗi cái sáng được đúng một mùa trăng.',
+  ],
+  lam_tru: [
+    'Lợn rừng lưng mọc rêu, nằm im thì như tảng đá. Nó ăn nấm độc quen rồi, hơi thở cũng có độc.',
+    'Đừng ngồi nghỉ lên tảng đá nào có hai cái tai. Nó húc thẳng, bước ngang một bước là thoát.',
+    'Nó đi tới đâu nấm mọc theo tới đó. Cả thung lũng này có lẽ do tổ tiên nó gieo.',
+  ],
+  thach_tang: [
+    'Tượng La Hán của chùa cũ, bị bỏ quên trăm năm nên tự đứng dậy quét sân. Ai làm bẩn sân thì nó đánh.',
+    'Đá cứng nhưng xoay chậm. Vòng ra sau lưng, đánh vào vết nứt chỗ tay cầm chổi.',
+    'Nghe tiếng chuông nó sẽ dừng một nhịp. Chuông mất rồi, có người gõ nồi thay, cũng được việc.',
+  ],
+  quy_vuong: [
+    'Quỷ vương ngồi giữa chính điện, đợi trăng tròn. Nó tự xưng là trụ trì, và quét chùa rất chăm.',
+    'Đòn của nó nặng nhưng báo trước lâu. Dọn đám thạch tăng quanh sân rồi hãy bước lên bậc đá.',
+    'Trong điện có hai bát trà, một bát luôn đầy. Nó đang chờ ai đó về uống.',
+  ],
+  sa_ngo: [
+    'Rết sống dưới cát, nghe bước chân mà tìm mồi. Đất khẽ rung là nó đang ở ngay bên dưới.',
+    'Nhanh nhưng mỏng. Đừng đứng yên một chỗ quá lâu, và nhớ xem sau lưng có hố cát lún không.',
+    'Nó làm tổ trong hốc mắt bộ xương rồng. Người dẫn đường nói con rồng khóc ra rết.',
+  ],
+  sa_tru: [
+    'Lợn rừng nanh sắt, liếm quặng nên nanh đổi màu. Nó đào hang tránh nắng, trưa mới chui lên.',
+    'Dụ nó húc vào cột đá, tiếng keng một cái là có ba nhịp thở để đánh.',
+    'Đà Lạc nuôi một con từ nhỏ. Nó chở được hàng như lạc đà, chỉ phải tội không chịu đứng xếp hàng.',
+  ],
+  hoa_lang: [
+    'Bọ ngựa đỏ, cánh bật ra là có tia lửa. Nó múa trước khi đánh, và không bao giờ múa hai lần giống nhau.',
+    'Lúc cánh nó xòe là sắp chém. Lùi nửa bước rồi vào ngay, nó thu càng rất chậm.',
+    'Thợ rèn Kim Ô Thành nhìn nó mà nghĩ ra cách tôi lưỡi mỏng.',
+  ],
+  viem_nhan_vuong: [
+    'Cự nhân giữ lò trời, tay cầm búa còn đỏ. Dung nham dâng tới đâu nó xúc đi tới đó, mấy trăm năm rồi.',
+    'Búa nện xuống thì đất quanh nó cũng nóng. Đánh hai ba nhịp rồi lùi, đừng tham.',
+    'Nếu nó ngừng tay một tháng, Kim Ô Thành sẽ ngập trong lửa. Đánh nó xong nhớ để nó đứng dậy.',
+  ],
+  san_ho_yeu: [
+    'San hô bén rễ trên cạn, thành cây biết đi. Mỗi nhánh một màu, nhánh nào cũng có gai.',
+    'Nó chậm, cứ đứng xa mà đánh. Gai gãy ra còn nhúc nhích một lúc, đừng giẫm lên.',
+    'Tới mùa nó bung hoa, cả quần đảo thơm mùi muối và mùi đào.',
+  ],
+  trieu_lang: [
+    'Sói sống theo con nước, nước lên thì bơi, nước rút thì săn. Lông nó không bao giờ khô.',
+    'Chúng vây từ hai phía mép nước. Đứng trên cầu ván thì chỉ phải đối mặt một phía.',
+    'Đêm trăng tròn chúng tru theo nhịp sóng. Dân chài nghe mà biết giờ ra khơi.',
+  ],
+  loi_kinh: [
+    'Mảnh gương trôi dạt, bị sét đánh trúng quá nhiều lần nên có hồn. Nhìn vào thấy mình của một nhịp trước.',
+    'Nó đứng xa mà bắn. Chạy ngang chứ đừng chạy lùi, tới gần rồi thì nó rất yếu.',
+    'Lỗ Hải treo một mảnh trước cửa lò. Trời sắp giông thì trong gương thấy mưa trước.',
+  ],
+  loi_chuong: [
+    'Chương vương quấn quanh trụ dẫn lôi cho khỏi bị sóng cuốn, lâu dần quen luôn mùi sét.',
+    'Nó cuộn tua vào là sắp phóng điện. Ra khỏi vòng tay nó, chờ lóe xong rồi vào.',
+    'Có tám tua, mỗi tua giữ một cái neo của tàu đắm. Nó xếp ngay ngắn, theo cỡ.',
+  ],
 };

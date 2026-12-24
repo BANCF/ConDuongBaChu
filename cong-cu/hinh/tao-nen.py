@@ -747,6 +747,8 @@ def make_bt_thon(seed=101):
     r_dock = seg_dist(ux, uy, *px_xy(640, 620), *px_xy(520, 845)) / 60
     # đường mòn đông bắc ra bãi sói (1110, 300)
     r_wolf = seg_dist(ux, uy, *px_xy(980, 530), *px_xy(1110, 300)) / 52
+    # đường bắc từ bãi sói lên Hàn Nguyệt Thành (T35)
+    r_wolf = np.minimum(r_wolf, seg_dist(ux, uy, *px_xy(1110, 300), *px_xy(1130, -20)) / 50)
     # nền sân và ngõ ăn vào 3 xóm (xóm bắc, xóm tây, xóm đông nam), chợ và cụm công trình
     r_homes = np.minimum.reduce(
         [

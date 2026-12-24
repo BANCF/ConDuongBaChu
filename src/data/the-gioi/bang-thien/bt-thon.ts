@@ -12,6 +12,8 @@ export const BT_THON: Zone = {
   spawn: { x: 640, y: 555 },
   gates: [
     { id: 'dong', x: 1275, y: 530, to: 'bt_nguyen', at: 'tay' },
+    // đường bắc lên Hàn Nguyệt Thành (T35)
+    { id: 'bac', x: 1122, y: 92, to: 'bt_thanh', at: 'tay' },
     { id: 'kiep', x: 1040, y: 840, to: 'vk_tuyet', at: 'ra', need: { kiep: true } },
   ],
   npcs: [
@@ -412,7 +414,7 @@ export const BT_THON: Zone = {
     { name: 'Tàng Kinh Các', x: 760, y: 285 },
     { name: 'Đa Bảo Các', x: 980, y: 398 },
   ],
-  packs: [{ id: 'bt_thon_soi', k: 'da', n: 3, x: 1110, y: 300, r: 60, realm: 1, stage: 1, scale: 1.3, every: 15, nep: 'dao' }],
+  packs: [{ id: 'bt_thon_soi', k: 'da', n: 3, x: 1110, y: 318, r: 60, realm: 1, stage: 1, scale: 1.3, every: 15, nep: 'dao' }],
   pickups: [],
   spots: [
     { id: 'bien_chi_duong', x: 935, y: 492, r: 36 },
@@ -421,6 +423,8 @@ export const BT_THON: Zone = {
     { id: 'ben_bang', x: 520, y: 825, r: 42 },
   ],
   props: [
+    { f: 'p/vsign', x: 1078, y: 120, r: 5 },
+    { f: 'p/lamp', x: 1164, y: 126, r: 7 },
     // cổng đá lên Vấn Kiếp Đài (T03)
     { f: 'p/cong_kiep', x: 1040, y: 824, r: 0 },
     { f: 'p/thall', x: 640, y: 318, r: 30 },
@@ -636,7 +640,6 @@ export const BT_THON: Zone = {
     { f: 'p/fir', x: 1037, y: 118, r: 10, fx: true },
     { f: 'p/pine_nho', x: 1015, y: 97, r: 8, fx: true },
     { f: 'p/fir', x: 1051, y: 166, r: 10, fx: true },
-    { f: 'p/fir_to', x: 1092, y: 120, r: 10 },
     { f: 'p/fir_nho', x: 985, y: 94, r: 8, fx: true },
     { f: 'p/fir', x: 1284, y: 141, r: 10 },
     { f: 'p/log', x: 1214, y: 208, r: 6 },
