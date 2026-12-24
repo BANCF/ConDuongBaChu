@@ -243,8 +243,9 @@ body:not(.touch) #news {
   gap: 5px;
 }
 #viec > div {
+  position: relative;
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
+  grid-template-columns: 18px minmax(0, 1fr);
   gap: 8px;
   align-items: start;
   padding: 4px 8px 5px 6px;
@@ -278,6 +279,7 @@ body:not(.touch) #news {
   font-size: 13px;
   font-weight: 800;
   color: #ffe2a0;
+  padding-right: 62px;
 }
 #viec span {
   font-size: 13px;
@@ -291,6 +293,9 @@ body:not(.touch) #news {
   color: #9fd4ff;
 }
 #viec i {
+  position: absolute;
+  right: 8px;
+  top: 5px;
   font-style: normal;
   font-size: 13px;
   white-space: nowrap;
@@ -480,7 +485,7 @@ body:not(.touch) #news {
     flex: 1;
     min-width: 0;
   }
-  #viec > div:nth-child(n + 3) {
+  #viec > div:nth-child(n + 2) {
     display: none;
   }
   #mid {

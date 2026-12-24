@@ -25,11 +25,11 @@ export function drawTrack() {
     sig = '';
     return;
   }
+  let fresh = false;
   if (game.t - at > 0.2 || game.t < at) {
     at = game.t;
     lines = trackLines();
-    // bảng tin và tên khu nằm ngay dưới khối này, dài ngắn gì cũng không đè lên nhau
-    document.body.style.setProperty('--duoi', `${Math.round($('#bars').getBoundingClientRect().bottom) + 10}px`);
+    fresh = true;
   }
   el.hidden = !lines.length || !!world.zone?.instance;
   const now = lines.map((l) => `${l.id}|${l.ten}|${l.chu}|${l.xong}|${l.way?.zone ?? ''}`).join('/');
@@ -37,10 +37,14 @@ export function drawTrack() {
     sig = now;
     el.innerHTML = lines
       .map((l) => {
-        const far = l.way && l.way.zone != world.zone?.id ? ` <small>qua ${esc(getZone(l.way.zone)!.name)}</small>` : '';
+        const far = l.way && l.way.zone != world.zone?.id ? ` <small>· ở ${esc(getZone(l.way.zone)!.name)}</small>` : '';
         return `<div class="${l.xong ? 'xong' : ''}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l6 15-6-4-6 4z"/></svg><p><b>${esc(l.ten)}</b><span>${esc(l.chu)}${far}</span></p><i></i></div>`;
       })
       .join('');
+  }
+  if (fresh) {
+    // bảng tin và tên khu nằm ngay dưới khối này, dài ngắn gì cũng không đè lên nhau
+    document.body.style.setProperty('--duoi', `${Math.round($('#bars').getBoundingClientRect().bottom) + 10}px`);
   }
   const p = game.p;
   lines.forEach((l, i) => {
