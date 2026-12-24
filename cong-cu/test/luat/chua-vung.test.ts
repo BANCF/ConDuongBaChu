@@ -1,7 +1,7 @@
 // Chúa vùng của khu Trúc Cơ (T35, docs/42): đòn nào cũng báo trước, một phát không quá 35% sinh lực, nổi giận khi còn nửa máu, bỏ chạy thì đòn hẹn không rơi.
 import { afterEach, describe, expect, it } from 'vitest';
 import { applyDamage } from '../../../src/core/damage';
-import { enterZone } from '../../../src/core/packs';
+import { LEASH_R, enterZone } from '../../../src/core/packs';
 import { defaultProgress, prog, setProgress } from '../../../src/core/progress';
 import { game } from '../../../src/core/state';
 import { LORDS, LORD_HIT } from '../../../src/data/chua-vung';
@@ -74,6 +74,23 @@ describe('chúa vùng', () => {
       expect(kinds.size, [...kinds].join()).toBeGreaterThanOrEqual(2);
     });
   }
+
+  it('Hồ Vương lao tới mép bãi thì dừng, không tự vượt dây xích rồi hồi đầy máu', () => {
+    const e = enter('ho_vuong');
+    const home = { ...e.home! };
+    e.hp = e.max * 0.8;
+    // người đứng gần mép dây xích, mỗi vòng một hướng, cho nó lao thẳng ra ngoài
+    for (let i = 0; i < 60 * 60; i++) {
+      const a = Math.floor(i / 600) * 1.05;
+      game.p.x = home.x + Math.cos(a) * 200;
+      game.p.y = home.y + Math.sin(a) * 200;
+      game.p.hp = game.p.max;
+      run(1 / 60);
+      expect(e.retreat ?? false, `giây ${(i / 60).toFixed(1)}`).toBe(false);
+      expect(Math.hypot(e.x - home.x, e.y - home.y)).toBeLessThan(LEASH_R);
+    }
+    expect(e.hp).toBeLessThan(e.max);
+  });
 
   it('choáng tan nhanh gấp ba; hạ gục thì đòn đang hẹn không rơi nữa', () => {
     const e = enter('loi_chuong');

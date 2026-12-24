@@ -120,7 +120,7 @@ Kiểm số (sửa sau khi đo bằng bot 23/12): Luyện Khí Sơ kỳ cần 60
 ## 6. Quái và bãi
 
 - Cảnh giới quái lấy từ `Pack.realm`, `Pack.stage` như hiện có, không chạy theo người chơi. Chế độ `fight` cũ theo người chơi lúc vào trận.
-- **Sói bìa thôn quá yếu:** `scale` cũ 0,5 làm tay không hạ 3 con chỉ mất 9 tới 16 giây. Đổi thành 1,3: bot tay không, không né hạ 3 con trong 20,7 tới 35,7 giây, mất tối đa 56% sinh lực, khớp docs/27 (20 tới 45 giây, dưới 60%). Bài đo `cong-cu/test/can-bang/soi-thon.test.ts`.
+- **Sói bìa thôn quá yếu:** `scale` cũ 0,5 làm tay không hạ 3 con chỉ mất 9 tới 16 giây. Đổi thành 1,3: bot tay không, không né hạ 3 con trong 20,7 tới 35,7 giây, mất tối đa 56% sinh lực, khớp docs/27 (20 tới 45 giây, dưới 60%). Bài đo `cong-cu/test/can-bang/soi-thon.test.ts`. T35 đo lại nhiều lượt cho cả bốn đại lục thấy 1,3 làm mất 60 tới 80% sinh lực, hạ còn 1,15 ở Băng Thiên và U Nguyên, 1,1 ở Hoàng Sa, 1,2 ở Hải Châu.
 - Bãi có `scale` thì nhân thêm vào sinh lực, công và tu vi nhận được.
 - Chữ nổi sát thương ở cảnh giới cao tới hàng nghìn: viết gọn `12,4k`.
 

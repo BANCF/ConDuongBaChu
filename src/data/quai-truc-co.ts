@@ -50,7 +50,7 @@ export const QUAI_TRUC_CO: Record<string, QuaiSpec> = {
     name: 'Tuyết Vực Hồ Vương',
     sprite: 'fox',
     base: 'da',
-    hpMul: 16,
+    hpMul: 14,
     atMul: 2.61,
     spMul: 1.15,
     r: 15,

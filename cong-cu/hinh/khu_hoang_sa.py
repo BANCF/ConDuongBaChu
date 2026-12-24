@@ -121,7 +121,7 @@ def hs_tran():
               ("quan_tra", "Quán trà", "tra", 268, 676), ("tuu_lau", "Tửu lầu", "tuu", 498, 808), ("mieu", "Hỏa Thần Miếu", "chua", 960, 214), ("ho", "Nguyệt Đình", "ho", 676, 430), ("cho", "Chợ lều", "cho", 1000, 524),
               ("trai", "Trại đoàn buôn", "trai", 1040, 874), ("thap", "Vọng Sa Tháp", "thap", 800, 250)]:
         k.noi_chon(*q)
-    k.bai("hat_1", "da", None, 3, 1160, 250, 54, 1, "dao", scale=1.3)
+    k.bai("hat_1", "da", None, 3, 1160, 250, 54, 1, "dao", scale=1.1)
     k.bai("hat_2", "da", None, 4, 1190, 820, 60, 1, "ngu")
     k.tinh_nuoc(); k.tinh_duong()
     trong_ = lambda x, y: 210 < x < 1090 and 140 < y < 960

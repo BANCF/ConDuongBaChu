@@ -311,7 +311,7 @@ export const HS_TRAN: Zone = {
     { name: 'Vọng Sa Tháp', x: 800, y: 250 },
   ],
   packs: [
-    { id: 'hs_tran_hat_1', k: 'da', n: 3, x: 1160, y: 250, r: 54, realm: 1, stage: 1, every: 15, nep: 'dao', scale: 1.3 },
+    { id: 'hs_tran_hat_1', k: 'da', n: 3, x: 1160, y: 250, r: 54, realm: 1, stage: 1, every: 15, nep: 'dao', scale: 1.1 },
     { id: 'hs_tran_hat_2', k: 'da', n: 4, x: 1190, y: 820, r: 60, realm: 1, stage: 1, every: 15, nep: 'ngu' },
   ],
   duong: [

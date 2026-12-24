@@ -278,8 +278,8 @@ describe('hiển thị và bãi', () => {
     open({ reg: 'tuyet' }, 'world', 2);
     enterZone('bt_thon', null);
     const wolf = game.foes.find((e) => e.packId === 'bt_thon_soi')!;
-    expect(wolf.scale).toBe(1.3);
+    expect(wolf.scale).toBe(1.15);
     const k = killInfoOf(wolf);
-    expect(killExp(k, { org: 'tien', roots: 1 })).toBeCloseTo(1.3 * killExp({ ...k, scale: 1 }, { org: 'tien', roots: 1 }), 6);
+    expect(killExp(k, { org: 'tien', roots: 1 })).toBeCloseTo(1.15 * killExp({ ...k, scale: 1 }, { org: 'tien', roots: 1 }), 6);
   });
 });

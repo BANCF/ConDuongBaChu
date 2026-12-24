@@ -19,7 +19,7 @@ export interface LordKit {
 }
 
 export const LORDS: Record<string, LordKit> = {
-  ho_vuong: { el: 'bang', c: '#cfeeff', moves: ['lao', 'theo', 'lao', 'hoa'], every: 1.5, gian: 'tuyết nổi quanh nó' },
+  ho_vuong: { el: 'bang', c: '#cfeeff', moves: ['lao', 'theo', 'hoa'], every: 1.5, gian: 'tuyết nổi quanh nó' },
   quy_vuong: { el: 'phong', c: '#b8f0d0', moves: ['quet', 'theo', 'quet', 'hoa'], every: 1.6, gian: 'gió nổi trong chùa' },
   viem_nhan_vuong: {
     el: 'hoa',
@@ -32,9 +32,9 @@ export const LORDS: Record<string, LordKit> = {
   loi_chuong: { el: 'loi', c: '#c8b8ff', moves: ['luoi', 'theo', 'dam', 'luoi'], every: 1.7, gian: 'sét chạy khắp mình' },
 };
 
-/** Số đo từng đòn: tầm, thời gian báo trước (giây), sát thương nhân với công */
+/** Số đo từng đòn: tầm, thời gian báo trước (giây), sát thương nhân với công; tho là lao xong đứng thở bấy lâu, chỗ để đánh trả */
 export const LORD_HIT = {
-  lao: { len: 230, half: 22, warn: 0.75, dmg: 1.15, nhip: 2 },
+  lao: { len: 230, half: 22, warn: 0.75, dmg: 1.15, nhip: 2, tho: 1.1 },
   theo: { r: 38, warn: 0.85, dmg: 1, nhip: 3, cach: 0.42 },
   hoa: { r: 40, xa: 84, warn: 1, dmg: 1.1, so: 6 },
   quet: { r: 132, arc: 0.95, warn: 0.8, dmg: 1.2 },

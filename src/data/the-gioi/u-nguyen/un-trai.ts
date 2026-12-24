@@ -302,7 +302,7 @@ export const UN_TRAI: Zone = {
     { name: 'Chuồng ngựa', x: 790, y: 868 },
   ],
   packs: [
-    { id: 'un_trai_lang_1', k: 'da', n: 3, x: 1150, y: 236, r: 56, realm: 1, stage: 1, every: 15, nep: 'dao', scale: 1.3 },
+    { id: 'un_trai_lang_1', k: 'da', n: 3, x: 1150, y: 236, r: 56, realm: 1, stage: 1, every: 15, nep: 'dao', scale: 1.15 },
     { id: 'un_trai_lang_2', k: 'da', n: 4, x: 1160, y: 800, r: 60, realm: 1, stage: 1, every: 15, nep: 'ngu' },
   ],
   duong: [

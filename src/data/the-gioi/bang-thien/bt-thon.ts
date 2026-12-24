@@ -13,7 +13,7 @@ export const BT_THON: Zone = {
   gates: [
     { id: 'dong', x: 1275, y: 530, to: 'bt_nguyen', at: 'tay' },
     // đường bắc lên Hàn Nguyệt Thành (T35)
-    { id: 'bac', x: 1122, y: 92, to: 'bt_thanh', at: 'tay' },
+    { id: 'bac', x: 1122, y: 90, to: 'bt_thanh', at: 'tay' },
     { id: 'kiep', x: 1040, y: 840, to: 'vk_tuyet', at: 'ra', need: { kiep: true } },
   ],
   npcs: [
@@ -414,7 +414,7 @@ export const BT_THON: Zone = {
     { name: 'Tàng Kinh Các', x: 760, y: 285 },
     { name: 'Đa Bảo Các', x: 980, y: 398 },
   ],
-  packs: [{ id: 'bt_thon_soi', k: 'da', n: 3, x: 1110, y: 318, r: 60, realm: 1, stage: 1, scale: 1.3, every: 15, nep: 'dao' }],
+  packs: [{ id: 'bt_thon_soi', k: 'da', n: 3, x: 1110, y: 300, r: 60, realm: 1, stage: 1, scale: 1.15, every: 15, nep: 'dao' }],
   pickups: [],
   spots: [
     { id: 'bien_chi_duong', x: 935, y: 492, r: 36 },

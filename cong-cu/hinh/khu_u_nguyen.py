@@ -189,7 +189,7 @@ def un_trai():
               ("da_bao", "Đa Bảo Các", "bao", 836, 676), ("nha_tro", "Nhà trọ", "tro", 448, 640), ("quan_tra", "Quán trà", "tra", 520, 352),
               ("trai_chu", "Trướng thợ săn", "dinh", 452, 452), ("cho", "Chợ đêm", "cho", 870, 500), ("kho", "Kho lương", "kho", 300, 470), ("chuong", "Chuồng ngựa", "chuong", 790, 868)]:
         k.noi_chon(*q)
-    k.bai("lang_1", "da", None, 3, 1150, 236, 56, 1, "dao", scale=1.3)
+    k.bai("lang_1", "da", None, 3, 1150, 236, 56, 1, "dao", scale=1.15)
     k.bai("lang_2", "da", None, 4, 1160, 800, 60, 1, "ngu")
     k.tinh_nuoc(); k.tinh_duong()
     ngoai = lambda x, y: ((x - 640) / 478) ** 2 + ((y - 535) / 420) ** 2 > 1

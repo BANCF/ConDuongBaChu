@@ -8,6 +8,7 @@ import { playSound } from './audio';
 import { addFire } from './bay';
 import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
 import { TAU, angleTo, dist } from './math';
+import { LEASH_R } from './packs';
 import { game } from './state';
 import { warnStrike } from './vung-do';
 import { collide, walkTo } from './world';
@@ -44,7 +45,7 @@ const DO: Record<LordMove, (e: Foe, k: LordKit) => void> = {
     const q = LORD_HIT.lao;
     const n = q.nhip + (rage(e) ? 1 : 0);
     const beat = q.warn + 0.4;
-    busy(e, n * beat + 0.2);
+    busy(e, n * beat + q.tho);
     for (let i = 0; i < n; i++) {
       soon(e, i * beat, () => {
         const a = angleTo(e, game.p);
@@ -56,10 +57,15 @@ const DO: Record<LordMove, (e: Foe, k: LordKit) => void> = {
           playSound('swing', 0.7, 0.5);
           addFx({
             l: 0.24,
-            step() {
+            up() {
               const u = Math.min(1, this.t / 0.24);
-              e.x = x + Math.cos(a) * q.len * 0.85 * u;
-              e.y = y + Math.sin(a) * q.len * 0.85 * u;
+              const to = { x: x + Math.cos(a) * q.len * 0.85 * u, y: y + Math.sin(a) * q.len * 0.85 * u };
+              // lao tới mép bãi thì dừng, kẻo bị kéo về tổ rồi hồi đầy máu
+              if (e.home && dist(to, e.home) > LEASH_R - 50 && dist(to, e.home) > dist(e, e.home)) {
+                return;
+              }
+              e.x = to.x;
+              e.y = to.y;
               collide(e, e.r);
               addSparks(e.x, e.y, k.c, 2, 40, { up: 24 });
             },

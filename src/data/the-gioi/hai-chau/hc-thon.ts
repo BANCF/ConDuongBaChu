@@ -348,7 +348,7 @@ export const HC_THON: Zone = {
     { name: 'Bến lớn', x: 640, y: 850 },
   ],
   packs: [
-    { id: 'hc_thon_tru_1', k: 'da', n: 3, x: 1176, y: 160, r: 44, realm: 1, stage: 1, every: 15, nep: 'dao' },
+    { id: 'hc_thon_tru_1', k: 'da', n: 3, x: 1176, y: 160, r: 44, realm: 1, stage: 1, every: 15, nep: 'dao', scale: 1.2 },
     { id: 'hc_thon_tru_2', k: 'da', n: 3, x: 1230, y: 720, r: 44, realm: 1, stage: 1, every: 15, nep: 'ngu' },
   ],
   duong: [

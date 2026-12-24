@@ -260,6 +260,9 @@ function isPointValidForSpawn(x: number, y: number, zone: Zone, avoidHero: boole
   return true;
 }
 
+/** Giây chờ giữa hai lần dò chỗ thả quái khi bãi đang có người đứng */
+const RESPAWN_RETRY_T = 0.5;
+
 function pickPackPoint(pack: Pack, zone: Zone, avoidHero: boolean): Point | null {
   if (pack.n <= 1 && !avoidHero) {
     return { x: pack.x, y: pack.y };
@@ -665,10 +668,17 @@ export function stepPacks(dt: number): void {
     for (let i = pr.pendingRespawns.length - 1; i >= 0; i--) {
       pr.pendingRespawns[i] -= dt;
       if (pr.pendingRespawns[i] <= 0) {
-        pr.pendingRespawns[i] = 0;
+        // cả bãi nằm trong tầm người chơi thì khỏi dò, bước ra là thả ngay
+        if (dist(pr.pack, p) + pr.pack.r < RESPAWN_MIN_DIST) {
+          pr.pendingRespawns[i] = 0;
+          continue;
+        }
         const spawned = spawnOneFromPack(pr.pack, z, true);
         if (spawned) {
           pr.pendingRespawns.splice(i, 1);
+        } else {
+          // người chơi đứng sát bãi, chưa có chỗ: nửa giây sau thử lại, dò mỗi khung hình thì tốn 2 tới 6 ms
+          pr.pendingRespawns[i] = RESPAWN_RETRY_T;
         }
       }
     }

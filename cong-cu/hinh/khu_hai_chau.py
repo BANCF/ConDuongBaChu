@@ -159,7 +159,7 @@ def hc_thon():
               ("quan_tra", "Quán trà", "tra", 1006, 424), ("tuu_quan", "Tam Nương tửu quán", "tuu", 760, 664), ("cho_ca", "Chợ cá", "cho", 600, 716), ("san_khau", "Sân khấu", "hat", 470, 640), ("xuong", "Xưởng thuyền", "xuong", 1130, 690), ("hai_dang", "Vọng Triều Đăng", "thap", 210, 246), ("ben", "Bến lớn", "ben", 640, 850)]:
         k.noi_chon(*q)
     k.spots.append(dict(id="linh_tuyen", x=710, y=474, r=48))
-    k.bai("tru_1", "da", None, 3, 1176, 160, 44, 1, "dao"); k.bai("tru_2", "da", None, 3, 1230, 720, 44, 1, "ngu")
+    k.bai("tru_1", "da", None, 3, 1176, 160, 44, 1, "dao", scale=1.2); k.bai("tru_2", "da", None, 3, 1230, 720, 44, 1, "ngu")
     k.tinh_nuoc(); k.tinh_duong()
     trong_ = lambda x, y: 220 < x < 1160 and 130 < y < 760
     bien_ = lambda x, y: y > 740 or x < 190

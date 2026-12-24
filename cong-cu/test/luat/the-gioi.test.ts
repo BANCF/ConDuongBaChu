@@ -62,7 +62,7 @@ describe('thế giới Băng Thiên', () => {
     }
     expect(ZONES.bt_thon.safe?.r).toBe(430);
     expect(ZONES.bt_thon.packs).toHaveLength(1);
-    expect(ZONES.bt_thon.packs[0]).toMatchObject({ k: 'da', n: 3, scale: 1.3 });
+    expect(ZONES.bt_thon.packs[0]).toMatchObject({ k: 'da', n: 3, scale: 1.15 });
     // Tuyết Nguyên đợt 3: 60 con (4x7 sói, 3x5 khôi, 3x2 tuyết viên, 2x5 u hồn, 1 lang vương)
     expect(ZONES.bt_nguyen.packs).toHaveLength(13);
     expect(ZONES.bt_nguyen.packs.reduce((s, p) => s + p.n, 0)).toBe(60);
@@ -189,8 +189,8 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
     expect(world.h).toBe(1060);
     expect(inSafeZone(game.p, world.zone)).toBe(true);
     expect(game.foes).toHaveLength(3);
-    expect(game.foes[0].max).toBe(Math.round(FOES.da.hp * 1.3));
-    expect(game.foes[0].at).toBe(Math.round(FOES.da.at * 1.3));
+    expect(game.foes[0].max).toBe(Math.round(FOES.da.hp * 1.15));
+    expect(game.foes[0].at).toBe(Math.round(FOES.da.at * 1.15));
     for (const e of game.foes) {
       for (const g of world.zone!.gates) {
         expect(Math.hypot(e.x - g.x, e.y - g.y)).toBeGreaterThanOrEqual(GATE_SAFE_R);
@@ -426,5 +426,31 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
     expect(safeEvents).toBe(1);
     run(0.5);
     expect(safeEvents).toBe(1);
+  });
+
+  it('đứng trong bãi đã sạch thì quái đợi, không dò chỗ thả mỗi khung hình; bước ra xa thì chúng về ngay', () => {
+    open({ reg: 'tuyet' }, 'world', 5);
+    enterZone('bt_thon', null, '', { x: 1110, y: 300 });
+    const left = () => game.foes.filter((e) => e.packId === 'bt_thon_soi' && !e.dead);
+    for (const e of left()) killFoe(e);
+    run(RESPAWN_EACH_T + 1);
+    game.p.x = 1110;
+    game.p.y = 300;
+    game.p.hp = game.p.max;
+    const real = Math.random;
+    let calls = 0;
+    Math.random = () => {
+      calls++;
+      return real();
+    };
+    run(2);
+    Math.random = real;
+    expect(left()).toHaveLength(0);
+    // ba con cùng đợi: dò mỗi khung hình thì hơn 25.000 lần, nửa giây một lượt thì chỉ hơn một nghìn
+    expect(calls).toBeLessThan(3000);
+    game.p.x = 800;
+    game.p.y = 560;
+    run(1);
+    expect(left()).toHaveLength(3);
   });
 });
