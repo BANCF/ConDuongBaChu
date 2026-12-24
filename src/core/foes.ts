@@ -2,6 +2,7 @@
 import type { Foe, FoeKind, Point, RegionId } from '../types';
 import { boomFx, burstFx, clawFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
 import { playSound } from './audio';
+import { stepLordOfZone } from './chua-vung';
 import { keepBeastInArena, stepBeast } from './linh-thu';
 import { keepBachHoInArena, stepBachHo } from './bach-ho';
 import { applyDamage, hurtHero } from './damage';
@@ -11,6 +12,7 @@ import { keepOutOfSanctuaries } from './packs';
 import { prog, realmFactor } from './progress';
 import { game } from './state';
 import { collide, currentRegion, walkTo } from './world';
+import { LORDS } from '../data/chua-vung';
 import { ELEMENTS } from '../data/elements';
 import { FOES } from '../data/foes';
 import { BEASTS } from '../data/linh-thu';
@@ -360,6 +362,12 @@ export function stepFoe(e: Foe, dt: number) {
   if (e.loai && BEASTS[e.loai]) {
     stepBeast(e, dt);
     keepBeastInArena(e);
+    keepOutOfSanctuaries(e);
+    return;
+  }
+  // chúa vùng của khu Trúc Cơ (T35) có bộ đòn riêng ở src/core/chua-vung.ts
+  if (e.loai && LORDS[e.loai]) {
+    stepLordOfZone(e, dt);
     keepOutOfSanctuaries(e);
     return;
   }

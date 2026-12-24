@@ -15,6 +15,7 @@ Từ khu 1 có một con đường mới dẫn ra **thành lớn**, sau thành l
 
 - **Thành lớn** rộng 1480 × 1160, không có yêu thú, hơn 40 người dân đi lại, đủ lò rèn, Tàng Kinh Các, Đa Bảo Các, linh tuyền, Truyền Tống Trận. Ai cũng vào được, không cần cảnh giới. Đa Bảo Các trong thành dễ gặp hàng Thượng phẩm hơn khu 1 ([38](38-viec-T32-kinh-te.md)).
 - **Khu Trúc Cơ:** mỗi khu 48 tới 61 yêu thú từ Trúc Cơ Sơ kỳ tới Hậu kỳ. Khu cuối có một **chúa vùng** Viên mãn đứng một mình, 90 giây hiện lại.
+- **Chúa vùng** có bộ đòn riêng, đòn nào cũng hiện vùng đỏ trước (`src/data/chua-vung.ts`, `src/core/chua-vung.ts`): Hồ Vương lướt thẳng hai nhịp, Quỷ Vương quét quạt trước rồi sau lưng, Cự Nhân đạp đất rồi nứt vành ngoài và để lại đất cháy, Chương Vương giăng lưới sét. Còn nửa máu thì nổi giận, ra đòn nhanh và nhiều nhịp hơn. Choáng tan nhanh gấp ba.
 - 16 loài quái mới ở `src/data/quai-truc-co.ts`, có tạp vật riêng và đủ ba dòng đồ giám. Tên ở [09](09-noi-dung-truyen.md).
 
 ## Chương hai: bốn trận máu
@@ -36,6 +37,8 @@ Bấm M, chọn Thế giới: mở thẳng tranh gần của đại lục đang 
 ## Nghiệm thu
 
 - `luat/dai-luc`: 32 khu nối thông hai chiều, đi bộ tới được mọi cổng, người, bãi quái; thành đủ dịch vụ; khu cuối đúng một chúa vùng; chấm trên tranh không chồng nhau.
+- `luat/chua-vung`: đòn nào cũng báo trước ít nhất 0,7 giây, một phát không quá 35% sinh lực.
+- `can-bang/vung-truc-co`: người mới lên Trúc Cơ cày 15 tới 90 con mỗi phút; chúa vùng trụ 15 giây tới 2 phút trước người Trúc Cơ Hậu kỳ, đứng yên 25 giây thì gục.
 - `luat/nhiem-vu`, `luat/thoai`: chương hai nối đúng, mọi chỗ phải tới đi được.
 - `hinh/dai-luc`: chụp mọi khu, dịch chuyển bằng thẻ Thế giới ở ba cỡ màn hình.
 

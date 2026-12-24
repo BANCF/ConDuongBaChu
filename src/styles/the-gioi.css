@@ -73,6 +73,11 @@
 }
 .tg-ten em {
   display: block;
+  width: max-content;
+  margin: 2px auto 0;
+  padding: 1px 8px 2px;
+  background: #3a2318d9;
+  text-shadow: none;
   font-size: 13px;
   font-style: normal;
   font-weight: 600;

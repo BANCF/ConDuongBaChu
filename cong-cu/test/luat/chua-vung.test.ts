@@ -1,0 +1,91 @@
+// Chúa vùng của khu Trúc Cơ (T35, docs/42): đòn nào cũng báo trước, một phát không quá 35% sinh lực, nổi giận khi còn nửa máu, bỏ chạy thì đòn hẹn không rơi.
+import { afterEach, describe, expect, it } from 'vitest';
+import { applyDamage } from '../../../src/core/damage';
+import { enterZone } from '../../../src/core/packs';
+import { defaultProgress, prog, setProgress } from '../../../src/core/progress';
+import { game } from '../../../src/core/state';
+import { LORDS, LORD_HIT } from '../../../src/data/chua-vung';
+import { QUAI } from '../../../src/data/quai';
+import { CONTINENTS, ZONES } from '../../../src/data/the-gioi/dai-luc';
+import { open, run } from '../san';
+
+afterEach(() => setProgress(defaultProgress()));
+
+const zoneOf = (id: string) => Object.values(ZONES).find((z) => z.packs.some((p) => p.loai === id))!;
+
+function enter(id: string) {
+  const z = zoneOf(id);
+  open({ reg: z.region }, 'world', 3);
+  prog.realm = 2;
+  prog.stage = 3;
+  enterZone(z.id, z.gates[0].id);
+  const e = game.foes.find((q) => q.loai === id)!;
+  game.foes = [e];
+  game.p.x = e.x + 10;
+  game.p.y = e.y + 66;
+  run(0.7);
+  return e;
+}
+
+describe('chúa vùng', () => {
+  it('mỗi đại lục đúng một con, ở khu cuối, là tinh anh', () => {
+    expect(Object.keys(LORDS)).toHaveLength(CONTINENTS.length);
+    for (const c of CONTINENTS) {
+      const id = ZONES[c.far.at(-1)!].packs.map((p) => p.loai).find((l) => l && LORDS[l]);
+      expect(id, c.region).toBeDefined();
+      expect(QUAI[id!].elite).toBe(true);
+    }
+  });
+
+  it('đòn nào cũng báo trước ít nhất 0,7 giây', () => {
+    for (const q of Object.values(LORD_HIT)) expect(q.warn).toBeGreaterThanOrEqual(0.7);
+  });
+
+  for (const id of Object.keys(LORDS)) {
+    it(`${QUAI[id].name}: mất máu thì trước đó phải có vùng đỏ, một phát không quá 35%, xoay đủ các đòn, còn nửa máu thì nổi giận`, () => {
+      const e = enter(id);
+      const p = game.p;
+      let hits = 0;
+      let most = 0;
+      let warned = 0;
+      const kinds = new Set<string>();
+      for (let i = 0; i < 60 * 40; i++) {
+        if (i === 60 * 20) {
+          expect(e.rg ?? 0).toBe(0);
+          e.hp = e.max * 0.45;
+        }
+        p.hp = p.max;
+        warned = Math.max(warned - 1, 0);
+        if (game.dangerZones?.length) warned = 12;
+        for (const z of game.dangerZones ?? []) kinds.add(z.kind);
+        run(1 / 60);
+        // đất còn cháy sau đòn là địa hình, vẽ rõ trên nền, không tính là đòn đánh
+        if (p.hp < p.max - 0.01 && !game.trap) {
+          hits++;
+          most = Math.max(most, (p.max - p.hp) / p.max);
+          expect(warned, 'mất máu mà không có vùng đỏ').toBeGreaterThan(0);
+        }
+        // đứng yên một chỗ, không để bị đẩy
+        e.hp = Math.max(e.hp, e.max * 0.4);
+      }
+      expect(e.rg).toBe(1);
+      expect(hits).toBeGreaterThan(4);
+      expect(most).toBeLessThanOrEqual(0.36);
+      expect(kinds.size, [...kinds].join()).toBeGreaterThanOrEqual(2);
+    });
+  }
+
+  it('choáng tan nhanh gấp ba; hạ gục thì đòn đang hẹn không rơi nữa', () => {
+    const e = enter('loi_chuong');
+    e.stun = 1.5;
+    run(0.6);
+    expect(e.stun).toBeLessThanOrEqual(0);
+    for (let i = 0; i < 60 * 8 && !game.dangerZones?.length; i++) run(1 / 60);
+    expect(game.dangerZones?.length).toBeGreaterThan(0);
+    game.p.hp = game.p.max;
+    applyDamage(e, 1e9, '#fff');
+    run(2);
+    expect(game.p.hp).toBe(game.p.max);
+    expect(game.dangerZones ?? []).toEqual([]);
+  });
+});

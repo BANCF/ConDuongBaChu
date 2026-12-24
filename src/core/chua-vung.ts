@@ -1,0 +1,235 @@
+// Chúa vùng (T35, docs/42): bốn con đứng cuối tám khu Trúc Cơ. Đòn nào cũng hiện vùng đỏ trước rồi mới tính trúng, như linh thú (docs/40).
+// Trình tự và số đo ở src/data/chua-vung.ts.
+import { boomFx, burstFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
+import { LORDS, LORD_HIT, type LordKit, type LordMove } from '../data/chua-vung';
+import { VFX_SPIKE } from '../data/vfx';
+import type { Foe } from '../types';
+import { playSound } from './audio';
+import { addFire } from './bay';
+import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
+import { TAU, angleTo, dist } from './math';
+import { game } from './state';
+import { warnStrike } from './vung-do';
+import { collide, walkTo } from './world';
+
+const rage = (e: Foe) => e.hp < e.max * 0.5;
+
+/** Một chùm vật chất trồi lên: gai hoặc cột tùy hệ có hình nào */
+function erupt(k: LordKit, x: number, y: number, s: number) {
+  if (VFX_SPIKE[k.el]) {
+    spikeFx(x, y, k.el, s, 0.2);
+  } else {
+    pillarFx(x, y, k.el, s);
+  }
+}
+
+/** Đứng yên ra đòn bấy lâu */
+function busy(e: Foe, t: number) {
+  e.st = 'win';
+  e.t = t;
+}
+
+/** Hẹn việc cho chúa vùng: nó gục hoặc đã bỏ trận thì thôi */
+function soon(e: Foe, t: number, f: () => void) {
+  const gen = e.fightGen ?? 0;
+  later(t, () => {
+    if (!e.dead && !e.retreat && (e.fightGen ?? 0) === gen) {
+      f();
+    }
+  });
+}
+
+const DO: Record<LordMove, (e: Foe, k: LordKit) => void> = {
+  lao(e, k) {
+    const q = LORD_HIT.lao;
+    const n = q.nhip + (rage(e) ? 1 : 0);
+    const beat = q.warn + 0.4;
+    busy(e, n * beat + 0.2);
+    for (let i = 0; i < n; i++) {
+      soon(e, i * beat, () => {
+        const a = angleTo(e, game.p);
+        e.a = a;
+        warnStrike(e, { kind: 'line', x: e.x, y: e.y, r: q.half, a, len: q.len, halfW: q.half }, q.warn, q.dmg, () => {
+          const x = e.x;
+          const y = e.y;
+          e.strikeT = 0.35;
+          playSound('swing', 0.7, 0.5);
+          addFx({
+            l: 0.24,
+            step() {
+              const u = Math.min(1, this.t / 0.24);
+              e.x = x + Math.cos(a) * q.len * 0.85 * u;
+              e.y = y + Math.sin(a) * q.len * 0.85 * u;
+              collide(e, e.r);
+              addSparks(e.x, e.y, k.c, 2, 40, { up: 24 });
+            },
+            draw() {},
+          });
+        });
+      });
+    }
+  },
+
+  theo(e, k) {
+    const q = LORD_HIT.theo;
+    const n = q.nhip + (rage(e) ? 2 : 0);
+    busy(e, n * q.cach + 0.5);
+    for (let i = 0; i < n; i++) {
+      soon(e, i * q.cach, () => {
+        const { x, y } = game.p;
+        warnStrike(e, { kind: 'circle', x, y, r: q.r }, q.warn, q.dmg, () => {
+          erupt(k, x, y, 1.1);
+          boomFx(x, y, q.r, k.el);
+          if (k.lua) {
+            addFire(x, y, q.r * 0.7, 3);
+          }
+          playSound('hit_heavy', 1, 0.35);
+        });
+      });
+    }
+  },
+
+  hoa(e, k) {
+    const q = LORD_HIT.hoa;
+    busy(e, q.warn + 0.4);
+    const a0 = angleTo(e, game.p);
+    const rings = rage(e) ? 2 : 1;
+    for (let j = 0; j < rings; j++) {
+      soon(e, j * 0.55, () => {
+        for (let i = 0; i < q.so; i++) {
+          const a = a0 + ((i + j * 0.5) * TAU) / q.so;
+          const x = e.x + Math.cos(a) * q.xa * (1 + j * 0.5);
+          const y = e.y + Math.sin(a) * q.xa * (1 + j * 0.5) * 0.75;
+          warnStrike(e, { kind: 'circle', x, y, r: q.r }, q.warn, q.dmg, () => {
+            erupt(k, x, y, 1);
+            burstFx(x, y - 10, 26, k.el);
+          });
+        }
+        playSound('magic_cast', 0.8, 0.4);
+      });
+    }
+  },
+
+  quet(e, k) {
+    const q = LORD_HIT.quet;
+    busy(e, q.warn * 2 + 0.5);
+    const a = angleTo(e, game.p);
+    [0, Math.PI].forEach((turn, i) =>
+      soon(e, i * (q.warn + 0.15), () => {
+        warnStrike(
+          e,
+          { kind: 'fan', x: e.x, y: e.y, r: q.r, a: a + turn, arc: q.arc * (rage(e) ? 1.25 : 1) },
+          q.warn,
+          q.dmg,
+          () => {
+            e.strikeT = 0.35;
+            for (let j = -2; j <= 2; j++) {
+              const b = a + turn + j * 0.36;
+              burstFx(e.x + Math.cos(b) * 92, e.y + Math.sin(b) * 70 - 8, 26, k.el);
+            }
+            addSparks(e.x + Math.cos(a + turn) * 60, e.y + Math.sin(a + turn) * 46, k.c, 14, 170);
+            shakeScreen(5);
+            playSound('slash', 0.6, 0.5);
+          },
+        );
+      }),
+    );
+  },
+
+  dam(e, k) {
+    const q = LORD_HIT.dam;
+    busy(e, q.warn * 2 + 0.4);
+    const { x, y } = e;
+    warnStrike(e, { kind: 'circle', x, y, r: q.r }, q.warn, q.dmg, () => {
+      e.strikeT = 0.4;
+      ringFx(x, y, q.r, k.c, 0.5, 0);
+      boomFx(x, y, q.r * 0.8, k.el);
+      shakeScreen(8);
+      playSound('explosion', 0.7, 0.5);
+    });
+    // đất nứt lan ra ngoài: ai lùi ra thì phải bước trở vào
+    soon(e, q.warn * 0.75, () =>
+      warnStrike(e, { kind: 'vanh', x, y, r: q.ngoai, innerR: q.r }, q.warn, q.dmg * 0.9, () => {
+        for (let i = 0; i < 12; i++) {
+          const a = (i * TAU) / 12;
+          erupt(k, x + Math.cos(a) * 118, y + Math.sin(a) * 88, 0.85);
+        }
+        ringFx(x, y, q.ngoai, k.c, 0.5, 0);
+        shakeScreen(6);
+        playSound('hit_heavy', 0.7, 0.5);
+      }),
+    );
+  },
+
+  luoi(e, k) {
+    const q = LORD_HIT.luoi;
+    const n = rage(e) ? 3 : 2;
+    busy(e, n * (q.warn * 0.8) + 0.5);
+    const a0 = angleTo(e, game.p);
+    for (let j = 0; j < n; j++) {
+      soon(e, j * q.warn * 0.8, () => {
+        const a = a0 + (j * Math.PI) / 2 + (j == 2 ? Math.PI / 4 : 0);
+        const { x: px, y: py } = game.p;
+        for (const s of [-1, 0, 1]) {
+          const x = px - Math.cos(a) * (q.len / 2) - Math.sin(a) * s * q.cach;
+          const y = py - Math.sin(a) * (q.len / 2) + Math.cos(a) * s * q.cach;
+          warnStrike(e, { kind: 'line', x, y, r: q.half, a, len: q.len, halfW: q.half }, q.warn, q.dmg, () => {
+            for (let i = 0; i < 6; i++) {
+              const u = 30 + i * 56;
+              later(i * 0.02, () => burstFx(x + Math.cos(a) * u, y + Math.sin(a) * u - 6, 17, k.el));
+            }
+            if (!s) {
+              shakeScreen(5);
+              playSound('magic_hit', 1.2, 0.4);
+            }
+          });
+        }
+      });
+    }
+  },
+};
+
+/** Một nhịp của chúa vùng khi đang giao chiến: đi tới, chọn đòn kế tiếp, còn nửa máu thì nhanh hơn */
+export function stepLordOfZone(e: Foe, dt: number) {
+  const k = LORDS[e.loai!];
+  const p = game.p;
+  walkTo(e, e.x + e.vx * dt, e.y + e.vy * dt);
+  e.vx *= 0.8;
+  e.vy *= 0.8;
+  if (e.stun > 0) {
+    // choáng tan nhanh gấp ba, đòn đã báo thì vẫn rơi
+    e.stun -= dt * 3;
+    collide(e, e.r);
+    return;
+  }
+  if (rage(e) && !e.rg) {
+    e.rg = 1;
+    ringFx(e.x, e.y, 110, k.c, 0.8);
+    burstFx(e.x, e.y - 24, 54, k.el);
+    floatText(e.x, e.y - 84, k.gian, k.c, 1.6);
+    shakeScreen(9);
+    playSound('boss_roar', 0.9, 0.6);
+  }
+  const s = e.slow > 0 ? 0.65 : 1;
+  const d = dist(e, p);
+  const a = angleTo(e, p);
+  e.t -= dt * s;
+  e.ph += dt * s;
+  if (e.st == 'win') {
+    if (e.t <= 0) {
+      e.st = 'go';
+      e.t = k.every * (rage(e) ? 0.75 : 1);
+    }
+  } else {
+    if (d > 62) {
+      walkTo(e, e.x + Math.cos(a) * e.sp * s * dt, e.y + Math.sin(a) * e.sp * s * dt);
+    }
+    if (e.t <= 0 && d < 260) {
+      const m = k.moves[(e.n ?? 0) % k.moves.length];
+      e.n = (e.n ?? 0) + 1;
+      e.a = a;
+      DO[m](e, k);
+    }
+  }
+  collide(e, e.r);
+}
