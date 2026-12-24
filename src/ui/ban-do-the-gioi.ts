@@ -18,7 +18,7 @@ import { NPCS, type NpcJob } from '../data/the-gioi/nguoi';
 import { QUAI } from '../data/quai';
 import type { RegionId, TerrainTrap, Zone, ZoneId } from '../types';
 
-const JOBS: Record<NpcJob, string> = { ren: 'Lò rèn', sach: 'Tàng Kinh Các', bao: 'Đa Bảo Các' };
+const JOBS: Record<NpcJob, string> = { ren: 'Lò rèn', sach: 'Tàng Kinh Các', bao: 'Đa Bảo Các', mon: 'Tiếp dẫn tông môn' };
 const TRAPS: Record<TerrainTrap['k'], string> = {
   doc: 'vũng độc',
   lun: 'cát lún',

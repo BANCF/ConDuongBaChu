@@ -1,5 +1,7 @@
-// Trang Giang hồ trong sách (phím O, T38, docs/45): tin đồn theo diễn biến truyện, Hoàng Kim Bảng, các thế lực của Việt Long Tinh.
+// Trang Giang hồ trong sách (phím O, T38, docs/45): tin đồn theo diễn biến truyện, Hoàng Kim Bảng, các thế lực của Việt Long Tinh,
+// và thẻ Tông môn (T39, trang-tong-mon.ts).
 import { realmName } from '../core/char-sheet';
+import { monList } from '../core/tong-mon';
 import { boards, factionLater, factions, heardNews, kyNow } from '../core/giang-ho';
 import { build } from '../core/state';
 import { REGIONS } from '../data/regions';
@@ -7,12 +9,14 @@ import { TIN_DON } from '../data/giang-ho';
 import type { RegionId } from '../types';
 import type { BookPage } from './sach';
 import { esc, rowsHtml } from './sach-mon';
+import { monAct, monLeft, monOpen, monRight, monSig, monTip } from './trang-tong-mon';
 
-type The = 'tin' | 'bang' | 'luc';
+type The = 'tin' | 'bang' | 'luc' | 'mon';
 const THE: [The, string][] = [
   ['tin', 'Tin đồn'],
   ['bang', 'Hoàng Kim Bảng'],
   ['luc', 'Thế lực'],
+  ['mon', 'Tông môn'],
 ];
 const NOI: (RegionId | 'giua')[] = ['tuyet', 'truc', 'viem', 'dao', 'giua'];
 
@@ -41,6 +45,9 @@ function left(): string {
     ([id, n]) =>
       `<button type="button" class="s-nut${id == the ? ' son' : ''}" data-do="the" data-arg="${id}" aria-pressed="${id == the}">${n}</button>`,
   ).join('')}</div>`;
+  if (the == 'mon') {
+    return tabs + monLeft();
+  }
   let list = '';
   let foot = '';
   if (the == 'tin') {
@@ -85,6 +92,9 @@ function left(): string {
 }
 
 function right(): string {
+  if (the == 'mon') {
+    return monRight();
+  }
   if (the == 'tin') {
     const [i, t] = curTin();
     return `<h3>${esc(t.ten)}<small>${place(t.noi, 'Khắp tinh cầu')}</small></h3><div class="s-cuon d-chi" data-cuon="ghChi"><p class="g-chu">${esc(t.chu)}</p>${
@@ -111,20 +121,32 @@ function right(): string {
     .join('');
   return `<h3>${esc(f.n)}<small>${esc(f.cap)}</small></h3><div class="s-cuon d-chi" data-cuon="ghChi"><p class="g-chu">${esc(f.chu)}</p>${
     more ? `<h4 class="g-vung">Chuyện về sau</h4><ul class="d-ghi">${more}</ul>` : ''
-  }</div>`;
+  }</div>${
+    monList().some((m) => m.id == f.id)
+      ? `<div class="s-day giua"><button type="button" class="s-nut son" data-do="hoi" data-arg="${f.id}">Hỏi chuyện gia nhập</button></div>`
+      : ''
+  }`;
 }
 
 export const talesPage: BookPage = {
   tab: 'Giang hồ',
   title: 'Chuyện giang hồ',
   key: 'O',
-  sig: () => [the, tin, ban, hang, luc, kyNow()],
+  sig: () => [the, tin, ban, hang, luc, kyNow(), the == 'mon' ? monSig() : 0],
   left,
   right,
-  tip: () => null,
+  tip: (k) => (the == 'mon' ? monTip(k) : null),
   act(name, arg) {
     if (name == 'the') {
       the = arg as The;
+      if (the == 'mon') {
+        monOpen();
+      }
+    } else if (name == 'hoi') {
+      the = 'mon';
+      monOpen(arg);
+    } else if (the == 'mon') {
+      monAct(name, arg);
     } else if (name == 'ban') {
       ban = +arg;
       hang = 0;
@@ -142,3 +164,9 @@ export const talesPage: BookPage = {
     luc = '';
   },
 };
+
+/** Nói chuyện với người tiếp dẫn: mở thẳng thẻ Tông môn. Gọi sau khi trang đã mở. */
+export function showMon() {
+  the = 'mon';
+  monOpen();
+}

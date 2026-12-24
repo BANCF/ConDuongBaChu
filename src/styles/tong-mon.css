@@ -1,0 +1,162 @@
+/* Thẻ Tông môn trong trang Giang hồ (T39, docs/46). Dòng danh sách và nút dùng chung kiểu với nhiem-vu.css */
+.m-noi.du small {
+  color: #1d5a19;
+  font-weight: 700;
+}
+.m-dk li {
+  font-weight: 600;
+  color: #7a2c1c;
+}
+.m-fx {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.m-fx li {
+  padding: 3px 9px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1d5a19;
+  background: rgba(255, 246, 220, 0.6);
+  box-shadow: inset 0 0 0 1px #7f9a5a;
+}
+.m-fx .xau {
+  color: #8f1d12;
+  box-shadow: inset 0 0 0 1px #b0564a;
+}
+.m-phap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  text-align: left;
+  color: var(--muc);
+  background: rgba(255, 246, 220, 0.42);
+  box-shadow: inset 0 0 0 2px var(--c, #b0905f);
+}
+.m-phap span,
+.m-kho > span {
+  display: grid;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.m-phap b {
+  font-size: 15px;
+}
+.m-phap small,
+.m-kho small,
+.m-viec small {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muc2);
+}
+.m-ta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #8f1d12;
+  background: rgba(255, 226, 210, 0.6);
+  box-shadow: inset 0 0 0 1px #b0564a;
+}
+.m-ta span {
+  flex: 1 1 180px;
+}
+.m-ta .s-nut,
+.m-ds .s-nut {
+  min-height: 44px;
+  padding: 0 12px;
+}
+.m-nha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  margin-bottom: 6px;
+}
+.m-nha b {
+  font-size: 18px;
+}
+.m-nha span {
+  font-size: 15px;
+  font-weight: 700;
+  color: #a52c1c;
+}
+.m-ds {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.m-viec,
+.m-kho {
+  padding: 8px 10px;
+  background: rgba(255, 246, 220, 0.42);
+  box-shadow: inset 0 0 0 1px #b0905f;
+}
+.m-viec {
+  display: grid;
+  gap: 4px;
+}
+.m-viec.ok {
+  background: rgba(226, 244, 200, 0.6);
+  box-shadow: inset 0 0 0 2px #4f8a3a;
+}
+.m-viec b {
+  font-size: 15px;
+}
+.m-viec > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.m-kho {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.m-kho i {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  background: #3a2418;
+  box-shadow: inset 0 0 0 2px #8a6a3c;
+}
+.m-kho i img {
+  max-width: 38px;
+  max-height: 38px;
+}
+/* tên hàng giữ màu phẩm nhưng nền giấy sáng, nên thêm viền tối cho dễ đọc */
+.m-kho b {
+  width: fit-content;
+  padding: 1px 7px;
+  font-size: 14px;
+  background: #3a2418;
+}
+.m-kho .s-nut {
+  flex: 0 0 auto;
+  min-width: 84px;
+}
+.m-loi {
+  margin: 2px 0 10px !important;
+  font-style: italic;
+  color: var(--muc2);
+}

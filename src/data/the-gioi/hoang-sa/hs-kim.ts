@@ -24,6 +24,7 @@ export const HS_KIM: Zone = {
     { id: 'cattuong', name: 'Cát Tường', role: 'Giữ Tàng Kinh Các', x: 606, y: 494 },
     { id: 'thienkimsa', name: 'Thiên Kim Sa', role: 'Chưởng quầy Đa Bảo Các', x: 884, y: 494 },
     { id: 'dalac', name: 'Đà Lạc', role: 'Người dẫn đường sa mạc', x: 1190, y: 940 },
+    { id: 'satiepvan', name: 'Sa Tiếp Vân', role: 'Tiếp dẫn tông môn', x: 886, y: 668 },
   ],
   folk: [
     { art: 'n/2', kind: 'dan', path: [[300, 550]], wait: [2, 4] },

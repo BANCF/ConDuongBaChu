@@ -215,7 +215,7 @@ describe('bản đồ các đại lục mới', () => {
           .map((n) => NPCS[n.id].viec)
           .filter(Boolean)
           .sort(),
-      ).toEqual(['bao', 'ren', 'sach']);
+      ).toEqual(['bao', 'mon', 'ren', 'sach']);
       expect(z.folk.filter((f) => f.kind !== 'thu').length, z.id).toBeGreaterThanOrEqual(30);
       expect(
         z.props.filter((p) => /^p\/t(home|hut|inn|smith|library|dabao|tavern|teahouse|bamboo|hall|tower)/.test(p.f)).length,

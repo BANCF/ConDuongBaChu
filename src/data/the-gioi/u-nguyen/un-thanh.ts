@@ -26,6 +26,7 @@ export const UN_THANH: Zone = {
     { id: 'vohuthu', name: 'Vô Hư Thư', role: 'Giữ Tàng Kinh Các', x: 606, y: 494 },
     { id: 'thienkhaibinh', name: 'Thiên Khai Bình', role: 'Chưởng quầy Đa Bảo Các', x: 884, y: 494 },
     { id: 'dangda', name: 'Đăng Dạ', role: 'Người đếm đèn', x: 878, y: 800 },
+    { id: 'mocdankhach', name: 'Mộc Dẫn Khách', role: 'Tiếp dẫn tông môn', x: 886, y: 668 },
   ],
   folk: [
     { art: 'n/2', kind: 'dan', path: [[300, 550]], wait: [2, 4] },

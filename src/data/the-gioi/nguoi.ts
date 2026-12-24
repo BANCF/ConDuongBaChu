@@ -14,11 +14,11 @@ export interface NpcProfile {
   xong?: string;
   /** thợ rèn: câu nói với người chưa có vũ khí mà chưa tới lúc đưa (T15) */
   tay?: string;
-  /** việc họ lo ở khu 1 và ở thành lớn (T35): thợ rèn, giữ Tàng Kinh Các, giữ Đa Bảo Các (T24) */
+  /** việc họ lo ở khu 1 và ở thành lớn (T35): thợ rèn, giữ Tàng Kinh Các, giữ Đa Bảo Các (T24); chỉ ở thành lớn: tiếp dẫn vào tông môn (T39) */
   viec?: NpcJob;
 }
 
-export type NpcJob = 'ren' | 'sach' | 'bao';
+export type NpcJob = 'ren' | 'sach' | 'bao' | 'mon';
 
 export const NPCS: Record<string, NpcProfile> = {
   hanbatung: {
@@ -375,6 +375,17 @@ export const NPCS: Record<string, NpcProfile> = {
     hello: 'Hôm nay kể chuyện con cáo đội tuyết đi chợ. {Goi} ngồi hàng đầu đi, hàng đầu ấm.',
     xong: 'Chuyện Bạch Hổ Nhai ta kể bảy đêm liền, đêm nào cũng hết chỗ. {Goi} nghe thử coi ta thêm bớt gì không!',
   },
+  hanchieudung: {
+    id: 'hanchieudung',
+    name: 'Hàn Chiêu Dung',
+    role: 'Tiếp dẫn tông môn',
+    art: 'n/12',
+    zone: 'bt_thanh',
+    viec: 'mon',
+    call: 'đạo hữu',
+    hello: 'Thư mời ở đây xếp theo sơn môn, không xếp theo tiếng tăm. {Goi} hỏi nơi nào thì ta rút thư nơi ấy.',
+    xong: 'Bách Hoa Tông với Thanh Vân Tông đều hỏi ta về {goi}. Ta bảo để {goi} tự chọn.',
+  },
   dalan: {
     id: 'dalan',
     name: 'Dạ Lan',
@@ -428,6 +439,17 @@ export const NPCS: Record<string, NpcProfile> = {
     call: 'cô cậu',
     hello: 'Ngọn ở góc phố kia chớp ba cái là sắp hết dầu. Nghe thì đơn giản, ta học mất mười năm.',
     xong: 'Đầm trong rồi thì đom đóm về nhiều quá, ta đếm lẫn với đèn mất hai đêm.',
+  },
+  mocdankhach: {
+    id: 'mocdankhach',
+    name: 'Mộc Dẫn Khách',
+    role: 'Tiếp dẫn tông môn',
+    art: 'n/3',
+    zone: 'un_thanh',
+    viec: 'mon',
+    call: 'bằng hữu',
+    hello: 'Yêu tộc không treo biển thu người, họ nhờ ta ngửi hộ. {Goi} đứng xuôi gió một chút.',
+    xong: 'Lão Quy Tộc nhắn: pha trà sẵn rồi. Trà của lão pha từ hôm {goi} tới trại.',
   },
   xichbachthien: {
     id: 'xichbachthien',
@@ -483,6 +505,17 @@ export const NPCS: Record<string, NpcProfile> = {
     hello: 'Đừng đứng sau Bướu Nhỏ. Nó không đá, nhưng nó hay hắt hơi.',
     xong: 'Bướu Nhỏ uống nước giếng trấn ba ngày liền. Nó gửi lời cảm ơn {goi}, tôi đoán vậy.',
   },
+  satiepvan: {
+    id: 'satiepvan',
+    name: 'Sa Tiếp Vân',
+    role: 'Tiếp dẫn tông môn',
+    art: 'n/6',
+    zone: 'hs_kim',
+    viec: 'mon',
+    call: 'khách quan',
+    hello: 'Dấu son đỏ là Hỏa Minh Giáo, dấu nâu là Đại Địa Bộ Lạc, dấu có mùi thuốc là Đan Cốc. {Goi} muốn dấu nào?',
+    xong: 'Tên {goi} giờ viết vào thư giới thiệu nào cũng được, ta khỏi phải khen thêm.',
+  },
   trieuthienlan: {
     id: 'trieuthienlan',
     name: 'Triều Thiên Lan',
@@ -536,6 +569,17 @@ export const NPCS: Record<string, NpcProfile> = {
     call: 'cậu/cô',
     hello: 'Mười một chiếc. Đêm nào ta cũng ra đếm, dù biết còn mấy chiếc.',
     xong: 'Biển lặng. Ba đời nhà ta chưa thấy tháng nào lặng vậy.',
+  },
+  hainghenhphong: {
+    id: 'hainghenhphong',
+    name: 'Hải Nghênh Phong',
+    role: 'Tiếp dẫn tông môn',
+    art: 'n/13',
+    zone: 'hc_thanh',
+    viec: 'mon',
+    call: 'bằng hữu',
+    hello: 'Thuyền đi Hồng Đảo buổi sáng, thuyền xuống Hải Cung lúc nước ròng. {Goi} say sóng thì nói trước.',
+    xong: 'Người Hải Cung hỏi ta {goi} bơi giỏi không. Ta trả lời là đánh nhau giỏi, còn lại từ từ học.',
   },
   // Khách áo tím hiện ở khu 4 của cả bốn đại lục, sau khi hạ linh thú (T14)
   aotim: {

@@ -36,6 +36,7 @@ import { countForStock } from './quay-quy';
 import { heldWeapon } from './rules';
 import { build, game } from './state';
 import { pushNews } from './tin';
+import { noteMonKill } from './tong-mon';
 import { gainMastery } from './vu-ky';
 import { currentRegion } from './world';
 import { firePowers } from '../skills/than-thong';
@@ -92,6 +93,7 @@ export function onFoeKilled(e: Foe) {
   if (e.secret) {
     noteKill(e);
     noteBeastKill(e);
+    noteMonKill(e);
     return;
   }
   const el: ElementId = REGIONS[currentRegion()]?.el ?? 'kim';
@@ -116,6 +118,7 @@ export function onFoeKilled(e: Foe) {
   dropLoot(e.x, e.y, cls, k.realm, diffRow(kyDiff(k)).drop, [e.loai ?? '', `${currentRegion()}.${e.k}`]);
   noteKill(e);
   noteBeastKill(e);
+  noteMonKill(e);
 }
 
 function noticeFull(e: Foe) {

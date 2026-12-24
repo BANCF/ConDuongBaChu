@@ -54,7 +54,7 @@ def bt_thanh():
                ("vrack", 462, 500), ("vdummy", 454, 440), ("vdummy", 470, 420), ("vtable", 460, 760), ("vbench", 484, 768), ("vtable", 574, 778), ("vwine", 640, 776), ("vbench", 850, 780), ("vbench", 880, 784), ("vbench", 910, 780),
                ("tripod", 946, 756), ("tripod", 1022, 756), ("vhay", 214, 930), ("vhay", 290, 1000), ("vcart", 1210, 260), ("vbarrel", 1180, 246), ("vtable", 1096, 868), ("luoi", 1100, 1000), ("vsign", 226, 640), ("stele", 640, 540), ("stele", 840, 540)])
     nguoi = [("hannguyet", "Hàn Nguyệt Dao", "Thành chủ Hàn Nguyệt Thành", CX, 268), ("thietvosuong", "Thiết Vô Sương", "Thợ rèn", 500, 512), ("tongiaosinh", "Tống giáo sinh", "Giữ Tàng Kinh Các", 606, 494),
-             ("kimtamthap", "Kim Tam Thập", "Chưởng quầy Đa Bảo Các", 884, 494), ("lacbattuyet", "Lạc Bất Tuyết", "Kể chuyện ở tửu lầu", 606, 786)]
+             ("kimtamthap", "Kim Tam Thập", "Chưởng quầy Đa Bảo Các", 884, 494), ("lacbattuyet", "Lạc Bất Tuyết", "Kể chuyện ở tửu lầu", 606, 786), ("hanchieudung", "Hàn Chiêu Dung", "Tiếp dẫn tông môn", 886, 668)]
     for n in nguoi:
         k.nguoi(*n)
     dan_pho(k)
@@ -183,7 +183,7 @@ def un_thanh():
     do_dac(k, [("statue", 660, 262), ("statue", 820, 262), ("vbanner", 640, 226), ("vbanner", 840, 226), ("vdrum", 676, 226), ("vdrum", 804, 226), ("vwell", 640, 664), ("vboard", 846, 664), ("vrack", 462, 500), ("vdummy", 454, 440), ("vtable", 460, 760), ("vbench", 484, 768),
                ("vtable", 574, 778), ("vwine", 640, 776), ("vbench", 850, 780), ("vbench", 880, 784), ("vbench", 910, 780), ("tripod", 946, 756), ("tripod", 1022, 756), ("vhay", 214, 930), ("vhay", 290, 1000), ("vbarrel", 1150, 470), ("vsign", 226, 640), ("shrine", 660, 520), ("shrine", 822, 520),
                ("vcamp", 640, 560), ("vcamp", 842, 560), ("lingzhi", 690, 640), ("mushroom", 790, 640), ("mushroom", 700, 534)])
-    for n in [("dalan", "Dạ Lan", "Thành chủ Dạ Lan Thành", CX, 268), ("mocthiettam", "Mộc Thiết Tâm", "Thợ rèn", 500, 512), ("vohuthu", "Vô Hư Thư", "Giữ Tàng Kinh Các", 606, 494), ("thienkhaibinh", "Thiên Khai Bình", "Chưởng quầy Đa Bảo Các", 884, 494), ("dangda", "Đăng Dạ", "Người đếm đèn", 878, 800)]:
+    for n in [("dalan", "Dạ Lan", "Thành chủ Dạ Lan Thành", CX, 268), ("mocthiettam", "Mộc Thiết Tâm", "Thợ rèn", 500, 512), ("vohuthu", "Vô Hư Thư", "Giữ Tàng Kinh Các", 606, 494), ("thienkhaibinh", "Thiên Khai Bình", "Chưởng quầy Đa Bảo Các", 884, 494), ("dangda", "Đăng Dạ", "Người đếm đèn", 878, 800), ("mocdankhach", "Mộc Dẫn Khách", "Tiếp dẫn tông môn", 886, 668)]:
         k.nguoi(*n)
     dan_pho(k)
     k.folk = [d for d in k.folk if not any(1064 < x < 1150 and abs(y - CY) > 80 for x, y in d["path"])]
@@ -312,7 +312,7 @@ def hs_kim():
     do_dac(k, [("statue_cat", 660, 262), ("statue_cat", 820, 262), ("vbanner", 640, 226), ("vbanner", 840, 226), ("vdrum", 676, 226), ("vdrum", 804, 226), ("vwell", 640, 660), ("vboard", 846, 664), ("vcamp", 640, 530), ("vcamp", 842, 530), ("vrack", 462, 500), ("vdummy", 454, 440), ("vtable", 460, 760), ("vbench", 484, 768),
                ("vtable", 574, 778), ("vwine", 640, 776), ("vdummy", 850, 784), ("vdummy", 910, 784), ("tripod", 946, 756), ("tripod", 1022, 756), ("vhay", 1200, 1000), ("vhay", 1270, 1000), ("vtent", 1150, 880), ("vtent", 1230, 860), ("vcart", 1190, 900), ("vchest", 1130, 910), ("vsign", 226, 640),
                ("dua", 214, 930), ("dua", 226, 990), ("dua", 382, 940), ("dua", 366, 994), ("dua", 250, 1006), ("dua", 1100, 210), ("dua", 1110, 270), ("dua", 1276, 250), ("dua", 1250, 290), ("dua", 1190, 180), ("dua", 560, 640), ("dua", 920, 640), ("dua", 570, 540), ("dua", 912, 540)])
-    for n in [("xichbachthien", "Xích Bách Thiên", "Thành chủ Kim Ô Thành", CX, 268), ("hoalo", "Hỏa lão đầu", "Thợ rèn", 500, 512), ("cattuong", "Cát Tường", "Giữ Tàng Kinh Các", 606, 494), ("thienkimsa", "Thiên Kim Sa", "Chưởng quầy Đa Bảo Các", 884, 494), ("dalac", "Đà Lạc", "Người dẫn đường sa mạc", 1190, 940)]:
+    for n in [("xichbachthien", "Xích Bách Thiên", "Thành chủ Kim Ô Thành", CX, 268), ("hoalo", "Hỏa lão đầu", "Thợ rèn", 500, 512), ("cattuong", "Cát Tường", "Giữ Tàng Kinh Các", 606, 494), ("thienkimsa", "Thiên Kim Sa", "Chưởng quầy Đa Bảo Các", 884, 494), ("dalac", "Đà Lạc", "Người dẫn đường sa mạc", 1190, 940), ("satiepvan", "Sa Tiếp Vân", "Tiếp dẫn tông môn", 886, 668)]:
         k.nguoi(*n)
     dan_pho(k)
     for a, p in (("s/21", [(1240, 1010)]), ("s/22", [(1180, 960)]), ("s/21", [(1276, 950)]), ("s/3", [(560, 890), (590, 900)]), ("s/11", [(1010, 336), (1030, 350)]), ("s/17", [(690, 560)]), ("s/12", [(460, 850)]), ("s/10", [(900, 940), (930, 950)]), ("s/18", [(1370, 300)]), ("s/2", [(110, 860), (130, 880)])):
@@ -420,7 +420,7 @@ def hc_thanh():
     den_pho(k); k.props = [p for p in k.props if not (p["f"] == "lamp" and 1056 < p["x"] < 1160)]
     do_dac(k, [("statue", 660, 262), ("statue", 820, 262), ("vbanner", 640, 226), ("vbanner", 840, 226), ("vdrum", 676, 226), ("vdrum", 804, 226), ("vwell", 640, 664), ("vboard", 846, 664), ("vrack", 462, 500), ("vdummy", 454, 440), ("vtable", 460, 760), ("vbench", 484, 768), ("vtable", 574, 778), ("vwine", 640, 776), ("vbench", 850, 780), ("vbench", 880, 784), ("vbench", 910, 780),
                ("tripod", 946, 756), ("tripod", 1022, 756), ("vhay", 214, 926), ("vsign", 226, 640), ("luoi", 440, 1000), ("luoi", 650, 1000), ("luoi", 830, 1000), ("vbarrel", 390, 1000), ("vbasket", 510, 1004), ("vbasket", 610, 1000), ("vchest", 970, 1000), ("vcart", 880, 1000), ("dua", 480, 1000), ("dua", 690, 1000), ("dua", 1020, 1000), ("dua", 790, 1000)])
-    for n in [("trieuthienlan", "Triều Thiên Lan", "Thành chủ Trấn Hải Thành", CX, 268), ("lohai", "Lỗ Hải", "Thợ rèn", 500, 512), ("ngusinh", "Ngư tiên sinh", "Giữ Tàng Kinh Các", 606, 494), ("thienhaibao", "Thiên Hải Bảo", "Chưởng quầy Đa Bảo Các", 884, 494), ("thuyenlaodai", "Thuyền lão đại", "Chủ đội thuyền buôn", 740, 1000)]:
+    for n in [("trieuthienlan", "Triều Thiên Lan", "Thành chủ Trấn Hải Thành", CX, 268), ("lohai", "Lỗ Hải", "Thợ rèn", 500, 512), ("ngusinh", "Ngư tiên sinh", "Giữ Tàng Kinh Các", 606, 494), ("thienhaibao", "Thiên Hải Bảo", "Chưởng quầy Đa Bảo Các", 884, 494), ("thuyenlaodai", "Thuyền lão đại", "Chủ đội thuyền buôn", 740, 1000), ("hainghenhphong", "Hải Nghênh Phong", "Tiếp dẫn tông môn", 886, 668)]:
         k.nguoi(*n)
     dan_pho(k)
     k.folk = [d for d in k.folk if not any(1064 < x < 1150 and abs(y - CY) > 80 for x, y in d["path"])]

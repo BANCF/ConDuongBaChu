@@ -17,6 +17,7 @@ import { fallFx, foesIn, threadFx } from './shared';
 import { area, color, hurt, shot, type PowerCtx } from './than-thong-chung';
 import { HUYEN_POWER } from './than-thong-huyen';
 import { BEAST_POWER } from './than-thong-linh-thu';
+import { MON_POWER } from './than-thong-mon';
 
 /** Các quái gần một điểm nhất, tối đa n con */
 const closest = (q: Point, r: number, n: number) =>
@@ -428,6 +429,7 @@ export const POWER_RUN: Record<string, (v: number, q: PowerCtx) => boolean | voi
 
   ...BEAST_POWER,
   ...HUYEN_POWER,
+  ...MON_POWER,
 
   kiem_y(v, q) {
     const p = game.p;

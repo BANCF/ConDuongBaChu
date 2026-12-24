@@ -7,6 +7,7 @@ import { prog, realmFactor } from './progress';
 import { artBonus } from './cong-phap';
 import { gearBonus } from './trang-bi';
 import { danBonus } from './dan-duoc';
+import { monBonus } from './tong-mon-bac';
 import { beastElement, beastKit, inBeast, isBeastSkill } from './yeu-than';
 
 export function heroStats() {
@@ -30,6 +31,14 @@ export function heroStats() {
     a[k] += v;
   }
   for (const [e, v] of Object.entries(G.el)) {
+    elMul[e] = (elMul[e] ?? 0) + v;
+  }
+  // chỗ tốt và cái giá của tông môn, gia tộc đang theo (T39)
+  const M = monBonus();
+  for (const [k, v] of Object.entries(M.stat)) {
+    a[k] += v;
+  }
+  for (const [e, v] of Object.entries(M.el)) {
     elMul[e] = (elMul[e] ?? 0) + v;
   }
   return {

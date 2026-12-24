@@ -35,6 +35,7 @@ import './styles/nhiem-vu.css';
 import './styles/thien-kiep.css';
 import './styles/tai-khoan.css';
 import './styles/ban-thu.css';
+import './styles/tong-mon.css';
 import { makeKillTally } from './core/kill-tally';
 import { defaultProgress, prog, setProgress } from './core/progress';
 import { grantStarterArt } from './core/cong-phap';

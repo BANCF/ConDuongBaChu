@@ -25,8 +25,9 @@ import { isBigMapOpen, openWorldMap } from './ban-do';
 import { openConfirmDialog } from './dialog';
 import { setText } from './hud';
 import { makeIcon } from './icons';
-import { closeBook, isBookOpen, openBook, type PageId } from './sach';
+import { closeBook, isBookOpen, openBook, renderBook, type PageId } from './sach';
 import { canCondense, openCondense } from './thien-kiep';
+import { showMon } from './trang-giang-ho';
 import { hasTrack } from './viec-hud';
 
 export interface SmithCallbacks {
@@ -42,10 +43,11 @@ export interface SmithCallbacks {
 const TALK_RANGE = 44;
 const KEEPER_RANGE = 52;
 /** Người giữ chỗ và trang sách họ mở */
-const KEEPERS: Record<NpcJob, { page: PageId; label: string }> = {
+const KEEPERS: Record<NpcJob, { page: PageId; label: string; then?: () => void }> = {
   ren: { page: 'ren', label: 'Lò rèn' },
   sach: { page: 'tk', label: 'Tàng Kinh Các' },
   bao: { page: 'db', label: 'Đa Bảo Các' },
+  mon: { page: 'gh', label: 'Tông môn', then: showMon },
 };
 
 let callbacks: SmithCallbacks | null = null;
@@ -155,6 +157,8 @@ export function talkAction(): boolean {
       openSmith();
     } else if (what == 'cho') {
       openBook(KEEPERS[n.job!].page);
+      KEEPERS[n.job!].then?.();
+      renderBook(true);
     } else {
       talkTo(n.id);
     }

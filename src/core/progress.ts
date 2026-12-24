@@ -21,6 +21,7 @@ import {
 import type { ElementId, PathId, QuestLog, RegionId, WeaponId, ZoneId } from '../types';
 import { REGIONS } from '../data/regions';
 import type { GearSlot, GearStat } from '../data/trang-bi';
+import type { ViecLoai } from '../data/tong-mon';
 import { trainArts } from './cong-phap';
 import { emit } from './events';
 import { rand } from './math';
@@ -108,6 +109,28 @@ export const cloneQuestLog = (q: QuestLog): QuestLog => ({
   diem: q.diem,
 });
 
+/** Một việc của tông môn: loại, đối tượng, số cần và số đã làm (T39) */
+export interface MonViec {
+  k: ViecLoai;
+  la: string;
+  n: number;
+  at: number;
+}
+
+/** Tông môn, gia tộc đang theo (T39, docs/46) */
+export interface MonState {
+  id: string | null;
+  /** công còn để đổi đồ, tổng công từ lúc vào (tính bậc) */
+  cong: number;
+  tong: number;
+  viec: MonViec[];
+  /** mang tiếng tà: từng theo phe phản diện mà chưa rửa tay */
+  ta: boolean;
+}
+
+export const defaultMon = (): MonState => ({ id: null, cong: 0, tong: 0, viec: [], ta: false });
+export const cloneMon = (m: MonState): MonState => ({ ...m, viec: m.viec.map((v) => ({ ...v })) });
+
 export interface Progress {
   realm: number;
   stage: number;
@@ -144,6 +167,8 @@ export interface Progress {
   nv: QuestLog;
   /** đồ giám yêu thú (T25): có mã là đã gặp, số là đã hạ bao nhiêu con */
   quai: Record<string, number>;
+  /** tông môn, gia tộc (T39) */
+  mon: MonState;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -175,6 +200,7 @@ export function defaultProgress(): Progress {
     quay: { left: 0, hang: [], lenh: 0 },
     nv: defaultQuestLog(),
     quai: {},
+    mon: defaultMon(),
   };
 }
 
@@ -200,6 +226,7 @@ export function cloneProgress(p: Progress): Progress {
     quay: { left: p.quay?.left ?? 0, hang: (p.quay?.hang ?? []).map(cloneGearItem), lenh: p.quay?.lenh ?? 0 },
     nv: cloneQuestLog(p.nv ?? defaultQuestLog()),
     quai: { ...(p.quai ?? {}) },
+    mon: cloneMon(p.mon ?? defaultMon()),
   };
 }
 

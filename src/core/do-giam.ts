@@ -26,6 +26,7 @@ export interface Beast {
   places: string[];
   drops: readonly string[];
   boss: boolean;
+  elite: boolean;
 }
 
 export const beastId = (e: { k: FoeKind; loai?: string }, r: RegionId = currentRegion()): string => e.loai ?? `${r}.${e.k}`;
@@ -60,6 +61,7 @@ export function beasts(): Beast[] {
       band: [ky, ky],
       places: [place],
       drops: TAP_VAT_CUA[id] ?? [],
+      elite: !!(s.loai && QUAI[s.loai]?.elite),
       boss: s.k === 'boss' || Object.values(SECRETS).some((d) => d.boss?.loai === s.loai && !!s.loai),
     });
   };

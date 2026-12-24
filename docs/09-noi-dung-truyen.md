@@ -139,6 +139,8 @@ Quái thêm ở Hải Châu, đều Tự đặt: Thâm Hải Chương Vương, T
 
 Công pháp, thần thông, vũ kỹ Huyền cấp từ việc T36 ([39](39-viec-T33-than-thong.md) mục 8), đều Tự đặt. Côn Bằng, Kim Ô, Phù Tang, Thanh Đế, Thái Bạch là điển cố dân gian dùng chung.
 
+Công pháp trấn phái và thần thông của 22 nơi thu người từ việc T39 (bảng tên ở [46](46-viec-T39-tong-mon.md)), đều Tự đặt; tên nơi thì theo truyện. Tên bậc trong tông môn, gia tộc, học phủ, tộc, quân đội cũng Tự đặt.
+
 Quái và trùm của tám bí cảnh (T28, [32](32-mo-rong-the-gioi.md)), tên bí cảnh lẫn tên quái đều Tự đặt. Trùm: Vạn Niên Đằng Yêu (Vạn Đằng Mê Lộ), Trầm Sa Thi Vương (Sa Táng Địa Cung), Địa Tâm Hỏa Linh (Hỏa Linh Hạp), Thận Lâu Ảnh Long (Thận Lâu Hải Cung), Cốt Kình Hồn (Cự Kình Cốt Động). Quái: Huyết Nguyệt Lang, Huyết Nguyệt Oán Hồn, Đốm Lửa, Hải Cung Ngọc Vệ, Kình Lạc Cốt Binh.
 
 Tên nhà ở Đăng Hỏa Trại, đều Tự đặt: Trường Minh Đăng, Lò rèn, Tàng Kinh Các, Đa Bảo Các, Nhà trọ, Quán trà, Trướng thợ săn, Chợ đêm, Kho lương, Chuồng ngựa.
@@ -200,21 +202,25 @@ Cột Hình là số file trong `cong-cu/hinh/nguon/jade-pass/locals/`.
 | `tongiaosinh` | Tống giáo sinh | Hàn Nguyệt Thành | Giữ Tàng Kinh Các (T35) | Xếp sách theo mùa | tiểu hữu | 5 |
 | `kimtamthap` | Kim Tam Thập | Hàn Nguyệt Thành | Chưởng quầy Đa Bảo Các (T35) | Vui tính, tự giễu cái tên mình | khách quý | `n/16` |
 | `lacbattuyet` | Lạc Bất Tuyết | Hàn Nguyệt Thành | Kể chuyện ở tửu lầu (T35) | Hay thêm bớt, nhưng thương người trong chuyện | khách quan | 11 |
+| `hanchieudung` | Hàn Chiêu Dung | Hàn Nguyệt Thành | Tiếp dẫn tông môn Băng Thiên (T39) | Công bằng, không khen nơi nào hơn nơi nào | đạo hữu | 12 |
 | `dalan` | Dạ Lan | Dạ Lan Thành | Thành chủ, lớn lên ở Đăng Hỏa Trại (T35) | Đêm nào cũng đếm đèn | đạo hữu | 2 |
 | `mocthiettam` | Mộc Thiết Tâm | Dạ Lan Thành | Thợ rèn (T35) | Rèn bằng gỗ trầm, nói nhẹ | bằng hữu | 1 |
 | `vohuthu` | Vô Hư Thư | Dạ Lan Thành | Giữ Tàng Kinh Các (T35) | Kiên nhẫn, hơi tinh nghịch | tiểu hữu | 0 |
 | `thienkhaibinh` | Thiên Khai Bình | Dạ Lan Thành | Chưởng quầy Đa Bảo Các, họ hàng Thiên Vạn Bảo (T35) | Mở hàng cả ngày lẫn đêm | khách quý | `n/16` |
 | `dangda` | Đăng Dạ | Dạ Lan Thành | Người đếm đèn (T35) | Tỉ mỉ, nói chuyện như đang soi đèn | cô cậu | 3 |
+| `mocdankhach` | Mộc Dẫn Khách | Dạ Lan Thành | Tiếp dẫn các tộc U Nguyên (T39) | Nhận người bằng mũi, hay đùa | bằng hữu | 3 |
 | `xichbachthien` | Xích Bách Thiên | Kim Ô Thành | Thành chủ (T35) | Sang sảng, dám nhận sai | tiểu hữu | 6 |
 | `hoalo` | Hỏa lão đầu | Kim Ô Thành | Thợ rèn, thầy của Thiết Sa Hùng (T35) | Nặng tai, gan lì | nhóc | 1 |
 | `cattuong` | Cát Tường | Kim Ô Thành | Giữ Tàng Kinh Các (T35) | Nhẹ nhàng, lúc nào cũng rũ cát | khách quý | 12 |
 | `thienkimsa` | Thiên Kim Sa | Kim Ô Thành | Chưởng quầy Đa Bảo Các, họ hàng Thiên Vạn Bảo (T35) | Khéo bán hàng | khách quý | 2 |
 | `dalac` | Đà Lạc | Kim Ô Thành | Người dẫn đường sa mạc, có con lạc đà tên Bướu Nhỏ (T35) | Nói thay lạc đà | khách | 3 |
+| `satiepvan` | Sa Tiếp Vân | Kim Ô Thành | Tiếp dẫn tông môn Hoàng Sa (T39) | Kiểu cách, mê con dấu | khách quan | 6 |
 | `trieuthienlan` | Triều Thiên Lan | Trấn Hải Thành | Thành chủ, từng học lái thuyền với Hải Lão Tứ (T35) | Nhanh, thích đếm | bằng hữu | 12 |
 | `lohai` | Lỗ Hải | Trấn Hải Thành | Thợ rèn, em Lỗ Trường Phúc (T35) | Nhanh tay, ẩu hơn anh | anh bạn/cô bạn | 1 |
 | `ngusinh` | Ngư tiên sinh | Trấn Hải Thành | Giữ Tàng Kinh Các (T35) | Chép sách trên da cá, sợ mèo | tiểu hữu | 0 |
 | `thienhaibao` | Thiên Hải Bảo | Trấn Hải Thành | Chưởng quầy Đa Bảo Các, họ hàng Thiên Vạn Bảo (T35) | Món nào cũng có chuyện kể | khách quý | 11 |
 | `thuyenlaodai` | Thuyền lão đại | Trấn Hải Thành | Chủ đội thuyền buôn, mất năm chiếc (T35) | Kiệm lời, tính tiền kỹ | cậu/cô | 15 |
+| `hainghenhphong` | Hải Nghênh Phong | Trấn Hải Thành | Tiếp dẫn tông môn Hải Châu (T39) | Xởi lởi, thuộc giờ con nước | bằng hữu | 13 |
 | `aotim` | Khách áo tím | Khu 4 của cả bốn đại lục, rồi khu cuối của chương hai | Người biết về Huyết tinh | Bí ẩn, không nói tên | tiểu tu sĩ | 14 |
 
 Hai người nói không đứng trong khu, đều Tự đặt: **Người đoàn buôn** (trong tháp Trầm Sa Cổ Thành, việc `hs5`), **Nhật ký Vọng Quy** (cuốn nhật ký ở xác thuyền Vọng Quy, việc `hc5`; Vọng Quy là tên thuyền của chồng Triệu Tam Nương). Con sói nhỏ của Tiểu Mai tên **Tiểu Bạch**.

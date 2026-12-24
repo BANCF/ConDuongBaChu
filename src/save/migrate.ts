@@ -4,6 +4,7 @@ import { DEFAULT_LOOK, ORIGIN_CLOTH } from '../data/ngoai-hinh';
 import type { OriginId } from '../types';
 import { createTrove, starterTrove } from './hanh-trang';
 import { createQuests } from './nhiem-vu';
+import { createMon } from './tong-mon';
 import { SAVE_VERSION, createDefaultProgress, createDefaultWorld, isRecord, validateSave, type SaveFile } from './schema';
 
 export type MigrateResult =
@@ -104,6 +105,12 @@ export const MIGRATORS: Record<number, Migrator> = {
   }),
   // Ngoại hình và bản thể từ bản 12 (T13). Nhân vật cũ giữ đúng hình cũ: hiệp khách, màu áo theo xuất thân; Yêu tu cũ là Hồ tộc.
   11: (data) => ({ ...data, version: 12, build: withOldLook(data.build) }),
+  // Tông môn, gia tộc từ bản 13 (T39). Nhân vật cũ chưa theo nơi nào.
+  12: (data) => ({
+    ...data,
+    version: 13,
+    progress: isRecord(data.progress) ? { ...data.progress, mon: createMon() } : data.progress,
+  }),
 };
 
 export function migrateSave(

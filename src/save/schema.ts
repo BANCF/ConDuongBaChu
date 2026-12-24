@@ -11,16 +11,17 @@ import type { BeastId, BodyId, Build, ElementId, Look, OriginId, PathId, RegionI
 import { checkNameForm } from './name';
 import { cloneTrove, createTrove, validateTrove, type SaveTrove } from './hanh-trang';
 import { cloneQuests, createQuests, validateQuests, type SaveQuests } from './nhiem-vu';
+import { cloneSaveMon, createMon, validateMon, type SaveMon } from './tong-mon';
 import { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult } from './kiem';
 
 export { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult };
 
-export const SAVE_VERSION = 12 as const;
+export const SAVE_VERSION = 13 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
 
-/** Từ bản 6 có thêm linh thạch, trang bị, nguyên liệu rèn, sách chiêu, bộ chiêu nối (T31); từ bản 7 thêm tạp vật (T32), từ bản 8 thêm trận đã mở (T24), từ bản 9 thêm đan dược và quầy quý (T34), từ bản 10 thêm nhiệm vụ (T08), từ bản 11 thêm đồ giám yêu thú (T25), từ bản 12 thêm ngoại hình và bản thể trong build (T13) */
+/** Từ bản 6 có thêm linh thạch, trang bị, nguyên liệu rèn, sách chiêu, bộ chiêu nối (T31); từ bản 7 thêm tạp vật (T32), từ bản 8 thêm trận đã mở (T24), từ bản 9 thêm đan dược và quầy quý (T34), từ bản 10 thêm nhiệm vụ (T08), từ bản 11 thêm đồ giám yêu thú (T25), từ bản 12 thêm ngoại hình và bản thể trong build (T13), từ bản 13 thêm tông môn (T39) */
 export interface SaveProgress extends SaveTrove {
   realm: number;
   stage: number;
@@ -41,6 +42,8 @@ export interface SaveProgress extends SaveTrove {
   nv: SaveQuests;
   /** Từ bản 11 (T25): loài đã gặp và số con đã hạ */
   quai: Record<string, number>;
+  /** Từ bản 13 (T39): tông môn, gia tộc đang theo */
+  mon: SaveMon;
 }
 
 export interface SaveArts {
@@ -70,6 +73,7 @@ export function createDefaultProgress(): SaveProgress {
     ...createTrove(),
     nv: createQuests(),
     quai: {},
+    mon: createMon(),
   };
 }
 
@@ -96,6 +100,7 @@ export function cloneProgressSave(p: SaveProgress): SaveProgress {
     ...cloneTrove(p),
     nv: cloneQuests(p.nv),
     quai: { ...p.quai },
+    mon: cloneSaveMon(p.mon),
   };
 }
 
@@ -443,6 +448,10 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
   if ('error' in quests) {
     return quests;
   }
+  const mon = validateMon(raw.mon);
+  if ('error' in mon) {
+    return mon;
+  }
   return {
     ok: true,
     value: {
@@ -450,6 +459,7 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
       ...trove.value,
       nv: quests.value,
       quai: quaiOk,
+      mon: mon.value,
       realm,
       stage,
       exp,

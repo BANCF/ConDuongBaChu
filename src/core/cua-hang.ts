@@ -37,7 +37,7 @@ const byShelf = (a: ShopItem, b: ShopItem) => Number(!!a.xa) - Number(!!b.xa);
 /** Công pháp trên kệ: đã có thì vẫn bày, ghi "đã học" */
 export const artShelf = (): ShopItem[] =>
   Object.keys(ARTS)
-    .filter((id) => id != STARTER_ART)
+    .filter((id) => id != STARTER_ART && !ARTS[id].mon)
     .map((id) => ({
       id,
       type: 'art' as const,

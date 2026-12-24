@@ -1,5 +1,6 @@
 // Công pháp, phẩm cấp, thuần thục vũ khí và cảnh giới vũ kỹ (T29, docs/35). Chỉ dữ liệu.
 import type { ElementId, RegionId } from '../types';
+import { MON_ARTS } from './cong-phap-mon';
 
 /** Dòng hiệu quả của công pháp */
 export type ArtStat =
@@ -53,6 +54,8 @@ export interface ArtDef {
   shop?: 1;
   /** chỉ Tàng Kinh Các của đại lục này bán (T36) */
   vung?: RegionId;
+  /** chỉ thế lực này truyền cho người của mình (T39) */
+  mon?: string;
 }
 
 export const ARTS: Record<string, ArtDef> = {
@@ -397,6 +400,7 @@ export const ARTS: Record<string, ArtDef> = {
     shop: 1,
     vung: 'dao',
   },
+  ...MON_ARTS,
 };
 
 /** Công pháp nhận kèm vũ khí đầu tiên */

@@ -11,22 +11,7 @@ import { TAU, angleTo, clamp, dist, rand } from '../core/math';
 import { game } from '../core/state';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import { foesIn, threadFx } from './shared';
-import { area, color, hurt, shot, type PowerCtx } from './than-thong-chung';
-
-/** Hiện dần, đứng một lúc rồi tan */
-const env = (t: number, l: number, up = 6, down = 4) => Math.min(1, t * up) * clamp((l - t) * down, 0, 1);
-
-/** Quái gần nhất trước mặt, không có thì một chỗ phía trước để vẫn thấy hình */
-function aim(a: number, r = 80, far = 180): Point {
-  const p = game.p;
-  const e = nearestFoe({ x: p.x + Math.cos(a) * r * 0.6, y: p.y + Math.sin(a) * r * 0.6 }, 100) ?? nearestFoe(p, far);
-  return e ? { x: e.x, y: e.y } : { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r };
-}
-
-const near = (q: Point, r: number, n: number) =>
-  foesIn(q.x, q.y, r)
-    .sort((a, b) => dist(a, q) - dist(b, q))
-    .slice(0, n);
+import { aim, area, color, env, hurt, near, shot, type PowerCtx } from './than-thong-chung';
 
 /** Đôi cánh lớn bằng nét khí, k là độ xòe */
 function wings(x: number, y: number, r: number, k: number, c: string, a: number) {

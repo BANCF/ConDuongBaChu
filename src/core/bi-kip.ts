@@ -12,7 +12,9 @@ import { game } from './state';
 export const bossArtOf = (loai?: string) => (loai ? Object.keys(ARTS).find((id) => ARTS[id].boss == loai) : undefined);
 
 /** Công pháp rơi ngẫu nhiên: không phải của trùm, không phải nhập môn, không riêng rương nào, không phải loại chỉ bán */
-const POOL = Object.keys(ARTS).filter((id) => !ARTS[id].boss && !ARTS[id].chest && !ARTS[id].shop && id != STARTER_ART);
+const POOL = Object.keys(ARTS).filter(
+  (id) => !ARTS[id].boss && !ARTS[id].chest && !ARTS[id].shop && !ARTS[id].mon && id != STARTER_ART,
+);
 
 /** Chọn một công pháp trong danh sách chung; 60% ưu tiên món chưa có để bộ sưu tập lớn dần */
 export function pickPoolArt(): string {

@@ -24,6 +24,7 @@ export const BT_THANH: Zone = {
     { id: 'tongiaosinh', name: 'Tống giáo sinh', role: 'Giữ Tàng Kinh Các', x: 606, y: 494 },
     { id: 'kimtamthap', name: 'Kim Tam Thập', role: 'Chưởng quầy Đa Bảo Các', x: 884, y: 494 },
     { id: 'lacbattuyet', name: 'Lạc Bất Tuyết', role: 'Kể chuyện ở tửu lầu', x: 606, y: 786 },
+    { id: 'hanchieudung', name: 'Hàn Chiêu Dung', role: 'Tiếp dẫn tông môn', x: 886, y: 668 },
   ],
   folk: [
     { art: 'n/2', kind: 'dan', path: [[300, 550]], wait: [2, 4] },

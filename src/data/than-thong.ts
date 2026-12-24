@@ -1,5 +1,7 @@
 // Thần thông của công pháp (T33, docs/39): vận công pháp nào thì có thần thông đó, nhìn thấy được. Chỉ dữ liệu.
 
+import { MON_POWERS } from './than-thong-mon';
+
 /** Lúc thần thông chạy */
 export type PowerWhen = 'danh' | 'ket' | 'bao' | 'ha' | 'biDanh' | 'luot' | 'chieu' | 'nhip';
 
@@ -310,4 +312,5 @@ export const POWERS: Record<string, PowerDef> = {
     v: 4.4,
     d: 'Tung chiêu thì bóng Côn Bằng sải cánh quét một dải dài trước mặt, gây {v} công và hất quái đi.',
   },
+  ...MON_POWERS,
 };

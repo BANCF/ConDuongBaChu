@@ -32,6 +32,7 @@ export const HC_THANH: Zone = {
     { id: 'ngusinh', name: 'Ngư tiên sinh', role: 'Giữ Tàng Kinh Các', x: 606, y: 494 },
     { id: 'thienhaibao', name: 'Thiên Hải Bảo', role: 'Chưởng quầy Đa Bảo Các', x: 884, y: 494 },
     { id: 'thuyenlaodai', name: 'Thuyền lão đại', role: 'Chủ đội thuyền buôn', x: 740, y: 1000 },
+    { id: 'hainghenhphong', name: 'Hải Nghênh Phong', role: 'Tiếp dẫn tông môn', x: 886, y: 668 },
   ],
   folk: [
     { art: 'n/2', kind: 'dan', path: [[300, 550]], wait: [2, 4] },

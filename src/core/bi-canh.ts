@@ -7,6 +7,7 @@ import { QUAI } from '../data/quai';
 import { dropScroll, rollChestArt } from './bi-kip';
 import { chestLoot } from './roi';
 import { pushNews } from './tin';
+import { noteMonSecret } from './tong-mon';
 import { ITEM_COLORS, ITEM_NAMES, MACH_ITEM } from '../data/tu-vi';
 import type { Foe, PathId, Zone } from '../types';
 import { ringFx } from '../combat/fx';
@@ -167,6 +168,7 @@ function openChest(r: SecretRun) {
   }
   // linh thạch, trang bị, tinh thạch (T31)
   chestLoot(p.x, p.y);
+  noteMonSecret();
   const used = def.timeSec - r.t;
   const first = !(def.id in prog.secrets);
   if (r.paid && (first || used < prog.secrets[def.id])) {
