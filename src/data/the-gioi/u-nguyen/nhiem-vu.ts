@@ -73,7 +73,7 @@ export const U_NGUYEN_QUESTS: Quest[] = [
       { t: 'collect', item: 'dau_truc', n: 6 },
       { t: 'kill', la: 'da', n: 10 },
     ],
-    thuong: { exp: 200, coin: 120, dan: { hoi_xuan: 2 } },
+    thuong: { exp: 240, coin: 120, dan: { hoi_xuan: 2 } },
     thoai: {
       giao: [
         ['macba', 'Dầu đèn còn đủ bốn đêm. Ta đếm rồi.'],
@@ -99,7 +99,7 @@ export const U_NGUYEN_QUESTS: Quest[] = [
     giao: 'vantukinh',
     sau: ['un3'],
     goals: [{ t: 'kill', la: 'truc', n: 8 }],
-    thuong: { exp: 260, coin: 150, dan: { bao_linh: 1 } },
+    thuong: { exp: 340, coin: 150, dan: { bao_linh: 1 } },
     thoai: {
       giao: [
         ['vantukinh', 'Đừng động! Con bọ kia đang lột xác... À, nó bay rồi. {Goi} vừa nói gì nhỉ?'],
@@ -139,7 +139,7 @@ export const U_NGUYEN_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 320, coin: 180, dan: { thach_phu: 1 } },
+    thuong: { exp: 460, coin: 180, dan: { thach_phu: 1 } },
     thoai: {
       giao: [
         ['lucthanh', 'Chạy trốn cái đầm? Hèn gì mấy đêm nay đèn ngoài rìa trại cứ tự tắt rồi biến mất!'],
@@ -218,7 +218,7 @@ export const U_NGUYEN_QUESTS: Quest[] = [
     giao: 'dautu',
     sau: ['un2'],
     goals: [{ t: 'collect', item: 'dom_dom', n: 6 }],
-    thuong: { exp: 100, coin: 50, dan: { tat_phong: 2 } },
+    thuong: { exp: 140, coin: 50, dan: { tat_phong: 2 } },
     thoai: {
       giao: [
         ['dautu', '{Goi} ơi, có muốn mua đèn không? Đèn của Đậu Tử, không cần dầu, không bao giờ tắt!'],
@@ -243,7 +243,7 @@ export const U_NGUYEN_QUESTS: Quest[] = [
     giao: 'vanco',
     sau: ['un4'],
     goals: [{ t: 'drop', la: 'bich_ngo', item: 'noc_ngo', n: 5 }],
-    thuong: { exp: 100, coin: 50, dan: { thach_phu: 1, hoi_xuan: 2 } },
+    thuong: { exp: 140, coin: 50, dan: { thach_phu: 1, hoi_xuan: 2 } },
     thoai: {
       giao: [
         ['vanco', 'Lại bị cào hả? Đưa tay đây! Đi đánh nhau mà không biết băng bó, {goi} chán sống à?'],
@@ -267,7 +267,7 @@ export const U_NGUYEN_QUESTS: Quest[] = [
     giao: 'chumocson',
     sau: ['un3'],
     goals: [{ t: 'drop', la: 'truc', item: 'loi_truc', n: 5 }],
-    thuong: { exp: 100, coin: 50, yeuCot: 6 },
+    thuong: { exp: 140, coin: 50, yeuCot: 6 },
     thoai: {
       giao: [
         ['chumocson', 'Cán vũ khí trong lò toàn gỗ mục. Cầm gãy tay.'],

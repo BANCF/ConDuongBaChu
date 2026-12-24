@@ -75,9 +75,23 @@ for (const s of SCREENS) {
       const made = await saved(page);
       expect([made.version, made.name, made.build.org, made.build.wp]).toEqual([SAVE_VERSION, 'Vân Hạc', 'ma', []]);
 
-      // tay không: chỉ có đánh, lướt, bình; có dòng chỉ việc
+      // tay không: chỉ có đánh, lướt, bình; dòng theo dõi chỉ người có việc cho mình (T08)
       await expect(page.locator('.sk')).toHaveCount(3);
-      await expect(page.locator('#goal')).toContainText('Thạch Đại Ngưu');
+      await expect(page.locator('#viec')).toContainText('Gặp Hàn Bá Tùng');
+      // vũ khí chỉ mở sau việc số 2 (T15): làm nhanh hai việc đầu, đường đi thật đã có bài nhiem-vu
+      await page.evaluate(() => {
+        const T = (window as any).T;
+        T.acceptQuest('bt1');
+        T.turnIn('bt1');
+        T.acceptQuest('bt2');
+        T.bumpGoal('bt2', 0, 3);
+        T.turnIn('bt2');
+      });
+      await expect(page.locator('#thoai')).toBeVisible();
+      if (s.touch) await page.locator('#bThoaiBo').tap();
+      else await page.keyboard.press('Escape');
+      await expect(page.locator('#thoai')).toBeHidden();
+      await expect(page.locator('#viec')).toContainText('Tìm thợ rèn Thạch Đại Ngưu');
       await expect(page.locator('#bTalk')).toBeHidden();
       if (s.touch) await page.touchscreen.tap(60, s.height / 2);
 
@@ -130,9 +144,8 @@ for (const s of SCREENS) {
       // có vũ khí rồi thì đứng cạnh thợ rèn là mở được Lò rèn, món vừa nhận nằm sẵn ở ô vũ khí (T31)
       await expect(talk).toContainText('Lò rèn');
       expect((await saved(page)).progress.gear.eq).toEqual({ wp: { b: 'kiem_dau', g: 0, r: 0, af: [] } });
-      // có vũ khí thì dòng mục tiêu thành dòng chỉ dẫn (T30); chiêu mở dần theo thuần thục (T29)
-      await expect(page.locator('#goal')).toHaveClass(/guide/);
-      await expect(page.locator('#goal')).toContainText('Thuần thục kiếm 0/30');
+      // có vũ khí thì dòng theo dõi chuyển sang việc kế tiếp (T08); chiêu mở dần theo thuần thục (T29)
+      await expect(page.locator('#viec')).toContainText('Dấu chân nhỏ');
       await expect(page.locator('.sk')).toHaveCount(8);
       await expect(page.locator('#s0')).not.toHaveClass(/lock/);
       await expect(page.locator('#s1')).toHaveClass(/lock/);

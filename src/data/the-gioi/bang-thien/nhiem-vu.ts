@@ -18,7 +18,10 @@ export const BANG_THIEN_QUESTS: Quest[] = [
         ['ke', 'Gió tuyết gào suốt đêm. Có người kéo {ten} ra khỏi đống tuyết bên bờ suối.'],
         ['hanbatung', 'Tỉnh rồi à? Ta tưởng {goi} không qua nổi đêm qua. Đây là Tuyết Khê Thôn.'],
         ['toi', 'Cháu không nhớ sao mình nằm ngoài tuyết. Trong người cũng chẳng còn gì.'],
-        ['hanbatung', 'Mất đồ thì kiếm lại được, còn người là may rồi. Dạo này sói xuống sát thôn, đêm nào ta cũng ngủ không yên.'],
+        [
+          'hanbatung',
+          'Mất đồ thì kiếm lại được, còn người là may rồi. Dạo này sói xuống sát thôn, đêm nào ta cũng ngủ không yên.',
+        ],
         ['hanbatung', '{Goi} qua chỗ cô Bạch Tố Cầm, ngay phía trên kia, để cô ấy xem mạch đã.'],
       ],
       dang: [['hanbatung', 'Cô Bạch Tố Cầm ở phía trên, gần quán trà. {Goi} đi chậm thôi, tuyết trơn.']],
@@ -45,7 +48,10 @@ export const BANG_THIEN_QUESTS: Quest[] = [
       giao: [
         ['thachdainguu', 'Này {goi}! Thấy mấy con sói ngoài bìa thôn không? Chúng nó đang gặm hàng rào của ta!'],
         ['toi', 'Ta chỉ có hai bàn tay không.'],
-        ['thachdainguu', 'Tay không thì đã sao! Bọn này đói trơ xương, húc còn không đổ nổi cái chum. Ta mà không đau lưng thì ta ra rồi!'],
+        [
+          'thachdainguu',
+          'Tay không thì đã sao! Bọn này đói trơ xương, húc còn không đổ nổi cái chum. Ta mà không đau lưng thì ta ra rồi!',
+        ],
         ['thachdainguu', '{Goi} hạ cho ta 3 con, ta tặng một món trong lò. Nói là làm!'],
       ],
       dang: [['thachdainguu', 'Sói gầy quanh quẩn phía đông thôn, gần cổng làng ấy! Nhớ lướt né, đừng đứng trơ ra đó!']],
@@ -89,7 +95,7 @@ export const BANG_THIEN_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 200, coin: 120, dan: { hoi_xuan: 2 } },
+    thuong: { exp: 240, coin: 120, dan: { hoi_xuan: 2 } },
     thoai: {
       giao: [
         ['hanbatung', '{Goi} có thấy con bé Tiểu Tuyết không? Sáng nay giường nó trống không, chỉ còn dấu chân đi về phía đông.'],
@@ -101,7 +107,10 @@ export const BANG_THIEN_QUESTS: Quest[] = [
       tra: [
         ['hanbatung', 'Con bé về rồi, đang ngồi hơ tay trong bếp. Ta mắng nó mà nước mắt cứ chảy.'],
         ['toi', 'Bầy sói lạ lắm ông ạ. Mắt con nào cũng đỏ, như bị ai xua.'],
-        ['hanbatung', 'Không riêng gì sói. Lính tuần của đế quốc cũng bảo thú ngoài Tuyết Nguyên hóa cuồng cả. {Goi} ra hỏi Tiêu Vệ xem.'],
+        [
+          'hanbatung',
+          'Không riêng gì sói. Lính tuần của đế quốc cũng bảo thú ngoài Tuyết Nguyên hóa cuồng cả. {Goi} ra hỏi Tiêu Vệ xem.',
+        ],
       ],
     },
     tom: 'Tiểu Tuyết bỏ ra Tuyết Nguyên tìm con sói nhỏ từng làm bạn với mình.',
@@ -118,12 +127,15 @@ export const BANG_THIEN_QUESTS: Quest[] = [
       { t: 'collect', item: 'han_tinh', n: 6 },
       { t: 'kill', la: 'truc', n: 8 },
     ],
-    thuong: { exp: 260, coin: 150, dan: { bao_linh: 1 } },
+    thuong: { exp: 340, coin: 150, dan: { bao_linh: 1 } },
     thoai: {
       giao: [
         ['tieuve', 'Đứng lại. Tuyết Nguyên thuộc phạm vi tuần tra của Băng Huyền Đế Quốc. Nói tên và việc.'],
         ['toi', '{Ten}, ở Tuyết Khê Thôn. Ta tới hỏi chuyện thú hóa cuồng.'],
-        ['tieuve', 'Chuyện đó không thuộc quyền ta trả lời. Việc của ta là thu hàn tinh làm thuế, mà mỏ đang tự sống dậy thành khôi lỗi.'],
+        [
+          'tieuve',
+          'Chuyện đó không thuộc quyền ta trả lời. Việc của ta là thu hàn tinh làm thuế, mà mỏ đang tự sống dậy thành khôi lỗi.',
+        ],
         ['tieuve', '{Goi} nhặt đủ 6 viên hàn tinh, hạ 8 Hàn Thạch Khôi. Xong việc, ta sẽ nói điều ta được phép nói.'],
       ],
       dang: [['tieuve', 'Hàn tinh nằm rải phía đông con suối. Khôi lỗi gác ngay bên cạnh. Đếm cho đủ rồi hãy quay lại.']],
@@ -131,7 +143,10 @@ export const BANG_THIEN_QUESTS: Quest[] = [
         ['tieuve', 'Sáu viên, tám con. Đúng số. Ta ghi sổ rồi.'],
         ['toi', 'Giờ thì nói được chưa?'],
         ['tieuve', 'Đá ở mỏ chỉ sống dậy từ khi Băng Phách Động phát ra tiếng gầm. Cấp trên bảo đó là gió.'],
-        ['tieuve', 'Ta tuần ở đây mười một năm, ta biết gió kêu thế nào. {Goi} hỏi thầy thuốc trong thôn, cô ấy từng vào động hái thuốc.'],
+        [
+          'tieuve',
+          'Ta tuần ở đây mười một năm, ta biết gió kêu thế nào. {Goi} hỏi thầy thuốc trong thôn, cô ấy từng vào động hái thuốc.',
+        ],
       ],
     },
     tom: 'Đế quốc thu hàn tinh làm thuế, mỏ hàn tinh lại tự sống dậy thành khôi lỗi.',
@@ -158,7 +173,7 @@ export const BANG_THIEN_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 320, coin: 180, dan: { thach_phu: 1 } },
+    thuong: { exp: 460, coin: 180, dan: { thach_phu: 1 } },
     thoai: {
       giao: [
         ['bachtocam', 'Tiếng gầm trong Băng Phách Động? Ta có nghe. Không phải tiếng dọa, {goi} ạ. Đó là tiếng đau.'],
@@ -238,7 +253,7 @@ export const BANG_THIEN_QUESTS: Quest[] = [
     giao: 'thachdainguu',
     sau: ['bt3'],
     goals: [{ t: 'drop', la: 'truc', item: 'giap_da', n: 5 }],
-    thuong: { exp: 100, coin: 50, yeuCot: 6 },
+    thuong: { exp: 140, coin: 50, yeuCot: 6 },
     thoai: {
       giao: [
         ['thachdainguu', '{Goi} rảnh tay không? Ta đang tính rèn mấy tấm chắn cổng, mà đá thường thì giòn như bánh tráng!'],
@@ -262,10 +277,13 @@ export const BANG_THIEN_QUESTS: Quest[] = [
     giao: 'bachtocam',
     sau: ['bt2'],
     goals: [{ t: 'collect', item: 'han_thao', n: 6 }],
-    thuong: { exp: 100, coin: 50, dan: { thanh_linh: 2 } },
+    thuong: { exp: 140, coin: 50, dan: { thanh_linh: 2 } },
     thoai: {
       giao: [
-        ['bachtocam', 'Tủ thuốc sắp cạn hàn thảo. Người trong thôn ho cả tháng nay, mà ngoài kia sói nhiều, không ai dám đi hái.'],
+        [
+          'bachtocam',
+          'Tủ thuốc sắp cạn hàn thảo. Người trong thôn ho cả tháng nay, mà ngoài kia sói nhiều, không ai dám đi hái.',
+        ],
         ['bachtocam', '{Goi} ra Tuyết Nguyên thì hái giúp ta 6 cây. Loại lá xanh viền trắng, mọc nửa phía tây đồng tuyết.'],
         ['toi', 'Có cần giữ cả rễ không?'],
         ['bachtocam', 'Có. Rễ mới là phần chữa bệnh. Hỏi câu ấy là biết {goi} cẩn thận, ta yên tâm.'],
@@ -298,7 +316,7 @@ export const BANG_THIEN_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 100, coin: 50, tinhThach: { bang: 2 } },
+    thuong: { exp: 140, coin: 50, tinhThach: { bang: 2 } },
     thoai: {
       giao: [
         ['tieutuyet', '{Goi} ơi! Chú Tiêu Vệ bảo thấy một con sói trán trắng nằm ở phế tích phía đông, không chịu đi đâu cả.'],

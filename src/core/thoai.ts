@@ -47,7 +47,8 @@ export function fillText([who, s]: Cau, npc: string | null, g: Gender = heroGend
     .replaceAll('{Ten}', heroName || 'Đạo hữu');
 }
 
-export const speakerName = (who: string): string => (who == 'toi' ? heroName || 'Ta' : (SPEAKERS[who]?.name ?? NPCS[who]?.name ?? who));
+export const speakerName = (who: string): string =>
+  who == 'toi' ? heroName || 'Ta' : (SPEAKERS[who]?.name ?? NPCS[who]?.name ?? who);
 
 /** Khung hình làm mặt người nói; Hệ Thống và lời kể không có mặt */
 export const speakerArt = (who: string): string | null => SPEAKERS[who]?.art ?? NPCS[who]?.art ?? null;

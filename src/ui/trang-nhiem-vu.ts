@@ -125,9 +125,13 @@ function right(): string {
   const say = who
     ? `<div class="s-loi"><span>${art(who.art, 3)}</span><p><b>${esc(who.name)}</b> <small>${esc(who.role)}</small><br>${esc(q.tom)}</p></div>`
     : `<p class="v-tom">${esc(q.tom)}</p>`;
-  const tra = back && (act || (!over && back != who)) ? `<li class="${isReady(q.id) ? 'nay' : ''}"><span>· Trả việc cho ${esc(back.name)}${placeOf(back.id) ? `, ${esc(placeOf(back.id))}` : ''}</span></li>` : '';
+  const tra =
+    back && (act || (!over && back != who))
+      ? `<li class="${isReady(q.id) ? 'nay' : ''}"><span>· Trả việc cho ${esc(back.name)}${placeOf(back.id) ? `, ${esc(placeOf(back.id))}` : ''}</span></li>`
+      : '';
   const on = prog.nv.theo.includes(q.id);
-  const dang = act && !isReady(q.id) && q.thoai.dang[0] ? `<p class="v-nhac">“${esc(fillText(q.thoai.dang[0], q.giao ?? null))}”</p>` : '';
+  const dang =
+    act && !isReady(q.id) && q.thoai.dang[0] ? `<p class="v-nhac">“${esc(fillText(q.thoai.dang[0], q.giao ?? null))}”</p>` : '';
   const btn = act
     ? `<button type="button" class="s-nut son" data-do="theo" data-arg="${q.id}">${on ? 'Bỏ theo dõi' : 'Theo dõi'}</button>`
     : over

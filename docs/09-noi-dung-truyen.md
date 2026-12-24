@@ -118,38 +118,42 @@ Cột Hình là số file trong `cong-cu/hinh/nguon/jade-pass/locals/`.
 | Mã | Tên | Ở | Vai trò | Tính cách | Gọi người chơi | Hình |
 | --- | --- | --- | --- | --- | --- | --- |
 | `hanbatung` | Hàn Bá Tùng | Tuyết Khê Thôn | Trưởng thôn, cứu người chơi trong tuyết | Điềm đạm, lo xa | cháu | 0 |
-| `thachdainguu` | Thạch Đại Ngưu | Tuyết Khê Thôn | Thợ rèn | Nói to, tốt bụng | chú em | 1 |
+| `thachdainguu` | Thạch Đại Ngưu | Tuyết Khê Thôn | Thợ rèn | Nói to, tốt bụng | chú em/cô em | 1 |
 | `bachtocam` | Bạch Tố Cầm | Tuyết Khê Thôn | Thầy thuốc | Dịu nhưng nghiêm | đạo hữu | 4 |
 | `tomacthu` | Tô Mặc Thư | Tuyết Khê Thôn | Giữ Tàng Kinh Các, cho chép công pháp và sách chiêu (T31) | Nho nhã, quý sách hơn vàng | tiểu hữu | 5 |
 | `thienvanbao` | Thiên Vạn Bảo | Tuyết Khê Thôn | Các chủ Đa Bảo Các, thu mua và bán nguyên liệu (T32, tên thầy đặt) | Xởi lởi, tính từng viên linh thạch | khách quý | 6, áo vàng kim (`n/16`) |
 | `tieutuyet` | Tiểu Tuyết | Tuyết Khê Thôn, rồi Tuyết Nguyên | Cháu gái trưởng thôn | Gan, hay tò mò | anh/chị | 9 |
 | `tieuve` | Tiêu Vệ | Hàn Uyên Tuyết Nguyên | Lính tuần của Băng Huyền Đế Quốc | Khô khan, đúng phép | ngươi | 13 |
 | `macba` | Mặc lão bà | Đăng Hỏa Trại | Người giữ đèn | Ít nói, nhớ mọi người đã mất | con | 10 |
-| `lucthanh` | Lục Thanh | Đăng Hỏa Trại | Thợ săn trẻ | Nóng nảy, trọng lời hứa | huynh đệ | 7 |
+| `lucthanh` | Lục Thanh | Đăng Hỏa Trại | Thợ săn trẻ | Nóng nảy, trọng lời hứa | huynh đệ/muội tử | 7 |
 | `vantukinh` | Văn Tử Kính | Thanh Lam Trúc Hải | Học giả ghi chép yêu thú | Lơ đãng, say mê | các hạ | 5 |
 | `dautu` | Đậu Tử | Đăng Hỏa Trại | Trẻ mồ côi | Lém lỉnh | đại ca/đại tỷ | 8 |
 | `chumocson` | Chu Mộc Sơn | Đăng Hỏa Trại | Thợ rèn (T24) | Ít lời, chỉ tin vào tay mình | cậu/cô | 1 |
 | `lieuthuhien` | Liễu Thư Hiên | Đăng Hỏa Trại | Giữ Tàng Kinh Các (T24) | Hay quên, nhớ sách hơn nhớ người | đạo hữu | 5 |
 | `thientieubao` | Thiên Tiểu Bảo | Đăng Hỏa Trại | Chưởng quầy phân các Đa Bảo, cháu Thiên Vạn Bảo (T24) | Láu lỉnh, khoe chú mình suốt | khách quý | 6, áo vàng kim (`n/16`) |
 | `vanco` | Vân cô | Đăng Hỏa Trại | Thầy thuốc (T24) | Nhanh tay, hay mắng người liều | em | 4 |
-| `sathuaan` | Sa Thừa Ân | Nguyệt Tuyền Trấn | Quan trấn của Bạch Sa Hoàng Triều | Khách sáo, giấu chuyện | vị này | 6 |
+| `sathuaan` | Sa Thừa Ân | Nguyệt Tuyền Trấn | Quan trấn của Bạch Sa Hoàng Triều | Khách sáo, giấu chuyện | quý khách | 6 |
 | `matamlo` | Mã Tam Lộ | Nguyệt Tuyền Trấn | Lái buôn, trông Đa Bảo Các (T24) | Lanh lợi, tính từng đồng | khách quan | 11 |
 | `nguyetvan` | Nguyệt Vãn | Nguyệt Tuyền Trấn | Người gảy đàn, thuộc chuyện xưa, giữ Tàng Kinh Các (T24) | Trầm, hay nói bằng điển tích | người lữ hành | 12 |
 | `dolaocan` | Đỗ Lão Căn | Nguyệt Tuyền Trấn | Người đào giếng | Cục mịch, thật thà | cậu/cô | 3 |
-| `thietsahung` | Thiết Sa Hùng | Nguyệt Tuyền Trấn | Thợ rèn (T24) | Oang oang, quen thét át tiếng gió cát | huynh đệ | 1 |
+| `thietsahung` | Thiết Sa Hùng | Nguyệt Tuyền Trấn | Thợ rèn (T24) | Oang oang, quen thét át tiếng gió cát | huynh đệ/muội tử | 1 |
 | `ninhba` | Ninh bà bà | Nguyệt Tuyền Trấn | Thầy thuốc (T24) | Hiền, chữa bệnh bằng xương rồng | con | 10 |
 | `hailaotu` | Hải Lão Tứ | Vọng Triều Ngư Thôn | Ngư ông già nhất thôn | Vui, hay kể quá lên | cháu | 15 |
 | `trieutamnuong` | Triệu Tam Nương | Vọng Triều Ngư Thôn | Chủ quán, chồng mất tích ngoài khơi | Cứng cỏi | em | 2 |
-| `lotruongphuc` | Lỗ Trường Phúc | Vọng Triều Ngư Thôn | Thợ đóng thuyền, kiêm thợ rèn (T24) | Kỹ tính | người anh em | 1 |
+| `lotruongphuc` | Lỗ Trường Phúc | Vọng Triều Ngư Thôn | Thợ đóng thuyền, kiêm thợ rèn (T24) | Kỹ tính | người anh em/cô em | 1 |
 | `tieungu` | Tiểu Ngư | Vọng Triều Ngư Thôn | Con của Tam Nương | Tin là cha còn sống | anh/chị | 8 |
-| `machaisinh` | Mặc Hải Sinh | Vọng Triều Ngư Thôn | Thư sinh đắm thuyền dạt vào bờ, giữ Tàng Kinh Các (T24) | Lễ phép, mê sách hơn mê cơm | huynh đài | 5 |
+| `machaisinh` | Mặc Hải Sinh | Vọng Triều Ngư Thôn | Thư sinh đắm thuyền dạt vào bờ, giữ Tàng Kinh Các (T24) | Lễ phép, mê sách hơn mê cơm | huynh đài/cô nương | 5 |
 | `thienkimnhi` | Thiên Kim Nhi | Vọng Triều Ngư Thôn | Chưởng quầy phân các Đa Bảo, con gái Thiên Vạn Bảo (T24) | Nhanh miệng, cân đo từng đồng nhưng thương dân chài | khách nhân | 12 |
 | `havancuu` | Hà Vân Cửu | Vọng Triều Ngư Thôn | Thầy thuốc (T24) | Điềm tĩnh, nói chậm | tiểu hữu | 0 |
 | `aotim` | Khách áo tím | Khu 4 của cả bốn đại lục | Người biết về Huyết tinh | Bí ẩn, không nói tên | tiểu tu sĩ | 14 |
 
+Hai người nói không đứng trong khu, đều Tự đặt: **Người đoàn buôn** (trong tháp Trầm Sa Cổ Thành, việc `hs5`), **Nhật ký Vọng Quy** (cuốn nhật ký ở xác thuyền Vọng Quy, việc `hc5`; Vọng Quy là tên thuyền của chồng Triệu Tam Nương). Con sói nhỏ của Tiểu Tuyết tên **Tiểu Bạch**.
+
+Lời thoại đầy đủ nằm ở `src/data/the-gioi/<đại lục>/nhiem-vu.ts`, câu chào ở `src/data/the-gioi/nguoi.ts`. AI viết nháp, thầy và tác giả sửa thẳng trong đó.
+
 ## Nhiệm vụ chính, Luyện Khí
 
-Mỗi đại lục 6 nhiệm vụ, làm lần lượt. Tu vi thưởng: 60, 120, 200, 260, 320, 360, cộng 1.320. Mở khóa vũ khí và chiêu: [27](27-viec-T15-khoi-dau-trang-tay.md).
+Mỗi đại lục 6 nhiệm vụ, làm lần lượt. Tu vi thưởng: 60, 120, 240, 340, 460, 360, cộng 1.580. (Ngày 24/12 tăng việc 3, 4, 5 sau khi bot đo: trước đó có đại lục phải cày thêm hơn 7 phút mới đủ Viên mãn để gặp trùm.) Mở khóa vũ khí và chiêu: [27](27-viec-T15-khoi-dau-trang-tay.md).
 
 ### Băng Thiên, mã `bt1` tới `bt6`
 
@@ -197,7 +201,23 @@ Mỗi đại lục 6 nhiệm vụ, làm lần lượt. Tu vi thưởng: 60, 120,
 
 ### Nhiệm vụ phụ và Hệ Thống giao
 
-- **Phụ:** mỗi đại lục 3 việc, mỗi việc 100 tu vi, do nhân vật ít xuất hiện ở tuyến chính giao. Viết trong gói T14 và T16.
+- **Phụ:** mỗi đại lục 3 việc, mỗi việc 140 tu vi, đều Tự đặt:
+
+| Mã | Tên | Giao | Phải làm |
+| --- | --- | --- | --- |
+| `btp1` | Giáp đá | Thạch Đại Ngưu | Lấy 5 mảnh giáp đá từ Hàn Thạch Khôi |
+| `btp2` | Hàn thảo | Bạch Tố Cầm | Hái 6 cây hàn thảo ở Tuyết Nguyên |
+| `btp3` | Con sói cũ | Tiểu Tuyết | Tới phế tích tìm Tiểu Bạch, không phải đánh |
+| `unp1` | Đèn đom đóm | Đậu Tử | Bắt 6 con đom đóm ở Trúc Hải |
+| `unp2` | Nọc Bích Lân | Vân cô | Lấy 5 túi nọc từ Bích Lân Ngô Công |
+| `unp3` | Lõi trúc | Chu Mộc Sơn | Lấy 5 lõi trúc từ Trúc Mộc Tinh |
+| `hsp1` | Đá mát | Đỗ Lão Căn | Nhặt 5 viên đá mát ở Viêm Cốc |
+| `hsp2` | Càng bọ cạp | Thiết Sa Hùng | Lấy 5 càng bọ cạp từ Dung Giáp Hạt |
+| `hsp3` | Hoa xương rồng | Ninh bà bà | Hái 6 hoa xương rồng ở Phong Thực Thạch Lâm |
+| `hcp1` | Vỏ ốc xanh | Tiểu Ngư | Nhặt 6 vỏ ốc xanh ở Vân Đảo |
+| `hcp2` | Túi mực | Hà Vân Cửu | Lấy 5 túi mực từ Tử Hải Chương Yêu |
+| `hcp3` | Trang sách trôi | Mặc Hải Sinh | Nhặt 6 trang sách ở Trầm Chu Loan |
+
 - **Hệ Thống giao**, chung cho cả bốn đại lục, mỗi việc 70 tu vi và 1 điểm Hệ Thống:
 
 | Mã | Tên | Phải làm |
@@ -206,7 +226,7 @@ Mỗi đại lục 6 nhiệm vụ, làm lần lượt. Tu vi thưởng: 60, 120,
 | `ht2` | Đa căn đa phúc | Kích 5 phản ứng linh căn. Đơn linh căn thì đổi thành ra 5 đòn kết chuỗi |
 | `ht3` | Không một vết xước | Hạ 10 quái liền không mất sinh lực |
 
-Tổng tu vi từ nhiệm vụ: 1.320 + 300 + 210 = 1.830, đúng một nửa số cần để đầy Luyện Khí (3.660). Nửa kia từ quái.
+Tổng tu vi từ nhiệm vụ: 1.580 + 420 + 210 = 2.210, khoảng ba phần năm số cần để đầy Luyện Khí (3.660). Phần còn lại từ quái.
 
 ## Chờ tác giả hoặc thầy
 

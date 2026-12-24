@@ -21,12 +21,17 @@ export const HAI_CHAU_QUESTS: Quest[] = [
         ['hailaotu', 'Vọng Triều Ngư Thôn, Hải Châu! Cá ở đây to bằng cái nhà. Ừ thì, cái nhà nhỏ.'],
         ['hailaotu', 'Ướt hết rồi kìa. {Goi} sang quán Triệu Tam Nương mà hơ cho khô, cô ấy hay mắng chứ tốt bụng lắm.'],
       ],
-      dang: [['hailaotu', 'Quán Tam Nương ở phía dưới, ngửi mùi rượu gạo là biết! {Goi} nói lão gửi sang, cô ấy bớt mắng một nửa.']],
+      dang: [
+        ['hailaotu', 'Quán Tam Nương ở phía dưới, ngửi mùi rượu gạo là biết! {Goi} nói lão gửi sang, cô ấy bớt mắng một nửa.'],
+      ],
       tra: [
         ['trieutamnuong', 'Lại Hải Lão Tứ vớt được người? Vào đây. Nước gừng đấy, uống hết rồi hãy nói.'],
         ['toi', 'Đa tạ chị. Em không còn đồng nào trong người.'],
         ['trieutamnuong', 'Ai hỏi tiền? Người còn sống từ biển về là quán này mừng. Không phải ai ra khơi cũng về được.'],
-        ['trieutamnuong', 'Cầm mấy bình thuốc theo. Lỗ Trường Phúc dưới xưởng thuyền đang cần người, {goi} xuống đó làm cho ấm người.'],
+        [
+          'trieutamnuong',
+          'Cầm mấy bình thuốc theo. Lỗ Trường Phúc dưới xưởng thuyền đang cần người, {goi} xuống đó làm cho ấm người.',
+        ],
       ],
     },
     tom: 'Sóng đưa mình vào bãi Vọng Triều. Sang quán Triệu Tam Nương hơ cho khô.',
@@ -69,11 +74,14 @@ export const HAI_CHAU_QUESTS: Quest[] = [
       { t: 'collect', item: 'go_dat', n: 6 },
       { t: 'kill', la: 'da', n: 10 },
     ],
-    thuong: { exp: 200, coin: 120, dan: { hoi_xuan: 2 } },
+    thuong: { exp: 240, coin: 120, dan: { hoi_xuan: 2 } },
     thoai: {
       giao: [
         ['lotruongphuc', 'Ta đang đóng một con thuyền. Thiếu sáu khúc gỗ, mà gỗ trong thôn toàn mọt.'],
-        ['lotruongphuc', 'Thương Lãng Vân Đảo có gỗ dạt, ngâm nước biển lâu năm nên chắc. Nhưng heo rừng ở đó đã lớn, vỏ như sắt.'],
+        [
+          'lotruongphuc',
+          'Thương Lãng Vân Đảo có gỗ dạt, ngâm nước biển lâu năm nên chắc. Nhưng heo rừng ở đó đã lớn, vỏ như sắt.',
+        ],
         ['toi', 'Sáu khúc gỗ. Còn heo thì mấy con?'],
         ['lotruongphuc', 'Hạ 10 con thì đường ra bến mới yên. {Goi} nhớ chọn khúc thẳng, cong một tấc là bỏ.'],
       ],
@@ -111,19 +119,25 @@ export const HAI_CHAU_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 260, coin: 150, dan: { bao_linh: 1 } },
+    thuong: { exp: 340, coin: 150, dan: { bao_linh: 1 } },
     thoai: {
       giao: [
         ['trieutamnuong', 'Mảnh thuyền này, anh ấy tự khắc chữ lên đây. {Goi} nhặt được ở đâu?'],
         ['toi', 'Ở Vân Đảo, lẫn trong gỗ dạt. Em xin lỗi chị.'],
         ['trieutamnuong', 'Hai năm rồi, chị chỉ cần một câu trả lời. Mà biển không cho ai ra, Chương Yêu kín cả mặt nước.'],
-        ['trieutamnuong', '{Goi} hạ giúp chị 8 con quanh Vân Đảo. Rồi nói chuyện với Tiểu Ngư một lát, nó giấu chị chuyện gì đó.'],
+        [
+          'trieutamnuong',
+          '{Goi} hạ giúp chị 8 con quanh Vân Đảo. Rồi nói chuyện với Tiểu Ngư một lát, nó giấu chị chuyện gì đó.',
+        ],
       ],
       dang: [['trieutamnuong', 'Chương Yêu quanh bờ Vân Đảo. Còn Tiểu Ngư thì chắc lại ra mé nước rồi, {goi} tìm ở đó.']],
       tra: [
         ['toi', 'Tiểu Ngư thấy người đi trên bãi mỗi đêm, về phía Trầm Chu Loan. Có người đi khập khiễng chân trái.'],
         ['trieutamnuong', 'Chân trái anh ấy gãy năm hai mươi ba tuổi, liền lại thì bị lệch.'],
-        ['trieutamnuong', 'Chị mở quán cạnh biển, để lỡ anh ấy về thì có chỗ sáng đèn. Giờ chị biết anh ấy không về kiểu đó được, {goi} ạ.'],
+        [
+          'trieutamnuong',
+          'Chị mở quán cạnh biển, để lỡ anh ấy về thì có chỗ sáng đèn. Giờ chị biết anh ấy không về kiểu đó được, {goi} ạ.',
+        ],
       ],
     },
     tom: 'Tam Nương muốn biết chuyện của chồng. Dẹp Chương Yêu, rồi hỏi Tiểu Ngư đang giấu gì.',
@@ -146,12 +160,15 @@ export const HAI_CHAU_QUESTS: Quest[] = [
           ['ke', 'Trong khoang lái của Vọng Quy có một cuốn sổ bọc da. Chữ nhòe, trang cuối còn đọc được.'],
           ['nhatky', 'Ngày mười bảy. Sương dày. Rùa lớn nổi lên dẫn đường như mọi năm. Anh em reo mừng.'],
           ['nhatky', 'Mắt rùa hóa đỏ. Nó quay lại, đâm vào mạn thuyền. Ba lần. Nó kêu như khóc.'],
-          ['nhatky', 'Ai đọc được dòng này thì đừng giận nó. Trên mai nó có thứ gì đỏ lắm. Nhắn vợ con tôi, tôi đang trên đường về.'],
+          [
+            'nhatky',
+            'Ai đọc được dòng này thì đừng giận nó. Trên mai nó có thứ gì đỏ lắm. Nhắn vợ con tôi, tôi đang trên đường về.',
+          ],
           ['toi', 'Huyền Vũ. Nó cũng là nạn nhân.'],
         ],
       },
     ],
-    thuong: { exp: 320, coin: 180, dan: { thach_phu: 1 } },
+    thuong: { exp: 460, coin: 180, dan: { thach_phu: 1 } },
     thoai: {
       giao: [
         ['trieutamnuong', 'Chị không khóc đâu, {goi} đừng nhìn chị thế. Chị chỉ muốn biết chuyện gì đã xảy ra.'],
@@ -183,7 +200,10 @@ export const HAI_CHAU_QUESTS: Quest[] = [
         t: 'boss',
         region: 'dao',
         canh: [
-          ['ke', 'Huyền Vũ gục xuống, sóng quanh tiều đá lặng đi. Trên mai có một mẩu tinh thể đỏ sẫm, đập khe khẽ như tim người.'],
+          [
+            'ke',
+            'Huyền Vũ gục xuống, sóng quanh tiều đá lặng đi. Trên mai có một mẩu tinh thể đỏ sẫm, đập khe khẽ như tim người.',
+          ],
           ['toi', 'Thuyền trưởng Vọng Quy dặn đừng giận mày. Yên nào!'],
           ['ke', 'Mẩu tinh thể rời ra. Huyền Vũ nhìn về phía xác thuyền rất lâu, rồi cúi đầu chìm xuống nước.'],
           ['ke', 'Sóng yên. Có người áo tím đi trên mặt nước tới, giày không hề ướt.'],
@@ -212,7 +232,10 @@ export const HAI_CHAU_QUESTS: Quest[] = [
       ],
       dang: [['hailaotu', 'Huyền Vũ Tiều ở phía đông Trầm Chu Loan. Cá lão ướp muối chờ {goi} sẵn rồi!']],
       tra: [
-        ['hailaotu', 'Về rồi! Sáng nay thuyền nào ra khơi cũng có con rùa to bơi theo tiễn. Lão không nói quá nhé, cả làng đều thấy!'],
+        [
+          'hailaotu',
+          'Về rồi! Sáng nay thuyền nào ra khơi cũng có con rùa to bơi theo tiễn. Lão không nói quá nhé, cả làng đều thấy!',
+        ],
         ['toi', 'Cá của cháu đâu hả ông?'],
         ['hailaotu', 'Đây! To bằng... thôi được, to bằng cánh tay. Nhưng ngon nhất Hải Châu!'],
         ['hailaotu', 'Tam Nương treo thêm một ngọn đèn trước quán. Cô ấy bảo đèn đó của {goi}, đi đâu cũng nhớ đường mà về.'],
@@ -229,7 +252,7 @@ export const HAI_CHAU_QUESTS: Quest[] = [
     giao: 'tieungu',
     sau: ['hc2'],
     goals: [{ t: 'collect', item: 'oc_xanh', n: 6 }],
-    thuong: { exp: 100, coin: 50, tinhThach: { thuy: 2 } },
+    thuong: { exp: 140, coin: 50, tinhThach: { thuy: 2 } },
     thoai: {
       giao: [
         ['tieungu', '{Goi} có biết vỏ ốc xanh không? Áp vào tai là nghe được tiếng của người đang ở xa!'],
@@ -254,11 +277,14 @@ export const HAI_CHAU_QUESTS: Quest[] = [
     giao: 'havancuu',
     sau: ['hc3'],
     goals: [{ t: 'drop', la: 'den', item: 'tui_muc', n: 5 }],
-    thuong: { exp: 100, coin: 50, dan: { thach_phu: 1, hoi_xuan: 2 } },
+    thuong: { exp: 140, coin: 50, dan: { thach_phu: 1, hoi_xuan: 2 } },
     thoai: {
       giao: [
         ['havancuu', '{Goi} ngồi đi. Không vội. Bệnh nào cũng có lúc của nó.'],
-        ['havancuu', 'Mực của Tử Hải Chương Yêu cầm máu rất tốt. Thuyền nào về cũng có người bị thương, mà lọ mực của ta đã cạn.'],
+        [
+          'havancuu',
+          'Mực của Tử Hải Chương Yêu cầm máu rất tốt. Thuyền nào về cũng có người bị thương, mà lọ mực của ta đã cạn.',
+        ],
         ['havancuu', 'Xin {goi} 5 túi mực. Cứ từ từ mà lấy, đừng để vỡ túi.'],
       ],
       dang: [['havancuu', 'Tử Hải Chương Yêu ở quanh Vân Đảo. {Goi} cứ thong thả.']],
@@ -278,10 +304,13 @@ export const HAI_CHAU_QUESTS: Quest[] = [
     giao: 'machaisinh',
     sau: ['hc4'],
     goals: [{ t: 'collect', item: 'trang_sach', n: 6 }],
-    thuong: { exp: 100, coin: 50, dan: { thanh_linh: 2 } },
+    thuong: { exp: 140, coin: 50, dan: { thanh_linh: 2 } },
     thoai: {
       giao: [
-        ['machaisinh', '{Goi}, tại hạ có một việc khó nói. Hôm đắm thuyền, tại hạ ôm được rương sách, nhưng để trôi mất 6 trang.'],
+        [
+          'machaisinh',
+          '{Goi}, tại hạ có một việc khó nói. Hôm đắm thuyền, tại hạ ôm được rương sách, nhưng để trôi mất 6 trang.',
+        ],
         ['machaisinh', 'Cơm có thể nhịn, chứ sách thiếu trang thì tại hạ ngủ không yên.'],
         ['toi', 'Sách ngâm nước biển lâu vậy còn đọc được sao?'],
         ['machaisinh', 'Được chứ, giấy dầu mà! Chắc trôi vào Trầm Chu Loan. {Goi} tìm giúp, tại hạ xin hậu tạ.'],

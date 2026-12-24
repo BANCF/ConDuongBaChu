@@ -7,7 +7,7 @@ import { game } from '../core/state';
 import { world } from '../core/world';
 import { QUEST_ITEMS } from '../data/nhiem-vu';
 import type { Point } from '../types';
-import { drawSprite, gfx } from './view';
+import { DEPTH_TOP, drawSprite, gfx } from './view';
 
 type See = (o: Point, m?: number) => boolean;
 
@@ -60,14 +60,29 @@ export function drawQuestGround(see: See, rt: number) {
       // đom đóm: ba đốm sáng bay lẩn quẩn
       for (let i = 0; i < 3; i++) {
         const a = t * (0.9 + i * 0.3) + i * 2.1 + k.x;
-        gfx.glow(k.x + Math.cos(a) * 13, k.y + Math.sin(a * 1.3) * 6, 5, col, 0.55 + 0.35 * Math.sin(t * 4 + i * 2), 14 + Math.sin(a * 1.7) * 6);
+        const x = k.x + Math.cos(a) * 15;
+        const y = k.y + Math.sin(a * 1.3) * 7;
+        const z = 16 + Math.sin(a * 1.7) * 7;
+        const on = 0.6 + 0.4 * Math.sin(t * 4 + i * 2);
+        gfx.glow(x, y, 9, col, on, z);
+        drawSprite('px', x, y, { s: 0.6, z, t: '#fbffd8', a: on, d: DEPTH_TOP + 190 });
       }
       continue;
     }
-    const lift = 2 + Math.sin(t * 2.6 + k.x) * 2;
-    gfx.ring(0, d.c, k.x, k.y, 13, 8, 1.5, 0.5);
-    gfx.glow(k.x, k.y, 15, col, 0.2 + 0.08 * Math.sin(t * 3 + k.y), 8);
-    drawSprite('sh', k.x, k.y, { sx: 0.45, sy: 0.5 });
-    drawSprite(d.ic, k.x, k.y, { s: d.s, z: lift });
+    const beat = 0.5 + 0.5 * Math.sin(t * 3 + k.x);
+    drawSprite('sh', k.x, k.y, { sx: 0.5, sy: 0.55, a: 0.45 });
+    gfx.ring(0, d.c, k.x, k.y, 15, 9, 2, 0.6 + 0.3 * beat);
+    gfx.glow(k.x, k.y, 20, col, 0.28 + 0.16 * beat, 8);
+    drawSprite(d.ic, k.x, k.y, { s: d.s, z: 2 + beat * 3 });
+    // một hạt sáng bay lên cho dễ thấy từ xa
+    const up = (t * 0.7 + k.x * 0.13) % 1;
+    drawSprite('px', k.x + Math.sin(up * 6 + k.y) * 5, k.y, {
+      s: 0.5,
+      z: 12 + up * 22,
+      t: d.c,
+      a: (1 - up) * 0.9,
+      add: 1,
+      d: DEPTH_TOP + 190,
+    });
   }
 }

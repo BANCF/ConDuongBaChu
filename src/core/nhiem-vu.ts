@@ -80,7 +80,8 @@ export function inSpan([id, a, b]: QuestSpan): boolean {
 
 /** Việc đang làm: chính trước, rồi phụ, rồi Hệ Thống */
 export const activeQuests = (): Quest[] => QUEST_LIST.filter((q) => isActive(q.id)).sort((a, b) => rank(a) - rank(b));
-export const openQuests = (): Quest[] => QUEST_LIST.filter((q) => q.loai != 'he_thong' && canOffer(q)).sort((a, b) => rank(a) - rank(b));
+export const openQuests = (): Quest[] =>
+  QUEST_LIST.filter((q) => q.loai != 'he_thong' && canOffer(q)).sort((a, b) => rank(a) - rank(b));
 const rank = (q: Quest) => (q.loai == 'chinh' ? 0 : q.loai == 'phu' ? 1 : 2);
 
 export const turnInNpc = (q: Quest) => q.tra ?? q.giao;
@@ -194,7 +195,8 @@ export function noteKill(e: Foe) {
   const here = (q: Quest) => !q.vung || q.vung == reg;
   for (const { q, i, g } of openGoals(
     (g, q) =>
-      (g.t == 'boss' && e.k == 'boss' && !e.secret && g.region == reg) || ((g.t == 'kill' || g.t == 'drop') && g.la == la && here(q)),
+      (g.t == 'boss' && e.k == 'boss' && !e.secret && g.region == reg) ||
+      ((g.t == 'kill' || g.t == 'drop') && g.la == la && here(q)),
   )) {
     if (g.t != 'drop') {
       if (bumpGoal(q.id, i) && g.t == 'kill') {

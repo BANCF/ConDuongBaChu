@@ -2,6 +2,7 @@
 import { trackLines, type TrackLine } from '../core/chi-duong';
 import { $ } from '../core/env';
 import { dist } from '../core/math';
+import { isActive } from '../core/nhiem-vu';
 import { game } from '../core/state';
 import { getZone, world } from '../core/world';
 import { esc } from './sach-mon';
@@ -13,8 +14,8 @@ let at = -9;
 /** Đứng gần hơn chừng này thì không cần mũi tên nữa */
 const NEAR = 60;
 
-/** Đang có việc hiện trên màn hình không: có thì dòng chỉ dẫn chỉ nói chuyện gấp */
-export const hasTrack = () => lines.length > 0;
+/** Đang theo dõi việc đã nhận: có thì dòng chỉ dẫn chỉ nói chuyện gấp */
+export const hasTrack = () => lines.some((l) => isActive(l.id));
 
 export function drawTrack() {
   const el = $('#viec') as HTMLElement;
@@ -38,6 +39,8 @@ export function drawTrack() {
         return `<div class="${l.xong ? 'xong' : ''}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l6 15-6-4-6 4z"/></svg><p><b>${esc(l.ten)}</b><span>${esc(l.chu)}${far}</span></p><i></i></div>`;
       })
       .join('');
+    // bảng tin nằm ngay dưới khối này, dài ngắn gì cũng không đè lên nhau
+    document.body.style.setProperty('--duoi', `${Math.round($('#bars').getBoundingClientRect().bottom) + 10}px`);
   }
   const p = game.p;
   lines.forEach((l, i) => {

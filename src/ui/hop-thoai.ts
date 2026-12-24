@@ -93,7 +93,8 @@ export function drawTalk() {
     drawLine();
   }
   const n = shown < 0 ? 0 : shown;
-  const want = n >= full.length ? full.length : Math.min(full.length, Math.floor(((performance.now() - from) / 1000) * CHARS_PER_SEC));
+  const want =
+    n >= full.length ? full.length : Math.min(full.length, Math.floor(((performance.now() - from) / 1000) * CHARS_PER_SEC));
   if (want != shown) {
     shown = want;
     $('#thoaiHien').textContent = full.slice(0, shown);

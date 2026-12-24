@@ -44,7 +44,10 @@ export const HOANG_SA_QUESTS: Quest[] = [
     thoai: {
       giao: [
         ['matamlo', 'Ấy, {goi}! Nhìn tướng là biết người làm được việc. Có muốn kiếm chút lộ phí không?'],
-        ['matamlo', 'Bọ cạp con chui vào kho hàng phía đông. Mỗi con gặm mất của ta ba đồng, {goi} tính xem một tháng là bao nhiêu!'],
+        [
+          'matamlo',
+          'Bọ cạp con chui vào kho hàng phía đông. Mỗi con gặm mất của ta ba đồng, {goi} tính xem một tháng là bao nhiêu!',
+        ],
         ['toi', 'Ta không có vũ khí.'],
         ['matamlo', 'Hạ giúp 3 con thôi, chúng còn nhỏ. Ta trả công, lại nói giúp một tiếng với Thiết Sa Hùng bên lò rèn.'],
       ],
@@ -69,7 +72,7 @@ export const HOANG_SA_QUESTS: Quest[] = [
       { t: 'collect', item: 'kien_hang', n: 5 },
       { t: 'kill', la: 'da', n: 10 },
     ],
-    thuong: { exp: 200, coin: 120, dan: { hoi_xuan: 2 } },
+    thuong: { exp: 240, coin: 120, dan: { hoi_xuan: 2 } },
     thoai: {
       giao: [
         ['matamlo', 'Chuyện này ta không đùa đâu, {goi}. Đoàn buôn của ta đi qua Xích Sa Viêm Cốc, năm ngày rồi chưa về.'],
@@ -97,13 +100,16 @@ export const HOANG_SA_QUESTS: Quest[] = [
     tra: 'nguyetvan',
     sau: ['hs3'],
     goals: [{ t: 'kill', la: 'truc', n: 8 }],
-    thuong: { exp: 260, coin: 150, dan: { bao_linh: 1 } },
+    thuong: { exp: 340, coin: 150, dan: { bao_linh: 1 } },
     thoai: {
       giao: [
         ['sathuaan', 'Cổ thành? Ấy, {goi} nghe ai nói vậy. Chỗ đó chỉ có cát thôi.'],
         ['toi', 'Mười hai người mất tích rồi. Quan trấn còn muốn giấu đến bao giờ?'],
         ['sathuaan', 'Thôi được. Giếng cạn vì mạch nước bị rút về dưới cổ thành. Ta sợ dân hoảng nên không dám nói.'],
-        ['sathuaan', 'Xích Diện La Sát từ đó tràn ra Viêm Cốc. {Goi} hạ bớt 8 con, rồi hỏi Nguyệt Vãn, chuyện cổ thành chỉ cô ấy thuộc.'],
+        [
+          'sathuaan',
+          'Xích Diện La Sát từ đó tràn ra Viêm Cốc. {Goi} hạ bớt 8 con, rồi hỏi Nguyệt Vãn, chuyện cổ thành chỉ cô ấy thuộc.',
+        ],
       ],
       dang: [['sathuaan', 'La Sát ở Viêm Cốc. Xong thì {goi} tìm Nguyệt Vãn, cô ấy gảy đàn cạnh Tàng Kinh Các.']],
       tra: [
@@ -139,7 +145,7 @@ export const HOANG_SA_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 320, coin: 180, dan: { thach_phu: 1 } },
+    thuong: { exp: 460, coin: 180, dan: { thach_phu: 1 } },
     thoai: {
       giao: [
         ['nguyetvan', '{Goi} muốn vào thành ư? Khúc này có câu: đèn mang mặt người thì đừng đi theo.'],
@@ -171,7 +177,10 @@ export const HOANG_SA_QUESTS: Quest[] = [
         t: 'boss',
         region: 'viem',
         canh: [
-          ['ke', 'Chu Tước rơi xuống đài, lửa trên cánh tắt dần. Giữa ngực nó có một mẩu tinh thể đỏ sẫm, đập khe khẽ như tim người.'],
+          [
+            'ke',
+            'Chu Tước rơi xuống đài, lửa trên cánh tắt dần. Giữa ngực nó có một mẩu tinh thể đỏ sẫm, đập khe khẽ như tim người.',
+          ],
           ['toi', 'Ra đây nào. Đừng đốt nó nữa!'],
           ['ke', 'Mẩu tinh thể rời ra. Lông cháy rụng hết, lông mới đỏ rực mọc lên. Chu Tước bay vút về phía mặt trời.'],
           ['ke', 'Dưới chân đài có tiếng nước chảy. Và một người áo tím đang đứng nghe tiếng nước.'],
@@ -195,7 +204,10 @@ export const HOANG_SA_QUESTS: Quest[] = [
         ['dolaocan', '{Goi} định lên Chu Tước Đài thật à?'],
         ['dolaocan', 'Cha tôi dặn: giếng trấn này là nước mắt chim thần. Nó buồn thì giếng đầy, nó giận thì giếng cạn.'],
         ['toi', 'Nó không giận. Nó đang bị thứ gì đó đốt từ bên trong.'],
-        ['dolaocan', 'Khổ thân nó quá. Đường ở phía đông cổ thành. Lúc lửa phủ kín đài thì thế nào cũng có một khe hở, {goi} tìm cho ra.'],
+        [
+          'dolaocan',
+          'Khổ thân nó quá. Đường ở phía đông cổ thành. Lúc lửa phủ kín đài thì thế nào cũng có một khe hở, {goi} tìm cho ra.',
+        ],
         ['dolaocan', 'Tôi không biết đánh nhau, chỉ biết đào giếng. Tôi sẽ thả sẵn gáo chờ {goi}.'],
       ],
       dang: [['dolaocan', 'Chu Tước Đài ở phía đông cổ thành. Tôi vẫn ngồi bên miệng giếng chờ {goi} đây.']],
@@ -217,7 +229,7 @@ export const HOANG_SA_QUESTS: Quest[] = [
     giao: 'dolaocan',
     sau: ['hs2'],
     goals: [{ t: 'collect', item: 'da_mat', n: 5 }],
-    thuong: { exp: 100, coin: 50, tinhThach: { hoa: 2 } },
+    thuong: { exp: 140, coin: 50, tinhThach: { hoa: 2 } },
     thoai: {
       giao: [
         ['dolaocan', 'Đào sâu quá thì dưới đáy nóng như lò. Tôi xuống được một chốc là hoa mắt.'],
@@ -241,7 +253,7 @@ export const HOANG_SA_QUESTS: Quest[] = [
     giao: 'thietsahung',
     sau: ['hs3'],
     goals: [{ t: 'drop', la: 'da', item: 'cang_hat', n: 5 }],
-    thuong: { exp: 100, coin: 50, yeuCot: 6 },
+    thuong: { exp: 140, coin: 50, yeuCot: 6 },
     thoai: {
       giao: [
         ['thietsahung', '{Goi} nói to lên! Ở đây gió cát át hết rồi!'],
@@ -266,7 +278,7 @@ export const HOANG_SA_QUESTS: Quest[] = [
     giao: 'ninhba',
     sau: ['hs3'],
     goals: [{ t: 'collect', item: 'hoa_xr', n: 6 }],
-    thuong: { exp: 100, coin: 50, dan: { thanh_linh: 2 } },
+    thuong: { exp: 140, coin: 50, dan: { thanh_linh: 2 } },
     thoai: {
       giao: [
         ['ninhba', '{Goi} có biết xương rồng mỗi năm chỉ nở hoa một lần không? Nở đúng mấy ngày này đây.'],
