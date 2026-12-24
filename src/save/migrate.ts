@@ -70,6 +70,14 @@ export const MIGRATORS: Record<number, Migrator> = {
     version: 8,
     progress: isRecord(data.progress) ? { ...data.progress, tran: [] } : data.progress,
   }),
+  // Đan dược và quầy quý của Đa Bảo Các từ bản 9 (T34). Quầy bày hàng ở lần ghé đầu tiên.
+  8: (data) => ({
+    ...data,
+    version: 9,
+    progress: isRecord(data.progress)
+      ? { ...data.progress, dan: {}, danT: {}, quay: { left: 0, hang: [], lenh: 0 } }
+      : data.progress,
+  }),
 };
 
 export function migrateSave(

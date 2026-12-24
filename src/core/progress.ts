@@ -73,6 +73,13 @@ export interface ForgeMat {
   tinhThach: Partial<Record<ElementId, number>>;
 }
 
+/** Quầy quý của Đa Bảo Các (T34): còn bấy nhiêu yêu thú nữa thì đổi hàng, các món đang bày, số Bí cảnh lệnh còn bán */
+export interface Quay {
+  left: number;
+  hang: GearItem[];
+  lenh: number;
+}
+
 export const cloneGearItem = (i: GearItem): GearItem => ({
   b: i.b,
   g: i.g,
@@ -114,6 +121,10 @@ export interface Progress {
   junk: Record<string, number>;
   /** các khu có Truyền Tống Trận đã kích hoạt (T24) */
   tran: ZoneId[];
+  /** đan dược trong túi, và số giây còn ngấm của viên đã uống (T34) */
+  dan: Record<string, number>;
+  danT: Record<string, number>;
+  quay: Quay;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -140,6 +151,9 @@ export function defaultProgress(): Progress {
     sets: {},
     junk: {},
     tran: [],
+    dan: {},
+    danT: {},
+    quay: { left: 0, hang: [], lenh: 0 },
   };
 }
 
@@ -160,6 +174,9 @@ export function cloneProgress(p: Progress): Progress {
     sets: Object.fromEntries(Object.entries(p.sets ?? {}).map(([k, v]) => [k, [...v!]])),
     junk: { ...(p.junk ?? {}) },
     tran: [...(p.tran ?? [])],
+    dan: { ...(p.dan ?? {}) },
+    danT: { ...(p.danT ?? {}) },
+    quay: { left: p.quay?.left ?? 0, hang: (p.quay?.hang ?? []).map(cloneGearItem), lenh: p.quay?.lenh ?? 0 },
   };
 }
 

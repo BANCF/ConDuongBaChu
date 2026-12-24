@@ -26,6 +26,7 @@ import { heroFrame, heroPose } from '../render/hero-pose';
 import { drawSprite, gfx, toWorld } from '../render/view';
 import { castSlot } from '../skills/index';
 import { stepPowers } from '../skills/than-thong';
+import { stepDan } from './dan-duoc';
 
 export function stepGame(dt: number) {
   const p = game.p;
@@ -398,6 +399,7 @@ export function stepGame(dt: number) {
   } else if (game.mode == 'world') {
     stepPacks(dt);
     stepSecret(dt);
+    stepDan(dt);
     stepPowers();
   }
 }

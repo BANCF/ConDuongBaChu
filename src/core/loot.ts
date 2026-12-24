@@ -28,6 +28,7 @@ import {
 } from './progress';
 import { dropScroll, rollArtDrop } from './bi-kip';
 import { dropLoot, dropMat, dropThing } from './roi';
+import { countForStock } from './quay-quy';
 import { heldWeapon } from './rules';
 import { build, game } from './state';
 import { pushNews } from './tin';
@@ -59,6 +60,7 @@ export function onFoeKilled(e: Foe) {
   }
   onKillPassive();
   firePowers('ha', { e, x: e.x, y: e.y });
+  countForStock();
   const k = killInfoOf(e);
   // công pháp tăng tu vi từ quái (T29)
   const exp = killExp(k, { org: build.org, roots: build.root.length }) * (game.p.expMul ?? 1);

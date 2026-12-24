@@ -1,4 +1,5 @@
 // Phần thêm của màn chơi (T30): bảng tin, hàng trạng thái, cảnh báo ít máu, chữ trên thanh tu vi, khiên đè lên thanh máu.
+import { danOn } from '../core/dan-duoc';
 import { $ } from '../core/env';
 import { clamp } from '../core/math';
 import { danDienCap, expNeed, prog } from '../core/progress';
@@ -8,6 +9,7 @@ import { activeArts } from '../core/cong-phap';
 import { POWERS } from '../data/than-thong';
 import { gradeColor } from '../core/pham-cap';
 import { ARTS } from '../data/cong-phap';
+import { DAN } from '../data/dan-duoc';
 import { powerCount, powerWait } from '../skills/than-thong';
 import { artCover } from './sach-mon';
 import { cutIcon } from './sach-ve';
@@ -65,6 +67,10 @@ function drawBuffs() {
   }
   if (p.steel > 0) {
     L.push(['Kim cương' + sec(p.steel), '#e6e6ff']);
+  }
+  // đan dược đang ngấm (T34): trên một phút thì ghi phút
+  for (const [id, t] of game.mode == 'world' ? danOn() : []) {
+    L.push([`${DAN[id].n} ${t >= 60 ? Math.ceil(t / 60) + ' phút' : Math.ceil(t)}`, DAN[id].c]);
   }
   const el = $('#buffs') as HTMLElement;
   const html = L.map(([s, c]) => `<i style="--c:${c}">${s}</i>`).join('');

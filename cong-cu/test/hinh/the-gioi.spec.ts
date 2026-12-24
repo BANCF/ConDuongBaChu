@@ -1,6 +1,7 @@
 // Bài kiểm trình duyệt cho thế giới Băng Thiên: đi đủ cổng, tải lại giữ chỗ đứng, biển chỉ đường, bản đồ nhỏ và ảnh 4 khu ở 3 cỡ.
 import { expect, test, type Page } from '@playwright/test';
 import { playHero, seedHero } from './chung';
+import { SAVE_VERSION } from '../../../src/save/schema';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false, portrait: false },
@@ -268,7 +269,7 @@ test('tải lại trang giữa Tuyết Nguyên vẫn đứng đúng chỗ; bản
     return { zone: T.world.zone.id, x: T.game.p.x, y: T.game.p.y };
   });
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('lkk.o1') || 'null'));
-  expect(stored.version).toBe(8);
+  expect(stored.version).toBe(SAVE_VERSION);
   expect(stored.world.zone).toBe('bt_nguyen');
   expect(Math.abs(stored.world.x - beforePos.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(stored.world.y - beforePos.y)).toBeLessThanOrEqual(1);

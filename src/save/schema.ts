@@ -13,12 +13,12 @@ import { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type Valida
 
 export { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult };
 
-export const SAVE_VERSION = 8 as const;
+export const SAVE_VERSION = 9 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
 
-/** Từ bản 6 có thêm linh thạch, trang bị, nguyên liệu rèn, sách chiêu, bộ chiêu nối (T31); từ bản 7 thêm tạp vật (T32), từ bản 8 thêm trận đã mở (T24) */
+/** Từ bản 6 có thêm linh thạch, trang bị, nguyên liệu rèn, sách chiêu, bộ chiêu nối (T31); từ bản 7 thêm tạp vật (T32), từ bản 8 thêm trận đã mở (T24), từ bản 9 thêm đan dược và quầy quý (T34) */
 export interface SaveProgress extends SaveTrove {
   realm: number;
   stage: number;

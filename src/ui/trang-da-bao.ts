@@ -1,8 +1,9 @@
-// Đa Bảo Các của Thiên Vạn Bảo (T32, docs/38): bán tạp vật, nguyên liệu, trang bị lấy linh thạch; mua nguyên liệu; mua lại món vừa bán.
+// Đa Bảo Các của Thiên Vạn Bảo (T32, T34, docs/38): bán mọi thứ lấy linh thạch; mua vũ khí, trang bị, hàng quý, đan dược, nguyên liệu; mua lại món vừa bán.
 import { playSound } from '../core/audio';
 import {
   buyBack,
   buyWare,
+  danWares,
   junkValue,
   junkWares,
   matWares,
@@ -15,11 +16,12 @@ import {
   wareOf,
   type Ware,
 } from '../core/da-bao';
-import { banTrangBi } from '../core/gia';
+import { banTrangBi, muaTrangBi } from '../core/gia';
 import { gradeColor, gradeName } from '../core/pham-cap';
-import { prog, type GearItem } from '../core/progress';
+import { lenhCount, lenhName, prog, type GearItem } from '../core/progress';
+import { buyLenh, buyPlain, buyRare, lenhOnSale, plainStock, rareStock } from '../core/quay-quy';
 import { build } from '../core/state';
-import { gearDef, gearLabel, gearScore } from '../core/trang-bi';
+import { gearDef, gearLabel, gearScore, slotsFor } from '../core/trang-bi';
 import { keeperOf } from '../core/vai-tro';
 import { GEAR_BAG_CAP } from '../data/trang-bi';
 import type { BookPage } from './sach';
@@ -32,12 +34,38 @@ const TABS: [Tab, string][] = [
   ['mua', 'Mua'],
   ['lai', 'Mua lại'],
 ];
+/** Các quầy trong thẻ Mua (T34) */
+type Shelf = 'vk' | 'tb' | 'quy' | 'dan' | 'nl';
+const SHELVES: [Shelf, string][] = [
+  ['vk', 'Vũ khí'],
+  ['tb', 'Trang bị'],
+  ['quy', 'Hàng quý'],
+  ['dan', 'Đan dược'],
+  ['nl', 'Nguyên liệu'],
+];
 let tab: Tab = 'ban';
-/** món đang xem: "tui:3" trang bị trong túi, "hang:tv:nanh.0" hàng xếp chồng, "lai:2" món vừa bán */
+let shelf: Shelf = 'vk';
+/** món đang xem: "tui:3" trang bị trong túi, "hang:tv:nanh.0" hàng xếp chồng, "lai:2" món vừa bán,
+ * "so:han_nha_dao" món Sơ phẩm trên quầy, "quy:4" món ở quầy quý, "lenh:" Bí cảnh lệnh */
 let picked = '';
 
 const wareAt = (k: string): Ware | null => (k.startsWith('hang:') ? wareOf(k.slice(5)) : null);
 const gearAtKey = (k: string): GearItem | undefined => (k.startsWith('tui:') ? prog.gear.bag[+k.slice(4)] : undefined);
+const plainAt = (k: string) =>
+  k.startsWith('so:') ? [...plainStock(true), ...plainStock(false)].find((i) => i.b == k.slice(3)) : undefined;
+/** Món trang bị trên quầy, thường hoặc quý */
+const saleGear = (k: string): GearItem | undefined => plainAt(k) ?? (k.startsWith('quy:') ? rareStock()[+k.slice(4)] : undefined);
+
+/** Mã các món đang bày ở quầy đang mở */
+function shelfKeys(): string[] {
+  if (shelf == 'vk' || shelf == 'tb') {
+    return plainStock(shelf == 'vk').map((i) => 'so:' + i.b);
+  }
+  if (shelf == 'quy') {
+    return [...rareStock().map((_, n) => 'quy:' + n), ...(lenhOnSale() ? ['lenh:'] : [])];
+  }
+  return (shelf == 'dan' ? danWares(false) : stock()).map((w) => 'hang:' + w.key);
+}
 
 /** Món đang xem đã bán hết thì trỏ sang món đầu còn lại */
 function current(): string {
@@ -45,13 +73,13 @@ function current(): string {
     return sold[+picked.slice(4)] && picked.startsWith('lai:') ? picked : sold.length ? 'lai:0' : '';
   }
   if (tab == 'mua') {
-    const l = stock();
-    return l.some((w) => 'hang:' + w.key == picked) ? picked : 'hang:' + l[0].key;
+    const l = shelfKeys();
+    return l.includes(picked) ? picked : (l[0] ?? '');
   }
   if (gearAtKey(picked) || (wareAt(picked)?.have ?? 0) > 0) {
     return picked;
   }
-  const first = [...junkWares(), ...matWares()][0];
+  const first = [...junkWares(), ...danWares(), ...matWares()][0];
   return first ? 'hang:' + first.key : prog.gear.bag.length ? 'tui:0' : '';
 }
 
@@ -88,10 +116,49 @@ function sellBox(k: string): string {
   }</div>`;
 }
 
+/** Mua trang bị: nút ghi luôn lý do khi chưa mua được */
+function gearSaleBox(k: string, i: GearItem): string {
+  const price = muaTrangBi(i);
+  const full = prog.gear.bag.length >= GEAR_BAG_CAP;
+  const use = slotsFor(i).length > 0;
+  const note = !use
+    ? 'Ngươi chưa dùng được món này. Ô vũ khí phụ mở ở Luyện Khí Hậu kỳ.'
+    : gearDef(i).k == 'vuKhi' && slotsFor(i)[0] == 'wp2'
+      ? 'Món này lắp vào ô vũ khí phụ, đổi qua lại bằng phím Q.'
+      : 'Rê chuột vào ô bên phải để so với món đang mặc.';
+  return `${gearBox(i, price)}<p class="s-ghi trai">${note}</p><div class="s-day giua">${btn(
+    'muamon',
+    k,
+    full ? 'Túi trang bị đã đầy' : prog.coin < price ? 'Thiếu linh thạch' : 'Mua món này',
+    !full && prog.coin >= price,
+    true,
+  )}</div>`;
+}
+
+function lenhBox(): string {
+  const q = lenhOnSale()!;
+  return `<div class="s-de" style="--c:#f4d873">${cell({ ic: 'i/seal', c: '#f4d873', n: lenhCount(q.reg) || '', label: lenhName(q.reg), cls: 'to' })}<div><b>${esc(
+    lenhName(q.reg),
+  )}</b><p class="s-pham">Mỗi lượt hàng một tấm</p><p class="s-gia1">${tien(q.price)}</p></div></div><p class="s-ghi trai">Đưa ở Bí Cảnh Môn để vào bí cảnh của đại lục này. Tinh anh và linh thú cũng để lại lệnh.</p><div class="s-day giua">${btn(
+    'mualenh',
+    '',
+    prog.coin < q.price ? 'Thiếu linh thạch' : 'Mua một tấm',
+    prog.coin >= q.price,
+    true,
+  )}</div>`;
+}
+
 function buyBox(k: string): string {
+  const i = saleGear(k);
+  if (i) {
+    return gearSaleBox(k, i);
+  }
+  if (k == 'lenh:') {
+    return lenhBox();
+  }
   const w = wareAt(k);
   if (!w) {
-    return '';
+    return `<p class="s-trong">Quầy này vừa hết hàng. Hạ thêm ${prog.quay.left} yêu thú rồi ghé lại.</p>`;
   }
   return `${wareBox(w, w.buy)}<div class="s-day giua">${[1, 5]
     .map((n) => btn('mua', n, `Mua ${n}: ${tien(w.buy * n)}`, prog.coin >= w.buy * n, n == 1))
@@ -113,6 +180,16 @@ function backBox(k: string): string {
   )}</div>`;
 }
 
+/** Lời người giữ quầy theo chỗ đang xem */
+const SAY: Record<Shelf | 'ban', string> = {
+  ban: 'Nanh thú, vảy yêu, mảnh giáp cũ, thứ gì ta cũng mua. Vào tay ta rồi, đồng nát cũng thành bảo vật.',
+  vk: 'Binh khí treo đủ mặt tường. Cầm thử cho vừa tay, trả tiền rồi hãy vung.',
+  tb: 'Áo giáp, giày mũ, ngọc bội, món nào cũng có gốc tích. Ta bán đúng giá, không bớt.',
+  quy: 'Hàng quý, mỗi món chỉ có một. Yêu thú ngoài kia vơi đi thì hàng mới lại về.',
+  dan: 'Đan này lò lớn luyện ra, uống vào ngấm từ từ. Đừng uống như ăn kẹo.',
+  nl: 'Cốt, đá, đan của yêu thú, thợ rèn với kẻ tọa thiền đều tìm đến ta.',
+};
+
 function left(): string {
   const me = keeperOf('bao');
   const k = current();
@@ -122,7 +199,7 @@ function left(): string {
         id == 'lai' && sold.length ? ` (${sold.length})` : ''
       }</button>`,
   ).join('')}</div>`;
-  const say = `<div class="s-loi"><span>${art(me.art, 3)}</span><p><b>${esc(me.name)}</b> <small>${esc(me.role)}</small><br>“Nanh thú, vảy yêu, mảnh giáp cũ, thứ gì ta cũng mua. Vào tay ta rồi, đồng nát cũng thành bảo vật.”</p></div>`;
+  const say = `<div class="s-loi"><span>${art(me.art, 3)}</span><p><b>${esc(me.name)}</b> <small>${esc(me.role)}</small><br>“${SAY[tab == 'mua' ? shelf : 'ban']}”</p></div>`;
   return `${say}${tabs}<div class="s-cuon s-than" data-cuon="dabao">${tab == 'ban' ? sellBox(k) : tab == 'mua' ? buyBox(k) : backBox(k)}</div>`;
 }
 
@@ -140,10 +217,32 @@ function grid(cells: string[], min: number): string {
 function right(): string {
   const now = current();
   if (tab == 'mua') {
-    return `<h3>Hàng trong các</h3><div class="s-luoi s-cuon" data-cuon="hang">${grid(
-      stock().map((w) => wareCell(w, w.have || '', 'hang:' + w.key == now)),
-      30,
-    )}</div><div class="s-day">${purse()}<span class="s-gian"></span><span>Số trên ô là số ngươi đang có</span></div>`;
+    const keys = shelfKeys();
+    const cells = keys.map((k) => {
+      const i = saleGear(k);
+      const cls = now == k ? 'chon' : '';
+      if (i) {
+        // món chưa dùng được thì mờ đi, vẫn mua được để dành
+        return cell({ ic: gearDef(i).ic, g: i.g, key: k, label: gearDef(i).n, cls: cls + (slotsFor(i).length ? '' : ' mo') });
+      }
+      const l = k == 'lenh:' ? lenhOnSale() : null;
+      return l
+        ? cell({ ic: 'i/seal', c: '#f4d873', n: lenhCount(l.reg) || '', key: k, label: lenhName(l.reg), cls })
+        : wareCell(wareAt(k)!, wareAt(k)!.have || '', now == k);
+    });
+    const foot = {
+      vk: 'Sơ phẩm, lúc nào cũng có',
+      tb: 'Sơ phẩm, lúc nào cũng có',
+      quy: `Hạ ${prog.quay.left} yêu thú nữa có hàng mới`,
+      dan: 'Số trên ô là số ngươi đang có',
+      nl: 'Số trên ô là số ngươi đang có',
+    }[shelf];
+    return `<h3>Hàng trong các</h3><div class="s-loc">${SHELVES.map(
+      ([id, n]) =>
+        `<button type="button" data-do="quay" data-arg="${id}" class="${shelf == id ? 'on' : ''}" aria-pressed="${shelf == id}">${n}</button>`,
+    ).join(
+      '',
+    )}</div><div class="s-luoi s-cuon" data-cuon="hang${shelf}">${grid(cells, 24)}</div><div class="s-day">${purse()}<span class="s-gian"></span><span>${foot}</span></div>`;
   }
   if (tab == 'lai') {
     return `<h3>Món vừa bán</h3><div class="s-luoi s-cuon" data-cuon="hang">${grid(
@@ -165,7 +264,7 @@ function right(): string {
   const soValue = so.reduce((a, k) => a + banTrangBi(prog.gear.bag[k]), 0);
   const cells = [
     ...junkWares().map((w) => wareCell(w, w.have, 'hang:' + w.key == now)),
-    ...matWares().map((w) => wareCell(w, w.have, 'hang:' + w.key == now)),
+    ...[...danWares(), ...matWares()].map((w) => wareCell(w, w.have, 'hang:' + w.key == now)),
     ...prog.gear.bag.map((i, k) => bagCell(i, k, { cls: now == 'tui:' + k ? 'chon' : '' })),
   ];
   return `<h3>Đồ của ngươi</h3><div class="s-luoi s-cuon" data-cuon="hang">${grid(cells, 30)}</div><div class="s-day s-gop">${btn(
@@ -182,7 +281,21 @@ function right(): string {
 export const tradePage: BookPage = {
   tab: 'Đa Bảo Các',
   title: 'Đa Bảo Các',
-  sig: () => [tab, picked, prog.coin, prog.junk, prog.mat, prog.items, prog.gear.bag, sold.length, build.path],
+  sig: () => [
+    tab,
+    shelf,
+    picked,
+    prog.quay,
+    prog.dan,
+    prog.lenh,
+    prog.coin,
+    prog.junk,
+    prog.mat,
+    prog.items,
+    prog.gear.bag,
+    sold.length,
+    build.path,
+  ],
   left,
   right,
   tip(k) {
@@ -192,6 +305,13 @@ export const tradePage: BookPage = {
     if (k.startsWith('lai:')) {
       const q = sold[+k.slice(4)];
       return q ? { html: gearTip(q.i) } : null;
+    }
+    const i = saleGear(k);
+    if (i) {
+      const worn = slotsFor(i)
+        .map((s) => prog.gear.eq[s])
+        .find(Boolean);
+      return { html: gearTip(i, worn ?? null), side: worn ? gearTip(worn, null, true) : undefined };
     }
     const w = wareAt(k);
     return w ? { html: thingTip(w.name, w.c, w.ic, w.sub, w.text, w.have, w.tone, w.sell) } : null;
@@ -216,6 +336,13 @@ export const tradePage: BookPage = {
       ring(sellGear(plainGear()));
     } else if (name == 'mua') {
       ring(buyWare(k.slice(5), +arg));
+    } else if (name == 'quay') {
+      shelf = arg as Shelf;
+      picked = '';
+    } else if (name == 'muamon') {
+      ring(arg.startsWith('so:') ? buyPlain(arg.slice(3)) : buyRare(+arg.slice(4)));
+    } else if (name == 'mualenh') {
+      ring(buyLenh());
     } else if (name == 'lai') {
       ring(buyBack(+arg));
     }

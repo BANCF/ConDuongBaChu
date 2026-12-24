@@ -308,6 +308,10 @@
   opacity: 0.26;
   filter: grayscale(1);
 }
+/* món trên quầy mà nhân vật chưa dùng được */
+.o.mo > img {
+  opacity: 0.55;
+}
 .o.khoa > img {
   opacity: 0.4;
   filter: grayscale(0.8);

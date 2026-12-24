@@ -9,7 +9,7 @@ import { addGear, gearMain } from '../../../src/core/trang-bi';
 import { ARTS } from '../../../src/data/cong-phap';
 import { GEAR, REN } from '../../../src/data/trang-bi';
 import { migrateSave } from '../../../src/save/migrate';
-import { createNewSave, validateSave } from '../../../src/save/schema';
+import { SAVE_VERSION, createNewSave, validateSave } from '../../../src/save/schema';
 import { open } from '../san';
 
 const plain = (b: string, g: number, r = 0): GearItem => ({ b, g, r, af: [] });
@@ -213,7 +213,7 @@ describe('hành trang trong bản lưu', () => {
     const res = migrateSave({ ...rest, version: 5, progress: { ...old, exp: 77 } });
     expect(res.status).toBe('ok');
     if (res.status != 'ok') return;
-    expect(res.save.version).toBe(8);
+    expect(res.save.version).toBe(SAVE_VERSION);
     expect(res.save.progress.exp).toBe(77);
     expect(res.save.progress.gear.eq).toEqual({ wp: plain('kiem_dau', 0), wp2: plain('cung_dau', 0) });
     expect(res.save.progress.coin).toBe(0);

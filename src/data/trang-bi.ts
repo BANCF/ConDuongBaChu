@@ -591,6 +591,8 @@ export const TINH_THACH = {
 
 /** Túi trang bị chứa bấy nhiêu món; đầy thì món mới tự thành yêu cốt */
 export const GEAR_BAG_CAP = 60;
+/** Ô vũ khí phụ mở ở kỳ thứ mấy của Luyện Khí (T34) */
+export const WP2_STAGE = 3;
 
 /** Lò rèn. Linh thạch cho mỗi việc tính theo giá món, ở GIA_REN trong data/gia.ts */
 export const REN = {

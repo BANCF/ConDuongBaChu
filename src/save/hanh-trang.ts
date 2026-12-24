@@ -1,6 +1,8 @@
-// Phần linh thạch, trang bị, nguyên liệu rèn, sách chiêu và bộ chiêu nối trong bản lưu (từ bản 6, T31); tạp vật từ bản 7 (T32), trận đã mở từ bản 8 (T24).
+// Phần linh thạch, trang bị, nguyên liệu rèn, sách chiêu và bộ chiêu nối trong bản lưu (từ bản 6, T31); tạp vật từ bản 7 (T32), trận đã mở từ bản 8 (T24), đan dược và quầy quý từ bản 9 (T34).
 // Mã lạ thì bỏ món đó, không làm hỏng cả bản lưu. Số sai kiểu thì báo hỏng như các phần khác.
+import { DAN } from '../data/dan-duoc';
 import { ELEMENTS } from '../data/elements';
+import { QUAY } from '../data/gia';
 import { CAP, PHAM } from '../data/pham-cap';
 import { SKILLS } from '../data/skills';
 import { TAP_VAT, TAP_VAT_PHAM } from '../data/tap-vat';
@@ -30,6 +32,10 @@ export interface SaveTrove {
   junk: Record<string, number>;
   /** khu có Truyền Tống Trận đã kích hoạt, từ bản 8 (T24) */
   tran: string[];
+  /** đan trong túi, giây còn ngấm, quầy quý của Đa Bảo Các, từ bản 9 (T34) */
+  dan: Record<string, number>;
+  danT: Record<string, number>;
+  quay: { left: number; hang: SaveGearItem[]; lenh: number };
 }
 
 export const createTrove = (): SaveTrove => ({
@@ -40,6 +46,9 @@ export const createTrove = (): SaveTrove => ({
   sets: {},
   junk: {},
   tran: [],
+  dan: {},
+  danT: {},
+  quay: { left: 0, hang: [], lenh: 0 },
 });
 
 /** Vũ khí của nhân vật cũ thành món Sơ phẩm đang mặc */
@@ -72,6 +81,9 @@ export const cloneTrove = (p: SaveTrove): SaveTrove => ({
   sets: Object.fromEntries(Object.entries(p.sets).map(([k, v]) => [k, [...v!]])),
   junk: { ...p.junk },
   tran: [...p.tran],
+  dan: { ...p.dan },
+  danT: { ...p.danT },
+  quay: { left: p.quay.left, hang: p.quay.hang.map(cloneItem), lenh: p.quay.lenh },
 });
 
 const MAX_G = CAP.length * PHAM.length - 1;
@@ -104,6 +116,49 @@ function readItem(raw: unknown): SaveGearItem | null | undefined {
 /** Mã ô nối có thật với vũ khí w: chiêu của đại đạo, vũ kỹ từ sách, hoặc vũ kỹ dùng chung (T33) */
 const isLinkCode = (w: WeaponId, q: string) =>
   q != 'k' && q != 'h' && Object.hasOwn(SKILLS, q.startsWith('chung_') ? q : `${w}_${q}`);
+
+/** Đan dược và quầy quý (T34): đan lạ, món lạ thì bỏ, số hỏng thì báo hỏng */
+function validateShop(raw: Record<string, unknown>): ValidationResult<Pick<SaveTrove, 'dan' | 'danT' | 'quay'>> {
+  const { dan = {}, danT = {}, quay = createTrove().quay } = raw;
+  const bad = { ok: false as const, error: 'Đan dược hoặc quầy hàng trong bản lưu không hợp lệ.' };
+  if (!isRecord(dan) || !isRecord(danT) || !isRecord(quay) || !Array.isArray(quay.hang)) {
+    return bad;
+  }
+  const left = quay.left;
+  const lenh = quay.lenh;
+  if (!isNonNegInt(left) || !isNonNegInt(lenh) || left > QUAY.moi || lenh > 1 || quay.hang.length > QUAY.mon) {
+    return bad;
+  }
+  const have: Record<string, number> = {};
+  const on: Record<string, number> = {};
+  for (const [id, n] of Object.entries(dan)) {
+    if (!isNonNegInt(n)) {
+      return bad;
+    }
+    if (n > 0 && Object.hasOwn(DAN, id)) {
+      have[id] = n;
+    }
+  }
+  for (const [id, t] of Object.entries(danT)) {
+    if (!isNonNegFinite(t)) {
+      return bad;
+    }
+    if (t > 0 && Object.hasOwn(DAN, id) && DAN[id].sec) {
+      on[id] = Math.min(t, DAN[id].sec);
+    }
+  }
+  const hang: SaveGearItem[] = [];
+  for (const q of quay.hang) {
+    const i = readItem(q);
+    if (i === undefined) {
+      return bad;
+    }
+    if (i) {
+      hang.push(i);
+    }
+  }
+  return { ok: true, value: { dan: have, danT: on, quay: { left, hang, lenh } } };
+}
 
 export function validateTrove(raw: Record<string, unknown>): ValidationResult<SaveTrove> {
   const d = createTrove();
@@ -182,9 +237,14 @@ export function validateTrove(raw: Record<string, unknown>): ValidationResult<Sa
   if (!Array.isArray(tran)) {
     return bad('Danh sách Truyền Tống Trận không hợp lệ.');
   }
+  const shop = validateShop(raw);
+  if ('error' in shop) {
+    return shop;
+  }
   return {
     ok: true,
     value: {
+      ...shop.value,
       coin,
       gear: { bag, eq },
       mat: { yeuCot: mat.yeuCot, tinhThach },

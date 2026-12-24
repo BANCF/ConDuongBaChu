@@ -11,6 +11,7 @@ import {
   HOP_PASSIVE,
   PASSIVES,
   REN,
+  WP2_STAGE,
   type GearDef,
   type GearSlot,
   type GearStat,
@@ -132,11 +133,14 @@ export function rollGear(rate: readonly number[]): GearItem {
   return makeGear(pool[Math.floor(rand(pool.length)) % pool.length], ph < 0 ? rate.length - 1 : ph);
 }
 
-/** Ô mà món này mặc vào được, theo thứ tự nên thử */
+/** Ô vũ khí phụ mở từ Luyện Khí Hậu kỳ (T34). Nhân vật cũ có sẵn hai món thì luôn mở. */
+export const wp2Open = () => build.wp.length > 1 || (build.wp.length == 1 && (prog.realm > 1 || prog.stage >= WP2_STAGE));
+
+/** Ô mà món này mặc vào được, theo thứ tự nên thử. Ô vũ khí giữ đúng loại món đầu tiên, ô phụ nhận mọi loại khác. */
 export function slotsFor(i: GearItem): GearSlot[] {
   const d = gearDef(i);
   if (d.k == 'vuKhi') {
-    return (['wp', 'wp2'] as GearSlot[]).filter((_, k) => build.wp[k] == d.w);
+    return build.wp[0] == d.w ? ['wp'] : wp2Open() ? ['wp2'] : [];
   }
   return GEAR_SLOTS.filter((s) => s.kind == d.k).map((s) => s.id);
 }
@@ -162,6 +166,24 @@ export function addGear(i: GearItem): boolean {
   return true;
 }
 
+/** Ô phụ nhận loại vũ khí khác: nhân vật dùng được loại đó, bản lưu ghi lại (T34) */
+function changeSecond(w: WeaponId) {
+  if (build.wp[1] == w) {
+    return;
+  }
+  build.wp[1] = w;
+  prog.mastery[w] ??= 0;
+  if (game) {
+    const p = game.p;
+    p.swing = null;
+    p.charging = null;
+    p.step = 0;
+    p.combo = 0;
+  }
+  emit('build');
+  emit('loadout');
+}
+
 /** Mặc món thứ idx trong túi. Món đang mặc về đúng chỗ đó trong túi. */
 export function equipGear(idx: number, slot?: GearSlot): boolean {
   const i = prog.gear.bag[idx];
@@ -176,6 +198,9 @@ export function equipGear(idx: number, slot?: GearSlot): boolean {
   const old = prog.gear.eq[to];
   prog.gear.eq[to] = i;
   prog.gear.bag.splice(idx, 1, ...(old ? [old] : []));
+  if (to == 'wp2') {
+    changeSecond(gearDef(i).w!);
+  }
   gearChanged();
   return true;
 }

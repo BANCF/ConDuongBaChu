@@ -1,4 +1,6 @@
 // Đa Bảo Các của Thiên Vạn Bảo (T32, docs/38): thu mua tạp vật, nguyên liệu, trang bị; bán nguyên liệu; cho mua lại món vừa bán.
+// Trang bị, quầy quý, Bí cảnh lệnh bán ở core/quay-quy.ts (T34).
+import { DAN } from '../data/dan-duoc';
 import { ELEMENTS } from '../data/elements';
 import { LINH_THACH } from '../data/gia';
 import { BAG_ITEMS, ELEMENT_ORDER } from '../data/hanh-trang';
@@ -6,15 +8,16 @@ import { ITEM_COLORS, ITEM_NAMES, MACH_ITEM } from '../data/tu-vi';
 import { TAP_VAT, TAP_VAT_PHAM } from '../data/tap-vat';
 import { GEAR_BAG_CAP, TINH_THACH, YEU_COT } from '../data/trang-bi';
 import type { ElementId } from '../types';
+import { addDan, danCount } from './dan-duoc';
 import { emit } from './events';
-import { banNguyenLieu, banTapVat, banTrangBi, chuLinhThach, muaNguyenLieu, type NguyenLieu } from './gia';
+import { banDan, banNguyenLieu, banTapVat, banTrangBi, chuLinhThach, giaDan, muaNguyenLieu, type NguyenLieu } from './gia';
 import { phamOf } from './pham-cap';
 import { prog, type GearItem, type ItemKind } from './progress';
 import { build } from './state';
 import { pushNews } from './tin';
 import { addGear, gearLabel } from './trang-bi';
 
-/** Một loại hàng xếp chồng được: tạp vật 'tv:nanh.0', nguyên liệu 'nl:tinhThach.bang' */
+/** Một loại hàng xếp chồng được: tạp vật 'tv:nanh.0', nguyên liệu 'nl:tinhThach.bang', đan dược 'dn:tu_linh' (T34) */
 export interface Ware {
   key: string;
   name: string;
@@ -94,6 +97,27 @@ export const junkWares = (): Ware[] =>
     .map((k) => junkWare(k.split('.')[0], +k.split('.')[1]))
     .sort((a, b) => b.pham! - a.pham! || a.key.localeCompare(b.key));
 
+export function danWare(id: string): Ware {
+  const d = DAN[id];
+  return {
+    key: `dn:${id}`,
+    name: d.n,
+    sub: 'Đan dược',
+    text: d.d,
+    ic: d.ic,
+    tone: d.c,
+    c: d.c,
+    have: danCount(id),
+    sell: banDan(id),
+    buy: giaDan(id),
+  };
+}
+/** Đan dược: cả bảng để mua, hoặc chỉ các viên đang có */
+export const danWares = (haveOnly = true): Ware[] =>
+  Object.keys(DAN)
+    .map(danWare)
+    .filter((w) => !haveOnly || w.have > 0);
+
 /** Nguyên liệu đang có, bán được */
 export function matWares(): Ware[] {
   const all = [
@@ -121,6 +145,9 @@ export function wareOf(key: string): Ware | null {
   if (key.startsWith('tv:')) {
     return TAP_VAT[id] && TAP_VAT_PHAM[+x!] ? junkWare(id, +x!) : null;
   }
+  if (key.startsWith('dn:')) {
+    return DAN[id] ? danWare(id) : null;
+  }
   return key.startsWith('nl:') ? matWare(id as NguyenLieu, x as ElementId) : null;
 }
 
@@ -135,6 +162,8 @@ function put(key: string, n: number) {
   };
   if (key.startsWith('tv:')) {
     bump(prog.junk, `${id}.${x}`);
+  } else if (key.startsWith('dn:')) {
+    addDan(id, n);
   } else if (id == 'yeuCot') {
     prog.mat.yeuCot += n;
   } else if (id == 'tinhThach') {
@@ -221,7 +250,7 @@ export function buyBack(n: number): boolean {
 }
 
 export function buyWare(key: string, n: number): boolean {
-  const w = stock().find((q) => q.key == key);
+  const w = [...stock(), ...danWares(false)].find((q) => q.key == key);
   if (!w || n < 1 || prog.coin < w.buy * n) {
     return false;
   }

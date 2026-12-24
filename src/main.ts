@@ -575,6 +575,13 @@ async function start() {
     },
     onEndTry: startSavedWorld,
   });
+  // lắp vũ khí loại khác vào ô phụ (T34): ghi vào bản lưu, lúc đánh thử thì thôi
+  on('build', () => {
+    if (activeSave && game?.mode === 'world') {
+      activeSave.build = cloneBuild(build);
+      persistActiveSave(true);
+    }
+  });
   initSaves(saveStore, {
     onSelectSlot: enterSlot,
     onSignOut: () => {

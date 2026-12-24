@@ -1,5 +1,6 @@
 // Dùng chung cho bài kiểm trình duyệt: nhân vật có sẵn đủ đồ, và thao tác tạo nhân vật mới như người chơi.
 import type { Page } from '@playwright/test';
+import { SAVE_VERSION } from '../../../src/save/schema';
 
 /** Bản lưu version 3 đủ hai vũ khí, đứng ở thôn */
 export const fullSave = (over: Record<string, unknown> = {}) => ({
@@ -106,7 +107,7 @@ export const GOOD_LAYOUT = { overlap: [], spill: [], small: [], tiny: [], off: [
 /** Nhân vật có đồ đang mặc, đồ trong túi, nguyên liệu và linh thạch */
 export const richSave = () =>
   fullSave({
-    version: 8,
+    version: SAVE_VERSION,
     build: { reg: 'tuyet', org: 'tien', path: ['linh', 'hon'], root: ['bang', 'loi'], wp: ['kiem'] },
     progress: {
       realm: 1,

@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { finishMaking, playHero } from './chung';
 import { REGIONS } from '../../../src/data/regions';
+import { SAVE_VERSION } from '../../../src/save/schema';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false },
@@ -72,7 +73,7 @@ for (const s of SCREENS) {
       await finishMaking(page, 'Vân Hạc');
       await worldReady(page);
       const made = await saved(page);
-      expect([made.version, made.name, made.build.org, made.build.wp]).toEqual([8, 'Vân Hạc', 'ma', []]);
+      expect([made.version, made.name, made.build.org, made.build.wp]).toEqual([SAVE_VERSION, 'Vân Hạc', 'ma', []]);
 
       // tay không: chỉ có đánh, lướt, bình; có dòng chỉ việc
       await expect(page.locator('.sk')).toHaveCount(3);

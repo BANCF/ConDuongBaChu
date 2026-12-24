@@ -101,8 +101,44 @@ test.describe('lò rèn và Tàng Kinh Các trên máy tính', () => {
     await page.locator('[data-do="lai"]').click();
     expect(await T(page, '[T.prog.coin, T.prog.gear.bag.length, T.prog.gear.bag[0].b]')).toEqual([12539, 8, 'loi_van_kiem']);
     await page.locator('[data-do="the"][data-arg="mua"]').click();
+    await page.locator('[data-do="quay"][data-arg="nl"]').click();
     await page.locator('[data-do="mua"][data-arg="5"]').click();
     expect(await T(page, '[T.prog.coin, T.prog.mat.yeuCot]')).toEqual([12479, 26]);
+    expect(errors).toEqual([]);
+  });
+
+  test('T34: mua vũ khí loại khác rồi mặc vào ô phụ, mua hàng quý, mua và uống đan', async ({ page }, info) => {
+    const errors = await openWorld(page, richSave());
+    await page.evaluate(() => (window as any).T.openBook('db'));
+    await page.locator('[data-do="the"][data-arg="mua"]').click();
+    // quầy vũ khí mở đầu tiên: đủ mười hai món Sơ phẩm, giá 40
+    await expect(page.locator('.s-luoi [data-tip^="so:"]')).toHaveCount(12);
+    await page.locator('[data-tip="so:tuyet_linh_thuong"]').click();
+    await page.locator('[data-do="muamon"]').click();
+    expect(await T(page, '[T.prog.coin, T.prog.gear.bag[0].b, T.build.wp]')).toEqual([12440, 'tuyet_linh_thuong', ['kiem']]);
+    await page.screenshot({ path: info.outputPath('mua-vu-khi.png') });
+    await page.locator('[data-do="quay"][data-arg="quy"]').click();
+    await expect(page.locator('.s-luoi [data-tip^="quy:"]')).toHaveCount(12);
+    await page.screenshot({ path: info.outputPath('hang-quy.png') });
+    await page.locator('[data-tip="quy:0"]').click();
+    await page.locator('[data-do="muamon"]').click();
+    await expect(page.locator('.s-luoi [data-tip^="quy:"]')).toHaveCount(11);
+    await page.locator('[data-do="quay"][data-arg="dan"]').click();
+    await page.locator('[data-tip="hang:dn:bao_linh"]').click();
+    await page.locator('[data-do="mua"][data-arg="1"]').click();
+    expect(await T(page, 'T.prog.dan')).toEqual({ bao_linh: 1 });
+    // mặc thương vào ô phụ: đổi vũ khí được, bản lưu ghi lại
+    await page.evaluate(() => (window as any).T.openBook('tui'));
+    const at = await T<number>(page, "T.prog.gear.bag.findIndex((i) => i.b == 'tuyet_linh_thuong')");
+    await page.locator(`[data-tip="tui:${at}"]`).dblclick();
+    expect(await T(page, '[T.build.wp, T.prog.gear.eq.wp2.b]')).toEqual([['kiem', 'thuong'], 'tuyet_linh_thuong']);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lkk.o1')!).build.wp)).toEqual(['kiem', 'thuong']);
+    const atk = await T<number>(page, 'T.game.p.atk');
+    await page.locator('[data-tip="mon:bao_linh"]').dblclick();
+    expect(await T<number>(page, 'T.game.p.atk')).toBeGreaterThan(atk);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#swap')).toBeVisible();
+    await expect(page.locator('#buffs')).toContainText('Bạo Linh Đan 5 phút');
     expect(errors).toEqual([]);
   });
 });
@@ -126,6 +162,14 @@ for (const s of SCREENS) {
         await page.waitForTimeout(250);
         expect(await bookLayout(page), id).toEqual(GOOD_LAYOUT);
         await page.screenshot({ path: info.outputPath(`${file}.png`) });
+      }
+      // năm quầy của thẻ Mua (T34)
+      await page.locator('[data-do="the"][data-arg="mua"]').click();
+      for (const q of ['vk', 'tb', 'quy', 'dan', 'nl']) {
+        await page.locator(`[data-do="quay"][data-arg="${q}"]`).click();
+        await page.waitForTimeout(120);
+        expect(await bookLayout(page), `quầy ${q}`).toEqual(GOOD_LAYOUT);
+        await page.screenshot({ path: info.outputPath(`quay-${q}.png`) });
       }
       expect(errors).toEqual([]);
     });

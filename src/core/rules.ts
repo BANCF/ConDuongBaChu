@@ -6,6 +6,7 @@ import { COOLDOWN_CAP, MACH_STEP } from '../data/tu-vi';
 import { prog, realmFactor } from './progress';
 import { artBonus } from './cong-phap';
 import { gearBonus } from './trang-bi';
+import { danBonus } from './dan-duoc';
 
 export function heroStats() {
   const s = PATH_SHARE[build.path.length];
@@ -22,6 +23,10 @@ export function heroStats() {
   const G = gearBonus();
   for (const k of Object.keys(a)) {
     a[k] += G.stat[k];
+  }
+  // đan dược đang ngấm (T34)
+  for (const [k, v] of Object.entries(danBonus())) {
+    a[k] += v;
   }
   for (const [e, v] of Object.entries(G.el)) {
     elMul[e] = (elMul[e] ?? 0) + v;

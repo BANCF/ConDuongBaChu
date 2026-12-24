@@ -3,6 +3,7 @@ import { SEAL_MAX, sealCount } from '../combat/seals';
 import { danDienCap, expNeed, prog } from '../core/progress';
 import { secretStatus } from '../core/bi-canh';
 import { wakeAudio } from '../core/audio';
+import { spareHeal } from '../core/dan-duoc';
 import { $ } from '../core/env';
 import { foeDisplayName } from '../core/foes';
 import { dodgeRoll, drinkPotion, swapWeapon } from '../core/hero-actions';
@@ -185,7 +186,7 @@ export function drawHud() {
     } else if (q.id == 'pot') {
       t = p.potionT;
       m = 6;
-      no = p.potions < 1;
+      no = p.potions + spareHeal() < 1;
     } else if (q.id == 'swap') {
       no = p.form > 0;
     }
@@ -195,7 +196,7 @@ export function drawHud() {
       t > 0.05 && q.id != 'dash' && q.id != 'hv'
         ? String(Math.ceil(t))
         : q.id == 'pot' && game.mode != 'train'
-          ? '×' + p.potions
+          ? '×' + (p.potions + spareHeal())
           : '',
     );
     q.el.classList.toggle('no', no);

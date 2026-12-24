@@ -32,8 +32,22 @@ export const GIA_GOC = {
 /** Nguyên liệu không chia phẩm */
 export const GIA_NGUYEN_LIEU = { yeuCot: 12, tinhThach: 60, yeuDan: 80, tinhHuyet: 80, yeuHon: 80 } as const;
 
+/** Đan dược (T34) */
+export const GIA_DAN: Record<string, number> = {
+  hoi_xuan: 15,
+  thanh_linh: 40,
+  tat_phong: 50,
+  bao_linh: 80,
+  thach_phu: 80,
+  tu_linh: 120,
+};
+
+/** Quầy quý của Đa Bảo Các (T34): hạ đủ `moi` yêu thú thì đổi hàng; `mon` món, trong đó `vuKhi` món đầu là vũ khí,
+ * `thuong` là phần món Thượng phẩm, còn lại Trung phẩm. Cực phẩm không bán. */
+export const QUAY = { moi: 80, mon: 12, vuKhi: 5, thuong: 0.3, giaLenh: 300 } as const;
+
 /** Đa Bảo Các mua vào bằng phần này của giá gốc; mỗi bậc cường hóa thêm GIA_BAC phần giá gốc */
-export const BAN_LAI = { tapVat: 1, trangBi: 0.25, nguyenLieu: 0.25 } as const;
+export const BAN_LAI = { tapVat: 1, trangBi: 0.25, nguyenLieu: 0.25, dan: 0.25 } as const;
 export const GIA_BAC = 0.1;
 
 /** Việc rèn tính theo giá gốc của món: năm bậc cường hóa, khai tương hợp, tinh luyện (theo món ra lò) */

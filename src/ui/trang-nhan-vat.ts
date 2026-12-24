@@ -1,13 +1,15 @@
 // Trang Nhân vật và Túi đồ (T31): bên trái là người và đồ đang mặc, bên phải là tu vi hoặc túi.
 import { fold } from '../core/bag';
 import { charSheet, pct, realmName, type SheetRecord } from '../core/char-sheet';
-import { junkWares, matWares } from '../core/da-bao';
+import { danWares, junkWares, matWares } from '../core/da-bao';
+import { eatDan } from '../core/dan-duoc';
 import { $ } from '../core/env';
 import { prog, type GearItem } from '../core/progress';
 import { heldWeapon } from '../core/rules';
 import { build, game, heroName } from '../core/state';
 import { isMeditating, refiningPath, requestRefine } from '../core/thien';
-import { equipGear, gearBonus, gearDef, pct1, slotsFor, sortGear, totalScore, unequipGear } from '../core/trang-bi';
+import { equipGear, gearBonus, gearDef, pct1, slotsFor, sortGear, totalScore, unequipGear, wp2Open } from '../core/trang-bi';
+import { DAN } from '../data/dan-duoc';
 import { ELEMENTS } from '../data/elements';
 import { GEAR_BAG_CAP, GEAR_SLOTS, type GearSlot } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
@@ -54,7 +56,7 @@ export function wornCell(id: GearSlot, cls = ''): string {
       cls,
     });
   }
-  const wait = id == 'wp2' && build.wp.length < 2;
+  const wait = id == 'wp2' && !wp2Open();
   return cell({ ic: s.ic, key: 'o:' + id, drop, label: `${s.n}: ${wait ? 'mở sau' : 'trống'}`, cls: 'ghost ' + cls });
 }
 
@@ -94,7 +96,7 @@ export function heroLeft(): string {
 
 const slotHint: Partial<Record<GearSlot, string>> = {
   wp: 'Tìm thợ rèn ở khu đầu của đại lục để nhận món đầu tiên.',
-  wp2: 'Vũ khí thứ hai sẽ mở sau. Khi có thì đổi qua lại bằng phím Q.',
+  wp2: 'Mở ở Luyện Khí Hậu kỳ. Mua một vũ khí loại khác ở Đa Bảo Các rồi mặc vào đây, đổi qua lại bằng phím Q.',
 };
 
 export function wornTip(id: GearSlot): Tip | null {
@@ -239,7 +241,7 @@ export function things(): Thing[] {
       text: 'Uống bằng phím H, hồi 30% sinh lực. Đầy lại khi về thôn.',
     });
   }
-  for (const w of [...matWares(), ...junkWares()]) {
+  for (const w of [...danWares(), ...matWares(), ...junkWares()]) {
     out.push({ ...w, key: w.key.slice(3), n: w.have, junk: w.key.startsWith('tv:') });
   }
   return out;
@@ -297,7 +299,11 @@ export function bagTip(k: number, acts?: Tip['acts']): Tip | null {
   const d = gearDef(i);
   const note = slots.length
     ? ''
-    : `<section class="dn">Chưa dùng được: nhân vật chưa có ${d.w ? WEAPONS[d.w].t.toLowerCase() : 'ô này'}.</section>`;
+    : `<section class="dn">Chưa dùng được: ${
+        d.w && build.wp.length
+          ? `ô vũ khí phụ cho ${WEAPONS[d.w].t.toLowerCase()} mở ở Luyện Khí Hậu kỳ`
+          : 'nhân vật chưa có vũ khí'
+      }.</section>`;
   return {
     html: note ? gearTip(i).replace(/<\/div>$/, note + '</div>') : gearTip(i, worn),
     side: worn ? gearTip(worn, null, true) : undefined,
@@ -307,14 +313,19 @@ export function bagTip(k: number, acts?: Tip['acts']): Tip | null {
 
 export function thingTipOf(key: string): Tip | null {
   const t = things().find((q) => q.key == key);
-  return t ? { html: thingTip(t.name, t.c, t.ic, t.sub, t.text, t.n, t.tone, t.sell) } : null;
+  return t
+    ? {
+        html: thingTip(t.name, t.c, t.ic, t.sub, t.text, t.n, t.tone, t.sell),
+        acts: DAN[key]?.sec ? [['Uống', () => eatDan(key)]] : undefined,
+      }
+    : null;
 }
 
 export const bagPage: BookPage = {
   tab: 'Túi đồ',
   title: 'Hành trang',
   key: 'B',
-  sig: () => [heroSig(), prog.gear.bag, prog.items, prog.mat, prog.junk, prog.coin, game.p.potions, filter, query],
+  sig: () => [heroSig(), prog.gear.bag, prog.items, prog.mat, prog.junk, prog.dan, prog.coin, game.p.potions, filter, query],
   left: heroLeft,
   right: bagRight,
   tip(k) {

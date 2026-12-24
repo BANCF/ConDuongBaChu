@@ -1,5 +1,5 @@
 // Tính giá theo quy chuẩn (T32, docs/38): tách số linh thạch ra bốn phẩm, giá sách, giá món, giá bán lại, giá rèn.
-import { BAN_LAI, GIA_BAC, GIA_CAP, GIA_GOC, GIA_NGUYEN_LIEU, GIA_REN, LINH_THACH, LINH_THACH_RATE } from '../data/gia';
+import { BAN_LAI, GIA_BAC, GIA_CAP, GIA_DAN, GIA_GOC, GIA_NGUYEN_LIEU, GIA_REN, LINH_THACH, LINH_THACH_RATE } from '../data/gia';
 import { GEAR } from '../data/trang-bi';
 import { capOf, phamOf } from './pham-cap';
 import type { GearItem } from './progress';
@@ -17,12 +17,17 @@ export const giaSach = (g: number) => giaGoc('sach', g);
 
 const gearBase = (i: GearItem) => giaGoc('trangBi', GEAR[i.b].cap * 4 + phamOf(i.g));
 
+/** Mua một món trang bị của Đa Bảo Các: đúng giá gốc theo phẩm cấp (T34) */
+export const muaTrangBi = (i: GearItem) => gearBase(i);
 /** Bán một món trang bị cho Đa Bảo Các */
 export const banTrangBi = (i: GearItem) => viens(gearBase(i) * (1 + GIA_BAC * i.r) * BAN_LAI.trangBi);
 /** Bán một món tạp vật phẩm ph (0 tới 3) */
 export const banTapVat = (ph: number) => viens(GIA_GOC.tapVat[ph] * BAN_LAI.tapVat);
 export const muaNguyenLieu = (k: NguyenLieu) => GIA_NGUYEN_LIEU[k];
 export const banNguyenLieu = (k: NguyenLieu) => viens(GIA_NGUYEN_LIEU[k] * BAN_LAI.nguyenLieu);
+
+export const giaDan = (id: string) => GIA_DAN[id] ?? 0;
+export const banDan = (id: string) => viens(giaDan(id) * BAN_LAI.dan);
 
 /** Linh thạch cho bậc cường hóa kế tiếp */
 export const giaCuong = (i: GearItem) => viens(gearBase(i) * GIA_REN.cuong[i.r]);

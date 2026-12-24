@@ -10,7 +10,7 @@ import { STORY_NAMES } from '../../../src/data/ten-cam';
 import { NPCS } from '../../../src/data/the-gioi/nguoi';
 import { migrateSave } from '../../../src/save/migrate';
 import { checkName } from '../../../src/save/name';
-import { createDefaultBuild, createNewSave, validateSave } from '../../../src/save/schema';
+import { SAVE_VERSION, createDefaultBuild, createNewSave, validateSave } from '../../../src/save/schema';
 import { castSlot } from '../../../src/skills';
 import type { OriginId, PathId, WeaponId } from '../../../src/types';
 import { damageDuring, dummies, open, release, run, WEAPONS_ALL } from '../san';
@@ -65,14 +65,14 @@ describe('bản lưu version 3', () => {
     expect(res.status).toBe('ok');
     // bản 4 (T02) bù linh khí, món, tầng mạch bằng 0; bản 5 (T29) cho hai vũ khí cũ Đại thành và Dẫn Khí Quyết;
     // bản 6 (T31) biến hai vũ khí cũ thành món Sơ phẩm đang mặc, túi và linh thạch bằng 0; bản 7 (T32) thêm tạp vật trống,
-    // bản 8 (T24) thêm danh sách Truyền Tống Trận trống
+    // bản 8 (T24) thêm danh sách Truyền Tống Trận trống, bản 9 (T34) thêm đan dược và quầy quý trống
     const grown = {
       ...progress,
       mastery: { dao: 200, cung: 200 },
       arts: { known: { dan_khi: { t: 1, x: 0 } }, chu: 'dan_khi', phu: [null, null], boss: [] },
       gear: { bag: [], eq: { wp: { b: 'dao_dau', g: 0, r: 0, af: [] }, wp2: { b: 'cung_dau', g: 0, r: 0, af: [] } } },
     };
-    if (res.status === 'ok') expect(res.save).toEqual({ ...rest, progress: grown, version: 8, name: '' });
+    if (res.status === 'ok') expect(res.save).toEqual({ ...rest, progress: grown, version: SAVE_VERSION, name: '' });
   });
 
   it('tên sai dạng thì từ chối; tên mới bị cấm về sau không làm hỏng bản lưu', () => {

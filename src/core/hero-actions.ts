@@ -1,9 +1,11 @@
 // Lướt né, đổi vũ khí, uống thuốc.
 import { ringFx } from '../combat/fx';
 import { swapBurst } from '../combat/seals';
+import { DAN_HOI } from '../data/dan-duoc';
 import { playSound } from './audio';
 import { BODY_Y } from './constants';
 import { healHero } from './damage';
+import { addDan, spareHeal } from './dan-duoc';
 import { addSparks } from './effects';
 import { emit } from './events';
 import { moveInput } from './input';
@@ -66,10 +68,14 @@ export const swapWeapon = () => {
 
 export const drinkPotion = () => {
   const p = game.p;
-  if (p.potions < 1 || p.potionT > 0 || p.hp >= p.max || game.over) {
+  // bình cạn thì uống Hồi Xuân Đan trong túi (T34)
+  const pill = p.potions < 1 && spareHeal() > 0;
+  if ((p.potions < 1 && !pill) || p.potionT > 0 || p.hp >= p.max || game.over) {
     return;
   }
-  if (game.mode != 'train') {
+  if (pill) {
+    addDan(DAN_HOI, -1);
+  } else if (game.mode != 'train') {
     p.potions--;
   }
   p.potionT = 6;
