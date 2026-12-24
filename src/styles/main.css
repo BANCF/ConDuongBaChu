@@ -1006,6 +1006,19 @@ h3 {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+#minimapTroi {
+  order: 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--soft);
+  background: var(--lac);
+  padding: 0 6px 3px;
+  white-space: nowrap;
+}
+#minimapTroi[hidden] {
+  display: none;
+}
 #minimapCv {
   order: 1;
   display: block;
@@ -1046,6 +1059,13 @@ h3 {
   border-bottom: 0;
   white-space: normal;
   line-height: 1.2;
+}
+#minimap.compact #minimapTroi {
+  text-align: left;
+  padding: 0;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 #minimap.compact #minimapFoot {
   flex-direction: column;

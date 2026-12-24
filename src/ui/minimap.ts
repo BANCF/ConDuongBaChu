@@ -5,6 +5,7 @@ import { game } from '../core/state';
 import { keyLabel } from '../core/tuy-chon';
 import { getZone, world } from '../core/world';
 import type { MinimapMarker, Zone } from '../types';
+import { skyText } from '../render/troi';
 import { drawWalkPath } from './tu-di-nut';
 import { drawMapDots, getMinimapBgSurface, releaseZoneMapSurface, type MapDotRecord } from './ban-do-nen';
 
@@ -17,6 +18,7 @@ let boxEl: HTMLElement | null = null;
 let nameEl: HTMLElement | null = null;
 let coordEl: HTMLElement | null = null;
 let hintEl: HTMLElement | null = null;
+let skyEl: HTMLElement | null = null;
 let canvasEl: HTMLCanvasElement | null = null;
 let ctx: CanvasRenderingContext2D | null = null;
 
@@ -125,6 +127,7 @@ export function initMinimap(): void {
   nameEl = $('#minimapName') as HTMLElement | null;
   coordEl = $('#minimapCoord') as HTMLElement | null;
   hintEl = $('#minimapHint') as HTMLElement | null;
+  skyEl = $('#minimapTroi') as HTMLElement | null;
   canvasEl = $('#minimapCv') as HTMLCanvasElement | null;
   ctx = canvasEl ? canvasEl.getContext('2d') : null;
 
@@ -193,6 +196,11 @@ export function drawMinimap(): void {
   const coordText = `${Math.round(game.p.x / 8)}, ${Math.round(game.p.y / 8)}`;
   if (coordEl && coordEl.textContent !== coordText) {
     coordEl.textContent = coordText;
+  }
+  const sky = skyText();
+  if (skyEl && skyEl.textContent !== sky) {
+    skyEl.textContent = sky;
+    skyEl.hidden = !sky;
   }
   const touch = document.body.classList.contains('touch');
   const hintText = touch ? 'Chạm: bản đồ lớn' : `${keyLabel('KeyM')}: bản đồ lớn`;

@@ -3,7 +3,7 @@ import { TRAP_FLAT } from '../core/bay';
 import { secretRun, type FireVent, type SecretRun } from '../core/bi-canh-goi';
 import { VENT_BURN } from '../core/bi-canh-luat';
 import { reducedMotion } from '../core/env';
-import { TAU, clamp } from '../core/math';
+import { TAU, clamp, mixRgb } from '../core/math';
 import { game } from '../core/state';
 import { world } from '../core/world';
 import type { SecretRule } from '../data/bi-canh';
@@ -17,10 +17,6 @@ type Rule<K extends SecretRule['k']> = Extract<SecretRule, { k: K }>;
 const spot = (i: number, k: number) => {
   const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
   return v - Math.floor(v);
-};
-const mix = (a: number, b: number, k: number): number => {
-  const ch = (s: number) => Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * k);
-  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 };
 
 /** Rương giữa sân khi đã qua */
@@ -70,7 +66,7 @@ function drawMoon(r: SecretRun, T: number, dt: number) {
   const z = world.zone!;
   const want = r.phase === 'thang' ? 0 : clamp((r.def.timeSec - r.t) / r.def.timeSec, 0, 1);
   moonK += (want - moonK) * Math.min(1, dt * 1.2);
-  const amb = mix(z.amb ?? 0xffffff, 0xe06a6a, moonK * 0.75);
+  const amb = mixRgb(z.amb ?? 0xffffff, 0xe06a6a, moonK * 0.75);
   if (amb !== lastAmb && hasWebGL) {
     lastAmb = amb;
     scene.lights.setAmbientColor(amb);

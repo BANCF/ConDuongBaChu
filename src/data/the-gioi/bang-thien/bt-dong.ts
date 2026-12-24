@@ -8,6 +8,7 @@ export const BT_DONG: Zone = {
   w: 1360,
   h: 820,
   amb: 0x708cb8,
+  kin: true,
   tran: { x: 690, y: 410 },
   spawn: { x: 145, y: 410 },
   gates: [

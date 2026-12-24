@@ -2,6 +2,7 @@
 // Lõi chỉ giữ số; đọc ghi vào trình duyệt nằm ở ui/tuy-chon-nho.ts.
 
 export type AuraLevel = 'tat' | 'gon' | 'day';
+export type SkyLevel = 'tat' | 'ngay' | 'day';
 
 export interface Options {
   /** 0 tới 1 */
@@ -9,13 +10,15 @@ export interface Options {
   /** 0 là không rung, 1 là như cũ */
   rung: number;
   khi: AuraLevel;
+  /** ngày đêm và thời tiết (T26) */
+  troi: SkyLevel;
   /** hệ số cỡ cụm nút cảm ứng */
   nut: number;
   /** việc -> phím đang gán; chỉ ghi việc nào khác mặc định */
   phim: Record<string, string>;
 }
 
-export const DEFAULT_OPTIONS: Options = { am: 1, rung: 1, khi: 'gon', nut: 1, phim: {} };
+export const DEFAULT_OPTIONS: Options = { am: 1, rung: 1, khi: 'gon', troi: 'day', nut: 1, phim: {} };
 
 export const opts: Options = { ...DEFAULT_OPTIONS, phim: {} };
 
@@ -27,6 +30,11 @@ export const RUNG_LEVELS: [number, string][] = [
 export const KHI_LEVELS: [AuraLevel, string][] = [
   ['tat', 'Tắt'],
   ['gon', 'Gọn'],
+  ['day', 'Đầy đủ'],
+];
+export const TROI_LEVELS: [SkyLevel, string][] = [
+  ['tat', 'Tắt'],
+  ['ngay', 'Ngày đêm'],
   ['day', 'Đầy đủ'],
 ];
 export const NUT_LEVELS: [number, string][] = [
@@ -140,6 +148,7 @@ export function loadOptions(raw: unknown): void {
   opts.rung = num(o.rung, 0, 1, DEFAULT_OPTIONS.rung);
   opts.nut = num(o.nut, 0.88, 1.15, DEFAULT_OPTIONS.nut);
   opts.khi = KHI_LEVELS.some(([k]) => k === o.khi) ? o.khi! : DEFAULT_OPTIONS.khi;
+  opts.troi = TROI_LEVELS.some(([k]) => k === o.troi) ? o.troi! : DEFAULT_OPTIONS.troi;
   opts.phim = {};
   for (const [id, code] of Object.entries(o.phim ?? {})) {
     if (IDS.has(id) && typeof code == 'string' && canBind(code) && id !== code) {

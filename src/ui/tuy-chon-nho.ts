@@ -6,6 +6,7 @@ import {
   KHI_LEVELS,
   NUT_LEVELS,
   RUNG_LEVELS,
+  TROI_LEVELS,
   bindKey,
   canBind,
   keyLabel,
@@ -13,6 +14,7 @@ import {
   opts,
   resetKeys,
   type AuraLevel,
+  type SkyLevel,
 } from '../core/tuy-chon';
 
 const KEY = 'lkk.tuyChon';
@@ -60,9 +62,13 @@ export function looksHtml(): string {
     'Rung màn hình',
     RUNG_LEVELS,
     opts.rung,
-  )}${picks('khi', 'Khí tức quanh người', KHI_LEVELS, opts.khi, 'Gọn: rồng chỉ hiện lúc ra chiêu hợp')}${
-    touch ? picks('nut', 'Cỡ nút chiêu', NUT_LEVELS, opts.nut) : ''
-  }`;
+  )}${picks('khi', 'Khí tức quanh người', KHI_LEVELS, opts.khi, 'Gọn: rồng chỉ hiện lúc ra chiêu hợp')}${picks(
+    'troi',
+    'Ngày đêm và thời tiết',
+    TROI_LEVELS,
+    opts.troi,
+    'Một ngày dài 24 phút, trời đổi theo từng đại lục',
+  )}${touch ? picks('nut', 'Cỡ nút chiêu', NUT_LEVELS, opts.nut) : ''}`;
 }
 
 export function wireLooks(box: HTMLElement): void {
@@ -82,6 +88,8 @@ export function wireLooks(box: HTMLElement): void {
         opts.rung = +v!;
       } else if (tc == 'nut') {
         opts.nut = +v!;
+      } else if (tc == 'troi') {
+        opts.troi = v as SkyLevel;
       } else {
         opts.khi = v as AuraLevel;
       }

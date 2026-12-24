@@ -19,6 +19,12 @@ export function shortNum(v: number): string {
 
 export const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
+/** Pha hai màu 0xRRGGBB: k = 0 ra a, k = 1 ra b */
+export function mixRgb(a: number, b: number, k: number): number {
+  const ch = (s: number) => Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * k);
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+}
+
 export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export const angleTo = (a: Point, b: Point) => Math.atan2(b.y - a.y, b.x - a.x);

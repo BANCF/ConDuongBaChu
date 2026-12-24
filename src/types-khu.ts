@@ -82,6 +82,8 @@ export interface Zone {
   instance?: boolean;
   /** lòng hang, lòng đất: không có mặt nước lấp lánh, không có lá, tuyết, cánh hoa bay (T28) */
   lang?: boolean;
+  /** trần kín: trong hang, không thấy trời nên không có ngày đêm, thời tiết (T26) */
+  kin?: boolean;
   /** sàn băng: lướt né xong còn trượt thêm một đoạn (T28, Băng Tinh Quật) */
   truot?: boolean;
   /** Vấn Kiếp Đài: nơi đột phá đại cảnh giới (T03) */

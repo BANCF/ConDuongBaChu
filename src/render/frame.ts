@@ -1,7 +1,7 @@
 // Vẽ một khung: camera, cảnh, nhân vật, dân làng, thú, hiệu ứng và không khí của vùng.
 import { isNarrow, reducedMotion } from '../core/env';
 import { drawThien } from '../core/thien';
-import { clamp, rand } from '../core/math';
+import { clamp, mixRgb, rand } from '../core/math';
 import { GATE_R, checkGateNeed, gateStandT } from '../core/packs';
 import { game, running } from '../core/state';
 import { currentRegion, world } from '../core/world';
@@ -19,6 +19,7 @@ import { drawQuestGround } from './nhiem-vu';
 import { drawFog } from './suong';
 import { drawKiep } from './thien-kiep';
 import { drawText } from './text';
+import { drawSky, houseLight, stepSky } from './troi';
 import {
   DEPTH_TOP,
   PAD_X,
@@ -179,10 +180,16 @@ export function drawFrame() {
   const p = game.p;
   const r = REGIONS[currentRegion()];
   const darkZone = game.mode === 'world' && world.zone?.amb !== undefined;
-  const darkK = darkZone ? nightLight(world.zone!.amb!) : 1;
   const RT = performance.now() / 1000;
   const dtFrame = lastFrameRt > 0 ? clamp(RT - lastFrameRt, 0, 0.05) : 1 / 60;
   lastFrameRt = RT;
+  const sky = stepSky(dtFrame);
+  // độ tối: khu tối sẵn là 1, ngoài trời thì theo giờ (T26); đèn, lửa sáng dần theo số này
+  const nd = sky.toi;
+  const darkK = nd > 0 ? nightLight(sky.amb) : 1;
+  const toi = (day: number, dark: number) => day + (dark - day) * nd;
+  // nền tuyết, cát sáng sẵn: đèn đêm chỉ cần chừng này, mạnh hơn là cháy trắng
+  const nen = !darkZone && r.pk !== 'leaf' ? 0.55 : 1;
   const menu = game.mode == 'menu';
   beginFrame();
   let tx = toPxX(p.x);
@@ -318,9 +325,9 @@ export function drawFrame() {
     gfx.glow(p.x, p.y - 10, 24, 0xffe4b8, 0.2);
   } else if (snowWorld) {
     // Trên nền tuyết sáng của thế giới mở, hạ nhẹ đèn quanh nhân vật để giữ vân tuyết không cháy trắng
-    gfx.light(p.x, p.y - 8, 66, 0xffe8c6, 0.05);
+    gfx.light(p.x, p.y - 8, toi(66, 110), 0xffe8c6, toi(0.05, 1.1 * darkK));
   } else {
-    gfx.light(p.x, p.y - 8, menu ? 95 : 78, 0xfff0d8, r.pk == 'snow' ? 0.12 : 0.34);
+    gfx.light(p.x, p.y - 8, toi(menu ? 95 : 78, 116), 0xfff0d8, toi(r.pk == 'snow' ? 0.12 : 0.34, 1.9 * darkK));
   }
 
   // Vẽ vòng cổng qua khu khi ở chế độ thế giới
@@ -337,7 +344,7 @@ export function drawFrame() {
       const pulse = 0.85 + 0.15 * Math.sin(RT * 3.4 + g.x);
       gfx.ell(0, col, g.x, g.y, GATE_R * 0.92, GATE_R * 0.62, locked ? 0.12 : 0.16 * pulse);
       gfx.ring(0, col, g.x, g.y, GATE_R, GATE_R * 0.68, 2, locked ? 0.55 : 0.85 * pulse);
-      gfx.light(g.x, g.y - 6, 50, locked ? 0xd98a4e : 0x7ae3ff, darkZone ? 1.4 : snowWorld ? 0.22 : 0.7);
+      gfx.light(g.x, g.y - 6, 50, locked ? 0xd98a4e : 0x7ae3ff, toi(snowWorld ? 0.22 : 0.7, 1.4));
       if (tr && tr.gateId === g.id && tr.standT > 0) {
         const kk = clamp(tr.standT / gateStandT(), 0, 1);
         gfx.ell(0, '#c8f8ff', g.x, g.y, GATE_R * kk, GATE_R * 0.68 * kk, 0.38);
@@ -375,6 +382,10 @@ export function drawFrame() {
     PROP_OPT.r = q.sway && !reducedMotion ? Math.sin(RT * 2.5 + q.x * 0.09 + q.y * 0.04) * 0.055 : 0;
     drawSprite(q.f, q.x, q.y, PROP_OPT);
 
+    if (nd > 0 && (q.big || q.stall)) {
+      houseLight(q, q.big ? 34 : 20);
+    }
+
     // Khói bếp từ nóc nhà (không tính vào 22 đèn động, tắt khi máy bật giảm chuyển động)
     if (q.chimney && !reducedMotion) {
       for (let s = 0; s < 3; s++) {
@@ -393,27 +404,30 @@ export function drawFrame() {
       const fl = reducedMotion ? 1 : 1 + Math.sin(RT * 7 + q.x) * 0.05 + Math.sin(RT * 17 + q.y) * 0.03;
       let lx = q.x;
       let ly = q.y - 6;
-      let lr = (darkZone ? 96 : snowWorld ? 48 : 66) * fl;
-      let lcol = snowWorld ? 0xe09438 : r.lamp;
-      let lint = darkZone ? 2.4 * darkK : snowWorld ? 0.38 : 2;
+      let lr = toi(snowWorld ? 48 : 66, 96) * fl;
+      let lcol = snowWorld ? mixRgb(0xe09438, r.lamp, nd) : r.lamp;
+      let lint = toi(snowWorld ? 0.38 : 2, 2.4 * darkK * nen);
       let gh = 25;
-      let gr = (darkZone ? 22 : snowWorld ? 13 : 17) * fl;
-      let ga = darkZone ? 0.52 : snowWorld ? 0.18 : 0.42;
+      let gr = toi(snowWorld ? 13 : 17, 22) * fl;
+      let ga = toi(snowWorld ? 0.18 : 0.42, 0.52);
 
       if (q.f === 'p/vlantern') {
         gh = 38;
         lx = q.x + (q.fx ? -5 : 5);
         if (snowWorld) {
-          gr = 11 * fl;
-          ga = 0.16;
+          gr = toi(11, 20) * fl;
+          ga = toi(0.16, 0.5);
+        }
+        if (!darkZone) {
+          lint *= clamp((nd - 0.2) * 1.6, 0, 1);
         }
       } else if (q.f === 'p/vcamp') {
         gh = 14;
-        lcol = snowWorld ? 0xe07824 : 0xff9a44;
-        lr = (snowWorld ? 56 : 76) * fl;
-        gr = (snowWorld ? 16 : 24) * fl;
-        ga = snowWorld ? 0.22 : 0.52;
-        lint = snowWorld ? 0.46 : 2.3 * darkK;
+        lcol = snowWorld ? mixRgb(0xe07824, 0xff9a44, nd) : 0xff9a44;
+        lr = (darkZone ? 76 : toi(snowWorld ? 56 : 76, 104)) * fl;
+        gr = toi(snowWorld ? 16 : 24, 24) * fl;
+        ga = toi(snowWorld ? 0.22 : 0.52, 0.52);
+        lint = toi(snowWorld ? 0.46 : 2.3, 2.3 * darkK * nen);
         if (!reducedMotion) {
           for (let s = 0; s < 3; s++) {
             const cyc = (RT * 0.9 + s * 0.33 + q.x * 0.05) % 1;
@@ -453,7 +467,7 @@ export function drawFrame() {
       }
 
       gfx.glow(lx, q.y, gr, lcol, ga, gh);
-      const needDynLight = darkZone ? !!q.dyn : q.f !== 'p/vlantern' && q.l === 1;
+      const needDynLight = darkZone ? !!q.dyn : q.l === 1 && (q.f !== 'p/vlantern' || nd > 0.2);
       if (needDynLight && candCount < MAX_LIGHT_CANDS) {
         const slot = lightCands[candCount++];
         slot.x = lx;
@@ -554,7 +568,20 @@ export function drawFrame() {
   }
   // không khí của vùng (tắt tuyết rơi khi máy bật "giảm chuyển động" theo docs/30; Bạch Hổ Nhai gió tuyết mạnh hơn hẳn)
   const nhaiStorm = game.mode === 'world' && world.zone?.id === 'bt_nhai';
-  const n = reducedMotion || onCloud ? 0 : darkZone ? (world.zone?.vien ? 34 : 18) : nhaiStorm ? 128 : r.pk == 'snow' ? 70 : 40;
+  const n =
+    reducedMotion || onCloud
+      ? 0
+      : darkZone
+        ? world.zone?.vien
+          ? 34
+          : 18
+        : nhaiStorm
+          ? 128
+          : r.pk == 'snow'
+            ? sky.sky && sky.sky.k < 0.1
+              ? 26
+              : 70
+            : 40;
   for (let i = 0; i < n; i++) {
     const z = 1 + (i % 3);
     const kk = i * 97.3;
@@ -589,12 +616,13 @@ export function drawFrame() {
     }
     drawSprite('px', (x + X - PAD_X) / UNIT, (y + Y - PAD_Y) / UNIT, SNOW_OPT);
   }
-  if (!reducedMotion && !onCloud && r.pk != 'ember' && r.pk != 'snow') {
+  const sun = (1 - nd) * (1 - (sky.sky?.k ?? 0));
+  if (!reducedMotion && !onCloud && sun > 0.05 && r.pk != 'ember' && r.pk != 'snow') {
     const c = r.pk == 'leaf' ? 0xf4ffc0 : 0xffd9b8;
     for (let i = 0; i < 5; i++) {
       const b = ((((i * 150 + RT * 5 - X * 0.35) % (viewW + 260)) + viewW + 260) % (viewW + 260)) - 130;
       const w = 26 + (i % 3) * 16;
-      const a = 0.03 + 0.016 * Math.sin(RT * 0.7 + i * 2);
+      const a = (0.03 + 0.016 * Math.sin(RT * 0.7 + i * 2)) * sun;
       gRays.fillStyle(c, a);
       gRays.fillPoints(
         [
@@ -619,6 +647,7 @@ export function drawFrame() {
       );
     }
   }
+  drawSky(X, Y, RT);
   drawFog(RT);
   if (r.pk == 'ember' && !onCloud) {
     drawSprite('glow', (X + viewW / 2 - PAD_X) / UNIT, (Y + viewH - PAD_Y) / UNIT, {

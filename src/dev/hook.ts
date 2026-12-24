@@ -26,6 +26,7 @@ import { isMeditating, startThien, stopThien } from '../core/thien';
 import { condense, kiepDeny, kiepRate, startKiep } from '../core/thien-kiep';
 import { world } from '../core/world';
 import { getFolkLivePositions } from '../render/dan-lang';
+import { fixSky, skyNow } from '../render/troi';
 import {
   cam,
   dpr,
@@ -86,6 +87,9 @@ export function expose() {
           }
         : null;
     },
+    /** giữ yên giờ và trời: fixSky({ h: 22, n: 'mưa giông' }), null thì về đồng hồ thật */
+    fixSky,
+    skyNow,
     addLinhKhi,
     condense,
     kiepDeny,

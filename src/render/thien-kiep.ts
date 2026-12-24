@@ -1,6 +1,6 @@
 // Vẽ Vấn Kiếp Đài (T03): trời tối dần theo đợt, mưa, chớp xa trên biển mây, vệt cháy, vòng giữa đài, và ánh sét ở cổng lên đài.
 import { reducedMotion } from '../core/env';
-import { TAU, clamp } from '../core/math';
+import { TAU, clamp, mixRgb } from '../core/math';
 import { game } from '../core/state';
 import { atKiep, kiepDeny, kiepRunning } from '../core/thien-kiep';
 import { world } from '../core/world';
@@ -14,10 +14,6 @@ const FLAT = 0.72;
 const spot = (i: number, k: number) => {
   const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
   return v - Math.floor(v);
-};
-const mix = (a: number, b: number, k: number): number => {
-  const ch = (s: number) => Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * k);
-  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 };
 
 /** Trời tối tới đâu: 0 lúc yên, 1 ở đợt cuối */
@@ -40,9 +36,9 @@ function wantDark(r: KiepRun | null | undefined): number {
 /** Ánh sáng nền của đài: tối dần, sáng bật theo chớp */
 function ambient(r: KiepRun | null | undefined, dt: number) {
   dark += (wantDark(r) - dark) * Math.min(1, dt * 1.6);
-  let amb = mix(KIEP_SANG[0], KIEP_SANG[1], dark);
+  let amb = mixRgb(KIEP_SANG[0], KIEP_SANG[1], dark);
   if (r?.flash && !reducedMotion) {
-    amb = mix(amb, 0xffffff, r.flash * 0.75);
+    amb = mixRgb(amb, 0xffffff, r.flash * 0.75);
   }
   if (amb != lastAmb && hasWebGL) {
     lastAmb = amb;
