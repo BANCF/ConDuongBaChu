@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { SAVE_VERSION } from '../../../src/save/schema';
-import { SCREENS, T, richSave } from './chung';
+import { SCREENS, T, richSave, playFor, SLOW } from './chung';
 
 const CLOUD = 'lkk.gia-lap.mang';
 const save = (name: string, playSeconds = 0) => ({ ...richSave(), name, playSeconds });
@@ -68,6 +68,12 @@ const playElsewhere = (page: Page, playSeconds: number) =>
 const forgetMachine = (page: Page) =>
   page.evaluate(() => Object.keys(localStorage).forEach((k) => k.startsWith('tk.') && localStorage.removeItem(k)));
 
+/** Đợi game tự lưu số linh thạch này xuống máy */
+const savedCoin = (page: Page, key: string, coin: number) =>
+  expect
+    .poll(() => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).progress.coin, key), { timeout: 15000 * SLOW })
+    .toBe(coin);
+
 const line = (page: Page) => page.locator('#accountBar .cloud-line');
 const playSlot = async (page: Page, slot = 1) => {
   await page.locator(`#slot-${slot} [data-act="play"]`).click();
@@ -120,7 +126,7 @@ for (const s of SCREENS) {
       await playSlot(page);
       await setCloud(page, { down: true });
       await T(page, 'T.addCoin(5)');
-      await page.waitForTimeout(1800);
+      await savedCoin(page, 'tk.gia-1.lkk.o1', 12480 + 5);
       await playElsewhere(page, 4000);
       await setCloud(page, { down: false });
       await page.evaluate(() => window.dispatchEvent(new Event('online')));
@@ -197,7 +203,7 @@ test('hai máy lệch nhau lúc đang chơi: game dừng lại hỏi, chọn b�
   await playSlot(page);
   await setCloud(page, { down: true });
   await T(page, 'T.addCoin(50)');
-  await page.waitForTimeout(1800);
+  await savedCoin(page, 'tk.gia-1.lkk.o1', 12480 + 50);
   await playElsewhere(page, 7200);
   await setCloud(page, { down: false });
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
@@ -205,7 +211,7 @@ test('hai máy lệch nhau lúc đang chơi: game dừng lại hỏi, chọn b�
   await expect(dlg).toContainText('Trên tài khoản', { timeout: 15000 });
   await expect(dlg).toContainText('2 giờ 0 phút');
   const t = await T<number>(page, 'T.game.t');
-  await page.waitForTimeout(400);
+  await playFor(page, 400);
   expect(await T<number>(page, 'T.game.t'), 'game đứng yên trong lúc hỏi').toBe(t);
 
   const file = page.waitForEvent('download');
@@ -225,7 +231,7 @@ test('hai máy lệch nhau: chọn bản máy này thì chơi tiếp ngay, tài 
   await playSlot(page);
   await setCloud(page, { down: true });
   await T(page, 'T.addCoin(50)');
-  await page.waitForTimeout(1800);
+  await savedCoin(page, 'tk.gia-1.lkk.o1', 12480 + 50);
   await playElsewhere(page, 7200);
   await setCloud(page, { down: false });
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
@@ -235,7 +241,7 @@ test('hai máy lệch nhau: chọn bản máy này thì chơi tiếp ngay, tài 
   await expect(page.locator('#game')).toBeVisible();
   await expect.poll(async () => (await cloudOf(page)).rows[0].save.progress.coin).toBe(12480 + 50);
   const t = await T<number>(page, 'T.game.t');
-  await page.waitForTimeout(400);
+  await playFor(page, 400);
   expect(await T<number>(page, 'T.game.t')).toBeGreaterThan(t);
   expect(errors).toEqual([]);
 });
@@ -318,8 +324,7 @@ test('đang chơi thử mà đăng nhập ở tab khác: không đổi kho giữ
   await playSlot(page);
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('gia-lap-tab-khac', { detail: 'in' })));
   await T(page, 'T.addCoin(3)');
-  await page.waitForTimeout(1800);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lkk.o1')!).progress.coin)).toBe(12480 + 3);
+  await savedCoin(page, 'lkk.o1', 12480 + 3);
   await backToSaves(page);
   await expect(page.locator('#slot-1')).toContainText('Vân Hạc');
   await expect(page.locator('#trialBox')).toContainText('Lục Bình');

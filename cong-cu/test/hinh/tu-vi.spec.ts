@@ -1,6 +1,6 @@
 // Bài kiểm trình duyệt T02: thanh tu vi, nút Thiền (V), thiền luyện hóa linh khí, bảng nhân vật, ba cỡ màn hình.
 import { expect, test, type Page } from '@playwright/test';
-import { playHero, seedHero, fullSave } from './chung';
+import { playHero, seedHero, fullSave, playFor } from './chung';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false },
@@ -19,7 +19,7 @@ async function openWorld(page: Page) {
   await page.waitForSelector('#saves:not([hidden])');
   await playHero(page);
   await page.waitForFunction(() => (window as any).T?.world?.zone?.id && !(window as any).T.game?.travel?.loading);
-  await page.waitForTimeout(250);
+  await playFor(page, 250);
   return errors;
 }
 
@@ -61,7 +61,7 @@ test.describe('tu vi trên máy tính', () => {
     const before = await prog(page);
     await page.keyboard.press('KeyV');
     await expect(page.locator('#bThien')).toHaveAccessibleName('Ngừng thiền (V)');
-    await page.waitForTimeout(1500);
+    await playFor(page, 1500);
     const mid = await prog(page);
     expect(mid.meditating).toBe(true);
     expect(mid.linhKhi).toBeLessThan(before.linhKhi);
@@ -74,7 +74,7 @@ test.describe('tu vi trên máy tính', () => {
     await page.keyboard.press('KeyC');
 
     await page.keyboard.down('KeyD');
-    await page.waitForTimeout(200);
+    await playFor(page, 200);
     await page.keyboard.up('KeyD');
     expect((await prog(page)).meditating).toBe(false);
     expect(errors).toEqual([]);
@@ -120,7 +120,7 @@ for (const s of SCREENS) {
         await b.click();
       }
       await expect(b).toHaveAttribute('aria-pressed', 'true');
-      await page.waitForTimeout(600);
+      await playFor(page, 600);
       await page.screenshot({ path: info.outputPath('dang-thien.png') });
       expect(errors).toEqual([]);
     });

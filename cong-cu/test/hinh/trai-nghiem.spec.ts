@@ -1,6 +1,6 @@
 // Bài hình cho gói trải nghiệm: tự đi (T21), cài đặt mới và đổi phím (T04), khí tức gọn (T37), đồ giám (T25).
 import { expect, test } from '@playwright/test';
-import { GOOD_LAYOUT, SCREENS, T, bookLayout, fullSave, openWorld } from './chung';
+import { GOOD_LAYOUT, SCREENS, T, bookLayout, fullSave, openWorld, playFor, SLOW } from './chung';
 
 const beastSave = () => {
   const s = fullSave() as any;
@@ -16,7 +16,7 @@ test.describe('tự đi', () => {
     const box = (await page.locator('#bigMapCv').boundingBox())!;
     await page.mouse.click(box.x + box.width * 0.62, box.y + box.height * 0.72);
     await expect(page.locator('#bDi')).toBeVisible();
-    await page.waitForTimeout(900);
+    await playFor(page, 900);
     await page.screenshot({ path: info.outputPath('ban-do-tu-di.png') });
     const p1 = await T<{ x: number; y: number }>(page, '({ x: T.game.p.x, y: T.game.p.y })');
     expect(Math.hypot(p1.x - p0.x, p1.y - p0.y)).toBeGreaterThan(30);
@@ -24,7 +24,7 @@ test.describe('tự đi', () => {
     await page.locator('#bigMapNpcs button').first().click();
     await expect(page.locator('#bDi')).toContainText('Đang tới');
     await page.keyboard.press('m');
-    await page.waitForTimeout(500);
+    await playFor(page, 500);
     await page.screenshot({ path: info.outputPath('dang-di.png') });
     // cầm lái lại thì dừng
     await page.keyboard.down('a');
@@ -38,7 +38,7 @@ test.describe('tự đi', () => {
     await page.keyboard.press('g');
     await expect(page.locator('#bDi')).toBeVisible();
     // tới nơi thì người đó mở lời
-    await expect(page.locator('#thoai')).toBeVisible({ timeout: 25000 });
+    await expect(page.locator('#thoai')).toBeVisible({ timeout: 25000 * SLOW });
     expect(errors).toEqual([]);
   });
 });
@@ -72,12 +72,12 @@ test('khí tức: gọn thì rồng chỉ lên lúc ra chiêu hợp, tắt thì 
     `(() => { const T = window.T; T.game.foes = []; for (let i = 0; i < 3; i++) T.spawnFoe('truc', T.game.p.x + 50 + i * 20, T.game.p.y + i * 14); T.game.foes.forEach((e) => { e.hp = e.max = 1e7; e.at = 0; e.born = 0; e.aggro = true; }); T.game.p.invulnT = 1e9; T.game.p.mp = 100; })()`,
   );
   await page.keyboard.press('j');
-  await page.waitForTimeout(700);
+  await playFor(page, 700);
   await page.screenshot({ path: info.outputPath('gon-danh-thuong.png'), clip: { x: 340, y: 160, width: 600, height: 480 } });
   await page.evaluate(
     `(() => { const p = window.T.game.p; p.lastSkill = 'kiem_h'; window.T.game.casts = (window.T.game.casts || 0) + 1; })()`,
   );
-  await page.waitForTimeout(450);
+  await playFor(page, 450);
   await page.screenshot({ path: info.outputPath('gon-chieu-hop.png'), clip: { x: 340, y: 160, width: 600, height: 480 } });
   expect(errors).toEqual([]);
 });
@@ -94,7 +94,7 @@ for (const s of SCREENS) {
       await expect(page.locator('#sachTen')).toHaveText('Đồ giám yêu thú');
       await page.locator('[data-arg="soi_dau_dan"]').click();
       await expect(page.locator('#sachPhai')).toContainText('Chuyện bên lề');
-      await page.waitForTimeout(300);
+      await playFor(page, 300);
       await page.screenshot({ path: info.outputPath('do-giam.png') });
       expect(await bookLayout(page)).toEqual(GOOD_LAYOUT);
       await page.locator('[data-arg="u_hon"]').click();
@@ -102,7 +102,7 @@ for (const s of SCREENS) {
       await page.locator('[data-do="land"][data-arg="dao"]').click();
       await expect(page.locator('.d-the .son')).toHaveText('Hải Châu');
       await page.locator('[data-arg="cot_kinh"]').click();
-      await page.waitForTimeout(200);
+      await playFor(page, 200);
       await page.screenshot({ path: info.outputPath('do-giam-trum.png') });
       expect(await bookLayout(page)).toEqual(GOOD_LAYOUT);
       expect(errors).toEqual([]);

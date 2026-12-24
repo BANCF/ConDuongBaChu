@@ -1,7 +1,7 @@
 // Bài kiểm trình duyệt T03: cổng lên Vấn Kiếp Đài, bảng ngưng tụ, cảnh sét giáng, bảng trượt và bảng lên cảnh giới, bốn cỡ màn hình.
 import { expect, test, type Page } from '@playwright/test';
 import { EXP_NEED } from '../../../src/data/tu-vi';
-import { SCREENS, fullSave, openWorld } from './chung';
+import { SCREENS, fullSave, openWorld, playFor, SLOW } from './chung';
 
 const FULL = EXP_NEED[0][3];
 
@@ -16,7 +16,7 @@ async function toDai(page: Page, reg = 'tuyet') {
   await page.evaluate((z) => (window as any).T.enterZone(z, 'ra'), `vk_${reg}`);
   await page.waitForFunction(() => (window as any).T.world.zone.kiep && !(window as any).T.game.travel?.loading);
   // nghe lời dẫn rồi bỏ qua
-  await page.waitForFunction(() => !!(window as any).T.game.talk, undefined, { timeout: 15000 });
+  await page.waitForFunction(() => !!(window as any).T.game.talk, undefined, { timeout: 15000 * SLOW });
 }
 const skipTalk = async (page: Page) => {
   await page.locator('#bThoaiBo').click();
@@ -37,8 +37,9 @@ const center = (page: Page) =>
 
 /** Bảng nằm trọn trong màn, chữ từ 13px, nút từ 44px */
 async function goodPanel(page: Page) {
-  await expect(page.locator('#kiepDlg')).toBeVisible();
-  await page.waitForTimeout(150);
+  // bảng kết quả hiện sau mấy giây tính theo đồng hồ game
+  await expect(page.locator('#kiepDlg')).toBeVisible({ timeout: 20000 * SLOW });
+  await playFor(page, 150);
   const bad = await page.evaluate(() => {
     const out: string[] = [];
     const box = document.querySelector('#kiepHop')!;
@@ -65,7 +66,7 @@ for (const s of SCREENS) {
     test.use({ viewport: { width: s.width, height: s.height }, hasTouch: s.touch, isMobile: s.touch });
 
     test('ngưng tụ, né sét, lên Trúc Cơ', async ({ page }, info) => {
-      test.setTimeout(150000);
+      test.setTimeout(150000 * SLOW);
       page.setDefaultTimeout(20000);
       const shot = (n: string) => page.screenshot({ path: info.outputPath(`${n}.png`) });
       const errors = await openWorld(page, fullSave());
@@ -74,7 +75,7 @@ for (const s of SCREENS) {
       await skipTalk(page);
       await center(page);
       await expect(page.locator('#bTalk')).toContainText('Ngưng tụ');
-      await page.waitForTimeout(900);
+      await playFor(page, 900);
       await shot('2-dai');
       await page.locator('#bTalk').click();
       await goodPanel(page);
@@ -83,18 +84,21 @@ for (const s of SCREENS) {
       // ép thành công, ngưng tụ xong thì sét kéo tới
       await page.evaluate(() => ((window as any).r0 = Math.random));
       await page.getByRole('button', { name: 'Ngưng tụ', exact: true }).last().click();
-      await page.waitForTimeout(1200);
+      await playFor(page, 1200);
       await shot('4-ngung-tu');
       await page.evaluate(() => (Math.random = () => 0.01));
       await page.waitForFunction(() => ['mo', 'danh'].includes((window as any).T.game.kiep?.phase), undefined, {
-        timeout: 20000,
+        timeout: 20000 * SLOW,
       });
       await page.evaluate(() => (Math.random = (window as any).r0));
       await expect(page.locator('#secretBar')).toContainText('Đợt 1 / 3');
-      await page.waitForFunction(() => (window as any).T.game.dangerZones.length >= 3, undefined, { timeout: 20000 });
-      await page.waitForTimeout(350);
+      await page.waitForFunction(() => (window as any).T.game.dangerZones.length >= 3, undefined, { timeout: 20000 * SLOW });
+      await playFor(page, 350);
       await shot('5-vong-do');
-      await page.waitForFunction(() => (window as any).T.game.kiep.flash > 0.3, undefined, { timeout: 20000, polling: 'raf' });
+      await page.waitForFunction(() => (window as any).T.game.kiep.flash > 0.3, undefined, {
+        timeout: 20000 * SLOW,
+        polling: 'raf',
+      });
       await shot('6-set-danh');
       // tua nhanh tới đợt cuối, giữ sinh lực
       await page.evaluate(() => {
@@ -110,7 +114,7 @@ for (const s of SCREENS) {
         }
         T.setRunning(true);
       });
-      await page.waitForTimeout(500);
+      await playFor(page, 500);
       await shot('7-dot-cuoi');
       await page.evaluate(() => {
         const T = (window as any).T;
@@ -121,7 +125,7 @@ for (const s of SCREENS) {
         }
         T.setRunning(true);
       });
-      await page.waitForTimeout(500);
+      await playFor(page, 500);
       await shot('8-qua-kiep');
       await goodPanel(page);
       await expect(page.locator('#kiepTen')).toContainText('Trúc Cơ');
@@ -129,7 +133,7 @@ for (const s of SCREENS) {
       expect(await page.evaluate(() => [(window as any).T.prog.realm, (window as any).T.prog.stage])).toEqual([2, 1]);
       await page.locator('#kiepNut button').last().click();
       await page.waitForFunction(() => (window as any).T.world.zone.id == 'bt_thon');
-      await page.waitForTimeout(900);
+      await playFor(page, 900);
       await shot('10-ve-thon');
       expect(errors).toEqual([]);
     });
@@ -147,7 +151,7 @@ test('trượt ngưng tụ: bảng ghi rõ mất gì, Esc thì ở lại đài',
   await goodPanel(page);
   await page.getByRole('button', { name: 'Ngưng tụ', exact: true }).last().click();
   await page.evaluate(() => (Math.random = () => 0.999));
-  await page.waitForFunction(() => (window as any).T.game.kiep?.phase == 'truot', undefined, { timeout: 20000 });
+  await page.waitForFunction(() => (window as any).T.game.kiep?.phase == 'truot', undefined, { timeout: 20000 * SLOW });
   await goodPanel(page);
   await expect(page.locator('#kiepNoi')).toContainText('90%');
   await page.screenshot({ path: info.outputPath('truot.png') });
@@ -178,7 +182,7 @@ test('cổng lên đài ở bốn thôn', async ({ page }, info) => {
       },
       [FULL, x, y],
     );
-    await page.waitForTimeout(1600);
+    await playFor(page, 1600);
     await page.screenshot({ path: info.outputPath(`cong-${z}.png`) });
   }
   expect(errors).toEqual([]);

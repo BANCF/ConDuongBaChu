@@ -1,7 +1,7 @@
 // Bài kiểm trình duyệt T29, T30, T31: trang Vũ kỹ (L) và Công pháp (P), thay chiêu, vận công pháp,
 // ô chiêu khóa và lĩnh ngộ ở nhân vật mới, chỉ dẫn, bảng tin, bảng chiêu trên hàng nút, bốn cỡ màn.
 import { expect, test } from '@playwright/test';
-import { bookLayout, fullSave, GOOD_LAYOUT, openWorld, richSave, SCREENS, T } from './chung';
+import { bookLayout, fullSave, GOOD_LAYOUT, openWorld, richSave, SCREENS, T, playFor } from './chung';
 
 /** Nhân vật vừa nhận kiếm ở thảo nguyên: thuần thục 22, chưa lĩnh ngộ chiêu nào ngoài chiêu Khởi */
 const newHero = () =>
@@ -131,11 +131,11 @@ for (const s of SCREENS) {
       if (s.portrait) await page.locator('#bMenu').tap();
       await page.locator('#bArts').click();
       await expect(page.locator('#sachTen')).toHaveText('Vũ kỹ');
-      await page.waitForTimeout(250);
+      await playFor(page, 250);
       expect(await bookLayout(page)).toEqual(GOOD_LAYOUT);
       await page.screenshot({ path: info.outputPath('vu-ky.png') });
       await page.locator('#sachThe [data-page="cp"]').click();
-      await page.waitForTimeout(150);
+      await playFor(page, 150);
       expect(await bookLayout(page)).toEqual(GOOD_LAYOUT);
       await page.screenshot({ path: info.outputPath('cong-phap.png') });
       expect(errors).toEqual([]);

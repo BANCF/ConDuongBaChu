@@ -113,6 +113,10 @@ export function pressTalk() {
   if (!game?.talk) {
     return;
   }
+  // máy chậm: bấm hai lần trong một khung thì câu mới chưa kịp hiện, dựng nó trước để không câu nào bị nhảy qua
+  if (line !== game.talk.lines[game.talk.i]) {
+    drawTalk();
+  }
   if (!typed()) {
     from = -1e9;
     drawTalk();

@@ -1,6 +1,6 @@
 // Bài kiểm hình T20 đợt 1: ba mức khung hình, bản đồ nhỏ mới, bản đồ lớn, cảm ứng, hiệu năng và ảnh xem thử.
 import { expect, test, type Page } from '@playwright/test';
-import { playHero, seedHero } from './chung';
+import { playHero, seedHero, playFor, SLOW } from './chung';
 
 async function openBangThienWorld(page: Page, touch = false) {
   const errors: string[] = [];
@@ -64,10 +64,10 @@ async function waitZoneReady(page: Page, zoneId: string, settleMs = 260, require
       );
     },
     { id: zoneId, needMap: requireMap },
-    { timeout: timeoutMs },
+    { timeout: timeoutMs * SLOW },
   );
   if (settleMs > 0) {
-    await page.waitForTimeout(settleMs);
+    await playFor(page, settleMs);
   }
 }
 
@@ -207,7 +207,7 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
   const sideBox = await page.locator('#bigMapSide').boundingBox();
   await page.mouse.move(sideBox!.x + sideBox!.width / 2, sideBox!.y + sideBox!.height / 2);
   await page.mouse.wheel(0, 240);
-  await page.waitForTimeout(100);
+  await playFor(page, 100);
   expect(await page.evaluate(() => (window as any).T.info().zoom)).toBe(2);
   await page.keyboard.press('KeyM');
   await expect(page.locator('#bigMap')).toBeHidden();
@@ -238,7 +238,7 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
 
   // Kiểm Bạch Hổ Nhai (cỡ mới 1100x900 = 2144x1792) ở 1920x1080 mức xa: zoom 1 vừa khít không lộ mép
   await page.evaluate(() => (window as any).T.setZoomLevel('xa'));
-  await page.waitForTimeout(150);
+  await playFor(page, 150);
   const nhaiXa = await expectNoBgEdgeExposed(page, '1920 bt_nhai xa');
   expect(nhaiXa.zoom).toBe(1);
 
@@ -251,15 +251,15 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
     T.game.p.x = 1290;
     T.game.p.y = 990;
   });
-  await page.waitForTimeout(300);
+  await playFor(page, 300);
   await expectNoBgEdgeExposed(page, '1920 bt_thon xa bottom-right');
 
   // Đổi khung hình bằng phím '=' -> Vừa (2) rồi '=' -> Gần (3), kiểm lăn chuột nhanh nhiều phát (vuốt bàn di) chỉ đổi 1 mức trong 200ms
   await page.keyboard.press('Equal');
-  await page.waitForTimeout(120);
+  await playFor(page, 120);
   expect(await page.evaluate(() => (window as any).T.info().zoom)).toBe(2);
   await page.keyboard.press('Equal');
-  await page.waitForTimeout(120);
+  await playFor(page, 120);
   expect(await page.evaluate(() => (window as any).T.info().zoom)).toBe(3);
 
   await page.mouse.move(960, 540);
@@ -273,9 +273,9 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
   });
   expect(zoomAfterBurst, 'vuốt nhanh nhiều phát chỉ đổi 1 mức (3 -> 2)').toBe(2);
   // Sau 250ms, lăn lên trên khung game -> về lại 3 (Gần)
-  await page.waitForTimeout(250);
+  await playFor(page, 250);
   await page.mouse.wheel(0, -180);
-  await page.waitForTimeout(120);
+  await playFor(page, 120);
   expect(await page.evaluate(() => (window as any).T.info().zoom)).toBe(3);
 
   await expectMapCanvasFontsAtLeast13(page, '1920x1080');
@@ -286,13 +286,13 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
   const pauseBox = await page.locator('#ov > div').boundingBox();
   await page.mouse.move(pauseBox!.x + pauseBox!.width / 2, pauseBox!.y + pauseBox!.height / 2);
   await page.mouse.wheel(0, 200);
-  await page.waitForTimeout(100);
+  await playFor(page, 100);
   expect(await page.evaluate(() => (window as any).T.info().zoom)).toBe(3);
   await page.locator('#zoomRow [data-zoom="xa"]').click();
-  await page.waitForTimeout(120);
+  await playFor(page, 120);
   expect(await page.evaluate(() => (window as any).T.info().zoom)).toBe(1);
   await page.locator('#zoomRow [data-zoom="gan"]').click();
-  await page.waitForTimeout(120);
+  await playFor(page, 120);
   expect(await page.evaluate(() => (window as any).T.info().zoom)).toBe(3);
 
   // Tải lại trang vẫn nhớ mức 'gan' (khác mặc định 'vua'), và bản lưu nhân vật không chứa trường khung hình
@@ -318,10 +318,10 @@ test('1280x800: chấm bản đồ nhỏ/lớn đúng vị trí < 3px (kèm NPC/
   const opts1280 = await page.evaluate(() => (window as any).T.info().zoomOptions.map((o: any) => o.zoom));
   expect(opts1280).toEqual([2, 1]);
   await page.keyboard.press('Minus');
-  await page.waitForTimeout(120);
+  await playFor(page, 120);
   expect((await expectNoBgEdgeExposed(page, '1280 bt_thon xa')).zoom).toBe(1);
   await page.keyboard.press('Equal');
-  await page.waitForTimeout(120);
+  await playFor(page, 120);
   expect((await expectNoBgEdgeExposed(page, '1280 bt_thon vua')).zoom).toBe(2);
 
   // Cỡ bản đồ nhỏ ở 1280x800 là 190x150
@@ -342,7 +342,7 @@ test('1280x800: chấm bản đồ nhỏ/lớn đúng vị trí < 3px (kèm NPC/
     T.game.p.x = 640;
     T.game.p.y = 555;
   });
-  await page.waitForTimeout(200);
+  await playFor(page, 200);
 
   // Kiểm tọa độ hiển thị dưới bản đồ nhỏ
   await expect(page.locator('#minimapCoord')).toHaveText(`${Math.round(640 / 8)}, ${Math.round(555 / 8)}`);
@@ -411,7 +411,7 @@ test('1280x800: chấm bản đồ nhỏ/lớn đúng vị trí < 3px (kèm NPC/
   const beforeX = await page.evaluate(() => (window as any).T.game.p.x);
   await page.keyboard.down('KeyD');
   try {
-    await page.waitForFunction((x0) => (window as any).T.game.p.x - x0 > 10, beforeX, { timeout: 6000 });
+    await page.waitForFunction((x0) => (window as any).T.game.p.x - x0 > 10, beforeX, { timeout: 6000 * SLOW });
   } finally {
     await page.keyboard.up('KeyD');
   }
@@ -465,7 +465,7 @@ test('1280x800: chấm bản đồ nhỏ/lớn đúng vị trí < 3px (kèm NPC/
 
   // Phím M KHÔNG chạy khi ở mode train
   await page.evaluate(() => (window as any).T.startMode('train'));
-  await page.waitForTimeout(200);
+  await playFor(page, 200);
   await page.keyboard.press('KeyM');
   await expect(page.locator('#bigMap')).toBeHidden();
 
@@ -569,7 +569,7 @@ test.describe('dien-thoai-doc 390x844 dpr 3: khung hình mức xa ở Bạch H�
     await page.locator('#bPause').tap();
     await expect(page.locator('#ov')).toBeVisible();
     await page.locator('#zoomRow [data-zoom="xa"]').tap();
-    await page.waitForTimeout(120);
+    await playFor(page, 120);
     expect((await expectNoBgEdgeExposed(page, '390x844 dpr3 bt_thon xa')).zoom).toBe(2);
     await page.getByRole('button', { name: 'Chơi tiếp' }).tap();
     await expect(page.locator('#ov')).toBeHidden();

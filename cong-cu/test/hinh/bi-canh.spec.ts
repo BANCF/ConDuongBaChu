@@ -1,6 +1,6 @@
 // Bài kiểm trình duyệt T28: Bí Cảnh Môn ở Tuyết Nguyên, vào Băng Tinh Quật, dòng trạng thái, đợt quái, ba cỡ màn hình.
 import { expect, test, type Page } from '@playwright/test';
-import { fullSave, playHero, seedHero } from './chung';
+import { fullSave, playHero, seedHero, playFor, SLOW } from './chung';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false },
@@ -25,7 +25,7 @@ async function openWorld(page: Page) {
 async function goZone(page: Page, zone: string, gate: string) {
   await page.evaluate(([z, g]) => (window as any).T.enterZone(z, g), [zone, gate]);
   await page.waitForFunction((z) => (window as any).T.world.zone.id === z && !(window as any).T.game.travel?.loading, zone);
-  await page.waitForTimeout(300);
+  await playFor(page, 300);
 }
 
 const overlaps = (page: Page, selector: string) =>
@@ -62,12 +62,12 @@ for (const s of SCREENS) {
       const bar = page.locator('#secretBar');
       await expect(bar).toBeVisible();
       await expect(bar).toContainText('Băng Tinh Quật');
-      await expect(bar).toContainText('Đợt 1 / 3', { timeout: 4000 });
+      await expect(bar).toContainText('Đợt 1 / 3', { timeout: 4000 * SLOW });
       const r = (await bar.boundingBox())!;
       expect(r.x).toBeGreaterThanOrEqual(0);
       expect(r.x + r.width).toBeLessThanOrEqual(s.width);
       expect(await overlaps(page, '#secretBar, #top button, #bars, #minimapBox, .sk')).toEqual([]);
-      await page.waitForTimeout(800);
+      await playFor(page, 800);
       await page.screenshot({ path: info.outputPath('bi-canh-dot-1.png') });
       expect(errors).toEqual([]);
     });
@@ -88,7 +88,7 @@ test.describe('sáu bí cảnh', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
   for (const b of PLACES) {
     test(`${b.name}: vào được, luật riêng hiện ra, trùm ra sân`, async ({ page }, info) => {
-      test.setTimeout(90000);
+      test.setTimeout(90000 * SLOW);
       const errors = await openWorld(page);
       await page.evaluate((k) => {
         const p = (window as any).T.prog;
@@ -103,11 +103,11 @@ test.describe('sáu bí cảnh', () => {
         const T = (window as any).T;
         setInterval(() => (T.game.p.hp = T.game.p.max), 60);
       });
-      await page.waitForTimeout(5200);
+      await playFor(page, 5200);
       await page.screenshot({ path: info.outputPath(`${b.id}-luat.png`) });
       if (b.id === 'bc_huyet_nguyet') {
         await page.evaluate(() => ((window as any).T.secretRun().t = 40));
-        await page.waitForTimeout(6000);
+        await playFor(page, 6000);
         await page.screenshot({ path: info.outputPath(`${b.id}-trang.png`) });
         expect(errors).toEqual([]);
         return;
@@ -128,7 +128,7 @@ test.describe('sáu bí cảnh', () => {
           return false;
         },
         undefined,
-        { timeout: 45000, polling: 250 },
+        { timeout: 45000 * SLOW, polling: 250 },
       );
       await page.evaluate(() => {
         const T = (window as any).T;
@@ -137,7 +137,7 @@ test.describe('sáu bí cảnh', () => {
         T.game.p.y = e.y + 92;
       });
       for (const n of [1, 2, 3]) {
-        await page.waitForTimeout(2600);
+        await playFor(page, 2600);
         await page.screenshot({ path: info.outputPath(`${b.id}-trum-${n}.png`) });
       }
       await expect(bar).toHaveClass(/trum/);

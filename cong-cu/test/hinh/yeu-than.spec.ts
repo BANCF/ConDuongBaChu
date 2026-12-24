@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { SKILLS } from '../../../src/data/skills';
 import { YEU_THAN } from '../../../src/data/yeu-than';
 import { VFX_TONE } from '../../../src/data/vfx';
-import { bookLayout, GOOD_LAYOUT, openWorld, richSave, SCREENS } from './chung';
+import { bookLayout, GOOD_LAYOUT, openWorld, richSave, SCREENS, playFor } from './chung';
 
 /** trùng VFX_MAX trong src/combat/vfx.ts */
 const VFX_MAX = 72;
@@ -33,7 +33,7 @@ test.describe('chiêu yêu thân T19', () => {
         let shown = 0;
         let toned = 0;
         for (const t of [180, 260, 320]) {
-          await page.waitForTimeout(t);
+          await playFor(page, t);
           const v = await page.evaluate(() =>
             (window as any).T.scene.children.list
               .filter((o: any) => o.visible && o.type == 'Image')
@@ -67,7 +67,7 @@ test.describe('chiêu yêu thân T19', () => {
             T.game.p.mp = 100;
             T.castNow('yeu', { x: 0, y: 0, r: 0, none: 1 });
           });
-          await page.waitForTimeout(500);
+          await playFor(page, 500);
           const pads = page.locator('.sk[data-k]');
           await expect(pads).toHaveCount(4);
           expect(await pads.evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.k))).toEqual(YEU_THAN.ho.sk);
@@ -77,7 +77,7 @@ test.describe('chiêu yêu thân T19', () => {
           await expect(pads.nth(3)).toContainText('Trúc Cơ');
           await page.screenshot({ path: info.outputPath('hoa-hinh.png') });
           await page.evaluate(() => ((window as any).T.game.p.form = 0.01));
-          await page.waitForTimeout(300);
+          await playFor(page, 300);
           expect(await pads.first().getAttribute('data-k')).toBe('kiem_k');
         }
         await page.keyboard.press('KeyL');

@@ -1,7 +1,7 @@
 // Bài kiểm trình duyệt T23: hiệu ứng chiêu tô theo linh căn, chế độ Gọn, giới hạn số hình, nút cài đặt. Ảnh ở test-results/.
 import { expect, test, type Page } from '@playwright/test';
 import { VFX_TONE } from '../../../src/data/vfx';
-import { fullSave, playHero, seedHero } from './chung';
+import { fullSave, playHero, seedHero, playFor } from './chung';
 
 async function openFight(page: Page) {
   const errors: string[] = [];
@@ -70,7 +70,7 @@ test.describe('hiệu ứng chiêu T23', () => {
       const errors = await openFight(page);
       await arrange(page, w, root);
       await cast(page, 1);
-      await page.waitForTimeout(250);
+      await playFor(page, 250);
       const shown = await vfxShown(page);
       const circles = shown.filter((q) => q[0] == 'phu_van').map((q) => q[1]);
       expect(circles).toContain(hex(COLOR[root[0]]));
@@ -84,11 +84,13 @@ test.describe('hiệu ứng chiêu T23', () => {
     const errors = await openFight(page);
     const sample = async (lite: boolean) => {
       await arrange(page, 'cung', ['thuy', 'bang'], lite);
+      // vẽ lại vài khung cho hình của lượt trước mất hẳn rồi mới đếm
+      await playFor(page, 100);
       let most = 0;
       let circles = 0;
       for (let i = 0; i < 12; i++) {
         await cast(page, i % 4);
-        await page.waitForTimeout(150);
+        await playFor(page, 150);
         const shown = await vfxShown(page);
         most = Math.max(most, shown.length);
         circles += shown.filter((q) => q[0] == 'phu_van').length;

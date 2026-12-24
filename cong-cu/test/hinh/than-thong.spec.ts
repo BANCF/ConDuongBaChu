@@ -1,6 +1,6 @@
 // T33 (docs/39): mọi thần thông và vũ kỹ mới vẽ được trên máy thật, chụp lại để xem; mua sách rồi lắp vào là dùng được.
 import { expect, test, type Page } from '@playwright/test';
-import { fullSave, openWorld } from './chung';
+import { fullSave, openWorld, playFor, SLOW } from './chung';
 import { ARTS } from '../../../src/data/cong-phap';
 import { SKILLS } from '../../../src/data/skills';
 
@@ -42,7 +42,7 @@ async function field(page: Page) {
     T.game.p.x = 560;
     T.game.p.y = 470;
   });
-  await page.waitForTimeout(1500);
+  await playFor(page, 1500);
 }
 
 /** Đẩy n bước rồi chụp vùng quanh nhân vật */
@@ -50,7 +50,7 @@ async function snap(page: Page, steps: number, path: string) {
   await page.evaluate((n) => {
     for (let i = 0; i < n; i++) (window as any).T.stepGame(1 / 60);
   }, steps);
-  await page.waitForTimeout(120);
+  await playFor(page, 120);
   const at = (await T(page, 'T.toScreen(T.game.p.x, T.game.p.y)')) as { x: number; y: number };
   await page.screenshot({ path, clip: { x: Math.max(0, at.x - 230), y: Math.max(0, at.y - 230), width: 640, height: 400 } });
 }
@@ -59,7 +59,7 @@ test.describe('thần thông và vũ kỹ mới', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
   test('mọi thần thông đều vẽ được, có ô báo hồi trên màn chơi', async ({ page }, info) => {
-    test.setTimeout(150_000);
+    test.setTimeout(150_000 * SLOW);
     const errors = await openWorld(page);
     await field(page);
     const ids = (await T(page, 'Object.keys(T.POWERS)')) as string[];
@@ -123,24 +123,24 @@ test.describe('thần thông và vũ kỹ mới', () => {
     });
     await page.locator('.s-ke [data-tip="cp:than_loi"]').click();
     await expect(page.locator('.s-xem')).toContainText('Thần thông: Thần Lôi Thiên Phạt');
-    await page.waitForTimeout(300);
+    await playFor(page, 300);
     await page.screenshot({ path: info.outputPath('tang-kinh-cong-phap.png') });
     await page.locator('[data-do="ke"][data-arg="book"]').click();
     await page.locator('.s-ke [data-tip="sk:kiem_tran"]').click();
-    await page.waitForTimeout(300);
+    await playFor(page, 300);
     await page.screenshot({ path: info.outputPath('tang-kinh-vu-ky.png') });
     await page.locator('[data-do="chep"]').click();
     await expect(page.locator('[data-do="chep"]')).toHaveText('Đã học');
     await page.evaluate(() => (window as any).T.closeBook());
     await expect(page.locator('#goal')).toContainText('Lưỡng Nghi Kiếm Trận');
     await page.keyboard.press('KeyL');
-    await page.waitForTimeout(300);
+    await playFor(page, 300);
     await page.screenshot({ path: info.outputPath('vu-ky.png') });
     await page.dragAndDrop('.s-ke [data-tip="chieu:kiem_tran"]', '.s-chieu [data-drop="noi:0"]');
     await expect(page.locator('#s1 span')).toHaveText('Lưỡng Nghi Kiếm Trận');
     await page.keyboard.press('Escape');
     await page.keyboard.down('Digit2');
-    await page.waitForTimeout(400);
+    await playFor(page, 400);
     await page.keyboard.up('Digit2');
     await expect.poll(() => T(page, 'T.prog.skillXp.kiem_tran !== undefined || T.game.p.cd.kiem_tran > 0')).toBe(true);
     expect(errors).toEqual([]);
@@ -155,11 +155,11 @@ test.describe('thần thông và vũ kỹ mới', () => {
     });
     await page.locator('.s-ke [data-tip="cp:cuu_han"]').click();
     await expect(page.locator('.s-day .son')).toHaveText('Cần tới Trúc Cơ');
-    await page.waitForTimeout(300);
+    await playFor(page, 300);
     await page.screenshot({ path: info.outputPath('huyen-can-truc-co.png') });
     await page.locator('.s-ke [data-tip="cp:kim_o"]').click();
     await expect(page.locator('.s-day .son')).toHaveText('Bán ở Hoàng Sa');
-    await page.waitForTimeout(300);
+    await playFor(page, 300);
     await page.screenshot({ path: info.outputPath('huyen-noi-khac.png') });
     await page.evaluate(() => ((window as any).T.prog.realm = 2));
     await page.locator('.s-ke [data-tip="cp:cuu_han"]').click();

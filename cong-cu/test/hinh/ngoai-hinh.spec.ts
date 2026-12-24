@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { BODIES } from '../../../src/data/ngoai-hinh';
 import { SAVE_VERSION } from '../../../src/save/schema';
-import { finishMaking, openWorld, richSave, SCREENS, T } from './chung';
+import { finishMaking, openWorld, richSave, SCREENS, T, playFor } from './chung';
 
 const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('lkk.o1') || 'null'));
 
@@ -69,7 +69,7 @@ for (const s of SCREENS) {
       expect(made.version).toBe(SAVE_VERSION);
       expect(made.build.look).toEqual({ sex: 'nu', body: 'nu_tuong', hair: 5, cloth: 4, skin: 1 });
       expect(made.build.beast).toBe('xa');
-      await page.waitForTimeout(400);
+      await playFor(page, 400);
       await page.screenshot({ path: info.outputPath('vao-game.png') });
       await page.reload();
       await page.waitForSelector('#saves:not([hidden])');
@@ -96,7 +96,7 @@ test.describe('ngoại hình trong game', () => {
         phapBao: g('tui_can_khon'),
       });
     });
-    await page.waitForTimeout(150);
+    await playFor(page, 150);
     const worn = await frameHash(page, 'h/1/0/0');
     expect(worn).not.toBe(bare);
     await page.keyboard.press('KeyC');
@@ -108,7 +108,7 @@ test.describe('ngoại hình trong game', () => {
     await page.locator('[data-tc="mac"][data-v="tat"]').scrollIntoViewIfNeeded();
     await page.locator('[data-tc="mac"][data-v="tat"]').click();
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(150);
+    await playFor(page, 150);
     expect(await frameHash(page, 'h/1/0/0')).toBe(bare);
     await page.keyboard.press('KeyC');
     expect(await page.locator('.s-hinh').getAttribute('src')).not.toBe(src);
@@ -123,13 +123,13 @@ test.describe('ngoại hình trong game', () => {
         [body, b.sex],
       );
       await page.keyboard.down('KeyD');
-      await page.waitForTimeout(180);
+      await playFor(page, 180);
       await page.keyboard.up('KeyD');
       await page.keyboard.press('KeyJ');
-      await page.waitForTimeout(90);
+      await playFor(page, 90);
       await page.screenshot({ path: info.outputPath(`${body}.png`), clip: { x: 480, y: 240, width: 320, height: 300 } });
       await page.evaluate(() => ((window as any).T.game.p.flash = 0.1));
-      await page.waitForTimeout(60);
+      await playFor(page, 60);
     }
     for (const beast of ['ho_ly', 'ho', 'xa']) {
       await page.evaluate((q) => {
@@ -137,7 +137,7 @@ test.describe('ngoại hình trong game', () => {
         Object.assign(T.build, { org: 'yeu', beast: q });
         T.game.p.form = 5;
       }, beast);
-      await page.waitForTimeout(120);
+      await playFor(page, 120);
       const seen = await page.evaluate(() =>
         (window as any).T.scene.children.list.filter((o: any) => o.visible).map((o: any) => o.frame?.name),
       );

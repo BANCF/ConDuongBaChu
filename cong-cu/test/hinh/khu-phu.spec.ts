@@ -1,6 +1,6 @@
 // Bài kiểm trình duyệt T24 đợt 0: Hàn Vụ Lâm có sương mù, cổng bắc Tuyết Nguyên, bí cảnh Tuyết Vực Kiếm Trủng, ba cỡ màn hình.
 import { expect, test, type Page } from '@playwright/test';
-import { fullSave, playHero, seedHero } from './chung';
+import { fullSave, playHero, seedHero, playFor, SLOW } from './chung';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false },
@@ -25,7 +25,7 @@ async function openWorld(page: Page) {
 async function goZone(page: Page, zone: string, gate: string) {
   await page.evaluate(([z, g]) => (window as any).T.enterZone(z, g), [zone, gate]);
   await page.waitForFunction((z) => (window as any).T.world.zone.id === z && !(window as any).T.game.travel?.loading, zone);
-  await page.waitForTimeout(400);
+  await playFor(page, 400);
 }
 
 for (const s of SCREENS) {
@@ -39,7 +39,7 @@ for (const s of SCREENS) {
       await page.screenshot({ path: info.outputPath('tuyet-nguyen-cong-bac.png') });
       await goZone(page, 'bt_lam', 'nam');
       expect(await page.evaluate(() => (window as any).T.world.zone.name)).toBe('Hàn Vụ Lâm');
-      await page.waitForTimeout(600);
+      await playFor(page, 600);
       expect(await page.evaluate(() => (window as any).T.fogOn)).toBe(true);
       await page.screenshot({ path: info.outputPath('han-vu-lam.png') });
       // đứng giữa rừng gần bãi cáo cho thấy quái và cây trong sương
@@ -48,7 +48,7 @@ for (const s of SCREENS) {
         p.x = 430;
         p.y = 600;
       });
-      await page.waitForTimeout(900);
+      await playFor(page, 900);
       await page.screenshot({ path: info.outputPath('han-vu-lam-rung.png') });
       await page.evaluate(() => {
         const p = (window as any).T.prog;
@@ -61,7 +61,7 @@ for (const s of SCREENS) {
       expect(await page.evaluate(() => (window as any).T.fogOn)).toBe(false);
       const bar = page.locator('#secretBar');
       await expect(bar).toContainText('Tuyết Vực Kiếm Trủng');
-      await expect(bar).toContainText('Kiếm bia 0 / 4', { timeout: 4000 });
+      await expect(bar).toContainText('Kiếm bia 0 / 4', { timeout: 4000 * SLOW });
       // máy test vẽ bằng GPU giả lập nên game chạy chậm: tự đẩy 2,5 giây game cho bia dựng xong
       await page.evaluate(() => {
         const T = (window as any).T;
@@ -71,7 +71,7 @@ for (const s of SCREENS) {
         for (let i = 0; i < 150; i++) T.stepGame(1 / 60);
       });
       expect(await page.evaluate(() => (window as any).T.game.foes.filter((e: any) => e.loai === 'kiem_bia').length)).toBe(4);
-      await page.waitForTimeout(800);
+      await playFor(page, 800);
       await page.screenshot({ path: info.outputPath('kiem-trung-bia.png') });
       expect(errors).toEqual([]);
     });

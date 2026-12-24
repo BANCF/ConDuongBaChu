@@ -1,6 +1,6 @@
 // Mở game thật trong trình duyệt: không lỗi, không tràn, nút không đè. Ảnh chụp nằm ở test-results/.
 import { expect, test, type Page } from '@playwright/test';
-import { finishMaking } from './chung';
+import { finishMaking, playFor } from './chung';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false },
@@ -63,7 +63,7 @@ for (const s of SCREENS) {
         const box = await b.boundingBox();
         if (box) expect(box.height, await b.innerText()).toBeGreaterThanOrEqual(44);
       }
-      await page.waitForTimeout(1200);
+      await playFor(page, 1200);
       await page.screenshot({ path: info.outputPath('tao-nhan-vat.png') });
       expect(errors).toEqual([]);
     });
@@ -80,11 +80,11 @@ for (const s of SCREENS) {
         T.seedSeals(T.build.wp[0], 4);
         T.castSlot(1);
       });
-      await page.waitForTimeout(700);
+      await playFor(page, 700);
       await expect(page.locator('.sk')).toHaveCount(11);
       // bắt đầu chạm để giao diện cảm ứng bật lên
       if (s.touch) await page.touchscreen.tap(60, s.height / 2);
-      await page.waitForTimeout(300);
+      await playFor(page, 300);
       expect(await overlaps(page, '.sk .ic, #top button, #bWho')).toEqual([]);
       expect(await outside(page, '.sk, #top button, #bars')).toEqual([]);
       await page.screenshot({ path: info.outputPath('trong-tran.png') });
@@ -108,7 +108,7 @@ for (const s of SCREENS) {
             T.seedSeals(T.build.wp[0], 4);
             T.castSlot(j);
           }, i);
-          await page.waitForTimeout(350);
+          await playFor(page, 350);
         }
       }
       expect(errors).toEqual([]);

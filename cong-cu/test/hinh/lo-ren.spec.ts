@@ -1,6 +1,6 @@
 // Bài kiểm trình duyệt T31, T32: Lò rèn, Tàng Kinh Các và Đa Bảo Các, mở bằng phím E cạnh người giữ.
 import { expect, test, type Page } from '@playwright/test';
-import { bookLayout, GOOD_LAYOUT, openWorld, richSave, SCREENS, T } from './chung';
+import { bookLayout, GOOD_LAYOUT, openWorld, richSave, SCREENS, T, playFor } from './chung';
 
 const stand = async (page: Page, id: string) => {
   await page.evaluate((k) => {
@@ -61,7 +61,7 @@ test.describe('lò rèn và Tàng Kinh Các trên máy tính', () => {
     await expect(page.locator('[data-do="menh"]')).toHaveText('Bấm lần nữa để đổi');
     expect(await T(page, '[T.prog.gear.eq.wp.bm, T.prog.gear.bag[0].bm ?? -1]')).toEqual([900, -1]);
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(400);
+    await playFor(page, 400);
     await page.screenshot({ path: info.outputPath('khi-linh.png') });
     expect(errors).toEqual([]);
   });
@@ -187,7 +187,7 @@ for (const s of SCREENS) {
           T.closeBook();
           T.openBook(p);
         }, id);
-        await page.waitForTimeout(250);
+        await playFor(page, 250);
         expect(await bookLayout(page), id).toEqual(GOOD_LAYOUT);
         await page.screenshot({ path: info.outputPath(`${file}.png`) });
       }
@@ -200,7 +200,7 @@ for (const s of SCREENS) {
         T.openBook('ren');
       });
       await page.locator('[data-do="viec"][data-arg="menh"]').click();
-      await page.waitForTimeout(250);
+      await playFor(page, 250);
       expect(await bookLayout(page), 'bản mệnh').toEqual(GOOD_LAYOUT);
       await page.screenshot({ path: info.outputPath('ban-menh.png') });
       await page.evaluate(() => {
@@ -212,7 +212,7 @@ for (const s of SCREENS) {
       await page.locator('[data-do="the"][data-arg="mua"]').click();
       for (const q of ['vk', 'tb', 'quy', 'dan', 'nl']) {
         await page.locator(`[data-do="quay"][data-arg="${q}"]`).click();
-        await page.waitForTimeout(120);
+        await playFor(page, 120);
         expect(await bookLayout(page), `quầy ${q}`).toEqual(GOOD_LAYOUT);
         await page.screenshot({ path: info.outputPath(`quay-${q}.png`) });
       }

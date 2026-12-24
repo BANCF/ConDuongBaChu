@@ -3,7 +3,9 @@ import { defineConfig } from '@playwright/test';
 // Lần đầu trên máy mới: npx playwright install chromium
 export default defineConfig({
   testDir: 'cong-cu/test/hinh',
-  timeout: 90000,
+  // máy trên GitHub không có card hình, vẽ rất chậm
+  timeout: process.env.CI ? 270000 : 90000,
+  expect: { timeout: process.env.CI ? 20000 : 5000 },
   workers: 1,
   // trên GitHub: ghi tên bài hỏng và lý do ra trang lượt chạy, xem được không cần tải nhật ký
   reporter: process.env.CI ? [['list'], ['github']] : [['list']],

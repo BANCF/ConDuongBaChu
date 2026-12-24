@@ -1,6 +1,6 @@
 // Đường đi của người chơi mới: đặt tên, tạo, tay không, tới thợ rèn đánh thử rồi nhận vũ khí, vào lại không đổi được gì.
 import { expect, test, type Page } from '@playwright/test';
-import { finishMaking, playHero } from './chung';
+import { finishMaking, playHero, SLOW } from './chung';
 import { REGIONS } from '../../../src/data/regions';
 import { SAVE_VERSION } from '../../../src/save/schema';
 
@@ -135,7 +135,7 @@ for (const s of SCREENS) {
 
       // về lại thì bảng tự mở, nhận kiếm là ghi luôn
       await talk.click();
-      await expect(page.locator('#smithDlg')).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('#smithDlg')).toBeVisible({ timeout: 15000 * SLOW });
       await page.locator('#w-kiem').click();
       await page.locator('#bSmithTake').click();
       await page.locator('#saveDlg').getByRole('button', { name: 'Nhận món này' }).click();
