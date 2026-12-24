@@ -1467,6 +1467,15 @@
     width: 72px;
     height: 72px;
   }
+  /* nút mua bán, rèn luôn nằm ở đáy trang, nội dung cuộn phía sau */
+  .s-day.giua {
+    position: sticky;
+    bottom: -10px;
+    z-index: 2;
+    margin-inline: -6px;
+    padding: 12px 0 8px;
+    background: linear-gradient(rgba(221, 200, 156, 0), #ddc89c 12px);
+  }
 }
 
 /* ---- màn hẹp, cầm dọc: hai trang xếp chồng, cả cuốn cuộn dọc ---- */
