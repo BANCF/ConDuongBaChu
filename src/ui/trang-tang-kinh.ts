@@ -2,7 +2,7 @@
 import { artFitsRoot } from '../core/cong-phap';
 import { artShelf, bookShelf, buy, canBuy, type ShopItem } from '../core/cua-hang';
 import { prog } from '../core/progress';
-import { gradeColor, gradeName, phamOf } from '../core/pham-cap';
+import { capOf, gradeColor, gradeName, phamOf } from '../core/pham-cap';
 import { build } from '../core/state';
 import { world } from '../core/world';
 import { pct1, statName } from '../core/trang-bi';
@@ -43,6 +43,8 @@ const cur = (): ShopItem | undefined => {
   const open = l.filter((q) => !q.owned && q.price !== null);
   return l.find((q) => q.id == picked) ?? open.find((q) => q.type == 'art' && artFitsRoot(q.id)) ?? open[0] ?? l[0];
 };
+/** Sách Hoàng cấp trả bằng linh thạch cùng phẩm; Huyền cấp trở lên thì tách ra bốn phẩm cho gọn số */
+const coinOf = (g: number) => (capOf(g) ? undefined : phamOf(g));
 /** Tên gọn của đại lục: Băng Thiên, U Nguyên, Hoàng Sa, Hải Châu */
 const landName = (r: RegionId) => REGIONS[r].dl.replace(/ (Đại Lục|Đại lục)$/, '');
 const nameOf = (i: ShopItem) => (i.type == 'art' ? ARTS[i.id].n : SKILLS[i.id].n);
@@ -89,7 +91,7 @@ function left(): string {
           ? 'Cần tới Trúc Cơ'
           : prog.coin < i.price
             ? `Còn thiếu ${tien(i.price - prog.coin)}`
-            : `Chép với ${tien(i.price, phamOf(g))}`;
+            : `Chép với ${tien(i.price, coinOf(g))}`;
   return `${say}<div class="s-xem" style="--c:${gradeColor(g)}"><div class="s-bia">${art(coverOf(i), 4)}${isArt ? '' : `<img class="s-hinhChieu" alt="" src="${skillSrc(i.id)}" width="80" height="80">`}</div><b>${esc(nameOf(i))}</b><p class="s-pham">${gradeName(g)}${
     d?.el ? ` · hệ ${ELEMENTS[d.el].n}` : ''
   }</p><p>${esc(d ? d.d : SKILLS[i.id].d)}</p>${isArt ? powerHtml(i.id) : ''}${rowsHtml(rows)}<p class="s-ghi">${esc(!i.owned && i.price === null && d ? `Lấy ở: ${d.src}` : fit)}</p></div><div class="s-day giua"><button type="button" class="s-nut son" data-do="chep" data-arg="${i.id}"${
@@ -118,7 +120,7 @@ function right(): string {
             ? 'Không bán'
             : i.xa
               ? `Ở ${landName(i.xa)}`
-              : tien(i.price, phamOf(gOf(i)), prog.coin < i.price ? 'thieu' : ''),
+              : tien(i.price, coinOf(gOf(i)), prog.coin < i.price ? 'thieu' : ''),
       }),
     ),
     tab == 'art' ? 4 : 3,

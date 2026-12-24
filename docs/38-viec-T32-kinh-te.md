@@ -145,3 +145,5 @@ Thầy giao: vũ khí mới chỉ có rèn, chưa có chỗ mua; Đa Bảo Các 
 | Tụ Linh Đan | Tu vi từ yêu thú tăng 20%, 10 phút | 120 |
 
 Bản lưu version 9: `dan` số viên đang có, `danT` giây còn ngấm, `quay` lượt hàng hiện tại. `luat/quay-quy.test.ts` giữ các luật: không vòng nào mua rồi bán, phân giải hay tinh luyện mà có lời; túi đầy thì không mua được; tải lại trang hàng quý vẫn y nguyên.
+
+**Sách Huyền cấp trở lên (T36, 24/12/2026):** không nhân `GIA_CAP` như trang bị mà có bảng riêng `GIA_SACH_HUYEN` (3.000, 7.500, 18.000, 45.000), mỗi cấp cao hơn nữa nhân `GIA_SACH_BAC` = 8. Lý do: nhân 4 thì quyển Sơ phẩm Huyền cấp chỉ 320, rẻ hơn Trung phẩm Hoàng cấp.

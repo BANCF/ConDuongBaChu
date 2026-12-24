@@ -547,11 +547,11 @@ export const HUYEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
           if (g !== f) {
             boltFx(f, g, c);
           }
-          burstFx(f.x, f.y - BODY_Y, 15, 'loi');
+          burstFx(f.x, f.y - BODY_Y, 9, 'loi', 0.6);
           hurt(f, v / 3, 'loi', { stun: 0.12 });
         });
         if (n == 0) {
-          pillarFx(e.x, e.y, 'loi', 1.25);
+          pillarFx(e.x, e.y, 'loi', 0.9);
           shakeScreen(5);
         }
         playSound('magic_hit', 1.2 + n * 0.15, 0.35);
@@ -564,7 +564,7 @@ export const HUYEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
         const k = env(this.t, 0.8, 9, 5);
         gfx.ring(0, c, e.x, e.y, 56 * k, 38 * k, 2, 0.7 * k);
         gfx.ring(0, '#ffffff', e.x, e.y, 40 * k, 27 * k, 1, 0.5 * k);
-        gfx.light(e.x, e.y, 110, c, 0.7 * k);
+        gfx.light(e.x, e.y, 80, c, 0.2 * k);
       },
     });
   },

@@ -116,3 +116,44 @@ Thầy giao ngày 24/12/2026: công pháp và vũ kỹ sau này còn phải mở
 - **Mỗi đại lục có sách riêng** chỉ mua hoặc rơi ở đó, để người chơi có lý do sang đại lục khác.
 - Điều kiện như T33: quyển nào cũng có thần thông hoặc chiêu nhìn thấy được, có bài luật, có ảnh chụp trong game, sát thương nằm trong khung của mục 4.
 - Giá lấy từ `GIA_GOC.sach` nhân `GIA_CAP` theo cấp. Tên ghi vào [09](09-noi-dung-truyen.md).
+
+## 8. Huyền cấp (T36, đã làm 24/12/2026)
+
+Mười hai công pháp, mười hai vũ kỹ. Mỗi đại lục giữ riêng ba quyển mỗi loại, kệ nơi khác chỉ bày cho biết bán ở đâu. Người Trúc Cơ mới chép được. Không rơi từ tinh anh hay rương.
+
+| Công pháp | Bán ở | Phẩm | Hệ | Thần thông | Ra lúc | Tác dụng (tầng 1, chủ tu) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Cửu Hàn Phong Nguyệt Kinh | Băng Thiên | Sơ | Băng | Cửu Hàn Phong Lộ | Tung chiêu, hồi 5 giây | Tung chiêu thì mặt đất đóng băng thành một đường dài, trụ băng trồi lên gây 320% công và làm chậm. |
+| Thái Bạch Kim Tinh Điển | Băng Thiên | Trung | Kim | Vạn Nhận Triều Tâm | Ra đòn kết, hồi 4,5 giây | Đòn kết gọi chín thanh kim nhận vây quái thành vòng rồi cùng đâm vào giữa, gây 270% công. |
+| Thái Hư Ngự Kiếm Chân Giải | Băng Thiên | Thượng | Chung | Thái Hư Kiếm Luân | Tự vận chuyển, hồi 4 giây | Có quái gần thì cứ 4 giây, vầng kiếm lớn quay hai vòng quanh người, gây 260% công. |
+| Thanh Đế Trường Sinh Điển | U Nguyên | Sơ | Mộc | Thanh Đế Linh Thụ | Bị đánh trúng, hồi 9 giây | Bị đánh thì linh thụ mọc lên, thành khiên, hồi sinh lực và trói quái gần gốc, gây 280% công. |
+| Cửu Thiên Cương Phong Quyết | U Nguyên | Trung | Phong | Cương Phong Long Quyển | Lướt né, hồi 5 giây | Lướt né để lại một cơn lốc đuổi theo quái, hút chúng vào giữa, gây 400% công. |
+| Dạ Du Nhiếp Phách Kinh | U Nguyên | Thượng | Chung | Bách Quỷ Dạ Hành | Hạ quái, hồi 1,2 giây | Hạ quái thì cổng u hồn mở ra, năm hồn hỏa bay đi tìm quái khác, mỗi hồn nửa của 170% công. |
+| Địa Tâm Viêm Long Kinh | Hoàng Sa | Sơ | Hỏa | Viêm Long Xuất Địa | Ra đòn thường thứ 7 | Cứ bảy đòn thường, rồng lửa cuộn từ đất lên ngay dưới quái, gây 110% công và thiêu đốt. |
+| Vạn Nhạc Trấn Ma Công | Hoàng Sa | Trung | Thổ | Vạn Nhạc Trấn Thân | Bị đánh trúng, hồi 9 giây | Bị đánh thì năm ngọn núi nhô lên quanh người thành khiên rồi sập ra ngoài, gây 380% công và choáng. |
+| Đại Nhật Kim Ô Chân Kinh | Hoàng Sa | Thượng | Hỏa | Kim Ô Tuần Thiên | Tự vận chuyển, hồi 4,5 giây | Kim Ô cõng mặt trời bay qua đầu, lần lượt rọi lửa xuống ba quái gần, mỗi con 125% công. |
+| Nguyệt Triều Huyền Công | Hải Châu | Sơ | Thủy | Hải Thượng Minh Nguyệt | Tung chiêu, hồi 6 giây | Tung chiêu thì trăng mọc sau lưng, ba lớp triều tràn tới trước, đủ ba lớp gây 150% công. |
+| Tử Tiêu Ngự Lôi Chân Quyết | Hải Châu | Trung | Lôi | Tử Tiêu Lôi Võng | Bạo kích, hồi 3,5 giây | Bạo kích thì lưới sét giăng giữa năm quái gần nhau, chớp ba nhịp, mỗi con chịu 200% công. |
+| Bắc Minh Côn Bằng Kinh | Hải Châu | Thượng | Phong | Côn Bằng Phù Dao | Tung chiêu, hồi 7 giây | Tung chiêu thì bóng Côn Bằng sải cánh quét một dải dài trước mặt, gây 440% công và hất quái đi. |
+
+| Vũ kỹ | Vũ khí | Bán ở | Phẩm | Hồi (giây) | Linh lực | Tác dụng |
+| --- | --- | --- | --- | --- | --- | --- |
+| Hoành Giang Kiếm Khí | Kiếm | Băng Thiên | Sơ | 8 | 28 | Kiếm khí nằm ngang như dòng sông, ba lớp nối nhau tràn tới, lớp cuối đẩy bật quái. |
+| Thiên Hà Kiếm Lạc | Kiếm | Hải Châu | Trung | 10 | 36 | Dải ngân hà vắt ngang trời, kiếm từ đó đổ xuống thành dòng rồi nổ ở giữa bầy. |
+| Phần Sơn Đoạn Nhạc | Đao | Hoàng Sa | Sơ | 8,5 | 30 | Bóng đao khổng lồ chém xuống, đất nứt thành rãnh dài rồi rãnh nổ thêm lần nữa. |
+| Huyết Nguyệt Luân Vũ | Đao | U Nguyên | Trung | 9,5 | 34 | Ba vầng đao luân quay quanh người, nở ra rồi khép lại, trúng quái thì hút sinh lực. |
+| Kinh Lôi Cửu Thiểm | Thương | Hải Châu | Sơ | 8,5 | 30 | Mũi thương hóa chớp đâm chín lần, mỗi lần một con, kết bằng một tiếng nổ lớn. |
+| Thiên Trụ Phá Vân Thương | Thương | Hoàng Sa | Trung | 10 | 36 | Ném thương lên trời, tám ngọn thương cắm thành vòng rồi trụ thương khổng lồ rơi vào giữa. |
+| Hổ Khiếu Sơn Hà | Quyền | Băng Thiên | Sơ | 8,5 | 30 | Bóng hổ hiện ra gầm ba tiếng, sóng âm quét trước mặt làm quái choáng và văng lùi. |
+| Toái Tinh Băng Quyền | Quyền | U Nguyên | Trung | 9,5 | 34 | Sáu quyền đục sáu hố trên đất, quyền cuối làm mọi hố cùng nổ. |
+| Phù Tang Nhật Tiễn | Cung | Hoàng Sa | Sơ | 8,5 | 30 | Mũi tên cõng vầng dương cày thẳng qua bầy quái rồi chìm xuống nổ ở cuối đường. |
+| Mãn Thiên Tinh Vũ | Cung | U Nguyên | Trung | 10 | 36 | Chòm sao hiện trên trời, tên sao rơi kín một vùng rồi một cột sáng đánh xuống. |
+| Thương Hải Cuồng Lan | Trượng | Hải Châu | Sơ | 8,5 | 30 | Ba lớp sóng lớn dâng lên trước mặt rồi đổ xuống, lớp sau cao hơn lớp trước. |
+| Tinh La Kỳ Bàn | Trượng | Băng Thiên | Trung | 10 | 38 | Bàn cờ hiện dưới đất, quân đen quân trắng rơi thành thế rồi cả bàn cùng nổ. |
+
+- Giá: `GIA_SACH_HUYEN`, 3.000 tới 45.000 linh thạch hạ phẩm theo phẩm; cấp trên nữa nhân 8. Quyển kém nhất vẫn đắt hơn Thượng phẩm Hoàng cấp.
+- Thuần thục cần có: Sơ phẩm Đại thành, Trung và Thượng phẩm Viên mãn (`SACH_TIER`).
+- Số đo: Huyền Sơ phẩm thêm 9% tới 18% sát thương khi cày một bầy, Trung phẩm 12% tới 19%, Thượng phẩm 25% tới 27%. Vũ kỹ Huyền cấp mỗi giây hồi bằng 1,2 tới 1,9 lần trung bình ba chiêu nối sẵn có, không quá 1,6 lần chiêu mạnh nhất.
+- Bìa sách Huyền cấp màu đêm, vành trăng và sao bạc; trúc giản vũ kỹ Huyền cấp bằng ngọc đêm. Tự vẽ ở `ve_do.py`.
+- Hình và tác dụng ở `src/skills/than-thong-huyen.ts`, `sach-huyen-can.ts`, `sach-huyen-xa.ts`. Tên 12 công pháp, 12 thần thông, 12 vũ kỹ đều Tự đặt.
+- Còn để sau: Huyền cấp Cực phẩm (rơi từ trùm cảnh giới Trúc Cơ), Địa cấp.

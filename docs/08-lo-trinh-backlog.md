@@ -36,7 +36,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T33 | 23 công pháp đều có thần thông nhìn thấy được; 11 công pháp và 16 vũ kỹ mới bán ở Tàng Kinh Các | T32 | [39](39-viec-T33-than-thong.md) | Chờ duyệt |
 | T34 | Đa Bảo Các mua và bán mọi thứ: thêm vũ khí, trang bị, đan dược, sách; vũ khí mua được, không chỉ rèn và nhặt (thầy giao 24/12/2026) | T32 | [38](38-viec-T32-kinh-te.md) mục 10 | Xong |
 | T35 | Mở rộng thế giới lần hai: mỗi đại lục nhiều hơn 5 khu, thế giới hoành tráng (thầy giao 24/12/2026) | T24 | [32](32-mo-rong-the-gioi.md) mục "Lần mở rộng thứ hai" | Chưa làm |
-| T36 | Thêm công pháp, vũ kỹ: nhiều quyển hơn, có cấp Huyền trở lên, quyển nào cũng có hiệu ứng đầy đủ (thầy giao 24/12/2026) | T33 | [39](39-viec-T33-than-thong.md) mục 7 | Chưa làm |
+| T36 | Thêm công pháp, vũ kỹ: nhiều quyển hơn, có cấp Huyền trở lên, quyển nào cũng có hiệu ứng đầy đủ (thầy giao 24/12/2026) | T33 | [39](39-viec-T33-than-thong.md) mục 8 | Chờ duyệt: 12 công pháp, 12 vũ kỹ Huyền cấp, mỗi đại lục bán riêng một phần |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |
