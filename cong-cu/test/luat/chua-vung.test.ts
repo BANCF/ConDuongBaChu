@@ -60,10 +60,10 @@ describe('chúa vùng', () => {
         for (const z of game.dangerZones ?? []) kinds.add(z.kind);
         run(1 / 60);
         // đất còn cháy sau đòn là địa hình, vẽ rõ trên nền, không tính là đòn đánh
-        if (p.hp < p.max - 0.01 && !game.trap) {
+        if (p.hp < p.max - 0.01) {
           hits++;
           most = Math.max(most, (p.max - p.hp) / p.max);
-          expect(warned, 'mất máu mà không có vùng đỏ').toBeGreaterThan(0);
+          if (!game.trap) expect(warned, 'mất máu mà không có vùng đỏ').toBeGreaterThan(0);
         }
         // đứng yên một chỗ, không để bị đẩy
         e.hp = Math.max(e.hp, e.max * 0.4);
