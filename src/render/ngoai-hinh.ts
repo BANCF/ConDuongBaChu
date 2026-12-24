@@ -1,6 +1,10 @@
 // Ghép hình nhân vật từ thân, màu đã chọn và đồ đang mặc (T13, docs/29). Hàm thuần trên mảng điểm ảnh, không gọi Phaser hay trình duyệt.
-import { BODIES, LINING, PIXEL_GROUP, WEAR, type PixelGroup } from '../data/ngoai-hinh';
+import { BODIES, LINING, PIXEL_GROUP, WEAR, type PixelGroup, type WearDef } from '../data/ngoai-hinh';
+import { NGOAI_TRANG } from '../data/ngoai-trang';
 import type { BodyId, Look } from '../types';
+
+/** Cách mặc của một món lên người: khóa là trường look của trang bị, hoặc mã ngoại trang (T42) */
+export const wearDef = (k: string): WearDef | undefined => WEAR[k] ?? NGOAI_TRANG[k]?.mac;
 
 /** Khung nhân vật trong game: 104x108, chân đứng ở (52, 84). Thân 64x64 đặt ở (20, 24). */
 export const CW = 104;
@@ -29,7 +33,8 @@ export interface BodySheet {
     BodyId,
     { n: number; mau: Record<string, string[]>; tay: Record<string, Grip[][]>; dau: ([number, number] | null)[][] }
   >;
-  do: Record<string, [number, number, number, number]>;
+  /** x, y, rộng, cao; món đeo lưng có thêm số dòng từ mép trên tới điểm vai */
+  do: Record<string, number[]>;
 }
 
 /** Kiểu cầm: tay không hoặc một loại vũ khí kèm tên hình trong hinh/than/do.png */
@@ -231,7 +236,7 @@ export class HeroMaker {
   /** Hình một món trong do.png */
   item(name: string): Pix | null {
     const a = this.sheet.do[name];
-    return a ? cut(this.items, ...a) : null;
+    return a ? cut(this.items, a[0], a[1], a[2], a[3]) : null;
   }
 
   private turned(art: string, deg: number, sc: number): Pix | null {
@@ -288,7 +293,7 @@ export class HeroMaker {
       const r = ramp(cols, ids.length);
       ids.forEach((k, n) => (t[at + k] = r[n]));
     };
-    const worn = o.wear.flatMap((w) => Object.entries(WEAR[w]?.mau ?? {}) as [PixelGroup, string[]][]);
+    const worn = o.wear.flatMap((w) => Object.entries(wearDef(w)?.mau ?? {}) as [PixelGroup, string[]][]);
     if (o.look.cloth || worn.some(([g]) => g == 'ao')) {
       dye('lot', LINING);
     }
@@ -330,10 +335,17 @@ export class HeroMaker {
     const back = i < 5 || (i > 8 && i < 12);
     // khung đánh gốc của hiệp khách đã vẽ sẵn thanh kiếm đầu tiên trong tay
     const drawn = kind == 'kiem0' && !back;
+    // nhìn trước và nhìn ngang thì món đeo lưng nằm sau người, nhìn từ sau thì đè lên lưng (T42)
+    if (r < 2) {
+      this.drawBack(o, r, i, col, out);
+    }
     drawArm(false);
     this.drawBody(o, r, col, out);
     if (back) {
       drawArm(true);
+    }
+    if (r == 2) {
+      this.drawBack(o, r, i, col, out);
     }
     this.drawWorn(o, r, col, out, i > 11);
     if (!back && !drawn) {
@@ -346,7 +358,7 @@ export class HeroMaker {
     const img = this.body(o.look.body);
     const t = this.lut(o);
     const half = (img.h / 2) * img.w;
-    const ring = o.wear.map((w) => WEAR[w]?.vong).find(Boolean);
+    const ring = o.wear.map((w) => wearDef(w)?.vong).find(Boolean);
     const hand: number[] = [];
     for (let y = 0; y < B; y++) {
       for (let x = 0; x < B; x++) {
@@ -385,6 +397,22 @@ export class HeroMaker {
     }
   }
 
+  /** Món đeo sau lưng: đứng yên thì khép, chạy hay ra đòn thì xòe; nằm ngã thì bỏ */
+  private drawBack(o: Outfit, r: number, i: number, col: number, out: Pix, over = '') {
+    const d = o.wear.map(wearDef).find((w) => w?.cho == 'lung');
+    const head = d && i < 12 && this.sheet.dang[o.look.body].dau[r][col];
+    if (!head) {
+      return;
+    }
+    const open = i > 0 && i < 10 ? 'x' : '';
+    const name = [`${d.do}/${r}${open}${over}`, `${d.do}/${r}${over}`].find((k) => this.sheet.do[k]);
+    const im = name && this.item(name);
+    if (im) {
+      // chạy thì cánh nhấp nhô theo bước
+      lay(out, im, DX + head[0] - im.w / 2, DY + head[1] + 16 - this.sheet.do[name][4] + (open && i < 5 ? i % 2 : 0));
+    }
+  }
+
   /** Vai giáp, đồ treo hông, mặt nạ, mũ */
   private drawWorn(o: Outfit, r: number, col: number, out: Pix, down: boolean) {
     const head = this.sheet.dang[o.look.body].dau[r][col];
@@ -392,6 +420,9 @@ export class HeroMaker {
       return;
     }
     const [hx, hy] = [DX + head[0], DY + head[1]];
+    if (!down) {
+      this.drawBack(o, r, 0, col, out, 't');
+    }
     const put = (name: string, x: number, y: number) => {
       const im = this.item(`${name}/${r}`) ?? this.item(`${name}/0`);
       if (im) {
@@ -399,7 +430,7 @@ export class HeroMaker {
       }
       return im;
     };
-    const at = (cho: string) => o.wear.map((w) => WEAR[w]).filter((d) => d?.cho == cho && d.do);
+    const at = (cho: string) => o.wear.map(wearDef).filter((d) => d?.cho == cho && d.do);
     if (!down) {
       for (const d of at('vai')) {
         put(d.do!, hx, hy + 20);
@@ -416,8 +447,11 @@ export class HeroMaker {
         continue;
       }
       const x0 = Math.round(hx - im.w / 2);
-      const y0 = hy + d.y! - im.h;
-      this.trimHair(o, r, col, out, im, x0, y0);
+      // đầu trọc không có búi tóc nên trán nằm cao hơn, đồ cài phải nhích lên theo
+      const y0 = hy + d.y! - im.h - (d.cai && !hasHair(o.look.body) ? 4 : 0);
+      if (!d.cai) {
+        this.trimHair(o, r, col, out, im, x0, y0);
+      }
       lay(out, im, x0, y0);
     }
   }

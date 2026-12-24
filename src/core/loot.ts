@@ -40,6 +40,8 @@ import { noteMonKill } from './tong-mon';
 import { gainMastery } from './vu-ky';
 import { currentRegion } from './world';
 import { firePowers } from '../skills/than-thong';
+import { dropLe } from './le-hoi';
+import { noteDay } from './nhat-khoa';
 
 /** Đã báo "đan điền đầy" cho lần đầy này chưa */
 let fullNoticed = false;
@@ -66,7 +68,11 @@ export function onFoeKilled(e: Foe) {
   onKillPassive();
   firePowers('ha', { e, x: e.x, y: e.y });
   countForStock();
+  noteDay('ha');
   const k = killInfoOf(e);
+  if (k.cls != 'thuong') {
+    noteDay('tinhAnh');
+  }
   // công pháp tăng tu vi từ quái (T29)
   const exp = killExp(k, { org: build.org, roots: build.root.length }) * (game.p.expMul ?? 1);
   // thuần thục vũ khí đang cầm: thường 1, tinh anh 3, trùm 10, theo độ chênh như tu vi (T29)
@@ -116,6 +122,9 @@ export function onFoeKilled(e: Foe) {
   }
   // linh thạch, trang bị, nguyên liệu rèn (T31), tạp vật (T32): gieo sau cùng để không đổi thứ tự các lần gieo cũ
   dropLoot(e.x, e.y, cls, k.realm, diffRow(kyDiff(k)).drop, [e.loai ?? '', `${currentRegion()}.${e.k}`]);
+  if (exp > 0) {
+    dropLe(e, cls);
+  }
   noteKill(e);
   noteBeastKill(e);
   noteMonKill(e);

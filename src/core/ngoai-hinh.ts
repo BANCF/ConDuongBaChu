@@ -3,6 +3,8 @@ import { GEAR, type GearSlot } from '../data/trang-bi';
 import { BEASTS, WEAPON_ART, WEAR } from '../data/ngoai-hinh';
 import type { Hold, Outfit } from '../render/ngoai-hinh';
 import type { BeastId, Build, WeaponId } from '../types';
+import type { NtSlot } from '../data/ngoai-trang';
+import { shownNt } from './ngoai-trang';
 import { prog, type GearItem } from './progress';
 import { build } from './state';
 import { opts, type WearLevel } from './tuy-chon';
@@ -36,8 +38,25 @@ export function outfitOf(b: Build, eq: Worn, show: WearLevel = 'du'): Outfit {
   };
 }
 
-/** Bộ hình của nhân vật đang chơi, theo mức hiện đồ trong Cài đặt */
-export const heroOutfit = (): Outfit => outfitOf(build, prog.gear.eq, opts.mac);
+/** Ngoại trang đè lên hình trang bị (T42): áo thay cả áo, đai, giày; đồ cài đầu thay mũ; món đeo lưng thêm vào */
+export function dressUp(o: Outfit, eq: Worn, nt: NtWorn): Outfit {
+  const off: GearSlot[] = [...(nt.ao ? (['ao', 'dai', 'giay'] as const) : []), ...(nt.dau ? (['mu'] as const) : [])];
+  const gone = off.map((s) => lookOf(eq[s]));
+  return {
+    ...o,
+    wear: [...o.wear.filter((w) => !gone.includes(w)), ...[nt.ao, nt.dau, nt.lung].filter((k): k is string => !!k)],
+  };
+}
+export type NtWorn = Partial<Record<NtSlot, string | null>>;
+
+/** Bộ hình của nhân vật đang chơi, theo mức hiện đồ trong Cài đặt và ngoại trang đang mặc. thu: mặc thử món chưa mua. */
+export const heroOutfit = (thu: NtWorn = {}): Outfit =>
+  dressUp(outfitOf(build, prog.gear.eq, opts.mac), prog.gear.eq, {
+    ao: shownNt('ao'),
+    dau: shownNt('dau'),
+    lung: shownNt('lung'),
+    ...thu,
+  });
 
 /** Bản thể khi hóa hình; nhân vật không phải Yêu tu mà hóa hình thì mượn linh hồ */
 export const heroBeast = (): BeastId => (build.beast && BEASTS[build.beast].mo ? build.beast : 'ho_ly');

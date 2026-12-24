@@ -16,6 +16,7 @@ import { prog, type GearItem, type ItemKind } from './progress';
 import { build } from './state';
 import { pushNews } from './tin';
 import { addGear, gearLabel } from './trang-bi';
+import { noteDay } from './nhat-khoa';
 
 /** Một loại hàng xếp chồng được: tạp vật 'tv:nanh.0', nguyên liệu 'nl:tinhThach.bang', đan dược 'dn:tu_linh' (T34) */
 export interface Ware {
@@ -183,6 +184,7 @@ export function sellWare(key: string, n: number): number {
     return 0;
   }
   put(key, -k);
+  noteDay('mua');
   const got = w.sell * k;
   prog.coin += got;
   pushNews(`Bán ${k} ${w.name.toLowerCase()}, được ${chuLinhThach(got)}`, LINH_THACH.c);
@@ -198,6 +200,7 @@ export function sellAllJunk(): number {
     return 0;
   }
   prog.junk = {};
+  noteDay('mua');
   prog.coin += got;
   pushNews(`Bán hết tạp vật, được ${chuLinhThach(got)}`, LINH_THACH.c);
   emit('progress');
@@ -223,6 +226,7 @@ export function sellGear(idx: number[]): number {
     sold.unshift({ i, price });
   }
   sold.splice(SOLD_KEEP);
+  noteDay('mua');
   const name = list.length == 1 ? gearLabel(prog.gear.bag[list[0]]) : `${list.length} món trang bị`;
   prog.gear.bag = prog.gear.bag.filter((_, k) => !list.includes(k));
   prog.coin += got;
@@ -258,6 +262,7 @@ export function buyWare(key: string, n: number): boolean {
   }
   prog.coin -= w.buy * n;
   put(key, n);
+  noteDay('mua');
   pushNews(`Mua ${n} ${w.name.toLowerCase()}`, w.c);
   emit('progress');
   return true;

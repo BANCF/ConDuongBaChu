@@ -263,6 +263,20 @@ function isPointValidForSpawn(x: number, y: number, zone: Zone, avoidHero: boole
   return true;
 }
 
+/** Một chỗ đi được cách tâm từ `gan` tới `xa`; dò mãi không ra thì null */
+export function freeSpot(at: Point, gan: number, xa: number, minSep = 0): Point | null {
+  const z = world.zone;
+  for (let i = 0; z && i < 24; i++) {
+    const a = rand(TAU);
+    const d = rand(gan, xa);
+    const q = { x: at.x + Math.cos(a) * d, y: at.y + Math.sin(a) * d };
+    if (isPointValidForSpawn(q.x, q.y, z, false, minSep)) {
+      return q;
+    }
+  }
+  return null;
+}
+
 /** Giây chờ giữa hai lần dò chỗ thả quái khi bãi đang có người đứng */
 const RESPAWN_RETRY_T = 0.5;
 

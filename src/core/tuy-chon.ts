@@ -79,6 +79,8 @@ export const ACTIONS: [string, string][] = [
   ['KeyT', 'Trang nhiệm vụ'],
   ['KeyU', 'Đồ giám yêu thú'],
   ['KeyO', 'Chuyện giang hồ'],
+  ['KeyN', 'Trang phúc lợi'],
+  ['KeyY', 'Tủ ngoại trang'],
 ];
 
 const IDS = new Set(ACTIONS.map(([id]) => id));

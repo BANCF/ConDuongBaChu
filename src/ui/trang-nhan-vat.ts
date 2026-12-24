@@ -118,6 +118,7 @@ export function wornTip(id: GearSlot): Tip | null {
 
 const heroSig = () => [
   prog.gear.eq,
+  prog.nt,
   build,
   heroName,
   Math.round(game.p.max),

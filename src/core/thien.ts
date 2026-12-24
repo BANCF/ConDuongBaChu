@@ -17,6 +17,8 @@ import { build, game } from './state';
 import { kiepRunning } from './thien-kiep';
 import { world } from './world';
 import { realmName } from './char-sheet';
+import { knThienMul } from './ky-ngo-lich';
+import { noteDay } from './nhat-khoa';
 
 /** Đang luyện mạch nào và còn bao lâu */
 interface Refining {
@@ -125,7 +127,7 @@ export function atLinhTuyen(): boolean {
 export function absorbRate(): number {
   const org = ORIGIN_RATE[build.org]?.thien ?? 1;
   // công pháp tăng tốc độ thiền (T29)
-  return (danDienCap() / THIEN_FULL_SEC) * org * (atLinhTuyen() ? LINH_TUYEN_MUL : 1) * (game.p.thienMul ?? 1);
+  return (danDienCap() / THIEN_FULL_SEC) * org * (atLinhTuyen() ? LINH_TUYEN_MUL : 1) * (game.p.thienMul ?? 1) * knThienMul();
 }
 
 /** Bấm "+" trên bảng nhân vật: bắt đầu luyện một tầng mạch này */
@@ -171,6 +173,9 @@ export function stepThien(dt: number) {
   if (wantsToAct()) {
     stopThien();
     return;
+  }
+  if (Math.floor(st.t + dt) > Math.floor(st.t)) {
+    noteDay('thien');
   }
   st.t += dt;
   const p = game.p;

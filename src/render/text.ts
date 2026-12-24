@@ -3,6 +3,7 @@ import { $ } from '../core/env';
 import { foeDisplayName, headHeight } from '../core/foes';
 import { foeClass, foeTag } from '../core/loot';
 import { clamp, dist } from '../core/math';
+import { heroTitle } from '../core/ngoai-trang';
 import { npcHere } from '../core/packs';
 import { game, heroName } from '../core/state';
 import { getZone, world } from '../core/world';
@@ -134,6 +135,10 @@ export function drawText() {
     // Đạo hiệu của mình: đứng sát ai thì nhường chỗ cho tên người đó
     if (heroName && !game.over) {
       drawName(heroName, game.p.x, game.p.y - 31, { color: '#ffffff', alpha: 0.92 });
+      const title = heroTitle();
+      if (title) {
+        drawName(title.n, game.p.x, game.p.y - 38, { color: title.c, size: 13, weight: 700, lift: 1 });
+      }
     }
     drawFoeNames();
     textCtx.globalAlpha = 1;

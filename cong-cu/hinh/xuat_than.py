@@ -308,14 +308,20 @@ def xuat():
         }
     from do_mac import SPR
 
-    spr = [(k, icon32(k)) for k in ICONS] + list(SPR.items())
-    W = sum(im.width for _, im in spr)
-    sh = Image.new("RGBA", (W, 32))
-    x = 0
-    for k, im in spr:
-        sh.paste(im, (x, 0))
-        out["do"][k] = [x, 0, im.width, im.height]
-        x += im.width
+    import ve_lung
+
+    # hàng trên là vũ khí và món nhỏ, hàng dưới là món đeo lưng (T42), kèm số dòng từ mép trên tới điểm vai
+    nho = {k: im for k, im in ve_lung.SPR.items() if k not in ve_lung.NEO}
+    spr = [(k, icon32(k)) for k in ICONS] + list(SPR.items()) + list(nho.items())
+    lung = [(k, ve_lung.SPR[k]) for k in ve_lung.NEO]
+    W = max(sum(im.width for _, im in l) for l in (spr, lung))
+    sh = Image.new("RGBA", (W, 32 + max(im.height for _, im in lung)))
+    for y, l in ((0, spr), (32, lung)):
+        x = 0
+        for k, im in l:
+            sh.paste(im, (x, y))
+            out["do"][k] = [x, y, im.width, im.height] + ([ve_lung.NEO[k]] if k in ve_lung.NEO else [])
+            x += im.width
     # điểm trong suốt cho về 0 hết, để bản đọc trong trình duyệt và trong bài kiểm giống nhau
     a = np.array(sh)
     a[a[..., 3] == 0] = 0

@@ -4,6 +4,11 @@ import { seedSeals } from '../combat/seals';
 import { fxLite, playVfx, setFxLite } from '../combat/vfx';
 import { secretRun } from '../core/bi-canh';
 import { emit } from '../core/events';
+import { fixNow, now } from '../core/gio';
+import { knRun, knZoneOf, luotAt } from '../core/ky-ngo-lich';
+import { ownNt, wearNt } from '../core/ngoai-trang';
+import { giveQua } from '../core/phuc-loi';
+import { killFoe } from '../core/damage';
 import { spawnFoe } from '../core/foes';
 import { keys } from '../core/input';
 import { enterZone } from '../core/packs';
@@ -53,6 +58,10 @@ import { getMinimapState } from '../ui/minimap';
 import { bookPage, closeBook, openBook } from '../ui/sach';
 
 export function expose() {
+  // bài kiểm mở trang kèm ?thu: giữ đồng hồ ở giờ không có kỳ ngộ, không có lễ, để lượt chạy nào cũng như nhau (T41)
+  if (new URLSearchParams(location.search).has('thu')) {
+    fixNow(new Date(2026, 10, 15, 10, 10).getTime());
+  }
   (window as any).T = {
     get game() {
       return game;
@@ -91,6 +100,15 @@ export function expose() {
     /** giữ yên giờ và trời: fixSky({ h: 22, n: 'mưa giông' }), null thì về đồng hồ thật */
     fixSky,
     skyNow,
+    /** giữ đồng hồ sự kiện ở một mốc, null thì chạy theo giờ máy */
+    fixNow,
+    now,
+    knRun,
+    knZoneOf,
+    luotAt,
+    ownNt,
+    wearNt,
+    giveQua,
     addLinhKhi,
     condense,
     kiepDeny,
@@ -148,6 +166,7 @@ export function expose() {
     talkNext,
     talkTo,
     spawnFoe,
+    killFoe,
     keys,
     getZoomLevel,
     getPreferredZoomLevel,

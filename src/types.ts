@@ -279,6 +279,8 @@ export interface Foe extends Point {
   holdY?: number;
   /** hệ số của bãi, nhân vào tu vi nhận được */
   scale?: number;
+  /** Thú Vương của kỳ ngộ: vẽ to gấp chừng này (T41) */
+  to?: number;
   /** mã bãi quái (chế độ world) */
   packId?: string;
   /** tâm bãi để tính bỏ cuộc và quay về (chế độ world) */
@@ -684,4 +686,36 @@ export interface AuraStyle {
   bit: 'spark' | 'leaf' | 'drop' | 'ember' | 'rock' | 'flake' | 'streak' | 'bolt';
   rise: number;
   drift: number;
+}
+
+/** Phúc lợi và sự kiện (T41, docs/47). Ngày ghi dạng 20261225, tháng dạng 202612. */
+export interface PhucLoi {
+  /** điểm danh: tháng nào, đã mấy lần, rương nào đã mở (bit), ngày điểm danh gần nhất */
+  thang: number;
+  lan: number;
+  ruong: number;
+  ngay: number;
+  /** đã nhận mấy phần của quà bảy ngày */
+  bay: number;
+  /** nhật khóa của ngày nào, việc tới đâu, rương nào đã mở (bit) */
+  khoa: number;
+  viec: Record<string, number>;
+  hop: number;
+  /** đã nhận quà lên cảnh giới tới kỳ thứ mấy */
+  ky: number;
+  /** kỳ ngộ: lượt vừa dự xong, số lần có Duyên Ngọc hôm nay, tổng số lần, số Thú Vương đã hạ */
+  kn: number;
+  knNgay: number;
+  knTong: number;
+  vuong: number;
+  ngoc: number;
+  /** lễ đang dự: mã lễ kèm ngày mở, vật còn và tổng đã gom, mốc đã nhận (bit), số lần đã đổi */
+  le: { id: string; co: number; tong: number; moc: number; doi: Record<string, number> } | null;
+}
+
+/** Tủ ngoại trang (T42): các món đã có, món đang mặc theo ô, ô đang ẩn */
+export interface TuNgoaiTrang {
+  co: string[];
+  mac: Record<string, string>;
+  an: string[];
 }

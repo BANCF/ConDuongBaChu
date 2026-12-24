@@ -37,6 +37,8 @@ export function drawFoe(e: Foe) {
     return;
   }
   const info = foeSpriteInfo(e);
+  // Thú Vương của kỳ ngộ to hơn đồng loại (T41)
+  const to = e.to ?? 1;
   // khung linh thú b/ có bốn dáng riêng, trùm bí cảnh mượn khung này thì theo dáng đang diễn (T28)
   const B0 = info.big;
   const beast = B0 && e.fightGen !== undefined;
@@ -75,15 +77,15 @@ export function drawFoe(e: Foe) {
   drawSprite('sh', e.x, e.y, {
     d: 20,
     a: 0.42 * born * mo,
-    s: info.shadowS,
-    sy: B0 ? info.shadowS * 0.85 : info.shadowS,
+    s: info.shadowS * to,
+    sy: (B0 ? info.shadowS * 0.85 : info.shadowS) * to,
   });
   const o: SpriteOptions = {
     fx: info.aim ? 0 : L,
     a: born * mo,
     z,
     lit: 1,
-    s: info.scale,
+    s: info.scale * to,
   };
   if (e.flash > 0.03) {
     // chớp sáng khi trúng đòn: làm sáng kiểu screen, giữ nét quái và tắt đèn động. Tô kín

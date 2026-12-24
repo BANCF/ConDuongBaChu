@@ -76,6 +76,10 @@ Hang, bí cảnh và Vấn Kiếp Đài không có trời. Số liệu ở `src/
 
 Xem chiêu của từng vũ khí: tên, mô tả, hệ, hồi chiêu, đã mở hay chưa, tầng thuần thục cần. Chỉ để đọc ở bản này.
 
+### 9. Phúc lợi, kỳ ngộ theo giờ, lễ hội, ngoại trang (T41, T42)
+
+Thầy giao ngày 25/12/2026 sau khi xem lại game tham khảo. Đã làm, chờ duyệt, xem [47](47-viec-T40-T41-T42-net-hon-phuc-loi-ngoai-trang.md). Điểm danh, việc hằng ngày, sự kiện theo giờ và lễ theo mùa đều chạy một mình được; lúc chơi mạng thì mọi người thấy cùng một lịch. Ngoại trang đổi bằng Duyên Ngọc kiếm khi chơi, không bán bằng tiền thật.
+
 ### Để dành cho lúc chơi mạng (O04 trở đi)
 
 Trò chuyện, tổ đội, đạo hữu, bang hội, bảng xếp hạng, sự kiện theo giờ (ví dụ yêu thú kéo đến đánh thôn vào giờ cố định cho cả máy chủ).

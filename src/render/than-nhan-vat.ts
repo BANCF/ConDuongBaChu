@@ -14,6 +14,7 @@ import {
   newPix,
   outfitKey,
   toPix,
+  wearDef,
   type Outfit,
   type Pix,
 } from './ngoai-hinh';
@@ -140,7 +141,9 @@ export function bust(o: Outfit, w = 22, h = 24): Portrait {
     if (!mk) {
       return NONE;
     }
-    const f = crisp(mk.frame(o, o.hold[0], 0, 0));
+    // ảnh thẻ chỉ lấy đầu và vai, món đeo lưng làm lệch khung nên bỏ ra
+    const bare = { ...o, wear: o.wear.filter((w) => wearDef(w)?.cho != 'lung') };
+    const f = crisp(mk.frame(bare, o.hold[0], 0, 0));
     const out = newPix(w, h);
     const [x, y, bw] = bounds(f);
     const src = cut(f, Math.max(0, Math.round(x + bw / 2 - w / 2)), Math.max(0, y - 1), w, h);

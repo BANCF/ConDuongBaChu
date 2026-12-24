@@ -92,9 +92,11 @@ export interface WearDef {
   mau?: Partial<Record<PixelGroup, string[]>>;
   /** món vẽ rời: tên trong hinh/than/do.png và chỗ đặt */
   do?: string;
-  cho?: 'dau' | 'vai' | 'hong' | 'mat';
+  cho?: 'dau' | 'vai' | 'hong' | 'mat' | 'lung';
   /** món đội: mép dưới của món cách đỉnh đầu mấy điểm ảnh */
   y?: number;
+  /** cài lên tóc, không phải mũ: để nguyên búi tóc bên dưới */
+  cai?: true;
   /** vòng quanh cổ tay: màu tối, màu sáng */
   vong?: [string, string];
 }

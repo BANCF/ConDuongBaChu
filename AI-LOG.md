@@ -55,3 +55,5 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 25/12/2026 | Claude Opus 5.6 | Sửa hàng thẻ sách bị ép dẹp trên điện thoại cầm dọc, thêm phép đo | chờ thầy Bằng |
 | 25/12/2026 | Claude Opus 5.6 | T39: 22 tông môn, gia tộc, phe phản diện để gia nhập; công pháp trấn phái và thần thông tự đặt, tên đã dò không trùng truyện | chờ thầy Bằng |
 | 25/12/2026 | Claude Opus 5.6 | T40: nhân vật nét hơn (dựng lại khung đứng, chấm mắt, viền tối), sửa bằng mã trên hình đã có | chờ thầy Bằng |
+| 25/12/2026 | Claude Opus 5.6 | T41: phúc lợi, kỳ ngộ theo giờ, lễ theo mùa; học cách sắp xếp của game khác, tên và lời tự viết, tên đã dò không trùng truyện | chờ thầy Bằng |
+| 25/12/2026 | Claude Opus 5.6 | T42: ngoại trang sáu ô, 38 món, hình vẽ bằng mã trong `cong-cu/hinh/` | chờ thầy Bằng |

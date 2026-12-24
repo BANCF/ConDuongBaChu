@@ -31,6 +31,8 @@ const BOOK_KEYS: Record<string, PageId> = {
   KeyT: 'viec',
   KeyU: 'giam',
   KeyO: 'gh',
+  KeyN: 'pl',
+  KeyY: 'nt',
 };
 
 const TAP_MS = 250;

@@ -5,6 +5,7 @@ import type { OriginId } from '../types';
 import { createTrove, starterTrove } from './hanh-trang';
 import { createQuests } from './nhiem-vu';
 import { createMon } from './tong-mon';
+import { phucLoiMoi, tuMoi } from '../core/so-phuc-loi';
 import { SAVE_VERSION, createDefaultProgress, createDefaultWorld, isRecord, validateSave, type SaveFile } from './schema';
 
 export type MigrateResult =
@@ -110,6 +111,12 @@ export const MIGRATORS: Record<number, Migrator> = {
     ...data,
     version: 13,
     progress: isRecord(data.progress) ? { ...data.progress, mon: createMon() } : data.progress,
+  }),
+  // Phúc lợi, sự kiện, ngoại trang từ bản 14 (T41, T42). Nhân vật cũ có sổ trống, quà các kỳ đã qua vẫn nhận được.
+  13: (data) => ({
+    ...data,
+    version: 14,
+    progress: isRecord(data.progress) ? { ...data.progress, pl: phucLoiMoi(), nt: tuMoi() } : data.progress,
   }),
 };
 

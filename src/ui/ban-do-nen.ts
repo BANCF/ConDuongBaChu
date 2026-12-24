@@ -1,5 +1,6 @@
 // Dựng ảnh nền thật thu nhỏ của khu (dùng chung cho bản đồ nhỏ và bản đồ lớn) và vẽ chấm theo chuẩn docs/30.
 import { ATLAS, IMAGES } from '../assets';
+import { knDots } from '../core/ky-ngo';
 import { checkGateNeed, npcHere } from '../core/packs';
 import { prog } from '../core/progress';
 import { game } from '../core/state';
@@ -506,7 +507,8 @@ export function drawMapDots(
   }
 
   // 6. Đánh dấu nhiệm vụ / mục tiêu (dấu ! xanh lá trên đầu chấm người)
-  const allMarkers = [...(game?.markers ?? []), ...(opts.extraMarkers ?? [])];
+  const live = game?.mode === 'world' && world.zone?.id === zone.id;
+  const allMarkers = [...(game?.markers ?? []), ...(live ? knDots() : []), ...(opts.extraMarkers ?? [])];
   for (const m of allMarkers) {
     const mx = tr.toX(m.x);
     const my = tr.toY(m.y);

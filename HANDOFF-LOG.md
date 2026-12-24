@@ -17,6 +17,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-25, T41 và T42, Claude, Chờ duyệt
+- Đã làm: T41 trang Phúc lợi (điểm danh 28 ô, quà bảy ngày đầu, nhật khóa, quà tiến cảnh), bốn kỳ ngộ theo giờ (20 phút một lần, mở 8 phút), năm lễ theo mùa có vật nhặt, mốc quà, quầy đổi; lịch lễ ghi sẵn tới hết 2028. T42 tủ ngoại trang sáu ô với 38 món, mặc thử trước khi đổi, chỉ đổi hình. Mọi thứ đổi bằng Duyên Ngọc kiếm khi chơi, không có tiền thật. Bản lưu lên 14.
+- File chính: `src/data/phuc-loi.ts`, `ky-ngo.ts`, `le-hoi.ts`, `ngoai-trang.ts`; `src/core/phuc-loi.ts`, `ky-ngo.ts`, `le-hoi.ts`, `ngoai-trang.ts`, `gio.ts`; `src/ui/trang-phuc-loi.ts`, `trang-ngoai-trang.ts`, `ky-ngo-hud.ts`; hình tự vẽ ở `cong-cu/hinh/ve_lung.py`, `ve_hao.py`, `ve_le.py`. Tài liệu `docs/47`.
+- Kiểm: `luat` 726/726, `quy-chuan` và `csdl` 61/61, `can-bang` 43/43, `prettier`, `tsc` sạch. Playwright 222 bài: 218 đạt, 2 bỏ qua, 2 bài `ban-do` trượt vì quá thời gian lúc máy chạy ba việc nặng cùng lúc; chạy riêng lại thì `ban-do` 4/4 đạt.
+- Lưu ý: hai phím mới, N mở Phúc lợi, Y mở Ngoại trang. Giờ của sự kiện lấy theo đồng hồ máy người chơi, chống gian lận thật phải đợi máy chủ (O08).
+
 ## 2026-12-25, T39 và T40, Claude, Chờ duyệt
 - Đã làm: T39 gia nhập 22 nơi (tông môn, gia tộc, học phủ, tộc, quân đội, 4 phe phản diện có điều kiện khó), 22 công pháp trấn phái kèm thần thông, việc treo, công, bậc, kho; bản lưu lên 13. T40 nhân vật nét hơn: dựng lại khung đứng của hiệp khách từ khung thế thủ, chấm lại mắt cho mọi dáng, thêm viền tối và nâng tương phản lúc ghép ảnh.
 - File chính: `src/data/tong-mon.ts`, `src/core/tong-mon.ts`, `src/skills/than-thong-mon*.ts`, `src/ui/trang-tong-mon.ts`, `src/save/tong-mon.ts`; `src/render/got-net.ts`, `cong-cu/hinh/dung_yen.py`. Tài liệu `docs/46`, `docs/47`.

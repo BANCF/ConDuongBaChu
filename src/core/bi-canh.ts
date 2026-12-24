@@ -23,6 +23,7 @@ import { GATE_FADE_T } from './packs';
 import { addItem, addLenh, addLinhKhi, danDienCap, lenhCount, lenhName, prog } from './progress';
 import { build, game } from './state';
 import { getZone, world } from './world';
+import { noteDay } from './nhat-khoa';
 
 export { secretRun } from './bi-canh-goi';
 export type { SecretPhase, SecretRun } from './bi-canh-goi';
@@ -169,6 +170,7 @@ function openChest(r: SecretRun) {
   // linh thạch, trang bị, tinh thạch (T31)
   chestLoot(p.x, p.y);
   noteMonSecret();
+  noteDay('bi');
   const used = def.timeSec - r.t;
   const first = !(def.id in prog.secrets);
   if (r.paid && (first || used < prog.secrets[def.id])) {

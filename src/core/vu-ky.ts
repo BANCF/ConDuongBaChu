@@ -13,6 +13,7 @@ import { defaultSkills, heldWeapon, isCommon, linkPaths, linkSkill } from './rul
 import { build, game } from './state';
 import { pushNews } from './tin';
 import { beastOpen, isBeastSkill, isBeastUlt } from './yeu-than';
+import { noteDay } from './nhat-khoa';
 
 /** Giờ trong game mà ô chiêu vừa mở còn sáng tới (HUD đọc) */
 export const glowUntil: Record<string, number> = {};
@@ -175,6 +176,7 @@ export function gainSkillXp(k: string) {
   }
   const before = skillRank(k);
   prog.skillXp[k] = (prog.skillXp[k] ?? 0) + 1;
+  noteDay('chieu');
   const after = skillRank(k);
   if (after > before) {
     pushNews(`${SKILLS[k].n} đạt ${SKILL_RANKS[after].n}`, '#9fd8ff');

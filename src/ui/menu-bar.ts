@@ -1,4 +1,4 @@
-// Hàng nút menu góc phải trên (docs/31): Nhân vật, Túi đồ, Tu luyện, Nhiệm vụ, Cài đặt. Điện thoại dọc gập vào nút Mục.
+// Hàng nút menu góc phải trên (docs/31): Nhân vật, Túi đồ, Tu luyện, Nhiệm vụ, Phúc lợi, Cài đặt. Điện thoại dọc gập vào nút Mục.
 import { $ } from '../core/env';
 import { makeIcon } from './icons';
 import { bookPage, closeBook, toggleBook } from './sach';
@@ -10,6 +10,7 @@ const ICONS: Record<string, string> = {
   bBag: 'i/gourd',
   bArts: 'i/lotuslamp',
   bQuest: 'i/scroll',
+  bQua: 'i/qua',
   bPause: 'i/bagua',
 };
 
@@ -65,6 +66,10 @@ export function initMenuBar() {
   wire('bQuest', () => {
     closeMenuList();
     toggleBook('viec');
+  });
+  wire('bQua', () => {
+    closeMenuList();
+    toggleBook('pl');
   });
   wire('bPause', () => {
     closeMenuList();

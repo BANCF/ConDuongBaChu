@@ -1,5 +1,6 @@
 // Điểm khởi động: nạp tài nguyên, nối sự kiện, nối lớp lưu và chạy vòng lặp 60 bước/giây.
 import { exitSpot } from './core/bi-canh';
+import { setNow } from './core/gio';
 import { meterFrame, setFxLite } from './combat/vfx';
 import * as Phaser from 'phaser';
 import { loadAssets } from './assets';
@@ -36,6 +37,7 @@ import './styles/thien-kiep.css';
 import './styles/tai-khoan.css';
 import './styles/ban-thu.css';
 import './styles/tong-mon.css';
+import './styles/phuc-loi.css';
 import { makeKillTally } from './core/kill-tally';
 import { defaultProgress, prog, setProgress } from './core/progress';
 import { grantStarterArt } from './core/cong-phap';
@@ -51,6 +53,7 @@ import { fxChosen } from './ui/cai-dat';
 import { openConfirmDialog, openNameDialog } from './ui/dialog';
 import { buildPads, drawHud, initHud } from './ui/hud';
 import { drawTalk } from './ui/hop-thoai';
+import { drawKnHud, initKnHud } from './ui/ky-ngo-hud';
 import { initInput } from './ui/input';
 import { hideLoginScreen, initLogin, setLoginMsg, showLoginScreen } from './ui/login';
 import { showLoadError, showLoadPart } from './ui/man-tai';
@@ -340,6 +343,7 @@ function onFrame(dt: number) {
   if (!game) {
     return;
   }
+  setNow(Date.now());
   // máy chạy dưới 50 khung mỗi giây mà người chơi chưa tự chọn thì chuyển hiệu ứng sang Gọn (T23)
   if (running && meterFrame(dt) && !fxChosen()) {
     setFxLite(true);
@@ -374,6 +378,7 @@ function onFrame(dt: number) {
   drawMinimap();
   drawBigMap();
   drawTrack();
+  drawKnHud();
   drawWalkButton();
   drawSmith();
   drawKiepPanel();
@@ -503,6 +508,8 @@ on('levelup', () => {
 on('mach', () => persistActiveSave(true));
 on('arts', () => persistActiveSave(true));
 on('gear', () => persistActiveSave(true));
+on('phucLoi', () => persistActiveSave(true));
+on('ngoaiTrang', () => persistActiveSave(true));
 on('tran', () => persistActiveSave(true));
 // nhận việc, trả việc thì ghi ngay; đếm thêm một con thì chờ lần tự lưu kế tiếp
 on('quest', () => {
@@ -625,6 +632,7 @@ async function start() {
   initText();
   initHud();
   initMinimap();
+  initKnHud();
   initBigMap();
   setMinimapOpenHandler(() => {
     openBigMap();

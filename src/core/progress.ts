@@ -18,7 +18,8 @@ import {
   REFINE_ITEMS_PER_REALM,
   ROOT_RATE,
 } from '../data/tu-vi';
-import type { ElementId, PathId, QuestLog, RegionId, WeaponId, ZoneId } from '../types';
+import { chepPhucLoi, chepTu, phucLoiMoi, tuMoi } from './so-phuc-loi';
+import type { ElementId, PathId, PhucLoi, QuestLog, RegionId, TuNgoaiTrang, WeaponId, ZoneId } from '../types';
 import { REGIONS } from '../data/regions';
 import type { GearSlot, GearStat } from '../data/trang-bi';
 import type { ViecLoai } from '../data/tong-mon';
@@ -169,6 +170,9 @@ export interface Progress {
   quai: Record<string, number>;
   /** tông môn, gia tộc (T39) */
   mon: MonState;
+  /** phúc lợi, sự kiện (T41) và ngoại trang (T42) */
+  pl: PhucLoi;
+  nt: TuNgoaiTrang;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -201,6 +205,8 @@ export function defaultProgress(): Progress {
     nv: defaultQuestLog(),
     quai: {},
     mon: defaultMon(),
+    pl: phucLoiMoi(),
+    nt: tuMoi(),
   };
 }
 
@@ -227,6 +233,8 @@ export function cloneProgress(p: Progress): Progress {
     nv: cloneQuestLog(p.nv ?? defaultQuestLog()),
     quai: { ...(p.quai ?? {}) },
     mon: cloneMon(p.mon ?? defaultMon()),
+    pl: chepPhucLoi(p.pl ?? phucLoiMoi()),
+    nt: chepTu(p.nt ?? tuMoi()),
   };
 }
 

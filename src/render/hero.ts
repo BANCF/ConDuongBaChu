@@ -7,6 +7,7 @@ import { build, game, running } from '../core/state';
 import { ELEMENTS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { beastFrame, heroFrame, heroPose } from './hero-pose';
+import { drawHalo } from './ngoai-trang';
 import { syncHero } from './than-nhan-vat';
 import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from './view';
 
@@ -69,6 +70,7 @@ export function drawHero(p: Hero) {
     }
     drawSprite(q, p.x, p.y, o);
     drawWeaponAura(p, h, z);
+    drawHalo(p, z);
   }
   if (p.charging) {
     const k = Math.min(1, p.charging.t / 0.8);

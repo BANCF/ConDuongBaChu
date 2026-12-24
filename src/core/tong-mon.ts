@@ -36,6 +36,7 @@ import { chuLinhThach } from './gia';
 import { kyNow } from './giang-ho';
 import { rand } from './math';
 import { isDone } from './nhiem-vu';
+import { noteDay } from './nhat-khoa';
 import { addLenh, defaultMon, lenhName, prog, type MonViec } from './progress';
 import { addTinhThach, addYeuCot } from './roi';
 import { refreshHeroStats } from './rules';
@@ -343,6 +344,7 @@ export function turnInJob(i: number): boolean {
   }
   const pay = jobPay(v);
   prog.mon.viec.splice(i, 1);
+  noteDay('mon');
   prog.coin += pay.coin;
   addCong(pay.cong);
   pushNews(`Trả việc: ${pay.cong} công, ${chuLinhThach(pay.coin)} linh thạch`, MON_COLOR);

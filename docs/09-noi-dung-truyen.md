@@ -141,6 +141,17 @@ Công pháp, thần thông, vũ kỹ Huyền cấp từ việc T36 ([39](39-viec
 
 Công pháp trấn phái và thần thông của 22 nơi thu người từ việc T39 (bảng tên ở [46](46-viec-T39-tong-mon.md)), đều Tự đặt; tên nơi thì theo truyện. Tên bậc trong tông môn, gia tộc, học phủ, tộc, quân đội cũng Tự đặt.
 
+Kỳ ngộ, lễ hội và phúc lợi từ việc T41 ([47](47-viec-T40-T41-T42-net-hon-phuc-loi-ngoai-trang.md)), đều Tự đặt. Kỳ ngộ: Linh Triều, Thú Triều, Mưa Sao Sa, Thú Vương. Lễ và vật của lễ: Hội Tuyết Đông Chí (Băng Hoa), Hội Xuân (Đào Phù), Hội Đoan Ngọ (Ngũ Sắc Tuyến), Hội Thất Tịch (Lông Thước), Hội Trăng Rằm (Nguyệt Đăng). Đây là ngày lễ chung của dân gian, không phải sự kiện trong truyện. Duyên Ngọc là vật đổi ngoại trang, chỉ có được khi chơi.
+
+Ngoại trang ở Vân Cẩm Các từ việc T42, đều Tự đặt, chỉ đổi hình:
+
+- Y phục: Nguyệt Bạch Bào, Mặc Vân Bào, Đào Yêu Y, Tùng Lam Bào, Tàn Dương Bào, Hồng Nhạn Y, Trúc Ảnh Bào, Điệp Vũ Y.
+- Trên đầu: Trâm Hoa Mai, Mũ Lông Tuyết, Vòng Hoa Dại, Dải Lụa Đỏ.
+- Sau lưng: Kiếm Hạp, Bầu Rượu Lớn, Ô Giấy, Tuyết Hồ Cừu, Hạc Vũ Dực, Băng Điệp Dực, Cần Trúc Lồng Đèn.
+- Hào quang: Kiếm Ảnh Hoàn, Đài Sen Sáng, Tuyết Vũ Hoàn, Lam Diễm Hoàn, Vòng Sao Đêm.
+- Vết chân: Cánh Đào, Vết Tuyết, Mực Loang, Lá Trúc, Đốm Lửa.
+- Danh hiệu: Tân Tu Chăm Chỉ, Một Tháng Không Nghỉ, Khách Đông Chí, Khách Du Xuân, Khách Giữa Hạ, Khách Cầu Ô Thước, Khách Trăng Rằm, Kẻ Đuổi Thú Vương, Người Hứng Sao.
+
 Quái và trùm của tám bí cảnh (T28, [32](32-mo-rong-the-gioi.md)), tên bí cảnh lẫn tên quái đều Tự đặt. Trùm: Vạn Niên Đằng Yêu (Vạn Đằng Mê Lộ), Trầm Sa Thi Vương (Sa Táng Địa Cung), Địa Tâm Hỏa Linh (Hỏa Linh Hạp), Thận Lâu Ảnh Long (Thận Lâu Hải Cung), Cốt Kình Hồn (Cự Kình Cốt Động). Quái: Huyết Nguyệt Lang, Huyết Nguyệt Oán Hồn, Đốm Lửa, Hải Cung Ngọc Vệ, Kình Lạc Cốt Binh.
 
 Tên nhà ở Đăng Hỏa Trại, đều Tự đặt: Trường Minh Đăng, Lò rèn, Tàng Kinh Các, Đa Bảo Các, Nhà trọ, Quán trà, Trướng thợ săn, Chợ đêm, Kho lương, Chuồng ngựa.

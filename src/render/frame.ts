@@ -10,6 +10,8 @@ import type { SpriteOptions } from '../types';
 import { drawAura } from './aura';
 import { drawSpirit } from './ban-menh';
 import { drawSecret } from './bi-canh';
+import { drawKyNgo } from './ky-ngo';
+import { drawSteps } from './ngoai-trang';
 import { updateAndDrawZonePeople } from './dan-lang';
 import { drawFoe } from './foes';
 import { drawHero } from './hero';
@@ -358,6 +360,8 @@ export function drawFrame() {
   drawKiep(see, RT, dtFrame);
   if (game.mode === 'world') {
     drawSecret(see, RT, dtFrame);
+    drawKyNgo(see);
+    drawSteps(game.p, dtFrame);
   }
 
   // Vẽ cảnh vật trong khung và gom ứng viên đèn động để lấy tối đa 22 cái gần khung nhất
