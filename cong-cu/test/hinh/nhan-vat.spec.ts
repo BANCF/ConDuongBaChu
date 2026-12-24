@@ -1,6 +1,6 @@
 // Bài kiểm trình duyệt T22, T31: trang Nhân vật trong cuốn sách (C, ô đạo hiệu, nút Nhân vật), thứ tự Esc, bị đánh thì đóng, Cài đặt ba thẻ, ba cỡ màn hình.
 import { expect, test, type Page } from '@playwright/test';
-import { fullSave, playHero, seedHero } from './chung';
+import { fullSave, playHero, seedHero, playFor } from './chung';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false, portrait: false },
@@ -19,7 +19,7 @@ async function openWorld(page: Page, save = fullSave()) {
   await page.waitForSelector('#saves:not([hidden])');
   await playHero(page);
   await page.waitForFunction(() => (window as any).T?.world?.zone?.id && !(window as any).T.game?.travel?.loading);
-  await page.waitForTimeout(250);
+  await playFor(page, 250);
   return errors;
 }
 
@@ -155,7 +155,7 @@ for (const s of SCREENS) {
       const errors = await openWorld(page);
       if (s.touch) {
         await page.touchscreen.tap(60, s.height / 2);
-        await page.waitForTimeout(200);
+        await playFor(page, 200);
       }
       expect(await overlaps(page, '#top button, #bWho, .sk .ic, #minimapBox, #bMap')).toEqual([]);
       expect(await outside(page, '#top button, #bWho, #bars')).toEqual([]);

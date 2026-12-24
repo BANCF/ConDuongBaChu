@@ -1,6 +1,6 @@
 // Tên nổi trong khu: không chữ nào đè chữ nào, tên khu lúc vừa vào không bị tên người chen vào.
 import { expect, test, type Page } from '@playwright/test';
-import { SCREENS, openWorld } from './chung';
+import { SCREENS, openWorld, playFor } from './chung';
 
 interface Label {
   s: string;
@@ -56,7 +56,7 @@ for (const sc of SCREENS) {
         game.zoneBanner = { name: 'Vọng Tuyết Thôn', sub: 'Vùng an toàn', t: 60 };
       });
       await expect(page.locator('#mid')).toContainText('Vọng Tuyết Thôn');
-      await page.waitForTimeout(700);
+      await playFor(page, 700);
       await page.screenshot({ path: info.outputPath('vao-thon.png') });
       const mid = await page.evaluate(() => {
         const range = document.createRange();

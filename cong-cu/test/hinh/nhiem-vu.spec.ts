@@ -1,6 +1,6 @@
 // Nhiệm vụ và nói chuyện trên màn hình (T07, T08): nhận, làm, trả bằng phím, chuột và cảm ứng; bố cục hộp thoại và trang Nhiệm vụ.
 import { expect, test, type Page } from '@playwright/test';
-import { GOOD_LAYOUT, SCREENS, bookLayout, fullSave, openWorld } from './chung';
+import { GOOD_LAYOUT, SCREENS, bookLayout, fullSave, openWorld, playFor, SLOW } from './chung';
 
 const HOME: Record<string, string> = { tuyet: 'bt_thon', truc: 'un_trai', viem: 'hs_tran', dao: 'hc_thon' };
 
@@ -18,7 +18,7 @@ const near = async (page: Page, id: string) => {
     T.game.p.x = n.x;
     T.game.p.y = n.y + 28;
   }, id);
-  await page.waitForTimeout(600);
+  await playFor(page, 600);
 };
 
 const nv = (page: Page) => page.evaluate(() => JSON.parse(JSON.stringify((window as any).T.prog.nv)));
@@ -56,7 +56,7 @@ for (const s of SCREENS) {
     test.use({ viewport: { width: s.width, height: s.height }, hasTouch: s.touch, isMobile: s.touch });
 
     test('nhận việc, trả việc, nhận vũ khí; tải lại không mất', async ({ page }, info) => {
-      test.setTimeout(120_000);
+      test.setTimeout(120_000 * SLOW);
       const errors = await openWorld(page, newborn());
       const shot = (n: string) => page.screenshot({ path: info.outputPath(`${n}.png`) });
       if (s.touch) await page.touchscreen.tap(s.width / 2, s.height * 0.4);
@@ -114,7 +114,7 @@ for (const s of SCREENS) {
       else await page.keyboard.press('Digit2');
       await expect(box).toBeHidden();
       expect((await nv(page)).active).toEqual({});
-      await page.waitForTimeout(700);
+      await playFor(page, 700);
       await open();
       await expect(box).toBeVisible();
       await skip();
@@ -150,7 +150,7 @@ for (const s of SCREENS) {
       await expect
         .poll(() => page.evaluate(() => (window as any).T.game.foes.filter((e: any) => e.packId == 'bt_thon_gay').length))
         .toBe(3);
-      await page.waitForTimeout(700);
+      await playFor(page, 700);
 
       // xong việc số 2: Hệ Thống thức tỉnh, rồi bảng chọn vũ khí hiện ngay
       await page.evaluate(() => (window as any).T.bumpGoal('bt2', 0, 3));
@@ -257,15 +257,15 @@ test.describe('chuong-dau', () => {
         T.game.p.x = w.x;
         T.game.p.y = w.y + 28;
       }, who);
-      await page.waitForTimeout(700);
+      await playFor(page, 700);
       await page.keyboard.press('KeyE');
       await expect(page.locator('#thoai')).toBeVisible();
       await page.keyboard.press('KeyE');
       expect(await talkLayout(page)).toEqual([]);
       await page.keyboard.press('KeyE');
-      await page.waitForTimeout(100);
+      await playFor(page, 100);
       await page.keyboard.press('KeyE');
-      await page.waitForTimeout(100);
+      await playFor(page, 100);
       expect(await talkLayout(page)).toEqual([]);
       await page.screenshot({ path: info.outputPath(`${reg}.png`) });
       expect(errors).toEqual([]);

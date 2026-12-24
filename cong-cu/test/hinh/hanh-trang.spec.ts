@@ -1,7 +1,7 @@
 // Bài kiểm trình duyệt T09, T31: Hành trang trong cuốn sách. Mở đóng, rê chuột mở bảng cạnh món và so món đang mặc,
 // mặc tháo bằng bấm đúp, chuột phải, nút ghim, kéo thả, tìm không dấu, bốn cỡ màn.
 import { expect, test } from '@playwright/test';
-import { bookLayout, GOOD_LAYOUT, openWorld, richSave, SCREENS, T } from './chung';
+import { bookLayout, GOOD_LAYOUT, openWorld, richSave, SCREENS, T, playFor } from './chung';
 
 const bagAt = (b: string) => `T.prog.gear.bag.findIndex((i) => i.b == '${b}')`;
 
@@ -136,7 +136,7 @@ for (const s of SCREENS) {
       if (s.portrait) await page.locator('#bMenu').tap();
       await page.locator('#bBag').click();
       await expect(page.locator('#book')).toBeVisible();
-      await page.waitForTimeout(250);
+      await playFor(page, 250);
       expect(await bookLayout(page)).toEqual(GOOD_LAYOUT);
       await page.screenshot({ path: info.outputPath('hanh-trang.png') });
       const item = page.locator('[data-tip="tui:0"]');

@@ -1,6 +1,6 @@
 // Bài kiểm hình T26: đêm tối hơn ngày mà vẫn thấy rõ, dòng giờ và trời cạnh bản đồ nhỏ, nút tắt trong Cài đặt, bốn cỡ màn, sức vẽ lúc bão đêm.
 import { expect, test, type Page } from '@playwright/test';
-import { SCREENS, fullSave, openWorld } from './chung';
+import { SCREENS, fullSave, openWorld, playFor } from './chung';
 
 const fixSky = (page: Page, h: number, n: string) =>
   page.evaluate(([h, n]) => (window as any).T.fixSky({ h, n }), [h, n] as [number, string]);
@@ -8,7 +8,7 @@ const fixSky = (page: Page, h: number, n: string) =>
 const go = async (page: Page, z: string, x: number, y: number) => {
   await page.evaluate(([z, x, y]) => (window as any).T.enterZone(z, null, '', { x, y }), [z, x, y] as [string, number, number]);
   await page.waitForFunction((z) => (window as any).T.world.zone.id === z && !(window as any).T.game.travel?.loading, z);
-  await page.waitForTimeout(700);
+  await playFor(page, 700);
 };
 
 /** Độ sáng trung bình của phần cảnh giữa màn, 0 tới 255 */
@@ -50,7 +50,7 @@ test('đêm tối hơn ngày mà vẫn thấy đường; đổi khu lúc đêm k
     await expect(line).toHaveText('Giờ Ngọ, trời quang');
     const day = await bright(page, 1280, 800);
     await fixSky(page, 23.5, 'trời quang');
-    await page.waitForTimeout(400);
+    await playFor(page, 400);
     await expect(line).toHaveText('Giờ Tý, đêm quang');
     const night = await bright(page, 1280, 800);
     await page.screenshot({ path: info.outputPath(`${reg}-dem.png`) });
@@ -59,9 +59,13 @@ test('đêm tối hơn ngày mà vẫn thấy đường; đổi khu lúc đêm k
     expect(night / day, `${z} ngày ${day.toFixed(0)} đêm ${night.toFixed(0)}`).toBeLessThan(0.95);
     expect(night / day, `${z} ngày ${day.toFixed(0)} đêm ${night.toFixed(0)}`).toBeGreaterThan(0.35);
     await fixSky(page, 13, storm);
-    await page.waitForTimeout(500);
+    await playFor(page, 500);
     await expect(line).toHaveText(`Giờ Mùi, ${storm}`);
     await page.screenshot({ path: info.outputPath(`${reg}-${storm.replace(' ', '-')}.png`) });
+  }
+  if (process.env.CI) {
+    const fps = await page.evaluate(() => (window as any).T.info().fps);
+    console.log(`::notice title=Máy GitHub vẽ::${fps.toFixed(1)} khung mỗi giây ở 1280x800`);
   }
   console.log('đêm so với ngày', ratios.map((q) => q.toFixed(2)).join(' '));
   expect(ratios.reduce((a, b) => a + b, 0) / ratios.length).toBeLessThan(0.85);
@@ -73,7 +77,7 @@ test('đêm tối hơn ngày mà vẫn thấy đường; đổi khu lúc đêm k
 
   // tắt trong Cài đặt: hết dòng giờ, cảnh sáng lại như ban ngày
   await fixSky(page, 23.5, 'bão tuyết');
-  await page.waitForTimeout(300);
+  await playFor(page, 300);
   const dark = await bright(page, 1280, 800);
   await page.keyboard.press('Escape');
   await page.locator('.set-tabs [role="tab"]').nth(1).click();
@@ -81,7 +85,7 @@ test('đêm tối hơn ngày mà vẫn thấy đường; đổi khu lúc đêm k
   await page.screenshot({ path: info.outputPath('cai-dat.png') });
   await page.keyboard.press('Escape');
   await expect(line).toBeHidden();
-  await page.waitForTimeout(300);
+  await playFor(page, 300);
   expect(await bright(page, 1280, 800)).toBeGreaterThan(dark * 1.06);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lkk.tuyChon')!).troi)).toBe('tat');
   expect(errors).toEqual([]);
@@ -144,10 +148,10 @@ test('bão đêm giữa thành lớn không vẽ chậm hơn hẳn ban ngày', a
         }),
     );
   await fixSky(page, 12, 'trời quang');
-  await page.waitForTimeout(500);
+  await playFor(page, 500);
   const day = await ms();
   await fixSky(page, 23, 'mưa giông');
-  await page.waitForTimeout(500);
+  await playFor(page, 500);
   const night = await ms();
   console.log(`ngày ${day.toFixed(1)} ms, bão đêm ${night.toFixed(1)} ms`);
   expect(night).toBeLessThan(day * 1.8 + 4);

@@ -3,6 +3,30 @@ import type { Page } from '@playwright/test';
 import { DEFAULT_LOOK } from '../../../src/data/ngoai-hinh';
 import { SAVE_VERSION } from '../../../src/save/schema';
 
+/** Máy chạy bài trên GitHub không có card hình, vẽ vài khung mỗi giây: bài dài được nhiều giờ hơn */
+export const SLOW = process.env.CI ? 3 : 1;
+
+/**
+ * Chờ `ms` theo đồng hồ của game, không theo đồng hồ treo tường. main.ts tính mỗi khung tối đa 0,05 giây,
+ * nên máy vẽ chậm mà chờ 0,7 giây thật thì trong game mới trôi một phần nhỏ. Máy nhanh thì bằng chờ thường.
+ */
+export const playFor = (page: Page, ms: number) =>
+  page.evaluate(
+    (need) =>
+      new Promise<void>((done) => {
+        let got = 0;
+        let last = performance.now();
+        const tick = (now: number) => {
+          const real = Math.max(0, now - last);
+          last = now;
+          got += Math.min(50, real, (window as any).T?.scene?.game.loop.delta ?? real);
+          requestAnimationFrame(got >= need ? () => done() : tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+    ms,
+  );
+
 /** Bản lưu version 3 đủ hai vũ khí, đứng ở thôn */
 export const fullSave = (over: Record<string, unknown> = {}) => ({
   version: 3,
@@ -51,7 +75,9 @@ export async function openWorld(page: Page, save = fullSave()) {
   await page.waitForSelector('#saves:not([hidden])');
   await playHero(page);
   await page.waitForFunction(() => (window as any).T?.world?.zone?.id && !(window as any).T.game?.travel?.loading);
-  await page.waitForTimeout(250);
+  // màn mờ lúc vào khu tan hẳn thì mới nói chuyện, bấm nút được
+  await page.waitForFunction(() => !(window as any).T.game?.travel?.fade);
+  await playFor(page, 250);
   return errors;
 }
 

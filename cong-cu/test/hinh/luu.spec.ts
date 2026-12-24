@@ -1,7 +1,7 @@
 // Bài kiểm trình duyệt cho màn chọn ô lưu, tự lưu, xuất/nhập, bản hỏng, lỗi ghi.
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { finishMaking } from './chung';
+import { finishMaking, playFor } from './chung';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false },
@@ -70,7 +70,7 @@ for (const s of SCREENS) {
         if (box) expect(box.height, await b.innerText()).toBeGreaterThanOrEqual(44);
       }
       expect(await overlaps(page, '#saves button')).toEqual([]);
-      await page.waitForTimeout(300);
+      await playFor(page, 300);
       await page.screenshot({ path: info.outputPath('chon-o-luu.png'), fullPage: true });
       expect(errors).toEqual([]);
     });
@@ -140,7 +140,7 @@ test('3 ô độc lập, đổi ô lưu qua lại không lẫn dữ liệu; bỏ
   await expect(page.locator('#nameErr')).toContainText('đã có nhân vật khác dùng');
   await finishMaking(page, 'Mặc Vũ');
   await page.evaluate(() => (window as any).T.startMode('fight'));
-  await page.waitForTimeout(600);
+  await playFor(page, 600);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Về chọn nhân vật' }).click();
 

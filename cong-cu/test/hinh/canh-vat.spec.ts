@@ -1,6 +1,6 @@
 // Bài kiểm hình T20 đợt 2: dân làng đi chuyển chấm bản đồ theo vị trí thật, tên NPC vàng trong 160, trần 22 đèn động và hiệu năng 20 người giả.
 import { expect, test, type Page } from '@playwright/test';
-import { playHero, seedHero } from './chung';
+import { playHero, seedHero, playFor, SLOW } from './chung';
 
 async function openBangThien(page: Page) {
   const errors: string[] = [];
@@ -23,9 +23,9 @@ async function openBangThien(page: Page) {
       );
     },
     undefined,
-    { timeout: 15000 },
+    { timeout: 15000 * SLOW },
   );
-  await page.waitForTimeout(300);
+  await playFor(page, 300);
   return errors;
 }
 
@@ -36,7 +36,7 @@ test('đợt 2: chấm dân làng theo vị trí thật, tên NPC vàng <= 160, 
   const errors = await openBangThien(page);
 
   // 1. Chờ 1,2 giây để trẻ con và dân làng di chuyển khỏi path[0], rồi đối chiếu chấm trên bản đồ nhỏ & bản đồ lớn
-  await page.waitForTimeout(1200);
+  await playFor(page, 1200);
   const folkCheck = await page.evaluate(() => {
     const T = (window as any).T;
     const live = T.getFolkLivePositions('bt_thon');
@@ -64,7 +64,7 @@ test('đợt 2: chấm dân làng theo vị trí thật, tên NPC vàng <= 160, 
     T.game.p.y = han.y + 40;
     return { hx: han.x, hy: han.y };
   });
-  await page.waitForTimeout(260);
+  await playFor(page, 260);
   const goldNearPx = await page.evaluate(({ hx, hy }) => {
     const T = (window as any).T;
     const sc = T.toScreen(hx, hy - 31);
@@ -121,7 +121,7 @@ test('đợt 2: chấm dân làng theo vị trí thật, tên NPC vàng <= 160, 
       y: 470 + Math.floor(i / 5) * 34,
     }));
   });
-  await page.waitForTimeout(350);
+  await playFor(page, 350);
   await page.screenshot({ path: info.outputPath('thon-20-nguoi-gia.png') });
   await page.evaluate(() => {
     (window as any).T.game.others = [];
@@ -234,7 +234,7 @@ test('đợt 2: chấm dân làng theo vị trí thật, tên NPC vàng <= 160, 
       );
     },
     undefined,
-    { timeout: 15000 },
+    { timeout: 15000 * SLOW },
   );
   const walkNguyen = await page.evaluate(() => {
     const T = (window as any).T;

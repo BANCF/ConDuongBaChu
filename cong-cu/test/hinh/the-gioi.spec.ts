@@ -1,6 +1,6 @@
 // Bài kiểm trình duyệt cho thế giới Băng Thiên: đi đủ cổng, tải lại giữ chỗ đứng, biển chỉ đường, bản đồ nhỏ và ảnh 4 khu ở 3 cỡ.
 import { expect, test, type Page } from '@playwright/test';
-import { playHero, seedHero } from './chung';
+import { playHero, seedHero, playFor, SLOW } from './chung';
 import { SAVE_VERSION } from '../../../src/save/schema';
 
 const SCREENS = [
@@ -35,10 +35,10 @@ async function waitZoneReady(page: Page, zoneId: string) {
       );
     },
     zoneId,
-    { timeout: 15000 },
+    { timeout: 15000 * SLOW },
   );
   // đợi thêm vài khung để vẽ xong
-  await page.waitForTimeout(250);
+  await playFor(page, 250);
 }
 
 /** Cho bot đi bộ thật qua các điểm mốc bằng phím di chuyển (chạy qua walkTo và collide), kiểm không kẹt. */
@@ -170,9 +170,9 @@ test('bot đi đủ mọi cổng từ thôn tới nhai rồi về, không kẹt;
       return p.x > 160 && p.x < 1120 && p.y > 120 && p.y < 680;
     },
     undefined,
-    { timeout: 10000 },
+    { timeout: 10000 * SLOW },
   );
-  await page.waitForTimeout(300);
+  await playFor(page, 300);
   const signScreen = await page.evaluate(() => (window as any).T.toScreen(935, 484));
   await page.mouse.click(signScreen.x, signScreen.y);
   await expect(page.locator('#signBox')).toBeVisible();
@@ -330,7 +330,7 @@ for (const s of SCREENS) {
       const errors = await openBangThienWorld(page, s.touch);
       if (s.touch) {
         await page.touchscreen.tap(60, s.height / 2);
-        await page.waitForTimeout(200);
+        await playFor(page, 200);
       }
 
       if (s.portrait) {
@@ -436,10 +436,10 @@ for (const s of SCREENS) {
         ];
 
         const waitSignPos = async (sx: number, sy: number) => {
-          await page.waitForTimeout(350);
+          await playFor(page, 350);
           let prev = await page.evaluate(({ x, y }) => (window as any).T.toScreen(x, y), { x: sx, y: sy });
           for (let i = 0; i < 12; i++) {
-            await page.waitForTimeout(80);
+            await playFor(page, 80);
             const cur = await page.evaluate(({ x, y }) => (window as any).T.toScreen(x, y), { x: sx, y: sy });
             if (
               Math.hypot(cur.x - prev.x, cur.y - prev.y) < 1 &&
@@ -518,7 +518,7 @@ for (const s of SCREENS) {
             type: 'touchStart',
             touchPoints: [{ x: Math.round(dragStart.x), y: Math.round(dragStart.y), id: 1 }],
           });
-          await page.waitForTimeout(320);
+          await playFor(page, 320);
           await cdp.send('Input.dispatchTouchEvent', {
             type: 'touchEnd',
             touchPoints: [],
@@ -535,9 +535,9 @@ for (const s of SCREENS) {
               type: 'touchMove',
               touchPoints: [{ x: Math.round(dragStart.x + step * 8), y: Math.round(dragStart.y), id: 1 }],
             });
-            await page.waitForTimeout(35);
+            await playFor(page, 35);
           }
-          await page.waitForTimeout(160);
+          await playFor(page, 160);
           await cdp.send('Input.dispatchTouchEvent', {
             type: 'touchEnd',
             touchPoints: [],

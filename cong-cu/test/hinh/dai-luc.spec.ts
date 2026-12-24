@@ -1,6 +1,6 @@
 // Bài kiểm trình duyệt T24, T35 (docs/40, docs/42): mỗi đại lục vào được mọi khu, thẻ Thế giới đọc được trên ba cỡ màn, truyền tống chạy.
 import { expect, test, type Page } from '@playwright/test';
-import { SCREENS, T, fullSave, openWorld } from './chung';
+import { SCREENS, T, fullSave, openWorld, playFor, SLOW } from './chung';
 
 const LANDS = [
   {
@@ -39,7 +39,7 @@ async function goZone(page: Page, zone: string) {
   await page.waitForFunction((z) => (window as any).T.world.zone.id === z && !(window as any).T.game.travel?.loading, zone);
   // chờ màn sáng hẳn rồi mới chụp
   await page.waitForFunction(() => document.querySelector<HTMLElement>('#fade')?.hidden !== false);
-  await page.waitForTimeout(300);
+  await playFor(page, 300);
 }
 
 /** Đặt nhân vật vào giữa Truyền Tống Trận của khu đang đứng */
@@ -64,7 +64,7 @@ for (const land of MOI)
   test(`T35, thành lớn và khu Trúc Cơ của ${land.reg}: vào được, không lỗi trang; thẻ Thế giới xem được cả hai mức`, async ({
     page,
   }, info) => {
-    test.setTimeout(120000);
+    test.setTimeout(120000 * SLOW);
     const errors = await openWorld(page, heroOf(land.reg, land.home));
     for (const z of land.zones) {
       await goZone(page, z);
@@ -79,17 +79,17 @@ for (const land of MOI)
         G.game.p.y = w.city ? 690 : w.h / 2;
         G.game.p.invulnT = 9;
       });
-      await page.waitForTimeout(900);
+      await playFor(page, 900);
       await page.screenshot({ path: info.outputPath(`${z}-giua.png`) });
     }
     await page.locator('#game').press('m');
     await page.locator('#bMapWorld').click();
     await expect(page.locator('.tg-khu')).toHaveCount(8);
-    await page.waitForTimeout(200);
+    await playFor(page, 200);
     await page.screenshot({ path: info.outputPath(`the-gioi-${land.reg}.png`) });
     await page.locator('.tg-ve').click();
     await expect(page.locator('.tg-ten')).toHaveCount(4);
-    await page.waitForTimeout(200);
+    await playFor(page, 200);
     await page.screenshot({ path: info.outputPath(`the-gioi-ca-${land.reg}.png`) });
     const other = land.reg === 'dao' ? 'tuyet' : 'dao';
     await page.locator(`.tg-ten[data-luc="${other}"]`).click();
@@ -103,7 +103,7 @@ for (const land of LANDS) {
     test('nhân vật chọn đại lục này bắt đầu ở khu một; mọi khu vào được, nền nạp tối đa hai, không lỗi trang', async ({
       page,
     }, info) => {
-      test.setTimeout(120000);
+      test.setTimeout(120000 * SLOW);
       const errors = await openWorld(page, heroOf(land.reg, land.home));
       expect(await T<string>(page, 'T.world.zone.id')).toBe(land.home);
       for (const z of land.zones) {
@@ -122,19 +122,19 @@ for (const land of LANDS) {
         test('đứng trong trận mở thẻ Thế giới, chọn trận kia rồi dịch chuyển; nút đủ to, chữ không tràn', async ({
           page,
         }, info) => {
-          test.setTimeout(90000);
+          test.setTimeout(90000 * SLOW);
           const errors = await openWorld(page, heroOf(land.reg, land.home));
           await goZone(page, land.far);
           await toTran(page);
           await goZone(page, land.home);
           await toTran(page);
-          await page.locator('#bTalk').click({ timeout: 15000 });
+          await page.locator('#bTalk').click({ timeout: 15000 * SLOW });
           await expect(page.locator('#worldMap')).toBeVisible();
           await expect(page.locator('#bMapWorld')).toHaveAttribute('aria-selected', 'true');
           await page.locator(`.tg-khu[data-khu="${land.far}"]`).click();
           const go = page.locator('#bTruyenTong');
           await expect(go).toBeEnabled();
-          await page.waitForTimeout(150);
+          await playFor(page, 150);
           await page.screenshot({ path: info.outputPath(`the-gioi-${s.name}.png`) });
           const bad = await page.evaluate(() => {
             const out: string[] = [];

@@ -1049,7 +1049,10 @@ h3 {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  width: 118px;
+  /* cột chữ nới theo tên khu và phông chữ của máy, đừng xuống dòng làm khung cao lên */
+  width: max-content;
+  min-width: 118px;
+  max-width: 142px;
   padding: 3px 6px;
   border-right: 1px solid var(--line);
 }
