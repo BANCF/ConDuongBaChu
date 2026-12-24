@@ -76,7 +76,7 @@ Xong khi 10 người thử kín cùng ở trong một thế giới cả buổi k
 | T11 | Gộp vào T24 | | | Gộp |
 | T21 | Bấm vào bản đồ lớn để tự đi, có tìm đường tránh vật cản | T20 | Không | Chờ duyệt, xem [41](41-viec-goi-trai-nghiem.md) |
 | T25 | Đồ giám yêu thú (phím U) | T02 | [33](33-tinh-nang-bo-sung.md) mục 5 | Chờ duyệt, xem [41](41-viec-goi-trai-nghiem.md) |
-| T26 | Ngày đêm và thời tiết theo đại lục | T24 | [33](33-tinh-nang-bo-sung.md) mục 6 | Chưa làm |
+| T26 | Ngày đêm và thời tiết theo đại lục | T24 | [33](33-tinh-nang-bo-sung.md) mục 6 | Chờ duyệt |
 | T37 | Bật lại rồng, khí tức, khí mờ quanh nhân vật, làm gọn hơn và có nút tắt. Đang tắt bằng `AURA_ENABLED` vì rối mắt; thầy bảo sẽ thêm vào sau | T23 | Không | Chờ duyệt, xem [41](41-viec-goi-trai-nghiem.md) |
 | T27 | Gộp vào T29 (thẻ Vũ kỹ của bảng Tu luyện) | | | Gộp |
 | T12 | Nhạc nền theo khu và lúc đánh trùm | T04 | Không | Để sau, thầy bảo bỏ qua ngày 24/12/2026 |

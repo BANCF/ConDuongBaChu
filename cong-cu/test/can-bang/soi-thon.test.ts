@@ -63,18 +63,19 @@ const median = (a: number[]) => {
 
 describe('bãi đầu tiên của người mới', () => {
   afterAll(() => setProgress(defaultProgress()));
-  for (const reg of Object.keys(FIRST) as RegionId[]) {
-    it(`${FIRST[reg]![0]}: tay không hạ 3 con trong 20–45 giây, mất dưới 60% sinh lực, đủ 3 xuất thân × 3 đại đạo`, () => {
-      const rows = (['tien', 'ma', 'yeu'] as OriginId[]).flatMap((org) =>
-        (['linh', 'the', 'hon'] as PathId[]).map((path) => {
-          const r = Array.from({ length: SEEDS }, (_, k) => clearThree(reg, org, path, k + 1));
-          return {
-            bo: `${org}/${path}`,
-            giay: +median(r.map((q) => q.sec)).toFixed(1),
-            mat: +median(r.map((q) => q.loss)).toFixed(2),
-          };
-        }),
-      );
+  const all = (Object.keys(FIRST) as RegionId[]).flatMap((reg) =>
+    (['tien', 'ma', 'yeu'] as OriginId[]).map((org) => ({ reg, org })),
+  );
+  for (const { reg, org } of all) {
+    it(`${FIRST[reg]![0]}, ${org}: tay không hạ 3 con trong 20–45 giây, mất dưới 60% sinh lực, đủ 3 đại đạo`, () => {
+      const rows = (['linh', 'the', 'hon'] as PathId[]).map((path) => {
+        const r = Array.from({ length: SEEDS }, (_, k) => clearThree(reg, org, path, k + 1));
+        return {
+          bo: `${org}/${path}`,
+          giay: +median(r.map((q) => q.sec)).toFixed(1),
+          mat: +median(r.map((q) => q.loss)).toFixed(2),
+        };
+      });
       console.table(rows);
       for (const r of rows) {
         const tag = JSON.stringify(r);

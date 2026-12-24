@@ -127,4 +127,4 @@ Thầy giao ngày 24/12/2026, sau khi xem đủ bốn đại lục: năm khu m�
 
 ## Ngoài phạm vi
 
-Nhiệm vụ và lời thoại các đại lục mới (T16), khu Trúc Cơ trở lên, thời tiết và ngày đêm (xem [33](33-tinh-nang-bo-sung.md)).
+Nhiệm vụ và lời thoại các đại lục mới (T16), khu Trúc Cơ trở lên, thời tiết và ngày đêm (T26, xem [33](33-tinh-nang-bo-sung.md)).

@@ -55,6 +55,19 @@ Xem [32](32-mo-rong-the-gioi.md): U Nguyên, Hoàng Sa, Hải Châu mỗi nơi 4
 - Thời tiết theo đại lục: tuyết rơi ở Băng Thiên, gió cát ở Hoàng Sa, mưa biển ở Hải Châu, đom đóm đêm ở U Nguyên.
 - Chỉ là cảnh, không đổi luật đánh ở bản này. Có nút tắt trong Cài đặt.
 
+**Đã làm ngày 24/12/2026 (chờ duyệt).** Giờ và trời suy ra từ đồng hồ thật nên mọi người chơi thấy cùng một bầu trời, sau này chơi chung không phải đồng bộ thêm gì.
+
+| Việc | Cách chạy |
+| --- | --- |
+| Ngày đêm | Mỗi giờ trong game là một phút thật. Tối dần từ 17 giờ 30 tới 19 giờ 30, sáng dần từ 4 giờ 30 tới 6 giờ 30. Đêm là ánh trăng xanh, vẫn thấy rõ đường và quái |
+| Nắng sớm, nắng chiều | Cảnh ngả hồng lúc mới sáng, ngả cam trước khi tối |
+| Đèn | Nhà, đèn lồng, lửa trại, pháp trận tự sáng lên khi trời tối |
+| Thời tiết | Bốn giờ trong game đổi một lần, chuyển từ từ. Băng Thiên có tuyết rơi và bão tuyết, U Nguyên mưa bụi, Hoàng Sa gió cát và bão cát, Hải Châu mưa biển và mưa giông có chớp xa |
+| Dòng giờ | Dưới bản đồ nhỏ, ví dụ "Giờ Tuất, tuyết rơi" |
+| Cài đặt | Thẻ Hình ảnh, mục Ngày đêm và thời tiết: Đầy đủ, Ngày đêm (không mưa tuyết), Tắt |
+
+Hang, bí cảnh và Vấn Kiếp Đài không có trời. Số liệu ở `src/data/troi.ts`, luật ở `src/core/troi.ts`, phần vẽ ở `src/render/troi.ts`; muốn xem ngay một giờ nào thì gõ `T.fixSky({ h: 21, n: 'bão tuyết' })` ở bản dựng thử. Kiểm bằng `luat/troi` và `hinh/troi`.
+
 ### 7. T21: bấm bản đồ lớn để tự đi
 
 Đã có trong backlog. Làm sau khi có bản đồ thế giới để dùng chung phần tìm đường.
