@@ -1,4 +1,5 @@
 // Cổng tài khoản (AuthPort), bản tắt (off) và bản Supabase nạp động bằng import().
+import { createSupabaseCharacters, type CharacterPort, type DbClient } from './characters';
 import { cleanRedirectUrl, oauthErrorMessage, readOAuthCallback, stripOAuthParams, type NetConfig } from './config';
 
 export interface Account {
@@ -21,6 +22,8 @@ export interface AuthPort {
   signOut(): Promise<void>;
   accessToken(): Promise<string | null>;
   retry?(): Promise<void>;
+  /** Nhân vật trên tài khoản (O02). Không có thì chỉ lưu trên máy. */
+  characters?: CharacterPort;
 }
 
 interface AuthUserLike {
@@ -282,5 +285,6 @@ export function createSupabaseAuth(config: NetConfig, opts: SupabaseAuthOptions 
       }
     },
     retry: init,
+    characters: createSupabaseCharacters(async () => (await ensureClient()) as unknown as DbClient),
   };
 }

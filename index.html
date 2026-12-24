@@ -24,20 +24,21 @@
   <header id="savesHead">
    <div id="savesTop">
     <h1>Linh Khư Ký</h1>
-    <div id="accountBar" hidden><span id="accountName"></span><button type="button" id="bSignOut">Đăng xuất</button></div>
+    <div id="accountBar" hidden><span class="cloud-line" role="status" aria-live="polite" hidden></span><span id="accountName"></span><button type="button" id="bSignOut">Đăng xuất</button></div>
    </div>
-   <p class="hint">Chọn nhân vật để chơi tiếp, hoặc tạo nhân vật mới ở ô trống. Tiến trình được tự lưu trên máy này.</p>
+   <p class="hint" id="savesHint">Chọn nhân vật để chơi tiếp, hoặc tạo nhân vật mới ở ô trống. Tiến trình được tự lưu trên máy này.</p>
   </header>
   <div id="saveWarn" class="save-warn" role="status" aria-live="polite" hidden>Máy không cho lưu. Xuất file để giữ nhân vật.</div>
   <div id="saveMsg" role="status" aria-live="polite" hidden></div>
   <div id="slotList" role="list"></div>
+  <section id="trialBox" aria-label="Nhân vật chơi thử trên máy này" hidden></section>
   <input type="file" id="importInput" accept=".json,application/json" hidden>
  </div>
 </div>
 <div id="make" hidden>
  <div id="stage"><h1>Linh Khư Ký</h1><div id="who"></div></div>
  <div id="opts">
-  <div id="slotBar"><span id="slotTag">Tạo nhân vật mới</span><button type="button" id="bBack">Quay lại</button></div>
+  <div id="slotBar"><span id="slotTag">Tạo nhân vật mới</span><span class="cloud-line" hidden></span><button type="button" id="bBack">Quay lại</button></div>
   <div id="makeWarn" class="save-warn" role="status" aria-live="polite" hidden>Máy không cho lưu. Xuất file để giữ nhân vật.</div>
   <div id="list">
    <section><h2><label for="nameInput">Đạo hiệu</label></h2><p class="hint" id="nameHint">Từ 2 đến 16 ký tự. Người chơi khác sẽ thấy tên này.</p><input type="text" id="nameInput" class="name-input" maxlength="32" autocomplete="off" spellcheck="false" aria-describedby="nameHint nameErr"><p id="nameErr" class="name-err" role="alert" hidden></p></section>

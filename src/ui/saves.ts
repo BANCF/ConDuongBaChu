@@ -16,9 +16,23 @@ export interface SaveUiCallbacks {
   onSignOut?(): void;
 }
 
-interface Notice {
+export interface Notice {
   text: string;
   kind: 'info' | 'err';
+}
+
+/** Phần tài khoản của màn chọn nhân vật (O02), do ui/tai-khoan.ts dựng. Không có thì ô chỉ nằm trên máy. */
+export interface SavesView {
+  /** đang tải nhân vật từ tài khoản về */
+  loading: boolean;
+  /** ô là của tài khoản, không phải của máy này */
+  cloud: boolean;
+  hint: string;
+  /** nhân vật chơi thử trên máy này còn chưa đưa lên */
+  trial: SaveFile[];
+  onTrial(save: SaveFile, send: boolean): void;
+  /** nhập file vào ô trống của tài khoản: phải xin đạo hiệu trước */
+  onImport(slot: SlotId, save: SaveFile): void;
 }
 
 interface FocusTarget {
@@ -28,6 +42,8 @@ interface FocusTarget {
 
 let storeRef: SaveStore | null = null;
 let callbacksRef: SaveUiCallbacks | null = null;
+let view: SavesView | null = null;
+const LOCAL_HINT = 'Chọn nhân vật để chơi tiếp, hoặc tạo nhân vật mới ở ô trống. Tiến trình được tự lưu trên máy này.';
 let selectedSlot: SlotId = 1;
 let pendingImportSlot: SlotId | null = null;
 let notice: Notice | null = null;
@@ -61,7 +77,7 @@ export function formatLastPlayed(ms: number): string {
   return `${dd}/${mm}/${yyyy} ${hh}:${mi}`;
 }
 
-function downloadText(content: string, fileName: string) {
+export function downloadText(content: string, fileName: string) {
   const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -73,7 +89,7 @@ function downloadText(content: string, fileName: string) {
   URL.revokeObjectURL(url);
 }
 
-function setNotice(next: Notice | null) {
+export function setNotice(next: Notice | null) {
   notice = next;
   const el = $('#saveMsg') as HTMLElement | null;
   if (!el) {
@@ -115,7 +131,7 @@ function currentFocusTarget(): FocusTarget | null {
   return { slot: slotNum as SlotId, act: btn.dataset.act };
 }
 
-function describeSave(save: SaveFile): string {
+export function describeSave(save: SaveFile): string {
   const org = ORIGINS[save.build.org].n;
   const paths = save.build.path.map((p) => PATHS[p].n).join(', ');
   const who = save.name ? `${save.name}, ` : '';
@@ -152,7 +168,7 @@ function slotCardHtml(state: SlotState, isActive: boolean): string {
       `<button type="button" class="${primaryClass}" data-act="play">Chơi tiếp</button>` +
       `<div class="slot-sub">` +
       `<button type="button" data-act="export">Xuất file</button>` +
-      `<button type="button" data-act="import">Nhập file</button>` +
+      (view?.cloud ? '' : `<button type="button" data-act="import">Nhập file</button>`) +
       `<button type="button" data-act="delete">Xóa</button>` +
       `</div>`;
   } else if (state.status === 'empty') {
@@ -175,7 +191,7 @@ function slotCardHtml(state: SlotState, isActive: boolean): string {
     body = `<p class="slot-error"><b>Bản lưu thuộc phiên bản mới hơn (${state.version})</b>Game hiện tại chưa mở được. Hãy tải lại trang.</p>`;
     btns =
       `<button type="button" class="${primaryClass}" data-act="reload">Tải lại trang</button>` +
-      `<div class="slot-sub"><button type="button" data-act="import">Nhập file</button></div>`;
+      (view?.cloud ? '' : `<div class="slot-sub"><button type="button" data-act="import">Nhập file</button></div>`);
   }
 
   return (
@@ -185,6 +201,43 @@ function slotCardHtml(state: SlotState, isActive: boolean): string {
     `<div class="slot-btns">${btns}</div>` +
     `</article>`
   );
+}
+
+/** Bảng mời đưa nhân vật chơi thử lên tài khoản: hỏi từng người, không tự làm */
+function trialHtml(full: boolean): string {
+  if (!view?.cloud || view.loading || !view.trial.length) {
+    return '';
+  }
+  return (
+    `<h2>Nhân vật chơi thử trên máy này</h2><p class="hint">${full ? 'Ba ô của tài khoản đã đầy, xóa bớt một nhân vật mới đưa lên được.' : 'Đưa lên tài khoản thì đổi máy vẫn còn. Bản trên máy này giữ nguyên.'}</p>` +
+    view.trial
+      .map(
+        (s, i) =>
+          `<div class="trial-row"><span><b>${s.name ? safeText(s.name) : 'Chưa đặt tên'}</b>, ${ORIGINS[s.build.org].n}, đã chơi ${formatPlayTime(s.playSeconds)}</span><button type="button" data-trial="${i}" data-send="1"${full ? ' disabled' : ''}>Đưa lên tài khoản</button><button type="button" data-trial="${i}">Bỏ qua</button></div>`,
+      )
+      .join('')
+  );
+}
+
+/** Đổi kho đang hiện: ô trên máy, hoặc ô của tài khoản kèm phần của nó */
+export function setSavesStore(store: SaveStore, next: SavesView | null) {
+  if (storeRef !== store) {
+    selectedSlot = store.getActiveSlot();
+  }
+  storeRef = store;
+  view = next;
+  if (!($('#saves') as HTMLElement).hidden) {
+    renderSaves();
+  }
+}
+
+/** Dòng trạng thái gửi, ở góc màn chọn và màn tạo nhân vật */
+export function setCloudLine(text: string, bad = false) {
+  for (const el of document.querySelectorAll<HTMLElement>('.cloud-line')) {
+    el.hidden = !text;
+    el.textContent = text;
+    el.classList.toggle('bad', bad);
+  }
 }
 
 export function renderSaves(focusTarget?: FocusTarget) {
@@ -198,10 +251,16 @@ export function renderSaves(focusTarget?: FocusTarget) {
     warn.hidden = !storeRef.hasWriteError();
   }
   setNotice(notice);
+  ($('#savesHint') as HTMLElement).textContent = view?.hint ?? LOCAL_HINT;
   const list = $('#slotList') as HTMLElement | null;
   if (list) {
-    list.innerHTML = slots.map((s) => slotCardHtml(s, s.slot === selectedSlot)).join('');
+    list.innerHTML = view?.loading
+      ? '<p class="slot-wait" role="status">Đang tải nhân vật từ tài khoản…</p>'
+      : slots.map((s) => slotCardHtml(s, s.slot === selectedSlot)).join('');
   }
+  const trial = $('#trialBox') as HTMLElement;
+  trial.innerHTML = trialHtml(slots.every((s) => s.status !== 'empty'));
+  trial.hidden = !trial.innerHTML;
   focusTargetButton(restoreTarget);
   if (notice) {
     // màn thấp thì nút vừa bấm nằm dưới, lời nhắc nằm trên: cuộn tới lời nhắc
@@ -302,7 +361,7 @@ function handleAction(slot: SlotId, act: string) {
     }
     openConfirmDialog(
       `Xóa ô lưu ${slot}?`,
-      `Nhân vật ${describeSave(state.save)} sẽ bị xóa khỏi ô lưu ${slot}. Không thể hoàn tác nếu chưa xuất file.`,
+      `Nhân vật ${describeSave(state.save)} sẽ bị xóa khỏi ${view?.cloud ? 'tài khoản, ở mọi máy' : `ô lưu ${slot}`}. Không thể hoàn tác nếu chưa xuất file.`,
       'Xóa ô lưu',
       'Giữ lại',
       () => {
@@ -418,6 +477,11 @@ async function handleImportFile(file: File) {
     renderSaves({ slot, act: 'play' });
   };
 
+  if (view?.cloud) {
+    view.onImport(slot, parsed.save);
+    return;
+  }
+
   const existing = storeRef.readSlot(slot);
   if (existing.status === 'empty') {
     commitImport();
@@ -460,6 +524,14 @@ export function initSaves(store: SaveStore, callbacks: SaveUiCallbacks) {
       selectedSlot = slot;
       store.setActiveSlot(slot);
       renderSaves();
+    }
+  });
+
+  ($('#trialBox') as HTMLElement).addEventListener('click', (e: MouseEvent) => {
+    const btn = (e.target as HTMLElement | null)?.closest('button[data-trial]') as HTMLButtonElement | null;
+    const save = view?.trial[Number(btn?.dataset.trial ?? -1)];
+    if (btn && save) {
+      view?.onTrial(save, btn.dataset.send === '1');
     }
   });
 

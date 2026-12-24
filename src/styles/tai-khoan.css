@@ -1,0 +1,98 @@
+/* Phần tài khoản của màn chọn nhân vật (O02): dòng trạng thái, bảng chọn bản, nhân vật chơi thử. */
+.cloud-line {
+  font-size: 13px;
+  line-height: 1.35;
+  color: #9fd8a8;
+}
+.cloud-line.bad {
+  color: #ffc27a;
+}
+#slotBar .cloud-line {
+  flex: 1;
+  text-align: right;
+}
+.slot-wait {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 40px 16px;
+  text-align: center;
+  font-size: 16px;
+  color: var(--soft);
+  background: var(--lac);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+#trialBox {
+  background: var(--lac);
+  box-shadow: inset 0 0 0 1px var(--line);
+  padding: 14px 16px;
+}
+#trialBox h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  color: var(--gold);
+}
+#trialBox .hint {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.trial-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 14px;
+}
+.trial-row span {
+  flex: 1 1 220px;
+}
+.trial-row button {
+  min-height: 44px;
+  padding: 0 14px;
+  background: var(--lac2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+}
+.trial-row button[data-send] {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.trial-row button:disabled {
+  opacity: 0.5;
+}
+.ver-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 12px;
+}
+.ver-grid section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--lac2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ver-grid h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--gold);
+}
+.ver-grid ul {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ver-grid .big {
+  width: 100%;
+}
+@media (max-width: 480px) {
+  .ver-grid {
+    grid-template-columns: 1fr;
+  }
+}

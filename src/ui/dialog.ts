@@ -61,12 +61,61 @@ export function openConfirmDialog(
   cancelBtn.focus();
 }
 
-/** Đặt tên cho nhân vật tạo từ trước khi có đạo hiệu */
+export interface VersionSide {
+  title: string;
+  lines: string[];
+  button: string;
+  /** không có thì cột này chỉ để xem */
+  onPick?: () => void;
+}
+
+/** Hai bản của một nhân vật đặt cạnh nhau, chọn một. Esc là để sau. */
+export function openVersionDialog(title: string, body: string, sides: VersionSide[], onCancel?: () => void) {
+  const open = $('#saveDlg') as HTMLDialogElement;
+  if (open.open) {
+    // đang có hộp thoại khác thì chờ nó đóng
+    open.addEventListener('close', () => openVersionDialog(title, body, sides, onCancel), { once: true });
+    return;
+  }
+  const { dlg, field, btns, finish } = openBase(title, body, onCancel);
+  const grid = document.createElement('div');
+  grid.className = 'ver-grid';
+  for (const s of sides) {
+    const col = document.createElement('section');
+    const h = document.createElement('h3');
+    h.textContent = s.title;
+    const list = document.createElement('ul');
+    for (const l of s.lines) {
+      const li = document.createElement('li');
+      li.textContent = l;
+      list.append(li);
+    }
+    col.append(h, list);
+    if (s.onPick) {
+      const b = bigButton(s.button, false);
+      b.onclick = () => {
+        finish();
+        s.onPick?.();
+      };
+      col.append(b);
+    }
+    grid.append(col);
+  }
+  field.append(grid);
+  const later = bigButton('Để sau', true);
+  later.onclick = () => dlg.close();
+  btns.append(later);
+  dlg.showModal();
+  later.focus();
+}
+
+/** Đặt đạo hiệu: nhân vật tạo từ trước khi có đạo hiệu, hoặc bản chơi thử đưa lên tài khoản. onName trả về câu báo lỗi thì hỏi lại. */
 export function openNameDialog(
   body: string,
   check: (raw: string) => NameResult,
-  onName: (name: string) => void,
+  onName: (name: string) => void | Promise<string | null>,
   onCancel?: () => void,
+  first = '',
 ) {
   const { dlg, field, btns, finish } = openBase('Đặt đạo hiệu', body, onCancel);
   const input = document.createElement('input');
@@ -76,6 +125,7 @@ export function openNameDialog(
   input.maxLength = 32;
   input.autocomplete = 'off';
   input.spellcheck = false;
+  input.value = first;
   input.setAttribute('aria-label', 'Đạo hiệu');
   input.setAttribute('aria-describedby', 'renameErr');
   const err = document.createElement('p');
@@ -85,27 +135,41 @@ export function openNameDialog(
   err.hidden = true;
   field.append(input, err);
 
-  const submit = () => {
-    const res = check(input.value);
-    if (res.ok === false) {
-      err.textContent = res.error;
-      err.hidden = false;
-      input.focus();
+  const complain = (text: string) => {
+    err.textContent = text;
+    err.hidden = false;
+    input.focus();
+  };
+  const submit = async () => {
+    if (okBtn.disabled) {
       return;
     }
-    finish();
-    onName(res.name);
+    const res = check(input.value);
+    if (res.ok === false) {
+      complain(res.error);
+      return;
+    }
+    okBtn.disabled = true;
+    const bad = await onName(res.name);
+    okBtn.disabled = false;
+    if (bad) {
+      complain(bad);
+      return;
+    }
+    if (dlg.open) {
+      finish();
+    }
   };
   input.onkeydown = (e) => {
     if (e.key === 'Enter' && !e.isComposing) {
       e.preventDefault();
-      submit();
+      void submit();
     }
   };
   const cancelBtn = bigButton('Để sau', true);
   const okBtn = bigButton('Lấy tên này', false);
   cancelBtn.onclick = () => dlg.close();
-  okBtn.onclick = submit;
+  okBtn.onclick = () => void submit();
   btns.append(cancelBtn, okBtn);
   dlg.showModal();
   input.focus();
