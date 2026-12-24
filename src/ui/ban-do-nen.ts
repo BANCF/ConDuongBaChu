@@ -374,6 +374,23 @@ export function drawMapDots(
   const records: MapDotRecord[] = [];
   const inRect = (mx: number, my: number, pad = 2) => mx >= -pad && mx <= tr.cw + pad && my >= -pad && my <= tr.ch + pad;
 
+  const gateSpot = (gate: Zone['gates'][number]) => {
+    const mx = tr.toX(gate.x);
+    const my = tr.toY(gate.y);
+    const inside = mx >= 6 && mx <= tr.cw - 6 && my >= 6 && my <= tr.ch - 6;
+    return { mx, my, inside, col: checkGateNeed(gate.need) !== null ? MAP_COLORS.gateLocked : MAP_COLORS.gate };
+  };
+  // Cổng ngoài tầm nhìn bản đồ nhỏ: mũi tên ở mép kèm tên khu. Vẽ trước để chữ không che chấm người.
+  if (opts.edgeGates) {
+    const taken: LabelBox[] = [{ x: tr.cw / 2 - 7, y: tr.ch / 2, w: 14, h: 12 }];
+    for (const gate of zone.gates) {
+      const { mx, my, col, inside } = gateSpot(gate);
+      if (!inside) {
+        drawEdgeGatePointer(ctx, mx, my, tr.cw, tr.ch, col, opts.getZoneName?.(gate.to) ?? gate.to, taken, opts.fontsOut);
+      }
+    }
+  }
+
   // 1. Dân làng (vàng sẫm nhỏ): lấy vị trí đang đứng thật, fallback về path[0] khi chưa chạy render
   const liveFolk = getFolkLivePositions(zone.id);
   const folkList = zone.folk ?? [];
@@ -453,20 +470,12 @@ export function drawMapDots(
     records.push({ kind: 'npc', id: npc.id, x: pos.x, y: pos.y, mx, my, color: MAP_COLORS.npc, radius: r, inView: vis });
   }
 
-  // 5. Cổng (thoi xanh; ngoài tầm nhìn bản đồ nhỏ thì mũi tên ở mép kèm tên khu)
-  const taken: LabelBox[] = [{ x: tr.cw / 2 - 7, y: tr.ch / 2, w: 14, h: 12 }];
+  // 5. Cổng trong tầm nhìn (thoi xanh)
   for (const gate of zone.gates) {
-    const mx = tr.toX(gate.x);
-    const my = tr.toY(gate.y);
-    const locked = checkGateNeed(gate.need) !== null;
-    const col = locked ? MAP_COLORS.gateLocked : MAP_COLORS.gate;
+    const { mx, my, col, inside } = gateSpot(gate);
     const half = 3.8 * ds;
-    const inside = mx >= 6 && mx <= tr.cw - 6 && my >= 6 && my <= tr.ch - 6;
     if (inside) {
       drawGateDiamond(ctx, mx, my, half, col);
-    } else if (opts.edgeGates) {
-      const destName = opts.getZoneName ? opts.getZoneName(gate.to) : gate.to;
-      drawEdgeGatePointer(ctx, mx, my, tr.cw, tr.ch, col, destName, taken, opts.fontsOut);
     }
     records.push({ kind: 'gate', id: gate.id, x: gate.x, y: gate.y, mx, my, color: col, radius: half, inView: inside });
   }

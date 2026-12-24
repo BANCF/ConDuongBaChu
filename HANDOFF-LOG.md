@@ -17,6 +17,15 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T24 đợt 3 (Hải Châu), Claude, Chờ duyệt
+- Đã làm: mở Hải Châu Đại Lục năm khu: Vọng Triều Ngư Thôn, Thương Lãng Vân Đảo, Trầm Chu Loan, Huyền Vũ Tiều, khu phụ Lưu Huỳnh Tiêu Đảo. Đủ bốn đại lục, chọn nơi nào lúc tạo nhân vật thì bắt đầu ở nơi đó. Linh thú Thương Lãng Huyền Vũ (thu mai lăn, giậm sóng ba lớp), rơi Huyền Vũ Trấn Hải Công có thần thông Huyền Vũ Trấn Hải. Năm quái mới, bảy nhân vật ở làng chài.
+- File chính: `src/data/the-gioi/hai-chau/`, `src/core/linh-thu-don.ts`, `src/data/linh-thu.ts`, `src/skills/than-thong-linh-thu.ts`, `src/ui/ban-do-nen.ts` (nhãn cổng trên bản đồ nhỏ tự tránh nhau), `cong-cu/hinh/khu_hai_chau.py`.
+- Kiểm: `kiem-tra` 427/427. `can-bang` 14/14; Huyền Vũ: bot không né thắng 6%, biết né 72%, trung vị 232 giây; ba linh thú cũ giữ nguyên số. Bài hình: @HINH@
+- Sửa bài kiểm vì luật đổi thật: danh sách quái thêm năm loại (`quai-va-bach-ho`); `hinh/dai-luc` thêm Hải Châu và chờ màn sáng hẳn mới chụp; `hinh/luu` bài chuyển bản lưu cũ dùng nhân vật Hải Châu, trước đây đòi câu "chưa mở", nay đòi không có câu đó và nhân vật về đúng Vọng Triều Ngư Thôn.
+- Tự quyết định: tên năm quái, các nhân vật ở làng (có Thiên Kim Nhi, con gái Thiên Vạn Bảo) và bí kíp đều Tự đặt, đã ghi docs/09.
+- Thầy giao thêm, đã ghi vào backlog, chưa làm: T34 Đa Bảo Các mua bán mọi thứ kể cả vũ khí, T35 mỗi đại lục nhiều hơn năm khu, T36 thêm công pháp và vũ kỹ.
+- Chưa làm: đo khung hình trên máy thật; sáu bí cảnh còn lại (T28).
+
 ## 2026-12-24, T24 đợt 2 (Hoàng Sa), Claude, Chờ duyệt
 - Đã làm: mở Hoàng Sa Đại Lục năm khu: Nguyệt Tuyền Trấn, Xích Sa Viêm Cốc, Trầm Sa Cổ Thành, Chu Tước Đài, khu phụ Phong Thực Thạch Lâm. Ba địa hình mới: đất cháy, cát lún níu chân, lốc cát đi lại cuốn người. Linh thú Xích Sa Chu Tước ba giai đoạn (sà dọc đài để lại dải lửa, mưa lông lửa, long tức, lửa trồi theo hàng, Niết Bàn Chi Hỏa kín đài chừa một khe), rơi Chu Tước Niết Bàn Kinh có thần thông Chu Tước Hạ Phàm. Năm quái mới, sáu nhân vật ở trấn.
 - File chính: `src/data/the-gioi/hoang-sa/`, `src/core/linh-thu-don.ts` (tách các đòn khỏi `linh-thu.ts`), `bay.ts`, `vung-do.ts` (vùng đỏ vành khăn), `src/render/dia-hinh.ts`, `src/skills/than-thong-linh-thu.ts`, `cong-cu/hinh/khu_hoang_sa.py`.

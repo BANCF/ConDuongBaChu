@@ -113,3 +113,22 @@ Từ nút chữ to giữa màn thành ô hoa sen 46 điểm ảnh ngay cuối th
 - ✔ Bốn cỡ màn 1280 × 800, 1366 × 650, 844 × 390, 390 × 844: không đè, không tràn, chữ từ 13 điểm ảnh.
 - ✔ Kiếm không hơn trung bình năm món kia quá 20%.
 - [ ] Thầy chơi thử, duyệt nhịp kiếm linh thạch và giá.
+
+## 10. Hướng tiếp: Đa Bảo Các mua bán mọi thứ (T34)
+
+Thầy giao ngày 24/12/2026: vũ khí mới chỉ có rèn, chưa có chỗ mua; sau này Đa Bảo Các mua và bán tất cả mọi thứ. Phần dưới là đề xuất, chưa làm.
+
+| Hàng | Bán ra hiện nay | Khi làm T34 |
+| --- | --- | --- |
+| Vũ khí | Không | Đủ mọi loại vũ khí đã mở, Sơ và Trung phẩm luôn có; Thượng phẩm vài món mỗi lượt hàng |
+| Trang bị | Không | Như vũ khí, bảy ô còn lại |
+| Cực phẩm | Không | Không bán, để phần này cho trùm, rương và tinh luyện |
+| Yêu cốt, tinh thạch, món luyện mạch | Có | Giữ |
+| Đan dược | Chưa có món này trong game | Thêm khi có đan dược |
+| Công pháp, vũ kỹ | Tàng Kinh Các bán | Vẫn mua ở Tàng Kinh Các; Đa Bảo Các chỉ có quyển hiếm theo lượt hàng |
+
+- Giá bán ra bằng giá gốc `GIA_GOC.trangBi`, mua vào vẫn 25%. Món bán ở quầy không có dòng phụ đẹp sẵn: dòng phụ gieo lúc nhập hàng và người mua xem được trước khi trả tiền.
+- Hàng đổi lượt theo số quái đã hạ hoặc số lần qua bí cảnh, không theo giờ thật, để người chơi không phải canh giờ.
+- Phải qua `luat/da-bao.test.ts`: mua về rồi bán, phân giải, tinh luyện, cường hóa đều không được lời. Mua năm món Sơ phẩm (200) rồi tinh luyện là chỗ dễ lọt nhất.
+- Vẫn không làm chợ giữa người chơi.
+- Nhân vật mới hiện chỉ có một vũ khí thợ rèn tặng, chưa có cách nào lấy món thứ hai ([27](27-viec-T15-khoi-dau-trang-tay.md) để ở nhiệm vụ lúc Viên mãn). Khi bán vũ khí phải quyết luôn: mua loại vũ khí khác có mở được ô thứ hai không.

@@ -27,13 +27,16 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T07 | Nhân vật phụ và hộp thoại, xưng hô theo giới tính | T20, T13 | [25](25-viec-T07-nhan-vat-phu.md) | Chưa làm |
 | T02 | Tu vi từ quái theo chênh lệch cảnh giới, linh khí và ngồi thiền (phím V), ba mạch lớn bằng Yêu đan, Tinh huyết, Yêu hồn (bỏ điểm đạo, thầy chốt 23/12/2026) | T22 | [11](11-viec-T02-tu-vi-canh-gioi.md) | Xong (thầy thử 24/12/2026) |
 | T23 | Hiệu ứng chiêu đẹp hơn: lớp sáng, vòng phù văn, hình theo hệ, chế độ Gọn cho máy yếu | | [33](33-tinh-nang-bo-sung.md) mục 1 | Chờ duyệt |
-| T24 | Mở rộng thế giới: U Nguyên, Hoàng Sa, Hải Châu mỗi nơi 4 khu, thêm 4 khu phụ, bản đồ thế giới, truyền tống. Gộp luôn T11 | T02 | [32](32-mo-rong-the-gioi.md) | Đang làm, xem [40](40-viec-T24-map-dai-luc.md): xong Hàn Vụ Lâm, Kiếm Trủng, U Nguyên, Hoàng Sa, thẻ Thế giới, truyền tống |
+| T24 | Mở rộng thế giới: U Nguyên, Hoàng Sa, Hải Châu mỗi nơi 4 khu, thêm 4 khu phụ, bản đồ thế giới, truyền tống. Gộp luôn T11 | T02 | [32](32-mo-rong-the-gioi.md) | Chờ duyệt, xem [40](40-viec-T24-map-dai-luc.md): đủ bốn đại lục, mỗi nơi 5 khu, thẻ Thế giới, truyền tống. Sáu bí cảnh còn lại tính ở T28 |
 | T28 | Bí cảnh: cửa, Bí cảnh lệnh, giờ đếm, đợt quái, rương; mẫu Băng Tinh Quật rồi đủ 8 bí cảnh theo từng đại lục | T02 | [32](32-mo-rong-the-gioi.md) mục Bí cảnh | Đang làm: Băng Tinh Quật (thầy thử 24/12/2026) và Tuyết Vực Kiếm Trủng xong, còn 6 bí cảnh |
 | T29 | Vũ kỹ: thuần thục vũ khí mở chiêu, chiêu lên cảnh giới khi dùng. Công pháp: 12 bộ Hoàng cấp, một chủ tu hai phụ tu, bí kíp rơi từ tinh anh, rương, trùm. Bảng Tu luyện (phím P). Gộp luôn T27 | T02, T09 phần A | [35](35-viec-T29-vu-ky-cong-phap.md) | Chờ duyệt |
 | T30 | Màn hình người chơi: dòng chỉ dẫn, bảng tin, dải hiệu ứng, chữ trên thanh tu vi, báo sắp chết, ô chiêu khóa | T29 | [36](36-viec-T30-man-hinh-nguoi-choi.md) | Chờ duyệt |
 | T31 | Cuốn sách giấy cũ thay bảng Nhân vật, Túi đồ, Tu luyện; thang phẩm cấp năm cấp; trang bị 9 ô có nội tại và tương hợp; lò rèn; Tàng Kinh Các; thay chiêu | T29, T09 phần A | [37](37-viec-T31-sach-trang-bi.md) | Chờ duyệt |
 | T32 | Quy chuẩn giá, linh thạch bốn phẩm, tạp vật, Đa Bảo Các; tăng rơi đồ; hạ kiếm; nút thiền gọn góc trái | T31 | [38](38-viec-T32-kinh-te.md) | Chờ duyệt |
 | T33 | 23 công pháp đều có thần thông nhìn thấy được; 11 công pháp và 16 vũ kỹ mới bán ở Tàng Kinh Các | T32 | [39](39-viec-T33-than-thong.md) | Chờ duyệt |
+| T34 | Đa Bảo Các mua và bán mọi thứ: thêm vũ khí, trang bị, đan dược, sách; vũ khí mua được, không chỉ rèn và nhặt (thầy giao 24/12/2026) | T32 | [38](38-viec-T32-kinh-te.md) mục 10 | Chưa làm |
+| T35 | Mở rộng thế giới lần hai: mỗi đại lục nhiều hơn 5 khu, thế giới hoành tráng (thầy giao 24/12/2026) | T24 | [32](32-mo-rong-the-gioi.md) mục "Lần mở rộng thứ hai" | Chưa làm |
+| T36 | Thêm công pháp, vũ kỹ: nhiều quyển hơn, có cấp Huyền trở lên, quyển nào cũng có hiệu ứng đầy đủ (thầy giao 24/12/2026) | T33 | [39](39-viec-T33-than-thong.md) mục 7 | Chưa làm |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chưa làm |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Đang làm |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chưa làm |
@@ -74,8 +77,9 @@ Xong khi 10 người thử kín cùng ở trong một thế giới cả buổi k
 | T21 | Bấm vào bản đồ lớn để tự đi, có tìm đường tránh vật cản | T20 | Không | Chưa làm |
 | T25 | Đồ giám yêu thú (phím U) | T02 | [33](33-tinh-nang-bo-sung.md) mục 5 | Chưa làm |
 | T26 | Ngày đêm và thời tiết theo đại lục | T24 | [33](33-tinh-nang-bo-sung.md) mục 6 | Chưa làm |
+| T37 | Bật lại rồng, khí tức, khí mờ quanh nhân vật, làm gọn hơn và có nút tắt. Đang tắt bằng `AURA_ENABLED` vì rối mắt; thầy bảo sẽ thêm vào sau | T23 | Không | Chưa làm |
 | T27 | Gộp vào T29 (thẻ Vũ kỹ của bảng Tu luyện) | | | Gộp |
-| T12 | Nhạc nền theo khu và lúc đánh trùm | T04 | Không | Chưa làm |
+| T12 | Nhạc nền theo khu và lúc đánh trùm | T04 | Không | Để sau, thầy bảo bỏ qua ngày 24/12/2026 |
 | T19 | Bộ chiêu riêng cho từng bản thể Yêu tu: Hồ tộc, Hổ tộc, Xà tộc | T15 | Tên chiêu | Chưa làm |
 | T17 | Lỗi nhỏ của bản lưu hỏng, xem dưới | T01 | Không | Chưa làm |
 

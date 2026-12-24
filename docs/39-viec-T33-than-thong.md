@@ -107,3 +107,12 @@ Vũ kỹ, sát thương mỗi giây hồi so với ba chiêu nối sẵn có c�
 ## 6. Tên
 
 Tên 11 công pháp mới, 23 thần thông và 16 vũ kỹ đều Tự đặt, không lấy từ truyện hay game khác. Đổi tên ở ba tệp số liệu trên.
+
+## 7. Hướng tiếp: thêm công pháp, vũ kỹ (T36)
+
+Thầy giao ngày 24/12/2026: công pháp và vũ kỹ sau này còn phải mở rộng. Đề xuất, chưa làm:
+
+- **Huyền cấp trước**, vì Trúc Cơ (T03) cần có sách để đi tiếp. Mỗi đại đạo ít nhất ba công pháp Huyền cấp, mỗi vũ khí ít nhất hai vũ kỹ Huyền cấp.
+- **Mỗi đại lục có sách riêng** chỉ mua hoặc rơi ở đó, để người chơi có lý do sang đại lục khác.
+- Điều kiện như T33: quyển nào cũng có thần thông hoặc chiêu nhìn thấy được, có bài luật, có ảnh chụp trong game, sát thương nằm trong khung của mục 4.
+- Giá lấy từ `GIA_GOC.sach` nhân `GIA_CAP` theo cấp. Tên ghi vào [09](09-noi-dung-truyen.md).

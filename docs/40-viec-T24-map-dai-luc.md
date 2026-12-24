@@ -7,7 +7,7 @@ Thầy giao 24/12/2026: "Mở thêm các map luôn đi". Bản thiết kế gố
 | 0 | Hàn Vụ Lâm, Tuyết Vực Kiếm Trủng (Băng Thiên) | Xong 24/12 |
 | 1 | U Nguyên, thẻ Thế giới, Truyền Tống Trận | Xong 24/12 |
 | 2 | Hoàng Sa | Xong 24/12 |
-| 3 | Hải Châu | Chưa làm |
+| 3 | Hải Châu | Xong 24/12 |
 | 4 | Sáu bí cảnh còn lại | Chưa làm |
 
 ## 1. Người chơi thấy gì
@@ -31,6 +31,11 @@ Thầy giao 24/12/2026: "Mở thêm các map luôn đi". Bản thiết kế gố
 | `hs_thanh` | Trầm Sa Cổ Thành | Thành cổ vùi nửa trong cát lúc chiều tà, tháp giữa thành, tám chỗ cát lún | Hỏa Diện Đăng, Trầm Sa Thi Binh, Cổ Thành Thạch Vệ | Hậu kỳ |
 | `hs_dai` | Chu Tước Đài | Đài đá nung giữa biển lửa, một cầu dẫn vào, chim lửa khắc trên sân | Xích Sa Chu Tước | Viên mãn |
 | `hs_thach` | Phong Thực Thạch Lâm (khu phụ) | Rừng cột đá gió mài, bóng dài, sáu lốc cát đi lại | Sa Mạc Cuồng Lang, Phong Thực Sa Yêu, Dung Giáp Hạt, Xích Diện La Sát | Trung kỳ |
+| `hc_thon` | Vọng Triều Ngư Thôn | Làng chài hoa đào sát biển, ba bến thuyền, chợ cá, sào phơi lưới, hải đăng | Thiết Giáp Trư ngoài làng | Sơ kỳ |
+| `hc_van` | Thương Lãng Vân Đảo | Bảy hòn đảo nối nhau bằng mười cầu ván, thuyền neo quanh đảo | Thiết Giáp Trư, Tử Hải Chương Yêu, tinh anh Thâm Hải Chương Vương | Sơ kỳ, Trung kỳ |
+| `hc_loan` | Trầm Chu Loan | Vịnh xác thuyền lúc chạng vạng, chín bãi triều lún chân, bến đò | U Minh Cương Thi, Tử Hải Chương Yêu, Thủy Kính Yêu | Hậu kỳ |
+| `hc_tieu` | Huyền Vũ Tiều | Rạn đá khắc mai rùa giữa biển, sóng vỗ bốn bề, một cầu dẫn vào | Thương Lãng Huyền Vũ | Viên mãn |
+| `hc_dao` | Lưu Huỳnh Tiêu Đảo (khu phụ, đi đò từ Trầm Chu Loan) | Đảo núi lửa cát đen, hồ dung nham, vân lưu huỳnh vàng, tám chỗ đất cháy | Dung Nham Thạch Quái, Lưu Huỳnh Hỏa Hồ, Thiết Giáp Trư, Tử Hải Chương Yêu | Hậu kỳ |
 
 ## 3. Địa hình nguy hiểm
 
@@ -64,6 +69,7 @@ Khung số đo (`can-bang/linh-thu.test.ts`, 18 bộ nhân vật Viên mãn khô
 | Hàn Uyên Bạch Hổ (T20) | xem [30](30-viec-T20-map-song-dong.md) | 8% | 78% | 213 giây | Bạch Hổ |
 | Thanh Lam Thương Long | 19500, 80 | 0% | 67% | 191 giây | Thương Long Trường Sinh Quyết, Thương Long Xuất Đàm |
 | Xích Sa Chu Tước | 19000, 80 | 0% | 67% | 200 giây | Chu Tước Niết Bàn Kinh, Chu Tước Hạ Phàm |
+| Thương Lãng Huyền Vũ | 20000, 76 | 6% | 72% | 232 giây | Huyền Vũ Trấn Hải Công, Huyền Vũ Trấn Hải |
 
 ## 6. Thêm một đại lục hay một khu
 

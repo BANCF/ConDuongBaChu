@@ -160,8 +160,9 @@ test('chuyển khóa lkk cũ và không sinh lại khóa lkk khi vào chơi (B�
   expect(await page.evaluate(() => localStorage.getItem('lkk'))).toBeNull();
   await expect(page.locator('#slot-1')).toContainText('Yêu tu');
   await page.locator('#slot-1 [data-act="play"]').click();
-  // nhân vật cũ ở đại lục chưa mở: báo tạm ở Băng Thiên, giữ nguyên đồ
-  await expect(page.locator('#saveDlg')).toContainText('Hải Châu Đại Lục chưa mở');
+  // Hải Châu đã mở (T24 đợt 3): nhân vật cũ về thẳng đại lục của mình, chỉ hỏi đạo hiệu, giữ nguyên đồ
+  await expect(page.locator('#renameInput')).toBeVisible();
+  await expect(page.locator('#saveDlg')).not.toContainText('chưa mở');
   await page.locator('#renameInput').fill('x');
   await page.keyboard.press('Enter');
   await expect(page.locator('#renameErr')).toContainText('2 đến 16');
@@ -172,6 +173,7 @@ test('chuyển khóa lkk cũ và không sinh lại khóa lkk khi vào chơi (B�
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('lkk.o1')!));
   expect(kept.name).toBe('Mặc Vũ');
   expect(kept.build).toEqual({ reg: 'dao', org: 'yeu', path: ['the'], root: ['bang'], wp: ['dao', 'cung'] });
+  expect(await page.evaluate(() => (window as any).T.world.zone.id)).toBe('hc_thon');
 });
 
 test('bản lưu hỏng giữ lại .hong, tải về được; bản version lớn hơn nhắc tải lại trang', async ({ page }) => {

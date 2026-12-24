@@ -107,6 +107,21 @@ Thêm thẻ "Thế giới" vào bản đồ lớn (phím M), cạnh thẻ "Khu n
 
 Mỗi đợt nghiệm thu như T06 và T20: đi thông 4 khu bằng bot, ảnh 3 cỡ màn hình, khung hình trên 55 lần mỗi giây ở khu đông nhất, nền khu trong Phaser tối đa 2, không vật nào đè lối đi.
 
+## Lần mở rộng thứ hai (T35)
+
+Thầy giao ngày 24/12/2026, sau khi xem đủ bốn đại lục: năm khu mỗi đại lục là ít, sau này phải mở rộng thêm, thế giới phải hoành tráng. Đề xuất, chưa làm:
+
+| Bước | Thêm gì | Mỗi đại lục có |
+| --- | --- | --- |
+| 1 | Hai khu Trúc Cơ và một khu thành lớn (đông dân, nhiều cửa hàng) | 8 khu |
+| 2 | Hai khu Trúc Cơ Hậu kỳ, một khu hiểm ít người tới | 11 khu |
+| 3 | Vùng biển nối bốn đại lục, đi bằng thuyền, có đảo nhỏ | thêm khoảng 4 khu chung |
+
+- Làm bước 1 sau T03 (lên được Trúc Cơ), nếu không thì khu mới không có ai đủ sức vào.
+- **Dung lượng phải tính trước.** Cả `public/assets` đang khoảng 17,8 MB trên trần 20 MB, riêng nền khu 14,7 MB cho 20 khu và 2 bí cảnh. Nền đã tải theo từng khu nên thêm khu không làm mở game chậm đi; trước khi làm T35 phải chọn một trong hai: vẽ nền từ ô ghép dùng chung (nhẹ hơn nhiều, nên làm), hoặc nâng trần có lý do.
+- Bản đồ thế giới hiện vẽ năm ô khu mỗi đại lục; thêm khu thì thẻ Thế giới phải chia hai mức: cả Việt Long Tinh, rồi từng đại lục.
+- Khu mới dựng bằng `cong-cu/hinh/khu_moi.py` như T24, qua cùng bộ kiểm.
+
 ## Ngoài phạm vi
 
 Nhiệm vụ và lời thoại các đại lục mới (T16), khu Trúc Cơ trở lên, thời tiết và ngày đêm (xem [33](33-tinh-nang-bo-sung.md)).
