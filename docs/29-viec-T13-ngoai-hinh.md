@@ -129,7 +129,7 @@ interface Build {
 
 ## Ngoài phạm vi
 
-- Bộ chiêu riêng cho từng bản thể: việc T19.
+- Bộ chiêu riêng cho từng bản thể: việc T19, xem [44](44-viec-T19-yeu-than.md).
 - Đổi ngoại hình sau khi đã tạo nhân vật, chân dung, chọn khuôn mặt.
 - Hình cho Ưng tộc, Quy tộc, và yêu hình đủ hai giới.
 - Thêm `look` vào dữ liệu trên mạng: O02 làm, dùng đúng kiểu `Look` ở trên.

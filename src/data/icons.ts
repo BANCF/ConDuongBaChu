@@ -70,6 +70,7 @@ export const SKILL_ICON: Record<string, [string, number, number, number?]> = {
   truong_ky: ['i/compass', 1.15, 0],
   tien: ['i/gourd', 1, 0],
   ma: ['i/trophies16', 1, 0],
+  // chiêu hóa hình lấy hình theo bản thể, xem ui/icons.ts
   yeu: ['y/ho_ly/0/0', 0.8, 0],
   leap: ['y/ho_ly/1/4', 0.62, 0],
   yt_ao: ['y/ho_ly/1/3', 0.6, 0, 3],

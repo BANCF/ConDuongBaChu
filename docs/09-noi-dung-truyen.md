@@ -43,17 +43,27 @@ Cột "Nguồn" dùng ba chữ:
 
 Ảnh thử ở gói T13 cho thầy xem trước. `anh_ve` và `nu_tuong` xếp giới theo ảnh thử, thầy thấy sai thì đổi.
 
-**Bản thể của Yêu tu** (theo [00](00-thiet-ke-tong-the.md); tên hiện: Tự đặt). Chọn lúc tạo, không đổi được. Bản thể quyết định yêu hình lúc hóa hình. Từ T13 chọn được ba bản thể đầu ở màn tạo nhân vật. Bộ chiêu riêng cho từng bản thể làm ở việc T19, trước đó dùng chung chiêu Yêu tu hiện có.
+**Bản thể của Yêu tu** (theo [00](00-thiet-ke-tong-the.md); tên hiện: Tự đặt). Chọn lúc tạo, không đổi được. Bản thể quyết định yêu hình lúc hóa hình. Từ T13 chọn được ba bản thể đầu ở màn tạo nhân vật. Từ T19 mỗi bản thể có bốn chiêu, đòn thường và nét riêng ([44](44-viec-T19-yeu-than.md)).
 
 | Mã | Tên hiện | Yêu hình | Mở |
 | --- | --- | --- | --- |
-| `ho_ly` | Hồ tộc | Hồ ly, `fox.png`, đang dùng | Có |
+| `ho_ly` | Hồ tộc | Linh hồ ba đuôi, từ Trúc Cơ thành sáu đuôi; tự vẽ ở T19, thay `fox.png` | Có |
 | `ho` | Hổ tộc | Người hổ, `cast/tiger.png` | Có |
 | `xa` | Xà tộc | Người rắn, `cast/viper.png` | Có |
 | `ung` | Ưng tộc | Chưa có hình | Khóa, ghi "Sắp có" |
 | `quy` | Quy tộc | Chưa có hình | Khóa, ghi "Sắp có" |
 
 Hình có sẵn chỉ có một giới: người hổ là nam, người rắn là nữ. Nên ai chọn Hổ tộc cũng hóa thành dáng nam, ai chọn Xà tộc cũng hóa thành dáng nữ, cho tới khi có hình thêm.
+
+**Chiêu yêu thân** (T19; tên: Tự đặt). Chiêu xuất thân của Yêu tu là **Hiển Lộ Chân Thân**. Đang hóa hình thì ô 1 tới 4 đổi thành:
+
+| Ô | Mở ở | Hồ tộc (Linh hồ) | Hổ tộc (Hổ nhân) | Xà tộc (Xà nhân) |
+| --- | --- | --- | --- | --- |
+| Đòn thường | | Vuốt hồ | Hổ trảo | Quật đuôi |
+| 1 | Luyện Khí Sơ kỳ | Hồ Ảnh Tập Kích | Mãnh Hổ Phác Thực | Linh Xà Triền Thân |
+| 2 | Luyện Khí Hậu kỳ | Huyễn Ảnh Phân Thân | Hổ Khiếu Sơn Lâm | Linh Xà Độc Vụ |
+| 3 | Luyện Khí Viên mãn | Hồ Hỏa Liên Châu | Liệt Địa Hổ Trảo | Xà Nha Liên Thích |
+| 4 | Trúc Cơ | Cửu Vĩ Thiên Hỏa | Sơn Quân Trấn Nhạc | Vạn Xà Triều Tông |
 
 ## Bốn đại lục
 

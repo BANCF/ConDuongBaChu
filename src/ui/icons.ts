@@ -4,6 +4,8 @@ import { ATLAS, IMAGES } from '../assets';
 import { clamp } from '../core/math';
 import { ELEMENTS } from '../data/elements';
 import { SKILL_ICON } from '../data/icons';
+import { BEASTS } from '../data/ngoai-hinh';
+import { heroBeast } from '../core/ngoai-hinh';
 
 // icon cho giao diện, ghép từ chính hình trong game
 const iconCache: Record<string, string> = {};
@@ -94,13 +96,22 @@ export function makeIcon(f: string, el?: ElementId | null, sc0 = 1, rot = 0, rep
   return (iconCache[K] = c.toDataURL());
 }
 
+/** Hình của chiêu; chiêu hóa hình thì lấy hình bản thể của người chơi (T19) */
+const artOf = (k: string): [string, number, number, number?] => {
+  if (k != 'yeu') {
+    return SKILL_ICON[k];
+  }
+  const f = `${BEASTS[heroBeast()].art}/0/0`;
+  return [f, 42 / ATLAS[f][3], 0];
+};
+
 /** Hình chiêu không khung, 40 điểm, để đặt vào ô của cuốn sách (T31) */
 export function skillArt(k: string, el?: ElementId | null): string {
-  const key = 'chieu.' + k + (el ?? '');
+  const [f, sc, rot, rep = 1] = artOf(k);
+  const key = ['chieu', f, sc, rot, rep, el].join('.');
   if (iconCache[key] || !IMAGES.atlas) {
     return iconCache[key] ?? '';
   }
-  const [f, sc, rot, rep = 1] = SKILL_ICON[k];
   const [im, x, y, w, h] = piece(f, el);
   const c = document.createElement('canvas');
   c.width = c.height = 40;
@@ -119,7 +130,7 @@ export function skillArt(k: string, el?: ElementId | null): string {
 }
 
 export const skillIcon = (k: string, el?: ElementId | null) => {
-  const [f, s, r, n] = SKILL_ICON[k];
+  const [f, s, r, n] = artOf(k);
   return makeIcon(f, el, s, r, n || 1);
 };
 

@@ -18,21 +18,15 @@ test.describe('chiêu yêu thân T19', () => {
   for (const [beast, kit] of Object.entries(YEU_THAN)) {
     test(`${beast}: hóa hình, đòn thường và bốn chiêu đều vẽ được, không vượt trần số hình`, async ({ page }, info) => {
       const errors = await openWorld(page, yeuSave(beast));
-      const most = await page.evaluate(() => {
-        const T = (window as any).T;
-        T.startMode('fight');
-        for (let i = 0; i < 180; i++) T.stepGame(1 / 60);
-        return T.game.foes.length;
-      });
-      expect(most).toBeGreaterThan(0);
+      await page.evaluate(() => (window as any).T.startMode('train'));
       for (const k of ['yeu', ...kit.sk]) {
         await page.evaluate((k) => {
           const T = (window as any).T;
           const p = T.game.p;
-          T.game.foes.forEach((e: any, i: number) => {
-            e.x = p.x + Math.cos(i * 1.1) * (46 + i * 6);
-            e.y = p.y + Math.sin(i * 1.1) * (30 + i * 4);
-          });
+          // bốn cọc gỗ mới cho mỗi chiêu, chiêu trước có hạ hết cũng không sao
+          T.game.foes = [];
+          for (let i = 0; i < 4; i++)
+            T.spawnFoe('coc', p.x + Math.cos(i * 1.1) * (46 + i * 6), p.y + Math.sin(i * 1.1) * (30 + i * 4));
           Object.assign(p, { form: k == 'yeu' ? 0 : 9, mp: 100, cd: {}, hp: p.max });
           T.castNow(k, T.game.foes[0]);
         }, k);
