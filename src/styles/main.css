@@ -2105,8 +2105,9 @@ dialog pre {
   transform-origin: left;
 }
 @media (max-height: 560px) and (orientation: landscape) {
+  /* nằm dưới hàng nút góc phải, giữa thanh máu và bản đồ nhỏ: máy chữ to cũng không đè nút */
   #secretBar {
-    top: calc(env(safe-area-inset-top, 0px) + 40px);
+    top: calc(env(safe-area-inset-top, 0px) + 52px);
     font-size: 13px;
   }
 }
