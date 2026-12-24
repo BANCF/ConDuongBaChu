@@ -45,6 +45,6 @@ Rút một người khỏi danh sách: `delete from public.testers where email =
 
 ## Lưu ý
 
-- Gói miễn phí của Supabase cho dự án ngủ khi khoảng một tuần không ai dùng, và không tự sao lưu. Vào bảng điều khiển bấm **Restore** để đánh thức.
+- Gói miễn phí của Supabase cho dự án ngủ khi khoảng một tuần không ai dùng, và không tự sao lưu. Vào bảng điều khiển bấm **Restore** để đánh thức. Cách sao lưu tay ở [phat-hanh.md](phat-hanh.md#sao-lưu-hằng-tuần).
 - Nhân vật chơi thử trên máy không tự lên tài khoản. Đăng nhập xong, dưới ba ô lưu có mục "Nhân vật chơi thử trên máy này", bấm **Đưa lên tài khoản**.
 - Tiến trình do máy người chơi ghi nên sửa được. Chưa dùng để xếp hạng hay phát thưởng.

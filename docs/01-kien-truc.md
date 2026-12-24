@@ -66,9 +66,11 @@ Phaser có bản mới hơn 4.2.1. Nâng bản là một việc riêng: nâng xo
 | `npm run dev` | Chạy thử ở http://localhost:5180, sửa code là trang tự cập nhật. Có `window.T` trong Console |
 | `npm run kiem-tra` | Kiểu, định dạng, luật chơi, quy chuẩn, quyền trên cơ sở dữ liệu (Postgres trong bộ nhớ). Phải xanh trước khi nộp |
 | `npm run can-bang` | Bảng sát thương mỗi giây và tỷ lệ thắng của bot |
-| `npm run test:hinh` | Mở game thật ở 3 cỡ màn hình và chụp ảnh vào `test-results/` |
+| `npm run test:hinh` | Mở game thật ở 4 cỡ màn hình và chụp ảnh vào `test-results/` |
 | `npm run dinh-dang` | Tự sửa định dạng |
 | `npm run build` | Dựng bản phát hành vào `dist/` |
+| `node cong-cu/soat-ban.mjs dist` | Soát bản dựng trước khi đưa lên: không có `window.T`, đăng nhập giả, khóa bí mật. Lệnh Phát hành tự chạy |
+| `node cong-cu/do-tai.mjs` | Đo lần mở đầu trên 4G giả lập, cần dựng trước với `VITE_GIA_LAP=1` |
 | `npm run build:mot-file` | Gộp thành một file `dist/linh-khu-ky.html`, gửi ai cũng mở được |
 
 Trong Console khi chạy `npm run dev`: `T.setBuild({wp:['cung','dao'],root:['loi']}); T.startMode('train')` mở sân luyện công với bộ khác. `T.seedSeals('cung', 4)` cho sẵn 4 khí ấn.

@@ -50,7 +50,7 @@ Xong khi 5 người được mời chơi 3 ngày, đổi máy vẫn còn nhân v
 | Mã | Việc | Cần xong trước | Gói việc | Trạng thái |
 | --- | --- | --- | --- | --- |
 | O02 | Nhân vật trên mạng, đạo hiệu, đồng bộ nhiều máy | O01, T15 | [15](15-viec-O02-nhan-vat-tren-mang.md) | Chờ duyệt. Thầy chạy SQL theo [hướng dẫn](huong-dan/bat-luu-nhan-vat.md) |
-| O03 | Đưa lên mạng, chạy thử kín, xóa tài khoản | O02, T14 | [16](16-viec-O03-ban-thu-kin.md) | Chưa làm |
+| O03 | Đưa lên mạng, chạy thử kín, xóa tài khoản | O02, T14 | [16](16-viec-O03-ban-thu-kin.md) | Phần mã xong, chờ thầy đưa lên theo [sổ tay](huong-dan/phat-hanh.md) |
 | T05 | Đo trên điện thoại thật, hạ hiệu ứng khi máy yếu | O03 | viết khi tới lượt | Chưa làm |
 
 ## Chặng 4: thế giới chung

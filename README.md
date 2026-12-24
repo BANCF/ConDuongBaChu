@@ -2,7 +2,7 @@
 
 Game tu tiên hành động nhìn từ trên xuống, chạy trên trình duyệt, làm cho cộng đồng độc giả truyện "Con đường bá chủ". Tên game là tên tạm.
 
-Bản hiện tại (0.4.1): 6 vũ khí, 8 linh căn, 3 đại đạo, 3 xuất thân, 34 chiêu xoay quanh khí ấn, 4 vùng, 5 đợt quái có boss.
+Bản hiện tại (0.5.0): thế giới bốn đại lục có thôn, nhiệm vụ, bí cảnh, trùm và thiên kiếp lên Trúc Cơ; 6 vũ khí, 8 linh căn, 3 đại đạo, ba yêu thân; nhân vật lưu trên máy hoặc trên tài khoản. Đưa lên mạng: [docs/huong-dan/phat-hanh.md](docs/huong-dan/phat-hanh.md).
 
 ## Chạy lần đầu
 
@@ -30,7 +30,7 @@ Mở http://localhost:5180.
 npm run kiem-tra                    # kiểu, định dạng, luật chơi, quy chuẩn
 npm run can-bang                    # bảng sát thương và bot
 npx playwright install chromium     # chỉ một lần
-npm run test:hinh                   # mở game thật, chụp ảnh 3 cỡ màn hình
+npm run test:hinh                   # mở game thật, chụp ảnh 4 cỡ màn hình
 npm run build:mot-file              # một file HTML để gửi người chơi thử
 ```
 
