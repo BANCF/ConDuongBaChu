@@ -58,17 +58,27 @@ export const DEFAULT_LOOK: Look = { sex: 'nam', body: 'hiep_khach', hair: 0, clo
 export interface BeastDef {
   n: string;
   d: string;
-  /** hình yêu thân: tiền tố khung trong atlas; ngang: chỉ có một hướng nhìn ngang */
+  /** hình yêu thân: tiền tố khung trong atlas, đủ ba hướng */
   art: string;
-  ngang?: boolean;
+  /** hình từ Trúc Cơ trở lên (T19: linh hồ mọc sáu đuôi) */
+  art2?: string;
+  /** có khung 6, 7 đung đưa lúc đứng */
+  dung?: boolean;
   mo: boolean;
 }
 
 /** Bản thể Yêu tu: chọn lúc tạo, quyết định yêu hình khi hóa hình */
 export const BEASTS: Record<BeastId, BeastDef> = {
-  ho_ly: { n: 'Hồ tộc', d: 'Hóa hình thành linh hồ, nhanh và khéo.', art: 'm/fox', ngang: true, mo: true },
-  ho: { n: 'Hổ tộc', d: 'Hóa hình thành người hổ, thân nam, sức nặng.', art: 'y/ho', mo: true },
-  xa: { n: 'Xà tộc', d: 'Hóa hình thành người rắn, thân nữ, uyển chuyển.', art: 'y/xa', mo: true },
+  ho_ly: {
+    n: 'Hồ tộc',
+    d: 'Hóa hình thành linh hồ. Chạy nhanh, lướt né hồi nhanh gần gấp đôi.',
+    art: 'y/ho_ly',
+    art2: 'y/ho_ly6',
+    dung: true,
+    mo: true,
+  },
+  ho: { n: 'Hổ tộc', d: 'Hóa hình thành người hổ, thân nam. Đỡ đòn tốt nhất, vuốt mạnh đánh bật quái.', art: 'y/ho', mo: true },
+  xa: { n: 'Xà tộc', d: 'Hóa hình thành người rắn, thân nữ. Đánh xa hơn, mỗi đòn gieo yêu độc.', art: 'y/xa', mo: true },
   ung: { n: 'Ưng tộc', d: 'Chưa mở.', art: '', mo: false },
   quy: { n: 'Quy tộc', d: 'Chưa mở.', art: '', mo: false },
 };

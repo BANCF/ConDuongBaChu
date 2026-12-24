@@ -2,6 +2,7 @@
 import type { Hero } from '../types';
 import { heldWeapon } from '../core/rules';
 import { heroBeast } from '../core/ngoai-hinh';
+import { prog } from '../core/progress';
 import { game } from '../core/state';
 import { BEASTS } from '../data/ngoai-hinh';
 
@@ -11,19 +12,18 @@ export const weaponAway = () => game.shots.some((o) => o.k == 'spr') || game.whi
 export const heroFrame = (p, r, i) =>
   `h/${weaponAway() || heldWeapon() == 'tay' ? 0 : game.p.weaponIdx + 1}/${i == 12 || i == 13 ? 0 : r}/${i}`;
 
-/** Khung yêu hình theo bản thể (T13): hồ ly chỉ có hình nhìn ngang, người hổ và người rắn có ba hướng */
+/** Khung yêu hình theo bản thể (T13, T19): ba hướng; linh hồ từ Trúc Cơ có sáu đuôi và đuôi đung đưa lúc đứng */
 export function beastFrame(p: Hero): { f: string; fx: boolean } {
   const b = BEASTS[heroBeast()];
   const T = game.t;
   const hit = p.flash > 0;
   const act = p.swing || p.attackT > 0.12;
-  if (b.ngang) {
-    return { f: `${b.art}/${hit ? 4 : act ? 3 : p.moving ? Math.floor(T * 9) % 2 : 0}`, fx: Math.cos(p.aim) < 0 };
-  }
   const h = heroPose(p);
   const late = p.swing ? p.swing.t > p.swing.d * 0.4 : true;
+  const art = b.art2 && prog.realm > 1 ? b.art2 : b.art;
+  const idle = b.dung ? [0, 6, 0, 7][Math.floor(T * 3.2) % 4] : 0;
   return {
-    f: `${b.art}/${h.r}/${hit ? 5 : act ? (late ? 4 : 3) : p.dash ? 2 : p.moving ? [1, 0, 2, 0][Math.floor(T * 9) % 4] : 0}`,
+    f: `${art}/${h.r}/${hit ? 5 : act ? (late ? 4 : 3) : p.dash ? (b.dung ? 4 : 2) : p.moving ? [1, 0, 2, 0][Math.floor(T * 9) % 4] : idle}`,
     fx: h.fx,
   };
 }

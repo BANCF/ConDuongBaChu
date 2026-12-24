@@ -12,6 +12,7 @@ import { keepOutOfSanctuaries } from './packs';
 import { prog, realmFactor } from './progress';
 import { game } from './state';
 import { collide, currentRegion, walkTo } from './world';
+import { stepPoison } from './yeu-than';
 import { LORDS } from '../data/chua-vung';
 import { ELEMENTS } from '../data/elements';
 import { FOES } from '../data/foes';
@@ -186,6 +187,10 @@ export function stepFoe(e: Foe, dt: number) {
   }
   if (e.mark && (e.mark.t -= dt) <= 0) {
     e.mark = null;
+  }
+  stepPoison(e, dt);
+  if (e.dead) {
+    return;
   }
   if (e.burn > 0) {
     e.burn -= dt;

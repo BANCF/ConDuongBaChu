@@ -142,7 +142,7 @@ test.describe('ngoại hình trong game', () => {
         (window as any).T.scene.children.list.filter((o: any) => o.visible).map((o: any) => o.frame?.name),
       );
       expect(
-        seen.some((f: string) => f?.startsWith({ ho_ly: 'm/fox/', ho: 'y/ho/', xa: 'y/xa/' }[beast]!)),
+        seen.some((f: string) => f?.startsWith({ ho_ly: 'y/ho_ly', ho: 'y/ho/', xa: 'y/xa/' }[beast]!)),
         beast,
       ).toBe(true);
       await page.screenshot({ path: info.outputPath(`yeu-${beast}.png`), clip: { x: 480, y: 240, width: 320, height: 300 } });

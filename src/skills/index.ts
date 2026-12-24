@@ -5,7 +5,7 @@ import { castCircle, playVfx, screenFlash } from '../combat/vfx';
 import { floatText, setSkillCtx, shakeScreen } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
 import { angleTo } from '../core/math';
-import { heldWeapon, rootAt, skillElement, skillSlots } from '../core/rules';
+import { castSlots, heldWeapon, rootAt, skillElement } from '../core/rules';
 import { autoAim, build, game } from '../core/state';
 import { BODY_Y } from '../core/constants';
 import { ELEMENTS } from '../data/elements';
@@ -14,6 +14,7 @@ import { MASTERY_TIERS, SKILL_XP_RANGE } from '../data/cong-phap';
 import { prog } from '../core/progress';
 import { onUltPassive } from '../core/noi-tai';
 import { gainSkillXp, needsBook, skillCdMul, skillMpMul, skillNeedTier, skillOpen } from '../core/vu-ky';
+import { beastNeed, isBeastSkill, isBeastUlt } from '../core/yeu-than';
 import { ULT_FLASH } from '../data/vfx';
 import { SEAL_INFO } from '../data/weapons';
 import { CUNG_SKILLS } from './cung';
@@ -25,6 +26,9 @@ import { SACH_XA } from './sach-xa';
 import { firePowers } from './than-thong';
 import { KIEM_SKILLS } from './kiem';
 import { ORIGIN_SKILLS } from './origin';
+import { YEU_HO } from './yeu-ho';
+import { YEU_HO_LY } from './yeu-ho-ly';
+import { YEU_XA } from './yeu-xa';
 import { QUYEN_SKILLS } from './quyen';
 import { THUONG_SKILLS } from './thuong';
 import { TRUONG_SKILLS } from './truong';
@@ -42,19 +46,23 @@ export const SKILL_CAST = {
   ...SACH_XA,
   ...SACH_HUYEN_CAN,
   ...SACH_HUYEN_XA,
+  ...YEU_HO_LY,
+  ...YEU_HO,
+  ...YEU_XA,
 };
 
 /** Chiêu có động tác riêng nên không dùng thế bắt quyết chung */
-export const NO_CAST_POSE = /_(the|k|h|nguyet|cuong|long|vu|van|phuong|bo|an|ha|son|luan|loi|tru|nhat|tinh)$|^leap$|^quyen/;
+export const NO_CAST_POSE = /_(the|k|h|nguyet|cuong|long|vu|van|phuong|bo|an|ha|son|luan|loi|tru|nhat|tinh)$|^quyen/;
 
 /** Ra chiêu ngay, không kiểm tra điều kiện */
 export function castNow(k: string, T: Target) {
   const p = game.p;
   const el = skillElement(k) || rootAt(0);
-  p.castT = NO_CAST_POSE.test(k) ? 0 : 0.34;
+  const beast = isBeastSkill(k);
+  p.castT = beast || NO_CAST_POSE.test(k) ? 0 : 0.34;
   // vòng phù văn dưới chân theo linh căn của chiêu; có linh căn thứ hai thì thêm vòng trong (T23)
   const el2 = build.root.find((r) => r != el);
-  const ult = k.endsWith('_h');
+  const ult = k.endsWith('_h') || isBeastUlt(k);
   if (k != 'leap') {
     castCircle(p, el, el2, ult);
   }
@@ -78,14 +86,8 @@ export function castSlot(i: number) {
   if (game.over || p.dash) {
     return;
   }
-  let k = skillSlots()[i];
+  const k = castSlots()[i];
   if (!k) {
-    return;
-  }
-  if (p.form > 0 && i == 0) {
-    k = 'leap';
-  }
-  if (p.form > 0 && k != 'leap') {
     return;
   }
   const D = SKILLS[k];
@@ -99,6 +101,9 @@ export function castSlot(i: number) {
       floatText(p.x, p.y - 34, s, '#9fd0f2');
     }
   };
+  if (isBeastSkill(k) && !skillOpen(k)) {
+    return say(`yêu thân chưa đủ lực: cần ${beastNeed(k)}`);
+  }
   // chưa lĩnh ngộ (T29): báo cần tầng thuần thục nào
   if (!skillOpen(k, w == 'tay' ? undefined : w)) {
     return say(

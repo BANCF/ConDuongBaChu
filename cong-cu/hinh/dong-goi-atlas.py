@@ -39,6 +39,7 @@ from chung import (
 import rong
 import ve_do
 import ve_trum
+import ve_yeu
 import ve_mo_rong
 import ve_vat
 
@@ -110,7 +111,7 @@ for n, p in dict(
 for n in ("fox", "demon", "jiangshi"):
     strip("m/" + n, n + "_motion.png", 48, 48, 24, 44)
 strip("m/thach_su", "lion_motion.png", 48, 48, 24, 44)
-# yêu thân của Yêu tu (T13): người hổ, người rắn đủ ba hướng; hồ ly dùng m/fox ở trên
+# yêu thân của Yêu tu (T13): người hổ, người rắn đủ ba hướng; linh hồ tự vẽ ở ve_yeu.py (T19)
 for n in ("ho", "xa"):
     for r, row in enumerate(cells(Image.open(G + f"/nguon/than/yeu_{n}/than.png").convert("RGBA"), 64, 64)):
         for i, c in enumerate(row):
@@ -407,6 +408,9 @@ for n, im, ax, ay in ve_mo_rong.sprites(L):
     add(n, im, ax, ay)
 # sáu bí cảnh mới (T28): ba trùm tự vẽ và vật cảnh riêng
 for n, im, ax, ay in ve_trum.sprites():
+    add(n, im, ax, ay)
+# yêu thân (T19): linh hồ ba đuôi và sáu đuôi, cửu vĩ hư ảnh, mãng xà, vuốt hổ
+for n, im, ax, ay in ve_yeu.sprites():
     add(n, im, ax, ay)
 # ---- hư ảnh rồng, khí tức quanh nhân vật (tự vẽ, xem rong.py)
 for n, im, ax, ay in rong.sprites(EL):

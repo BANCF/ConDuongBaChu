@@ -72,7 +72,7 @@ export function renderLook() {
   if (yeu) {
     $('#nhThu').innerHTML = (Object.entries(BEASTS) as [BeastId, BeastDef][])
       .map(([id, b]) => {
-        const f = b.ngang ? `${b.art}/0` : `${b.art}/0/0`;
+        const f = `${b.art}/0/0`;
         const [w, h] = iconSize(f);
         const pic = b.mo
           ? `<img src="${cutIcon(f)}" width="${w * 1.5}" height="${h * 1.5}" alt="">`

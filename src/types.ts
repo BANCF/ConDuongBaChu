@@ -255,6 +255,8 @@ export interface Foe extends Point {
   sk?: { el: ElementId; n: number; t: number } | null;
   burn: number;
   burnTick?: number;
+  /** yêu độc của Xà tộc (T19): số tầng, thời gian còn lại, nhịp, hệ */
+  doc?: { n: number; t: number; tick: number; el: ElementId };
   slow: number;
   stun: number;
   frozen: number;

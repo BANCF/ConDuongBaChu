@@ -12,6 +12,7 @@ import { prog } from './progress';
 import { defaultSkills, heldWeapon, isCommon, linkPaths, linkSkill } from './rules';
 import { build, game } from './state';
 import { pushNews } from './tin';
+import { beastOpen, isBeastSkill, isBeastUlt } from './yeu-than';
 
 /** Giờ trong game mà ô chiêu vừa mở còn sáng tới (HUD đọc) */
 export const glowUntil: Record<string, number> = {};
@@ -56,6 +57,9 @@ export function skillGrade(k: string): number {
   if (g !== undefined) {
     return g;
   }
+  if (isBeastSkill(k)) {
+    return isBeastUlt(k) ? VU_KY_PHAM.h : VU_KY_PHAM.noi;
+  }
   const q = k.split('_')[1];
   return !q ? VU_KY_PHAM.xt : q == 'k' ? VU_KY_PHAM.k : q == 'h' ? VU_KY_PHAM.h : VU_KY_PHAM.noi;
 }
@@ -80,8 +84,11 @@ export function skillNeedTier(k: string): number {
 
 /** Chiêu đã mở chưa. Ngoài thế giới (sân luyện công, đánh đợt) mở đủ như trước. */
 export function skillOpen(k: string, w?: WeaponId): boolean {
-  if (!game || game.mode != 'world' || k == 'leap') {
+  if (!game || game.mode != 'world') {
     return true;
+  }
+  if (isBeastSkill(k)) {
+    return beastOpen(k);
   }
   const need = skillNeedTier(k);
   if (ORIGINS[build.org]?.sk == k) {
@@ -163,7 +170,7 @@ export function skillRank(k: string): number {
 
 /** Ra chiêu khi có quái gần thì chiêu được một lần dùng */
 export function gainSkillXp(k: string) {
-  if (!SKILLS[k] || k == 'leap') {
+  if (!SKILLS[k]) {
     return;
   }
   const before = skillRank(k);

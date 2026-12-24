@@ -40,6 +40,8 @@ import { grantStarterArt } from './core/cong-phap';
 import { grantStarterGear } from './core/trang-bi';
 import { realmName } from './core/char-sheet';
 import { clearNews, pushNews } from './core/tin';
+import { beastJustOpened } from './core/yeu-than';
+import { SKILLS } from './data/skills';
 import type { GameState } from './types';
 import { closeBigMap, drawBigMap, initBigMap, openBigMap } from './ui/ban-do';
 import { fxChosen } from './ui/cai-dat';
@@ -469,6 +471,9 @@ on('progress', () => {
 on('levelup', () => {
   syncWho();
   pushNews(`Đột phá ${realmName(build.path[0], prog.realm, prog.stage)}`, '#ffd36a');
+  for (const k of beastJustOpened()) {
+    pushNews(`Yêu thân lĩnh ngộ ${SKILLS[k].n}`, '#8ff0c0');
+  }
   persistActiveSave(true);
 });
 on('mach', () => persistActiveSave(true));

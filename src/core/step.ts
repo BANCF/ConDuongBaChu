@@ -20,8 +20,10 @@ import { stepPacks } from './packs';
 import { terrainSpeed } from './bay';
 import { stepSecret } from './bi-canh';
 import { stepKiep } from './thien-kiep';
+import { rootAt } from './rules';
 import { autoAim, game } from './state';
 import { collide, walkTo, world } from './world';
+import { formMul } from './yeu-than';
 import { WAVES } from '../data/foes';
 import { beastFrame, heroFrame, heroPose } from '../render/hero-pose';
 import { drawSprite, gfx, toWorld } from '../render/view';
@@ -70,7 +72,7 @@ export function stepGame(dt: number) {
     if (p[k] > 0) {
       p[k] -= dt;
       if (k == 'form' && p.form <= 0) {
-        burstFx(p.x, p.y - BODY_Y, 28, 'hoa');
+        burstFx(p.x, p.y - BODY_Y, 28, rootAt(0));
         if (game.mode != 'menu') {
           emit('loadout');
         }
@@ -115,7 +117,7 @@ export function stepGame(dt: number) {
     passiveSpeed() *
     terrainSpeed() *
     (p.haste > 0 ? 1.35 : 1) *
-    (p.form > 0 ? 1.25 : 1) *
+    formMul('spd') *
     (p.castT > 0 ? 0.55 : 1) *
     (p.charging ? 0.5 : 1);
   if (p.dash) {

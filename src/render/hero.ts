@@ -44,13 +44,14 @@ export function drawHero(p: Hero) {
       : 0;
   if (p.form > 0) {
     const h = beastFrame(p);
-    gfx.light(p.x, p.y - 10, 60, '#ffb65e', 0.9);
-    gfx.glow(p.x, p.y - 10, 24, '#ffa040', 0.3);
+    const c = ELEMENTS[rootAt(0)].c;
+    gfx.light(p.x, p.y - 10, 56, c, 0.4);
+    gfx.glow(p.x, p.y - 8, 20, c, 0.16);
     drawSprite(h.f, p.x, p.y, {
       fx: h.fx,
       a: blink,
       s: 1.15,
-      z: p.moving ? Math.abs(Math.sin(T * 14)) * 4 : 0,
+      z: z > 3 ? z : p.moving ? Math.abs(Math.sin(T * 14)) * 4 : 0,
       lit: 1,
     });
   } else {

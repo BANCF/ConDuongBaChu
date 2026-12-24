@@ -5,7 +5,7 @@ import { sealCount } from '../combat/seals';
 import { GROUND_D, mixTone, playVfx } from '../combat/vfx';
 import { playSound } from './audio';
 import { BACH_HO_PILLAR_BONUS } from './bach-ho';
-import { BODY_Y, DODGE_CD, DODGE_SAFE } from './constants';
+import { BODY_Y, DODGE_SAFE } from './constants';
 import { addFx, addSparks, floatText, later, shakeScreen, skillCtx } from './effects';
 import { emit } from './events';
 import { isNarrow } from './env';
@@ -19,6 +19,7 @@ import { heldWeapon } from './rules';
 import { masteryHitMul, skillDmgMul } from './vu-ky';
 import { build, game } from './state';
 import { currentRegion, world } from './world';
+import { dodgeCd, formMul } from './yeu-than';
 import { ELEMENTS, REACTIONS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { WEAK_BONUS } from '../data/bi-canh-moi';
@@ -134,7 +135,7 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   if (e.home && !inSafeZone(p, world.zone)) {
     promoteChaserOnHit(e);
   }
-  const a = p.atk * (p.rage > 0 ? 1.35 : 1) * (p.form > 0 ? 1.3 : 1);
+  const a = p.atk * (p.rage > 0 ? 1.35 : 1) * formMul('atk');
   const pen = Math.min(0.85, p.pen + (e.sunder > 0 ? 0.5 : 0) + (el == 'kim' ? 0.12 : 0));
   let d = (a * co * a) / (a + e.df * (1 - pen));
   if (e.loai === 'bach_ho' && (e.pillarStun ?? 0) > 0) {
@@ -404,7 +405,7 @@ export function triggerReaction(e: Foe, k: string, a: number) {
 }
 
 /** Đang trong lúc lướt né hoặc vừa lướt xong, còn bất tử */
-export const dodging = () => !!game.p.dash?.g || (game.p.invulnT > 0 && game.p.dodgeT > DODGE_CD - DODGE_SAFE);
+export const dodging = () => !!game.p.dash?.g || (game.p.invulnT > 0 && game.p.dodgeT > dodgeCd() - DODGE_SAFE);
 
 /** Đòn này có chạm được người không; đang lướt mà thoát thì tính một lần né */
 function canBeHurt(): boolean {
@@ -422,7 +423,7 @@ function canBeHurt(): boolean {
 export function hurtHero(d: number) {
   if (canBeHurt()) {
     const p = game.p;
-    takeHit((d * d) / (d + p.df * (p.form > 0 ? 1.2 : 1) * (p.steel > 0 ? 1.8 : 1)));
+    takeHit((d * d) / (d + p.df * formMul('df') * (p.steel > 0 ? 1.8 : 1)));
   }
 }
 

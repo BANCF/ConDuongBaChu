@@ -3,7 +3,7 @@ import { ringFx } from '../combat/fx';
 import { swapBurst } from '../combat/seals';
 import { DAN_HOI } from '../data/dan-duoc';
 import { playSound } from './audio';
-import { BODY_Y, DODGE_CD, DODGE_SAFE } from './constants';
+import { BODY_Y, DODGE_SAFE } from './constants';
 import { healHero } from './damage';
 import { addDan, spareHeal } from './dan-duoc';
 import { addSparks } from './effects';
@@ -12,6 +12,7 @@ import { moveInput } from './input';
 import { onDodgePassive } from './noi-tai';
 import { heldWeapon, refreshHeroStats, spareWeapon } from './rules';
 import { game } from './state';
+import { dodgeCd } from './yeu-than';
 import { firePowers } from '../skills/than-thong';
 
 export const dodgeRoll = () => {
@@ -32,7 +33,7 @@ export const dodgeRoll = () => {
   p.swing = null;
   p.charging = null;
   p.invulnT = Math.max(p.invulnT, DODGE_SAFE);
-  p.dodgeT = DODGE_CD;
+  p.dodgeT = dodgeCd();
   for (let i = 0; i < 6; i++) {
     addSparks(p.x, p.y, '#d8d2c4', 1, 40, {
       a: a + Math.PI,

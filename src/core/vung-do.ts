@@ -4,6 +4,7 @@ import { hurtHero } from './damage';
 import { addFx } from './effects';
 import { TAU, angleTo, clamp, dist } from './math';
 import { game } from './state';
+import { formMul } from './yeu-than';
 import { gLow, gfx, toPxX, toPxY } from '../render/view';
 
 let nextDangerId = 1;
@@ -43,7 +44,7 @@ export function isPointInDangerZone(pt: Point, z: DangerZone): boolean {
 export function capBossRawAt(raw: number): number {
   const p = game.p;
   const maxDmg = p.max * 0.345;
-  const effDf = Math.max(1, p.df * (p.form > 0 ? 1.2 : 1) * (p.steel > 0 ? 1.8 : 1));
+  const effDf = Math.max(1, p.df * formMul('df') * (p.steel > 0 ? 1.8 : 1));
   const maxRaw = (maxDmg + Math.sqrt(maxDmg * maxDmg + 4 * maxDmg * effDf)) / 2;
   return Math.min(raw, maxRaw);
 }

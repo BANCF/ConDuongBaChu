@@ -1,15 +1,17 @@
-// Chiêu của ba xuất thân và chiêu khi ở yêu hình.
-import type { Foe, SkillCast, WeaponId } from '../types';
-import { boomFx, clawFx, ringFx } from '../combat/fx';
+// Chiêu của ba xuất thân. Chiêu khi ở yêu hình nằm ở yeu-ho-ly.ts, yeu-ho.ts, yeu-xa.ts.
+import type { SkillCast, WeaponId } from '../types';
+import { boomFx, ringFx } from '../combat/fx';
 import { SEAL_MAX, ensureSeals, sealCount } from '../combat/seals';
+import { beastRise } from '../combat/yeu-hinh';
 import { playSound } from '../core/audio';
 import { BODY_Y } from '../core/constants';
-import { healHero, hitFoe } from '../core/damage';
+import { healHero } from '../core/damage';
 import { addFx, addSparks, shakeScreen } from '../core/effects';
 import { emit } from '../core/events';
-import { TAU, dist } from '../core/math';
+import { TAU } from '../core/math';
 import { heldWeapon } from '../core/rules';
 import { game } from '../core/state';
+import { beastFrame } from '../render/hero-pose';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 
 // chiêu xuất thân chỉ ra được khi đã có vũ khí nên ở đây không bao giờ là tay không
@@ -84,52 +86,17 @@ export const ORIGIN_SKILLS: Record<string, SkillCast> = {
     playSound('fireball', 0.6, 0.6);
     playSound('boss_roar', 1.5, 0.3);
   },
-  yeu() {
+  yeu(el, c) {
     const p = game.p;
     p.form = 9 + 0.5 * sealCount(heldSealWeapon());
-    boomFx(p.x, p.y, 44, 'hoa');
-    addSparks(p.x, p.y - BODY_Y, '#fff3dc', 26, 180);
+    beastRise(beastFrame(p).f, el);
+    boomFx(p.x, p.y, 44, el);
+    addSparks(p.x, p.y - BODY_Y, c, 26, 180);
     shakeScreen(6);
     playSound('boss_roar', 1.8, 0.4);
     playSound('fireball', 1.2, 0.4);
     if (game.mode != 'menu') {
       emit('loadout');
     }
-  },
-  leap(el, c, a, T) {
-    const p = game.p;
-    const seen = new Set<Foe>();
-    p.dash = {
-      t: 0.2,
-      a,
-      v: 480,
-    };
-    p.invulnT = 0.3;
-    p.swing = {
-      t: 0,
-      d: 0.3,
-      a,
-    };
-    ensureSeals(heldSealWeapon(), Math.min(SEAL_MAX, sealCount(heldSealWeapon()) + 1), T);
-    addFx({
-      l: 0.24,
-      up() {
-        for (const e of game.foes) {
-          if (!e.dead && !seen.has(e) && dist(p, e) < 24 + e.r) {
-            seen.add(e);
-            hitFoe(e, 1.8, el, {
-              sk: 1,
-              a,
-              stun: 0.4,
-            });
-            clawFx(a, 1, '#ffb65e');
-          }
-        }
-      },
-      draw() {
-        gfx.glow(p.x - Math.cos(a) * 12, p.y - 10 - Math.sin(a) * 12, 26, '#ff9a40', 0.6);
-      },
-    });
-    playSound('swing', 1.2, 0.5);
   },
 };

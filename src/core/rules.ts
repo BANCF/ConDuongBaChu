@@ -7,6 +7,7 @@ import { prog, realmFactor } from './progress';
 import { artBonus } from './cong-phap';
 import { gearBonus } from './trang-bi';
 import { danBonus } from './dan-duoc';
+import { beastElement, beastKit, inBeast, isBeastSkill } from './yeu-than';
 
 export function heroStats() {
   const s = PATH_SHARE[build.path.length];
@@ -103,16 +104,20 @@ export const skillSlots = (): string[] => {
   return w == 'tay' ? [] : skillsOf(w);
 };
 
+/** Các ô đang bấm được: ở yêu hình là bộ chiêu của bản thể (T19) */
+export const castSlots = (): string[] => (inBeast() ? beastKit().sk : skillSlots());
+
 // chiêu mở và chiêu cuối theo linh căn 1; chiêu đại đạo lần lượt theo linh căn 2, 3
 export const skillElement = (k: string) => {
+  if (isBeastSkill(k)) {
+    return beastElement(k);
+  }
   const q = k.split('_')[1];
   // chiêu nối lấy linh căn theo vị trí ô đang đặt, nên chiêu trái đạo vẫn có hệ (T31)
   const w = isCommon(k) ? heldWeapon() : (k.split('_')[0] as WeaponId);
   const at = q && !'kh'.includes(q) && w != 'tay' ? linkPaths(w).indexOf(linkCode(k)) : -1;
   const i = q && !'kh'.includes(q) ? 1 + (at >= 0 ? at : Math.max(0, build.path.indexOf(q as PathId))) : 0;
-  return ORIGINS[k] || k == 'leap'
-    ? null
-    : build.root[i] || build.root[i - 2] || build.root[build.root.length > 1 ? 1 : 0] || build.root[0];
+  return ORIGINS[k] ? null : build.root[i] || build.root[i - 2] || build.root[build.root.length > 1 ? 1 : 0] || build.root[0];
 };
 
 export const rootAt = (i: number) => build.root[i] || build.root[0];

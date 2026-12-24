@@ -149,7 +149,7 @@ export const QUAI: Record<string, QuaiSpec> = {
     name: 'Kiếm Hồn cổ',
     sprite: 'u_hon',
     base: 'da',
-    hpMul: 7.5,
+    hpMul: 9.5,
     atMul: 1.5,
     spMul: 0.75,
     r: 15,

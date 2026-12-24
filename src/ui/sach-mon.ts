@@ -14,6 +14,7 @@ import { artFitsRoot, artLines, artMaxTier, artNeed, artSlotOf, powerValue } fro
 import { banTrangBi, ghiGia } from '../core/gia';
 import { capFit, capOf, gradeColor, gradeName, phamOf } from '../core/pham-cap';
 import { prog, type GearItem } from '../core/progress';
+import { beastKit, beastNeed, beastOpen, isBeastSkill, isBeastUlt } from '../core/yeu-than';
 import { ORIGINS } from '../data/builds';
 import { build, game } from '../core/state';
 import {
@@ -113,6 +114,9 @@ export const artCover = (id: string) => `bk/${ARTS[id].el ?? 'khong'}/${ARTS[id]
 export const skillCover = (k: string) => `tg/${WEAPONS[k.split('_')[0]] ? k.split('_')[0] : 'khac'}/${skillGrade(k)}`;
 
 export const skillKind = (k: string) => {
+  if (isBeastSkill(k)) {
+    return isBeastUlt(k) ? 'Tuyệt kỹ' : 'Yêu thân';
+  }
   const q = k.split('_')[1];
   return !q ? 'Xuất thân' : q == 'k' ? 'Khởi' : q == 'h' ? 'Hợp' : 'Nối';
 };
@@ -248,6 +252,9 @@ export function skillLock(k: string, w: WeaponId): string {
   if (skillOpen(k, w)) {
     return '';
   }
+  if (isBeastSkill(k)) {
+    return `Chiêu của yêu thân, mở ở ${beastNeed(k)}.`;
+  }
   const need = skillNeedTier(k);
   const t = MASTERY_TIERS[need - 1].n;
   if (needsBook(k) && !prog.books.includes(k)) {
@@ -255,6 +262,15 @@ export function skillLock(k: string, w: WeaponId): string {
   }
   return k == ORIGINS[build.org].sk ? `Mở khi một vũ khí tới ${t}.` : `Mở khi thuần thục ${WEAPONS[w].t.toLowerCase()} tới ${t}.`;
 }
+
+/** Bản thể đang có: nét riêng và bốn chiêu khi hóa hình (T19) */
+const beastSection = () =>
+  `<section><b class="vang">${esc(beastKit().ten)}</b><br>${esc(beastKit().net)}${beastKit()
+    .sk.map(
+      (q) =>
+        `<br><span class="${beastOpen(q) ? '' : 'mo'}">${esc(SKILLS[q].n)}${beastOpen(q) ? '' : ` (${esc(beastNeed(q))})`}</span>`,
+    )
+    .join('')}</section>`;
 
 export function skillTip(k: string, w: WeaponId): string {
   const D = SKILLS[k];
@@ -271,10 +287,11 @@ export function skillTip(k: string, w: WeaponId): string {
     head(
       c,
       D.n,
-      `Vũ kỹ · ${gradeName(g)}<br>Chiêu ${skillKind(k).toLowerCase()} · ${esc(ORIGINS[k] ? ORIGINS[k].n : isCommon(k) ? 'Mọi vũ khí' : WEAPONS[w].t)}`,
+      `Vũ kỹ · ${gradeName(g)}<br>Chiêu ${skillKind(k).toLowerCase()} · ${esc(ORIGINS[k] ? ORIGINS[k].n : isBeastSkill(k) ? `${beastKit().ten}, khi hóa hình` : isCommon(k) ? 'Mọi vũ khí' : WEAPONS[w].t)}`,
       `<img alt="" src="${skillSrc(k)}" width="80" height="80">`,
     ) +
       `<section>${esc(D.d)}</section>` +
+      (k == 'yeu' ? beastSection() : '') +
       `<section>${line('Hồi chiêu', `${num1(D.cd * (1 - cut) * S.cd)} giây`)}${line('Linh lực', num1(D.mp * S.mp))}${
         el ? line('Hệ', `<span style="color:${ELEMENTS[el].c}">${ELEMENTS[el].n}</span>`) : ''
       }${S.dmg ? line('Sát thương thêm', `+${Math.round(S.dmg * 100)}%`) : ''}${

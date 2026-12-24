@@ -8,6 +8,28 @@ import { SKILL_ICON } from '../data/icons';
 // icon cho giao diện, ghép từ chính hình trong game
 const iconCache: Record<string, string> = {};
 
+/** Hình xám của yêu thân (T19) phải nhuộm theo linh căn mới ra màu */
+const GREY = /^y\/(cuu_vi|vuot|mang|ran|khoi)/;
+
+/** Cắt một khung ra khung vẽ riêng, hình xám thì nhuộm theo linh căn */
+function piece(f: string, el?: ElementId | null): [CanvasImageSource, number, number, number, number] {
+  const [x, y, w, h] = ATLAS[f.replace('E', el || 'hoa')];
+  if (!GREY.test(f)) {
+    return [IMAGES.atlas, x, y, w, h];
+  }
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d')!;
+  g.drawImage(IMAGES.atlas, x, y, w, h, 0, 0, w, h);
+  g.globalCompositeOperation = 'multiply';
+  g.fillStyle = ELEMENTS[el || 'hoa'].c;
+  g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(IMAGES.atlas, x, y, w, h, 0, 0, w, h);
+  return [c, 0, 0, w, h];
+}
+
 export function makeIcon(f: string, el?: ElementId | null, sc0 = 1, rot = 0, rep = 1) {
   if (!IMAGES.atlas) {
     return '';
@@ -51,13 +73,13 @@ export function makeIcon(f: string, el?: ElementId | null, sc0 = 1, rot = 0, rep
   g.beginPath();
   g.rect(5, 5, 34, 34);
   g.clip();
-  const [x, y, w, h, ax, ay] = ATLAS[f.replace('E', el || 'hoa')];
+  const [im, x, y, w, h] = piece(f, el);
   for (let i = 0; i < rep; i++) {
     g.save();
     g.translate(22 + (i - (rep - 1) / 2) * 9, 22 + (i - (rep - 1) / 2) * (rep > 1 ? -3 : 0));
     g.rotate(rot);
     g.scale(sc0, sc0);
-    g.drawImage(IMAGES.atlas, x, y, w, h, -Math.round(w / 2), -Math.round(h / 2), w, h);
+    g.drawImage(im, x, y, w, h, -Math.round(w / 2), -Math.round(h / 2), w, h);
     g.restore();
   }
   g.restore();
@@ -79,7 +101,7 @@ export function skillArt(k: string, el?: ElementId | null): string {
     return iconCache[key] ?? '';
   }
   const [f, sc, rot, rep = 1] = SKILL_ICON[k];
-  const [x, y, w, h] = ATLAS[f.replace('E', el || 'hoa')];
+  const [im, x, y, w, h] = piece(f, el);
   const c = document.createElement('canvas');
   c.width = c.height = 40;
   const g = c.getContext('2d')!;
@@ -90,7 +112,7 @@ export function skillArt(k: string, el?: ElementId | null): string {
     g.translate(20 + o * 10, 20 - o * (rep > 1 ? 3 : 0));
     g.rotate(rot);
     g.scale(sc * 1.1, sc * 1.1);
-    g.drawImage(IMAGES.atlas, x, y, w, h, -Math.round(w / 2), -Math.round(h / 2), w, h);
+    g.drawImage(im, x, y, w, h, -Math.round(w / 2), -Math.round(h / 2), w, h);
     g.restore();
   }
   return (iconCache[key] = c.toDataURL());

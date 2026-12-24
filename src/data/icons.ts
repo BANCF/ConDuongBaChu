@@ -70,8 +70,19 @@ export const SKILL_ICON: Record<string, [string, number, number, number?]> = {
   truong_ky: ['i/compass', 1.15, 0],
   tien: ['i/gourd', 1, 0],
   ma: ['i/trophies16', 1, 0],
-  yeu: ['m/fox/0', 0.95, 0],
-  leap: ['i/claw', 1, 0],
+  yeu: ['y/ho_ly/0/0', 0.8, 0],
+  leap: ['y/ho_ly/1/4', 0.62, 0],
+  yt_ao: ['y/ho_ly/1/3', 0.6, 0, 3],
+  yt_chau: ['bu/E/1', 0.42, -0.6, 3],
+  yt_cuuvi: ['y/cuu_vi', 0.19, 0],
+  yt_vo: ['y/ho/1/3', 0.95, 0],
+  yt_khieu: ['b/ho/2', 0.42, 0],
+  yt_trao: ['y/vuot', 0.42, 0],
+  yt_nhac: ['b/ho/0', 0.42, 0],
+  yt_quan: ['y/ran/0', 0.72, -0.5],
+  yt_doc: ['y/khoi', 0.72, 0],
+  yt_nha: ['y/mang/2', 0.46, 0],
+  yt_van: ['y/mang/1', 0.46, -0.35, 3],
 };
 
 export const HEAVY_ICON: Record<string, [string, number, number, number?]> = {

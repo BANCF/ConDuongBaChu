@@ -11,7 +11,8 @@ import { dodgeRoll, drinkPotion, swapWeapon } from '../core/hero-actions';
 import { heldPads, setHeldPads } from '../core/input';
 import { clamp } from '../core/math';
 import { inSafeZone } from '../core/packs';
-import { heldWeapon, rootAt, skillElement, skillSlots, spareWeapon } from '../core/rules';
+import { castSlots, heldWeapon, rootAt, skillElement, spareWeapon } from '../core/rules';
+import { beastKit, beastNeedShort, dodgeCd, isBeastSkill } from '../core/yeu-than';
 import { build, game } from '../core/state';
 import { currentRegion, world } from '../core/world';
 import { COMBOS } from '../data/combos';
@@ -34,15 +35,17 @@ export let padButtons: any = [];
 export function buildPads() {
   const p = game.p;
   const f = p.form > 0;
-  const ks = skillSlots().map((k, i) => (f && i == 0 ? 'leap' : k));
+  const ks = castSlots();
   const w = heldWeapon();
   const w2 = spareWeapon();
   const L: any[] = [
     [
       'atk',
       keyLabel('KeyJ'),
-      f ? makeIcon('i/claw', 'hoa') : makeIcon(WEAPON_ICON[w == 'tay' ? 'quyen' : w], w == 'tay' ? null : build.root[0]),
-      f ? 'Vuốt hồ' : w == 'tay' ? 'Tay không' : WEAPONS[w].t,
+      f
+        ? makeIcon(beastKit().doc ? 'y/ran/1' : 'i/claw', build.root[0], beastKit().doc ? 0.7 : 1, beastKit().doc ? -0.6 : 0)
+        : makeIcon(WEAPON_ICON[w == 'tay' ? 'quyen' : w], w == 'tay' ? null : build.root[0]),
+      f ? beastKit().don : w == 'tay' ? 'Tay không' : WEAPONS[w].t,
     ],
     ...(f || w == 'tay'
       ? []
@@ -102,7 +105,7 @@ function watchSkill(el: HTMLElement) {
   el.addEventListener('pointerenter', (e: PointerEvent) => {
     const k = el.dataset.k;
     const w = heldWeapon();
-    if (e.pointerType != 'mouse' || !k || w == 'tay' || !SKILLS[k] || k == 'leap') {
+    if (e.pointerType != 'mouse' || !k || w == 'tay' || !SKILLS[k]) {
       return;
     }
     clearTimeout(tipWait);
@@ -154,14 +157,18 @@ export function drawHud() {
   }
   setText($('#hp u'), Math.min(Math.round(p.max), Math.ceil(p.hp)) + ' / ' + Math.round(p.max));
   setText($('#mp u'), Math.floor(p.mp) + ' / 100');
-  const ks = skillSlots();
+  const ks = castSlots();
   for (const q of padButtons) {
     let t = 0;
     let m = 1;
     let no = false;
     if (q.id[0] == 's' && q.id != 'swap') {
       const i = +q.id[1];
-      const k = p.form > 0 && i == 0 ? 'leap' : ks[i];
+      const k = ks[i];
+      // vừa đổi hình mà hàng nút chưa kịp dựng lại
+      if (!k) {
+        continue;
+      }
       t = p.cd[k] || 0;
       m = SKILLS[k].cd * (1 - p.cooldownCut) * skillCdMul(k) * (game.mode == 'train' ? 0.5 : 1);
       // chưa lĩnh ngộ (T29): phủ khóa, ghi tầng cần; vừa mở hoặc vừa lên cảnh giới thì sáng 3 giây
@@ -171,18 +178,14 @@ export function drawHud() {
       if (q.lk) {
         q.lk.hidden = open;
         if (!open) {
-          setText(q.lk, 'Tầng ' + skillNeedTier(k));
+          setText(q.lk, isBeastSkill(k) ? beastNeedShort(k) : 'Tầng ' + skillNeedTier(k));
         }
       }
       q.el.dataset.k = k;
-      no =
-        !open ||
-        p.mp < SKILLS[k].mp * skillMpMul(k) ||
-        (p.form > 0 && k != 'leap') ||
-        (k.endsWith('_h') && sealCount(heldWeapon() as WeaponId) < 3);
+      no = !open || p.mp < SKILLS[k].mp * skillMpMul(k) || (k.endsWith('_h') && sealCount(heldWeapon() as WeaponId) < 3);
     } else if (q.id == 'dash') {
       t = p.dodgeT;
-      m = 1.1;
+      m = dodgeCd();
     } else if (q.id == 'hv') {
       t = p.heavyT;
       m = 1.4;

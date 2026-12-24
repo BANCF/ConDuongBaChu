@@ -15,6 +15,7 @@ import {
   skillOpen,
   skillRankInfo,
 } from '../core/vu-ky';
+import { beastKit, beastNeed, beastNeedShort, isBeastSkill } from '../core/yeu-than';
 import { MASTERY_TIERS } from '../data/cong-phap';
 import { ORIGINS } from '../data/builds';
 import { ELEMENTS } from '../data/elements';
@@ -83,6 +84,22 @@ function left(): string {
       })}<small>${skillKind(k)}${el ? ` <b style="color:${ELEMENTS[el].d}">${ELEMENTS[el].n}</b>` : ''}</small></div>`;
     })
     .join('');
+  const thu =
+    build.org == 'yeu'
+      ? `<h3>Yêu thân: ${esc(beastKit().ten)}</h3><div class="s-chieu" style="--n:4">${beastKit()
+          .sk.map((k, i) => {
+            const el = skillElement(k)!;
+            return `<div>${cell({
+              src: skillSrc(k),
+              g: skillGrade(k),
+              k: i + 1,
+              key: 'o:' + k,
+              label: `Ô ${i + 1} khi hóa hình: ${SKILLS[k].n}`,
+              cls: 'vua' + (skillOpen(k) ? '' : ' khoa'),
+            })}<small>${skillOpen(k) ? `${skillKind(k)} <b style="color:${ELEMENTS[el].d}">${ELEMENTS[el].n}</b>` : esc(beastNeedShort(k))}</small></div>`;
+          })
+          .join('')}</div>`
+      : '';
   const v = m.to === null ? 1 : (m.pts - m.from) / (m.to - m.from);
   return `<h3>${WEAPONS[w].t} đang luyện</h3>${tabs}<div class="s-vk">${wornCell(idx ? 'wp2' : 'wp', 'lon')}<div><b>${esc(
     m.name,
@@ -93,7 +110,7 @@ function left(): string {
   )}<p class="s-ghi">Hạ yêu thú khi cầm ${WEAPONS[w].t.toLowerCase()} để thuần thục</p></div></div>
 <h3>Ô chiêu</h3><div class="s-chieu" style="--n:${list.length}">${slots}</div>
 <p class="s-ghi">Kéo chiêu nối ở kệ vào ô nối, hoặc bấm vào chiêu rồi chọn ô</p>
-<h3>Đường thuần thục</h3><div class="s-cuon" data-cuon="bac">${ladder(w)}</div>`;
+${thu}<h3>Đường thuần thục</h3><div class="s-cuon" data-cuon="bac">${ladder(w)}</div>`;
 }
 
 function right(): string {
@@ -105,7 +122,14 @@ function right(): string {
   const books = Object.keys(SKILLS)
     .filter((k) => isBookSkill(k) && (isCommon(k) || k.startsWith(w + '_')))
     .sort((a, b) => +prog.books.includes(b) - +prog.books.includes(a));
-  const all = [`${w}_k`, ...['linh', 'the', 'hon'].map((q) => linkSkill(w, q)), `${w}_h`, ORIGINS[build.org].sk, ...books];
+  const all = [
+    `${w}_k`,
+    ...['linh', 'the', 'hon'].map((q) => linkSkill(w, q)),
+    `${w}_h`,
+    ORIGINS[build.org].sk,
+    ...(build.org == 'yeu' ? beastKit().sk : []),
+    ...books,
+  ];
   const on = skillsOf(w);
   const learned = all.filter((k) => skillOpen(k, w)).length;
   return `<h3>Kệ vũ kỹ <small>đã lĩnh ngộ ${learned}/${all.length}</small></h3><div class="s-ke b3 s-cuon" data-cuon="kevk">${shelfRows(
@@ -125,7 +149,9 @@ function right(): string {
           ? `${skillKind(k)} · ${r.name}${offPath(k) ? ` · ${Math.round(TRAI_DAO_MUL * 100)}% lực` : ''}`
           : needsBook(k) && !prog.books.includes(k)
             ? 'Sách ở Tàng Kinh Các'
-            : `Cần ${MASTERY_TIERS[skillNeedTier(k) - 1].n}`,
+            : isBeastSkill(k)
+              ? `Cần ${beastNeed(k)}`
+              : `Cần ${MASTERY_TIERS[skillNeedTier(k) - 1].n}`,
         foot: (open ? bar(seg, '#4d9db2') : '') + `<small class="s-moTa">${esc(SKILLS[k].d)}</small>`,
       });
     }),

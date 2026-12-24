@@ -15,6 +15,7 @@ import { heldWeapon, rootAt } from '../core/rules';
 import { autoAim, game } from '../core/state';
 import { COMBOS } from '../data/combos';
 import { ELEMENTS } from '../data/elements';
+import { beastAttack } from './yeu-hinh';
 import { firePowers, onAttackPower } from '../skills/than-thong';
 
 export function heroAttack() {
@@ -32,37 +33,7 @@ export function heroAttack() {
   }
   const a = p.aim;
   if (p.form > 0) {
-    p.attackT = 0.32;
-    p.combo++;
-    const f = p.combo % 2 ? 1 : -1;
-    p.swing = {
-      t: 0,
-      d: 0.2,
-      a,
-    };
-    lunge(a, 120);
-    foxStrike(a, 34, 2, 0.72, el, {
-      knockback: 40,
-      st: 1,
-    });
-    clawFx(a, f, '#ffb65e');
-    if (p.combo % 4 == 0) {
-      elementVerb(
-        el,
-        {
-          t: 'arc',
-          x: p.x,
-          y: p.y,
-          a,
-          r: 30,
-          arc: 1.8,
-          w: 'kiem',
-          sm: 1,
-        },
-        game.foes.filter((e) => !e.dead && dist(p, e) < 40 + e.r),
-      );
-    }
-    playSound('slash', 1.4, 0.35);
+    beastAttack(a, el);
     return;
   }
   const C = COMBOS[w];

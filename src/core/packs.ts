@@ -144,6 +144,7 @@ function startRetreat(e: Foe): void {
   e.st = 'go';
   e.t = 1;
   e.burn = 0;
+  e.doc = undefined;
   e.slow = 0;
   e.stun = 0;
   e.frozen = 0;

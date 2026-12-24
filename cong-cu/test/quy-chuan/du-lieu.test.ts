@@ -124,9 +124,9 @@ describe('hình và âm thanh', () => {
     for (const b of Object.keys(BODIES))
       for (const w of WEAPONS_ALL) for (let d = 0; d < 3; d++) expect(sheet.dang[b].tay[w][d], `${b}/${w}/${d}`).toHaveLength(14);
     for (const b of Object.values(BEASTS).filter((x) => x.mo))
-      for (let d = 0; d < (b.ngang ? 1 : 3); d++)
-        for (let i = 0; i < (b.ngang ? 5 : 6); i++)
-          expect(ATLAS[b.ngang ? `${b.art}/${i}` : `${b.art}/${d}/${i}`], b.n).toBeTruthy();
+      for (const art of [b.art, b.art2 ?? b.art])
+        for (let d = 0; d < 3; d++)
+          for (let i = 0; i < (b.dung ? 8 : 6); i++) expect(ATLAS[`${art}/${d}/${i}`], `${b.n} ${art}`).toBeTruthy();
   });
 
   it('danh sách âm thanh không trùng', () => expect(new Set(SOUND_IDS).size).toBe(SOUND_IDS.length));
