@@ -23,7 +23,7 @@ async function open(page: Page, query: string, cloud: Record<string, unknown> = 
     },
     [CLOUD, { rows: [], ...cloud }] as const,
   );
-  await page.goto(`/?thu&${query}`);
+  await page.goto(`./?thu&${query}`);
   await page.waitForSelector('body.ready');
   await page.waitForFunction('window.T');
   return errors;
@@ -104,7 +104,7 @@ test('hình còn đang tải thì màn mở đầu đã bấm được; bấm ch
     await r.continue();
   });
   // sự kiện load chờ cả ảnh đang bị giữ lại
-  await page.goto('/?thu&auth=guest', { waitUntil: 'domcontentloaded' });
+  await page.goto('./?thu&auth=guest', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Chơi thử không cần tài khoản' }).click();
   await expect(page.locator('#login')).toBeHidden();
   await expect(page.locator('#loadText')).toHaveText(/^Đang mở sơn môn… [1-5]?\d%$/);
@@ -118,11 +118,11 @@ test('mạng rớt lúc tải: tự thử lại; hỏng hẳn thì báo và cho 
   let fails = 1;
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await page.route('**/vfx.webp', (r) => (fails-- > 0 ? r.abort() : r.continue()));
-  await page.goto('/?thu&auth=guest');
+  await page.goto('./?thu&auth=guest');
   await page.waitForSelector('body.ready');
 
   fails = 99;
-  await page.goto('/?thu&auth=guest&lan=2');
+  await page.goto('./?thu&auth=guest&lan=2');
   await expect(page.locator('#loadText')).toContainText('Không tải được hình', { timeout: 15000 });
   await expect(page.locator('#login')).toBeHidden();
   fails = 0;

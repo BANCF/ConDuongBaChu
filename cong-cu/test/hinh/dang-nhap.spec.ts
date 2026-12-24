@@ -46,26 +46,26 @@ for (const s of SCREENS) {
     test.use({ viewport: { width: s.width, height: s.height }, hasTouch: s.touch, isMobile: s.touch });
 
     test('đủ 4 trạng thái không tràn, nút >= 44px, không đè nhau', async ({ page }, info) => {
-      const errors = await openUrl(page, '/?thu&auth=loading');
+      const errors = await openUrl(page, './?thu&auth=loading');
       await expect(page.locator('#login')).toBeVisible();
       await expect(page.locator('#loginBody')).toContainText('Đang tìm tài khoản của bạn');
       await checkLayout(page, '#login');
       await page.screenshot({ path: info.outputPath('dang-nhap-loading.png') });
 
-      await page.goto('/?thu&auth=guest');
+      await page.goto('./?thu&auth=guest');
       await page.waitForSelector('body.ready');
       await expect(page.locator('#login')).toBeVisible();
       await expect(page.locator('#loginNote')).toContainText('Game chỉ lấy tên và email từ Google');
       await checkLayout(page, '#login');
       await page.screenshot({ path: info.outputPath('dang-nhap-guest.png') });
 
-      await page.goto('/?thu&auth=error');
+      await page.goto('./?thu&auth=error');
       await page.waitForSelector('body.ready');
       await expect(page.locator('#login')).toBeVisible();
       await checkLayout(page, '#login');
       await page.screenshot({ path: info.outputPath('dang-nhap-error.png') });
 
-      await page.goto('/?thu&auth=in');
+      await page.goto('./?thu&auth=in');
       await page.waitForSelector('body.ready');
       await expect(page.locator('#login')).toBeHidden();
       await expect(page.locator('#saves')).toBeVisible();
@@ -80,7 +80,7 @@ for (const s of SCREENS) {
 }
 
 test('chế độ off (không có cấu hình): vào thẳng màn chọn ô, không hiện đăng nhập', async ({ page }) => {
-  const errors = await openUrl(page, '/?thu');
+  const errors = await openUrl(page, './?thu');
   await expect(page.locator('#login')).toBeHidden();
   await expect(page.locator('#saves')).toBeVisible();
   await expect(page.locator('#accountBar')).toBeHidden();
@@ -88,7 +88,7 @@ test('chế độ off (không có cấu hình): vào thẳng màn chọn ô, kh�
 });
 
 test('đăng nhập -> reload còn phiên -> vào trận rồi về còn phiên -> đăng xuất -> reload về màn mở đầu', async ({ page }) => {
-  const errors = await openUrl(page, '/?thu&auth=guest');
+  const errors = await openUrl(page, './?thu&auth=guest');
   await page.locator('#login [data-act="signin"]').click();
   await expect(page.locator('#saves')).toBeVisible();
   await expect(page.locator('#accountName')).toHaveText('Lâm Phong');
@@ -117,7 +117,7 @@ test('đăng nhập -> reload còn phiên -> vào trận rồi về còn phiên 
 });
 
 test('hủy ở Google: quay về có lời báo, xóa tham số URL, không kẹt', async ({ page }) => {
-  const errors = await openUrl(page, '/?thu&auth=cancel&error=access_denied');
+  const errors = await openUrl(page, './?thu&auth=cancel&error=access_denied');
   await expect(page.locator('#login')).toBeVisible();
   await expect(page.locator('#loginBody')).toContainText('hủy đăng nhập');
   expect(page.url()).not.toContain('error=');
@@ -127,7 +127,7 @@ test('hủy ở Google: quay về có lời báo, xóa tham số URL, không k�
 });
 
 test('mất mạng / quá hạn: báo lỗi và vẫn vào chơi thử được', async ({ page }) => {
-  const errors = await openUrl(page, '/?thu&auth=timeout');
+  const errors = await openUrl(page, './?thu&auth=timeout');
   await expect(page.locator('#loginBody')).toContainText('Chờ quá lâu', { timeout: 3000 });
   await expect(page.locator('#login [data-act="retry"]')).toBeVisible();
   await page.locator('#login [data-act="guest"]').click();
@@ -136,7 +136,7 @@ test('mất mạng / quá hạn: báo lỗi và vẫn vào chơi thử được'
 });
 
 test('trình duyệt trong Zalo/Facebook: nhắc mở bằng Chrome/Safari và có nút chép địa chỉ', async ({ page }) => {
-  const errors = await openUrl(page, '/?thu&auth=guest&webview=1');
+  const errors = await openUrl(page, './?thu&auth=guest&webview=1');
   await expect(page.locator('#loginBody')).toContainText('Chrome hoặc Safari');
   const copyBtn = page.locator('#login [data-act="copy"]');
   await expect(copyBtn).toBeVisible();
@@ -147,7 +147,7 @@ test('trình duyệt trong Zalo/Facebook: nhắc mở bằng Chrome/Safari và c
 });
 
 test('dùng màn mở đầu chỉ bằng bàn phím', async ({ page }) => {
-  const errors = await openUrl(page, '/?thu&auth=guest');
+  const errors = await openUrl(page, './?thu&auth=guest');
   const signInBtn = page.locator('#login [data-act="signin"]');
   await expect(signInBtn).toBeFocused();
   await page.keyboard.press('Tab');

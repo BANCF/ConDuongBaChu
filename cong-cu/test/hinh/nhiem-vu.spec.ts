@@ -51,6 +51,22 @@ const talkLayout = (page: Page) =>
     return out;
   });
 
+test('máy chậm, bấm liền ba lần trong một khung hình: không câu thoại nào bị nhảy qua', async ({ page }) => {
+  await openWorld(page, newborn());
+  await near(page, 'hanbatung');
+  await page.keyboard.press('KeyE');
+  await expect(page.locator('#thoai')).toBeVisible();
+  const at = await page.evaluate(() => {
+    const T = (window as any).T;
+    const press = () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', bubbles: true }));
+    // lần một hiện hết câu, lần hai sang câu sau, lần ba chỉ được hiện hết câu mới
+    for (let i = 0; i < 3; i++) press();
+    return { i: T.game.talk.i, chu: document.querySelector('#thoaiHien')!.textContent };
+  });
+  expect(at.i).toBe(1);
+  expect(at.chu!.length).toBeGreaterThan(10);
+});
+
 for (const s of SCREENS) {
   test.describe(`nhiem-vu ${s.name}`, () => {
     test.use({ viewport: { width: s.width, height: s.height }, hasTouch: s.touch, isMobile: s.touch });
