@@ -33,6 +33,7 @@ import { build, game } from './state';
 import { pushNews } from './tin';
 import { gainMastery } from './vu-ky';
 import { currentRegion } from './world';
+import { firePowers } from '../skills/than-thong';
 
 /** Đã báo "đan điền đầy" cho lần đầy này chưa */
 let fullNoticed = false;
@@ -57,6 +58,7 @@ export function onFoeKilled(e: Foe) {
     return;
   }
   onKillPassive();
+  firePowers('ha', { e, x: e.x, y: e.y });
   const k = killInfoOf(e);
   // công pháp tăng tu vi từ quái (T29)
   const exp = killExp(k, { org: build.org, roots: build.root.length }) * (game.p.expMul ?? 1);

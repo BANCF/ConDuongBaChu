@@ -1,5 +1,5 @@
 // Tên, hồi chiêu, linh lực và mô tả của mọi chiêu.
-// Mã chiêu: <vũ khí>_k khởi, _linh/_the/_hon nối, _h hợp.
+// Mã chiêu: <vũ khí>_k khởi, _linh/_the/_hon nối, _h hợp. Có trường g là vũ kỹ học từ sách: <vũ khí>_<tên>, hoặc chung_<tên>.
 import type { SkillInfo } from '../types';
 
 export const SKILLS: Record<string, SkillInfo> = {
@@ -182,6 +182,119 @@ export const SKILLS: Record<string, SkillInfo> = {
     cd: 15,
     mp: 40,
     d: 'Mỗi trận nhãn gọi hai thiên thạch, trận càng đông mưa càng dày.',
+  },
+  // Vũ kỹ học từ sách ở Tàng Kinh Các (T33): đặt vào ô nối
+  kiem_vu: {
+    n: 'Kiếm Vũ Lưu Quang',
+    cd: 7,
+    mp: 24,
+    g: 1,
+    d: 'Mưa kiếm trút xuống một vùng. Mỗi phi kiếm hộ thân gọi thêm hai thanh.',
+  },
+  kiem_tran: {
+    n: 'Lưỡng Nghi Kiếm Trận',
+    cd: 9,
+    mp: 32,
+    g: 2,
+    d: 'Tám thanh kiếm cắm thành trận xoay ba giây, chém dồn mọi quái bên trong rồi cùng nổ.',
+  },
+  dao_nguyet: {
+    n: 'Bán Nguyệt Phi Trảm',
+    cd: 6.5,
+    mp: 24,
+    g: 1,
+    d: 'Chém ra vầng đao khí bay đi rồi quay về, rạch hai vết nứt. Bay qua vết nứt cũ thì vết nứt nổ.',
+  },
+  dao_cuong: {
+    n: 'Cuồng Đao Lục Trảm',
+    cd: 8.5,
+    mp: 30,
+    g: 2,
+    d: 'Sáu nhát chém liền tay rồi một nhát bổ mạnh, đòn nào trúng cũng hút sinh lực.',
+  },
+  thuong_long: {
+    n: 'Thương Xuất Du Long',
+    cd: 6.5,
+    mp: 24,
+    g: 1,
+    d: 'Mũi thương hóa rồng lao thẳng, xuyên cả hàng quái và để lại một ngọn thương.',
+  },
+  thuong_vu: {
+    n: 'Lê Hoa Loạn Vũ',
+    cd: 8.5,
+    mp: 30,
+    g: 2,
+    d: 'Mười bốn mũi đâm như hoa lê rụng, kết bằng một thương dài xuyên giáp.',
+  },
+  quyen_an: {
+    n: 'Khai Sơn Chưởng Ấn',
+    cd: 7,
+    mp: 24,
+    g: 1,
+    d: 'Bàn tay khổng lồ ép từ trên xuống, in dấu chưởng trên đất, choáng cả vùng.',
+  },
+  quyen_anh: {
+    n: 'Thiên Thủ Quyền Ảnh',
+    cd: 8.5,
+    mp: 30,
+    g: 2,
+    d: 'Hộ pháp nghìn tay hiện sau lưng, quyền ra như mưa rồi dồn thành một nắm đấm lớn.',
+  },
+  cung_van: {
+    n: 'Xuyên Vân Tam Tiễn',
+    cd: 6.5,
+    mp: 24,
+    g: 1,
+    d: 'Ba mũi tên lớn xé mây bay xuyên mọi quái trên đường, mũi giữa đóng tinh ấn.',
+  },
+  cung_phuong: {
+    n: 'Linh Phượng Phi Tiễn',
+    cd: 9,
+    mp: 32,
+    g: 2,
+    d: 'Mũi tên hóa linh phượng lao tới mục tiêu rồi bung lửa linh khí, càng nhiều tinh ấn càng mạnh.',
+  },
+  truong_cau: {
+    n: 'Linh Cầu Bạo Liệt',
+    cd: 7,
+    mp: 24,
+    g: 1,
+    d: 'Quả cầu lớn dần trôi tới mục tiêu, hút quái theo rồi nổ, để lại một trận nhãn.',
+  },
+  truong_cung: {
+    n: 'Cửu Cung Tỏa Linh',
+    cd: 9,
+    mp: 34,
+    g: 2,
+    d: 'Kẻ chín ô cung dưới đất trói quái, rồi từng ô lần lượt nổ.',
+  },
+  chung_dan: {
+    n: 'Linh Khí Tam Đạn',
+    cd: 5,
+    mp: 16,
+    g: 0,
+    d: 'Ba viên linh đạn tự tìm quái và nổ. Cầm vũ khí nào cũng dùng được.',
+  },
+  chung_bo: {
+    n: 'Súc Địa Thành Thốn',
+    cd: 7,
+    mp: 20,
+    g: 1,
+    d: 'Đất rút ngắn dưới chân, hiện ra sau lưng mục tiêu, nổ ở cả hai đầu. Vũ khí nào cũng dùng được.',
+  },
+  chung_thuan: {
+    n: 'Linh Thuẫn Hộ Thân',
+    cd: 10,
+    mp: 24,
+    g: 1,
+    d: 'Vỏ linh khí chặn đòn, năm lần đẩy quái ra xa. Vũ khí nào cũng dùng được.',
+  },
+  chung_an: {
+    n: 'Thiên Cương Chấn Ấn',
+    cd: 10,
+    mp: 36,
+    g: 2,
+    d: 'Ấn lớn từ trời nện xuống, choáng gần một giây. Vũ khí nào cũng dùng được.',
   },
   tien: {
     n: 'Ngự Phong Hồi Nguyên',

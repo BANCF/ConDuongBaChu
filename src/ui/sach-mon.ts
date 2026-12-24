@@ -8,7 +8,7 @@ import { SKILLS } from '../data/skills';
 import { GEAR_KIND_NAME, HOP_EL, HOP_PASSIVE, PASSIVES, PHAP_BAO_NHOM, REN, TRAI_DAO_MUL, type GearStat } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
 import type { ElementId, WeaponId } from '../types';
-import { artFitsRoot, artLines, artMaxTier, artNeed, artSlotOf } from '../core/cong-phap';
+import { artFitsRoot, artLines, artMaxTier, artNeed, artSlotOf, powerValue } from '../core/cong-phap';
 import { banTrangBi, ghiGia } from '../core/gia';
 import { capFit, capOf, gradeColor, gradeName, phamOf } from '../core/pham-cap';
 import { prog, type GearItem } from '../core/progress';
@@ -26,8 +26,9 @@ import {
   pct1,
   statName,
 } from '../core/trang-bi';
-import { offPath, skillGrade, skillNeedTier, skillOpen, skillRankInfo } from '../core/vu-ky';
-import { skillElement } from '../core/rules';
+import { needsBook, offPath, skillGrade, skillNeedTier, skillOpen, skillRankInfo } from '../core/vu-ky';
+import { isCommon, skillElement } from '../core/rules';
+import { POWERS, POWER_SIDE, POWER_WHEN } from '../data/than-thong';
 import { skillArt } from './icons';
 import { cutIcon, iconSize } from './sach-ve';
 
@@ -214,8 +215,8 @@ export function skillLock(k: string, w: WeaponId): string {
   }
   const need = skillNeedTier(k);
   const t = MASTERY_TIERS[need - 1].n;
-  if (offPath(k) && !prog.books.includes(k)) {
-    return `Trái đại đạo: cần học sách ở Tàng Kinh Các, và thuần thục ${t}.`;
+  if (needsBook(k) && !prog.books.includes(k)) {
+    return `${offPath(k) ? 'Trái đại đạo: cần' : 'Cần'} học sách ở Tàng Kinh Các, và thuần thục ${t}.`;
   }
   return k == ORIGINS[build.org].sk ? `Mở khi một vũ khí tới ${t}.` : `Mở khi thuần thục ${WEAPONS[w].t.toLowerCase()} tới ${t}.`;
 }
@@ -235,7 +236,7 @@ export function skillTip(k: string, w: WeaponId): string {
     head(
       c,
       D.n,
-      `Vũ kỹ · ${gradeName(g)}<br>Chiêu ${skillKind(k).toLowerCase()} · ${esc(ORIGINS[k] ? ORIGINS[k].n : WEAPONS[w].t)}`,
+      `Vũ kỹ · ${gradeName(g)}<br>Chiêu ${skillKind(k).toLowerCase()} · ${esc(ORIGINS[k] ? ORIGINS[k].n : isCommon(k) ? 'Mọi vũ khí' : WEAPONS[w].t)}`,
       `<img alt="" src="${skillSrc(k)}" width="80" height="80">`,
     ) +
       `<section>${esc(D.d)}</section>` +
@@ -254,6 +255,24 @@ export function skillTip(k: string, w: WeaponId): string {
 
 /** Hình chiêu theo hệ của linh căn */
 export const skillSrc = (k: string) => skillArt(k, skillElement(k) ?? build.root[0]);
+
+/** Câu mô tả thần thông với độ mạnh hiện tại */
+export const powerText = (id: string) => POWERS[id].d.replaceAll('{v}', pct1(powerValue(id, artSlotOf(id))));
+
+/** Lúc chạy và giờ hồi của thần thông */
+export const powerWhen = (id: string) => {
+  const d = POWERS[id];
+  return POWER_WHEN[d.when] + (d.every ? ` lần thứ ${d.every}` : '') + (d.cd ? ` · hồi ${num1(d.cd)} giây` : '');
+};
+
+/** Khối thần thông trong bảng thuộc tính và trang sách */
+export function powerHtml(id: string): string {
+  const slot = artSlotOf(id);
+  const el = ARTS[id].el;
+  return `<section class="nt than" style="--h:${el ? ELEMENTS[el].c : '#ffe6a0'}"><b>Thần thông: ${esc(POWERS[id].n)}</b><br>${esc(powerText(id))}<br><span class="mo">${esc(
+    powerWhen(id),
+  )}${slot === 0 || slot === 1 ? ` · phụ tu còn ${Math.round(POWER_SIDE * 100)}% lực` : ''}</span></section>`;
+}
 
 export function artTip(id: string, note = ''): string {
   const d = ARTS[id];
@@ -282,6 +301,7 @@ export function artTip(id: string, note = ''): string {
           return line(s.slice(0, j), s.slice(j + 1));
         })
         .join('')}<span class="mo">${k && slot !== null ? 'Đang vận' : 'Tính khi làm chủ tu'}</span></section>` +
+      powerHtml(id) +
       (el
         ? `<section class="hop" style="--h:${el.c}"><b>Hệ ${el.n}</b><br><span class="${fit ? '' : 'mo'}">${
             fit ? 'Hợp linh căn: mạnh thêm 25%, luyện nhanh thêm 20%' : `Cần linh căn ${el.n} để được cộng thêm`

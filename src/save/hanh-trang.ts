@@ -24,7 +24,7 @@ export interface SaveTrove {
   /** sách chiêu trái đạo đã học */
   books: string[];
   /** bộ chiêu nối đang đặt cho từng vũ khí, chỉ ghi khi khác đại đạo */
-  sets: Partial<Record<WeaponId, PathId[]>>;
+  sets: Partial<Record<WeaponId, string[]>>;
   /** tạp vật chờ bán: 'nanh.0' là món và phẩm */
   junk: Record<string, number>;
 }
@@ -96,6 +96,10 @@ function readItem(raw: unknown): SaveGearItem | null | undefined {
   return { b: raw.b, g: raw.g, r: raw.r, af, ...(el ? { el } : {}) };
 }
 
+/** Mã ô nối có thật với vũ khí w: chiêu của đại đạo, vũ kỹ từ sách, hoặc vũ kỹ dùng chung (T33) */
+const isLinkCode = (w: WeaponId, q: string) =>
+  q != 'k' && q != 'h' && Object.hasOwn(SKILLS, q.startsWith('chung_') ? q : `${w}_${q}`);
+
 export function validateTrove(raw: Record<string, unknown>): ValidationResult<SaveTrove> {
   const d = createTrove();
   const { coin = 0, gear = d.gear, mat = d.mat, books = [], sets = {}, junk = {} } = raw;
@@ -152,9 +156,9 @@ export function validateTrove(raw: Record<string, unknown>): ValidationResult<Sa
       Array.isArray(v) &&
       v.length <= 3 &&
       new Set(v).size == v.length &&
-      v.every((p) => p == 'linh' || p == 'the' || p == 'hon')
+      v.every((p) => typeof p == 'string' && isLinkCode(w as WeaponId, p))
     ) {
-      st[w as WeaponId] = [...v] as PathId[];
+      st[w as WeaponId] = [...v];
     }
   }
   if (!isRecord(junk)) {

@@ -679,6 +679,8 @@ export interface ComboStep {
 
 export interface SkillInfo {
   n: string;
+  /** phẩm của vũ kỹ học từ sách (T33). Không ghi là chiêu tự lĩnh ngộ theo thuần thục */
+  g?: 0 | 1 | 2 | 3;
   /** hồi chiêu (giây) và linh lực */
   cd: number;
   mp: number;

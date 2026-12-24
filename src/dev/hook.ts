@@ -13,6 +13,9 @@ import { addCoin, addTinhThach, addYeuCot, dropGear } from '../core/roi';
 import { pushNews } from '../core/tin';
 import { addGear, equipGear, grantStarterGear, makeGear, unequipGear } from '../core/trang-bi';
 import { gainMastery, setLink } from '../core/vu-ky';
+import { firePowers, powerState } from '../skills/than-thong';
+import { POWERS } from '../data/than-thong';
+import { SKILLS } from '../data/skills';
 import { build, game, setRunning, startMode } from '../core/state';
 import { stepGame } from '../core/step';
 import { isMeditating, startThien, stopThien } from '../core/thien';
@@ -100,6 +103,10 @@ export function expose() {
     },
     skillSlots,
     gainMastery,
+    firePowers,
+    powerState,
+    POWERS,
+    SKILLS,
     learnArt,
     equipArt,
     addCoin,

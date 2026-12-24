@@ -24,6 +24,7 @@ import { WAVES } from '../data/foes';
 import { heroFrame, heroPose } from '../render/hero-pose';
 import { drawSprite, gfx, toWorld } from '../render/view';
 import { castSlot } from '../skills/index';
+import { stepPowers } from '../skills/than-thong';
 
 export function stepGame(dt: number) {
   const p = game.p;
@@ -260,6 +261,7 @@ export function stepGame(dt: number) {
             hitArea(o.x, o.y + BODY_Y, o.boom, o.co, o.el, {
               a: o.a,
               knockback: 50,
+              noReact: o.noReact,
             });
             boomFx(o.x, o.y + BODY_Y, o.boom, o.el);
             playSound('magic_hit', 1, 0.35);
@@ -271,6 +273,7 @@ export function stepGame(dt: number) {
               lifesteal: o.lifesteal,
               st: o.st,
               stun: o.stun,
+              noReact: o.noReact,
             });
             if (!['wave', 'tide', 'spr'].includes(o.k)) {
               burstFx(o.x, o.y, 9, o.el, 0.9);
@@ -393,5 +396,6 @@ export function stepGame(dt: number) {
   } else if (game.mode == 'world') {
     stepPacks(dt);
     stepSecret(dt);
+    stepPowers();
   }
 }

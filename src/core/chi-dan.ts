@@ -10,10 +10,10 @@ import { sideOpen } from './cong-phap';
 import { junkValue } from './da-bao';
 import { chuLinhThach } from './gia';
 import { canRefine, danDienCap, expNeed, lenhCount, prog, waitingBreakthrough } from './progress';
-import { defaultSkills, heldWeapon } from './rules';
+import { defaultSkills, heldWeapon, isCommon, linkCode, linkPaths } from './rules';
 import { build, game } from './state';
 import { isMeditating } from './thien';
-import { masteryInfo, skillNeedTier } from './vu-ky';
+import { isBookSkill, masteryInfo, skillNeedTier, skillOpen } from './vu-ky';
 import { currentRegion, world } from './world';
 
 /** Câu chỉ dẫn hiện tại, hoặc null. touch: máy cảm ứng thì nói nút thay cho phím. */
@@ -47,6 +47,18 @@ export function guideText(touch: boolean): string | null {
   }
   const w = heldWeapon();
   if (w != 'tay') {
+    // học vũ kỹ mới mà chưa đặt vào ô nào thì nhắc (T33), đã thử qua rồi thì thôi
+    const idle = prog.books.find(
+      (k) =>
+        isBookSkill(k) &&
+        (isCommon(k) || k.startsWith(w + '_')) &&
+        !prog.skillXp[k] &&
+        skillOpen(k, w) &&
+        !linkPaths(w).includes(linkCode(k)),
+    );
+    if (idle) {
+      return `Đã học ${SKILLS[idle].n}: ${key('L', 'nút Tu luyện')}, kéo vào ô nối để dùng`;
+    }
     const m = masteryInfo(w);
     const next = defaultSkills(w).find((k) => skillNeedTier(k) == m.tier + 1);
     if (m.to !== null && next) {

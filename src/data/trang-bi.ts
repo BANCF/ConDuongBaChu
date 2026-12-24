@@ -612,3 +612,5 @@ export const VU_KY_PHAM = { k: 0, noi: 1, xt: 1, h: 2 };
 export const TRAI_DAO_MUL = 0.8;
 /** Tầng thuần thục để dùng chiêu trái đạo */
 export const TRAI_DAO_TIER = 3;
+/** Vũ kỹ từ sách theo phẩm Sơ, Trung, Thượng, Cực: cần tầng thuần thục nào mới dùng được (T33) */
+export const SACH_TIER = [1, 2, 3, 4];

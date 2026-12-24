@@ -33,7 +33,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T30 | Màn hình người chơi: dòng chỉ dẫn, bảng tin, dải hiệu ứng, chữ trên thanh tu vi, báo sắp chết, ô chiêu khóa | T29 | [36](36-viec-T30-man-hinh-nguoi-choi.md) | Chờ duyệt |
 | T31 | Cuốn sách giấy cũ thay bảng Nhân vật, Túi đồ, Tu luyện; thang phẩm cấp năm cấp; trang bị 9 ô có nội tại và tương hợp; lò rèn; Tàng Kinh Các; thay chiêu | T29, T09 phần A | [37](37-viec-T31-sach-trang-bi.md) | Chờ duyệt |
 | T32 | Quy chuẩn giá, linh thạch bốn phẩm, tạp vật, Đa Bảo Các; tăng rơi đồ; hạ kiếm; nút thiền gọn góc trái | T31 | [38](38-viec-T32-kinh-te.md) | Chờ duyệt |
-| T33 | Mỗi công pháp có thần thông nhìn thấy được; thêm công pháp và vũ kỹ mới bán ở Tàng Kinh Các | T32 | [39](39-viec-T33-than-thong.md) | Đang làm |
+| T33 | 23 công pháp đều có thần thông nhìn thấy được; 11 công pháp và 16 vũ kỹ mới bán ở Tàng Kinh Các | T32 | [39](39-viec-T33-than-thong.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chưa làm |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Đang làm |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chưa làm |

@@ -3,13 +3,13 @@
 import { MASTERY_TIERS, SKILL_RANKS } from '../data/cong-phap';
 import { ORIGINS } from '../data/builds';
 import { SKILLS } from '../data/skills';
-import { TRAI_DAO_MUL, TRAI_DAO_TIER, VU_KY_PHAM } from '../data/trang-bi';
+import { SACH_TIER, TRAI_DAO_MUL, TRAI_DAO_TIER, VU_KY_PHAM } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
 import type { PathId, WeaponId } from '../types';
 import { playSound } from './audio';
 import { emit } from './events';
 import { prog } from './progress';
-import { defaultSkills, linkPaths } from './rules';
+import { defaultSkills, heldWeapon, isCommon, linkPaths, linkSkill } from './rules';
 import { build, game } from './state';
 import { pushNews } from './tin';
 
@@ -41,11 +41,21 @@ export const ORIGIN_TIER = 3;
 /** Chiêu nối của mạch không nằm trong đại đạo đã chọn */
 export function offPath(k: string): boolean {
   const q = k.split('_')[1];
-  return !!q && q != 'k' && q != 'h' && !build.path.includes(q as PathId);
+  return (q == 'linh' || q == 'the' || q == 'hon') && !build.path.includes(q);
 }
+
+/** Vũ kỹ mua ở Tàng Kinh Các (T33): không thuộc đại đạo nào nên đủ lực với mọi người */
+export const isBookSkill = (k: string) => SKILLS[k]?.g !== undefined;
+
+/** Phải có sách mới học được: vũ kỹ của Tàng Kinh Các, và chiêu trái đại đạo */
+export const needsBook = (k: string) => isBookSkill(k) || offPath(k);
 
 /** Phẩm của vũ kỹ: khởi Sơ phẩm, nối và xuất thân Trung phẩm, hợp Thượng phẩm */
 export function skillGrade(k: string): number {
+  const g = SKILLS[k]?.g;
+  if (g !== undefined) {
+    return g;
+  }
   const q = k.split('_')[1];
   return !q ? VU_KY_PHAM.xt : q == 'k' ? VU_KY_PHAM.k : q == 'h' ? VU_KY_PHAM.h : VU_KY_PHAM.noi;
 }
@@ -54,6 +64,9 @@ export function skillGrade(k: string): number {
 export function skillNeedTier(k: string): number {
   if (ORIGINS[build.org]?.sk == k) {
     return ORIGIN_TIER;
+  }
+  if (isBookSkill(k)) {
+    return SACH_TIER[SKILLS[k].g!];
   }
   const q = k.split('_')[1];
   if (q == 'k') {
@@ -74,15 +87,15 @@ export function skillOpen(k: string, w?: WeaponId): boolean {
   if (ORIGINS[build.org]?.sk == k) {
     return bestTier() >= need;
   }
-  const wp = w ?? (k.split('_')[0] as WeaponId);
-  return masteryTier(wp) >= need && (!offPath(k) || prog.books.includes(k));
+  const wp = w ?? (isCommon(k) ? heldWeapon() : (k.split('_')[0] as WeaponId));
+  return wp != 'tay' && masteryTier(wp) >= need && (!needsBook(k) || prog.books.includes(k));
 }
 
 /** Chiêu nối đã học, đặt vào ô được */
-export const linkLearned = (w: WeaponId, p: PathId) => skillOpen(w + '_' + p, w);
+export const linkLearned = (w: WeaponId, q: string) => !!SKILLS[linkSkill(w, q)] && skillOpen(linkSkill(w, q), w);
 
-/** Đặt chiêu nối mạch p vào ô nối thứ i của vũ khí w. Chiêu đang ở ô khác thì hai ô đổi chỗ. */
-export function setLink(w: WeaponId, i: number, p: PathId): boolean {
+/** Đặt chiêu nối có mã p vào ô nối thứ i của vũ khí w. Chiêu đang ở ô khác thì hai ô đổi chỗ. */
+export function setLink(w: WeaponId, i: number, p: string): boolean {
   const cur = [...linkPaths(w)];
   if (i < 0 || i >= cur.length || !linkLearned(w, p)) {
     return false;

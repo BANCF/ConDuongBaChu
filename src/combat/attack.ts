@@ -14,6 +14,7 @@ import { heldWeapon, rootAt } from '../core/rules';
 import { autoAim, game } from '../core/state';
 import { COMBOS } from '../data/combos';
 import { ELEMENTS } from '../data/elements';
+import { firePowers, onAttackPower } from '../skills/than-thong';
 
 export function heroAttack() {
   const p = game.p;
@@ -96,6 +97,7 @@ export function heroAttack() {
     jump: s.jump,
   };
   COMBO_MOVES[w][p.step](a, el, c, s.coef);
+  onAttackPower(a);
   if (p.step == C.length - 1 && w != 'tay') {
     later(w == 'dao' ? 0.34 : w == 'truong' ? 0.28 : w == 'cung' ? 0.3 : 0.2, () => {
       const X = w == 'truong' || w == 'cung' ? T.x : p.x + Math.cos(a) * (w == 'thuong' ? 66 : 32);
@@ -119,6 +121,7 @@ export function heroAttack() {
         }
       }
       p.mp = Math.min(100, p.mp + 6);
+      firePowers('ket', { a });
       if (p.steel > 0) {
         hitArea(p.x, p.y, 50, 0.6, el, {
           knockback: 80,

@@ -10,6 +10,7 @@ import { moveInput } from './input';
 import { onDodgePassive } from './noi-tai';
 import { heldWeapon, refreshHeroStats, spareWeapon } from './rules';
 import { game } from './state';
+import { firePowers } from '../skills/than-thong';
 
 export const dodgeRoll = () => {
   const p = game.p;
@@ -39,6 +40,7 @@ export const dodgeRoll = () => {
   }
   playSound('swing', 1.5, 0.3);
   onDodgePassive();
+  firePowers('luot', { a });
 };
 
 export const swapWeapon = () => {

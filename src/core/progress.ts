@@ -109,7 +109,7 @@ export interface Progress {
   gear: GearState;
   mat: ForgeMat;
   books: string[];
-  sets: Partial<Record<WeaponId, PathId[]>>;
+  sets: Partial<Record<WeaponId, string[]>>;
   /** tạp vật để bán, khóa 'nanh.0' là món và phẩm (T32) */
   junk: Record<string, number>;
 }

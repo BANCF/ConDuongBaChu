@@ -70,6 +70,7 @@ Trước khi bấm, trang bên phải cho xem chỉ số sau khi rèn. Không c�
 ## 5. Tàng Kinh Các và thay chiêu
 
 - Tô Mặc Thư giữ Tàng Kinh Các ở Tuyết Khê Thôn (Tự đặt).
+- Từ T33 kệ có thêm vũ kỹ và công pháp mới, xem [39](39-viec-T33-than-thong.md); giá theo [38](38-viec-T32-kinh-te.md), không theo số dưới đây.
 - Chép **công pháp**: Sơ phẩm 120, Trung phẩm 360 linh thạch. Bí kíp của trùm và rương bày trên kệ nhưng không bán.
 - Chép **sách chiêu trái đại đạo** của vũ khí mình có: 300 linh thạch mỗi quyển. Dùng được khi thuần thục vũ khí tới Tiểu thành. **Chiêu trái đạo chỉ còn 80% sát thương**, ghi rõ trong bảng thuộc tính.
 - Trang Vũ kỹ: hai ô chiêu nối của mỗi vũ khí đổi được giữa các chiêu đã học, bằng bấm hoặc kéo thả. Chiêu hợp và chiêu xuất thân không đổi chỗ.

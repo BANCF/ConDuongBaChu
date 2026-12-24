@@ -12,6 +12,7 @@ import {
   type ArtStat,
 } from '../data/cong-phap';
 import { ELEMENTS } from '../data/elements';
+import { POWERS, POWER_FIT, POWER_SIDE, POWER_TIER } from '../data/than-thong';
 import type { ElementId } from '../types';
 import { emit } from './events';
 import { kyIndex, prog } from './progress';
@@ -54,6 +55,29 @@ export function artPower(id: string, slot: ArtSlot): number {
   return slot == 'chu' ? tier * (artFitsRoot(id) ? 1 + ART_ROOT_BONUS : 1) : tier * ART_SIDE_SHARE;
 }
 
+/** Công pháp đang vận kèm ô đang đặt, chủ tu trước (T33) */
+export function activeArts(): [string, ArtSlot][] {
+  const a = prog.arts;
+  const out: [string, ArtSlot][] = [];
+  if (a.chu && ARTS[a.chu]) {
+    out.push([a.chu, 'chu']);
+  }
+  for (const i of [0, 1] as const) {
+    const id = a.phu[i];
+    if (id && ARTS[id] && sideOpen(i)) {
+      out.push([id, i]);
+    }
+  }
+  return out;
+}
+
+/** Độ mạnh của thần thông theo tầng, ô đang đặt và linh căn. Chưa học thì tính như tầng 1 ở ô chủ tu. */
+export function powerValue(id: string, slot: ArtSlot | null): number {
+  const t = prog.arts.known[id]?.t ?? 1;
+  const side = slot === 0 || slot === 1;
+  return POWERS[id].v * (1 + POWER_TIER * (t - 1)) * (side ? POWER_SIDE : artFitsRoot(id) ? 1 + POWER_FIT : 1);
+}
+
 export interface ArtBonus {
   stat: Record<Exclude<ArtStat, 'el'>, number>;
   el: Partial<Record<ElementId, number>>;
@@ -63,16 +87,7 @@ export interface ArtBonus {
 export function artBonus(): ArtBonus {
   const stat = { atk: 0, max: 0, df: 0, crit: 0, pen: 0, cd: 0, ls: 0, mp: 0, spd: 0, exp: 0, thien: 0, skill: 0, combo: 0 };
   const el: Partial<Record<ElementId, number>> = {};
-  const a = prog.arts;
-  const slots: [string | null, ArtSlot][] = [
-    [a.chu, 'chu'],
-    [sideOpen(0) ? a.phu[0] : null, 0],
-    [sideOpen(1) ? a.phu[1] : null, 1],
-  ];
-  for (const [id, slot] of slots) {
-    if (!id || !ARTS[id]) {
-      continue;
-    }
+  for (const [id, slot] of activeArts()) {
     const m = artPower(id, slot);
     for (const [k, v] of Object.entries(ARTS[id].fx) as [ArtStat, number][]) {
       if (k == 'el') {

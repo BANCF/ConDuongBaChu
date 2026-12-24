@@ -4,6 +4,13 @@ import { clamp } from '../core/math';
 import { danDienCap, expNeed, prog } from '../core/progress';
 import { game } from '../core/state';
 import { news } from '../core/tin';
+import { activeArts } from '../core/cong-phap';
+import { POWERS } from '../data/than-thong';
+import { gradeColor } from '../core/pham-cap';
+import { ARTS } from '../data/cong-phap';
+import { powerCount, powerWait } from '../skills/than-thong';
+import { artCover } from './sach-mon';
+import { cutIcon } from './sach-ve';
 
 /** Dòng tin hiện bấy nhiêu giây rồi mờ dần */
 const NEWS_SEC = 6;
@@ -68,6 +75,30 @@ function drawBuffs() {
   el.hidden = !L.length;
 }
 
+/** Ô nhỏ của các công pháp đang vận (T33): đang hồi thì phủ tối, loại đếm đòn thì hiện còn mấy đòn nữa */
+function drawPowers() {
+  const el = $('#than') as HTMLElement;
+  const list = game.mode == 'world' ? activeArts() : [];
+  el.hidden = !list.length;
+  const sig = list.map(([id]) => id).join();
+  if (el.dataset.s !== sig) {
+    el.dataset.s = sig;
+    el.innerHTML = list
+      .map(
+        ([id]) =>
+          `<span style="--c:${gradeColor(ARTS[id].g)}" title="${ARTS[id].n}: ${POWERS[id].n}"><img alt="" src="${cutIcon(artCover(id))}"><i></i><b></b></span>`,
+      )
+      .join('');
+  }
+  list.forEach(([id], i) => {
+    const box = el.children[i] as HTMLElement;
+    const wait = powerWait(id);
+    const n = powerCount(id);
+    box.style.setProperty('--k', String(clamp(wait / Math.max(0.1, POWERS[id].cd), 0, 1)));
+    setText(box.lastElementChild as HTMLElement, n ? String(n[1] - n[0]) : wait >= 1 ? String(Math.ceil(wait)) : '');
+  });
+}
+
 /** Dưới 30% sinh lực: viền đỏ nhịp tim, càng ít máu càng đậm */
 function drawLowHp() {
   const p = game.p;
@@ -98,6 +129,7 @@ export function drawHudExtras() {
     return;
   }
   drawNews();
+  drawPowers();
   drawBuffs();
   drawLowHp();
   drawBarsText();

@@ -87,3 +87,12 @@ là chiêu × thưởng số linh căn (1 ; 1,06 ; 1,12) × (1 + 0,1 × liên ho
 2. Hành động vào `skills/<vũ khí>.ts`, dùng lại mảnh ghép trong `skills/shared.ts` và mẫu hiệu ứng trong `combat/fx.ts`.
 3. Chiêu phải chạm vào khí ấn. Không thì xem lại ý số 2 ở đầu trang.
 4. `npm run kiem-tra`, `npm run can-bang`, rồi xem tận mắt trong sân luyện công với ít nhất Hỏa, Băng, Lôi.
+
+## Thêm một công pháp hay vũ kỹ sách
+
+Vận vào, lắp vào là phải thấy hình và thấy tác dụng (thầy dặn 24/12/2026). Chi tiết và luật ở [39](39-viec-T33-than-thong.md).
+
+1. Vũ kỹ sách: làm như thêm một chiêu, thêm trường `g` (phẩm) ở `data/skills.ts`, hàm chiêu ở `skills/sach-can.ts` hoặc `skills/sach-xa.ts`. Không cần ấn vẫn dùng được, có ấn thì mạnh hơn.
+2. Công pháp: chỉ số ở `data/cong-phap.ts`, thần thông ở `data/than-thong.ts`, hình và tác dụng ở `skills/than-thong-hinh.ts`.
+3. ✔ `luat/than-thong.test.ts` chặn quyển nào không vẽ hình hoặc không có tác dụng.
+4. Đừng để lóa: đèn `gfx.light` của thứ lặp nhiều lần giữ dưới 0,6, hình người và thú vẽ bằng `t` (nhuộm màu), không dùng `fill` cùng `add`.

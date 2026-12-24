@@ -65,13 +65,20 @@ export function refreshHeroStats(full = false) {
   p.hp = full ? p.max : Math.max(1, ratio * p.max);
 }
 
-/** Chiêu nối đang đặt trong các ô của vũ khí w. Chưa thay gì thì theo đúng đại đạo đã chọn. */
-export function linkPaths(w: WeaponId): PathId[] {
+/** Vũ kỹ ai cầm vũ khí gì cũng dùng được có mã 'chung_…' (T33) */
+export const isCommon = (k: string) => k.startsWith('chung_');
+/** Mã ô nối của một chiêu: 'kiem_linh' là 'linh', 'kiem_vu' là 'vu', 'chung_an' giữ nguyên */
+export const linkCode = (k: string) => (isCommon(k) ? k : k.slice(k.indexOf('_') + 1));
+/** Chiêu ứng với mã ô nối khi cầm vũ khí w */
+export const linkSkill = (w: WeaponId, q: string) => (isCommon(q) ? q : `${w}_${q}`);
+
+/** Mã các chiêu nối đang đặt trong ô của vũ khí w. Chưa thay gì thì theo đúng đại đạo đã chọn. */
+export function linkPaths(w: WeaponId): string[] {
   const s = prog.sets[w];
   return s && s.length == build.path.length ? s : build.path;
 }
 
-const kit = (w: WeaponId, link: PathId[]) => [w + '_k', ...link.map((p) => w + '_' + p), w + '_h', ORIGINS[build.org].sk];
+const kit = (w: WeaponId, link: string[]) => [w + '_k', ...link.map((q) => linkSkill(w, q)), w + '_h', ORIGINS[build.org].sk];
 
 /** Khởi, các chiêu nối đang đặt, hợp, xuất thân */
 export const skillsOf = (w: WeaponId) => kit(w, linkPaths(w));
@@ -95,7 +102,8 @@ export const skillSlots = (): string[] => {
 export const skillElement = (k: string) => {
   const q = k.split('_')[1];
   // chiêu nối lấy linh căn theo vị trí ô đang đặt, nên chiêu trái đạo vẫn có hệ (T31)
-  const at = q && !'kh'.includes(q) ? linkPaths(k.split('_')[0] as WeaponId).indexOf(q as PathId) : -1;
+  const w = isCommon(k) ? heldWeapon() : (k.split('_')[0] as WeaponId);
+  const at = q && !'kh'.includes(q) && w != 'tay' ? linkPaths(w).indexOf(linkCode(k)) : -1;
   const i = q && !'kh'.includes(q) ? 1 + (at >= 0 ? at : Math.max(0, build.path.indexOf(q as PathId))) : 0;
   return ORIGINS[k] || k == 'leap'
     ? null

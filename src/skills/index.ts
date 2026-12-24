@@ -13,11 +13,14 @@ import { SKILLS } from '../data/skills';
 import { MASTERY_TIERS, SKILL_XP_RANGE } from '../data/cong-phap';
 import { prog } from '../core/progress';
 import { onUltPassive } from '../core/noi-tai';
-import { gainSkillXp, offPath, skillCdMul, skillMpMul, skillNeedTier, skillOpen } from '../core/vu-ky';
+import { gainSkillXp, needsBook, skillCdMul, skillMpMul, skillNeedTier, skillOpen } from '../core/vu-ky';
 import { ULT_FLASH } from '../data/vfx';
 import { SEAL_INFO } from '../data/weapons';
 import { CUNG_SKILLS } from './cung';
 import { DAO_SKILLS } from './dao';
+import { SACH_CAN } from './sach-can';
+import { SACH_XA } from './sach-xa';
+import { firePowers } from './than-thong';
 import { KIEM_SKILLS } from './kiem';
 import { ORIGIN_SKILLS } from './origin';
 import { QUYEN_SKILLS } from './quyen';
@@ -33,9 +36,12 @@ export const SKILL_CAST = {
   ...CUNG_SKILLS,
   ...TRUONG_SKILLS,
   ...ORIGIN_SKILLS,
+  ...SACH_CAN,
+  ...SACH_XA,
 };
 
-export const NO_CAST_POSE = /_(the|k|h)$|^leap$|^quyen/;
+/** Chiêu có động tác riêng nên không dùng thế bắt quyết chung */
+export const NO_CAST_POSE = /_(the|k|h|nguyet|cuong|long|vu|van|phuong|bo|an)$|^leap$|^quyen/;
 
 /** Ra chiêu ngay, không kiểm tra điều kiện */
 export function castNow(k: string, T: Target) {
@@ -92,7 +98,7 @@ export function castSlot(i: number) {
   // chưa lĩnh ngộ (T29): báo cần tầng thuần thục nào
   if (!skillOpen(k, w == 'tay' ? undefined : w)) {
     return say(
-      `chưa lĩnh ngộ: cần ${offPath(k) && !prog.books.includes(k) ? 'sách ở Tàng Kinh Các' : MASTERY_TIERS[skillNeedTier(k) - 1].n}`,
+      `chưa lĩnh ngộ: cần ${needsBook(k) && !prog.books.includes(k) ? 'sách ở Tàng Kinh Các' : MASTERY_TIERS[skillNeedTier(k) - 1].n}`,
     );
   }
   if (w != 'tay' && k.endsWith('_h') && sealCount(w) < 3) {
@@ -142,4 +148,7 @@ export function castSlot(i: number) {
           r: 0,
         },
   );
+  if (k != 'leap') {
+    firePowers('chieu', { a: p.aim });
+  }
 }

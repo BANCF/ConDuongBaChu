@@ -46,6 +46,8 @@ export interface ArtDef {
   boss?: string;
   /** chỉ rơi trong rương bí cảnh này, rất hiếm */
   chest?: string;
+  /** chỉ bán ở Tàng Kinh Các, không rơi (T33) */
+  shop?: 1;
 }
 
 export const ARTS: Record<string, ArtDef> = {
@@ -63,7 +65,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'tho',
     fx: { df: 0.06, max: 0.04 },
     d: 'Lấy khí đất tôi xương, thân cứng như đá núi.',
-    src: 'Tinh anh, rương bí cảnh',
+    src: 'Tàng Kinh Các, tinh anh, rương bí cảnh',
   },
   phong_anh: {
     n: 'Phong Ảnh Bộ Kinh',
@@ -71,7 +73,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'phong',
     fx: { spd: 0.04, combo: 0.04 },
     d: 'Bước theo gió, thân như bóng, đòn ra trước khi địch kịp thấy.',
-    src: 'Tinh anh, rương bí cảnh',
+    src: 'Tàng Kinh Các, tinh anh, rương bí cảnh',
   },
   thanh_moc: {
     n: 'Thanh Mộc Trường Xuân Công',
@@ -79,7 +81,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'moc',
     fx: { max: 0.06, ls: 0.004 },
     d: 'Sinh cơ như cây xuân, bị thương rồi tự liền.',
-    src: 'Tinh anh, rương bí cảnh',
+    src: 'Tàng Kinh Các, tinh anh, rương bí cảnh',
   },
   thuy_nguyet: {
     n: 'Thủy Nguyệt Tĩnh Tâm Quyết',
@@ -87,7 +89,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'thuy',
     fx: { thien: 0.12, mp: 0.1 },
     d: 'Tâm lặng như trăng dưới nước, ngồi thiền hút linh khí nhanh hơn.',
-    src: 'Tinh anh, rương bí cảnh',
+    src: 'Tàng Kinh Các, tinh anh, rương bí cảnh',
   },
   canh_kim: {
     n: 'Canh Kim Phá Giáp Kinh',
@@ -95,7 +97,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'kim',
     fx: { pen: 0.04, el: 0.06 },
     d: 'Luyện khí Canh Kim vào mũi đòn, giáp dày cũng thủng.',
-    src: 'Tinh anh, rương bí cảnh',
+    src: 'Tàng Kinh Các, tinh anh, rương bí cảnh',
   },
   xich_diem: {
     n: 'Xích Diễm Luyện Tâm Kinh',
@@ -103,7 +105,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'hoa',
     fx: { atk: 0.03, el: 0.06 },
     d: 'Đốt tạp niệm bằng lửa đỏ trong tâm, đòn hệ Hỏa thêm nóng.',
-    src: 'Tinh anh, rương bí cảnh',
+    src: 'Tàng Kinh Các, tinh anh, rương bí cảnh',
   },
   loi_am: {
     n: 'Lôi Âm Chấn Hồn Quyết',
@@ -111,7 +113,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'loi',
     fx: { crit: 0.02, el: 0.06 },
     d: 'Mỗi đòn mang tiếng sấm ngầm, chấn động hồn phách kẻ địch.',
-    src: 'Tinh anh, rương bí cảnh',
+    src: 'Tàng Kinh Các, tinh anh, rương bí cảnh',
   },
   huyen_bang: {
     n: 'Huyền Băng Hộ Thể Quyết',
@@ -148,6 +150,99 @@ export const ARTS: Record<string, ArtDef> = {
     d: 'Bí thuật nhìn thấu chỗ yếu của hồn phách, chỉ còn vài bản chép tay.',
     src: 'Rương Tuyết Vực Kiếm Trủng, rất hiếm',
     chest: 'bc_kiem_trung',
+  },
+  liet_hoa: {
+    n: 'Liệt Hỏa Thổ Nạp Công',
+    g: 0,
+    el: 'hoa',
+    fx: { atk: 0.02, el: 0.04 },
+    d: 'Hít khí lạnh, thở ra hơi nóng, quyển vỡ lòng của người tu hỏa.',
+    src: 'Tàng Kinh Các, tinh anh, rương bí cảnh',
+  },
+  bich_ba: {
+    n: 'Bích Ba Dưỡng Khí Quyết',
+    g: 0,
+    el: 'thuy',
+    fx: { mp: 0.06, max: 0.03 },
+    d: 'Khí đi như sóng lặng, cạn rồi lại đầy.',
+    src: 'Tàng Kinh Các, tinh anh, rương bí cảnh',
+  },
+  tuyet_tam: {
+    n: 'Tuyết Tâm Ngưng Khí Quyết',
+    g: 0,
+    el: 'bang',
+    fx: { df: 0.03, el: 0.04 },
+    d: 'Người Băng Thiên học từ nhỏ, lấy cái lạnh giữ lòng yên.',
+    src: 'Tàng Kinh Các, tinh anh, rương bí cảnh',
+  },
+  truy_phong: {
+    n: 'Truy Phong Ngự Khí Kinh',
+    g: 1,
+    el: 'phong',
+    fx: { spd: 0.05, el: 0.06 },
+    d: 'Đuổi theo gió đến khi gió đuổi theo mình.',
+    src: 'Tàng Kinh Các, tinh anh, rương bí cảnh',
+  },
+  hau_tho: {
+    n: 'Hậu Thổ Trấn Nhạc Kinh',
+    g: 1,
+    el: 'tho',
+    fx: { df: 0.05, max: 0.04, el: 0.04 },
+    d: 'Đứng vững như núi, bước xuống thì đất cũng phải nhường.',
+    src: 'Tàng Kinh Các, tinh anh, rương bí cảnh',
+  },
+  han_tinh: {
+    n: 'Hàn Tinh Dẫn Nguyệt Quyết',
+    g: 1,
+    el: 'bang',
+    fx: { crit: 0.02, el: 0.06 },
+    d: 'Đêm đứng giữa tuyết đếm sao, đếm đủ thì sao rơi.',
+    src: 'Tàng Kinh Các, tinh anh, rương bí cảnh',
+  },
+  phan_thien: {
+    n: 'Phần Thiên Liệt Diễm Kinh',
+    g: 2,
+    el: 'hoa',
+    fx: { atk: 0.04, el: 0.08 },
+    d: 'Đốt trời thì chưa ai đốt được, đốt yêu thú thì dư sức.',
+    src: 'Chỉ bán ở Tàng Kinh Các',
+    shop: 1,
+  },
+  van_moc: {
+    n: 'Vạn Mộc Hồi Xuân Kinh',
+    g: 2,
+    el: 'moc',
+    fx: { max: 0.06, ls: 0.006, el: 0.06 },
+    d: 'Rễ ăn sâu một tấc, sức sống dày thêm một phần.',
+    src: 'Chỉ bán ở Tàng Kinh Các',
+    shop: 1,
+  },
+  than_loi: {
+    n: 'Cửu Tiêu Thần Lôi Kinh',
+    g: 2,
+    el: 'loi',
+    fx: { crit: 0.03, el: 0.08 },
+    d: 'Mượn oai trời mà đánh, người luyện phải quen với tiếng sấm trong đầu.',
+    src: 'Chỉ bán ở Tàng Kinh Các',
+    shop: 1,
+  },
+  trong_thuy: {
+    n: 'Huyền Minh Trọng Thủy Kinh',
+    g: 2,
+    el: 'thuy',
+    fx: { mp: 0.1, skill: 0.03, el: 0.06 },
+    d: 'Một giọt trọng thủy nặng nghìn cân, luyện sai thì chìm theo.',
+    src: 'Chỉ bán ở Tàng Kinh Các',
+    shop: 1,
+  },
+  hon_nguyen: {
+    n: 'Hỗn Nguyên Vô Cực Công',
+    g: 3,
+    el: null,
+    fx: { atk: 0.05, skill: 0.04, combo: 0.04 },
+    d: 'Gom năm khí về một mối, bản gốc nằm trong hộp khóa của Tô Mặc Thư.',
+    src: 'Chỉ bán ở Tàng Kinh Các',
+    shop: 1,
   },
 };
 

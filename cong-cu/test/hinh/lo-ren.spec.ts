@@ -65,6 +65,7 @@ test.describe('lò rèn và Tàng Kinh Các trên máy tính', () => {
     await expect(page.locator('[data-do="chep"]')).toHaveText('Đã học');
     expect(await T(page, '!!T.prog.arts.known.phong_anh')).toBe(true);
     await page.locator('[data-do="ke"][data-arg="book"]').click();
+    await page.locator('.s-ke [data-tip="sk:kiem_the"]').click();
     await page.locator('[data-do="chep"]').click();
     expect(await T(page, '[T.prog.books, T.prog.coin]')).toEqual([['kiem_the'], 11950]);
     await page.evaluate(() => ((window as any).T.prog.coin = 10));

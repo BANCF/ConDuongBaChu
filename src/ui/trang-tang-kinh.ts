@@ -5,9 +5,10 @@ import { prog } from '../core/progress';
 import { gradeColor, gradeName, phamOf } from '../core/pham-cap';
 import { build } from '../core/state';
 import { pct1, statName } from '../core/trang-bi';
-import { skillGrade } from '../core/vu-ky';
+import { offPath, skillGrade, skillNeedTier } from '../core/vu-ky';
+import { isCommon } from '../core/rules';
 import { playSound } from '../core/audio';
-import { ARTS } from '../data/cong-phap';
+import { ARTS, MASTERY_TIERS } from '../data/cong-phap';
 import { ELEMENTS } from '../data/elements';
 import { SKILLS } from '../data/skills';
 import { NPCS } from '../data/the-gioi/nguoi';
@@ -15,7 +16,20 @@ import { TRAI_DAO_MUL, type GearStat } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
 import type { WeaponId } from '../types';
 import type { BookPage } from './sach';
-import { art, artCover, artTip, bookOn, esc, rowsHtml, shelfRows, skillCover, skillTip, tien } from './sach-mon';
+import {
+  art,
+  artCover,
+  artTip,
+  bookOn,
+  esc,
+  powerHtml,
+  rowsHtml,
+  shelfRows,
+  skillCover,
+  skillSrc,
+  skillTip,
+  tien,
+} from './sach-mon';
 import { purse } from './trang-nhan-vat';
 
 let tab: 'art' | 'book' = 'art';
@@ -34,7 +48,7 @@ const coverOf = (i: ShopItem) => (i.type == 'art' ? artCover(i.id) : skillCover(
 function left(): string {
   const i = cur();
   const me = NPCS.tomacthu;
-  const say = `<div class="s-loi"><span>${art(me.art, 3)}</span><p><b>${esc(me.name)}</b> <small>${esc(me.role)}</small><br>“Xem bìa thì miễn phí, chép về thì tốn linh thạch. Chọn quyển hợp linh căn mà học, đừng tham.”</p></div>`;
+  const say = `<div class="s-loi"><span>${art(me.art, 3)}</span><p><b>${esc(me.name)}</b> <small>${esc(me.role)}</small><br>“Quyển nào cũng có thần thông riêng, vận vào là thấy. Chọn quyển hợp linh căn mà học, đừng tham.”</p></div>`;
   if (!i) {
     return `${say}<p class="s-trong">${build.wp.length ? 'Kệ này không còn gì để học.' : 'Có vũ khí rồi hãy quay lại xem sách chiêu.'}</p>`;
   }
@@ -48,10 +62,11 @@ function left(): string {
         '+' + pct1(v),
       ])
     : [
-        ['Vũ khí', WEAPONS[w].t],
+        ['Vũ khí', isCommon(i.id) ? 'Món nào cũng được' : WEAPONS[w].t],
         ['Hồi chiêu', `${String(SKILLS[i.id].cd).replace('.', ',')} giây`],
         ['Linh lực', `${SKILLS[i.id].mp}`],
-        ['Trái đại đạo', `còn ${Math.round(TRAI_DAO_MUL * 100)}% lực`],
+        ['Cần thuần thục', MASTERY_TIERS[skillNeedTier(i.id) - 1].n],
+        ...(offPath(i.id) ? ([['Trái đại đạo', `còn ${Math.round(TRAI_DAO_MUL * 100)}% lực`]] as [string, string][]) : []),
       ];
   const fit = d?.el
     ? artFitsRoot(i.id)
@@ -59,7 +74,7 @@ function left(): string {
       : 'Không hợp linh căn: học vẫn được, chỉ không có phần cộng thêm.'
     : d
       ? 'Không phân hệ, ai cũng học được.'
-      : 'Đặt vào ô nối ở trang Vũ kỹ khi thuần thục tới Tiểu thành.';
+      : 'Học xong thì mở trang Vũ kỹ (phím L) đặt vào ô nối.';
   const btn = i.owned
     ? 'Đã học'
     : i.price === null
@@ -67,9 +82,9 @@ function left(): string {
       : prog.coin < i.price
         ? `Còn thiếu ${tien(i.price - prog.coin)}`
         : `Chép với ${tien(i.price, phamOf(g))}`;
-  return `${say}<div class="s-xem" style="--c:${gradeColor(g)}"><div class="s-bia">${art(coverOf(i), 4)}</div><b>${esc(nameOf(i))}</b><p class="s-pham">${gradeName(g)}${
+  return `${say}<div class="s-xem" style="--c:${gradeColor(g)}"><div class="s-bia">${art(coverOf(i), 4)}${isArt ? '' : `<img class="s-hinhChieu" alt="" src="${skillSrc(i.id)}" width="80" height="80">`}</div><b>${esc(nameOf(i))}</b><p class="s-pham">${gradeName(g)}${
     d?.el ? ` · hệ ${ELEMENTS[d.el].n}` : ''
-  }</p><p>${esc(d ? d.d : SKILLS[i.id].d)}</p>${rowsHtml(rows)}<p class="s-ghi">${esc(!i.owned && i.price === null && d ? `Lấy ở: ${d.src}` : fit)}</p></div><div class="s-day giua"><button type="button" class="s-nut son" data-do="chep" data-arg="${i.id}"${
+  }</p><p>${esc(d ? d.d : SKILLS[i.id].d)}</p>${isArt ? powerHtml(i.id) : ''}${rowsHtml(rows)}<p class="s-ghi">${esc(!i.owned && i.price === null && d ? `Lấy ở: ${d.src}` : fit)}</p></div><div class="s-day giua"><button type="button" class="s-nut son" data-do="chep" data-arg="${i.id}"${
     canBuy(i) ? '' : ' disabled'
   }>${btn}</button></div>`;
 }
@@ -79,7 +94,7 @@ function right(): string {
   const now = cur();
   const t = (id: string, n: string) =>
     `<button type="button" data-do="ke" data-arg="${id}" class="${tab == id ? 'on' : ''}" aria-pressed="${tab == id}">${n}</button>`;
-  return `<h3>Kệ sách</h3><div class="s-loc">${t('art', 'Công pháp')}${t('book', 'Vũ kỹ trái đạo')}</div><div class="s-ke ${tab == 'art' ? 'b4' : 'b3'} s-cuon" data-cuon="ketk">${shelfRows(
+  return `<h3>Kệ sách</h3><div class="s-loc">${t('art', 'Công pháp')}${t('book', 'Vũ kỹ')}</div><div class="s-ke ${tab == 'art' ? 'b4' : 'b3'} s-cuon" data-cuon="ketk">${shelfRows(
     list.map((i) =>
       bookOn({
         cover: coverOf(i),
@@ -108,7 +123,9 @@ export const libraryPage: BookPage = {
   right,
   tip(k) {
     const id = k.slice(3);
-    return k.startsWith('cp:') ? { html: artTip(id) } : { html: skillTip(id, id.split('_')[0] as WeaponId) };
+    return k.startsWith('cp:')
+      ? { html: artTip(id) }
+      : { html: skillTip(id, isCommon(id) ? build.wp[0] : (id.split('_')[0] as WeaponId)) };
   },
   pick(k) {
     picked = k.slice(3);

@@ -22,6 +22,7 @@ import { ELEMENTS, REACTIONS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { HIT_VFX_GAP } from '../data/vfx';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+import { firePowers } from '../skills/than-thong';
 
 const lastHitVfx = new WeakMap<Foe, number>();
 
@@ -212,6 +213,7 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
     shakeScreen(2);
     game.stop = Math.max(game.stop, 0.035);
     onCrit(e);
+    firePowers('bao', { e, x: e.x, y: e.y });
   }
   if (o.st && el && !e.dead) {
     addStack(e, el);
@@ -407,6 +409,7 @@ export function hurtHero(d: number) {
   }
   p.hp -= d;
   onHurtPassive();
+  firePowers('biDanh');
   p.flash = 0.16;
   p.invulnT = 0.35;
   shakeScreen(5);

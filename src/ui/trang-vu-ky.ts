@@ -1,15 +1,26 @@
 // Trang Vũ kỹ (T31): bên trái là ô chiêu của vũ khí đang xem và đường thuần thục, bên phải là kệ trúc giản.
-import { linkPaths, skillElement, skillsOf } from '../core/rules';
+import { isCommon, linkCode, linkPaths, linkSkill, skillElement, skillsOf } from '../core/rules';
 import { build, game } from '../core/state';
 import { prog } from '../core/progress';
-import { linkLearned, masteryInfo, offPath, setLink, skillGrade, skillNeedTier, skillOpen, skillRankInfo } from '../core/vu-ky';
+import {
+  isBookSkill,
+  linkLearned,
+  masteryInfo,
+  needsBook,
+  offPath,
+  setLink,
+  skillGrade,
+  skillNeedTier,
+  skillOpen,
+  skillRankInfo,
+} from '../core/vu-ky';
 import { MASTERY_TIERS } from '../data/cong-phap';
 import { ORIGINS } from '../data/builds';
 import { ELEMENTS } from '../data/elements';
 import { SKILLS } from '../data/skills';
 import { TRAI_DAO_MUL } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
-import type { PathId, WeaponId } from '../types';
+import type { WeaponId } from '../types';
 import type { BookPage } from './sach';
 import { bar, bookOn, cell, esc, num1, shelfRows, skillCover, skillKind, skillLock, skillSrc, skillTip } from './sach-mon';
 import { wornCell, wornTip } from './trang-nhan-vat';
@@ -24,7 +35,6 @@ const cur = (): WeaponId | null => {
   return sel;
 };
 
-const pathOf = (k: string) => k.split('_')[1] as PathId;
 const isLink = (k: string) => skillKind(k) == 'Nối';
 
 /** Các tầng thuần thục và thứ mỗi tầng mở ra */
@@ -90,7 +100,11 @@ function right(): string {
   if (!w) {
     return '<h3>Kệ vũ kỹ</h3><p class="s-trong">Kệ còn trống.</p>';
   }
-  const all = [`${w}_k`, `${w}_linh`, `${w}_the`, `${w}_hon`, `${w}_h`, ORIGINS[build.org].sk];
+  // chiêu tự lĩnh ngộ trước, rồi vũ kỹ học từ sách: đã học đứng trước, chưa học vẫn bày để biết đường tìm
+  const books = Object.keys(SKILLS)
+    .filter((k) => isBookSkill(k) && (isCommon(k) || k.startsWith(w + '_')))
+    .sort((a, b) => +prog.books.includes(b) - +prog.books.includes(a));
+  const all = [`${w}_k`, ...['linh', 'the', 'hon'].map((q) => linkSkill(w, q)), `${w}_h`, ORIGINS[build.org].sk, ...books];
   const on = skillsOf(w);
   const learned = all.filter((k) => skillOpen(k, w)).length;
   return `<h3>Kệ vũ kỹ <small>đã lĩnh ngộ ${learned}/${all.length}</small></h3><div class="s-ke b3 s-cuon" data-cuon="kevk">${shelfRows(
@@ -108,7 +122,7 @@ function right(): string {
         mark: on.includes(k) ? `Ô ${on.indexOf(k) + 1}` : undefined,
         sub: open
           ? `${skillKind(k)} · ${r.name}${offPath(k) ? ` · ${Math.round(TRAI_DAO_MUL * 100)}% lực` : ''}`
-          : offPath(k) && !prog.books.includes(k)
+          : needsBook(k) && !prog.books.includes(k)
             ? 'Sách ở Tàng Kinh Các'
             : `Cần ${MASTERY_TIERS[skillNeedTier(k) - 1].n}`,
         foot: (open ? bar(seg, '#4d9db2') : '') + `<small class="s-moTa">${esc(SKILLS[k].d)}</small>`,
@@ -144,14 +158,14 @@ export const skillPage: BookPage = {
     if (!w || !SKILLS[b]) {
       return null;
     }
-    const at = isLink(b) && linkLearned(w, pathOf(b)) ? linkPaths(w).indexOf(pathOf(b)) : -2;
+    const at = isLink(b) && linkLearned(w, linkCode(b)) ? linkPaths(w).indexOf(linkCode(b)) : -2;
     const acts =
       at == -2
         ? undefined
         : linkPaths(w)
             .map((_, i) => i)
             .filter((i) => i != at)
-            .map((i) => [`Đặt vào ô ${i + 2}`, () => setLink(w, i, pathOf(b))] as [string, () => void]);
+            .map((i) => [`Đặt vào ô ${i + 2}`, () => setLink(w, i, linkCode(b))] as [string, () => void]);
     const wait = !skillLock(b, w) && at != -2 && !acts?.length;
     return { html: skillTip(b, w), acts: wait ? undefined : acts };
   },
@@ -163,7 +177,7 @@ export const skillPage: BookPage = {
   drop(from, to) {
     const w = cur();
     if (w && from.startsWith('chieu:') && to.startsWith('noi:')) {
-      setLink(w, +to.slice(4), pathOf(from.slice(6)));
+      setLink(w, +to.slice(4), linkCode(from.slice(6)));
     }
   },
   open() {

@@ -266,7 +266,7 @@ export const thrustFX = (a: number, rg: number, el: ElementId, o: any = {}) => {
         a: 1 - k * k,
         d: DEPTH_TOP + 6,
       });
-      gfx.light(x0 + Math.cos(a) * rg * 0.6, y0 + Math.sin(a) * rg * 0.6, rg, c, 1 - k);
+      gfx.light(x0 + Math.cos(a) * rg * 0.6, y0 + Math.sin(a) * rg * 0.6, rg, c, (1 - k) * (o.sang ?? 1));
     },
   });
 };

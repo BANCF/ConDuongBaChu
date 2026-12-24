@@ -1229,6 +1229,37 @@
 .s-tip .hop b {
   color: var(--h);
 }
+.s-tip .than b {
+  color: var(--h);
+}
+/* khối thần thông trên trang giấy (T33) */
+.s-xem .than {
+  max-width: 430px;
+  padding: 7px 12px;
+  text-align: left;
+  background: rgba(255, 246, 220, 0.5);
+  box-shadow: inset 0 0 0 2px #b0905f;
+}
+.s-xem .than b {
+  color: var(--son-dam);
+}
+.s-xem .than .mo {
+  font-size: 14px;
+  color: var(--muc2);
+}
+.s-xem .s-bia {
+  position: relative;
+}
+.s-xem .s-bia .s-hinhChieu {
+  position: absolute;
+  right: -34px;
+  bottom: 0;
+  width: 80px;
+  height: 80px;
+  image-rendering: pixelated;
+  background: #1a1423;
+  box-shadow: 0 0 0 3px var(--c);
+}
 .s-tip .mo {
   color: #a89a8c;
 }

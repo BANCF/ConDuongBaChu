@@ -1,0 +1,308 @@
+// Bài kiểm T33 (docs/39): công pháp nào lắp vào cũng ra thần thông nhìn thấy được, vũ kỹ nào mua cũng ra chiêu.
+import { afterEach, describe, expect, it } from 'vitest';
+import { seedSeals } from '../../../src/combat/seals';
+import { activeArts, equipArt, powerValue, unequipArt } from '../../../src/core/cong-phap';
+import { bookShelf, buy } from '../../../src/core/cua-hang';
+import { hurtHero } from '../../../src/core/damage';
+import { dodgeRoll } from '../../../src/core/hero-actions';
+import { guideText } from '../../../src/core/chi-dan';
+import { keys } from '../../../src/core/input';
+import { defaultProgress, prog, setProgress } from '../../../src/core/progress';
+import { isCommon, linkPaths, linkSkill, skillSlots, skillsOf } from '../../../src/core/rules';
+import { spawnFoe } from '../../../src/core/foes';
+import { game } from '../../../src/core/state';
+import { needsBook, setLink, skillDmgMul, skillOpen } from '../../../src/core/vu-ky';
+import { ARTS } from '../../../src/data/cong-phap';
+import { SKILLS } from '../../../src/data/skills';
+import { POWERS, POWER_SIDE, type PowerWhen } from '../../../src/data/than-thong';
+import { validateTrove } from '../../../src/save/hanh-trang';
+import { castNow, castSlot } from '../../../src/skills';
+import { enterZone } from '../../../src/core/packs';
+import { firePowers, powerState } from '../../../src/skills/than-thong';
+import type { WeaponId } from '../../../src/types';
+import { ELEMENTS_ALL, WEAPONS_ALL, damageDuring, dummies, open, release, run } from '../san';
+
+const RING: [number, number][] = [
+  [34, 0],
+  [44, 14],
+  [44, -14],
+  [-34, 6],
+];
+const BOOKS = Object.keys(SKILLS).filter((k) => SKILLS[k].g !== undefined);
+
+/** Đứng ở Tuyết Nguyên, ngoài vùng an toàn, quanh mình là cọc gỗ */
+function field(ids: string[] = [], wp: WeaponId[] = ['kiem', 'dao'], n = 5) {
+  setProgress(defaultProgress());
+  open({ wp, path: ['linh', 'the', 'hon'], root: ['hoa'], org: 'tien' }, 'world', n);
+  enterZone('bt_nguyen', null);
+  game.shots = [];
+  dummies(RING);
+  prog.realm = 1;
+  prog.stage = 4;
+  for (const id of ids) prog.arts.known[id] = { t: 1, x: 0 };
+  ids.forEach((id, i) => equipArt(id, i ? ((i - 1) as 0 | 1) : 'chu'));
+}
+
+/** Bỏ qua lần chạy lúc mới vào khu để đếm từ đầu */
+function rest() {
+  run(0.1);
+  Object.assign(powerState(), { ready: {}, fired: {}, n: {} });
+}
+
+/** Hiệu ứng và đạn đã từng hiện ra, mỗi cái đếm một lần */
+let seen = new Set<unknown>();
+const tick = (sec: number) => run(sec, () => [...game.fx, ...game.shots].forEach((o) => seen.add(o)));
+
+/** Làm đúng việc khiến thần thông chạy, bằng đường thật của người chơi */
+const DO: Record<PowerWhen, () => void> = {
+  danh: () => {
+    keys.KeyJ = 1;
+    tick(6);
+    release();
+  },
+  ket: () => {
+    keys.KeyJ = 1;
+    tick(3.5);
+    release();
+  },
+  bao: () => {
+    game.p.crit = 1;
+    keys.KeyJ = 1;
+    tick(0.6);
+    release();
+    tick(0.6);
+  },
+  ha: () => {
+    const e = spawnFoe('da', game.p.x + 30, game.p.y, undefined, [1, 4]);
+    e.born = 0;
+    e.hp = 1;
+    keys.KeyJ = 1;
+    tick(1);
+    release();
+    tick(1.4);
+  },
+  biDanh: () => {
+    game.p.invulnT = 0;
+    hurtHero(40);
+    tick(0.8);
+  },
+  luot: () => {
+    dodgeRoll();
+    tick(1);
+  },
+  chieu: () => {
+    game.p.mp = 100;
+    castSlot(0);
+    tick(3);
+  },
+  nhip: () => {
+    game.p.hp = game.p.max * 0.4;
+    tick(1.5);
+  },
+};
+
+afterEach(() => setProgress(defaultProgress()));
+
+describe('thần thông của công pháp', () => {
+  it('công pháp nào cũng có đúng một thần thông, tên không trùng', () => {
+    expect(Object.keys(POWERS).sort()).toEqual(Object.keys(ARTS).sort());
+    const names = Object.values(POWERS).map((p) => p.n);
+    expect(new Set(names).size).toBe(names.length);
+    for (const [id, p] of Object.entries(POWERS)) {
+      expect(p.d, id).toMatch(/\{v\}.*\.$/);
+      expect(p.d.length, id).toBeLessThanOrEqual(120);
+      expect(p.n.split(' ').length, id).toBeGreaterThanOrEqual(3);
+      expect(!!p.every, id).toBe(p.when == 'danh');
+    }
+  });
+
+  for (const id of Object.keys(POWERS))
+    it(`${ARTS[id].n}: lắp vào thì ${POWERS[id].n} chạy và vẽ ra hình`, () => {
+      field([id]);
+      rest();
+      seen = new Set();
+      DO[POWERS[id].when]();
+      const drawn = seen.size;
+      expect(powerState().fired[id] ?? 0, 'số lần chạy').toBeGreaterThan(0);
+      // làm y hệt mà không vận công pháp thì ít hình hơn
+      field([]);
+      rest();
+      seen = new Set();
+      DO[POWERS[id].when]();
+      expect(drawn).toBeGreaterThan(seen.size);
+    });
+
+  it('tháo ra thì không chạy nữa; ngoài thế giới thì không tính', () => {
+    field(['canh_kim']);
+    unequipArt('chu');
+    DO.danh();
+    expect(powerState().fired.canh_kim ?? 0).toBe(0);
+    field(['canh_kim']);
+    game.mode = 'train';
+    firePowers('danh');
+    expect(powerState().n.canh_kim ?? 0).toBe(0);
+  });
+
+  it('mỗi thần thông gây sát thương, hồi hoặc khiên đúng như câu mô tả', () => {
+    const harmless = ['dan_khi', 'thiet_cot', 'thanh_moc'];
+    for (const id of Object.keys(POWERS)) {
+      if (harmless.includes(id)) continue;
+      field([id]);
+      rest();
+      const when = POWERS[id].when;
+      const e = when == 'ha' ? undefined : game.foes[0];
+      const d = damageDuring(() => {
+        for (let i = 0; i < (POWERS[id].every ?? 1); i++)
+          firePowers(when, e ? { e, x: e.x, y: e.y, a: 0 } : { x: 374, y: 330, a: 0 });
+        run(2.6);
+      });
+      expect(d, id).toBeGreaterThan(3);
+    }
+    field(['dan_khi']);
+    game.p.mp = 10;
+    firePowers('ha', { x: game.p.x + 60, y: game.p.y });
+    const mp = game.p.mp;
+    run(1);
+    field([]);
+    game.p.mp = 10;
+    run(1);
+    const plain = game.p.mp;
+    field(['dan_khi']);
+    game.p.mp = 10;
+    firePowers('ha', { x: game.p.x + 60, y: game.p.y });
+    run(1);
+    expect(game.p.mp - plain).toBeGreaterThan(5);
+    expect(mp).toBe(10);
+    field(['thiet_cot']);
+    firePowers('biDanh');
+    expect(game.p.shieldHp).toBeCloseTo(game.p.max * powerValue('thiet_cot', 'chu'), 5);
+  });
+
+  it('có giờ hồi: bị đánh liên tục cũng chỉ ra một lần trong khoảng hồi', () => {
+    field(['tuyet_tam']);
+    for (let i = 0; i < 10; i++) firePowers('biDanh');
+    expect(powerState().fired.tuyet_tam).toBe(1);
+    run(POWERS.tuyet_tam.cd + 0.1);
+    firePowers('biDanh');
+    expect(powerState().fired.tuyet_tam).toBe(2);
+  });
+
+  it('phụ tu vẫn ra thần thông, còn một nửa lực; hợp linh căn và lên tầng thì mạnh hơn', () => {
+    field(['canh_kim', 'xich_diem']);
+    expect(activeArts().map(([id]) => id)).toEqual(['canh_kim', 'xich_diem']);
+    DO.ket();
+    expect(powerState().fired.xich_diem).toBeGreaterThan(0);
+    expect(powerValue('canh_kim', 0) / powerValue('canh_kim', 'chu')).toBeCloseTo(POWER_SIDE, 5);
+    expect(powerValue('xich_diem', 'chu')).toBeGreaterThan(POWERS.xich_diem.v);
+    prog.arts.known.canh_kim.t = 5;
+    expect(powerValue('canh_kim', 'chu')).toBeGreaterThan(POWERS.canh_kim.v);
+  });
+
+  it('lắp quyển mới thì múa vận công; vào game lại thì không', () => {
+    field(['canh_kim']);
+    run(0.1);
+    expect(game.texts.some((t) => String(t.s).startsWith('Vận '))).toBe(false);
+    prog.arts.known.loi_am = { t: 1, x: 0 };
+    equipArt('loi_am', 'chu');
+    run(0.4);
+    expect(game.texts.some((t) => t.s == `Vận ${ARTS.loi_am.n}`)).toBe(true);
+  });
+
+  it('ba quyển mạnh nhất cùng chạy không tự kích nhau mãi, không quá tải hiệu ứng', () => {
+    field(['hon_nguyen', 'u_minh', 'loi_am']);
+    game.p.crit = 1;
+    let most = 0;
+    keys.KeyJ = 1;
+    run(20, () => {
+      game.p.hp = game.p.max;
+      most = Math.max(most, game.fx.length + game.shots.length);
+    });
+    release();
+    expect(powerState().fired.loi_am).toBeLessThanOrEqual(21);
+    expect(powerState().fired.hon_nguyen).toBeLessThanOrEqual(20);
+    expect(most).toBeLessThan(220);
+  });
+});
+
+describe('vũ kỹ học từ sách', () => {
+  it('mỗi vũ khí có một vũ kỹ Trung phẩm và một Thượng phẩm, thêm loại dùng chung', () => {
+    for (const w of WEAPONS_ALL)
+      expect(
+        BOOKS.filter((k) => k.startsWith(w + '_')).map((k) => SKILLS[k].g),
+        w,
+      ).toEqual([1, 2]);
+    expect(BOOKS.filter(isCommon).length).toBeGreaterThanOrEqual(4);
+  });
+
+  for (const w of WEAPONS_ALL)
+    it(`${w}: vũ kỹ mới chạy với cả 8 linh căn, có hình và gây sát thương`, () => {
+      for (const k of BOOKS.filter((q) => q.startsWith(w + '_') || isCommon(q)))
+        for (const el of ELEMENTS_ALL) {
+          open({ wp: [w, w == 'kiem' ? 'dao' : 'kiem'], root: [el], path: ['linh', 'the', 'hon'] });
+          dummies(RING);
+          seedSeals(w, 2);
+          let fx = 0;
+          const d = damageDuring(() => {
+            castNow(k, game.foes[0]);
+            run(4, () => (fx = Math.max(fx, game.fx.length)));
+          });
+          expect(d, `${k} ${el}`).toBeGreaterThan(20);
+          expect(fx, `${k} ${el}`).toBeGreaterThan(2);
+        }
+    });
+
+  it('chưa có quái cũng ra chiêu được, không lỗi', () => {
+    for (const k of BOOKS) {
+      const w = (isCommon(k) ? 'cung' : k.split('_')[0]) as WeaponId;
+      open({ wp: [w], root: ['hoa'] });
+      game.foes = [];
+      castNow(k, { x: game.p.x + 70, y: game.p.y, r: 0, none: 1 } as any);
+      run(3);
+    }
+  });
+
+  it('mua sách, đặt vào ô nối, bấm phím là ra chiêu đó đủ lực', () => {
+    field();
+    expect(bookShelf().map((i) => i.id)).toEqual(expect.arrayContaining(['kiem_vu', 'kiem_tran', 'dao_nguyet', 'chung_an']));
+    expect(bookShelf().some((i) => i.id.startsWith('cung_'))).toBe(false);
+    expect(setLink('kiem', 0, 'vu'), 'chưa học').toBe(false);
+    prog.coin = 100000;
+    for (const k of ['kiem_vu', 'chung_an']) expect(buy(bookShelf().find((i) => i.id == k)!)).toBe(true);
+    expect(guideText(false)).toContain(SKILLS.kiem_vu.n);
+    expect(setLink('kiem', 0, 'vu')).toBe(true);
+    expect(setLink('kiem', 1, 'chung_an')).toBe(true);
+    expect(linkPaths('kiem')).toEqual(['vu', 'chung_an', 'hon']);
+    expect(skillsOf('kiem').slice(1, 4)).toEqual(['kiem_vu', 'chung_an', 'kiem_hon']);
+    expect(skillSlots()[1]).toBe('kiem_vu');
+    expect(needsBook('kiem_vu') && skillDmgMul('kiem_vu')).toBe(1);
+    game.p.mp = 100;
+    dummies(RING);
+    const d = damageDuring(() => {
+      castSlot(1);
+      run(2);
+    });
+    expect(game.p.cd.kiem_vu).toBeGreaterThan(0);
+    expect(d).toBeGreaterThan(20);
+    expect(prog.skillXp.kiem_vu).toBe(1);
+  });
+
+  it('chưa đủ thuần thục thì có sách cũng chưa dùng được', () => {
+    field();
+    prog.books = ['kiem_tran', 'chung_dan'];
+    prog.mastery = { kiem: 0 };
+    expect(skillOpen('kiem_tran', 'kiem')).toBe(false);
+    expect(skillOpen('chung_dan', 'kiem')).toBe(true);
+  });
+
+  it('bản lưu giữ bộ chiêu có vũ kỹ mới, bỏ mã lạ hoặc của vũ khí khác', () => {
+    const v = (sets: unknown) => {
+      const r = validateTrove({ sets, books: ['kiem_vu', 'chung_an', 'khong_co'] });
+      return r.ok ? r.value : null;
+    };
+    expect(v({ kiem: ['vu', 'chung_an', 'hon'] })!.sets).toEqual({ kiem: ['vu', 'chung_an', 'hon'] });
+    expect(v({ kiem: ['nguyet', 'the'] })!.sets).toEqual({});
+    expect(v({ kiem: ['k', 'the'] })!.sets).toEqual({});
+    expect(v({})!.books).toEqual(['kiem_vu', 'chung_an']);
+    expect(linkSkill('dao', 'chung_bo')).toBe('chung_bo');
+  });
+});

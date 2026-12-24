@@ -17,6 +17,14 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T33 (thần thông của công pháp, vũ kỹ học từ sách), Claude, Chờ duyệt
+- Đã làm: thầy bảo bán thêm công pháp, vũ kỹ và học xong lắp vào phải có hiệu ứng. Thêm 11 công pháp (tổng 23), quyển nào cũng có một thần thông riêng tự chạy lúc đánh: hạ quái, bị đánh, lướt né, đòn thường thứ mấy, đòn kết, tung chiêu, bạo kích hoặc tự vận chuyển. Thêm 16 vũ kỹ, mỗi vũ khí hai quyển riêng và bốn quyển vũ khí nào cũng dùng. Lắp công pháp thì hiện vòng phù văn và chữ "Vận ...", màn chơi có ô nhỏ báo thần thông đang hồi. Tàng Kinh Các bày đủ, ghi rõ thần thông làm gì.
+- File chính: `src/data/than-thong.ts`, `cong-phap.ts`, `skills.ts` (trường `g`); `src/skills/than-thong.ts`, `than-thong-hinh.ts`, `sach-can.ts`, `sach-xa.ts`; `src/core/cua-hang.ts`, `vu-ky.ts`; `src/ui/trang-tang-kinh.ts`, `trang-vu-ky.ts`, `sach-mon.ts`, `hud-phu.ts`. Gói việc docs/39, quy tắc thêm sách mới ở docs/04.
+- Kiểm: `kiem-tra` 385/385 (thêm `luat/than-thong` 41 bài, chạy từng quyển trong game thật và đòi có hình lẫn tác dụng). `can-bang` 11/11, số đo ở docs/39 mục 4. `test:hinh` 101 đạt, 2 bỏ qua như cũ, chạy theo nhóm. Lượt chung hỏng bốn bài: ba bài `tu-vi` do máy chậm, chạy riêng đạt cả năm; bài `bi-canh` trên điện thoại dọc bắt được lỗi thật (hàng ô thần thông làm cụm thanh máu dài ra, đè dòng trạng thái bí cảnh), đã dời dòng đó xuống và chạy lại đạt. Chụp và tự xem hết 23 thần thông, 16 vũ kỹ, sửa những cái lóa trắng cả màn.
+- Sửa bài kiểm vì luật đổi thật: `luat/lo-ren` (kệ sách nay có vũ kỹ sách đứng trước, chiêu trái đạo ở cuối), `hinh/lo-ren` (bấm chọn đúng quyển Kiếm Thế trước khi chép vì quyển đầu kệ đã khác).
+- Tự quyết định: đòn của thần thông không để lại ấn, không kích phản ứng để khỏi dây chuyền. Ô phụ tu vẫn ra đủ hình, lực còn một nửa. Vũ kỹ sách cần thuần thục vũ khí theo phẩm. Tên 11 công pháp, 23 thần thông, 16 vũ kỹ đều Tự đặt.
+- Đề xuất, chờ thầy: chơi thử, quyển nào thấy yếu, mạnh hay rối mắt thì báo tên quyển.
+
 ## 2026-12-24, T32 (quy chuẩn giá, linh thạch bốn phẩm, Đa Bảo Các), Claude, Chờ duyệt
 - Đã làm: thầy giao bốn ý, đây là đợt đầu. Một bộ giá chung cho sách, trang bị, tạp vật, nguyên liệu, việc rèn (`src/data/gia.ts`, `src/core/gia.ts`). Linh thạch chia Hạ, Trung, Thượng, Cực phẩm, sách phẩm nào trả bằng linh thạch phẩm đó. Đa Bảo Các của Các chủ Thiên Vạn Bảo ở Tuyết Khê Thôn: bán, bán gộp, mua nguyên liệu, mua lại. Mười tạp vật rơi theo loại quái. Trang bị rơi 2% lên 3%, tinh anh 20% lên 28%. Kiếm giảm về ngang mặt bằng. Nút thiền dời lên cạnh thanh tu vi. Bản lưu version 7.
 - File chính: `src/data/gia.ts`, `tap-vat.ts`; `src/core/gia.ts`, `da-bao.ts`, `roi.ts`, `ren.ts`, `cua-hang.ts`; `src/ui/trang-da-bao.ts`, `sach-mon.ts`, `thien-nut.ts`; `src/skills/kiem.ts`; `src/save/migrate.ts` (6 sang 7). Gói việc docs/38.

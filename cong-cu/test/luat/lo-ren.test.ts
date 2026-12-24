@@ -120,15 +120,18 @@ describe('Tàng Kinh Các', () => {
     expect(buy(it1)).toBe(false);
   });
 
-  it('chỉ bày sách chiêu trái đạo của vũ khí đang có; giá tự đặt từ ngoài vào không có tác dụng', () => {
+  it('chỉ bày sách của vũ khí đang có và loại dùng chung; giá tự đặt từ ngoài vào không có tác dụng', () => {
     world();
-    expect(bookShelf().map((i) => i.id)).toEqual(['kiem_the']);
+    // T33: kệ có thêm vũ kỹ của Tàng Kinh Các, chiêu trái đại đạo xếp cuối
+    const ids = bookShelf().map((i) => i.id);
+    expect(ids.filter((k) => !k.startsWith('kiem_') && !k.startsWith('chung_'))).toEqual([]);
+    expect(ids.at(-1)).toBe('kiem_the');
     const price = giaSach(skillGrade('kiem_the'));
     prog.coin = price - 1;
     expect(buy({ id: 'kiem_the', type: 'book', price: 0, owned: false })).toBe(false);
     prog.coin = price;
     expect(buy({ id: 'dao_the', type: 'book', price: 0, owned: false })).toBe(false);
-    expect(buy(bookShelf()[0])).toBe(true);
+    expect(buy(bookShelf().at(-1)!)).toBe(true);
     expect([prog.coin, prog.books]).toEqual([0, ['kiem_the']]);
   });
 });

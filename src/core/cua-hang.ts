@@ -1,14 +1,15 @@
-// Tàng Kinh Các (T31, docs/37): chép công pháp, học chiêu trái đại đạo bằng linh thạch. Giá theo phẩm cấp, tính ở core/gia.ts.
+// Tàng Kinh Các (T31, docs/37; T33, docs/39): chép công pháp, học vũ kỹ bằng linh thạch. Giá theo phẩm cấp, tính ở core/gia.ts.
 import { ARTS, STARTER_ART } from '../data/cong-phap';
 import { SKILLS } from '../data/skills';
-import type { PathId } from '../types';
+import type { PathId, WeaponId } from '../types';
 import { learnArt } from './cong-phap';
 import { emit } from './events';
 import { giaSach } from './gia';
 import { prog } from './progress';
+import { isCommon } from './rules';
 import { build } from './state';
 import { pushNews } from './tin';
-import { skillGrade } from './vu-ky';
+import { isBookSkill, skillGrade } from './vu-ky';
 
 export interface ShopItem {
   id: string;
@@ -29,18 +30,25 @@ export const artShelf = (): ShopItem[] =>
       owned: !!prog.arts.known[id],
     }));
 
-/** Sách chiêu trái đạo của các vũ khí đang có */
-export const bookShelf = (): ShopItem[] =>
-  build.wp.flatMap((w) =>
-    (['linh', 'the', 'hon'] as PathId[])
-      .filter((p) => !build.path.includes(p))
-      .map((p) => ({
-        id: `${w}_${p}`,
-        type: 'book' as const,
-        price: giaSach(skillGrade(`${w}_${p}`)),
-        owned: prog.books.includes(`${w}_${p}`),
-      })),
+/**
+ * Sách vũ kỹ cho các vũ khí đang có: vũ kỹ của Tàng Kinh Các trước (T33), dùng chung kế tiếp, chiêu trái đại đạo sau cùng.
+ */
+export const bookShelf = (): ShopItem[] => {
+  if (!build.wp.length) {
+    return [];
+  }
+  const own = Object.keys(SKILLS).filter((k) => isBookSkill(k) && !isCommon(k) && build.wp.includes(k.split('_')[0] as WeaponId));
+  const common = Object.keys(SKILLS).filter(isCommon);
+  const off = build.wp.flatMap((w) =>
+    (['linh', 'the', 'hon'] as PathId[]).filter((p) => !build.path.includes(p)).map((p) => `${w}_${p}`),
   );
+  return [...own, ...common, ...off].map((id) => ({
+    id,
+    type: 'book' as const,
+    price: giaSach(skillGrade(id)),
+    owned: prog.books.includes(id),
+  }));
+};
 
 export const canBuy = (i: ShopItem) => !i.owned && i.price !== null && prog.coin >= i.price;
 
@@ -55,7 +63,7 @@ export function buy(i: ShopItem): boolean {
     learnArt(it.id);
   } else {
     prog.books.push(it.id);
-    pushNews(`Học được sách chiêu: ${SKILLS[it.id].n}`, '#8fdc7a', 'i/scroll');
+    pushNews(`Học được vũ kỹ: ${SKILLS[it.id].n}`, '#8fdc7a', 'i/scroll');
     emit('arts');
   }
   emit('progress');
