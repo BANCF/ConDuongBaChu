@@ -49,11 +49,12 @@ for (const z of Object.values(ZONES)) {
 }
 
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+/** Bấm hướng gần nhất trong tám hướng: chỗ cần tới gần như nằm ngang thì chỉ bấm một phím, không đi chéo rồi đâm vào khúc gỗ */
 const go = (dx: number, dy: number, dead = 3) => {
-  if (dx > dead) keys.KeyD = 1;
-  if (dx < -dead) keys.KeyA = 1;
-  if (dy > dead) keys.KeyS = 1;
-  if (dy < -dead) keys.KeyW = 1;
+  const x = Math.abs(dx) > dead && Math.abs(dx) > Math.abs(dy) * 0.41;
+  const y = Math.abs(dy) > dead && Math.abs(dy) > Math.abs(dx) * 0.41;
+  if (x) keys[dx > 0 ? 'KeyD' : 'KeyA'] = 1;
+  if (y) keys[dy > 0 ? 'KeyS' : 'KeyW'] = 1;
 };
 
 /** Việc bot làm lúc này: việc chính trước, tới việc số 6 thì làm nốt việc phụ đã rồi mới lên gặp trùm */
