@@ -38,6 +38,13 @@ export const NPCS: Record<string, NpcProfile> = {
     art: 'n/9',
     zone: 'bt_thon',
   },
+  tomacthu: {
+    id: 'tomacthu',
+    name: 'Tô Mặc Thư',
+    role: 'Giữ Tàng Kinh Các',
+    art: 'n/5',
+    zone: 'bt_thon',
+  },
   tieuve: {
     id: 'tieuve',
     name: 'Tiêu Vệ',

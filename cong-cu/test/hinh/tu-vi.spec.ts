@@ -68,8 +68,8 @@ test.describe('tu vi trên máy tính', () => {
 
     // bảng nhân vật mở được khi đang thiền, có dòng linh khí và ô mạch
     await page.keyboard.press('KeyC');
-    await expect(page.locator('#charBody')).toContainText('Linh khí');
-    await expect(page.locator('#charBody')).toContainText('Tầng ba mạch');
+    await expect(page.locator('#sachPhai')).toContainText('Linh khí');
+    await expect(page.locator('#sachPhai')).toContainText('Ba mạch');
     await page.keyboard.press('KeyC');
 
     await page.keyboard.down('KeyD');

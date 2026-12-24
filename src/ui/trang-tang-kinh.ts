@@ -1,0 +1,124 @@
+// Tàng Kinh Các (T31): Tô Mặc Thư giữ kệ. Bên trái là quyển đang xem và nút chép, bên phải là kệ sách.
+import { artFitsRoot } from '../core/cong-phap';
+import { artShelf, bookShelf, buy, canBuy, type ShopItem } from '../core/cua-hang';
+import { prog } from '../core/progress';
+import { gradeColor, gradeName } from '../core/pham-cap';
+import { build } from '../core/state';
+import { pct1, statName } from '../core/trang-bi';
+import { skillGrade } from '../core/vu-ky';
+import { playSound } from '../core/audio';
+import { ARTS } from '../data/cong-phap';
+import { ELEMENTS } from '../data/elements';
+import { SKILLS } from '../data/skills';
+import { NPCS } from '../data/the-gioi/nguoi';
+import { TRAI_DAO_MUL, type GearStat } from '../data/trang-bi';
+import { WEAPONS } from '../data/weapons';
+import type { WeaponId } from '../types';
+import type { BookPage } from './sach';
+import { art, artCover, artTip, bookOn, esc, rowsHtml, shelfRows, skillCover, skillTip, vnd } from './sach-mon';
+import { purse } from './trang-nhan-vat';
+
+let tab: 'art' | 'book' = 'art';
+let picked = '';
+
+const shelfNow = (): ShopItem[] => (tab == 'art' ? artShelf() : bookShelf());
+const cur = (): ShopItem | undefined => {
+  const l = shelfNow();
+  const open = l.filter((q) => !q.owned && q.price !== null);
+  return l.find((q) => q.id == picked) ?? open.find((q) => q.type == 'art' && artFitsRoot(q.id)) ?? open[0] ?? l[0];
+};
+const nameOf = (i: ShopItem) => (i.type == 'art' ? ARTS[i.id].n : SKILLS[i.id].n);
+const gOf = (i: ShopItem) => (i.type == 'art' ? ARTS[i.id].g : skillGrade(i.id));
+const coverOf = (i: ShopItem) => (i.type == 'art' ? artCover(i.id) : skillCover(i.id));
+
+function left(): string {
+  const i = cur();
+  const me = NPCS.tomacthu;
+  const say = `<div class="s-loi"><span>${art(me.art, 3)}</span><p><b>${esc(me.name)}</b> <small>${esc(me.role)}</small><br>“Xem bìa thì miễn phí, chép về thì tốn linh thạch. Chọn quyển hợp linh căn mà học, đừng tham.”</p></div>`;
+  if (!i) {
+    return `${say}<p class="s-trong">${build.wp.length ? 'Kệ này không còn gì để học.' : 'Có vũ khí rồi hãy quay lại xem sách chiêu.'}</p>`;
+  }
+  const isArt = i.type == 'art';
+  const g = gOf(i);
+  const d = isArt ? ARTS[i.id] : null;
+  const w = i.id.split('_')[0] as WeaponId;
+  const rows: [string, string][] = d
+    ? (Object.entries(d.fx) as [GearStat, number][]).map(([s, v]) => [
+        (s as string) == 'el' && d.el ? `Sát thương ${ELEMENTS[d.el].n}` : statName(s),
+        '+' + pct1(v),
+      ])
+    : [
+        ['Vũ khí', WEAPONS[w].t],
+        ['Hồi chiêu', `${String(SKILLS[i.id].cd).replace('.', ',')} giây`],
+        ['Linh lực', `${SKILLS[i.id].mp}`],
+        ['Trái đại đạo', `còn ${Math.round(TRAI_DAO_MUL * 100)}% lực`],
+      ];
+  const fit = d?.el
+    ? artFitsRoot(i.id)
+      ? 'Hợp linh căn của ngươi: mạnh thêm 25%.'
+      : 'Không hợp linh căn: học vẫn được, chỉ không có phần cộng thêm.'
+    : d
+      ? 'Không phân hệ, ai cũng học được.'
+      : 'Đặt vào ô nối ở trang Vũ kỹ khi thuần thục tới Tiểu thành.';
+  const btn = i.owned
+    ? 'Đã học'
+    : i.price === null
+      ? 'Không bán'
+      : prog.coin < i.price
+        ? `Thiếu ${vnd(i.price - prog.coin)} linh thạch`
+        : `Chép với ${vnd(i.price)} linh thạch`;
+  return `${say}<div class="s-xem" style="--c:${gradeColor(g)}"><div class="s-bia">${art(coverOf(i), 4)}</div><b>${esc(nameOf(i))}</b><p class="s-pham">${gradeName(g)}${
+    d?.el ? ` · hệ ${ELEMENTS[d.el].n}` : ''
+  }</p><p>${esc(d ? d.d : SKILLS[i.id].d)}</p>${rowsHtml(rows)}<p class="s-ghi">${esc(!i.owned && i.price === null && d ? `Lấy ở: ${d.src}` : fit)}</p></div><div class="s-day giua"><button type="button" class="s-nut son" data-do="chep" data-arg="${i.id}"${
+    canBuy(i) ? '' : ' disabled'
+  }>${btn}</button></div>`;
+}
+
+function right(): string {
+  const list = shelfNow();
+  const now = cur();
+  const t = (id: string, n: string) =>
+    `<button type="button" data-do="ke" data-arg="${id}" class="${tab == id ? 'on' : ''}" aria-pressed="${tab == id}">${n}</button>`;
+  return `<h3>Kệ sách</h3><div class="s-loc">${t('art', 'Công pháp')}${t('book', 'Vũ kỹ trái đạo')}</div><div class="s-ke ${tab == 'art' ? 'b4' : 'b3'} s-cuon" data-cuon="ketk">${shelfRows(
+    list.map((i) =>
+      bookOn({
+        cover: coverOf(i),
+        g: gOf(i),
+        name: nameOf(i),
+        key: (i.type == 'art' ? 'cp:' : 'sk:') + i.id,
+        on: i.id == now?.id,
+        mark: i.owned ? 'Đã học' : undefined,
+        dim: i.price === null && !i.owned,
+        sub: i.owned ? 'Đã có' : i.price === null ? 'Không bán' : `${vnd(i.price)} linh thạch`,
+      }),
+    ),
+    tab == 'art' ? 4 : 3,
+  )}</div><div class="s-day">${purse()}<span class="s-gian"></span><span>Quyển mờ chỉ rơi từ trùm và rương</span></div>`;
+}
+
+export const libraryPage: BookPage = {
+  tab: 'Kệ sách',
+  title: 'Tàng Kinh Các',
+  sig: () => [tab, picked, prog.coin, prog.arts.known, prog.books, build.wp],
+  left,
+  right,
+  tip(k) {
+    const id = k.slice(3);
+    return k.startsWith('cp:') ? { html: artTip(id) } : { html: skillTip(id, id.split('_')[0] as WeaponId) };
+  },
+  pick(k) {
+    picked = k.slice(3);
+    return true;
+  },
+  act(name, arg) {
+    if (name == 'ke') {
+      tab = arg as 'art';
+      picked = '';
+    } else if (name == 'chep') {
+      const i = shelfNow().find((q) => q.id == arg);
+      if (i && buy(i)) {
+        playSound('level_up', 1.2, 0.4);
+      }
+    }
+  },
+};

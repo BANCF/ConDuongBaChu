@@ -20,6 +20,7 @@ import {
 } from '../data/bi-canh';
 import { QUAI } from '../data/quai';
 import { dropScroll, rollChestArt } from './bi-kip';
+import { chestLoot } from './roi';
 import { pushNews } from './tin';
 import { ITEM_COLORS, ITEM_NAMES, MACH_ITEM } from '../data/tu-vi';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
@@ -229,6 +230,8 @@ function openChest() {
   if (art) {
     dropScroll(p.x + 30, p.y + 10, art);
   }
+  // linh thạch, trang bị, tinh thạch (T31)
+  chestLoot(p.x, p.y);
   const used = def.timeSec - run.t;
   const first = !(def.id in prog.secrets);
   if (run.paid && (first || used < prog.secrets[def.id])) {

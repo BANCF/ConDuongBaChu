@@ -1,7 +1,7 @@
 // Hành trang T09 phần A (docs/34): túi đọc đúng progress.items, xếp theo loại rồi hệ, tìm không dấu.
 import { describe, expect, it } from 'vitest';
 import { bagCount, bagEntries, fold, searchBag } from '../../../src/core/bag';
-import { BAG_COLS, BAG_ROWS, EQUIP_SLOTS } from '../../../src/data/hanh-trang';
+import { GEAR_BAG_CAP, GEAR_KIND_NAME, GEAR_SLOTS } from '../../../src/data/trang-bi';
 
 const items = () => ({ yeuDan: 3, tinhHuyet: 0, yeuHon: { loi: 2, hoa: 5, kim: 0 } });
 
@@ -43,13 +43,13 @@ describe('túi đồ', () => {
   });
 });
 
-describe('ô trang bị', () => {
-  it('đủ 8 ô mặc đồ, 1 ô pháp bảo, 2 ô dùng nhanh; túi 10 x 4', () => {
-    const ids = EQUIP_SLOTS.map((s) => s[0]);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.filter((i) => !['phapBao', 'z', 'x'].includes(i))).toHaveLength(8);
-    expect(ids).toContain('phapBao');
-    expect(ids.filter((i) => i == 'z' || i == 'x')).toHaveLength(2);
-    expect([BAG_COLS, BAG_ROWS]).toEqual([10, 4]);
+describe('ô trang bị (T31, docs/37)', () => {
+  it('9 ô: hai vũ khí và bảy loại đồ, không trùng mã, loại nào cũng có ô; túi chứa 60 món', () => {
+    const ids = GEAR_SLOTS.map((s) => s.id);
+    expect(ids).toHaveLength(9);
+    expect(new Set(ids).size).toBe(9);
+    expect(new Set(GEAR_SLOTS.map((s) => s.kind))).toEqual(new Set(Object.keys(GEAR_KIND_NAME)));
+    expect(GEAR_SLOTS.filter((s) => s.kind == 'vuKhi').map((s) => s.id)).toEqual(['wp', 'wp2']);
+    expect(GEAR_BAG_CAP).toBe(60);
   });
 });

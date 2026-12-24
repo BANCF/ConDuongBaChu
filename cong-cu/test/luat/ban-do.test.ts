@@ -69,9 +69,20 @@ describe('T20 đợt 1: ba mức khung hình', () => {
 });
 
 describe('T20 đợt 1: dữ liệu places/folk, hồi quái 350 và sự kiện hurt', () => {
-  it('places đủ 9 tên nhà của thôn theo docs/09 (thêm Chợ, Sân khấu ở đợt 2), 3 khu kia rỗng; npcs và folk đúng đợt 2', () => {
+  it('places đủ 10 tên nhà của thôn theo docs/09 (Chợ, Sân khấu ở đợt 2, Tàng Kinh Các ở T31), 3 khu kia rỗng; npcs và folk đúng đợt 2', () => {
     const thon = BANG_THIEN_ZONES.bt_thon;
-    const expectedNames = ['Từ đường', 'Lò rèn', 'Quán trà', 'Nhà trọ', 'Chợ', 'Sân khấu', 'Kho lúa', 'Tửu lầu', 'Bến cá'];
+    const expectedNames = [
+      'Từ đường',
+      'Lò rèn',
+      'Quán trà',
+      'Nhà trọ',
+      'Chợ',
+      'Sân khấu',
+      'Kho lúa',
+      'Tửu lầu',
+      'Bến cá',
+      'Tàng Kinh Các',
+    ];
     expect(thon.places.map((p) => p.name)).toEqual(expectedNames);
     for (const pl of thon.places) {
       const hasProp = thon.props.some((pr) => pr.x === pl.x && pr.y === pl.y);
@@ -80,7 +91,7 @@ describe('T20 đợt 1: dữ liệu places/folk, hồi quái 350 và sự kiện
     for (const id of ['bt_nguyen', 'bt_dong', 'bt_nhai']) {
       expect(BANG_THIEN_ZONES[id].places).toEqual([]);
     }
-    expect(thon.npcs.map((n) => n.id)).toEqual(['hanbatung', 'thachdainguu', 'bachtocam', 'tieutuyet']);
+    expect(thon.npcs.map((n) => n.id)).toEqual(['hanbatung', 'thachdainguu', 'bachtocam', 'tieutuyet', 'tomacthu']);
     expect(BANG_THIEN_ZONES.bt_nguyen.npcs.map((n) => n.id)).toEqual(['tieuve']);
     expect(BANG_THIEN_ZONES.bt_dong.npcs).toEqual([]);
     expect(BANG_THIEN_ZONES.bt_nhai.npcs).toEqual([]);

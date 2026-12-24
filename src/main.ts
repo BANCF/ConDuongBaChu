@@ -29,9 +29,11 @@ import {
 } from './save/schema';
 import { createSaveStore, type SaveStorage, type SaveStore } from './save/store';
 import './styles/main.css';
+import './styles/sach.css';
 import { makeKillTally } from './core/kill-tally';
 import { defaultProgress, prog, setProgress } from './core/progress';
 import { grantStarterArt } from './core/cong-phap';
+import { grantStarterGear } from './core/trang-bi';
 import { realmName } from './core/char-sheet';
 import { clearNews, pushNews } from './core/tin';
 import type { GameState } from './types';
@@ -46,9 +48,8 @@ import { closeMenuList, paintMenuIcons } from './ui/menu-bar';
 import { drawMinimap, initMinimap, invalidateMinimap, setMinimapOpenHandler } from './ui/minimap';
 import { hideSavesScreen, initSaves, setSavesAccount, showSavesScreen } from './ui/saves';
 import { enterGame, setScreenHooks, showResult } from './ui/screens';
-import { closeBag, drawBag } from './ui/hanh-trang';
-import { closeArts, drawArts } from './ui/tu-luyen';
-import { closeCharPanel, drawCharPanel, setCharRecordSource, syncWho } from './ui/nhan-vat';
+import { closeBook, drawBook } from './ui/sach';
+import { setCharRecordSource, syncWho } from './ui/trang-nhan-vat';
 import { drawThienButton } from './ui/thien-nut';
 import { closeSignpost, initSignpost } from './ui/signpost';
 import { drawSmith, initSmith, resetSmith } from './ui/tho-ren';
@@ -301,9 +302,7 @@ function onFrame(dt: number) {
   drawMinimap();
   drawBigMap();
   drawSmith();
-  drawCharPanel(dt);
-  drawBag(dt);
-  drawArts(dt);
+  drawBook();
   drawThienButton();
 }
 
@@ -462,14 +461,11 @@ on('levelup', () => {
 });
 on('mach', () => persistActiveSave(true));
 on('arts', () => persistActiveSave(true));
+on('gear', () => persistActiveSave(true));
 on('hurt', () => {
   closeBigMap();
-  // bảng nhân vật nằm sát cạnh trái: máy tính để mở xem số đổi khi đánh, cảm ứng thì đóng vì che cần di chuyển
-  if (document.body.classList.contains('touch')) {
-    closeCharPanel();
-    closeBag();
-    closeArts();
-  }
+  // sách che giữa màn nên bị đánh thì tự đóng để còn thấy mà né (T31)
+  closeBook();
 });
 on('mode', () => {
   flushPendingSaves();
@@ -477,9 +473,7 @@ on('mode', () => {
   recordedGame = null;
   closeBigMap();
   closeSignpost();
-  closeCharPanel();
-  closeBag();
-  closeArts();
+  closeBook();
   closeMenuList();
   hideLoginScreen();
   hideSavesScreen();
@@ -566,6 +560,7 @@ async function start() {
       // vũ khí đầu tiên kèm công pháp nhập môn (T29)
       prog.mastery[w] ??= 0;
       grantStarterArt();
+      grantStarterGear();
       if (activeSave) {
         activeSave.build = cloneBuild(build);
         persistActiveSave(true);

@@ -1,0 +1,294 @@
+// Mảnh ghép dùng chung của cuốn sách (T31): ô đồ, quyển sách trên kệ, thanh, bảng thuộc tính của từng loại món.
+import { ARTS, ART_GRADES, SKILL_RANKS, MASTERY_TIERS } from '../data/cong-phap';
+import { ELEMENTS } from '../data/elements';
+import { CAP } from '../data/pham-cap';
+import { REALM_NAMES } from '../data/realms';
+import { SKILLS } from '../data/skills';
+import { GEAR_KIND_NAME, HOP_EL, HOP_PASSIVE, PASSIVES, PHAP_BAO_NHOM, REN, TRAI_DAO_MUL, type GearStat } from '../data/trang-bi';
+import { WEAPONS } from '../data/weapons';
+import type { ElementId, WeaponId } from '../types';
+import { artFitsRoot, artLines, artMaxTier, artNeed, artSlotOf } from '../core/cong-phap';
+import { capFit, capOf, gradeColor, gradeName, phamOf } from '../core/pham-cap';
+import { prog, type GearItem } from '../core/progress';
+import { ORIGINS } from '../data/builds';
+import { build, game } from '../core/state';
+import {
+  gearAffix,
+  gearDef,
+  gearElBonus,
+  gearHop,
+  gearMain,
+  gearScore,
+  passiveAwake,
+  passivePower,
+  pct1,
+  statName,
+} from '../core/trang-bi';
+import { offPath, skillGrade, skillNeedTier, skillOpen, skillRankInfo } from '../core/vu-ky';
+import { skillElement } from '../core/rules';
+import { skillArt } from './icons';
+import { cutIcon, iconSize } from './sach-ve';
+
+export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+export const num1 = (v: number) => (Math.round(v * 10) / 10).toString().replace('.', ',');
+export const vnd = (v: number) => Math.floor(v).toLocaleString('vi-VN');
+
+export interface Tip {
+  html: string;
+  /** bảng món đang mặc, hiện cạnh để so */
+  side?: string;
+  /** nút hiện khi bảng được ghim: [chữ, việc] */
+  acts?: [string, () => void][];
+}
+
+/** Hình món phóng số lần nguyên */
+export function art(f: string, k: number, tone?: string, cls = ''): string {
+  const [w, h] = iconSize(f);
+  return `<img alt="" draggable="false" class="${cls}" src="${cutIcon(f, tone)}" width="${w * k}" height="${h * k}">`;
+}
+
+export interface CellOpts {
+  /** khung hình trong atlas */
+  ic?: string;
+  /** ảnh đã ghép sẵn, dùng thay cho khung hình */
+  src?: string;
+  tone?: string;
+  /** bậc phẩm cấp, cho màu viền và đinh góc */
+  g?: number;
+  c?: string;
+  /** số ở góc dưới */
+  n?: string | number;
+  /** phím ở góc trên */
+  k?: string | number;
+  /** mã để mở bảng thuộc tính và làm việc khi bấm */
+  key?: string;
+  label: string;
+  cls?: string;
+  drag?: string;
+  drop?: string;
+}
+
+/** Ô đồ. Không có key thì chỉ là ô trống nằm im. */
+export function cell(o: CellOpts): string {
+  const src = o.src ?? (o.ic ? cutIcon(o.ic, o.tone) : '');
+  const full = !!src && !/ghost/.test(o.cls ?? '');
+  const c = o.g !== undefined ? gradeColor(o.g) : (o.c ?? '');
+  const pham = o.g !== undefined && full ? ` p${phamOf(o.g)}` : '';
+  const studs = o.g !== undefined && capOf(o.g) ? `<s>${'◆'.repeat(capOf(o.g))}</s>` : '';
+  const attr =
+    (o.key ? ` role="button" tabindex="0" data-tip="${esc(o.key)}"` : '') +
+    (o.drag ? ` draggable="true" data-drag="${esc(o.drag)}"` : '') +
+    (o.drop ? ` data-drop="${esc(o.drop)}"` : '');
+  return `<div class="o${full ? ' co' : ''}${pham} ${o.cls ?? ''}"${c ? ` style="--c:${c}"` : ''}${attr} aria-label="${esc(o.label)}">${
+    src ? `<img alt="" draggable="false" src="${src}">` : ''
+  }${o.n !== undefined && o.n !== '' ? `<i>${o.n}</i>` : ''}${o.k !== undefined ? `<em>${o.k}</em>` : ''}${studs}</div>`;
+}
+
+export const bar = (v: number, c = '#e0a03c', label = '') =>
+  `<div class="s-bar" style="--c:${c}"><i style="width:${(Math.max(0, Math.min(1, v)) * 100).toFixed(1)}%"></i>${label ? `<span>${label}</span>` : ''}</div>`;
+
+export const rowsHtml = (list: [string, string, string?][]) =>
+  `<dl class="s-so">${list
+    .map(([a, b, x]) => `<div><dt>${esc(a)}</dt><dd><b>${esc(b)}</b>${x ? ` <u>${esc(x)}</u>` : ''}</dd></div>`)
+    .join('')}</dl>`;
+
+/* Hình bìa của công pháp, vũ kỹ */
+export const artCover = (id: string) => `bk/${ARTS[id].el ?? 'khong'}/${ARTS[id].g}`;
+export const skillCover = (k: string) => `tg/${WEAPONS[k.split('_')[0]] ? k.split('_')[0] : 'khac'}/${skillGrade(k)}`;
+
+export const skillKind = (k: string) => {
+  const q = k.split('_')[1];
+  return !q ? 'Xuất thân' : q == 'k' ? 'Khởi' : q == 'h' ? 'Hợp' : 'Nối';
+};
+
+/** Quyển sách hoặc trúc giản đứng trên kệ */
+export function bookOn(o: {
+  cover: string;
+  k?: number;
+  g: number;
+  name: string;
+  sub?: string;
+  key: string;
+  dim?: boolean;
+  on?: boolean;
+  drag?: string;
+  mark?: string;
+  foot?: string;
+}): string {
+  return `<div class="s-quyen${o.dim ? ' mo' : ''}${o.on ? ' on' : ''}" style="--c:${gradeColor(o.g)}" role="button" tabindex="0" data-tip="${esc(
+    o.key,
+  )}"${o.drag ? ` draggable="true" data-drag="${esc(o.drag)}"` : ''} aria-label="${esc(o.name)}"><span class="s-bia">${art(o.cover, o.k ?? 2)}${
+    o.mark ? `<b class="s-dau">${esc(o.mark)}</b>` : ''
+  }</span><p>${esc(o.name)}</p>${o.sub ? `<small>${o.sub}</small>` : ''}${o.foot ?? ''}</div>`;
+}
+
+/** Xếp sách lên kệ, chèn chỗ trống cho đủ hàng để ván kệ chạy hết bề ngang */
+export const shelfRows = (books: string[], cols: number, min = 1) =>
+  books.join('') +
+  '<div class="s-quyen trong" aria-hidden="true"><span class="s-bia"></span></div>'.repeat(
+    Math.max(min * cols, Math.ceil(books.length / cols) * cols) - books.length,
+  );
+
+/* ---------- bảng thuộc tính ---------- */
+
+const head = (c: string, name: string, sub: string, img: string, tag = '') =>
+  `<header>${tag ? `<span class="s-mac">${tag}</span>` : ''}<div><h4>${esc(name)}</h4><p>${sub}</p></div><div class="s-tipIc">${img}</div></header>`;
+const wrap = (c: string, body: string) => `<div class="s-tip" style="--c:${c}">${body}</div>`;
+const line = (a: string, b: string, cls = '') => `<div class="dg ${cls}"><span>${esc(a)}</span><span>${b}</span></div>`;
+
+const diff = (v: number, old: number) => {
+  const k = Math.round((v - old) * 1000) / 1000;
+  return k ? ` <span class="${k > 0 ? 'up' : 'dn'}">${k > 0 ? '▲' : '▼'}${pct1(Math.abs(k))}</span>` : '';
+};
+
+export const passiveText = (i: GearItem, hop?: boolean) => PASSIVES[gearDef(i).p].d.replace('{v}', pct1(passivePower(i, hop)));
+
+const elName = (e: ElementId) => ELEMENTS[e].n;
+
+/** Tên các đại cảnh giới hợp với cấp của món */
+const capRealms = (g: number) => {
+  const [a, b] = CAP[capOf(g)].realm;
+  const names = REALM_NAMES[build.path[0] == 'the' ? 'the' : 'linh'];
+  return a == b ? names[a - 1] : `${names[a - 1]}, ${names[b - 1]}`;
+};
+
+export function gearTip(i: GearItem, old?: GearItem | null, worn = false): string {
+  const d = gearDef(i);
+  const c = gradeColor(i.g);
+  const kind = d.w ? WEAPONS[d.w].t : d.nhom ? `Pháp bảo · ${PHAP_BAO_NHOM[d.nhom]}` : GEAR_KIND_NAME[d.k];
+  const prev: Partial<Record<GearStat, number>> = {};
+  for (const [s, v] of old ? [gearMain(old), ...gearAffix(old)] : []) {
+    prev[s] = (prev[s] ?? 0) + v;
+  }
+  const cmp = (s: GearStat, v: number) => (old ? diff(v, prev[s] ?? 0) : '');
+  const [ms, mv] = gearMain(i);
+  const hop = gearHop(i);
+  const el = i.el ? ELEMENTS[i.el] : null;
+  const fit = capFit(i.g, prog.realm);
+  const score = gearScore(i);
+  const ds = old ? score - gearScore(old) : 0;
+  return wrap(
+    c,
+    head(c, d.n + (i.r ? ` +${i.r}` : ''), `${gradeName(i.g)}<br>${esc(kind)}`, art(d.ic, 2), worn ? 'Đang mặc' : '') +
+      `<section class="s-luc"><span>Lực chiến</span><b>${vnd(score)}${ds ? ` <span class="${ds > 0 ? 'up' : 'dn'}">${ds > 0 ? '▲' : '▼'}${Math.abs(ds)}</span>` : ''}</b></section>` +
+      `<section>${`<div class="chinh"><span>${statName(ms)}</span><span>+${pct1(mv)}${cmp(ms, mv)}</span></div>`}${gearAffix(i)
+        .map(([s, v]) => line(statName(s), `+${pct1(v)}${cmp(s, v)}`))
+        .join('')}</section>` +
+      (passiveAwake(i)
+        ? `<section class="nt"><b>Nội tại: ${esc(PASSIVES[d.p].n)}</b><br>${esc(passiveText(i))}</section>`
+        : `<section class="mo"><b>Nội tại: ${esc(PASSIVES[d.p].n)}</b><br>Thức tỉnh từ Thượng phẩm.</section>`) +
+      (el
+        ? `<section class="hop" style="--h:${el.c}"><b>Tương hợp ${el.n}</b><br><span class="${hop ? '' : 'mo'}">Sát thương ${el.n} +${pct1(
+            gearElBonus(i),
+          )}${passiveAwake(i) ? `, nội tại mạnh thêm ${Math.round((HOP_PASSIVE - 1) * 100)}%` : ''}${hop ? '' : ` (cần linh căn ${el.n})`}</span></section>`
+        : `<section class="mo">Tương hợp: chưa khai. ${
+            phamOf(i.g) >= REN.hop.pham ? `Mang ${REN.hop.tinhThach} tinh thạch tới lò rèn.` : 'Cần từ Trung phẩm.'
+          }${d.el ? ` Hợp nhất với hệ ${elName(d.el)}.` : ''}</section>`) +
+      `<section><span class="sao">${'◆'.repeat(i.r)}<s>${'◆'.repeat(REN.max - i.r)}</s></span> <span class="mo">Cường hóa ${i.r}/${REN.max}</span><br>${
+        fit < 1
+          ? `<span class="dn">Thấp cấp hơn cảnh giới, chỉ còn ${Math.round(fit * 100)}% tác dụng</span>`
+          : `<span class="mo">Hợp cảnh giới ${esc(capRealms(i.g))}</span>`
+      }</section>` +
+      `<section class="loi">${esc(d.d)}</section>`,
+  );
+}
+
+/** Dòng nói vì sao chiêu chưa dùng được, hoặc rỗng */
+export function skillLock(k: string, w: WeaponId): string {
+  if (skillOpen(k, w)) {
+    return '';
+  }
+  const need = skillNeedTier(k);
+  const t = MASTERY_TIERS[need - 1].n;
+  if (offPath(k) && !prog.books.includes(k)) {
+    return `Trái đại đạo: cần học sách ở Tàng Kinh Các, và thuần thục ${t}.`;
+  }
+  return k == ORIGINS[build.org].sk ? `Mở khi một vũ khí tới ${t}.` : `Mở khi thuần thục ${WEAPONS[w].t.toLowerCase()} tới ${t}.`;
+}
+
+export function skillTip(k: string, w: WeaponId): string {
+  const D = SKILLS[k];
+  const g = skillGrade(k);
+  const c = gradeColor(g);
+  const r = skillRankInfo(k);
+  const S = SKILL_RANKS[r.rank];
+  const lock = skillLock(k, w);
+  const el = skillElement(k);
+  const cut = game?.p.cooldownCut ?? 0;
+  const seg = r.to === null ? 1 : (r.xp - r.from) / (r.to - r.from);
+  return wrap(
+    c,
+    head(
+      c,
+      D.n,
+      `Vũ kỹ · ${gradeName(g)}<br>Chiêu ${skillKind(k).toLowerCase()} · ${esc(ORIGINS[k] ? ORIGINS[k].n : WEAPONS[w].t)}`,
+      `<img alt="" src="${skillSrc(k)}" width="80" height="80">`,
+    ) +
+      `<section>${esc(D.d)}</section>` +
+      `<section>${line('Hồi chiêu', `${num1(D.cd * (1 - cut) * S.cd)} giây`)}${line('Linh lực', num1(D.mp * S.mp))}${
+        el ? line('Hệ', `<span style="color:${ELEMENTS[el].c}">${ELEMENTS[el].n}</span>`) : ''
+      }${S.dmg ? line('Sát thương thêm', `+${Math.round(S.dmg * 100)}%`) : ''}${
+        offPath(k) ? line('Trái đại đạo', `còn ${Math.round(TRAI_DAO_MUL * 100)}% sát thương`, 'dn') : ''
+      }</section>` +
+      (lock
+        ? `<section class="dn">${esc(lock)}</section>`
+        : `<section>Cảnh giới vũ kỹ: <b class="vang">${S.n}</b>${bar(seg, '#7fb8ff')}<span class="mo">${
+            r.to === null ? 'Đã Viên mãn' : `${r.xp} / ${r.to} lần dùng tới ${SKILL_RANKS[r.rank + 1].n}`
+          }</span></section>`),
+  );
+}
+
+/** Hình chiêu theo hệ của linh căn */
+export const skillSrc = (k: string) => skillArt(k, skillElement(k) ?? build.root[0]);
+
+export function artTip(id: string, note = ''): string {
+  const d = ARTS[id];
+  const k = prog.arts.known[id];
+  const c = gradeColor(d.g);
+  const el = d.el ? ELEMENTS[d.el] : null;
+  const fit = artFitsRoot(id);
+  const slot = artSlotOf(id);
+  const max = artMaxTier(id);
+  const lines = k
+    ? artLines(id, slot)
+    : (Object.entries(d.fx) as [GearStat, number][]).map(
+        ([s, v]) => `${(s as string) == 'el' && el ? `Sát thương hệ ${el.n}` : statName(s)} +${pct1(v)}`,
+      );
+  return wrap(
+    c,
+    head(
+      c,
+      d.n,
+      `Công pháp · ${ART_GRADES[d.g].n}<br>${k ? `Tầng ${k.t}/${max}` : `Tối đa ${max} tầng`}`,
+      art(artCover(id), 1.3),
+    ) +
+      `<section>${lines
+        .map((s) => {
+          const j = s.lastIndexOf(' ');
+          return line(s.slice(0, j), s.slice(j + 1));
+        })
+        .join('')}<span class="mo">${k && slot !== null ? 'Đang vận' : 'Tính khi làm chủ tu'}</span></section>` +
+      (el
+        ? `<section class="hop" style="--h:${el.c}"><b>Hệ ${el.n}</b><br><span class="${fit ? '' : 'mo'}">${
+            fit ? 'Hợp linh căn: mạnh thêm 25%, luyện nhanh thêm 20%' : `Cần linh căn ${el.n} để được cộng thêm`
+          }</span></section>`
+        : '') +
+      (k
+        ? `<section>${bar(k.t >= max ? 1 : k.x / artNeed(id, k.t), c)}<span class="mo">${
+            k.t >= max ? 'Đã luyện tới tầng cao nhất' : `${vnd(k.x)} / ${vnd(artNeed(id, k.t))} tu vi tới tầng ${k.t + 1}`
+          }</span></section>`
+        : `<section class="dn">Chưa có. Lấy ở: ${esc(d.src)}</section>`) +
+      `<section class="loi">${esc(d.d)}</section>${note}`,
+  );
+}
+
+/** Nguyên liệu và vật phẩm thường */
+export function thingTip(name: string, c: string, ic: string, sub: string, text: string, n?: number, tone?: string): string {
+  return wrap(
+    c,
+    head(c, name, sub, art(ic, 2, tone)) +
+      `<section>${esc(text)}</section>${n !== undefined ? `<section class="mo">Đang có ${vnd(n)}</section>` : ''}`,
+  );
+}
+
+export { HOP_EL };

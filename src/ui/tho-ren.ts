@@ -1,4 +1,5 @@
-// Thợ rèn trong thôn tặng món vũ khí đầu tiên: chỉ đường, nút nói chuyện, bảng chọn và đánh thử.
+// Nói chuyện với người trong thôn: thợ rèn tặng món vũ khí đầu tiên (chỉ đường, bảng chọn, đánh thử),
+// có vũ khí rồi thì mở Lò rèn; Tô Mặc Thư mở Tàng Kinh Các (T31).
 import { guideText } from '../core/chi-dan';
 import { playSound } from '../core/audio';
 import { $ } from '../core/env';
@@ -17,6 +18,7 @@ import { isBigMapOpen } from './ban-do';
 import { openConfirmDialog } from './dialog';
 import { setText } from './hud';
 import { makeIcon } from './icons';
+import { closeBook, isBookOpen, openBook, type PageId } from './sach';
 
 export interface SmithCallbacks {
   /** Nhận món này: ghi vào bản lưu */
@@ -29,6 +31,11 @@ export interface SmithCallbacks {
 
 const SMITH_ID = 'thachdainguu';
 const TALK_RANGE = 52;
+/** Người giữ chỗ và trang sách họ mở */
+const KEEPERS: Record<string, { page: PageId; label: string }> = {
+  [SMITH_ID]: { page: 'ren', label: 'Lò rèn' },
+  tomacthu: { page: 'tk', label: 'Tàng Kinh Các' },
+};
 
 let callbacks: SmithCallbacks | null = null;
 let picked: WeaponId | null = null;
@@ -42,9 +49,25 @@ export const isSmithOpen = (): boolean => dlg().open;
 /** Đang ở thế giới và chưa có vũ khí nào */
 const needsWeapon = (): boolean => !!game && game.mode === 'world' && build.wp.length === 0;
 
-function smithSpot(): Point | null {
-  const npc = world.zone?.npcs?.find((n) => n.id === SMITH_ID);
+function spotOf(id: string): Point | null {
+  const npc = world.zone?.npcs?.find((n) => n.id === id);
   return npc ? getNpcLivePosition(npc) : null;
+}
+const smithSpot = () => spotOf(SMITH_ID);
+
+/** Người giữ chỗ đang đứng trong tầm nói chuyện, gần nhất trước */
+function nearKeeper(): { id: string; at: Point } | null {
+  if (!game || game.mode !== 'world' || !build.wp.length || !running || game.travel?.fade || isBigMapOpen()) {
+    return null;
+  }
+  let best: { id: string; at: Point } | null = null;
+  for (const id of Object.keys(KEEPERS)) {
+    const at = spotOf(id);
+    if (at && dist(game.p, at) <= TALK_RANGE && (!best || dist(game.p, at) < dist(game.p, best.at))) {
+      best = { id, at };
+    }
+  }
+  return best;
 }
 
 function canTalk(): boolean {
@@ -101,17 +124,26 @@ export function talkAction(): boolean {
     openSmith();
     return true;
   }
+  const k = nearKeeper();
+  if (k) {
+    if (isBookOpen()) {
+      closeBook();
+    } else {
+      openBook(KEEPERS[k.id].page);
+    }
+    return true;
+  }
   return false;
 }
 
-/** Bấm thẳng vào thợ rèn khi đang đứng gần */
+/** Bấm thẳng vào thợ rèn hoặc người giữ sách khi đang đứng gần */
 export function tapSmith(pt: Point): boolean {
-  const at = canTalk() ? smithSpot() : null;
+  const k = nearKeeper();
+  const at = canTalk() ? smithSpot() : (k?.at ?? null);
   if (!at || Math.hypot(pt.x - at.x, pt.y - (at.y - 12)) > 26) {
     return false;
   }
-  openSmith();
-  return true;
+  return talkAction();
 }
 
 function syncMarker() {
@@ -156,7 +188,8 @@ export function drawSmith() {
     );
   }
   const btn = $('#bTalk') as HTMLElement;
-  const label = trying ? 'Về chỗ thợ rèn' : canTalk() ? 'Nói chuyện' : '';
+  const keeper = nearKeeper();
+  const label = trying ? 'Về chỗ thợ rèn' : canTalk() ? 'Nói chuyện' : keeper && !isBookOpen() ? KEEPERS[keeper.id].label : '';
   btn.hidden = !label;
   if (label) {
     setText(btn, document.body.classList.contains('touch') ? label : `${label} (E)`);

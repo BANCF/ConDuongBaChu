@@ -7,7 +7,8 @@ import { healHero } from './damage';
 import { addSparks } from './effects';
 import { emit } from './events';
 import { moveInput } from './input';
-import { heldWeapon, spareWeapon } from './rules';
+import { onDodgePassive } from './noi-tai';
+import { heldWeapon, refreshHeroStats, spareWeapon } from './rules';
 import { game } from './state';
 
 export const dodgeRoll = () => {
@@ -37,6 +38,7 @@ export const dodgeRoll = () => {
     });
   }
   playSound('swing', 1.5, 0.3);
+  onDodgePassive();
 };
 
 export const swapWeapon = () => {
@@ -49,6 +51,8 @@ export const swapWeapon = () => {
   p.charging = null;
   p.step = 0;
   p.weaponIdx ^= 1;
+  // mỗi vũ khí có món riêng nên chỉ số đổi theo món đang cầm (T31)
+  refreshHeroStats();
   swapBurst(w0, w1);
   p.attackT = Math.max(p.attackT, 0.12);
   p.swing = null;

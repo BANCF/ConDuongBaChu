@@ -1,10 +1,11 @@
-// Công thức chỉ số nhân vật và quy tắc chia linh căn cho từng chiêu.
+// Công thức chỉ số nhân vật, bộ chiêu của từng vũ khí và quy tắc chia linh căn cho từng chiêu.
 import type { HeldId, PathId, WeaponId } from '../types';
 import { build, game } from './state';
 import { ORIGINS, PATH_SHARE } from '../data/builds';
 import { COOLDOWN_CAP, MACH_STEP } from '../data/tu-vi';
 import { prog, realmFactor } from './progress';
 import { artBonus } from './cong-phap';
+import { gearBonus } from './trang-bi';
 
 export function heroStats() {
   const s = PATH_SHARE[build.path.length];
@@ -15,7 +16,16 @@ export function heroStats() {
   const m = prog.mach;
   // công pháp đang vận (T29): chưa vận gì thì mọi số là 0
   const A = artBonus();
-  const a = A.stat;
+  const a = { ...A.stat };
+  const elMul = { ...A.el };
+  // trang bị đang mặc cộng chung chỗ với công pháp (T31): không mặc gì thì mọi số là 0
+  const G = gearBonus();
+  for (const k of Object.keys(a)) {
+    a[k] += G.stat[k];
+  }
+  for (const [e, v] of Object.entries(G.el)) {
+    elMul[e] = (elMul[e] ?? 0) + v;
+  }
   return {
     max:
       200 *
@@ -40,7 +50,7 @@ export function heroStats() {
     thienMul: 1 + a.thien,
     skillMul: 1 + a.skill,
     comboMul: 1 + a.combo,
-    elMul: A.el,
+    elMul,
   };
 }
 
@@ -55,8 +65,19 @@ export function refreshHeroStats(full = false) {
   p.hp = full ? p.max : Math.max(1, ratio * p.max);
 }
 
-/** Khởi, các chiêu nối theo đại đạo, hợp, xuất thân */
-export const skillsOf = (w: WeaponId) => [w + '_k', ...build.path.map((p) => w + '_' + p), w + '_h', ORIGINS[build.org].sk];
+/** Chiêu nối đang đặt trong các ô của vũ khí w. Chưa thay gì thì theo đúng đại đạo đã chọn. */
+export function linkPaths(w: WeaponId): PathId[] {
+  const s = prog.sets[w];
+  return s && s.length == build.path.length ? s : build.path;
+}
+
+const kit = (w: WeaponId, link: PathId[]) => [w + '_k', ...link.map((p) => w + '_' + p), w + '_h', ORIGINS[build.org].sk];
+
+/** Khởi, các chiêu nối đang đặt, hợp, xuất thân */
+export const skillsOf = (w: WeaponId) => kit(w, linkPaths(w));
+
+/** Bộ chiêu tự lĩnh ngộ theo thuần thục: đúng đại đạo, không kể đã thay chiêu */
+export const defaultSkills = (w: WeaponId) => kit(w, build.path);
 
 /** Món đang cầm. Chưa có vũ khí thì là tay không. */
 export const heldWeapon = (): HeldId => build.wp[game ? game.p.weaponIdx : 0] ?? 'tay';
@@ -73,7 +94,9 @@ export const skillSlots = (): string[] => {
 // chiêu mở và chiêu cuối theo linh căn 1; chiêu đại đạo lần lượt theo linh căn 2, 3
 export const skillElement = (k: string) => {
   const q = k.split('_')[1];
-  const i = q && !'kh'.includes(q) ? 1 + build.path.indexOf(q as PathId) : 0;
+  // chiêu nối lấy linh căn theo vị trí ô đang đặt, nên chiêu trái đạo vẫn có hệ (T31)
+  const at = q && !'kh'.includes(q) ? linkPaths(k.split('_')[0] as WeaponId).indexOf(q as PathId) : -1;
+  const i = q && !'kh'.includes(q) ? 1 + (at >= 0 ? at : Math.max(0, build.path.indexOf(q as PathId))) : 0;
   return ORIGINS[k] || k == 'leap'
     ? null
     : build.root[i] || build.root[i - 2] || build.root[build.root.length > 1 ? 1 : 0] || build.root[0];

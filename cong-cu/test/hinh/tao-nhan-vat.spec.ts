@@ -69,7 +69,7 @@ for (const s of SCREENS) {
       await finishMaking(page, 'Vân Hạc');
       await worldReady(page);
       const made = await saved(page);
-      expect([made.version, made.name, made.build.org, made.build.wp]).toEqual([5, 'Vân Hạc', 'ma', []]);
+      expect([made.version, made.name, made.build.org, made.build.wp]).toEqual([6, 'Vân Hạc', 'ma', []]);
 
       // tay không: chỉ có đánh, lướt, bình; có dòng chỉ việc
       await expect(page.locator('.sk')).toHaveCount(3);
@@ -123,7 +123,9 @@ for (const s of SCREENS) {
       await page.locator('#saveDlg').getByRole('button', { name: 'Nhận món này' }).click();
       await expect(page.locator('#smithDlg')).toBeHidden();
       expect((await saved(page)).build.wp).toEqual(['kiem']);
-      await expect(talk).toBeHidden();
+      // có vũ khí rồi thì đứng cạnh thợ rèn là mở được Lò rèn, món vừa nhận nằm sẵn ở ô vũ khí (T31)
+      await expect(talk).toContainText('Lò rèn');
+      expect((await saved(page)).progress.gear.eq).toEqual({ wp: { b: 'kiem_dau', g: 0, r: 0, af: [] } });
       // có vũ khí thì dòng mục tiêu thành dòng chỉ dẫn (T30); chiêu mở dần theo thuần thục (T29)
       await expect(page.locator('#goal')).toHaveClass(/guide/);
       await expect(page.locator('#goal')).toContainText('Thuần thục kiếm 0/30');

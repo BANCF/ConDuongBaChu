@@ -1,0 +1,364 @@
+// Trang Nhân vật và Túi đồ (T31): bên trái là người và đồ đang mặc, bên phải là tu vi hoặc túi.
+import { bagEntries, fold, searchBag } from '../core/bag';
+import { charSheet, pct, realmName, type SheetRecord } from '../core/char-sheet';
+import { $ } from '../core/env';
+import { prog, type GearItem } from '../core/progress';
+import { heldWeapon } from '../core/rules';
+import { build, game, heroName } from '../core/state';
+import { isMeditating, refiningPath, requestRefine } from '../core/thien';
+import { equipGear, gearBonus, gearDef, pct1, slotsFor, sortGear, totalScore, unequipGear } from '../core/trang-bi';
+import { ELEMENTS } from '../data/elements';
+import { GEAR_BAG_CAP, GEAR_SLOTS, LINH_THACH, TINH_THACH, YEU_COT, type GearSlot } from '../data/trang-bi';
+import { WEAPONS } from '../data/weapons';
+import type { ElementId, PathId } from '../types';
+import type { BookPage } from './sach';
+import { art, bar, cell, esc, gearTip, rowsHtml, thingTip, vnd, type Tip } from './sach-mon';
+import { mountainUrl } from './sach-ve';
+
+let getRecord: () => SheetRecord = () => ({ kills: game?.kills ?? 0, bossKills: game?.bossKills ?? 0, playSeconds: 0 });
+
+/** main.ts cho biết thành tích đã lưu cộng phần đang chơi */
+export function setCharRecordSource(fn: () => SheetRecord) {
+  getRecord = fn;
+}
+
+/** Ô đạo hiệu góc trái trên màn chơi */
+export function syncWho() {
+  const n = $('#whoName');
+  const r = $('#whoRealm');
+  if (n) {
+    n.textContent = heroName || 'Vô danh';
+  }
+  if (r) {
+    r.textContent = realmName(build.path[0], prog.realm, prog.stage);
+  }
+}
+
+/* ---------- trang trái: người và đồ đang mặc ---------- */
+
+export function wornCell(id: GearSlot, cls = ''): string {
+  const s = GEAR_SLOTS.find((q) => q.id == id)!;
+  const i = prog.gear.eq[id];
+  const drop = 'o:' + id;
+  if (i) {
+    const d = gearDef(i);
+    return cell({
+      ic: d.ic,
+      g: i.g,
+      n: i.r ? '+' + i.r : '',
+      key: 'mac:' + id,
+      drag: 'mac:' + id,
+      drop,
+      label: `${s.n}: ${d.n}`,
+      cls,
+    });
+  }
+  const wait = id == 'wp2' && build.wp.length < 2;
+  return cell({ ic: s.ic, key: 'o:' + id, drop, label: `${s.n}: ${wait ? 'mở sau' : 'trống'}`, cls: 'ghost ' + cls });
+}
+
+/** Hình nhân vật đang cầm đúng vũ khí, phóng 6 lần */
+export function heroFigure(k = 6): string {
+  const w = heldWeapon();
+  return art(`h/${w == 'tay' ? 'quyen' : w}/${build.org}/0/0`, k, undefined, 's-hinh');
+}
+
+export const rootChips = () =>
+  build.root.map((e) => `<span style="--c:${ELEMENTS[e].c}">Linh căn ${ELEMENTS[e].n}</span>`).join('');
+
+export function heroLeft(): string {
+  const s = charSheet(game.p, getRecord());
+  const p = game.p;
+  const g = gearBonus().stat;
+  const plus = (v: number) => (v > 0.0004 ? '+' + pct1(v) : '');
+  return `<div class="s-danh"><b>${esc(s.name)}</b><p>${esc(s.realm)} · ${esc(s.origin)} · ${esc(s.paths)}</p></div>
+<div class="s-nguoi"><div class="s-cot">${(['wp', 'wp2', 'gang', 'phapBao'] as GearSlot[]).map((q) => wornCell(q, 'lon')).join('')}</div>
+<div class="s-tranh" style="background-image:url(${mountainUrl()})">${heroFigure()}${wornCell('ngoc', 'vua')}<div class="s-an" title="Lực chiến của bộ trang bị đang mặc"><small>Lực chiến</small><b>${vnd(
+    totalScore(),
+  )}</b></div><div class="s-can">${rootChips()}</div></div>
+<div class="s-cot">${(['mu', 'ao', 'dai', 'giay'] as GearSlot[]).map((q) => wornCell(q, 'lon')).join('')}</div></div>
+<h3>Thuộc tính</h3><div data-cuon="so" class="s-cuon s-soBox">${rowsHtml([
+    ['Công', vnd(Math.round(p.atk)), plus(g.atk)],
+    ['Sinh lực', vnd(Math.round(p.max)), plus(g.max)],
+    ['Bạo kích', pct(p.crit), plus(g.crit)],
+    ['Thủ', vnd(Math.round(p.df)), plus(g.df)],
+    ['Xuyên giáp', pct(p.pen), plus(g.pen)],
+    ['Hút sinh lực', pct(p.lifesteal), plus(g.ls)],
+    ['Giảm hồi chiêu', pct(p.cooldownCut), plus(g.cd)],
+    ['Tốc chạy', pct(p.spdMul), plus(g.spd)],
+    ['Sát thương chiêu', pct(p.skillMul), plus(g.skill)],
+    ['Đòn thường', pct(p.comboMul), plus(g.combo)],
+  ])}</div>`;
+}
+
+const slotHint: Partial<Record<GearSlot, string>> = {
+  wp: 'Tìm thợ rèn Thạch Đại Ngưu ở Tuyết Khê Thôn để nhận món đầu tiên.',
+  wp2: 'Vũ khí thứ hai sẽ mở sau. Khi có thì đổi qua lại bằng phím Q.',
+};
+
+export function wornTip(id: GearSlot): Tip | null {
+  const i = prog.gear.eq[id];
+  if (!i) {
+    const s = GEAR_SLOTS.find((q) => q.id == id)!;
+    return {
+      html: thingTip(
+        s.n,
+        '#b9a27a',
+        s.ic,
+        'Ô trang bị đang trống',
+        slotHint[id] ?? 'Hạ yêu thú, nhất là tinh anh và trùm, để nhặt trang bị.',
+      ),
+    };
+  }
+  return { html: gearTip(i, null, true), acts: [['Tháo ra', () => unequipGear(id)]] };
+}
+
+const heroSig = () => [
+  prog.gear.eq,
+  build,
+  heroName,
+  Math.round(game.p.max),
+  Math.round(game.p.atk),
+  game.p.weaponIdx,
+  prog.realm,
+  prog.stage,
+];
+
+function dropGearOn(from: string, to: string) {
+  if (from.startsWith('tui:') && to.startsWith('o:')) {
+    equipGear(+from.slice(4), to.slice(2) as GearSlot);
+  } else if (from.startsWith('mac:') && to == 'tui') {
+    unequipGear(from.slice(4) as GearSlot);
+  }
+}
+
+const commonTip = (k: string): Tip | null => {
+  const [a, b] = k.split(':');
+  if (a == 'mac' || a == 'o') {
+    return wornTip(b as GearSlot);
+  }
+  return null;
+};
+
+/* ---------- trang phải: tu vi ---------- */
+
+function cultivateRight(): string {
+  const s = charSheet(game.p, getRecord());
+  const t = s.tuVi;
+  const sit = isMeditating();
+  const paths = s.pathRows
+    .map((r) => {
+      const can = r.on && r.canRefine && sit;
+      const why = !r.on
+        ? 'Chưa tu mạch này'
+        : t.machTotal >= t.machCap
+          ? 'Đã chạm trần tầng của kỳ này'
+          : !r.canRefine
+            ? `Cần ${t.cost} ${r.itemName.toLowerCase()}`
+            : sit
+              ? `Tốn ${t.cost} ${r.itemName.toLowerCase()}`
+              : 'Ngồi thiền (V) rồi luyện';
+      return `<li class="s-mach${r.on ? '' : ' tat'}${refiningPath() == r.id ? ' luyen' : ''}"><div class="s-machTen"><b>${esc(r.name)}</b><span>${
+        r.on ? `Tầng ${r.tang}` : 'Chưa chọn'
+      }</span></div><div class="s-machChu"><p>${esc(r.on && r.tang ? r.tangFx : r.effects.join(', '))}</p><small>${esc(r.itemName)}: ${r.items} · ${esc(
+        why,
+      )}</small></div><button type="button" class="s-cong" data-do="luyen" data-arg="${r.id}"${can ? '' : ' disabled'} title="${esc(why)}" aria-label="${esc(
+        `Luyện một tầng ${r.name}: ${why}`,
+      )}">+</button></li>`;
+    })
+    .join('');
+  return `<h3>Tu vi</h3><p class="s-canh">${esc(s.realm)}</p>
+${bar(t.exp / t.need, '#e0a03c', `Tu vi ${vnd(t.exp)} / ${vnd(t.need)}`)}<p class="s-ghi">${
+    t.waiting ? 'Viên mãn: chờ đột phá' : `Còn ${vnd(t.need - t.exp)} tu vi để lên ${esc(t.next)}`
+  }</p>
+${bar(t.linhKhi / Math.max(1, t.cap), '#4d9db2', `Linh khí ${vnd(t.linhKhi)} / ${vnd(t.cap)}`)}<p class="s-ghi">${
+    sit ? 'Đang thiền: linh khí đang hóa thành tu vi' : 'Ngồi thiền (V) để hóa linh khí thành tu vi'
+  }</p>
+<h3>Ba mạch <small>${t.machTotal} / ${t.machCap} tầng</small></h3><ul class="s-machs">${paths}</ul>
+<h3>Thành tích</h3>${rowsHtml([...s.record, ['Quê nhà', s.region], ...t.lenh.map((x) => x.split(': ') as [string, string])])}`;
+}
+
+export const heroPage: BookPage = {
+  tab: 'Nhân vật',
+  title: 'Nhân vật',
+  key: 'C',
+  sig: () => [
+    heroSig(),
+    Math.floor(prog.exp),
+    Math.floor(prog.linhKhi),
+    prog.mach,
+    prog.items,
+    prog.lenh,
+    isMeditating(),
+    refiningPath(),
+    getRecord().kills,
+  ],
+  left: heroLeft,
+  right: cultivateRight,
+  tip: commonTip,
+  act(name, arg) {
+    if (name == 'luyen') {
+      requestRefine(arg as PathId);
+    }
+  },
+};
+
+/* ---------- trang phải: túi ---------- */
+
+type Filter = 'all' | 'tb' | 'nl';
+let filter: Filter = 'all';
+let query = '';
+
+export interface Thing {
+  key: string;
+  name: string;
+  n: number;
+  ic: string;
+  tone?: string;
+  c: string;
+  sub: string;
+  text: string;
+}
+
+/** Nguyên liệu và vật phẩm không phải trang bị */
+export function things(): Thing[] {
+  const p = game.p;
+  const out: Thing[] = [];
+  if (p.potions > 0) {
+    out.push({
+      key: 'binh',
+      name: 'Bình hồi sinh lực',
+      n: p.potions,
+      ic: 'i/potion',
+      c: '#9fe58a',
+      sub: 'Đan dược',
+      text: 'Uống bằng phím H, hồi 30% sinh lực. Đầy lại khi về thôn.',
+    });
+  }
+  for (const e of bagEntries(prog.items)) {
+    out.push({
+      key: e.key,
+      name: e.name,
+      n: e.n,
+      ic: e.ic,
+      tone: e.el ? e.color : undefined,
+      c: e.color,
+      sub: 'Nguyên liệu tu luyện',
+      text: `${e.use}. Luyện hóa khi ngồi thiền (V).`,
+    });
+  }
+  if (prog.mat.yeuCot > 0) {
+    out.push({
+      key: 'yeuCot',
+      name: YEU_COT.n,
+      n: prog.mat.yeuCot,
+      ic: YEU_COT.ic,
+      c: YEU_COT.c,
+      sub: 'Nguyên liệu rèn',
+      text: YEU_COT.d,
+    });
+  }
+  for (const [e, n] of Object.entries(prog.mat.tinhThach) as [ElementId, number][]) {
+    if (n > 0) {
+      out.push({
+        key: 'tinhThach.' + e,
+        name: `${TINH_THACH.n} ${ELEMENTS[e].n}`,
+        n,
+        ic: TINH_THACH.ic,
+        tone: ELEMENTS[e].c,
+        c: ELEMENTS[e].c,
+        sub: 'Nguyên liệu rèn',
+        text: TINH_THACH.d,
+      });
+    }
+  }
+  return out;
+}
+
+export const bagCell = (i: GearItem, k: number, o: { drag?: boolean; cls?: string } = {}) => {
+  const d = gearDef(i);
+  return cell({
+    ic: d.ic,
+    g: i.g,
+    n: i.r ? '+' + i.r : '',
+    key: 'tui:' + k,
+    drag: o.drag ? 'tui:' + k : undefined,
+    label: d.n,
+    cls: o.cls,
+  });
+};
+
+export const purse = () => `<span class="s-tien" title="Linh thạch">${art(LINH_THACH.ic, 1)}<b>${vnd(prog.coin)}</b></span>`;
+
+function bagRight(): string {
+  const q = fold(query);
+  const gear = prog.gear.bag
+    .map((i, k) => [i, k] as const)
+    .filter(([i]) => filter != 'nl' && (!q || fold(gearDef(i).n).includes(q)));
+  const mats = filter == 'tb' ? [] : things().filter((t) => !q || searchName(t.name, q));
+  const cells = [
+    ...gear.map(([i, k]) => bagCell(i, k, { drag: true })),
+    ...mats.map((t) => cell({ ic: t.ic, tone: t.tone, c: t.c, n: t.n, key: 'mon:' + t.key, label: `${t.name}, ${t.n}` })),
+  ];
+  const total = Math.max(36, Math.ceil(cells.length / 6) * 6);
+  while (cells.length < total) {
+    cells.push('<div class="o" aria-hidden="true"></div>');
+  }
+  const tab = (id: Filter, t: string) =>
+    `<button type="button" data-do="loc" data-arg="${id}" class="${filter == id ? 'on' : ''}" aria-pressed="${filter == id}">${t}</button>`;
+  return `<h3>Túi đồ</h3><div class="s-loc">${tab('all', 'Tất cả')}${tab('tb', 'Trang bị')}${tab('nl', 'Nguyên liệu')}<input type="search" data-do="tim" value="${esc(
+    query,
+  )}" placeholder="Tìm" aria-label="Tìm món trong túi" autocomplete="off"></div>
+<div class="s-luoi s-cuon" data-cuon="tui" data-drop="tui">${cells.join('')}</div>
+<div class="s-day">${purse()}<span class="s-gian"></span><span>${prog.gear.bag.length}/${GEAR_BAG_CAP} món</span><button type="button" class="s-nut" data-do="xep">Sắp xếp</button></div>`;
+}
+const searchName = (name: string, q: string) => searchBag([{ name } as any], q).length > 0;
+
+/** Bảng của một món trong túi: kèm món đang mặc cùng ô để so */
+export function bagTip(k: number, acts?: Tip['acts']): Tip | null {
+  const i = prog.gear.bag[k];
+  if (!i) {
+    return null;
+  }
+  const slots = slotsFor(i);
+  const worn = slots.map((s) => prog.gear.eq[s]).find(Boolean) ?? null;
+  const wear: Tip['acts'] = slots.length ? [['Mặc vào', () => equipGear(k)]] : [];
+  const d = gearDef(i);
+  const note = slots.length
+    ? ''
+    : `<section class="dn">Chưa dùng được: nhân vật chưa có ${d.w ? WEAPONS[d.w].t.toLowerCase() : 'ô này'}.</section>`;
+  return {
+    html: note ? gearTip(i).replace(/<\/div>$/, note + '</div>') : gearTip(i, worn),
+    side: worn ? gearTip(worn, null, true) : undefined,
+    acts: acts ?? wear,
+  };
+}
+
+export function thingTipOf(key: string): Tip | null {
+  const t = things().find((q) => q.key == key);
+  return t ? { html: thingTip(t.name, t.c, t.ic, t.sub, t.text, t.n, t.tone) } : null;
+}
+
+export const bagPage: BookPage = {
+  tab: 'Túi đồ',
+  title: 'Hành trang',
+  key: 'B',
+  sig: () => [heroSig(), prog.gear.bag, prog.items, prog.mat, prog.coin, game.p.potions, filter, query],
+  left: heroLeft,
+  right: bagRight,
+  tip(k) {
+    const [a, b] = k.split(':');
+    return a == 'tui' ? bagTip(+b) : a == 'mon' ? thingTipOf(b) : commonTip(k);
+  },
+  act(name, arg) {
+    if (name == 'loc') {
+      filter = arg as Filter;
+    } else if (name == 'tim') {
+      query = arg;
+    } else if (name == 'xep') {
+      query = '';
+      sortGear();
+    }
+  },
+  drop: dropGearOn,
+};

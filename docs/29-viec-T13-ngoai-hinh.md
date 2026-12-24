@@ -52,6 +52,8 @@ Xong thì ghi `HANDOFF-LOG.md`, trạng thái "Chờ duyệt", dừng lại. Th�
 
 Cần T06 xong và phần A được duyệt.
 
+Thầy dặn 24/12/2026: **hình nhân vật phải đổi theo trang bị đang mặc**. Từ T31, mỗi món ở `src/data/trang-bi.ts` có trường `look` ghi mã hình khi mặc; món đang mặc đọc ở `prog.gear.eq`. Phần B vẽ các mã đó và ghép vào thân.
+
 | Kết quả nộp | Đặt ở | Quy cách |
 | --- | --- | --- |
 | Dữ liệu | `src/data/ngoai-hinh.ts` | Dáng, màu tóc, màu áo, màu da, bản thể. Tên hiện lấy đúng [09](09-noi-dung-truyen.md) |
@@ -62,7 +64,7 @@ Cần T06 xong và phần A được duyệt.
 | Nạp và đổi khung | `src/main.ts`, `src/render/scene.ts`, `src/render/hero-pose.ts` |  |
 | Màn tạo nhân vật | `src/ui/menu.ts`, `index.html`, `main.css` |  |
 | Yêu hình | `src/render/hero.ts`, `src/core/step.ts` | Theo bản thể |
-| Lưu | `src/save/schema.ts`, `migrate.ts` | `version` 5 (T15 đã dùng 3, T02 dùng 4) |
+| Lưu | `src/save/schema.ts`, `migrate.ts` | `version` 7 (T31 đã dùng 6) |
 | Bài kiểm | `cong-cu/test/luat/ngoai-hinh.test.ts`, `cong-cu/test/hinh/ngoai-hinh.spec.ts` |  |
 
 ### Dữ liệu và bản lưu

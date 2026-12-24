@@ -9,8 +9,10 @@ import { enterZone } from '../core/packs';
 import { addLinhKhi, prog } from '../core/progress';
 import { skillSlots } from '../core/rules';
 import { equipArt, learnArt } from '../core/cong-phap';
+import { addCoin, addTinhThach, addYeuCot, dropGear } from '../core/roi';
 import { pushNews } from '../core/tin';
-import { gainMastery } from '../core/vu-ky';
+import { addGear, equipGear, grantStarterGear, makeGear, unequipGear } from '../core/trang-bi';
+import { gainMastery, setLink } from '../core/vu-ky';
 import { build, game, setRunning, startMode } from '../core/state';
 import { stepGame } from '../core/step';
 import { isMeditating, startThien, stopThien } from '../core/thien';
@@ -38,6 +40,7 @@ import { castNow, castSlot } from '../skills';
 import { closeBigMap, getBigMapState, isBigMapOpen, openBigMap } from '../ui/ban-do';
 import { getZoneMapStats } from '../ui/ban-do-nen';
 import { getMinimapState } from '../ui/minimap';
+import { bookPage, closeBook, openBook } from '../ui/sach';
 
 export function expose() {
   (window as any).T = {
@@ -99,6 +102,16 @@ export function expose() {
     gainMastery,
     learnArt,
     equipArt,
+    addCoin,
+    addYeuCot,
+    addTinhThach,
+    dropGear,
+    addGear,
+    makeGear,
+    equipGear,
+    unequipGear,
+    grantStarterGear,
+    setLink,
     pushNews,
     seedSeals,
     spawnFoe,
@@ -108,6 +121,9 @@ export function expose() {
     getZoomOptions,
     setZoomLevel,
     stepZoomLevel,
+    openBook,
+    closeBook,
+    bookPage,
     openBigMap,
     closeBigMap,
     isBigMapOpen,

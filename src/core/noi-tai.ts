@@ -1,0 +1,191 @@
+// Nội tại của trang bị từ Thượng phẩm (T31, docs/37): chạy khi bạo kích, hạ quái, bị đánh, lướt, tung chiêu hợp.
+// Chỉ chạy trong thế giới; sân luyện công và bài đo cân bằng không tính.
+import { boltFx, burstFx, ringFx } from '../combat/fx';
+import { PASSIVES, type PassiveId, type PassiveWhen } from '../data/trang-bi';
+import type { Foe } from '../types';
+import { BODY_Y } from './constants';
+import { addShield, healHero, hitFoe } from './damage';
+import { addSparks } from './effects';
+import { dist } from './math';
+import { game } from './state';
+import { activeGear, gearDef, passiveAwake, passivePower } from './trang-bi';
+
+/** Giờ trong game mà nội tại chạy lại được, tầng Sát Ý, hạn của các buff ngắn. Reset theo ván. */
+interface PassiveState {
+  of: unknown;
+  ready: Record<string, number>;
+  satY: number;
+  satYT: number;
+  anhT: number;
+  phongT: number;
+  busy: boolean;
+}
+let st: PassiveState = { of: null, ready: {}, satY: 0, satYT: 0, anhT: 0, phongT: 0, busy: false };
+
+function state(): PassiveState {
+  if (st.of !== game) {
+    st = { of: game, ready: {}, satY: 0, satYT: 0, anhT: 0, phongT: 0, busy: false };
+  }
+  return st;
+}
+
+/** Hai món cùng nội tại thì lấy món mạnh hơn, không cộng dồn */
+export function activePassives(): Map<PassiveId, number> {
+  const out = new Map<PassiveId, number>();
+  for (const i of activeGear()) {
+    if (passiveAwake(i)) {
+      const p = gearDef(i).p;
+      out.set(p, Math.max(out.get(p) ?? 0, passivePower(i)));
+    }
+  }
+  return out;
+}
+
+function run(when: PassiveWhen, f: (id: PassiveId, v: number) => void) {
+  if (!game || game.mode != 'world') {
+    return;
+  }
+  const s = state();
+  for (const [id, v] of activePassives()) {
+    const d = PASSIVES[id];
+    if (d.when != when || (s.ready[id] ?? -1) > game.t) {
+      continue;
+    }
+    if (d.cd) {
+      s.ready[id] = game.t + d.cd;
+    }
+    f(id, v);
+  }
+}
+
+const nearest = (e: Foe, r: number): Foe | null => {
+  let best: Foe | null = null;
+  for (const q of game.foes) {
+    if (q !== e && !q.dead && q.born <= 0 && dist(q, e) < r && (!best || dist(q, e) < dist(best, e))) {
+      best = q;
+    }
+  }
+  return best;
+};
+
+export function onCrit(e: Foe) {
+  const s = state();
+  if (s.busy) {
+    return;
+  }
+  s.busy = true;
+  try {
+    run('bao', (id, v) => {
+      if (id == 'suong_ngan') {
+        for (const q of game.foes) {
+          if (!q.dead && dist(q, e) < 46 + q.r) {
+            q.slow = Math.max(q.slow, 1.8);
+            hitFoe(q, v, null, { noReact: 1 });
+          }
+        }
+        burstFx(e.x, e.y - BODY_Y, 26, 'bang');
+      } else if (id == 'dan_loi') {
+        const q = nearest(e, 150);
+        if (q) {
+          boltFx(e, q, '#cfa8ff');
+          hitFoe(q, v, null, { noReact: 1 });
+        }
+      } else if (id == 'liet_hoa') {
+        e.burn = Math.max(e.burn, 4);
+        burstFx(e.x, e.y - BODY_Y, 18, 'hoa');
+        hitFoe(e, v, null, { noReact: 1 });
+      }
+    });
+  } finally {
+    s.busy = false;
+  }
+}
+
+export function onKillPassive() {
+  const s = state();
+  const p = game.p;
+  run('ha', (id, v) => {
+    if (id == 'hap_huyet') {
+      healHero(p.max * v);
+    } else if (id == 'tu_khi') {
+      p.mp = Math.min(100, p.mp + 100 * v);
+    } else if (id == 'sat_y') {
+      s.satY = s.satYT > game.t ? Math.min(3, s.satY + 1) : 1;
+      s.satYT = game.t + 5;
+    }
+  });
+}
+
+export function onHurtPassive() {
+  const p = game.p;
+  run('biDanh', (id, v) => {
+    if (id == 'ho_the') {
+      addShield(p.max * v, 5);
+      ringFx(p.x, p.y, 24, '#8fd0ff', 0.4);
+    } else if (id == 'phan_chan') {
+      ringFx(p.x, p.y, 62, '#cfa468', 0.4);
+      for (const q of game.foes) {
+        if (!q.dead && dist(q, p) < 62 + q.r) {
+          hitFoe(q, v, null, { noReact: 1, a: Math.atan2(q.y - p.y, q.x - p.x), knockback: 150 });
+        }
+      }
+    }
+  });
+}
+
+export function onDodgePassive() {
+  const s = state();
+  run('luot', (id) => {
+    if (id == 'phong_hanh') {
+      s.phongT = game.t + 2;
+      addSparks(game.p.x, game.p.y - 6, '#c4f2cc', 8, 60);
+    } else if (id == 'tan_anh') {
+      s.anhT = game.t + 2;
+    }
+  });
+}
+
+export function onUltPassive() {
+  const p = game.p;
+  run('hop', (id, v) => {
+    if (id == 'hoi_nguyen') {
+      p.mp = Math.min(100, p.mp + 100 * v);
+    } else if (id == 'tran_hon') {
+      addShield(p.max * v, 6);
+    }
+  });
+}
+
+/** Tốc chạy thêm sau khi lướt (Phong Hành) */
+export function passiveSpeed(): number {
+  if (!game || game.mode != 'world' || state().phongT <= game.t) {
+    return 1;
+  }
+  return 1 + (activePassives().get('phong_hanh') ?? 0);
+}
+
+/** Nhân sát thương của đòn vào quái e */
+export function passiveDmg(e: Foe): number {
+  if (!game || game.mode != 'world') {
+    return 1;
+  }
+  const s = state();
+  const on = activePassives();
+  if (!on.size) {
+    return 1;
+  }
+  let k = 1;
+  const hp = e.max > 0 ? e.hp / e.max : 1;
+  if (hp > 0.7) {
+    k += on.get('khai_phong') ?? 0;
+  } else if (hp < 0.3) {
+    k += on.get('truy_menh') ?? 0;
+  }
+  if (s.satYT > game.t) {
+    k += s.satY * (on.get('sat_y') ?? 0);
+  }
+  if (s.anhT > game.t) {
+    k += on.get('tan_anh') ?? 0;
+  }
+  return k;
+}

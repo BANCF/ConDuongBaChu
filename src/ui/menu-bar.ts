@@ -3,9 +3,7 @@ import { $ } from '../core/env';
 import { floatText } from '../core/effects';
 import { game } from '../core/state';
 import { makeIcon } from './icons';
-import { toggleBag } from './hanh-trang';
-import { toggleArts } from './tu-luyen';
-import { toggleCharPanel } from './nhan-vat';
+import { bookPage, closeBook, toggleBook } from './sach';
 import { togglePause } from './screens';
 
 const ICONS: Record<string, string> = {
@@ -61,15 +59,20 @@ export function initMenuBar() {
   });
   wire('bChar', () => {
     closeMenuList();
-    toggleCharPanel();
+    toggleBook('nv');
   });
   wire('bBag', () => {
     closeMenuList();
-    toggleBag();
+    toggleBook('tui');
   });
   wire('bArts', () => {
     closeMenuList();
-    toggleArts();
+    // một nút cho hai trang: đang ở Vũ kỹ hoặc Công pháp thì bấm là đóng
+    if (bookPage() == 'cp') {
+      closeBook();
+    } else {
+      toggleBook('vk');
+    }
   });
   wire('bQuest', () => {
     closeMenuList();

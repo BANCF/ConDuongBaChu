@@ -15,7 +15,16 @@ Giao diện là HTML và CSS đặt trên khung hình game. Màu và cỡ chữ 
 | `--gold` | `#e0b064` | Ô đang chọn, đề mục nhỏ, viền khi dùng bàn phím |
 | `--line` | `#4a3a44` | Viền ô chưa chọn |
 
-Cần màu mới thì thêm biến ở đầu file và một dòng ở bảng này. Màu linh căn lấy từ `data/elements.ts`.
+Cần màu mới thì thêm biến ở đầu file và một dòng ở bảng này. Màu linh căn lấy từ `data/elements.ts`, màu tiểu phẩm lấy từ `data/pham-cap.ts`.
+
+Màu riêng của cuốn sách ([T31](37-viec-T31-sach-trang-bi.md)), khai ở đầu `src/styles/sach.css`:
+
+| Biến | Mã | Dùng cho |
+| --- | --- | --- |
+| `--muc` | `#2f2019` | Chữ chính trên giấy |
+| `--muc2` | `#5f4530` | Chữ phụ trên giấy |
+| `--son-dam` | `#7d2114` | Đề mục, triện, chữ cần chú ý |
+| `--dem` | `#1b1319` | Nền ô đồ, để viền màu phẩm nổi lên |
 
 ## Chữ
 
@@ -30,6 +39,9 @@ Cần màu mới thì thêm biến ở đầu file và một dòng ở bảng n�
 - ✔ Nút trong bảng cao từ 44px. Nút chiêu trên điện thoại từ 44 × 44px.
 - ✔ Chừa phần tai thỏ và thanh vuốt bằng `env(safe-area-inset-*)`.
 - Trong trận, vùng giữa màn hình để trống. Thông tin nằm ở mép.
+- ✔ Cuốn sách (Nhân vật, Hành trang, Vũ kỹ, Công pháp, Lò rèn, Tàng Kinh Các) nằm giữa màn nên bị đánh thì tự đóng, trên mọi máy.
+- ✔ Bảng thuộc tính của món đồ, chiêu, công pháp mở ngay cạnh món đang chỉ, không che món đó, không để ở đáy bảng.
+- ✔ Ô đồ to theo màn, không nhỏ hơn 44 điểm ảnh.
 - Góc vuông, viền mảnh, không bo tròn, không kính mờ, không chuyển màu tím.
 - Cảm ứng: cần ảo hiện ở nơi ngón trái chạm xuống, cụm nút bên phải.
 

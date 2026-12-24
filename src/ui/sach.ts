@@ -1,0 +1,308 @@
+// Cuốn sách của người chơi (T31, docs/37): Nhân vật (C), Túi đồ (B), Vũ kỹ (L), Công pháp (P), và hai chỗ có người giữ:
+// Tàng Kinh Các, Lò rèn. Không dừng game; bị đánh thì sách tự đóng. Mỗi trang chỉ lo dựng chữ và việc của nó.
+import { playSound } from '../core/audio';
+import { $ } from '../core/env';
+import { game } from '../core/state';
+import type { Tip } from './sach-mon';
+import { hideTip, reanchor, showTip, tipKey, tipPinned } from './sach-tip';
+import { installBookArt } from './sach-ve';
+import { bagPage, heroPage } from './trang-nhan-vat';
+import { skillPage } from './trang-vu-ky';
+import { artPage } from './trang-cong-phap';
+import { libraryPage } from './trang-tang-kinh';
+import { forgePage } from './trang-lo-ren';
+
+export interface BookPage {
+  /** tên trên thẻ và trên biển son */
+  tab: string;
+  title: string;
+  key?: string;
+  /** đổi thì vẽ lại */
+  sig(): unknown;
+  left(): string;
+  right(): string;
+  tip(key: string): Tip | null;
+  /** bấm vào món; trả true thì trang tự lo, không ghim bảng */
+  pick?(key: string): boolean;
+  /** nút data-do */
+  act?(name: string, arg: string): void;
+  drop?(from: string, to: string): void;
+  /** gọi mỗi lần mở trang */
+  open?(): void;
+}
+
+export type PageId = 'nv' | 'tui' | 'vk' | 'cp' | 'tk' | 'ren';
+
+const PAGES: Record<PageId, BookPage> = {
+  nv: heroPage,
+  tui: bagPage,
+  vk: skillPage,
+  cp: artPage,
+  tk: libraryPage,
+  ren: forgePage,
+};
+/** Hai trang này chỉ mở khi nói chuyện với người giữ */
+const SHOPS: PageId[] = ['tk', 'ren'];
+const OWN: PageId[] = ['nv', 'tui', 'vk', 'cp'];
+const BUTTON: Partial<Record<PageId, string>> = { nv: 'bChar', tui: 'bBag', vk: 'bArts', cp: 'bArts' };
+
+let open: PageId | null = null;
+let lastSig = '';
+let drawnAt = 0;
+let dragging = '';
+let lastClick = { key: '', t: 0 };
+
+const root = () => $('#book') as HTMLElement;
+
+export const isBookOpen = () => open !== null;
+export const bookPage = () => open;
+
+function drawTabs() {
+  const list = SHOPS.includes(open!) ? [open!] : OWN;
+  $('#sachThe').innerHTML = list
+    .map((id) => {
+      const p = PAGES[id];
+      return `<button type="button" role="tab" data-page="${id}" class="${id == open ? 'on' : ''}" aria-selected="${id == open}">${p.tab}${
+        p.key ? `<kbd>${p.key}</kbd>` : ''
+      }</button>`;
+    })
+    .join('');
+}
+
+/** Vẽ lại hai trang, giữ chỗ cuộn và chỗ đang chọn */
+export function renderBook(force = false) {
+  if (!open || !game || (dragging && !force)) {
+    return;
+  }
+  const p = PAGES[open];
+  const sig = open + JSON.stringify(p.sig());
+  if (!force && sig == lastSig) {
+    return;
+  }
+  lastSig = sig;
+  const r = root();
+  const tops = [...r.querySelectorAll<HTMLElement>('[data-cuon]')].map((e) => [e.dataset.cuon!, e.scrollTop] as const);
+  const act = document.activeElement as HTMLElement | null;
+  const at =
+    act && r.contains(act) ? (act.dataset.tip ? ['tip', act.dataset.tip] : act.dataset.do ? ['do', act.dataset.do] : null) : null;
+  $('#sachTen').textContent = p.title;
+  $('#sachTrai').innerHTML = p.left();
+  $('#sachPhai').innerHTML = p.right();
+  for (const [k, y] of tops) {
+    const e = r.querySelector<HTMLElement>(`[data-cuon="${k}"]`);
+    if (e) {
+      e.scrollTop = y;
+    }
+  }
+  if (at) {
+    r.querySelector<HTMLElement>(`[data-${at[0]}="${CSS.escape(at[1])}"]`)?.focus({ preventScroll: true });
+  }
+  reanchor(r, (k) => p.tip(k));
+}
+
+export function openBook(id: PageId) {
+  if (!game || game.mode == 'menu') {
+    return;
+  }
+  installBookArt();
+  const fresh = open === null;
+  if (fresh) {
+    playSound('unlock', 1.5, 0.2);
+  }
+  open = id;
+  hideTip();
+  PAGES[id].open?.();
+  root().hidden = false;
+  $('#sachNen').hidden = false;
+  for (const [p, b] of Object.entries(BUTTON)) {
+    $('#' + b)?.setAttribute('aria-expanded', String(p == id || (b == 'bArts' && (id == 'vk' || id == 'cp'))));
+  }
+  drawTabs();
+  renderBook(true);
+  if (fresh) {
+    ($('#bSachDong') as HTMLButtonElement).focus({ preventScroll: true });
+  }
+}
+
+export function closeBook() {
+  if (!open) {
+    return;
+  }
+  open = null;
+  dragging = '';
+  hideTip();
+  root().hidden = true;
+  $('#sachNen').hidden = true;
+  for (const b of ['bChar', 'bBag', 'bArts']) {
+    $('#' + b)?.setAttribute('aria-expanded', 'false');
+  }
+}
+
+export function toggleBook(id: PageId) {
+  if (open == id) {
+    closeBook();
+  } else {
+    openBook(id);
+  }
+}
+
+/** Gọi mỗi khung: số đổi thì vẽ lại, tối đa 5 lần mỗi giây theo giờ thật để máy yếu không bị trễ */
+export function drawBook() {
+  const now = performance.now();
+  if (open && now - drawnAt > 200) {
+    drawnAt = now;
+    renderBook();
+  }
+}
+
+const near = (e: Event, sel: string) => (e.target as HTMLElement).closest?.(sel) as HTMLElement | null;
+
+export function initBook() {
+  const r = root();
+  const page = () => PAGES[open!];
+  const tipAt = (el: HTMLElement, pin: boolean) => {
+    const t = page().tip(el.dataset.tip!);
+    if (t) {
+      showTip(el.dataset.tip!, t, el, pin);
+    }
+  };
+  const first = (k: string) => {
+    const a = page().tip(k)?.acts?.[0];
+    if (a) {
+      hideTip();
+      a[1]();
+      renderBook(true);
+    }
+  };
+  for (const id of ['#book', '#sachNen', '#tips']) {
+    $(id).addEventListener('pointerdown', (e: Event) => e.stopPropagation());
+    $(id).addEventListener('contextmenu', (e: Event) => e.preventDefault());
+  }
+  $('#sachNen').onclick = () => closeBook();
+  $('#bSachDong').onclick = () => closeBook();
+  $('#sachThe').addEventListener('click', (e: Event) => {
+    const b = near(e, '[data-page]');
+    if (b) {
+      openBook(b.dataset.page as PageId);
+    }
+  });
+  $('#tips').addEventListener('click', () => renderBook(true));
+  r.addEventListener('pointerover', (e: PointerEvent) => {
+    const el = near(e, '[data-tip]');
+    if (e.pointerType != 'mouse' || dragging || tipPinned()) {
+      return;
+    }
+    if (!el) {
+      hideTip();
+    } else if (tipKey() != el.dataset.tip) {
+      tipAt(el, false);
+    }
+  });
+  r.addEventListener('pointerleave', (e: PointerEvent) => {
+    if (e.pointerType == 'mouse' && !tipPinned()) {
+      hideTip();
+    }
+  });
+  r.addEventListener('focusin', (e: Event) => {
+    const el = near(e, '[data-tip]');
+    if (el && el.matches(':focus-visible') && !tipPinned()) {
+      tipAt(el, false);
+    }
+  });
+  r.addEventListener('click', (e: MouseEvent) => {
+    const b = near(e, '[data-do]') as HTMLButtonElement | null;
+    if (b) {
+      if (!b.disabled) {
+        hideTip();
+        page().act?.(b.dataset.do!, b.dataset.arg ?? '');
+        renderBook(true);
+      }
+      return;
+    }
+    const el = near(e, '[data-tip]');
+    if (!el) {
+      hideTip();
+      return;
+    }
+    const k = el.dataset.tip!;
+    if (page().pick?.(k)) {
+      renderBook(true);
+      return;
+    }
+    const now = performance.now();
+    // trang vẽ lại giữa hai lần bấm thì sự kiện dblclick không tới được, nên tự đếm
+    if (lastClick.key == k && now - lastClick.t < 380) {
+      lastClick = { key: '', t: 0 };
+      first(k);
+      return;
+    }
+    lastClick = { key: k, t: now };
+    tipAt(el, true);
+  });
+  r.addEventListener('contextmenu', (e: Event) => {
+    const el = near(e, '[data-tip]');
+    if (el) {
+      first(el.dataset.tip!);
+    }
+  });
+  r.addEventListener('keydown', (e: KeyboardEvent) => {
+    const el = near(e, '[data-tip]');
+    if (el && (e.code == 'Enter' || e.code == 'Space')) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!page().pick?.(el.dataset.tip!)) {
+        tipAt(el, true);
+        ($('#tips button') as HTMLElement | null)?.focus();
+      } else {
+        renderBook(true);
+      }
+    }
+  });
+  r.addEventListener('dragstart', (e: DragEvent) => {
+    const el = near(e, '[data-drag]');
+    if (!el || !e.dataTransfer) {
+      return;
+    }
+    dragging = el.dataset.drag!;
+    hideTip();
+    e.dataTransfer.setData('text/plain', dragging);
+    e.dataTransfer.effectAllowed = 'move';
+    const img = el.querySelector('img');
+    if (img) {
+      e.dataTransfer.setDragImage(img, img.clientWidth / 2, img.clientHeight / 2);
+    }
+    r.classList.add('dang-keo');
+  });
+  r.addEventListener('dragover', (e: DragEvent) => {
+    if (dragging && near(e, '[data-drop]')) {
+      e.preventDefault();
+    }
+  });
+  r.addEventListener('drop', (e: DragEvent) => {
+    const el = near(e, '[data-drop]');
+    if (el && dragging) {
+      e.preventDefault();
+      page().drop?.(dragging, el.dataset.drop!);
+    }
+  });
+  r.addEventListener('dragend', () => {
+    dragging = '';
+    r.classList.remove('dang-keo');
+    renderBook(true);
+  });
+  r.addEventListener('input', (e: Event) => {
+    const i = near(e, 'input[data-do]') as HTMLInputElement | null;
+    if (i) {
+      // chỉ thay lưới, giữ nguyên ô chữ để bộ gõ tiếng Việt không bị ngắt giữa chừng
+      page().act?.(i.dataset.do!, i.value);
+      const t = document.createElement('template');
+      t.innerHTML = page().right();
+      const now = r.querySelector('.s-luoi');
+      const next = t.content.querySelector('.s-luoi');
+      if (now && next) {
+        now.innerHTML = next.innerHTML;
+      }
+      lastSig = open + JSON.stringify(page().sig());
+    }
+  });
+}

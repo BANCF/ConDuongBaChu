@@ -13,7 +13,7 @@ export const ART_STAT_NAME: Record<ArtStat, string> = {
   crit: 'Bạo kích',
   pen: 'Xuyên giáp',
   cd: 'Giảm hồi chiêu',
-  ls: 'Hút máu',
+  ls: 'Hút sinh lực',
   mp: 'Hồi linh lực',
   spd: 'Tốc chạy',
   exp: 'Tu vi từ quái',
