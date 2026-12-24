@@ -30,6 +30,8 @@ let callbacksRef: SaveUiCallbacks | null = null;
 let selectedSlot: SlotId = 1;
 let pendingImportSlot: SlotId | null = null;
 let notice: Notice | null = null;
+/** Bản hỏng đã tải về trong lần mở game này, theo ô (T17) */
+const taken: Partial<Record<SlotId, string>> = {};
 
 export function formatPlayTime(sec: number): string {
   const safe = Math.max(0, Math.floor(sec));
@@ -200,6 +202,10 @@ export function renderSaves(focusTarget?: FocusTarget) {
     list.innerHTML = slots.map((s) => slotCardHtml(s, s.slot === selectedSlot)).join('');
   }
   focusTargetButton(restoreTarget);
+  if (notice) {
+    // màn thấp thì nút vừa bấm nằm dưới, lời nhắc nằm trên: cuộn tới lời nhắc
+    ($('#saveMsg') as HTMLElement | null)?.scrollIntoView({ block: 'nearest' });
+  }
 }
 
 export function showSavesScreen(initialNotice?: Notice) {
@@ -317,6 +323,7 @@ function handleAction(slot: SlotId, act: string) {
     }
     const name = corruptFileName(slot);
     downloadText(raw, name);
+    taken[slot] = raw;
     setNotice({ text: `Đã tải bản hỏng về: ${name}.`, kind: 'info' });
     renderSaves({ slot, act: 'download-corrupt' });
     return;
@@ -326,7 +333,8 @@ function handleAction(slot: SlotId, act: string) {
     if (state.status !== 'corrupt') {
       return;
     }
-    if (!state.backedUp) {
+    const kept = taken[slot] === state.raw ? state.raw : undefined;
+    if (!state.backedUp && !kept) {
       setNotice({
         text: 'Chưa chép được bản lưu hỏng sang bộ nhớ dự phòng. Hãy bấm "Tải bản hỏng về" trước.',
         kind: 'err',
@@ -336,14 +344,19 @@ function handleAction(slot: SlotId, act: string) {
     }
     openConfirmDialog(
       `Bỏ bản lưu hỏng ở ô ${slot}?`,
-      `Ô lưu ${slot} sẽ trở về trống để chơi mới. Bản sao lỗi trong bộ nhớ vẫn được giữ lại nếu bạn cần tải về sau.`,
+      state.backedUp
+        ? `Ô lưu ${slot} sẽ trở về trống để chơi mới. Bản sao lỗi trong bộ nhớ vẫn được giữ lại nếu bạn cần tải về sau.`
+        : `Máy này không cất được bản sao. Bản hỏng của ô ${slot} chỉ còn trong file bạn vừa tải về; hãy chắc file còn đó rồi mới bỏ.`,
       'Bỏ, chơi mới',
       'Giữ lại',
       () => {
-        const res = storeRef?.discardCorruptSlot(slot);
-        if (!res || !res.ok) {
+        const res = storeRef?.discardCorruptSlot(slot, kept);
+        if (!res || 'reason' in res) {
           setNotice({
-            text: 'Chưa chép được bản lưu hỏng sang bộ nhớ dự phòng. Hãy bấm "Tải bản hỏng về" trước.',
+            text:
+              res && 'reason' in res && res.reason === 'remove_failed'
+                ? 'Trình duyệt không cho xóa bản hỏng. Hãy thử ô lưu khác hoặc mở lại trang.'
+                : 'Chưa chép được bản lưu hỏng sang bộ nhớ dự phòng. Hãy bấm "Tải bản hỏng về" trước.',
             kind: 'err',
           });
           renderSaves({ slot, act: 'reset-corrupt' });

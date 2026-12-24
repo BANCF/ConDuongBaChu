@@ -46,7 +46,8 @@ export interface SaveStore {
   readSlot(slot: SlotId): SlotState;
   readAllSlots(): [SlotState, SlotState, SlotState];
   readCorruptRaw(slot: SlotId): string | null;
-  discardCorruptSlot(slot: SlotId): DiscardCorruptResult;
+  /** `kept`: chính bản hỏng này người chơi đã tải về máy, không cần chép dự phòng nữa */
+  discardCorruptSlot(slot: SlotId, kept?: string): DiscardCorruptResult;
   writeSlot(slot: SlotId, save: SaveFile): boolean;
   deleteSlot(slot: SlotId): boolean;
   exportSlot(slot: SlotId): { json: string; fileName: string } | null;
@@ -89,6 +90,14 @@ export function parseImportText(rawText: string, now: number = Date.now()): Impo
   const imported = cloneSave(mig.save);
   imported.updatedAt = now;
   return { ok: true, save: imported };
+}
+
+function isBroken(raw: string): boolean {
+  try {
+    return migrateSave(JSON.parse(raw)).status === 'corrupt';
+  } catch {
+    return true;
+  }
 }
 
 function parseSlotId(raw: string | null): SlotId | null {
@@ -216,19 +225,23 @@ export function createSaveStore(storage: SaveStorage | null, nowFn: () => number
 
   const readAllSlots = (): [SlotState, SlotState, SlotState] => [readSlot(1), readSlot(2), readSlot(3)];
 
-  const readCorruptRaw = (slot: SlotId): string | null => safeGetItem(corruptKey(slot)) ?? safeGetItem(slotKey(slot));
+  /** Bản đang hỏng trong ô thì lấy đúng bản đó; bản sao cũ chỉ dùng khi ô không còn bản hỏng (T17) */
+  const readCorruptRaw = (slot: SlotId): string | null => {
+    const now = safeGetItem(slotKey(slot));
+    return now !== null && isBroken(now) ? now : safeGetItem(corruptKey(slot));
+  };
 
   const deleteSlot = (slot: SlotId): boolean => {
     delete memSlots[slot];
     return safeRemoveItem(slotKey(slot));
   };
 
-  const discardCorruptSlot = (slot: SlotId): DiscardCorruptResult => {
+  const discardCorruptSlot = (slot: SlotId, kept?: string): DiscardCorruptResult => {
     const raw = safeGetItem(slotKey(slot));
     if (raw === null) {
       return { ok: true };
     }
-    if (safeGetItem(corruptKey(slot)) !== raw) {
+    if (kept !== raw && safeGetItem(corruptKey(slot)) !== raw) {
       safeSetItem(corruptKey(slot), raw);
       if (safeGetItem(corruptKey(slot)) !== raw) {
         return { ok: false, reason: 'no_backup' };

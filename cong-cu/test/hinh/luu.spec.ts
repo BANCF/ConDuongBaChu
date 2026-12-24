@@ -1,5 +1,6 @@
 // Bài kiểm trình duyệt cho màn chọn ô lưu, tự lưu, xuất/nhập, bản hỏng, lỗi ghi.
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { finishMaking } from './chung';
 
 const SCREENS = [
@@ -293,6 +294,35 @@ test('bản lưu hỏng: chưa sao lưu được thì không xóa lkk.o1; bỏ x
   await dlBtn.click();
   const dl = await dlPromise;
   expect(dl.suggestedFilename()).toMatch(/^linh-khu-ky-o1-hong-\d{4}-\d{2}-\d{2}\.json$/);
+});
+
+test('máy không cất được bản sao: tải bản hỏng về rồi thì bỏ được; lời nhắc luôn nằm trong màn 360x640 (T17)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('lkk.o3', '{hong-moi');
+      localStorage.setItem('lkk.o3.hong', '{hong-cu');
+    }
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k: string, v: string) {
+      if (k.startsWith('lkk')) throw new Error('QuotaExceededError');
+      return set.call(this, k, v);
+    };
+  });
+  await openSaves(page);
+  await page.locator('#slot-3 [data-act="reset-corrupt"]').click();
+  await expect(page.locator('#saveMsg')).toBeInViewport({ ratio: 0.9 });
+  const got = page.waitForEvent('download');
+  await page.locator('#slot-3 [data-act="download-corrupt"]').click();
+  const file = await (await got).path();
+  expect(readFileSync(file, 'utf8')).toBe('{hong-moi');
+  await page.locator('#slot-3 [data-act="reset-corrupt"]').click();
+  await expect(page.locator('#saveDlg')).toContainText('chỉ còn trong file');
+  await page.locator('#saveDlg').getByRole('button', { name: 'Bỏ, chơi mới' }).click();
+  await expect(page.locator('#slot-3')).toContainText('Tạo nhân vật mới');
 });
 
 test('giả lập setItem ném lỗi: game vẫn chơi và có dòng báo; ghi lại được thì tự tắt cảnh báo', async ({ page }) => {

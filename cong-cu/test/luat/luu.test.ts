@@ -338,6 +338,31 @@ describe('kho lưu (store)', () => {
     }
     expect(store.readCorruptRaw(1)).toBe(raw);
   });
+
+  it('còn bản hỏng cũ mà máy không ghi được: tải đúng bản đang hỏng; đã tải về rồi thì bỏ được (T17)', () => {
+    const now = '{hong-moi';
+    const map = new Map<string, string>([
+      [slotKey(2), now],
+      [corruptKey(2), '{hong-cu'],
+    ]);
+    const store = createSaveStore({
+      getItem: (k) => map.get(k) ?? null,
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+      removeItem: (k) => {
+        map.delete(k);
+      },
+    });
+    const st = store.readSlot(2);
+    expect(st.status == 'corrupt' && st.backedUp).toBe(false);
+    expect(store.readCorruptRaw(2)).toBe(now);
+    expect(store.discardCorruptSlot(2)).toEqual({ ok: false, reason: 'no_backup' });
+    expect(store.discardCorruptSlot(2, '{ban-khac')).toEqual({ ok: false, reason: 'no_backup' });
+    expect(store.discardCorruptSlot(2, now)).toEqual({ ok: true });
+    expect(store.readSlot(2).status).toBe('empty');
+    expect(store.readCorruptRaw(2)).toBe('{hong-cu');
+  });
 });
 
 describe('đếm bossKills tách khỏi thắng trận (Bẫy 7)', () => {
