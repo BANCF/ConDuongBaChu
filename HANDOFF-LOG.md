@@ -17,6 +17,16 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, O02 (nhân vật nằm trên tài khoản), Claude, Chờ duyệt
+- Đã làm: đăng nhập thì ba ô lưu là của tài khoản, đổi máy vẫn còn. Mất mạng thì giữ trên máy rồi tự gửi khi có mạng. Hai máy lệch nhau thì hiện hai bản để chọn, bản còn lại tải về thành file. Nhân vật chơi thử được mời đưa lên, không tự đưa. Đạo hiệu trên tài khoản là duy nhất giữa mọi người chơi.
+- File chính: `src/save/sync.ts` (gửi, giữ, phát hiện lệch), `src/net/characters.ts` (nói chuyện với Supabase), `src/ui/tai-khoan.ts`, `supabase/migrations/0001_nhan_vat.sql` (bảng, danh sách mời, quyền). Tách `src/ui/nap-khu.ts` khỏi `main.ts`.
+- Kiểm: `kiem-tra` 675/675, trong đó 25 bài đồng bộ và 18 bài quyền chạy trên Postgres thật trong bộ nhớ (`cong-cu/test/csdl/`). Thử gỡ từng dòng quyền trong file SQL thì bài kiểm đều bắt được. Bài hình 177 đạt, 2 bỏ qua như cũ. Nhóm đo khung hình 9/10: bài đổi khu của bản đồ trên điện thoại dọc hết giờ chờ lúc máy đang chạy `tsc`, chạy riêng đạt 2/2. Ảnh ở `BUILD/Conduongbachu/anh-O02/`.
+- **Chưa kiểm:** chưa chạy trên dự án Supabase thật, vì thầy tự chạy file SQL. Bản trên trình duyệt dùng máy chủ giả.
+- Lỗi tự tìm ra và đã sửa: xóa nhân vật lúc đang gửi thì nhân vật sống lại; bảng chọn bản trên điện thoại ngang mở ra bị cuộn xuống cuối, che mất câu hỏi.
+- Thêm thư viện: `@electric-sql/pglite` 0.6.4, chỉ dùng cho bài kiểm, không vào bản phát hành.
+- Trần bản lưu trên mạng 64.000 byte (gói việc ghi 20.000), vì bản lưu to nhất đo được 24.402 byte.
+- **Thầy cần làm:** theo `docs/huong-dan/bat-luu-nhan-vat.md`: chạy file SQL một lần, thêm email người được mời (nhớ cả email của thầy). Chưa làm thì game vẫn chơi được, nhân vật nằm trên máy.
+
 ## 2026-12-24, T19 (chiêu riêng cho ba yêu thân), Claude, Chờ duyệt
 - Đã làm: Yêu tu hóa hình thì đánh bằng thân yêu thú. Hồ, Hổ, Xà mỗi bản thể bốn chiêu riêng, đòn thường riêng, nét riêng (Hồ lướt nhanh, Hổ thủ dày, Xà gieo yêu độc). Màu chiêu theo linh căn. Bốn ô mở ở Luyện Khí Sơ kỳ, Hậu kỳ, Viên mãn, Trúc Cơ. Trang Vũ kỹ có mục Yêu thân.
 - File chính: `src/data/yeu-than.ts`, `src/core/yeu-than.ts`, `src/skills/yeu-ho-ly.ts`, `yeu-ho.ts`, `yeu-xa.ts`, `src/combat/yeu-hinh.ts`, `cong-cu/hinh/ve_yeu.py`. Tài liệu ở docs/44.
