@@ -40,6 +40,7 @@ const browser = await chromium.launch({
 try {
   for (const [name, mbps, latency] of NETS) {
     const times = [];
+    const full = [];
     let bytes = 0;
     const top = new Map();
     for (let i = 0; i < RUNS; i++) {
@@ -65,10 +66,14 @@ try {
       await page.goto(url, { waitUntil: 'commit' });
       await page.locator('#loginBtns button').first().click({ trial: true, timeout: 120000 });
       times.push((Date.now() - t) / 1000);
+      await page.waitForSelector('body.ready', { timeout: 120000 });
+      full.push((Date.now() - t) / 1000);
       await ctx.close();
     }
-    times.sort((a, b) => a - b);
-    console.log(`${name} (${mbps} Mbit/giây, trễ ${latency} ms): ${times.map((x) => x.toFixed(1)).join(', ')} giây; tải ${(bytes / 1e6).toFixed(2)} MB`);
+    const show = (a) => a.sort((x, y) => x - y).map((x) => x.toFixed(1)).join(', ');
+    console.log(
+      `${name} (${mbps} Mbit/giây, trễ ${latency} ms): bấm được nút sau ${show(times)} giây, tải xong hết sau ${show(full)} giây, ${(bytes / 1e6).toFixed(2)} MB`,
+    );
     if (name === NETS[0][0]) {
       const big = [...top].sort((a, b) => b[1] - a[1]).slice(0, 14);
       console.log(big.map(([f, n]) => `  ${(n / 1e3).toFixed(0).padStart(6)} KB  ${f}`).join('\n'));

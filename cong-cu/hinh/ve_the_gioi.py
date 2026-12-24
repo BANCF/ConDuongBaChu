@@ -1,6 +1,6 @@
 """Vẽ tranh bản đồ thế giới (T24, T35, docs/40, docs/42): bốn đại lục trên biển, giấy cũ, đường mòn nối các khu. Toàn bộ vẽ bằng thuật toán.
 
-  python cong-cu/hinh/ve_the_gioi.py            # ghi public/assets/hinh/the-gioi.png và bốn tranh the-gioi-<đại lục>.png
+  python cong-cu/hinh/ve_the_gioi.py            # ghi public/assets/hinh/the-gioi.webp và bốn tranh the-gioi-<đại lục>.webp
 
 Tranh lớn vẽ một lượt ở cỡ 720 x 440. Bốn tranh đại lục cắt từ lượt vẽ cỡ gấp đôi (tham số K = 2), mỗi tranh một góc, nên nét hơn tranh lớn.
 """
@@ -12,6 +12,8 @@ import sys
 
 import numpy as np
 from PIL import Image
+
+from luu_anh import luu_webp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KHO = os.path.dirname(os.path.dirname(HERE))
@@ -218,12 +220,11 @@ def giay(a, x0, y0, ten):
         a[:, x + 1] *= 0.86
     im = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).quantize(144, dither=Image.Dither.NONE)
     out = os.path.join(KHO, "public", "assets", "hinh", ten)
-    im.save(out, optimize=True)
-    print(ten, im.size, os.path.getsize(out))
+    print(ten, im.size, luu_webp(im, out))
 
 
 if K == 1:
-    giay(a, 0, 0, "the-gioi.png")
+    giay(a, 0, 0, "the-gioi.webp")
 else:
     for r, x0, y0 in re.findall(r"(\w+): \[(\d+), (\d+)\], // góc", t):
-        giay(a, int(x0) * K, int(y0) * K, f"the-gioi-{r}.png")
+        giay(a, int(x0) * K, int(y0) * K, f"the-gioi-{r}.webp")

@@ -69,7 +69,8 @@ img {
   position: fixed;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-content: center;
+  gap: 14px;
   padding: 24px;
   text-align: center;
 }
@@ -84,8 +85,7 @@ img {
   grid-template-rows: minmax(0, 1fr);
 }
 body:not(.ready) #make,
-body:not(.ready) #saves,
-body:not(.ready) #login {
+body:not(.ready) #saves {
   visibility: hidden;
 }
 #login {

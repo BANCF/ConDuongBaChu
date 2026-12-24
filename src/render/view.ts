@@ -105,7 +105,7 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
   const X = Math.round(toPxX(x));
   const Y = toPxY(y);
   if (s.fr !== f) {
-    // khung bắt đầu bằng v/ nằm ở tấm hiệu ứng vfx.png, h/ ở tấm hình nhân vật (render/than-nhan-vat.ts)
+    // khung bắt đầu bằng v/ nằm ở tấm hiệu ứng vfx.webp, h/ ở tấm hình nhân vật (render/than-nhan-vat.ts)
     const c0 = f.charCodeAt(1) === 47 ? f.charCodeAt(0) : 0;
     const k = c0 === 118 ? 'v' : c0 === 104 ? 'n' : 'a';
     if (s.tk !== k) {

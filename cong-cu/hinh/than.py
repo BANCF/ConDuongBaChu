@@ -36,7 +36,7 @@ from chung import (
 )
 
 NGUON_THAN = G + "/nguon/than/"
-NEN_TUYET = G + "/../../public/assets/nen/tuyet.png"
+NEN_TUYET = G + "/../../public/assets/nen/tuyet.webp"
 OUTLINE = (32, 29, 49, 255)
 DARK_SET = {(16, 15, 32), (32, 29, 49), (70, 22, 49), (24, 40, 55)}
 CAM_DO_AO = {"#d8301c", "#ff5a3a"}

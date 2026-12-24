@@ -1,4 +1,4 @@
-"""Đóng gói hình Jade Pass (MIT) thành public/assets/hinh/atlas.png và atlas.json.
+"""Đóng gói hình Jade Pass (MIT) thành public/assets/hinh/atlas.webp và atlas.json.
 
 Chạy: python cong-cu/hinh/dong-goi-atlas.py [--ra <thư mục>]
 Cần: Python 3.10+, pip install pillow numpy
@@ -37,6 +37,7 @@ from chung import (
     under,
 )
 import rong
+from luu_anh import luu_webp
 import ve_do
 import ve_trum
 import ve_yeu
@@ -44,7 +45,7 @@ import ve_mo_rong
 import ve_vat
 
 _ap = argparse.ArgumentParser(description="Đóng gói atlas từ Jade Pass")
-_ap.add_argument("--ra", default=None, help="Thư mục xuất atlas.png và atlas.json")
+_ap.add_argument("--ra", default=None, help="Thư mục xuất atlas.webp và atlas.json")
 _args = _ap.parse_args()
 
 O = (os.path.abspath(_args.ra) + os.sep) if _args.ra else (G + "/../../public/assets/hinh/")
@@ -453,10 +454,10 @@ for n, im, bb, ax, ay, sz in items:
     A.paste(im, (x, y))
     fr[n] = [x, y, im.width, im.height, round(ax - bb[0], 1), round(ay - bb[1], 1)]
 print(A.size, len(fr), len(U))
-A.save(O + "atlas.png", optimize=True)
+nang = luu_webp(A, O + "atlas.webp")
 a = np.array(A)
 n = len(np.unique(a.reshape(-1, 4), axis=0))
-print("màu", n, os.path.getsize(O + "atlas.png"))
+print("màu", n, nang)
 json.dump(fr, open(O + "atlas.json", "w"), separators=(",", ":"))
 print(os.path.getsize(O + "atlas.json"))
 # ảnh kiểm

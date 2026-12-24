@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { REGION_IDS, SOUND_IDS } from '../../../src/assets';
 import { ROOT } from '../san';
+import { webpSize } from '../webp';
 
 const css = readFileSync(join(ROOT, 'src/styles/main.css'), 'utf8');
 const lum = (h: string) => {
@@ -70,7 +71,7 @@ describe('tài nguyên', () => {
 
   it('có đủ file game cần', () => {
     for (const s of SOUND_IDS) expect(files).toContain(`am-thanh/${s}.mp3`);
-    for (const r of REGION_IDS) expect(files).toEqual(expect.arrayContaining([`nen/${r}.png`, `nen/${r}.nuoc.bin`]));
+    for (const r of REGION_IDS) expect(files).toEqual(expect.arrayContaining([`nen/${r}.webp`, `nen/${r}.nuoc.bin`]));
   });
 
   it('mọi file đều có tên trong sổ nguồn', () => {
@@ -95,11 +96,11 @@ describe('tài nguyên', () => {
     // Mỗi file trong hinh/than/ (có từ T13) dưới 400 KB
     for (const f of thanFiles) expect(sizeOf(f), f).toBeLessThan(400e3);
 
-    // Tải lúc mở game: atlas.png, atlas.json, cả thư mục am-thanh/, cộng file nền lớn nhất và file thân lớn nhất < 5 MB
+    // Tải lúc mở game: atlas.webp, atlas.json, cả thư mục am-thanh/, cộng file nền lớn nhất và file thân lớn nhất < 5 MB
     const maxNen = nenFiles.reduce((m, f) => Math.max(m, sizeOf(f)), 0);
     const maxThan = thanFiles.reduce((m, f) => Math.max(m, sizeOf(f)), 0);
     const soundsTotal = soundFiles.reduce((a, f) => a + sizeOf(f), 0);
-    const startupTotal = sizeOf('hinh/atlas.png') + sizeOf('hinh/atlas.json') + soundsTotal + maxNen + maxThan;
+    const startupTotal = sizeOf('hinh/atlas.webp') + sizeOf('hinh/atlas.json') + soundsTotal + maxNen + maxThan;
     expect(startupTotal, 'tải lúc mở game').toBeLessThan(5e6);
 
     // Cả thư mục public/assets/ dưới 35 MB (T28: 8 bí cảnh, 20 khu; người chơi chỉ tải khu đang đứng và khu kế bên)
@@ -108,8 +109,8 @@ describe('tài nguyên', () => {
     expect(totalAll, 'tổng public/assets/').toBeLessThan(35e6);
 
     // Atlas rộng tối đa 2048, cao tối đa 4096
-    const png = readFileSync(join(dir, 'hinh/atlas.png'));
-    expect(png.readUInt32BE(16)).toBeLessThanOrEqual(2048);
-    expect(png.readUInt32BE(20)).toBeLessThanOrEqual(4096);
+    const [rong, cao] = webpSize(join(dir, 'hinh/atlas.webp'));
+    expect(rong).toBeLessThanOrEqual(2048);
+    expect(cao).toBeLessThanOrEqual(4096);
   });
 });

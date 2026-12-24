@@ -95,6 +95,42 @@ for (const s of SCREENS) {
   });
 }
 
+test('hình còn đang tải thì màn mở đầu đã bấm được; bấm chơi thử thì chờ phần còn lại rồi vào thẳng', async ({ page }) => {
+  let open!: () => void;
+  const gate = new Promise<void>((ok) => (open = ok));
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await page.route('**/atlas.webp', async (r) => {
+    await gate;
+    await r.continue();
+  });
+  // sự kiện load chờ cả ảnh đang bị giữ lại
+  await page.goto('/?thu&auth=guest', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Chơi thử không cần tài khoản' }).click();
+  await expect(page.locator('#login')).toBeHidden();
+  await expect(page.locator('#loadText')).toHaveText(/^Đang mở sơn môn… [1-5]?\d%$/);
+  await expect(page.locator('#saves')).toBeHidden();
+  open();
+  await expect(page.locator('#slot-1')).toContainText('Chưa có nhân vật');
+  await expect(page.locator('#load')).toBeHidden();
+});
+
+test('mạng rớt lúc tải: tự thử lại; hỏng hẳn thì báo và cho tải lại', async ({ page }) => {
+  let fails = 1;
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await page.route('**/vfx.webp', (r) => (fails-- > 0 ? r.abort() : r.continue()));
+  await page.goto('/?thu&auth=guest');
+  await page.waitForSelector('body.ready');
+
+  fails = 99;
+  await page.goto('/?thu&auth=guest&lan=2');
+  await expect(page.locator('#loadText')).toContainText('Không tải được hình', { timeout: 15000 });
+  await expect(page.locator('#login')).toBeHidden();
+  fails = 0;
+  await page.getByRole('button', { name: 'Tải lại' }).click();
+  await page.waitForSelector('body.ready');
+  await expect(page.getByRole('button', { name: 'Đăng nhập bằng Google' })).toBeVisible();
+});
+
 test('thông tin riêng tư mở được từ màn mở đầu', async ({ page }) => {
   await open(page, 'auth=guest');
   const [tab] = await Promise.all([page.waitForEvent('popup'), page.locator('#login a').click()]);

@@ -1,4 +1,4 @@
-// Hình hiệu ứng chiêu theo linh căn ở vfx.png (T23, docs/33 mục 1). Chỉ dữ liệu.
+// Hình hiệu ứng chiêu theo linh căn ở vfx.webp (T23, docs/33 mục 1). Chỉ dữ liệu.
 import type { ElementId } from '../types';
 
 /**

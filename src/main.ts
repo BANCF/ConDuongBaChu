@@ -52,6 +52,7 @@ import { buildPads, drawHud, initHud } from './ui/hud';
 import { drawTalk } from './ui/hop-thoai';
 import { initInput } from './ui/input';
 import { hideLoginScreen, initLogin, setLoginMsg, showLoginScreen } from './ui/login';
+import { showLoadError, showLoadPart } from './ui/man-tai';
 import { initMenu, openMaking, openStage, setMenuWriteError } from './ui/menu';
 import { closeMenuList, paintMenuIcons } from './ui/menu-bar';
 import { drawMinimap, initMinimap, invalidateMinimap, setMinimapOpenHandler } from './ui/minimap';
@@ -85,6 +86,7 @@ let saveStore: SaveStore | null = null;
 let authPort: AuthPort | null = null;
 let booted = false;
 let choseGuest = false;
+let loadFailed = false;
 let activeSlot: SlotId | null = null;
 let activeSave: SaveFile | null = null;
 /** Ô đang tạo nhân vật dở, chưa ghi gì */
@@ -387,6 +389,14 @@ function isPlayingOrMaking(): boolean {
 
 function syncAuthScreen(state: AuthState) {
   if (!booted) {
+    // hình đang tải: màn mở đầu không cần hình nên hiện luôn, các màn khác chờ boot()
+    if (state.status === 'guest' || state.status === 'error') {
+      if (!choseGuest && !loadFailed) {
+        showLoginScreen(state);
+      }
+    } else {
+      hideLoginScreen();
+    }
     return;
   }
   if (state.status === 'off') {
@@ -441,7 +451,27 @@ async function createAuth(): Promise<{ port: AuthPort; isInApp: () => boolean }>
 function boot() {
   booted = true;
   document.body.classList.add('ready');
-  syncAuthScreen(authPort ? authPort.state() : { status: 'off' });
+  if (choseGuest) {
+    // đã bấm chơi thử từ lúc hình còn đang tải
+    enterAsGuest();
+    return;
+  }
+  const state: AuthState = authPort ? authPort.state() : { status: 'off' };
+  if ((state.status === 'guest' || state.status === 'error') && !$('#login').hidden) {
+    // màn mở đầu đang hiện rồi, vẽ lại thì mất cú bấm đang dở
+    return;
+  }
+  syncAuthScreen(state);
+}
+
+/** Chơi thử: vào thẳng màn chọn ô lưu trên máy. Hình chưa tải xong thì boot() làm nốt. */
+function enterAsGuest() {
+  choseGuest = true;
+  hideLoginScreen();
+  if (booted) {
+    showSavesScreen(initialNotice);
+    initialNotice = undefined;
+  }
 }
 
 function handleZoneEntered() {
@@ -527,13 +557,17 @@ window.addEventListener('beforeunload', () => {
 });
 
 async function start() {
-  try {
-    await loadAssets();
-  } catch (e) {
-    $('#load').textContent = 'Không tải được tài nguyên. Kiểm tra mạng rồi tải lại trang.';
-    console.error(e);
-    return;
-  }
+  // tải hình ngay từ đầu, trong lúc đó màn mở đầu đã bấm được
+  const assets = loadAssets(showLoadPart).then(
+    () => true,
+    (e) => {
+      console.error(e);
+      loadFailed = true;
+      hideLoginScreen();
+      showLoadError();
+      return false;
+    },
+  );
   const base = getSafeLocalStorage();
   saveStore = createSaveStore(base);
   initDesk({
@@ -560,26 +594,11 @@ async function start() {
   const authSetup = await createAuth();
   authPort = authSetup.port;
   authPort.onChange(syncAuthScreen);
-  initText();
-  initHud();
-  initMinimap();
-  initBigMap();
-  setMinimapOpenHandler(() => {
-    openBigMap();
-  });
-  initSignpost();
-  setCharRecordSource(charRecord);
-  initInput();
   initLogin({
     onSignIn: () => {
       void authPort?.signIn();
     },
-    onGuest: () => {
-      choseGuest = true;
-      hideLoginScreen();
-      showSavesScreen(initialNotice);
-      initialNotice = undefined;
-    },
+    onGuest: enterAsGuest,
     onRetry: () => {
       void authPort?.retry?.();
     },
@@ -598,6 +617,20 @@ async function start() {
       return sendBeforeExit();
     },
   });
+  syncAuthScreen(authPort.state());
+  if (!(await assets)) {
+    return;
+  }
+  initText();
+  initHud();
+  initMinimap();
+  initBigMap();
+  setMinimapOpenHandler(() => {
+    openBigMap();
+  });
+  initSignpost();
+  setCharRecordSource(charRecord);
+  initInput();
   initMenu({
     onBack: openSavesPicker,
     checkName: (raw) => checkName(raw, makingSlot === null ? [] : takenNames(makingSlot)),

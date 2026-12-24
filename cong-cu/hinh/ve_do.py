@@ -616,7 +616,7 @@ if __name__ == "__main__":
     R = os.path.dirname(os.path.abspath(__file__))
     P = os.path.join(R, "..", "..", "public", "assets", "hinh")
     A = json.load(open(os.path.join(P, "atlas.json"), encoding="utf8"))
-    im = Image.open(os.path.join(P, "atlas.png")).convert("RGBA")
+    im = Image.open(os.path.join(P, "atlas.webp")).convert("RGBA")
 
     def icon(n):
         x, y, w, h = A["i/" + n][:4]

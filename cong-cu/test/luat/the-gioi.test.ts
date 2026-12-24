@@ -27,15 +27,11 @@ import { defaultProgress, prog, setProgress } from '../../../src/core/progress';
 import { SAVE_VERSION, createNewSave, validateSave } from '../../../src/save/schema';
 import type { Zone } from '../../../src/types';
 import { ROOT, open, run } from '../san';
+import { webpSize } from '../webp';
 
 // khu chính và bí cảnh (T28): cổng Bí Cảnh Môn dẫn vào khu bí cảnh
 const ZONES: Record<string, Zone> = { ...BANG_THIEN_ZONES, ...BANG_THIEN_SECRET_ZONES, ...KIEP_ZONES };
 const ZONE_LIST = BANG_THIEN_ZONE_IDS.map((id) => ZONES[id]);
-
-function readPngSize(rel: string): [number, number] {
-  const buf = readFileSync(join(ROOT, 'public/assets/nen', rel));
-  return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
-}
 
 function makeWetCheck(z: Zone) {
   const key = z.bg ?? z.id;
@@ -124,16 +120,16 @@ describe('thế giới Băng Thiên', () => {
   it('cỡ ảnh nền và mặt nạ nước khớp cỡ khu cộng viền', () => {
     for (const z of ZONE_LIST) {
       const key = z.bg ?? z.id;
-      const pngPath = join(ROOT, 'public/assets/nen', `${key}.png`);
+      const anhPath = join(ROOT, 'public/assets/nen', `${key}.webp`);
       const binPath = join(ROOT, 'public/assets/nen', `${key}.nuoc.bin`);
-      expect(existsSync(pngPath), pngPath).toBe(true);
+      expect(existsSync(anhPath), anhPath).toBe(true);
       expect(existsSync(binPath), binPath).toBe(true);
-      const [imgW, imgH] = readPngSize(`${key}.png`);
+      const [imgW, imgH] = webpSize(anhPath);
       const expW = Math.round(z.w * UNIT) + PAD_X * 2;
       const expH = Math.round(z.h * UNIT) + PAD_Y * 2;
-      expect([imgW, imgH], `${z.id} (${key}.png)`).toEqual([expW, expH]);
-      expect(imgW % 8, `${key}.png rộng chia hết cho 8`).toBe(0);
-      expect(imgH % 8, `${key}.png cao chia hết cho 8`).toBe(0);
+      expect([imgW, imgH], `${z.id} (${key}.webp)`).toEqual([expW, expH]);
+      expect(imgW % 8, `${key}.webp rộng chia hết cho 8`).toBe(0);
+      expect(imgH % 8, `${key}.webp cao chia hết cho 8`).toBe(0);
       const expectedBytes = Math.ceil(((imgW / 8) * (imgH / 8)) / 8);
       expect(readFileSync(binPath).length, `${key}.nuoc.bin`).toBe(expectedBytes);
     }

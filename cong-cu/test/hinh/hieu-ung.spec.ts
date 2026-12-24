@@ -46,7 +46,7 @@ const cast = (page: Page, slot: number) =>
     T.castSlot(j);
   }, slot);
 
-/** Hình hiệu ứng (ảnh vfx.png) đang hiện: tên hiệu ứng và màu tô góc trên */
+/** Hình hiệu ứng (ảnh vfx.webp) đang hiện: tên hiệu ứng và màu tô góc trên */
 const vfxShown = (page: Page) =>
   page.evaluate(() => {
     const out: [string, number][] = [];

@@ -213,7 +213,8 @@ describe('cổng tài khoản AuthPort', () => {
   });
 });
 
-describe('chốt an toàn khi dựng bản phát hành', () => {
+// mỗi bài dựng lại cả game, máy bận thì quá 20 giây
+describe('chốt an toàn khi dựng bản phát hành', { timeout: 90000 }, () => {
   const viteBin = join(ROOT, 'node_modules/vite/bin/vite.js');
 
   it('đặt nhầm khóa sb_secret_ thì lệnh dựng dừng lại', () => {

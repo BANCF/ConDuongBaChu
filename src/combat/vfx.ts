@@ -1,4 +1,4 @@
-// Hiệu ứng khung hình ở vfx.png (PVFX Foundry, CC0, xem docs/06), tô màu theo linh căn.
+// Hiệu ứng khung hình ở vfx.webp (PVFX Foundry, CC0, xem docs/06), tô màu theo linh căn.
 // Hình gốc là ảnh xám, tô kiểu overlay: xám giữa ra đúng màu linh căn, tối thì đậm, sáng thì ngả trắng.
 // Hai linh căn gặp nhau thì tô chuyển màu từ trên xuống dưới.
 import type { ElementId, Point } from '../types';

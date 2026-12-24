@@ -16,6 +16,8 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw
 
+from luu_anh import luu_webp
+
 G = os.path.dirname(os.path.abspath(__file__))
 _sp = importlib.util.spec_from_file_location("tao_nen", os.path.join(G, "tao-nen.py"))
 tn = importlib.util.module_from_spec(_sp)
@@ -714,8 +716,7 @@ class Khu:
         im = Image.fromarray(np.clip(s.a, 0, 255).astype("uint8"))
         for mau in (160, 112, 84, 64):
             q = im.quantize(mau, method=Image.MEDIANCUT, kmeans=1, dither=Image.NONE)
-            q.save(noi + ".png", optimize=True)
-            nang = os.path.getsize(noi + ".png")
+            nang = luu_webp(q, noi + ".webp")
             if nang < 1.15e6:
                 break
         np.packbits((s.wm | s.chan)[::8, ::8]).tofile(noi + ".nuoc.bin")
@@ -844,7 +845,7 @@ _AT = {}
 def _atlas():
     if not _AT:
         d = os.path.join(KHO, "public", "assets", "hinh")
-        _AT["im"] = Image.open(os.path.join(d, "atlas.png")).convert("RGBA")
+        _AT["im"] = Image.open(os.path.join(d, "atlas.webp")).convert("RGBA")
         _AT["fr"] = json.load(open(os.path.join(d, "atlas.json"), encoding="utf-8"))
         _AT["c"] = {}
 

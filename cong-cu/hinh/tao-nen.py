@@ -13,6 +13,8 @@ import sys
 import numpy as np
 from PIL import Image
 
+from luu_anh import luu_webp
+
 try:
     from scipy import ndimage as _nd
 except ImportError:
@@ -360,7 +362,7 @@ def make(k, seed):
     im = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).quantize(
         200, method=Image.MEDIANCUT, kmeans=1, dither=Image.NONE
     )
-    im.save(O + f"{k}.png", optimize=True)
+    luu_webp(im, O + f"{k}.webp")
     np.packbits(wm[::8, ::8]).tofile(O + f"{k}.nuoc.bin")
     return im
 
@@ -691,16 +693,15 @@ def save_zone(name, a, wm, colors=160):
     im = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).quantize(
         colors, method=Image.MEDIANCUT, kmeans=1, dither=Image.NONE
     )
-    out_png = O + f"{name}.png"
-    im.save(out_png, optimize=True)
+    ra = O + f"{name}.webp"
+    sz = luu_webp(im, ra)
     # nếu vượt 1,15 MB thì giảm nhẹ số màu để bảo đảm dưới trần 1,2 MB
-    if os.path.getsize(out_png) > 1_150_000:
+    if sz > 1_150_000:
         im = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).quantize(
             112, method=Image.MEDIANCUT, kmeans=1, dither=Image.NONE
         )
-        im.save(out_png, optimize=True)
+        sz = luu_webp(im, ra)
     np.packbits(wm[::8, ::8]).tofile(O + f"{name}.nuoc.bin")
-    sz = os.path.getsize(out_png)
     print(f"{name}: {im.size}, {sz:,} B ({sz / 1e6:.2f} MB), nuoc={os.path.getsize(O + name + '.nuoc.bin')} B")
     # ảnh xem nhanh cỡ vừa
     im.convert("RGB").resize((im.width // 2, im.height // 2), Image.NEAREST).save(KIEM + f"nen-{name}.png")
@@ -1864,7 +1865,7 @@ if __name__ == "__main__":
     if not args:
         for i, k in enumerate(R):
             im = make(k, 11 + i * 7)
-            print(k, im.size, os.path.getsize(O + f"{k}.png"))
+            print(k, im.size, os.path.getsize(O + f"{k}.webp"))
             im.convert("RGB").crop((300, 250, 1240, 900)).save(KIEM + f"nen-{k}.png")
         for k, fn in ZONES.items():
             fn()
@@ -1878,6 +1879,6 @@ if __name__ == "__main__":
             elif k in R:
                 i = list(R).index(k)
                 im = make(k, 11 + i * 7)
-                print(k, im.size, os.path.getsize(O + f"{k}.png"))
+                print(k, im.size, os.path.getsize(O + f"{k}.webp"))
             else:
                 raise SystemExit(f"Không có mã nền: {k}")

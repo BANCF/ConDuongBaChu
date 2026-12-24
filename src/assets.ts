@@ -5,7 +5,7 @@ import { BODIES } from './data/ngoai-hinh';
 import type { AtlasFrame, RegionId, VfxAnim } from './types';
 
 export const ATLAS: Record<string, AtlasFrame> = {};
-/** Khung hiệu ứng chiêu ở vfx.png (tên bắt đầu bằng v/) và nhịp từng hiệu ứng */
+/** Khung hiệu ứng chiêu ở vfx.webp (tên bắt đầu bằng v/) và nhịp từng hiệu ứng */
 export const VFX_FRAMES: Record<string, AtlasFrame> = {};
 export const VFX_ANIM: Record<string, VfxAnim> = {};
 
@@ -37,7 +37,7 @@ export function loadZoneAssets(bgKey: string): Promise<void> {
   }
   const jobs: Promise<unknown>[] = [];
   if (!IMAGES[bgKey]) {
-    jobs.push(image(`nen/${bgKey}.png`).then((i) => (IMAGES[bgKey] = i)));
+    jobs.push(image(`nen/${bgKey}.webp`).then((i) => (IMAGES[bgKey] = i)));
   }
   if (!WATER_MASK[bgKey]) {
     jobs.push(bytes(`nen/${bgKey}.nuoc.bin`).then((b) => (WATER_MASK[bgKey] = new Uint8Array(b))));
@@ -97,35 +97,54 @@ function fromBase64(text: string): ArrayBuffer {
 /** Địa chỉ một hình trong public/assets để đặt vào thẻ img */
 export function assetUrl(file: string): string {
   const inline = window.__TAI_NGUYEN__?.[file];
-  return inline ? `data:image/png;base64,${inline}` : `${base}assets/${file}`;
+  const type = file.endsWith('.webp') ? 'webp' : 'png';
+  return inline ? `data:image/${type};base64,${inline}` : `${base}assets/${file}`;
+}
+
+/** Mạng điện thoại hay rớt giữa chừng: thử thêm hai lần, cách nhau một rồi ba giây */
+async function retry<T>(f: () => Promise<T>): Promise<T> {
+  for (const wait of [1000, 3000]) {
+    try {
+      return await f();
+    } catch {
+      await new Promise((r) => setTimeout(r, wait));
+    }
+  }
+  return f();
 }
 
 async function bytes(file: string): Promise<ArrayBuffer> {
   const inline = window.__TAI_NGUYEN__?.[file];
   if (inline) return fromBase64(inline);
-  const res = await fetch(`${base}assets/${file}`);
-  if (!res.ok) throw new Error(`Không tải được ${file} (${res.status})`);
-  return res.arrayBuffer();
+  return retry(async () => {
+    const res = await fetch(`${base}assets/${file}`);
+    if (!res.ok) throw new Error(`Không tải được ${file} (${res.status})`);
+    return res.arrayBuffer();
+  });
 }
 
-async function image(file: string): Promise<HTMLImageElement> {
-  const img = new Image();
-  img.src = assetUrl(file);
-  await img.decode();
-  return img;
-}
+const image = (file: string): Promise<HTMLImageElement> =>
+  retry(async () => {
+    const img = new Image();
+    img.src = assetUrl(file);
+    await img.decode().catch(() => {
+      throw new Error(`Không tải được ${file}`);
+    });
+    return img;
+  });
 
-export async function loadAssets(): Promise<void> {
+/** Nạp mọi thứ cần trước khi mở game. onPart nhận phần đã tải, từ 0 tới 1. */
+export async function loadAssets(onPart: (part: number) => void = () => undefined): Promise<void> {
   const jobs: Promise<unknown>[] = [
     bytes('hinh/atlas.json').then((b) => Object.assign(ATLAS, JSON.parse(new TextDecoder().decode(b)))),
-    image('hinh/atlas.png').then((i) => (IMAGES.atlas = i)),
+    image('hinh/atlas.webp').then((i) => (IMAGES.atlas = i)),
     bytes('hinh/vfx.json').then((b) => readVfx(new TextDecoder().decode(b))),
-    image('hinh/vfx.png').then((i) => (IMAGES.vfx = i)),
+    image('hinh/vfx.webp').then((i) => (IMAGES.vfx = i)),
     bytes('hinh/than/than.json').then((b) => Object.assign(BODY_SHEET, JSON.parse(new TextDecoder().decode(b)))),
     ...['do', ...Object.keys(BODIES)].map((b) => image(`hinh/than/${b}.png`).then((i) => (IMAGES['than/' + b] = i))),
   ];
   for (const r of REGION_IDS) {
-    jobs.push(image(`nen/${r}.png`).then((i) => (IMAGES[r] = i)));
+    jobs.push(image(`nen/${r}.webp`).then((i) => (IMAGES[r] = i)));
     jobs.push(bytes(`nen/${r}.nuoc.bin`).then((b) => (WATER_MASK[r] = new Uint8Array(b))));
   }
   // thiếu một tiếng thì game vẫn chơi được
@@ -135,5 +154,14 @@ export async function loadAssets(): Promise<void> {
         .then((b) => (SOUNDS[s] = b))
         .catch(() => undefined),
     );
+  // tấm atlas nặng bằng mọi thứ khác cộng lại nên tính nửa đường
+  let done = 0;
+  jobs.forEach((j, i) => {
+    const weight = i === 1 ? 0.5 : 0.5 / (jobs.length - 1);
+    void j.then(
+      () => onPart(Math.min(1, (done += weight))),
+      () => undefined,
+    );
+  });
   await Promise.all(jobs);
 }

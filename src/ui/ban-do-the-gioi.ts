@@ -155,13 +155,13 @@ export function renderWorldMap(force = false): void {
       const at = getZone(here)!.region === r;
       return `<button type="button" class="tg-ten${at ? ' day' : ''}" data-luc="${r}" style="${pct(LAND_SPOTS[r])}">${shortName(r)}<em>${at ? 'Bạn đang ở đây' : 'Bấm để xem gần'}</em></button>`;
     });
-    art.innerHTML = `<img src="${assetUrl('hinh/the-gioi.png')}" alt="">${names.join('')}`;
+    art.innerHTML = `<img src="${assetUrl('hinh/the-gioi.webp')}" alt="">${names.join('')}`;
     info.innerHTML = `<h3>Việt Long Tinh</h3><p class="tg-luc">Bốn đại lục</p>${landRows()}`;
     return;
   }
   const c = CONTINENTS.find((q) => q.region === land)!;
   art.innerHTML =
-    `<img src="${assetUrl(`hinh/the-gioi-${land}.png`)}" alt="">` +
+    `<img src="${assetUrl(`hinh/the-gioi-${land}.webp`)}" alt="">` +
     `<button type="button" class="tg-ve" data-luc="">‹ Cả Việt Long Tinh</button><b class="tg-tua">${REGIONS[land].dl}</b>` +
     zonesOfLand(c)
       .map((id) => node(id, c.region))

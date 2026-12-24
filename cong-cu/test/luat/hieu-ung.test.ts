@@ -25,7 +25,7 @@ function namesInSource(): string[] {
   return [...out];
 }
 
-describe('hình hiệu ứng ở vfx.png', () => {
+describe('hình hiệu ứng ở vfx.webp', () => {
   it('mọi tên dùng trong mã và trong bảng nổ, gai, cột đều có hình', () => {
     const names = [
       ...namesInSource(),

@@ -1,5 +1,5 @@
 // Mẫu hiệu ứng dùng lại: vệt chém, nổ, gai, cột sét, vòng.
-// T23: có tấm vfx.png thì dùng hình PVFX tô theo linh căn; không có thì vẽ hình cũ.
+// T23: có tấm vfx.webp thì dùng hình PVFX tô theo linh căn; không có thì vẽ hình cũ.
 import type { ElementId, Point } from '../types';
 import { heroBodyY } from './hits';
 import { fxLite, playVfx, vfxTime } from './vfx';

@@ -10,7 +10,7 @@ Người chơi đi lại tự do trong một đại lục gồm bốn khu nối 
 | --- | --- | --- |
 | Bốn khu của Băng Thiên | `src/data/the-gioi/bang-thien/khu.ts` | Đúng kiểu `Zone` ở [23](23-the-gioi.md) |
 | Bản đồ theo khu | `src/core/world.ts`, `src/render/view.ts`, `frame.ts` | Kích thước lấy từ khu, không còn hằng số |
-| Nền đất | `cong-cu/hinh/tao-nen.py`, `public/assets/nen/<mã khu>.png` | Sinh bằng công cụ, không vẽ tay |
+| Nền đất | `cong-cu/hinh/tao-nen.py`, `public/assets/nen/<mã khu>.webp` | Sinh bằng công cụ, không vẽ tay |
 | Bãi quái, hồi lại, bỏ cuộc | `src/core/packs.ts` | Chế độ chơi mới `world` |
 | Bản đồ nhỏ, tên khu | `src/ui/minimap.ts`, `hud.ts` | |
 | Lưu chỗ đứng | `src/save/schema.ts`, `migrate.ts` | `version` 2 |
@@ -30,7 +30,7 @@ Người chơi đi lại tự do trong một đại lục gồm bốn khu nối 
 | `bt_thon` Tuyết Khê Thôn | 1360 × 1060 | 2560 × 2048 | Vùng an toàn bán kính 330 ở giữa, 8 tới 12 nhà, giếng, lò rèn, bến băng. Một bãi 3 Sương Nha Lang `scale` 1,15 ở bìa đông (T02 chỉnh từ 0,5 lên 1,3, T35 đo nhiều lượt rồi hạ còn 1,15 để tay không hạ 3 con mất 20 tới 45 giây và dưới 60% sinh lực) |
 | `bt_nguyen` Hàn Uyên Tuyết Nguyên | 1360 × 1060 | 2560 × 2048 | 7 bãi: 4 bãi Sương Nha Lang (5 con), 3 bãi Hàn Thạch Khôi (3 con). Hồ băng chắn đường, cầu gỗ |
 | `bt_dong` Băng Phách Động | 1360 × 820 | 2560 × 1664 | 5 bãi Huyễn Kính Yêu (4 con). Tối, chỉ sáng quanh đèn và người |
-| `bt_nhai` Bạch Hổ Nhai | 720 × 560 | 1536 × 1248 | Trùm. Dùng lại nền `tuyet.png` hiện có |
+| `bt_nhai` Bạch Hổ Nhai | 720 × 560 | 1536 × 1248 | Trùm. Dùng lại nền `tuyet.webp` hiện có |
 
 - Cảnh giới: `bt_thon` Luyện Khí Sơ kỳ; `bt_nguyen` Sơ kỳ gần cổng tây, Trung kỳ ở nửa đông; `bt_dong` Hậu kỳ; trùm Viên mãn. Hệ số chỉ số có ở T02, trước đó coi như bằng 1.
 - Cỡ ảnh: viền 192 điểm ảnh hai bên, 176 trên dưới, chia hết cho 8 vì mặt nạ nước chia ô 8 × 8.
@@ -50,7 +50,7 @@ Bài kiểm cũ bắt **cả thư mục** `public/assets/` dưới 5 MB, hiện 
 | --- | --- |
 | Mỗi file trong `nen/` | dưới 1,2 MB |
 | Mỗi file trong `hinh/than/` (có từ T13) | dưới 400 KB |
-| Tải lúc mở game: `atlas.png`, `atlas.json`, cả thư mục `am-thanh/`, cộng file nền lớn nhất và file thân lớn nhất | dưới 5 MB |
+| Tải lúc mở game: `atlas.webp`, `atlas.json`, cả thư mục `am-thanh/`, cộng file nền lớn nhất và file thân lớn nhất | dưới 5 MB |
 | Cả thư mục `public/assets/` | dưới 35 MB (nới từ 20 MB ngày 24/12/2026, xem [02](02-chuan-my-thuat.md)) |
 | Atlas | rộng tối đa 2048, cao tối đa 4096, như cũ |
 

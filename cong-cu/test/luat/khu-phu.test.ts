@@ -17,6 +17,7 @@ import { BANG_THIEN_SECRET_ZONES, BANG_THIEN_SIDE_ZONE_IDS, BANG_THIEN_ZONES } f
 import { UNIT, toPxX, toPxY, worldPxH, worldPxW } from '../../../src/render/view';
 import type { Zone } from '../../../src/types';
 import { ROOT, open, run, seed } from '../san';
+import { webpSize } from '../webp';
 
 const ZONES: Record<string, Zone> = { ...BANG_THIEN_ZONES, ...BANG_THIEN_SECRET_ZONES };
 const LAM = ZONES.bt_lam;
@@ -110,8 +111,7 @@ describe('T24: khu phụ Hàn Vụ Lâm', () => {
 
   it('ảnh nền và mặt nạ nước khớp cỡ khu; cổng, bãi quái, vật đều trong biên và trên đất khô', () => {
     for (const z of [LAM, KT]) {
-      const buf = readFileSync(join(ROOT, 'public/assets/nen', `${z.id}.png`));
-      expect([buf.readUInt32BE(16), buf.readUInt32BE(20)]).toEqual([worldPxW(z.w), worldPxH(z.h)]);
+      expect(webpSize(join(ROOT, 'public/assets/nen', `${z.id}.webp`))).toEqual([worldPxW(z.w), worldPxH(z.h)]);
       const bin = readFileSync(join(ROOT, 'public/assets/nen', `${z.id}.nuoc.bin`));
       expect(bin.length).toBe(Math.ceil(((worldPxW(z.w) / 8) * (worldPxH(z.h) / 8)) / 8));
       const wet = wetCheck(z);

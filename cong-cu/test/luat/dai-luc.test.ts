@@ -1,6 +1,6 @@
 // Luật chung cho mọi đại lục dựng bằng khu_moi.py (T24, docs/40): khu nối thông, đủ dịch vụ, bãi quái đúng chỗ,
 // địa hình nguy hiểm, Truyền Tống Trận, tỉnh lại đúng khu 1, trùm linh thú. Thêm đại lục mới vào CONTINENTS là tự được kiểm.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { ATLAS, WATER_MASK } from '../../../src/assets';
@@ -26,6 +26,7 @@ import { migrateSave } from '../../../src/save/migrate';
 import { createDefaultBuild, createNewSave, validateSave } from '../../../src/save/schema';
 import type { Zone } from '../../../src/types';
 import { ROOT, open, run } from '../san';
+import { webpSize } from '../webp';
 
 /** Khu dựng bằng khu_moi.py; năm khu đầu của Băng Thiên có bài kiểm riêng từ T20 */
 const MOI = CONTINENTS.filter((c) => c.region !== 'tuyet');
@@ -90,12 +91,9 @@ describe('bản đồ các đại lục mới', () => {
 
   it('nền, mặt nạ nước đúng cỡ và dưới 1,2 MB; hình vật, thú, quái đều có trong atlas', () => {
     for (const z of KHU) {
-      const png = readFileSync(nen(`${z.id}.png`));
-      expect(png.length, z.id).toBeLessThan(1.2e6);
-      expect([png.readUInt32BE(16), png.readUInt32BE(20)], z.id).toEqual([
-        Math.round(z.w * UNIT) + PAD_X * 2,
-        Math.round(z.h * UNIT) + PAD_Y * 2,
-      ]);
+      const anh = nen(`${z.id}.webp`);
+      expect(statSync(anh).size, z.id).toBeLessThan(1.2e6);
+      expect(webpSize(anh), z.id).toEqual([Math.round(z.w * UNIT) + PAD_X * 2, Math.round(z.h * UNIT) + PAD_Y * 2]);
       expect(existsSync(nen(`${z.id}.nuoc.bin`))).toBe(true);
       const need = [
         ...z.props.map((p) => p.f),
@@ -261,7 +259,7 @@ describe('bản đồ các đại lục mới', () => {
         expect(x > 40 && x < WORLD_ART.w - 40 && y > 40 && y < WORLD_ART.h - 40, `${id} ${x},${y}`).toBe(true);
         for (const [o, u, v] of ps) if (o !== id) expect(Math.hypot(x - u, y - v), `${id} ${o}`).toBeGreaterThan(72);
       }
-      expect(existsSync(join(ROOT, `public/assets/hinh/the-gioi-${c.region}.png`))).toBe(true);
+      expect(existsSync(join(ROOT, `public/assets/hinh/the-gioi-${c.region}.webp`))).toBe(true);
     }
     expect(Object.keys(WORLD_SPOTS).sort()).toEqual(Object.keys(ZONES).sort());
   });

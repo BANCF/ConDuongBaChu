@@ -1,7 +1,7 @@
 {
   "name": "linh-khu-ky",
   "private": true,
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Game tu tiên hành động nhìn từ trên xuống, chạy trên trình duyệt",
   "type": "module",
   "engines": {

@@ -1,4 +1,4 @@
-"""Đóng gói hiệu ứng chiêu (PVFX Foundry, CC0) thành public/assets/hinh/vfx.png và vfx.json.
+"""Đóng gói hiệu ứng chiêu (PVFX Foundry, CC0) thành public/assets/hinh/vfx.webp và vfx.json.
 
 Chạy: python cong-cu/hinh/dong-goi-vfx.py [--ra <thư mục>]
 Cần: Python 3.10+, pip install pillow numpy
@@ -18,9 +18,10 @@ import numpy as np
 from PIL import Image
 
 from chung import KIEM, G, hx
+from luu_anh import luu_webp
 
 _ap = argparse.ArgumentParser(description="Đóng gói hiệu ứng chiêu")
-_ap.add_argument("--ra", default=None, help="Thư mục xuất vfx.png và vfx.json")
+_ap.add_argument("--ra", default=None, help="Thư mục xuất vfx.webp và vfx.json")
 _args = _ap.parse_args()
 
 O = (os.path.abspath(_args.ra) + os.sep) if _args.ra else (G + "/../../public/assets/hinh/")
@@ -150,9 +151,9 @@ for n, (im, ax, ay) in F.items():
     x, y = pos[(im.size, im.tobytes())]
     S.paste(im, (x, y))
     fr[n] = [x, y, im.width, im.height, round(ax, 1), round(ay, 1)]
-S.save(O + "vfx.png", optimize=True)
+nang = luu_webp(S, O + "vfx.webp")
 json.dump({"f": fr, "a": A}, open(O + "vfx.json", "w"), separators=(",", ":"))
-print("vfx", S.size, len(fr), "khung", len(U), "khác nhau", os.path.getsize(O + "vfx.png"), "byte")
+print("vfx", S.size, len(fr), "khung", len(U), "khác nhau", nang, "byte")
 
 # ---- ảnh kiểm: mỗi hiệu ứng 3 khung, tô theo 4 linh căn như game tô (overlay)
 # cùng màu VFX_TONE ở src/data/vfx.ts

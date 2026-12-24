@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Linh Khư Ký</title>
 <meta name="description" content="Game tu tiên hành động nhìn từ trên xuống, chạy trên trình duyệt.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Charm:wght@700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- media=print: không bắt trang chờ phông, mạng yếu hoặc chặn Google thì vẫn mở được ngay bằng phông của máy -->
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Charm:wght@700&display=swap">
 </head>
 <body>
-<div id="cv"></div><canvas id="tx"></canvas><div id="load">Đang mở sơn môn…</div>
+<div id="cv"></div><canvas id="tx"></canvas><div id="load"><p id="loadText" role="status">Đang mở sơn môn…</p></div>
 <div id="login" hidden>
  <div id="loginBox">
   <h1>Linh Khư Ký</h1>
