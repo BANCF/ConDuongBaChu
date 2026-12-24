@@ -1,6 +1,8 @@
 // Đồ giám yêu thú (T25, docs/33 mục 5): lời ghi chép của Văn Tử Kính. Mỗi loài ba dòng, mở dần khi hạ đủ số con.
 // Mã là `loai` trong quai.ts, hoặc `đại lục.kiểu quái` với quái thường của vùng.
 
+import { NOTES_HAU_KY } from './do-giam-hau-ky';
+
 /** Hạ đủ chừng này con thì mở dòng tập tính, dòng cách đánh, dòng chuyện kể */
 export const BOOK_STEPS = [10, 50, 200] as const;
 /** Trùm lớn hiếm gặp nên mốc thấp hơn */
@@ -338,4 +340,5 @@ export const BEAST_NOTES: Record<string, readonly [string, string, string]> = {
     'Nó cuộn tua vào là sắp phóng điện. Ra khỏi vòng tay nó, chờ lóe xong rồi vào.',
     'Có tám tua, mỗi tua giữ một cái neo của tàu đắm. Nó xếp ngay ngắn, theo cỡ.',
   ],
+  ...NOTES_HAU_KY,
 };

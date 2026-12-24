@@ -142,6 +142,8 @@ def bt_ho():
     vung = lambda x, y: ho[k._o8(x, y)] > 1.02
     k.rai([("fir", 5), ("fir_nho", 3), ("snag", 2), ("pine", 2), ("boulder", 2), ("bui_tuyet", 3), ("thap_bang_nho", 0.8), ("cairn", 1)], 130, 32, 9, vung)
     k.rai([("icicle", 4), ("cot_bang", 2), ("quartz", 1), ("bones", 0.6)], 46, 52, 10, lambda x, y: not vung(x, y))
+    # đường đông lên Cửu Tiêu Tuyết Đỉnh (T35 bước 2)
+    k.them_loi([(1240, 500), (1360, 500)], 50); k.mo_cho(1275, 500, 66); k.cong("dong", 1275, 500, "bt_dinh", "tay"); k.dat("lamp", 1282, 446, light=True); k.dat("lamp", 1282, 556, light=True); k.dat("vsign", 1222, 446)
     k.lop_nen(1.5, 0.12); k.manh(["#e2eef2", "#d0e0ea"], 0.60, "n2", dam=0.6)
     bang = (ho < 1) & ~k.wm
     duong_ = {a: b.copy() for a, b in k.f.items()}
@@ -283,6 +285,8 @@ def un_tu():
     k.rai([("snag_dam", 3), ("pine", 4), ("banyan", 1.6), ("banyan_nho", 2), ("ginkgo", 2), ("bamboo_nho", 2), ("pine_nho", 2)], 130, 34, 10)
     k.rai([("moss", 4), ("boulder_reu", 2), ("stump", 1.4), ("log", 1), ("ruins_reu", 0.6), ("mushroom", 2), ("grave", 1), ("shrine", 0.3), ("fern", 1)], 80, 36, 8)
     k.rai_noi(["lotus", "lily", "lily"], 44, 24, 8)
+    # đường nam ra Bỉ Ngạn Hoa Nguyên (T35 bước 2)
+    k.them_loi([(710, 960), (710, 1060)], 50); k.mo_cho(710, 1000, 58); k.cong("nam", 710, 1000, "un_hoa", "bac"); k.dat("vlantern", 656, 996, light=True); k.dat("vlantern", 766, 996, light=True)
     k.lop_nen(1.5, 0.12); k.manh(["#4c5a40", "#58684a"], 0.58, "n2", dam=0.6); k.ve_duong(); k.ve_nuoc(8, "dam")
     reu = (k.f["da"] < 1) & (k.n2 > 0.56) & (k.n3 > 0.4)
     k.a[reu] = k.a[reu] * 0.62 + hx("#5a7a4a") * 0.38
@@ -379,11 +383,13 @@ def hs_hiep():
     k.bai("den_1", "den", None, 5, 930, 400, 44, 3, "ngu", realm=2); k.bai("den_2", "den", None, 5, 1210, 200, 42, 3, "dao", realm=2); k.bai("den_3", "den", None, 5, 280, 940, 44, 2, "dao", realm=2)
     do_dac(k, [("altar", 1130, 392), ("tripod", 1060, 410), ("tripod", 1200, 410), ("column_cat", 1040, 480), ("column_cat", 1220, 486), ("column_cat", 1070, 530), ("column_cat", 1190, 530), ("statue_cat", 384, 476), ("statue_cat", 612, 476), ("lamp", 384, 566), ("lamp", 612, 566), ("lamp", 736, 556), ("lamp", 826, 556), ("vsign", 180, 474), ("lamp", 130, 472), ("lamp", 130, 570),
                ("cot_da_to", 340, 380), ("cot_da_to", 600, 300), ("cot_da_to", 340, 660), ("cot_da_to", 660, 760), ("cot_da_to", 1040, 640), ("cot_da_to", 1040, 960), ("cot_da_to", 150, 300), ("cot_da_to", 880, 260), ("cot_da_to", 1280, 560), ("vtent", 150, 640), ("vcamp", 186, 656), ("vchest", 130, 676), ("skull", 700, 460), ("bones", 860, 520), ("bones", 1080, 720), ("stele", 860, 150), ("ruins_cat", 320, 130)])
-    for x, y, r in ((330, 600 - 20, 34), (690, 560 - 160 + 180, 32), (900, 560, 34), (1240, 640, 32), (820, 800, 34), (150, 860, 36), (640, 200, 32), (1060, 330, 32), (300, 300, 32)):
+    for x, y, r in ((330, 600 - 20, 34), (690, 560 - 160 + 180, 32), (900, 560, 34), (1250, 780, 32), (820, 800, 34), (150, 860, 36), (640, 200, 32), (1060, 330, 32), (300, 300, 32)):
         k.bay.append(dict(k="lua", x=x, y=y, r=r))
     k.thu("s/9", (180, 600)); k.thu("s/14", (900, 460), shy=110); k.thu("s/16", (560, 640)); k.dan("n/13", (180, 494), (180, 548)); k.dan("n/7", (190, 690))
     k.tinh_nuoc(); k.tinh_duong(1.1)
     kd = lambda x, y: all(math.hypot(b["x"] - x, b["y"] - y) > b["r"] + 8 for b in k.bay)
+    # đường đông ra Cổ Sa Phế Đô (T35 bước 2); vệt lửa và bãi Đường Lang dời khỏi miệng cổng
+    k.them_loi([(1190, 640), (1360, 640)], 50); k.mo_cho(1275, 640, 66); k.doi_bai("lang_5", 1100, 760); k.cong("dong", 1275, 640, "hs_lau", "tay"); k.dat("lamp", 1282, 586, light=True); k.dat("lamp", 1282, 696, light=True); k.dat("vsign", 1222, 586)
     k.lop_nen(1.7, 0.13); k.manh(["#5e2c26", "#4e2420"], 0.58, "n2", dam=0.6); k.manh(["#3a2a2c", "#473436"], 0.62, "n3", dam=0.5); k.nut("#ff7a2a", 0.004, "n3", k.n1 > 0.62); k.ve_duong(); k.ve_nuoc(8, "dung_nham"); lo_chay(k)
     day_vach(k, ([(560, 90), (590, 130)], 16), ([(900, 330), (1000, 320)], 12), cao=46, dinh=("#7a3a2c", "#8c4836", "#a05a42"), mat=("#2a1416", "#42201e", "#5e2e26", "#7c4030"))
     k.rai([("spike_den", 3), ("boulder_den", 3), ("lava", 3), ("cot_da", 2), ("cot_da_nho", 3), ("spike_cat", 2), ("copper", 1.4), ("snag", 2), ("skull", 1), ("bones", 1.4), ("thorn", 1)], 170, 38, 9, kd)
@@ -479,21 +485,21 @@ def hc_loi():
             "Khu Trúc Cơ Hải Châu: Lôi Minh Hải Nhai, vách biển sét đánh quanh năm, trụ dẫn lôi, chương vương cuộn trong vịnh.",
             far=True, amb=0xACB6D4, vien=["boulder_den", "spike_den", "scholar_bien", "snag"], deco=["gravel", "bones", "gravel"])
     k.spawn = (150, 480)
-    k.cong("tay", 85, 480, "hc_san", "dong")
+    k.cong("tay", 85, 480, "hc_san", "dong"); k.cong("nam", 1130, 1000, "hc_long", "bac")
     k.nuoc(("bien", "n", 150), ("e", 760, 860, 300, 180), ("e", 1420, 520, 160, 420), ("e", 300, 1000, 140, 90), lac=70)
     k.nuoc(("e", 380, 250, 66, 36), ("e", 980, 230, 74, 40), lac=36)
-    k.kho(("e", 760, 640, 150, 70), ("e", 1130, 830, 110, 80))
+    k.kho(("e", 760, 640, 150, 70), ("e", 1130, 830, 110, 80), ("hcn", 1070, 820, 1190, 1060))  # doi đất nam xuống Long Cung Di Chỉ (T35 bước 2)
     k.duong([(0, 480), (240, 484), (460, 500), (700, 490), (920, 470), (1110, 450)], 56); k.duong([(240, 484), (260, 330), (300, 180), (500, 140), (700, 180), (860, 140), (1080, 140), (1160, 280), (1110, 450)], 42); k.duong([(700, 490), (690, 330), (700, 180)], 42)
-    k.duong([(240, 484), (220, 660), (330, 780), (440, 700), (460, 500)], 42); k.duong([(700, 490), (760, 610)], 44); k.duong([(1110, 450), (1080, 620), (1130, 800)], 42)
+    k.duong([(240, 484), (220, 660), (330, 780), (440, 700), (460, 500)], 42); k.duong([(700, 490), (760, 610)], 44); k.duong([(1110, 450), (1080, 620), (1130, 800), (1130, 1060)], 46)
     k.san(760, 640, 104, 52)
     k.bai("vuong", "den", "loi_chuong", 1, 760, 646, 30, 4, "canh", 90, realm=2)
-    k.bai("kinh_1", "den", "loi_kinh", 5, 370, 400, 44, 2, "canh", realm=2); k.bai("kinh_2", "den", "loi_kinh", 5, 580, 260, 46, 2, "dao", realm=2); k.bai("kinh_3", "den", "loi_kinh", 5, 860, 330, 48, 3, "dao", realm=2); k.bai("kinh_4", "den", "loi_kinh", 5, 1130, 820, 44, 3, "canh", realm=2); k.bai("kinh_5", "den", "loi_kinh", 5, 1040, 340, 40, 3, "dao", realm=2)
+    k.bai("kinh_1", "den", "loi_kinh", 5, 370, 400, 44, 2, "canh", realm=2); k.bai("kinh_2", "den", "loi_kinh", 5, 580, 260, 46, 2, "dao", realm=2); k.bai("kinh_3", "den", "loi_kinh", 5, 860, 330, 48, 3, "dao", realm=2); k.bai("kinh_4", "den", "loi_kinh", 5, 1130, 780, 44, 3, "canh", realm=2); k.bai("kinh_5", "den", "loi_kinh", 5, 1040, 340, 40, 3, "dao", realm=2)
     k.bai("lang_1", "da", "trieu_lang", 6, 180, 300, 46, 2, "dao", realm=2); k.bai("lang_2", "da", "trieu_lang", 6, 340, 640, 46, 2, "ngu", realm=2); k.bai("lang_3", "da", "trieu_lang", 6, 1000, 560, 46, 3, "ngu", realm=2)
     k.bai("tru_1", "da", None, 5, 400, 90 + 20, 40, 2, "dao", realm=2); k.bai("tru_2", "da", None, 5, 1190, 170, 44, 3, "dao", realm=2); k.bai("thi", "truc", None, 5, 180, 780, 44, 2, "dao", realm=2)
     for x, y in ((330, 480 - 60), (560, 440), (640, 560), (880, 560), (820, 420), (990, 420), (1200, 460), (420, 580), (760, 250), (560, 330 - 140 + 10), (930, 180), (1150, 700)):
         k.dat("tru_loi", x, y, 9)
     do_dac(k, [("altar", 760, 598), ("column", 676, 600), ("column", 846, 600), ("vsign", 180, 434), ("lamp", 130, 432), ("lamp", 130, 530), ("thut_xam", 160, 610), ("vcamp", 200, 632), ("luoi", 120, 650), ("tlookout", 290, 130), ("xac_thuyen", 1220, 620), ("xac_thuyen_hai", 440, 800), ("stele", 700, 130), ("statue", 640, 150), ("statue", 764, 150),
-               ("skull", 700, 420), ("bones", 560, 560), ("bones", 900, 640), ("grave", 1240, 330), ("grave", 1270, 340), ("vbarrel", 250, 700), ("vchest", 1170, 860)])
+               ("skull", 700, 420), ("bones", 560, 560), ("bones", 900, 640), ("grave", 1240, 330), ("grave", 1270, 340), ("vbarrel", 250, 700), ("vchest", 1190, 850), ("lamp", 1084, 960), ("lamp", 1176, 960), ("vsign", 1176, 920)])
     k.thu("s/14", (500, 440), shy=110); k.thu("s/14", (1080, 720), shy=110); k.thu("s/14", (620, 380), shy=110); k.thu("s/9", (260, 580)); k.dan("n/13", (180, 456), (180, 506)); k.dan("n/15", (210, 596), (230, 560))
     thuyen(k, ("xac_thuyen", 700, 860), ("xac_thuyen_hai", 900, 900, 1), ("thuyen", 560, 940, 1), ("xac_thuyen", 1330, 700, 1))
     k.tinh_nuoc(); k.tinh_duong(1.0)

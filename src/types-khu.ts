@@ -94,6 +94,8 @@ export interface Zone {
   city?: boolean;
   /** khu cảnh giới cao sau thành lớn (T35) */
   far?: boolean;
+  /** khu hiểm: ít quái hơn nhưng con nào cũng Viên mãn, có tinh anh giữ của (T35 bước 2) */
+  hiem?: boolean;
   /** vùng an toàn: quái không vào, không đánh nhau */
   safe?: { x: number; y: number; r: number };
   /** cây đá sinh ở viền khu và cỏ hoa nhỏ rải trong khu; bỏ trống thì theo đại lục (T24) */

@@ -133,6 +133,18 @@ def cot_rong(gay=False):
     return v.vien().anh()
 
 
+def den_troi():
+    """Hoa đăng thả trôi: đài sen giấy, ngọn nến ở giữa."""
+    W, H = 28, 24
+    v = Ve(W, H)
+    c = W / 2
+    for x, y, a, b in ((c - 7, 15, 6, 4.4), (c + 7, 15, 6, 4.4), (c, 17, 8.5, 4.6), (c - 4, 13, 4.4, 4.6), (c + 4, 13, 4.4, 4.6)):
+        m = ((v.xx - x) / a) ** 2 + ((v.yy - y) / b) ** 2 < 1
+        v.to(m, ["#8a2a4a", "#c8506a", "#f08a90", "#ffd0c0"], 0.95 - (v.yy - y + b) / (2.4 * b))
+    v.to(((v.xx - c) / 2.4) ** 2 + ((v.yy - 9) / 5) ** 2 < 1, ["#ff9a3c", "#ffd86a", "#fffbe0"], 1 - np.hypot(v.xx - c, v.yy - 10) / 7)
+    return v.vien((40, 12, 34, 255)).anh()
+
+
 def sprites():
     out = []
 
@@ -143,6 +155,7 @@ def sprites():
     add("cong_trang", cong_trang(), 9)
     add("bi_ngan", bi_ngan(), 4)
     add("bi_ngan_cum", bi_ngan(3, 4), 4)
+    add("den_troi", den_troi(), 5)
     HONG = ("#7a3a5a", "#b8607a", "#f09a8e", "#ffd2a8", "#fffbe8")
     LAM = ("#1e5a6e", "#3a94a0", "#7cd4c8", "#c4f6e0", "#ffffff")
     CAT = ("#a87c48", "#d8b47c", "#f4dca8")

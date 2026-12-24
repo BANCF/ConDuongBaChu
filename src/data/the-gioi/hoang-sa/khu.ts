@@ -10,6 +10,9 @@ import { HS_TRAN } from './hs-tran';
 import { HS_KIM } from './hs-kim';
 import { HS_COT } from './hs-cot';
 import { HS_HIEP } from './hs-hiep';
+import { HS_LAU } from './hs-lau';
+import { HS_KINH } from './hs-kinh';
+import { HS_NGUC } from './hs-nguc';
 
 export const HOANG_SA_ZONES: Record<ZoneId, Zone> = {
   hs_tran: HS_TRAN,
@@ -20,6 +23,9 @@ export const HOANG_SA_ZONES: Record<ZoneId, Zone> = {
   hs_kim: HS_KIM,
   hs_cot: HS_COT,
   hs_hiep: HS_HIEP,
+  hs_lau: HS_LAU,
+  hs_kinh: HS_KINH,
+  hs_nguc: HS_NGUC,
 };
 
 /** Hai bí cảnh: khu riêng, không lưu vị trí bên trong (T28) */

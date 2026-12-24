@@ -10,6 +10,9 @@ import { UN_TRUC } from './un-truc';
 import { UN_THANH } from './un-thanh';
 import { UN_CO } from './un-co';
 import { UN_TU } from './un-tu';
+import { UN_HOA } from './un-hoa';
+import { UN_DO } from './un-do';
+import { UN_MO } from './un-mo';
 
 export const U_NGUYEN_ZONES: Record<ZoneId, Zone> = {
   un_trai: UN_TRAI,
@@ -20,6 +23,9 @@ export const U_NGUYEN_ZONES: Record<ZoneId, Zone> = {
   un_thanh: UN_THANH,
   un_co: UN_CO,
   un_tu: UN_TU,
+  un_hoa: UN_HOA,
+  un_do: UN_DO,
+  un_mo: UN_MO,
 };
 
 /** Hai bí cảnh: khu riêng, không lưu vị trí bên trong (T28) */

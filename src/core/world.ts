@@ -145,6 +145,7 @@ export const zonesOfLand = (c: (typeof CONTINENTS)[number]): ZoneId[] => [
   ...c.side.map((s) => s.id),
   c.city,
   ...c.far,
+  c.hiem,
 ];
 
 export const currentRegion = (): RegionId => (world.zone ? world.zone.region : build.reg);

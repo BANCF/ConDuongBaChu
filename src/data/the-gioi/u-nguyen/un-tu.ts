@@ -14,7 +14,10 @@ export const UN_TU: Zone = {
   w: 1360,
   h: 1060,
   spawn: { x: 150, y: 640 },
-  gates: [{ id: 'tay', x: 85, y: 640, to: 'un_co', at: 'dong' }],
+  gates: [
+    { id: 'tay', x: 85, y: 640, to: 'un_co', at: 'dong' },
+    { id: 'nam', x: 710, y: 1000, to: 'un_hoa', at: 'bac' },
+  ],
   npcs: [],
   folk: [
     { art: 's/15', kind: 'thu', path: [[330, 600]], wait: [2, 5], shy: 90 },
@@ -104,6 +107,7 @@ export const UN_TU: Zone = {
     [21, 710, 960, 980, 950, 1120, 860, 1120, 640, 1000, 640],
     [19, 480, 260, 300, 200, 180, 280, 180, 440],
     [19, 940, 260, 1080, 200, 1130, 320],
+    [25, 710, 960, 710, 1060],
     [100, 660, 440, 760, 440],
     [64, 644, 250, 776, 250],
     [60, 674, 760, 746, 760],
@@ -192,8 +196,9 @@ export const UN_TU: Zone = {
     { f: 'p/grave', x: 1100, y: 960, r: 8, fx: true }, { f: 'p/pine_nho', x: 118, y: 966, r: 8 }, { f: 'p/mushroom', x: 894, y: 970, r: 0, fx: true }, { f: 'p/ginkgo', x: 350, y: 972, r: 11, fx: true },
     { f: 'p/grave', x: 1070, y: 976, r: 8, fx: true }, { f: 'p/grave', x: 1160, y: 976, r: 8, fx: true }, { f: 'p/log', x: 55, y: 980, r: 7, fx: true }, { f: 'p/banyan_nho', x: 1122, y: 982, r: 13 },
     { f: 'p/grave', x: 410, y: 988, r: 8 }, { f: 'p/ginkgo', x: 468, y: 994, r: 11 }, { f: 'p/snag_dam', x: 951, y: 995, r: 8, fx: true }, { f: 'p/bamboo_nho', x: 287, y: 996, r: 7 },
-    { f: 'p/snag_dam', x: 209, y: 997, r: 8, fx: true }, { f: 'p/pine_nho', x: 808, y: 997, r: 8, fx: true }, { f: 'p/snag_dam', x: 530, y: 998, r: 8, fx: true }, { f: 'p/moss', x: 125, y: 1000, r: 5 },
-    { f: 'p/pine_nho', x: 1006, y: 1000, r: 8 }, { f: 'p/ginkgo', x: 71, y: 1008, r: 11 }, { f: 'p/ginkgo', x: 596, y: 1008, r: 11, fx: true }, { f: 'p/moss', x: 1140, y: 1008, r: 5 },
-    { f: 'p/snag_dam', x: 1301, y: 1009, r: 8 }, { f: 'p/pine_nho', x: 895, y: 1010, r: 8 }, { f: 'p/fern', x: 1062, y: 1013, r: 0, fx: true },
+    { f: 'p/vlantern', x: 656, y: 996, r: 4, light: true }, { f: 'p/vlantern', x: 766, y: 996, r: 4, light: true }, { f: 'p/snag_dam', x: 209, y: 997, r: 8, fx: true }, { f: 'p/pine_nho', x: 808, y: 997, r: 8, fx: true },
+    { f: 'p/snag_dam', x: 530, y: 998, r: 8, fx: true }, { f: 'p/moss', x: 125, y: 1000, r: 5 }, { f: 'p/pine_nho', x: 1006, y: 1000, r: 8 }, { f: 'p/ginkgo', x: 71, y: 1008, r: 11 },
+    { f: 'p/ginkgo', x: 596, y: 1008, r: 11, fx: true }, { f: 'p/moss', x: 1140, y: 1008, r: 5 }, { f: 'p/snag_dam', x: 1301, y: 1009, r: 8 }, { f: 'p/pine_nho', x: 895, y: 1010, r: 8 },
+    { f: 'p/fern', x: 1062, y: 1013, r: 0, fx: true },
 ],
 };

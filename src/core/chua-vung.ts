@@ -1,4 +1,4 @@
-// Chúa vùng (T35, docs/42): bốn con đứng cuối tám khu Trúc Cơ. Đòn nào cũng hiện vùng đỏ trước rồi mới tính trúng, như linh thú (docs/40).
+// Chúa vùng (T35, docs/42): mỗi đại lục hai con, cuối khu Trúc Cơ Trung kỳ và cuối khu Hậu kỳ. Đòn nào cũng hiện vùng đỏ trước rồi mới tính trúng, như linh thú (docs/40).
 // Trình tự và số đo ở src/data/chua-vung.ts.
 import { boomFx, burstFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
 import { LORDS, LORD_HIT, type LordKit, type LordMove } from '../data/chua-vung';
@@ -190,6 +190,39 @@ const DO: Record<LordMove, (e: Foe, k: LordKit) => void> = {
             }
           });
         }
+      });
+    }
+  },
+
+  xoay(e, k) {
+    const q = LORD_HIT.xoay;
+    const n = q.nhip + (rage(e) ? 1 : 0);
+    busy(e, (n - 1) * q.cach + q.warn + 0.5);
+    const a0 = angleTo(e, game.p);
+    // lần này xoay thuận thì lần sau xoay ngược
+    const turn = (e.n ?? 0) % 2 ? 1 : -1;
+    const { x, y } = e;
+    for (let j = 0; j < n; j++) {
+      soon(e, j * q.cach, () => {
+        const a = a0 + j * q.goc * turn;
+        const arm = (b: number, from: number, len: number, lead: boolean) => {
+          const ox = x + Math.cos(b) * from;
+          const oy = y + Math.sin(b) * from;
+          warnStrike(e, { kind: 'line', x: ox, y: oy, r: q.half, a: b, len, halfW: q.half }, q.warn, q.dmg, () => {
+            for (let u = Math.max(0, -from) + 34; u < len; u += 52) {
+              burstFx(ox + Math.cos(b) * u, oy + Math.sin(b) * u - 6, 18, k.el);
+            }
+            if (lead) {
+              e.strikeT = 0.3;
+              shakeScreen(4);
+              playSound('slash', 0.8, 0.4);
+            }
+          });
+        };
+        // một vệt xuyên qua thân, hai vệt ngang bắt đầu ngoài thân nên đứng đâu cũng chỉ trúng một lần mỗi nhịp
+        arm(a, -q.len, q.len * 2, true);
+        arm(a + Math.PI / 2, q.trong, q.len - q.trong, false);
+        arm(a - Math.PI / 2, q.trong, q.len - q.trong, false);
       });
     }
   },

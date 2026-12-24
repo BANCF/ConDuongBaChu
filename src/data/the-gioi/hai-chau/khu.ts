@@ -10,6 +10,9 @@ import { HC_VAN } from './hc-van';
 import { HC_THANH } from './hc-thanh';
 import { HC_SAN } from './hc-san';
 import { HC_LOI } from './hc-loi';
+import { HC_LONG } from './hc-long';
+import { HC_MU } from './hc-mu';
+import { HC_UYEN } from './hc-uyen';
 
 export const HAI_CHAU_ZONES: Record<ZoneId, Zone> = {
   hc_thon: HC_THON,
@@ -20,6 +23,9 @@ export const HAI_CHAU_ZONES: Record<ZoneId, Zone> = {
   hc_thanh: HC_THANH,
   hc_san: HC_SAN,
   hc_loi: HC_LOI,
+  hc_long: HC_LONG,
+  hc_mu: HC_MU,
+  hc_uyen: HC_UYEN,
 };
 
 /** Hai bí cảnh: khu riêng, không lưu vị trí bên trong (T28) */
