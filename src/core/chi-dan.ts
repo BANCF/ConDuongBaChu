@@ -12,19 +12,28 @@ import { chuLinhThach } from './gia';
 import { canRefine, danDienCap, expNeed, lenhCount, prog, waitingBreakthrough } from './progress';
 import { defaultSkills, heldWeapon, isCommon, linkCode, linkPaths } from './rules';
 import { build, game } from './state';
+import { chapterDone, mainId, questOf } from './nhiem-vu';
 import { isMeditating } from './thien';
+import { kiepDeny, nextRealmName } from './thien-kiep';
 import { isBookSkill, masteryInfo, skillNeedTier, skillOpen } from './vu-ky';
-import { keeperOf } from './vai-tro';
+import { homeName, keeperOf } from './vai-tro';
 import { currentRegion, world } from './world';
 
 /** Câu chỉ dẫn hiện tại, hoặc null. touch: máy cảm ứng thì nói nút thay cho phím. urgent: đã có dòng theo dõi nhiệm vụ, chỉ nói chuyện gấp. */
 export function guideText(touch: boolean, urgent = false): string | null {
-  if (!game || game.mode != 'world' || !build.wp.length || secretRun()) {
+  if (!game || game.mode != 'world' || !build.wp.length || secretRun() || game.kiep) {
     return null;
   }
   const key = (k: string, btn: string) => (touch ? `bấm ${btn}` : `nhấn ${k}`);
   if (waitingBreakthrough()) {
-    return 'Tu vi Viên mãn đã đầy. Đột phá Trúc Cơ sẽ mở ở bản sau, cứ luyện mạch và công pháp';
+    if (kiepDeny()) {
+      return chapterDone()
+        ? 'Đã tới đỉnh của Việt Long Tinh. Cứ luyện mạch, công pháp và rèn đồ'
+        : `Tu vi đã đầy. Xong nhiệm vụ "${questOf(mainId(6))?.ten ?? ''}" thì Vấn Kiếp Đài mở cổng`;
+    }
+    return world.zone?.kiep
+      ? `Bước vào vòng sáng giữa đài rồi ${key('E', 'nút Ngưng tụ')} để đột phá ${nextRealmName()}`
+      : `Tu vi đã đầy: qua cổng đá Vấn Kiếp Đài ở ${homeName()} để đột phá ${nextRealmName()}`;
   }
   if (!isMeditating() && prog.linhKhi >= danDienCap() && danDienCap() > 0) {
     return `Đan điền đầy: ${key('V', 'ô hoa sen cạnh thanh tu vi')} ngồi thiền để luyện hóa thành tu vi`;

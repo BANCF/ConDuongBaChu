@@ -2,6 +2,7 @@
 import { SEAL_MAX, sealCount } from '../combat/seals';
 import { danDienCap, expNeed, prog } from '../core/progress';
 import { secretStatus } from '../core/bi-canh';
+import { kiepStatus } from '../core/thien-kiep';
 import { wakeAudio } from '../core/audio';
 import { spareHeal } from '../core/dan-duoc';
 import { $ } from '../core/env';
@@ -141,7 +142,7 @@ export function drawHud() {
   }
   // bí cảnh: tên, đợt, giờ còn lại (T28)
   const sb = $('#secretBar') as HTMLElement;
-  const st = game.mode == 'world' ? secretStatus() : null;
+  const st = game.mode == 'world' ? (secretStatus() ?? kiepStatus()) : null;
   sb.hidden = !st;
   if (st) {
     setText(sb, st);

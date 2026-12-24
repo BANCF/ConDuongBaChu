@@ -14,7 +14,10 @@ export const UN_TRAI: Zone = {
   h: 1060,
   safe: { x: 640, y: 530, r: 430 },
   spawn: { x: 640, y: 585 },
-  gates: [{ id: 'dong', x: 1275, y: 530, to: 'un_truc', at: 'tay' }],
+  gates: [
+    { id: 'dong', x: 1275, y: 530, to: 'un_truc', at: 'tay' },
+    { id: 'kiep', x: 602, y: 234, to: 'vk_truc', at: 'ra', need: { kiep: true } },
+  ],
   npcs: [
     { id: 'macba', name: 'Mặc lão bà', role: 'Người giữ đèn', x: 640, y: 452 },
     { id: 'lucthanh', name: 'Lục Thanh', role: 'Thợ săn trẻ', x: 452, y: 492 },
@@ -348,7 +351,7 @@ export const UN_TRAI: Zone = {
     { f: 'p/vfence', x: 874, y: 197, r: 7 }, { f: 'p/vbasket', x: 606, y: 199, r: 4, fx: true }, { f: 'p/tbamboo', x: 548, y: 200, r: 28 }, { f: 'p/bamboo', x: 256, y: 204, r: 9, fx: true },
     { f: 'p/pine_nho', x: 1217, y: 204, r: 8, fx: true }, { f: 'p/pine', x: 190, y: 205, r: 10 }, { f: 'p/thut_reu', x: 800, y: 210, r: 26, fx: true }, { f: 'p/vfence', x: 380, y: 211, r: 7 },
     { f: 'p/vfence', x: 900, y: 211, r: 7 }, { f: 'p/tlookout', x: 958, y: 212, r: 16 }, { f: 'p/snag', x: 1300, y: 215, r: 8, fx: true }, { f: 'p/tlookout', x: 322, y: 218, r: 16 },
-    { f: 'p/bamboo', x: 1062, y: 219, r: 9 }, { f: 'p/bamboo', x: 1022, y: 224, r: 9, fx: true }, { f: 'p/bamboo', x: 269, y: 228, r: 9, fx: true }, { f: 'p/vfence', x: 356, y: 228, r: 7 },
+    { f: 'p/cong_kiep', x: 602, y: 218, r: 0 }, { f: 'p/bamboo', x: 1062, y: 219, r: 9 }, { f: 'p/bamboo', x: 1022, y: 224, r: 9, fx: true }, { f: 'p/bamboo', x: 269, y: 228, r: 9, fx: true }, { f: 'p/vfence', x: 356, y: 228, r: 7 },
     { f: 'p/vfence', x: 924, y: 228, r: 7 }, { f: 'p/moss', x: 1228, y: 231, r: 5 }, { f: 'p/berry', x: 852, y: 235, r: 4, fx: true }, { f: 'p/thut_nau', x: 418, y: 236, r: 26 },
     { f: 'p/bamboo_nho', x: 1068, y: 244, r: 7, fx: true }, { f: 'p/vfence', x: 333, y: 246, r: 7 }, { f: 'p/vfence', x: 947, y: 246, r: 7 }, { f: 'p/pine', x: 1287, y: 246, r: 10, fx: true },
     { f: 'p/bamboo', x: 227, y: 247, r: 9 }, { f: 'p/moss', x: 190, y: 248, r: 5 }, { f: 'p/pine_nho', x: 1020, y: 248, r: 8 }, { f: 'p/tea', x: 480, y: 250, r: 4, fx: true },

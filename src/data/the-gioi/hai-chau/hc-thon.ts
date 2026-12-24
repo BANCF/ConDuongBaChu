@@ -21,7 +21,10 @@ export const HC_THON: Zone = {
     { x0: 300, x1: 400, y: 905, r: 22 },
   ],
   spawn: { x: 640, y: 600 },
-  gates: [{ id: 'dong', x: 1275, y: 500, to: 'hc_van', at: 'tay' }],
+  gates: [
+    { id: 'dong', x: 1275, y: 500, to: 'hc_van', at: 'tay' },
+    { id: 'kiep', x: 354, y: 210, to: 'vk_dao', at: 'ra', need: { kiep: true } },
+  ],
   npcs: [
     { id: 'hailaotu', name: 'Hải Lão Tứ', role: 'Ngư ông già nhất thôn', x: 598, y: 520 },
     { id: 'trieutamnuong', name: 'Triệu Tam Nương', role: 'Chủ tửu quán', x: 770, y: 712 },
@@ -393,7 +396,7 @@ export const HC_THON: Zone = {
     { f: 'p/thut_nau', x: 380, y: 160, r: 26 }, { f: 'p/peach', x: 1298, y: 161, r: 9, fx: true }, { f: 'p/tea', x: 261, y: 162, r: 4 }, { f: 'p/orchid', x: 872, y: 164, r: 0, fx: true },
     { f: 'p/banana', x: 1185, y: 166, r: 6, fx: true }, { f: 'p/tea', x: 1139, y: 169, r: 4, fx: true }, { f: 'p/peach', x: 307, y: 175, r: 9, fx: true }, { f: 'p/thome', x: 1080, y: 176, r: 28, fx: true },
     { f: 'p/peach', x: 430, y: 180, r: 9 }, { f: 'p/thome', x: 540, y: 180, r: 28 }, { f: 'p/thome_do', x: 740, y: 180, r: 28, fx: true }, { f: 'p/willow', x: 1249, y: 189, r: 11, fx: true },
-    { f: 'p/berry', x: 207, y: 190, r: 4 }, { f: 'p/ttemple', x: 960, y: 190, r: 32 }, { f: 'p/orchid', x: 485, y: 199, r: 0, fx: true }, { f: 'p/peach', x: 267, y: 202, r: 9, fx: true },
+    { f: 'p/berry', x: 207, y: 190, r: 4 }, { f: 'p/ttemple', x: 960, y: 190, r: 32 }, { f: 'p/cong_kiep', x: 354, y: 194, r: 0 }, { f: 'p/orchid', x: 485, y: 199, r: 0, fx: true }, { f: 'p/peach', x: 267, y: 202, r: 9, fx: true },
     { f: 'p/berry', x: 383, y: 205, r: 4 }, { f: 'p/berry', x: 1175, y: 205, r: 4, fx: true }, { f: 'p/thall', x: 640, y: 206, r: 34 }, { f: 'p/tripod', x: 1004, y: 214, r: 11, fx: true },
     { f: 'p/thome_nau', x: 830, y: 220, r: 28, fx: true }, { f: 'p/tripod', x: 916, y: 220, r: 11, fx: true }, { f: 'p/vbarrel', x: 758, y: 223, r: 5, fx: true }, { f: 'p/reed', x: 109, y: 228, r: 0 },
     { f: 'p/orchid', x: 529, y: 228, r: 0, fx: true }, { f: 'p/banana', x: 1054, y: 228, r: 6 }, { f: 'p/peach', x: 1289, y: 235, r: 9, fx: true }, { f: 'p/tlibrary', x: 454, y: 236, r: 32 },

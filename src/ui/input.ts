@@ -14,6 +14,7 @@ import { initTalk, isTalkOpen, talkKey } from './hop-thoai';
 import { closeMenuList, initMenuBar, isMenuListOpen } from './menu-bar';
 import { closeBook, initBook, isBookOpen, toggleBook, type PageId } from './sach';
 import { togglePause } from './screens';
+import { isKiepOpen } from './thien-kiep';
 import { isSmithOpen, talkAction, tapSmith } from './tho-ren';
 import { closeSignpost, findSignpostAt, isSignpostOpen, openSignpost } from './signpost';
 
@@ -85,7 +86,7 @@ export function initInput() {
     if (!game || game.mode == 'menu') {
       return;
     }
-    if (isSmithOpen()) {
+    if (isSmithOpen() || isKiepOpen()) {
       return;
     }
     if (running && isTalkOpen()) {

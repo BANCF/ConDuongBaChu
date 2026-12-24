@@ -17,6 +17,7 @@ import { drawShot } from './shots';
 import { drawTerrain } from './dia-hinh';
 import { drawQuestGround } from './nhiem-vu';
 import { drawFog } from './suong';
+import { drawKiep } from './thien-kiep';
 import { drawText } from './text';
 import {
   DEPTH_TOP,
@@ -238,7 +239,9 @@ export function drawFrame() {
   };
 
   // nước lấp lánh, dung nham sáng
-  for (let i = 0; i < world.sp.length; i++) {
+  // Vấn Kiếp Đài nằm trên mây, không có mặt nước
+  const onCloud = game.mode === 'world' && !!world.zone?.kiep;
+  for (let i = onCloud ? world.sp.length : 0; i < world.sp.length; i++) {
     const [a, b, ph, w] = world.sp[i];
     const q = Math.sin(RT * 1.6 + ph * 7);
     if (q > 0.2 && a > X - 9 && a < X + viewW && b > Y && b < Y + viewH) {
@@ -344,6 +347,7 @@ export function drawFrame() {
 
   drawTerrain(see, RT, reducedMotion);
   drawQuestGround(see, RT);
+  drawKiep(see, RT, dtFrame);
 
   // Vẽ cảnh vật trong khung và gom ứng viên đèn động để lấy tối đa 22 cái gần khung nhất
   let candCount = 0;
@@ -548,7 +552,7 @@ export function drawFrame() {
   }
   // không khí của vùng (tắt tuyết rơi khi máy bật "giảm chuyển động" theo docs/30; Bạch Hổ Nhai gió tuyết mạnh hơn hẳn)
   const nhaiStorm = game.mode === 'world' && world.zone?.id === 'bt_nhai';
-  const n = reducedMotion ? 0 : darkZone ? (world.zone?.vien ? 34 : 18) : nhaiStorm ? 128 : r.pk == 'snow' ? 70 : 40;
+  const n = reducedMotion || onCloud ? 0 : darkZone ? (world.zone?.vien ? 34 : 18) : nhaiStorm ? 128 : r.pk == 'snow' ? 70 : 40;
   for (let i = 0; i < n; i++) {
     const z = 1 + (i % 3);
     const kk = i * 97.3;
@@ -583,7 +587,7 @@ export function drawFrame() {
     }
     drawSprite('px', (x + X - PAD_X) / UNIT, (y + Y - PAD_Y) / UNIT, SNOW_OPT);
   }
-  if (!reducedMotion && r.pk != 'ember' && r.pk != 'snow') {
+  if (!reducedMotion && !onCloud && r.pk != 'ember' && r.pk != 'snow') {
     const c = r.pk == 'leaf' ? 0xf4ffc0 : 0xffd9b8;
     for (let i = 0; i < 5; i++) {
       const b = ((((i * 150 + RT * 5 - X * 0.35) % (viewW + 260)) + viewW + 260) % (viewW + 260)) - 130;
@@ -614,7 +618,7 @@ export function drawFrame() {
     }
   }
   drawFog(RT);
-  if (r.pk == 'ember') {
+  if (r.pk == 'ember' && !onCloud) {
     drawSprite('glow', (X + viewW / 2 - PAD_X) / UNIT, (Y + viewH - PAD_Y) / UNIT, {
       sx: viewW / 90,
       sy: 1.3,

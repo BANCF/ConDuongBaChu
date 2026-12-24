@@ -200,6 +200,8 @@ def un_trai():
     k.rai_noi(["lily", "lotus"], 18)
     k.lop_nen(); k.manh(["#3f5a3c", "#4a6844"], 0.62, "n2", dam=0.6); k.ve_duong(); k.ve_nuoc(6); ve_tran(k)
     k.ve_cau(); k.co(6400, 2200); la_truc(k, 900); k.bong_cay(["#6f7a3c", "#8a7a3e", "#4d6a3c"]); quang_den(k); k.vien_toi(0.4)
+    # cổng lên Vấn Kiếp Đài (T03): thêm sau cùng để không xê dịch vật đã rải
+    k.cong("kiep", 602, 234, "vk_truc", "ra", need=dict(kiep=True)); k.dat("cong_kiep", 602, 218, r=0)
     return k
 
 

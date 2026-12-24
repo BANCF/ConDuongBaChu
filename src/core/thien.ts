@@ -14,6 +14,7 @@ import { secretBusy } from './bi-canh';
 import { absorbLinhKhi, canRefine, danDienCap, prog, refineOnce, waitingBreakthrough } from './progress';
 import { refreshHeroStats } from './rules';
 import { build, game } from './state';
+import { kiepRunning } from './thien-kiep';
 import { world } from './world';
 import { realmName } from './char-sheet';
 
@@ -58,6 +59,9 @@ export function whyCannotMeditate(): string | null {
   }
   if (game.travel?.fade || game.travel?.loading) {
     return 'Đang đi qua cổng';
+  }
+  if (game.kiep) {
+    return kiepRunning() ? 'Sét đang giáng, ngồi xuống là chết' : 'Thiên Kiếp vừa tan, xuống núi rồi hãy ngồi';
   }
   if (secretBusy()) {
     return 'Trong bí cảnh còn quái, chưa ngồi thiền được';

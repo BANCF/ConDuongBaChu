@@ -101,6 +101,9 @@ export function castSlot(i: number) {
       `chưa lĩnh ngộ: cần ${needsBook(k) && !prog.books.includes(k) ? 'sách ở Tàng Kinh Các' : MASTERY_TIERS[skillNeedTier(k) - 1].n}`,
     );
   }
+  if (k == 'yeu' && game.kiep) {
+    return say('Thiên Kiếp không nhận hóa hình');
+  }
   if (w != 'tay' && k.endsWith('_h') && sealCount(w) < 3) {
     return say('cần 3 ' + SEAL_INFO[w].n.toLowerCase());
   }

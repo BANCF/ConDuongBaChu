@@ -9,6 +9,7 @@ const GATE_DIR_LABEL: Record<string, string> = {
   tay: 'Cổng Tây',
   nam: 'Cổng Nam',
   bac: 'Cổng Bắc',
+  kiep: 'Đường lên núi',
 };
 
 let boxEl: HTMLElement | null = null;

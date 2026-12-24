@@ -314,6 +314,71 @@ def luoi():
     return v.vien().anh()
 
 
+DA_LAM = ["#20253a", "#343b56", "#4d5674", "#6b7594", "#929cba", "#bcc6de"]
+SET_TIM = ["#4a2fa0", "#7a5ae0", "#a893ff", "#e2dcff"]
+
+
+def cong_kiep():
+    """Bài phường đá lên Vấn Kiếp Đài: hai trụ vươn quá xà, khắc sấm văn, đĩa ngọc hình tia sét treo giữa."""
+    W, H = 92, 112
+    v = Ve(W, H)
+    # hai xà thẳng gác giữa hai trụ, xà trên có mái ngói nhỏ
+    for y0, y1, w in ((30, 37, 39), (44, 49, 30)):
+        m = (np.abs(v.xx - 46) < w) & (v.yy >= y0) & (v.yy < y1)
+        v.to(m, DA_LAM, 0.86 - (v.yy - y0) / (y1 - y0) * 0.55 + (v.n - 0.5) * 0.24)
+    k = np.abs(v.xx - 46) / 30
+    yy = v.yy - (22 + 7 * k**2 - 5 * np.clip(k - 0.8, 0, 1) * 5 * (k < 1.05))
+    m = (yy >= 0) & (v.yy < 30) & (k < 1)
+    v.to(m, ["#1d2a4a", "#2c4270", "#41609a", "#6186c0"], 0.8 - (np.mod(v.xx, 5) < 1.4) * 0.5 - yy / 14)
+    v.to((np.abs(v.xx - 46) < 3.4) & (v.yy >= 15) & (v.yy < 24), SET_TIM, 1.0 - (v.yy - 15) / 14)
+    # các thanh đứng giữa hai xà
+    for x in (28, 37, 55, 64):
+        v.to((np.abs(v.xx - x) < 1.6) & (v.yy >= 37) & (v.yy < 44), DA_LAM, np.full((H, W), 0.5))
+    for x0 in (15, 77):
+        g = 1 if x0 < 46 else -1
+        # bệ ba tầng
+        for y0, y1, w in ((102, 110, 13), (96, 103, 11.4), (90, 97, 9.8)):
+            m = (np.abs(v.xx - x0) < w) & (v.yy >= y0) & (v.yy < y1)
+            v.to(m, DA_LAM, 0.72 - (v.yy - y0) / (y1 - y0) * 0.42 - (v.xx - x0) / w * 0.16 + (v.n - 0.5) * 0.3)
+        # thân trụ, có đai đá
+        m = (np.abs(v.xx - x0) < 7.4) & (v.yy >= 14) & (v.yy < 91)
+        u = (v.xx - x0) / 7.4
+        v.to(m, DA_LAM, 0.62 - u * 0.36 + (v.n - 0.5) * 0.36 - (np.abs(np.mod(v.yy, 15) - 7.5) > 6.9) * 0.3)
+        # đầu trụ: mũ mây và một búp đá
+        for y0, y1, w in ((10, 15, 9.6), (6, 11, 6.2)):
+            m = (np.abs(v.xx - x0) < w) & (v.yy >= y0) & (v.yy < y1)
+            v.to(m, DA_LAM, 0.95 - (v.yy - y0) / (y1 - y0) * 0.5)
+        v.to(np.hypot((v.xx - x0) / 3.6, (v.yy - 4) / 4) < 1, DA_LAM, 0.98 - v.yy / 12)
+        # sấm văn sáng tím chạy dọc trụ
+        for y in range(50, 88, 12):
+            for a, b, c, d in ((-3, 0, 2, 3), (2, 3, -2, 6), (-2, 6, 3, 9)):
+                v.to(v.net(x0 + a * g, y + b, x0 + c * g, y + d, 0.8), SET_TIM, np.full((H, W), 0.8))
+    # đĩa ngọc treo dưới xà
+    v.to(v.net(46, 49, 46, 54, 0.9), DA_LAM, np.full((H, W), 0.8))
+    r = np.hypot(v.xx - 46, v.yy - 64)
+    v.to(r < 11, ["#1d1c44", "#2f2a6e", "#46409a"], 0.8 - (v.yy - 56) / 22)
+    v.to((r < 11.4) & (r > 9.2), DA_LAM, 0.85 - (v.yy - 54) / 26)
+    v.to(v.da_giac([(48, 55), (41, 65), (45.4, 65), (43, 73.5), (51, 62.6), (46.6, 62.6)]), SET_TIM, 1.05 - (v.yy - 55) / 40)
+    return v.vien().anh()
+
+
+def tru_loi():
+    """Trụ dẫn lôi quanh mặt đài: cột đá thấp đội một viên lôi thạch."""
+    W, H = 30, 62
+    v = Ve(W, H)
+    for y0, y1, w in ((54, 61, 11), (48, 55, 9)):
+        m = (np.abs(v.xx - 15) < w) & (v.yy >= y0) & (v.yy < y1)
+        v.to(m, DA_LAM, 0.74 - (v.yy - y0) / (y1 - y0) * 0.45 - (v.xx - 15) / w * 0.16)
+    m = (np.abs(v.xx - 15) < 5.6) & (v.yy >= 26) & (v.yy < 49)
+    v.to(m, DA_LAM, 0.64 - (v.xx - 15) / 5.6 * 0.34 + (v.n - 0.5) * 0.3)
+    m = (np.abs(v.xx - 15) < 8.4) & (v.yy >= 21) & (v.yy < 27)
+    v.to(m, DA_LAM, 0.92 - (v.yy - 21) / 7)
+    m = v.da_giac([(15, 2), (20.5, 11), (18.6, 21), (11.4, 21), (9.5, 11)])
+    v.to(m, SET_TIM, 0.95 - (v.xx - 11) / 12 - (v.yy - 8) / 40)
+    v.to(m & (np.abs(v.xx - 14 + (v.yy - 12) * 0.12) < 0.9), SET_TIM, np.full((H, W), 1.0))
+    return v.vien().anh()
+
+
 def sprites(L, hue_region, scale_pixel):
     out = []
 
@@ -364,6 +429,9 @@ def sprites(L, hue_region, scale_pixel):
     add("boulder_den", nhuom(L("mountain/boulder.png"), "#3c3640", 0.8, 0.8))
     add("spike_den", nhuom(L("mountain/spike.png"), "#443a44", 0.8, 0.8))
     add("scholar_bien", nhuom(L("mountain/scholar.png"), "#6f94a4", 0.4))
+    # Vấn Kiếp Đài (T03)
+    add("cong_kiep", cong_kiep(), 6)
+    add("tru_loi", tru_loi(), 5)
     return out
 
 

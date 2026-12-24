@@ -1,4 +1,5 @@
 // Phím E và nút Nói chuyện: có việc thì mở hộp thoại (T07), thợ rèn tặng món vũ khí đầu tiên (bảng chọn, đánh thử),
+// giữa Vấn Kiếp Đài thì ngưng tụ (T03),
 // người giữ chỗ hết chuyện thì mở Lò rèn, Tàng Kinh Các (T31), Đa Bảo Các (T32), đại lục nào cũng có (T24).
 import { guideText } from '../core/chi-dan';
 import { playSound } from '../core/audio';
@@ -24,6 +25,7 @@ import { openConfirmDialog } from './dialog';
 import { setText } from './hud';
 import { makeIcon } from './icons';
 import { closeBook, isBookOpen, openBook, type PageId } from './sach';
+import { canCondense, openCondense } from './thien-kiep';
 import { hasTrack } from './viec-hud';
 
 export interface SmithCallbacks {
@@ -160,6 +162,10 @@ export function talkAction(): boolean {
   if (canTravel()) {
     return openWorldMap();
   }
+  if (canCondense() && !isBookOpen() && !isBigMapOpen()) {
+    openCondense();
+    return true;
+  }
   return false;
 }
 
@@ -202,7 +208,9 @@ export function drawSmith() {
           : 'Nói chuyện'
       : canTravel()
         ? 'Truyền tống'
-        : '';
+        : canCondense() && !isBookOpen()
+          ? 'Ngưng tụ'
+          : '';
   btn.hidden = !label;
   if (label) {
     setText(btn, document.body.classList.contains('touch') ? label : `${label} (E)`);

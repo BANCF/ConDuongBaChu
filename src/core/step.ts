@@ -19,6 +19,7 @@ import { passiveSpeed } from './noi-tai';
 import { stepPacks } from './packs';
 import { terrainSpeed } from './bay';
 import { stepSecret } from './bi-canh';
+import { stepKiep } from './thien-kiep';
 import { autoAim, game } from './state';
 import { collide, walkTo, world } from './world';
 import { WAVES } from '../data/foes';
@@ -406,6 +407,7 @@ export function stepGame(dt: number) {
   } else if (game.mode == 'world') {
     stepPacks(dt);
     stepSecret(dt);
+    stepKiep(dt);
     stepDan(dt);
     stepPowers();
     stepQuests(dt);

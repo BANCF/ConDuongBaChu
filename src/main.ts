@@ -32,6 +32,7 @@ import './styles/main.css';
 import './styles/sach.css';
 import './styles/the-gioi.css';
 import './styles/nhiem-vu.css';
+import './styles/thien-kiep.css';
 import { makeKillTally } from './core/kill-tally';
 import { defaultProgress, prog, setProgress } from './core/progress';
 import { grantStarterArt } from './core/cong-phap';
@@ -56,6 +57,7 @@ import { setCharRecordSource, syncWho } from './ui/trang-nhan-vat';
 import { drawThienButton } from './ui/thien-nut';
 import { closeSignpost, initSignpost } from './ui/signpost';
 import { drawSmith, initSmith, resetSmith } from './ui/tho-ren';
+import { drawKiepPanel, initKiep } from './ui/thien-kiep';
 import { drawTrack } from './ui/viec-hud';
 
 let accumulator = 0;
@@ -307,6 +309,7 @@ function onFrame(dt: number) {
   drawBigMap();
   drawTrack();
   drawSmith();
+  drawKiepPanel();
   drawTalk();
   drawBook();
   drawThienButton();
@@ -565,6 +568,7 @@ async function start() {
     checkName: (raw) => checkName(raw, makingSlot === null ? [] : takenNames(makingSlot)),
     onCreate: createCharacter,
   });
+  initKiep();
   initSmith({
     onTake: (w) => {
       setBuild({ ...build, wp: [w] });

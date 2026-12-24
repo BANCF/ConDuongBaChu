@@ -139,6 +139,8 @@ def hs_tran():
     X = np.array([hx(c) for c in ("#6f8a48", "#7f9a50", "#8fa858")])
     k.a[m] = X[np.clip((k.n3 * 3 + k.bay4 * 0.5).astype(int), 0, 2)][m]
     k.ve_duong(); k.ve_nuoc(6); vet_banh(k, truc); ve_tran(k); k.co(2600, 1500); k.bong_cay(["#b8a050", "#8a9a4c"], 0.26); quang_lua(k, 0.2); k.vien_toi(0.26)
+    # cổng lên Vấn Kiếp Đài (T03): thêm sau cùng để không xê dịch vật đã rải
+    k.cong("kiep", 437, 728, "vk_viem", "ra", need=dict(kiep=True)); k.dat("cong_kiep", 437, 712, r=0)
     return k
 
 

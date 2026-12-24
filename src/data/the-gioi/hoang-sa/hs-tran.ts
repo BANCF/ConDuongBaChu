@@ -13,7 +13,10 @@ export const HS_TRAN: Zone = {
   h: 1060,
   safe: { x: 640, y: 530, r: 430 },
   spawn: { x: 640, y: 668 },
-  gates: [{ id: 'dong', x: 1275, y: 530, to: 'hs_coc', at: 'tay' }],
+  gates: [
+    { id: 'dong', x: 1275, y: 530, to: 'hs_coc', at: 'tay' },
+    { id: 'kiep', x: 437, y: 728, to: 'vk_viem', at: 'ra', need: { kiep: true } },
+  ],
   npcs: [
     { id: 'sathuaan', name: 'Sa Thừa Ân', role: 'Quan trấn của Bạch Sa Hoàng Triều', x: 610, y: 286 },
     { id: 'dolaocan', name: 'Đỗ Lão Căn', role: 'Người đào giếng', x: 546, y: 676 },
@@ -389,7 +392,7 @@ export const HS_TRAN: Zone = {
     { f: 'p/lamp', x: 720, y: 668, r: 7, fx: true }, { f: 'p/tteahouse_cat', x: 268, y: 676, r: 30 }, { f: 'p/vlantern', x: 820, y: 680, r: 4, fx: true, light: true }, { f: 'p/thorn', x: 1248, y: 683, r: 4 },
     { f: 'p/cairn_cat', x: 1150, y: 688, r: 7 }, { f: 'p/vlantern', x: 900, y: 690, r: 4, fx: true, light: true }, { f: 'p/thut_nau', x: 176, y: 700, r: 26 }, { f: 'p/vtable', x: 214, y: 700, r: 7 },
     { f: 'p/dua', x: 960, y: 700, r: 6, fx: true }, { f: 'p/thorn', x: 1030, y: 700, r: 4, fx: true }, { f: 'p/thorn', x: 1089, y: 706, r: 4 }, { f: 'p/vbench', x: 236, y: 712, r: 6 },
-    { f: 'p/xuong_rong', x: 375, y: 713, r: 6 }, { f: 'p/tawning', x: 852, y: 716, r: 16 }, { f: 'p/vwine', x: 286, y: 717, r: 4, fx: true }, { f: 'p/cot_da_nho', x: 118, y: 726, r: 12, fx: true },
+    { f: 'p/cong_kiep', x: 437, y: 712, r: 0 }, { f: 'p/xuong_rong', x: 375, y: 713, r: 6 }, { f: 'p/tawning', x: 852, y: 716, r: 16 }, { f: 'p/vwine', x: 286, y: 717, r: 4, fx: true }, { f: 'p/cot_da_nho', x: 118, y: 726, r: 12, fx: true },
     { f: 'p/thorn', x: 1278, y: 738, r: 4, fx: true }, { f: 'p/dua', x: 330, y: 740, r: 6, fx: true }, { f: 'p/lamp', x: 560, y: 740, r: 7 }, { f: 'p/lamp', x: 720, y: 740, r: 7, fx: true },
     { f: 'p/tstable', x: 1012, y: 742, r: 30, fx: true }, { f: 'p/xuong_rong', x: 50, y: 746, r: 6 }, { f: 'p/bones', x: 1218, y: 748, r: 0 }, { f: 'p/vbasket', x: 874, y: 750, r: 4, fx: true },
     { f: 'p/tfish', x: 760, y: 760, r: 16 }, { f: 'p/bones', x: 166, y: 767, r: 0, fx: true }, { f: 'p/dua', x: 812, y: 768, r: 6 }, { f: 'p/lamp', x: 600, y: 770, r: 7 },

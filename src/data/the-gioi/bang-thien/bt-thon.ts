@@ -10,7 +10,10 @@ export const BT_THON: Zone = {
   tran: { x: 520, y: 510 },
   safe: { x: 640, y: 530, r: 430 },
   spawn: { x: 640, y: 555 },
-  gates: [{ id: 'dong', x: 1275, y: 530, to: 'bt_nguyen', at: 'tay' }],
+  gates: [
+    { id: 'dong', x: 1275, y: 530, to: 'bt_nguyen', at: 'tay' },
+    { id: 'kiep', x: 1040, y: 840, to: 'vk_tuyet', at: 'ra', need: { kiep: true } },
+  ],
   npcs: [
     { id: 'hanbatung', name: 'Hàn Bá Tùng', role: 'Trưởng thôn', x: 608, y: 468 },
     { id: 'thachdainguu', name: 'Thạch Đại Ngưu', role: 'Thợ rèn', x: 800, y: 414 },
@@ -418,6 +421,8 @@ export const BT_THON: Zone = {
     { id: 'ben_bang', x: 520, y: 825, r: 42 },
   ],
   props: [
+    // cổng đá lên Vấn Kiếp Đài (T03)
+    { f: 'p/cong_kiep', x: 1040, y: 824, r: 0 },
     { f: 'p/thall', x: 640, y: 318, r: 30 },
     { f: 'p/tsmith', x: 815, y: 388, r: 30 },
     { f: 'p/tteahouse', x: 465, y: 388, r: 30 },

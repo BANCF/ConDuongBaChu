@@ -106,6 +106,12 @@ function play(reg: RegionId, org: OriginId, path: PathId[], w: WeaponId, n: numb
 
   const walk = (to: Point) => {
     const p = game.p;
+    // vừa qua cổng mà muốn quay lại ngay: bước ra khỏi vòng cổng đã, như người chơi phải làm
+    const lock = world.zone!.gates.find((q) => q.id == game.travel?.lockGateId);
+    if (lock && dist(to, lock) < 30) {
+      go(world.zone!.w / 2 - p.x, world.zone!.h / 2 - p.y);
+      return;
+    }
     if (!pathTo || dist(pathTo, to) > 20 || i > pathT) {
       path_ = findPath(p, to);
       pathTo = { x: to.x, y: to.y };

@@ -4,6 +4,7 @@ import { BANG_THIEN_SECRET_ZONES, BANG_THIEN_SIDE_ZONE_IDS, BANG_THIEN_ZONES, BA
 import { HAI_CHAU_ZONES } from './hai-chau/khu';
 import { HOANG_SA_ZONES } from './hoang-sa/khu';
 import { U_NGUYEN_ZONES } from './u-nguyen/khu';
+import { KIEP_ZONES } from './van-kiep';
 
 export interface Continent {
   region: RegionId;
@@ -22,7 +23,8 @@ export interface Continent {
 /** Mọi khu đi lại được, trừ bí cảnh */
 export const ZONES: Record<ZoneId, Zone> = { ...BANG_THIEN_ZONES, ...U_NGUYEN_ZONES, ...HOANG_SA_ZONES, ...HAI_CHAU_ZONES };
 
-export const SECRET_ZONES: Record<ZoneId, Zone> = { ...BANG_THIEN_SECRET_ZONES };
+/** Bí cảnh và Vấn Kiếp Đài: khu riêng, không lưu vị trí bên trong */
+export const SECRET_ZONES: Record<ZoneId, Zone> = { ...BANG_THIEN_SECRET_ZONES, ...KIEP_ZONES };
 
 /** Đại lục đã dựng xong. Thứ tự này cũng là thứ tự ở thẻ Thế giới */
 export const CONTINENTS: Continent[] = [

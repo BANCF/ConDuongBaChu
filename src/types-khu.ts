@@ -9,6 +9,8 @@ export type ZoneId = string;
 export type Need = {
   /** cần 1 Bí cảnh lệnh của vùng này, bước vào thì mất (T28) */
   lenh?: RegionId;
+  /** đã Viên mãn đầy tu vi và xong chương đầu, tức là đột phá được (T03) */
+  kiep?: boolean;
   quest?: string;
   done?: string;
   realm?: [number, number];
@@ -78,6 +80,8 @@ export interface Zone {
   fog?: number;
   /** bí cảnh: khu riêng có giờ đếm, đợt quái, rương (T28) */
   instance?: boolean;
+  /** Vấn Kiếp Đài: nơi đột phá đại cảnh giới (T03) */
+  kiep?: boolean;
   /** khu phụ (T24): nhãn cổng dẫn tới khu này nhường chỗ trên bản đồ nhỏ như Bí Cảnh Môn */
   side?: boolean;
   /** vùng an toàn: quái không vào, không đánh nhau */

@@ -42,7 +42,7 @@ export function drawText() {
       const inSecret = !!world.zone.instance;
       const x = (toPxX(g.x) - cam.sx) * zoom;
       const y = (toPxY(g.y + (inSecret ? 22 : -26)) - cam.sy) * zoom;
-      const label = inSecret ? 'Cửa ra (bỏ cuộc)' : `→ ${dest.name}`;
+      const label = world.zone.kiep ? 'Xuống núi' : inSecret ? 'Cửa ra (bỏ cuộc)' : `→ ${dest.name}`;
       textCtx.globalAlpha = 0.92;
       textCtx.strokeText(label, x, y);
       textCtx.fillStyle = '#dff7ff';

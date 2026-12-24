@@ -11,6 +11,7 @@ import { spawnFoe } from './foes';
 import { TAU, clamp, dist, rand } from './math';
 import { inSpan, initPickups, isActive, isDone, potionCap, questOf } from './nhiem-vu';
 import { build, game } from './state';
+import { kiepDeny, kiepRunning } from './thien-kiep';
 import { TRAN_SAFE_R, stepTran } from './truyen-tong';
 import { buildMap, continentOf, currentRegion, getZone, mapObstacles, world } from './world';
 
@@ -98,6 +99,12 @@ export function checkGateNeed(need?: Need): string | null {
     const curS = prog.stage;
     if (curR < reqR || (curR === reqR && curS < reqS)) {
       return `Cần đạt ${realmName(build.path[0], reqR, reqS)} để qua cổng này.`;
+    }
+  }
+  if (need.kiep) {
+    const why = kiepDeny();
+    if (why) {
+      return why;
     }
   }
   if (need.lenh && (prog.lenh[need.lenh] ?? 0) < 1) {
@@ -452,7 +459,7 @@ export function respawnAtVillage(): void {
   const land = continentOf(currentRegion());
   const to = out ? out.to : land.home;
   const at = out ? out.at : null;
-  const sub = out ? 'Bị đẩy ra khỏi bí cảnh' : land.wake;
+  const sub = !out ? land.wake : world.zone?.kiep ? 'Thiên Kiếp đánh bật xuống núi' : 'Bị đẩy ra khỏi bí cảnh';
   game.travel = {
     gateId: null,
     standT: 0,
@@ -523,7 +530,8 @@ export function stepPacks(dt: number): void {
     }
   }
   if (insideGate && insideGate.id !== tr.lockGateId && !tr.fade) {
-    const blockMsg = checkGateNeed(insideGate.need);
+    // sét đang giáng thì cổng xuống núi đóng lại (T03)
+    const blockMsg = kiepRunning() ? 'Thiên Kiếp chưa tan, không ai được xuống núi.' : checkGateNeed(insideGate.need);
     if (blockMsg) {
       tr.gateId = null;
       tr.standT = 0;

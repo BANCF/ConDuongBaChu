@@ -12,7 +12,7 @@ import { defaultProgress, prog, setProgress } from '../../../src/core/progress';
 import { game } from '../../../src/core/state';
 import { TRAN_R, TRAN_SAFE_R, nearTran, travelCost, travelDeny, travelTo } from '../../../src/core/truyen-tong';
 import { homeName, keeperOf } from '../../../src/core/vai-tro';
-import { buildMap, mapObstacles, world } from '../../../src/core/world';
+import { buildMap, getZone, mapObstacles, world } from '../../../src/core/world';
 import { BEASTS, BEAST_PHASE } from '../../../src/data/linh-thu';
 import { CROSS_COST } from '../../../src/data/gia';
 import { QUAI } from '../../../src/data/quai';
@@ -114,8 +114,10 @@ describe('bản đồ các đại lục mới', () => {
       while (st.length) {
         const z = ZONES[st.pop()!];
         for (const g of z.gates) {
-          const back = ZONES[g.to]?.gates.find((q) => q.id === g.at);
+          const back = getZone(g.to)?.gates.find((q) => q.id === g.at);
           expect(back, `${z.id}.${g.id}`).toMatchObject({ to: z.id, at: g.id });
+          // Vấn Kiếp Đài (T03) là khu riêng ngoài bảng khu của đại lục
+          if (getZone(g.to)!.instance) continue;
           if (!seen.has(g.to)) {
             seen.add(g.to);
             st.push(g.to);

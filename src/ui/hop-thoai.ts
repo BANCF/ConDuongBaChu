@@ -10,6 +10,7 @@ import { closeBook, isBookOpen } from './sach';
 import { art, esc } from './sach-mon';
 import { installBookArt } from './sach-ve';
 import { closeSignpost, isSignpostOpen } from './signpost';
+import { isKiepOpen } from './thien-kiep';
 import { isSmithOpen } from './tho-ren';
 import { rewardHtml } from './trang-nhiem-vu';
 
@@ -80,7 +81,7 @@ export function drawTalk() {
     return;
   }
   // đang mở sách, bản đồ, bảng thợ rèn thì các cảnh đang xếp hàng chờ
-  game.banTay = isBookOpen() || isBigMapOpen() || isSmithOpen();
+  game.banTay = isBookOpen() || isBigMapOpen() || isSmithOpen() || isKiepOpen() || !!game.kiep;
   const t = game.talk;
   const b = box();
   document.body.classList.toggle('noi', !!t);

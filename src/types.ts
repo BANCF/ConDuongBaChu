@@ -1,7 +1,9 @@
 // Từ điển kiểu dữ liệu của game. Tên trường ngắn trong vòng lặp nóng được giải nghĩa ở đây.
 import type { Pack, TerrainTrap, Zone, ZoneId } from './types-khu';
+import type { KiepRun } from './types-kiep';
 import type { Cau, QuestPickup, TalkState } from './types-nv';
 
+export * from './types-kiep';
 export * from './types-khu';
 export * from './types-nv';
 
@@ -512,6 +514,8 @@ export interface GameState {
   icePillars?: IcePillar[];
   /** vùng đỏ báo trước của Bạch Hổ đang hiện trên mặt đất */
   dangerZones?: DangerZone[];
+  /** trận Thiên Kiếp đang diễn ra ở Vấn Kiếp Đài (T03) */
+  kiep?: KiepRun | null;
   [k: string]: any;
 }
 

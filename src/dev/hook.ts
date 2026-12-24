@@ -22,6 +22,7 @@ import { SKILLS } from '../data/skills';
 import { build, game, setRunning, startMode } from '../core/state';
 import { stepGame } from '../core/step';
 import { isMeditating, startThien, stopThien } from '../core/thien';
+import { condense, kiepDeny, kiepRate, startKiep } from '../core/thien-kiep';
 import { world } from '../core/world';
 import { getFolkLivePositions } from '../render/dan-lang';
 import {
@@ -85,6 +86,10 @@ export function expose() {
         : null;
     },
     addLinhKhi,
+    condense,
+    kiepDeny,
+    kiepRate,
+    startKiep,
     isMeditating,
     startThien,
     stopThien,

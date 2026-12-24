@@ -170,6 +170,8 @@ def hc_thon():
     k.lop_nen(1.4, 0.10); k.manh(["#86ae66", "#7ca35e"], 0.62, "n2", dam=0.6)
     k.ve_duong(); k.ve_nuoc(74, "bien"); buoc_cau(k); k.ve_cau(); ve_tran(k); ngan_cat(k)
     k.co(3600, 2600, k_xa_bo(k) > 96); k.bong_cay(["#f4b4c8", "#ffd6e0", "#e890ac"], 0.26); k.vien_toi(0.24)
+    # cổng lên Vấn Kiếp Đài (T03): thêm sau cùng để không xê dịch vật đã rải
+    k.cong("kiep", 354, 210, "vk_dao", "ra", need=dict(kiep=True)); k.dat("cong_kiep", 354, 194, r=0)
     return k
 
 

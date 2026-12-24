@@ -393,18 +393,39 @@ export function triggerReaction(e: Foe, k: string, a: number) {
 /** Đang trong lúc lướt né hoặc vừa lướt xong, còn bất tử */
 export const dodging = () => !!game.p.dash?.g || (game.p.invulnT > 0 && game.p.dodgeT > DODGE_CD - DODGE_SAFE);
 
-export function hurtHero(d: number) {
+/** Đòn này có chạm được người không; đang lướt mà thoát thì tính một lần né */
+function canBeHurt(): boolean {
   const p = game.p;
   // đang nói chuyện thì không bị nhắm (T07)
   if (p.invulnT > 0 || game.over || game.talk || (game.mode == 'world' && inSafeZone(p, world.zone))) {
     if (p.invulnT > 0 && dodging()) {
       noteDodge();
     }
-    return;
+    return false;
   }
+  return true;
+}
+
+export function hurtHero(d: number) {
+  if (canBeHurt()) {
+    const p = game.p;
+    takeHit((d * d) / (d + p.df * (p.form > 0 ? 1.2 : 1) * (p.steel > 0 ? 1.8 : 1)));
+  }
+}
+
+/** Sét Thiên Kiếp: mất thẳng một phần sinh lực đầy, không kể phòng thủ; khiên vẫn đỡ (T03). Trả về có trúng không. */
+export function smiteHero(share: number): boolean {
+  if (!canBeHurt()) {
+    return false;
+  }
+  takeHit(game.p.max * share);
+  return true;
+}
+
+function takeHit(d: number) {
+  const p = game.p;
   game.lastCombatT = game.t;
   emit('hurt');
-  d = (d * d) / (d + p.df * (p.form > 0 ? 1.2 : 1) * (p.steel > 0 ? 1.8 : 1));
   if (p.shieldHp > 0) {
     const u = Math.min(p.shieldHp, d);
     p.shieldHp -= u;
@@ -431,6 +452,7 @@ export function hurtHero(d: number) {
   if (p.hp <= 0) {
     p.hp = 0;
     if (game.mode == 'world') {
+      emit('guc');
       respawnAtVillage();
     } else if (game.mode != 'fight') {
       p.hp = p.max;
