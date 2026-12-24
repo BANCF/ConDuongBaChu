@@ -13,7 +13,7 @@ export const ORIGINS = {
   },
   yeu: {
     n: 'Yêu tu',
-    d: 'Hóa linh hồ 9 giây',
+    d: 'Hóa yêu thân 9 giây, chọn bản thể',
     sk: 'yeu',
   },
 };

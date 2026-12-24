@@ -1,5 +1,5 @@
 // Đọc, ghi, xóa, xuất, nhập 3 ô lưu và chuyển khóa cũ. Nhận kho lưu qua tham số để dễ kiểm thử.
-import { migrateSave } from './migrate';
+import { migrateSave, withOldLook } from './migrate';
 import {
   MAX_IMPORT_BYTES,
   SLOT_IDS,
@@ -281,7 +281,7 @@ export function createSaveStore(storage: SaveStorage | null, nowFn: () => number
     } catch {
       return { migrated: false, reason: 'invalid' };
     }
-    const validated = validateBuild(parsed);
+    const validated = validateBuild(withOldLook(parsed));
     if (!validated.ok) {
       return { migrated: false, reason: 'invalid' };
     }

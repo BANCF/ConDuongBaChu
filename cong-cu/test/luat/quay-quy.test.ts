@@ -1,5 +1,6 @@
 // Bài kiểm T34 (docs/38 mục 10): Đa Bảo Các bán vũ khí, trang bị, hàng quý, đan dược, Bí cảnh lệnh; ô vũ khí phụ; bản lưu 9.
 import { afterEach, describe, expect, it } from 'vitest';
+import { DEFAULT_LOOK } from '../../../src/data/ngoai-hinh';
 import { buyWare, danWares, sellGear, sellWare, sold } from '../../../src/core/da-bao';
 import { danOn, eatDan } from '../../../src/core/dan-duoc';
 import { banNguyenLieu, banTrangBi, giaDan, giaLuyen, muaNguyenLieu, muaTrangBi } from '../../../src/core/gia';
@@ -193,7 +194,12 @@ describe('ô vũ khí phụ', () => {
 });
 
 describe('bản lưu 9', () => {
-  const save = () => createNewSave(1000, { reg: 'tuyet', org: 'tien', path: ['linh'], root: ['hoa'], wp: ['kiem'] }, 'Vân Hạc');
+  const save = () =>
+    createNewSave(
+      1000,
+      { reg: 'tuyet', org: 'tien', path: ['linh'], root: ['hoa'], wp: ['kiem'], look: DEFAULT_LOOK },
+      'Vân Hạc',
+    );
   it('bản 8 nâng lên có quầy trống và túi đan trống, thứ khác giữ nguyên', () => {
     const { dan, danT, quay, ...old } = save().progress;
     void [dan, danT, quay];

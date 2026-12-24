@@ -3,6 +3,8 @@
 
 export type AuraLevel = 'tat' | 'gon' | 'day';
 export type SkyLevel = 'tat' | 'ngay' | 'day';
+/** hiện đồ mặc lên người (T13): đủ, ẩn mũ, chỉ vũ khí */
+export type WearLevel = 'du' | 'mu' | 'tat';
 
 export interface Options {
   /** 0 tới 1 */
@@ -12,13 +14,14 @@ export interface Options {
   khi: AuraLevel;
   /** ngày đêm và thời tiết (T26) */
   troi: SkyLevel;
+  mac: WearLevel;
   /** hệ số cỡ cụm nút cảm ứng */
   nut: number;
   /** việc -> phím đang gán; chỉ ghi việc nào khác mặc định */
   phim: Record<string, string>;
 }
 
-export const DEFAULT_OPTIONS: Options = { am: 1, rung: 1, khi: 'gon', troi: 'day', nut: 1, phim: {} };
+export const DEFAULT_OPTIONS: Options = { am: 1, rung: 1, khi: 'gon', troi: 'day', mac: 'du', nut: 1, phim: {} };
 
 export const opts: Options = { ...DEFAULT_OPTIONS, phim: {} };
 
@@ -36,6 +39,11 @@ export const TROI_LEVELS: [SkyLevel, string][] = [
   ['tat', 'Tắt'],
   ['ngay', 'Ngày đêm'],
   ['day', 'Đầy đủ'],
+];
+export const MAC_LEVELS: [WearLevel, string][] = [
+  ['du', 'Đủ bộ'],
+  ['mu', 'Ẩn mũ'],
+  ['tat', 'Chỉ vũ khí'],
 ];
 export const NUT_LEVELS: [number, string][] = [
   [0.88, 'Nhỏ'],
@@ -149,6 +157,7 @@ export function loadOptions(raw: unknown): void {
   opts.nut = num(o.nut, 0.88, 1.15, DEFAULT_OPTIONS.nut);
   opts.khi = KHI_LEVELS.some(([k]) => k === o.khi) ? o.khi! : DEFAULT_OPTIONS.khi;
   opts.troi = TROI_LEVELS.some(([k]) => k === o.troi) ? o.troi! : DEFAULT_OPTIONS.troi;
+  opts.mac = MAC_LEVELS.some(([k]) => k === o.mac) ? o.mac! : DEFAULT_OPTIONS.mac;
   opts.phim = {};
   for (const [id, code] of Object.entries(o.phim ?? {})) {
     if (IDS.has(id) && typeof code == 'string' && canBind(code) && id !== code) {

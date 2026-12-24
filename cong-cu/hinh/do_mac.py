@@ -24,13 +24,12 @@ PAL = {
     # đỏ
     "r": "#7c1f2a",
     "s": "#c23a38",
-    # vải túi
-    "u": "#4b3a78",
-    "v": "#8468c0",
-    # lõi quan xanh thẫm
+    # lõi quan xanh thẫm, ngọc lam
     "m": "#2c4a8c",
     "n": "#6fa6e0",
-    # xương mặt nạ, lông sói
+    "p": "#d5effb",
+    "q": "#f08a6a",
+    # ngà, lông sói
     "w": "#efe3cc",
     "x": "#b9a688",
 }
@@ -135,36 +134,36 @@ oxwwxwwxwwxwwwxxo.
 .oxxwxxwxxwxxxoo..
 ..oooooooooooo....
 """,
-    # ngọc bội treo hông
+    # ngọc bội treo hông: vòng ngọc tròn, tua chỉ
     "ngoc_tinh/0": """
-oro
-kkj
-lkj
-.r.
+.k.
+kol
+jk.
 .s.
+.r.
 """,
     "ngoc_han/0": """
-oro
-vvu
-lvu
-.r.
+.n.
+nop
+mn.
+.g.
 .s.
 """,
-    # Túi Càn Khôn buộc bên hông
+    # Túi Càn Khôn: hồ lô đỏ nút vàng buộc bên hông
     "tui/0": """
 .oho.
-ovvuo
-ovluo
-ouuuo
-.ooo.
+.osr.
+osqro
+rssro
+.orr.
 """,
-    # Tu La Diện đeo lệch một bên đầu
+    # Tu La Diện: mặt quỷ đỏ, sừng ngà, đeo lệch một bên đầu
     "mat_na/0": """
-.sos.
-owwxo
-osWsx
-owrxo
-.ooo.
+w...w
+osqso
+shshr
+osrso
+.wrw.
 """,
 }
 

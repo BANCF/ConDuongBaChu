@@ -1,4 +1,5 @@
 // Vẽ khung cuốn sách bằng điểm ảnh (T31, docs/37): gỗ bịt đồng, biển son, trang giấy cũ, tranh núi mực, kệ gỗ, hình món đồ.
+import { heroShot } from '../render/than-nhan-vat';
 import { ATLAS, IMAGES } from '../assets';
 
 type G = CanvasRenderingContext2D;
@@ -246,6 +247,10 @@ const cache: Record<string, string> = {};
 
 /** Cắt một khung trong atlas thành ảnh đúng cỡ gốc; tone thì nhuộm theo màu hệ */
 export function cutIcon(f: string, tone?: string): string {
+  // h/... là hình nhân vật đang chơi, đổi theo đồ mặc nên không giữ ở đây
+  if (f.startsWith('h/')) {
+    return heroShot(f).url;
+  }
   const key = f + (tone ?? '');
   if (cache[key]) {
     return cache[key];
@@ -269,6 +274,10 @@ export function cutIcon(f: string, tone?: string): string {
 
 /** Cỡ gốc của khung, để phóng đúng số lần nguyên */
 export const iconSize = (f: string): [number, number] => {
+  if (f.startsWith('h/')) {
+    const s = heroShot(f);
+    return [s.w, s.h];
+  }
   const a = ATLAS[f];
   return a ? [a[2], a[3]] : [28, 28];
 };

@@ -6,12 +6,13 @@ import { rootAt } from '../core/rules';
 import { build, game, running } from '../core/state';
 import { ELEMENTS } from '../data/elements';
 import { REGIONS } from '../data/regions';
-import { heroFrame, heroPose } from './hero-pose';
+import { beastFrame, heroFrame, heroPose } from './hero-pose';
+import { syncHero } from './than-nhan-vat';
 import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from './view';
 
 export function drawHero(p: Hero) {
   const T = game.t;
-  const b = REGIONS[build.reg];
+  syncHero();
   drawSprite('sh', p.x, p.y, {
     d: 21,
     a: 0.45,
@@ -42,12 +43,11 @@ export function drawHero(p: Hero) {
       ? Math.sin(Math.min(1, (p.swing.t / p.swing.d) * 1.15) * Math.PI) * 20 * p.swing.jump
       : 0;
   if (p.form > 0) {
-    const i =
-      p.flash > 0 ? 4 : p.swing || p.attackT > 0.12 ? 3 : p.moving ? Math.floor(T * 9) % 2 : Math.floor(T * 2.4) % 2 ? 0 : 0;
+    const h = beastFrame(p);
     gfx.light(p.x, p.y - 10, 60, '#ffb65e', 0.9);
     gfx.glow(p.x, p.y - 10, 24, '#ffa040', 0.3);
-    drawSprite('m/fox/' + i, p.x, p.y, {
-      fx: Math.cos(p.aim) < 0,
+    drawSprite(h.f, p.x, p.y, {
+      fx: h.fx,
       a: blink,
       s: 1.15,
       z: p.moving ? Math.abs(Math.sin(T * 14)) * 4 : 0,

@@ -23,7 +23,7 @@ import { stepKiep } from './thien-kiep';
 import { autoAim, game } from './state';
 import { collide, walkTo, world } from './world';
 import { WAVES } from '../data/foes';
-import { heroFrame, heroPose } from '../render/hero-pose';
+import { beastFrame, heroFrame, heroPose } from '../render/hero-pose';
 import { drawSprite, gfx, toWorld } from '../render/view';
 import { castSlot } from '../skills/index';
 import { stepPowers } from '../skills/than-thong';
@@ -126,13 +126,12 @@ export function stepGame(dt: number) {
       p.dash.n = Math.floor(p.dash.t * 30);
       const x = p.x;
       const y = p.y;
-      const h = heroPose(p);
-      const fr = p.form > 0 ? 'm/fox/1' : heroFrame(p, h.r, 2);
+      const h = p.form > 0 ? beastFrame(p) : { f: heroFrame(p, heroPose(p).r, 2), fx: heroPose(p).fx };
       addFx({
         lay: 0,
         l: 0.26,
         draw() {
-          drawSprite(fr, x, y, {
+          drawSprite(h.f, x, y, {
             fx: h.fx,
             a: 0.55 * (1 - this.t / 0.26),
             fill: '#8fe0ff',

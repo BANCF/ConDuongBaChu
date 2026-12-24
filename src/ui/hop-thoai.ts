@@ -30,7 +30,7 @@ let shown = -1;
 const typed = () => shown >= full.length;
 
 function face(who: string): string {
-  const f = who == 'toi' ? `h/quyen/${build.org}/0/0` : speakerArt(who);
+  const f = who == 'toi' ? 'h/0/0/0' : speakerArt(who);
   return f ? art(f, 4) : '';
 }
 

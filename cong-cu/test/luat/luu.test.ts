@@ -1,5 +1,6 @@
 // Bài kiểm luật cho lớp lưu tiến trình (src/save/) và bộ đếm bossKills.
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_LOOK } from '../../../src/data/ngoai-hinh';
 import { killFoe, hurtHero } from '../../../src/core/damage';
 import { spawnFoe } from '../../../src/core/foes';
 import { heroStats } from '../../../src/core/rules';
@@ -89,7 +90,14 @@ describe('kiểm khuôn bản lưu (schema)', () => {
   });
 
   it('sao chép sâu để các ô không lẫn mảng dữ liệu (Bẫy 2)', () => {
-    const b: Build = { reg: 'truc', org: 'tien', path: ['linh'], root: ['hoa', 'loi'], wp: ['kiem', 'truong'] };
+    const b: Build = {
+      reg: 'truc',
+      org: 'tien',
+      path: ['linh'],
+      root: ['hoa', 'loi'],
+      wp: ['kiem', 'truong'],
+      look: DEFAULT_LOOK,
+    };
     const copy = cloneBuild(b);
     copy.path.push('the');
     copy.root[0] = 'bang';
@@ -137,8 +145,22 @@ describe('kho lưu (store)', () => {
   it('3 ô độc lập, lưu đúng lkk.dang và không lẫn dữ liệu khi sửa object ngoài', () => {
     const { storage } = makeMemoryStorage();
     const store = createSaveStore(storage, () => 123456);
-    const s1 = createNewSave(100, { reg: 'truc', org: 'tien', path: ['linh'], root: ['hoa'], wp: ['kiem', 'dao'] });
-    const s2 = createNewSave(200, { reg: 'viem', org: 'ma', path: ['the'], root: ['loi'], wp: ['cung', 'truong'] });
+    const s1 = createNewSave(100, {
+      reg: 'truc',
+      org: 'tien',
+      path: ['linh'],
+      root: ['hoa'],
+      wp: ['kiem', 'dao'],
+      look: DEFAULT_LOOK,
+    });
+    const s2 = createNewSave(200, {
+      reg: 'viem',
+      org: 'ma',
+      path: ['the'],
+      root: ['loi'],
+      wp: ['cung', 'truong'],
+      look: DEFAULT_LOOK,
+    });
 
     expect(store.writeSlot(1, s1)).toBe(true);
     expect(store.writeSlot(2, s2)).toBe(true);

@@ -1,5 +1,6 @@
 // Bài kiểm T31 (docs/37): lò rèn, Tàng Kinh Các, linh thạch, và phần hành trang trong bản lưu (bản 6, tạp vật ở bản 7). Giá theo quy chuẩn docs/38.
 import { afterEach, describe, expect, it } from 'vitest';
+import { DEFAULT_LOOK } from '../../../src/data/ngoai-hinh';
 import { artShelf, bookShelf, buy } from '../../../src/core/cua-hang';
 import { giaCuong, giaHop, giaLuyen, giaSach } from '../../../src/core/gia';
 import { skillGrade } from '../../../src/core/vu-ky';
@@ -138,7 +139,14 @@ describe('Tàng Kinh Các', () => {
 });
 
 describe('hành trang trong bản lưu', () => {
-  const build = { reg: 'tuyet', org: 'tien', path: ['linh', 'hon'], root: ['bang'], wp: ['kiem'] } as any;
+  const build = {
+    reg: 'tuyet',
+    org: 'tien',
+    path: ['linh', 'hon'],
+    root: ['bang'],
+    wp: ['kiem'],
+    look: { ...DEFAULT_LOOK },
+  } as any;
 
   it('nhân vật mới trắng tay: không linh thạch, không món nào', () => {
     const s = createNewSave(1000, { ...build, wp: [] });

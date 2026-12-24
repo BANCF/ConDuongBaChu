@@ -1,5 +1,6 @@
 // Dùng chung cho bài kiểm trình duyệt: nhân vật có sẵn đủ đồ, và thao tác tạo nhân vật mới như người chơi.
 import type { Page } from '@playwright/test';
+import { DEFAULT_LOOK } from '../../../src/data/ngoai-hinh';
 import { SAVE_VERSION } from '../../../src/save/schema';
 
 /** Bản lưu version 3 đủ hai vũ khí, đứng ở thôn */
@@ -108,7 +109,7 @@ export const GOOD_LAYOUT = { overlap: [], spill: [], small: [], tiny: [], off: [
 export const richSave = () =>
   fullSave({
     version: SAVE_VERSION,
-    build: { reg: 'tuyet', org: 'tien', path: ['linh', 'hon'], root: ['bang', 'loi'], wp: ['kiem'] },
+    build: { reg: 'tuyet', org: 'tien', path: ['linh', 'hon'], root: ['bang', 'loi'], wp: ['kiem'], look: DEFAULT_LOOK },
     progress: {
       realm: 1,
       stage: 3,

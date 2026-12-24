@@ -1,16 +1,49 @@
 // Chọn khung hình nhân vật theo hướng và động tác.
 import type { Hero } from '../types';
 import { heldWeapon } from '../core/rules';
-import { build, game } from '../core/state';
+import { heroBeast } from '../core/ngoai-hinh';
+import { game } from '../core/state';
+import { BEASTS } from '../data/ngoai-hinh';
 
 export const weaponAway = () => game.shots.some((o) => o.k == 'spr') || game.whirl > game.t;
 
+/** Khung của nhân vật đang chơi: h/<ô cầm>/<hướng>/<khung>, ô cầm 0 là tay không (render/than-nhan-vat.ts) */
 export const heroFrame = (p, r, i) =>
-  `h/${weaponAway() || heldWeapon() == 'tay' ? 'quyen' : heldWeapon()}/${build.org}/${i == 12 || i == 13 ? 0 : r}/${i}`;
+  `h/${weaponAway() || heldWeapon() == 'tay' ? 0 : game.p.weaponIdx + 1}/${i == 12 || i == 13 ? 0 : r}/${i}`;
+
+/** Khung yêu hình theo bản thể (T13): hồ ly chỉ có hình nhìn ngang, người hổ và người rắn có ba hướng */
+export function beastFrame(p: Hero): { f: string; fx: boolean } {
+  const b = BEASTS[heroBeast()];
+  const T = game.t;
+  const hit = p.flash > 0;
+  const act = p.swing || p.attackT > 0.12;
+  if (b.ngang) {
+    return { f: `${b.art}/${hit ? 4 : act ? 3 : p.moving ? Math.floor(T * 9) % 2 : 0}`, fx: Math.cos(p.aim) < 0 };
+  }
+  const h = heroPose(p);
+  const late = p.swing ? p.swing.t > p.swing.d * 0.4 : true;
+  return {
+    f: `${b.art}/${h.r}/${hit ? 5 : act ? (late ? 4 : 3) : p.dash ? 2 : p.moving ? [1, 0, 2, 0][Math.floor(T * 9) % 4] : 0}`,
+    fx: h.fx,
+  };
+}
+
+const SHOW_T = 1.2;
+let showAt = 0;
+
+/** Bấm vào sân khấu ở màn tạo: quay sang hướng kế tiếp ngay */
+export function turnShow() {
+  showAt = (Math.floor(game.t / SHOW_T + showAt) + 1.01 - game.t / SHOW_T) % 4;
+}
 
 export function heroPose(p: Hero) {
   const T = game.t;
   const act = p.swing || p.castT > 0 || p.charging;
+  // màn tạo nhân vật: đứng xoay cho xem đủ mặt trước, bên phải, sau lưng, bên trái
+  if (game.mode == 'menu' && !act) {
+    const q = Math.floor(T / SHOW_T + showAt + 4) % 4;
+    return { r: [0, 1, 2, 1][q], fx: q == 3, i: 0 };
+  }
   const a = act || !p.moving ? p.aim : p.ma;
   const c = Math.cos(a);
   const sp = p.swing && p.swing.spin && !(p.flash > 0);

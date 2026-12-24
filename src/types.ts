@@ -95,6 +95,18 @@ export interface Point {
   y: number;
 }
 
+export type BodyId = 'hiep_khach' | 'vo_tang' | 'anh_ve' | 'cam_nu' | 'tuyet_nu' | 'liep_nu' | 'nu_tuong';
+export type BeastId = 'ho_ly' | 'ho' | 'xa' | 'ung' | 'quy';
+
+/** Ngoại hình chọn lúc tạo nhân vật (T13): số là thứ tự trong danh sách màu ở data/ngoai-hinh.ts */
+export interface Look {
+  sex: 'nam' | 'nu';
+  body: BodyId;
+  hair: number;
+  cloth: number;
+  skin: number;
+}
+
 /** Lựa chọn của người chơi, được lưu trong bản lưu của từng ô (src/save/) */
 export interface Build {
   /** vùng khởi đầu */
@@ -105,8 +117,11 @@ export interface Build {
   path: PathId[];
   /** 1 đến 3 linh căn, thứ tự có ý nghĩa: xem docs/04-he-chieu-thuc.md */
   root: ElementId[];
-  /** đúng 2 vũ khí */
+  /** tối đa 2 vũ khí */
   wp: WeaponId[];
+  look: Look;
+  /** bản thể, chỉ có khi xuất thân là Yêu tu */
+  beast?: BeastId;
 }
 
 export interface Swing {

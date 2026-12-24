@@ -4,6 +4,7 @@ import { emit } from '../core/events';
 import {
   ACTIONS,
   KHI_LEVELS,
+  MAC_LEVELS,
   NUT_LEVELS,
   RUNG_LEVELS,
   TROI_LEVELS,
@@ -15,6 +16,7 @@ import {
   resetKeys,
   type AuraLevel,
   type SkyLevel,
+  type WearLevel,
 } from '../core/tuy-chon';
 
 const KEY = 'lkk.tuyChon';
@@ -68,7 +70,7 @@ export function looksHtml(): string {
     TROI_LEVELS,
     opts.troi,
     'Một ngày dài 24 phút, trời đổi theo từng đại lục',
-  )}${touch ? picks('nut', 'Cỡ nút chiêu', NUT_LEVELS, opts.nut) : ''}`;
+  )}${picks('mac', 'Đồ mặc hiện trên người', MAC_LEVELS, opts.mac, 'Tắt thì nhân vật giữ đúng màu áo đã chọn lúc tạo')}${touch ? picks('nut', 'Cỡ nút chiêu', NUT_LEVELS, opts.nut) : ''}`;
 }
 
 export function wireLooks(box: HTMLElement): void {
@@ -90,6 +92,8 @@ export function wireLooks(box: HTMLElement): void {
         opts.nut = +v!;
       } else if (tc == 'troi') {
         opts.troi = v as SkyLevel;
+      } else if (tc == 'mac') {
+        opts.mac = v as WearLevel;
       } else {
         opts.khi = v as AuraLevel;
       }

@@ -62,8 +62,7 @@ export function wornCell(id: GearSlot, cls = ''): string {
 
 /** Hình nhân vật đang cầm đúng vũ khí, phóng 6 lần */
 export function heroFigure(k = 6): string {
-  const w = heldWeapon();
-  return art(`h/${w == 'tay' ? 'quyen' : w}/${build.org}/0/0`, k, undefined, 's-hinh');
+  return art(`h/${heldWeapon() == 'tay' ? 0 : game.p.weaponIdx + 1}/0/0`, k, undefined, 's-hinh');
 }
 
 export const rootChips = () =>

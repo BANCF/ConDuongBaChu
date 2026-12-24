@@ -29,8 +29,6 @@ from chung import (
     cells,
     fighter,
     held,
-    hero,
-    hue,
     hx,
     over,
     pad,
@@ -86,31 +84,7 @@ def sage():
 
 
 sw, dao, spr_, bow, stf = L("sword.png"), L("dao.png"), L("spear.png"), L("arms/bow.png"), L("arms/staff.png")
-CHR = {
-    "kiem": hero("kiem", None, None, 1, sw),
-    "dao": hero("dao", dao, (6, 26), 1.0, dao),
-    "thuong": hero("thuong", spr_, (9, 23), 1.25, spr_),
-    "quyen": hero("quyen", None, None),
-    "cung": hero("cung", bow, (12, 12), 1.0, bow),
-    "truong": hero("truong", stf, (11, 21), 1.1, stf),
-}
-T, R = (165, 215, 0.2, 0.12), (338, 12, 0.45, 0.2)
-RC = {
-    k: {
-        "tien": [],
-        "ma": [(*T, 352, 1.25, 0.8), (*R, 268, 0.8, 1)],
-        "yeu": [(*T, 28, 1.15, 1.12), (*R, 150, 0.75, 0.95)],
-    }
-    for k in CHR
-}
-for k, s in CHR.items():
-    for o, ru in RC[k].items():
-        for r in range(3):
-            for i, im in enumerate(s[r]):
-                if i in (12, 13) and r:
-                    continue
-                add(f"h/{k}/{o}/{r}/{i}", hue(im, ru) if ru else im, AX, AY)
-
+# Nhân vật người chơi không nằm trong atlas: xem xuat_than.py và src/render/ngoai-hinh.ts (T13)
 
 # ---- quái, boss
 def strip(n, p, w, h, ax, ay):
@@ -136,6 +110,11 @@ for n, p in dict(
 for n in ("fox", "demon", "jiangshi"):
     strip("m/" + n, n + "_motion.png", 48, 48, 24, 44)
 strip("m/thach_su", "lion_motion.png", 48, 48, 24, 44)
+# yêu thân của Yêu tu (T13): người hổ, người rắn đủ ba hướng; hồ ly dùng m/fox ở trên
+for n in ("ho", "xa"):
+    for r, row in enumerate(cells(Image.open(G + f"/nguon/than/yeu_{n}/than.png").convert("RGBA"), 64, 64)):
+        for i, c in enumerate(row):
+            add(f"y/{n}/{r}/{i}", c, 32, 60)
 for i, n in enumerate(["long", "tuoc", "ho", "quy", "atula"]):
     strip("b/" + n, f"wild/lords{i}.png", 112, 112, 56, 106)
 
@@ -477,20 +456,6 @@ print("màu", n, os.path.getsize(O + "atlas.png"))
 json.dump(fr, open(O + "atlas.json", "w"), separators=(",", ":"))
 print(os.path.getsize(O + "atlas.json"))
 # ảnh kiểm
-o = Image.new("RGB", (CW * 9 * 2, (CH - 20) * 2 * 9), (60, 82, 76))
-for i, k in enumerate(["dao", "thuong", "cung"]):
-    for r in range(3):
-        for j, c in enumerate([0, 2, 5, 6, 7, 8, 9, 10, 11]):
-            im = F[f'h/{k}/{"tien ma yeu".split()[r]}/{r}/{c}'][0].resize((CW * 2, CH * 2), 0)
-            o.paste(im, (j * CW * 2, (i * 3 + r) * (CH - 20) * 2 - 30), im)
-o.save(KIEM + "chk.png")
-o = Image.new("RGB", (CW * 9 * 2, (CH - 20) * 2 * 6), (60, 82, 76))
-for i, k in enumerate(["quyen", "truong"]):
-    for r in range(3):
-        for j, c in enumerate([0, 2, 5, 6, 7, 8, 9, 10, 11]):
-            im = F[f'h/{k}/{"tien ma yeu".split()[r]}/{r}/{c}'][0].resize((CW * 2, CH * 2), 0)
-            o.paste(im, (j * CW * 2, (i * 3 + r) * (CH - 20) * 2 - 30), im)
-o.save(KIEM + "chk2.png")
 L("arms/bow.png").resize((256, 256), 0).save(KIEM + "bow.png")
 # Ảnh kiểm các loại quái mới và Bạch Hổ 1,5x
 qm = Image.new("RGB", (180 * 6, 100 * 5 + 180), (42, 56, 74))

@@ -42,7 +42,9 @@
   <div id="list">
    <section><h2><label for="nameInput">Đạo hiệu</label></h2><p class="hint" id="nameHint">Từ 2 đến 16 ký tự. Người chơi khác sẽ thấy tên này.</p><input type="text" id="nameInput" class="name-input" maxlength="32" autocomplete="off" spellcheck="false" aria-describedby="nameHint nameErr"><p id="nameErr" class="name-err" role="alert" hidden></p></section>
    <section><h2>Đại lục</h2><p class="hint">Quê của nhân vật: thôn đầu tiên và nhiệm vụ theo đại lục này.</p><div class="row" id="regs"></div></section>
-   <section><h2>Xuất thân</h2><p class="hint">Mỗi xuất thân có màu áo và một chiêu riêng.</p><div class="row" id="orgs"></div></section>
+   <section><h2>Xuất thân</h2><p class="hint">Mỗi xuất thân có một chiêu riêng. Màu áo gợi ý theo xuất thân, đổi được ở phần Ngoại hình.</p><div class="row" id="orgs"></div></section>
+   <section id="nhBanThe" hidden><h2>Bản thể</h2><p class="hint">Yêu thân khi hóa hình. Chọn rồi thì không đổi được.</p><div class="row" id="nhThu"></div></section>
+   <section id="nhNgoai"><div class="nh-dau"><h2>Ngoại hình</h2><button type="button" class="op gon" id="bNgau" data-k="ngau" data-v="1"><b>Ngẫu nhiên</b></button></div><p class="hint">Đồ mặc sau này sẽ hiện lên người. Bấm vào nhân vật để xoay.</p><div class="row nh-gioi" id="nhGioi"></div><div class="row" id="nhDang"></div><div id="nhMau"></div></section>
    <section><h2>Đại đạo</h2><p class="hint">Chọn 1 đến 3. Mỗi đường thêm một chiêu cho vũ khí sau này. Chỉ tu 1 đường thì chiêu mạnh nhất tăng 30%.</p><div class="row t" id="paths"></div></section>
    <section><h2>Linh căn</h2><p class="hint">Chọn 1 đến 3. Cái thứ nhất nhập vào đòn đánh thường, cái thứ hai và thứ ba vào trọng kích và các chiêu nối.</p><div class="row s" id="roots"></div><ul id="rx"></ul></section>
    <button id="bCred">Nguồn hình, âm thanh và giấy phép</button>

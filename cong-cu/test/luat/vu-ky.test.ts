@@ -1,5 +1,6 @@
 // Bài kiểm T29 (docs/35): thuần thục vũ khí mở chiêu, cảnh giới vũ kỹ, đòn chậm của chiêu nhận đúng phần thưởng, công pháp, bí kíp, bản lưu.
 import { afterEach, describe, expect, it } from 'vitest';
+import { DEFAULT_LOOK } from '../../../src/data/ngoai-hinh';
 import { seedSeals } from '../../../src/combat/seals';
 import { bossArtOf, rollArtDrop } from '../../../src/core/bi-kip';
 import { guideText } from '../../../src/core/chi-dan';
@@ -225,7 +226,11 @@ describe('công pháp', () => {
 
 describe('bản lưu version 5', () => {
   it('ghi rồi đọc lại giữ thuần thục, cảnh giới vũ kỹ, công pháp; mã lạ bị bỏ, không hỏng bản lưu', () => {
-    const save = createNewSave(1000, { reg: 'tuyet', org: 'tien', path: ['linh'], root: ['hoa'], wp: ['kiem'] }, 'Vân Hạc');
+    const save = createNewSave(
+      1000,
+      { reg: 'tuyet', org: 'tien', path: ['linh'], root: ['hoa'], wp: ['kiem'], look: DEFAULT_LOOK },
+      'Vân Hạc',
+    );
     save.progress.mastery = { kiem: 37.5 };
     save.progress.skillXp = { kiem_k: 12 };
     save.progress.arts = { known: { dan_khi: { t: 2, x: 40 } }, chu: 'dan_khi', phu: [null, null], boss: ['bach_ho'] };
@@ -250,7 +255,7 @@ describe('bản lưu version 5', () => {
   it('bản 4 chưa có vũ khí thì không nhận gì; tầng âm thì hỏng', () => {
     const { progress, ...rest } = createNewSave(
       1000,
-      { reg: 'tuyet', org: 'tien', path: ['linh'], root: ['hoa'], wp: [] },
+      { reg: 'tuyet', org: 'tien', path: ['linh'], root: ['hoa'], wp: [], look: DEFAULT_LOOK },
       'Vân Hạc',
     );
     const { mastery, skillXp, arts, ...p4 } = progress;
@@ -261,7 +266,9 @@ describe('bản lưu version 5', () => {
       expect(res.save.progress.arts.chu).toBeNull();
     }
     const bad = JSON.parse(
-      JSON.stringify(createNewSave(1000, { reg: 'tuyet', org: 'tien', path: ['linh'], root: ['hoa'], wp: [] })),
+      JSON.stringify(
+        createNewSave(1000, { reg: 'tuyet', org: 'tien', path: ['linh'], root: ['hoa'], wp: [], look: DEFAULT_LOOK }),
+      ),
     );
     bad.progress.mastery = { kiem: -1 };
     expect(validateSave(bad).ok).toBe(false);

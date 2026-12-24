@@ -12,7 +12,8 @@ export function stepDemo(dt: number) {
     p.y += (STAGE_Y - p.y) * 0.12;
   }
   p.heavy = false;
-  if (game.t >= 0.8 && game.dt % 4.2 < 3.6) {
+  // xoay đủ bốn hướng cho xem rồi mới đánh thử một lượt (T13)
+  if (game.dt % 8 > 5 && game.dt % 8 < 7.4) {
     heroAttack();
   }
 }

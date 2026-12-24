@@ -105,8 +105,9 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
   const X = Math.round(toPxX(x));
   const Y = toPxY(y);
   if (s.fr !== f) {
-    // khung bắt đầu bằng v/ nằm ở tấm hiệu ứng vfx.png
-    const k = f.charCodeAt(0) === 118 && f.charCodeAt(1) === 47 ? 'v' : 'a';
+    // khung bắt đầu bằng v/ nằm ở tấm hiệu ứng vfx.png, h/ ở tấm hình nhân vật (render/than-nhan-vat.ts)
+    const c0 = f.charCodeAt(1) === 47 ? f.charCodeAt(0) : 0;
+    const k = c0 === 118 ? 'v' : c0 === 104 ? 'n' : 'a';
     if (s.tk !== k) {
       s.setTexture(k, f);
       s.tk = k;
@@ -416,7 +417,7 @@ export function resize() {
     const r = $('#stage').getBoundingClientRect();
     const k =
       r.width > 0 && r.height > 0
-        ? Math.min((r.width * d) / 190, (r.height * d) / (isNarrow() ? 125 : 275))
+        ? Math.min((r.width * d) / 190, (r.height * d) / (isNarrow() ? 125 : r.height < 480 ? 150 : 275))
         : Math.min(w, h * 1.3) / (isNarrow() ? 300 : 430);
     zoom = Math.max(1, Math.round(k));
   } else {
@@ -439,7 +440,7 @@ export const stageMid = () => {
   const k = dpr / zoom;
   return {
     x: (r.left + r.width / 2) * k,
-    y: (r.top + r.height * (isNarrow() ? 0.62 : 0.55)) * k,
+    y: (r.top + r.height * (isNarrow() ? 0.62 : r.height < 480 ? 0.42 : 0.55)) * k,
   };
 };
 

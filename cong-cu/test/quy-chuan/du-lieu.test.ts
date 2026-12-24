@@ -1,4 +1,5 @@
 // Quy chuẩn tên gọi, chữ và số liệu: docs/02-chuan-my-thuat.md, docs/04-he-chieu-thuc.md, docs/05-can-bang.md
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ATLAS, SOUND_IDS } from '../../../src/assets';
 import { ORIGINS, PATHS } from '../../../src/data/builds';
@@ -6,10 +7,11 @@ import { COMBOS } from '../../../src/data/combos';
 import { ELEMENT_TITLE, ELEMENTS, REACTIONS } from '../../../src/data/elements';
 import { FOES, WAVES } from '../../../src/data/foes';
 import { HEAVY_ICON, SKILL_ICON, WEAPON_ICON } from '../../../src/data/icons';
+import { BEASTS, BODIES } from '../../../src/data/ngoai-hinh';
 import { REGIONS } from '../../../src/data/regions';
 import { SKILLS } from '../../../src/data/skills';
 import { FINISHER_TEXT, HEAVY_TEXT, SEAL_INFO, WEAPON_TITLE, WEAPONS } from '../../../src/data/weapons';
-import { ELEMENTS_ALL, WEAPONS_ALL } from '../san';
+import { ELEMENTS_ALL, ROOT, WEAPONS_ALL } from '../san';
 
 const skill = Object.entries(SKILLS);
 const words = (s: string) => s.trim().split(/\s+/).length;
@@ -117,11 +119,14 @@ describe('hình và âm thanh', () => {
     }
   });
 
-  it('nhân vật có đủ khung cho 6 vũ khí, 3 xuất thân, 3 hướng', () => {
-    for (const w of WEAPONS_ALL)
-      for (const o of Object.keys(ORIGINS))
-        for (let d = 0; d < 3; d++)
-          for (let i = 0; i < 12; i++) expect(ATLAS[`h/${w}/${o}/${d}/${i}`], `${w}/${o}/${d}/${i}`).toBeTruthy();
+  it('mọi dáng nhân vật có cách cầm đủ 6 vũ khí, 3 hướng, 14 khung; yêu thân có đủ khung (T13)', () => {
+    const sheet = JSON.parse(readFileSync(`${ROOT}public/assets/hinh/than/than.json`, 'utf8'));
+    for (const b of Object.keys(BODIES))
+      for (const w of WEAPONS_ALL) for (let d = 0; d < 3; d++) expect(sheet.dang[b].tay[w][d], `${b}/${w}/${d}`).toHaveLength(14);
+    for (const b of Object.values(BEASTS).filter((x) => x.mo))
+      for (let d = 0; d < (b.ngang ? 1 : 3); d++)
+        for (let i = 0; i < (b.ngang ? 5 : 6); i++)
+          expect(ATLAS[b.ngang ? `${b.art}/${i}` : `${b.art}/${d}/${i}`], b.n).toBeTruthy();
   });
 
   it('danh sách âm thanh không trùng', () => expect(new Set(SOUND_IDS).size).toBe(SOUND_IDS.length));

@@ -1,5 +1,7 @@
 // Nâng bản lưu từ phiên bản cũ lên phiên bản hiện tại (mỗi hàm nâng từ n lên n+1).
 import { MASTERY_OLD_SAVE, STARTER_ART } from '../data/cong-phap';
+import { DEFAULT_LOOK, ORIGIN_CLOTH } from '../data/ngoai-hinh';
+import type { OriginId } from '../types';
 import { createTrove, starterTrove } from './hanh-trang';
 import { createQuests } from './nhiem-vu';
 import { SAVE_VERSION, createDefaultProgress, createDefaultWorld, isRecord, validateSave, type SaveFile } from './schema';
@@ -8,6 +10,15 @@ export type MigrateResult =
   { status: 'ok'; save: SaveFile } | { status: 'future'; version: number } | { status: 'corrupt'; reason: string };
 
 export type Migrator = (data: Record<string, unknown>) => Record<string, unknown>;
+
+/** Bộ nhân vật từ trước T13: thêm đúng ngoại hình và yêu thân mà game vẫn vẽ lúc đó */
+export function withOldLook(raw: unknown): unknown {
+  if (!isRecord(raw)) {
+    return raw;
+  }
+  const cloth = Object.hasOwn(ORIGIN_CLOTH, String(raw.org)) ? ORIGIN_CLOTH[raw.org as OriginId] : 0;
+  return { ...raw, look: { ...DEFAULT_LOOK, cloth }, ...(raw.org === 'yeu' ? { beast: 'ho_ly' } : {}) };
+}
 
 export const MIGRATORS: Record<number, Migrator> = {
   1: (data) => ({
@@ -91,6 +102,8 @@ export const MIGRATORS: Record<number, Migrator> = {
     version: 11,
     progress: isRecord(data.progress) ? { ...data.progress, quai: {} } : data.progress,
   }),
+  // Ngoại hình và bản thể từ bản 12 (T13). Nhân vật cũ giữ đúng hình cũ: hiệp khách, màu áo theo xuất thân; Yêu tu cũ là Hồ tộc.
+  11: (data) => ({ ...data, version: 12, build: withOldLook(data.build) }),
 };
 
 export function migrateSave(

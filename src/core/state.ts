@@ -1,4 +1,5 @@
 // Trạng thái chung: build của người chơi và ván đang chạy (game).
+import { DEFAULT_LOOK } from '../data/ngoai-hinh';
 import type { Build, GameMode, GameState, Point, ZoneId } from '../types';
 import { STAGE_X, STAGE_Y } from './constants';
 import { emit } from './events';
@@ -14,6 +15,7 @@ export let build: Build = {
   path: ['linh'],
   root: ['hoa'],
   wp: [],
+  look: { ...DEFAULT_LOOK },
 };
 
 /** Sao chép sâu lựa chọn nhân vật để các ô lưu không lẫn mảng với nhau. */
@@ -23,6 +25,8 @@ export function setBuild(next: Build) {
   build.path = [...next.path];
   build.root = [...next.root];
   build.wp = [...next.wp];
+  build.look = { ...next.look };
+  build.beast = next.beast;
 }
 
 /** Đạo hiệu của nhân vật đang chơi, hiện trên đầu */

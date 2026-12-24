@@ -1,12 +1,13 @@
 // Khuôn dữ liệu bản lưu và hàm kiểm chặt từng trường (không dùng any).
 import { ORIGINS, PATHS } from '../data/builds';
 import { ELEMENTS } from '../data/elements';
+import { BEASTS, BODIES, CLOTH_COLORS, DEFAULT_LOOK, HAIR_COLORS, SKIN_COLORS } from '../data/ngoai-hinh';
 import { REGIONS } from '../data/regions';
 import { ARTS } from '../data/cong-phap';
 import { SKILLS } from '../data/skills';
 import { CONTINENTS, ZONES } from '../data/the-gioi/dai-luc';
 import { WEAPONS } from '../data/weapons';
-import type { Build, ElementId, OriginId, PathId, RegionId, WeaponId, ZoneId } from '../types';
+import type { BeastId, BodyId, Build, ElementId, Look, OriginId, PathId, RegionId, WeaponId, ZoneId } from '../types';
 import { checkNameForm } from './name';
 import { cloneTrove, createTrove, validateTrove, type SaveTrove } from './hanh-trang';
 import { cloneQuests, createQuests, validateQuests, type SaveQuests } from './nhiem-vu';
@@ -14,12 +15,12 @@ import { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type Valida
 
 export { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult };
 
-export const SAVE_VERSION = 11 as const;
+export const SAVE_VERSION = 12 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
 
-/** Từ bản 6 có thêm linh thạch, trang bị, nguyên liệu rèn, sách chiêu, bộ chiêu nối (T31); từ bản 7 thêm tạp vật (T32), từ bản 8 thêm trận đã mở (T24), từ bản 9 thêm đan dược và quầy quý (T34), từ bản 10 thêm nhiệm vụ (T08), từ bản 11 thêm đồ giám yêu thú (T25) */
+/** Từ bản 6 có thêm linh thạch, trang bị, nguyên liệu rèn, sách chiêu, bộ chiêu nối (T31); từ bản 7 thêm tạp vật (T32), từ bản 8 thêm trận đã mở (T24), từ bản 9 thêm đan dược và quầy quý (T34), từ bản 10 thêm nhiệm vụ (T08), từ bản 11 thêm đồ giám yêu thú (T25), từ bản 12 thêm ngoại hình và bản thể trong build (T13) */
 export interface SaveProgress extends SaveTrove {
   realm: number;
   stage: number;
@@ -150,6 +151,7 @@ export function createDefaultBuild(): Build {
     path: ['linh'],
     root: ['hoa'],
     wp: [],
+    look: { ...DEFAULT_LOOK },
   };
 }
 
@@ -160,6 +162,8 @@ export function cloneBuild(b: Build): Build {
     path: [...b.path],
     root: [...b.root],
     wp: [...b.wp],
+    look: { ...b.look },
+    ...(b.beast ? { beast: b.beast } : {}),
   };
 }
 
@@ -229,6 +233,30 @@ function validateUniqueList<T extends object>(
   return { ok: true, value: out };
 }
 
+/** Dáng phải đúng giới, số màu phải có trong danh sách (docs/29) */
+export function validateLook(raw: unknown): ValidationResult<Look> {
+  if (!isRecord(raw) || !hasOwnKey(BODIES, raw.body)) {
+    return { ok: false, error: 'Mã dáng người không hợp lệ.' };
+  }
+  if (raw.sex !== BODIES[raw.body].sex) {
+    return { ok: false, error: 'Dáng người không đúng giới đã chọn.' };
+  }
+  const color = (v: unknown, list: unknown[]) => isNonNegInt(v) && v < list.length;
+  if (!color(raw.hair, HAIR_COLORS) || !color(raw.cloth, CLOTH_COLORS) || !color(raw.skin, SKIN_COLORS)) {
+    return { ok: false, error: 'Màu tóc, màu áo hoặc màu da không hợp lệ.' };
+  }
+  return {
+    ok: true,
+    value: {
+      sex: BODIES[raw.body].sex,
+      body: raw.body as BodyId,
+      hair: raw.hair as number,
+      cloth: raw.cloth as number,
+      skin: raw.skin as number,
+    },
+  };
+}
+
 export function validateBuild(raw: unknown): ValidationResult<Build> {
   if (!isRecord(raw)) {
     return { ok: false, error: 'Bộ nhân vật không đúng định dạng.' };
@@ -251,6 +279,15 @@ export function validateBuild(raw: unknown): ValidationResult<Build> {
   if ('error' in wpRes) {
     return wpRes;
   }
+  const lookRes = validateLook(raw.look);
+  if ('error' in lookRes) {
+    return lookRes;
+  }
+  // chỉ Yêu tu có bản thể, và phải là bản thể đã mở
+  const yeu = raw.org === 'yeu';
+  if (yeu ? !hasOwnKey(BEASTS, raw.beast) || !BEASTS[raw.beast].mo : raw.beast !== undefined) {
+    return { ok: false, error: 'Bản thể không hợp lệ.' };
+  }
   return {
     ok: true,
     value: {
@@ -259,6 +296,8 @@ export function validateBuild(raw: unknown): ValidationResult<Build> {
       path: pathRes.value as PathId[],
       root: rootRes.value as ElementId[],
       wp: wpRes.value as WeaponId[],
+      look: lookRes.value,
+      ...(yeu ? { beast: raw.beast as BeastId } : {}),
     },
   };
 }

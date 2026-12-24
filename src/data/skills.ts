@@ -409,7 +409,7 @@ export const SKILLS: Record<string, SkillInfo> = {
     n: 'Hóa Hồ Chân Thân',
     cd: 30,
     mp: 20,
-    d: 'Hóa linh hồ 9 giây, mỗi khí ấn đang có thêm nửa giây. Khí ấn vẫn giữ nguyên.',
+    d: 'Hóa yêu thân 9 giây, mỗi khí ấn đang có thêm nửa giây. Khí ấn vẫn giữ nguyên.',
   },
   leap: {
     n: 'Hồ Ảnh Tập Kích',

@@ -27,7 +27,7 @@ import { getZone } from './world';
 export const TALK_GAP = 0.5;
 
 export type Gender = 'nam' | 'nu';
-export const heroGender = (): Gender => 'nam';
+export const heroGender = (): Gender => build.look.sex;
 
 /** Người này gọi người chơi là gì. "anh/chị": chữ trước cho nam, chữ sau cho nữ. */
 export function callName(npc: string, g: Gender = heroGender()): string {

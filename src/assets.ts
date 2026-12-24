@@ -1,5 +1,7 @@
 // Nạp hình, nền đất, vùng nước và âm thanh trước khi mở game.
 // Bản một file (npm run build:mot-file) nhét sẵn dữ liệu vào window.__TAI_NGUYEN__ nên không cần tải.
+import type { BodySheet } from './render/ngoai-hinh';
+import { BODIES } from './data/ngoai-hinh';
 import type { AtlasFrame, RegionId, VfxAnim } from './types';
 
 export const ATLAS: Record<string, AtlasFrame> = {};
@@ -13,6 +15,8 @@ export function readVfx(text: string): void {
   Object.assign(VFX_FRAMES, j.f);
   Object.assign(VFX_ANIM, j.a);
 }
+/** Cách ghép thân nhân vật với màu, vũ khí và đồ mặc (T13), xem render/ngoai-hinh.ts */
+export const BODY_SHEET = {} as BodySheet;
 /** Bit 1 = ô nước 8x8 điểm ảnh, xem core/world.ts */
 export const WATER_MASK: Record<string, Uint8Array> = {};
 export const IMAGES: Record<string, HTMLImageElement> = {};
@@ -117,6 +121,8 @@ export async function loadAssets(): Promise<void> {
     image('hinh/atlas.png').then((i) => (IMAGES.atlas = i)),
     bytes('hinh/vfx.json').then((b) => readVfx(new TextDecoder().decode(b))),
     image('hinh/vfx.png').then((i) => (IMAGES.vfx = i)),
+    bytes('hinh/than/than.json').then((b) => Object.assign(BODY_SHEET, JSON.parse(new TextDecoder().decode(b)))),
+    ...['do', ...Object.keys(BODIES)].map((b) => image(`hinh/than/${b}.png`).then((i) => (IMAGES['than/' + b] = i))),
   ];
   for (const r of REGION_IDS) {
     jobs.push(image(`nen/${r}.png`).then((i) => (IMAGES[r] = i)));

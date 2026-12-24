@@ -29,6 +29,7 @@ import {
 } from './save/schema';
 import { createSaveStore, type SaveStorage, type SaveStore } from './save/store';
 import './styles/main.css';
+import './styles/ngoai-hinh.css';
 import './styles/sach.css';
 import './styles/the-gioi.css';
 import './styles/nhiem-vu.css';

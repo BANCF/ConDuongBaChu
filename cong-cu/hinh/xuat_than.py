@@ -20,7 +20,7 @@ RA = os.path.join(G, "..", "..", "public", "assets", "hinh", "than")
 BODIES = ["hiep_khach", "vo_tang", "anh_ve", "cam_nu", "tuyet_nu", "liep_nu", "nu_tuong"]
 KINDS = ["quyen", "kiem", "dao", "thuong", "cung", "truong"]
 # mã nhóm trong mặt nạ, trùng thứ tự với NHOM ở src/render/ngoai-hinh.ts
-TOC, AO, PHU, DA, GIAY, TAYAO, DAI = 1, 2, 3, 4, 5, 6, 7
+TOC, AO, PHU, DA, GIAY, TAYAO, DAI, LOT = 1, 2, 3, 4, 5, 6, 7, 8
 
 
 def c64(im):
@@ -130,6 +130,8 @@ GIAY_DAI = {
 # dáng tay giấu trong ống áo thì không có nhóm bàn tay
 CO_TAY = {"hiep_khach", "vo_tang", "anh_ve", "liep_nu", "nu_tuong"}
 MAU_TAY = HX("f29474", "ffbe91")
+# váy trong màu trắng có bóng hồng: đổi màu áo thì đổi luôn bóng cho khỏi giống màu da
+VAY_LOT = {"cam_nu": HX("ffbe91", "fff1d7", "f3b854")}
 # chỉnh thêm trên bảng nhóm màu của phần A: ảnh vệ có đuôi tóc xám, tuyết nữ áo và tóc cùng màu xám nên chia theo dòng, liệp nữ quần tối
 NHOM = {b: {**g, "vung": dict(g["vung"])} for b, g in NHOM_MAU_DANG.items()}
 NHOM["anh_ve"]["toc"] = ["#201d31", "#333049", "#505069", "#77768a"]
@@ -233,20 +235,29 @@ def mask(body, im, src, r, k, n, cx):
         put(DAI, eo, dai)
         put(GIAY, rows_ > y1 - rule, giay)
     face = region_mask(vis, vung.get("da"), a, hexes(src[DA]))
+    tay = np.zeros_like(vis)
     if body in CO_TAY and span > 26:
         # bàn tay: cụm màu da nhỏ nằm ngoài mặt
         sk = np.zeros_like(vis)
         for _, q in which(MAU_TAY):
             sk |= q
-        sk &= ~face
+        # võ tăng để trần cánh tay: đứng và đi thì bàn tay ngang đùi, vung tay thì là cụm da nằm xa giữa thân
+        tran = body == "vo_tang"
+        if not tran:
+            sk &= ~face
         for c in comps(sk):
             cy = np.mean([p[0] for p in c])
-            if 3 <= len(c) <= 16 and cy > y0 + span * (0.38 if k in (0, 1, 2) or body != "hiep_khach" else 0.0) and cy < y0 + span * 0.82:
+            cao = (cy - y0) / span
+            xa = abs(np.mean([p[1] for p in c]) - xs.mean())
+            if (4 <= len(c) <= 20 and cao < 0.72 and (cao > 0.55 if k < 3 else xa > 11)) if tran else 3 <= len(c) <= 16 and cy > y0 + span * (0.38 if k in (0, 1, 2) or body != "hiep_khach" else 0.0) and cy < y0 + span * 0.82:
                 m = np.zeros_like(vis)
                 for p in c:
                     m[p] = True
-                put(TAYAO, m, src[DA])
+                tay |= m
+    if body in VAY_LOT:
+        put(LOT, ~face & (rows_ > y0 + span * 0.4), VAY_LOT[body])
     put(DA, face, src[DA])
+    put(TAYAO, tay, src[DA])
     return Image.fromarray(out)
 
 
@@ -301,7 +312,10 @@ def xuat():
         sh.paste(im, (x, 0))
         out["do"][k] = [x, 0, im.width, im.height]
         x += im.width
-    sh.save(os.path.join(RA, "do.png"), optimize=True)
+    # điểm trong suốt cho về 0 hết, để bản đọc trong trình duyệt và trong bài kiểm giống nhau
+    a = np.array(sh)
+    a[a[..., 3] == 0] = 0
+    Image.fromarray(a).save(os.path.join(RA, "do.png"), optimize=True)
     t = json.dumps(out, separators=(",", ":"), ensure_ascii=False)
     open(os.path.join(RA, "than.json"), "w", encoding="utf-8", newline="").write(t)
     print("than.json", len(t))

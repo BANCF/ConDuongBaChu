@@ -3,13 +3,16 @@ import { IMAGES } from '../assets';
 import { STAGE_X, STAGE_Y } from '../core/constants';
 import { $ } from '../core/env';
 import { spawnFoe } from '../core/foes';
-import { build, newGame, setRunning } from '../core/state';
+import { build, game, newGame, setRunning } from '../core/state';
 import { buildMap, world } from '../core/world';
 import { ORIGINS, PATHS } from '../data/builds';
 import { ELEMENTS, REACTIONS } from '../data/elements';
+import { BEASTS, BODIES, ORIGIN_CLOTH } from '../data/ngoai-hinh';
 import { REGIONS } from '../data/regions';
+import { turnShow } from '../render/hero-pose';
 import { resize, showRegion } from '../render/view';
 import type { NameResult } from '../save/name';
+import { faceOf, followOrigin, pickLook, randomLook, renderLook, resetLook } from './chon-ngoai-hinh';
 import { openConfirmDialog } from './dialog';
 import { setText } from './hud';
 import { cropArt, makeIcon } from './icons';
@@ -30,8 +33,6 @@ export const regionThumb = (v) =>
     at('p/' + REGIONS[v].deco[2], 36, 42, 1);
   }));
 
-export const originFace = (v) => (thumbCache[v] ??= cropArt(40, 44, (g, at) => at(`h/quyen/${v}/0/0`, 20, 86, 2)));
-
 const listNames = (ids: string[], dict: Record<string, { n: string }>) => ids.map((v) => dict[v].n).join(', ');
 
 export function renderMenu() {
@@ -47,7 +48,14 @@ export function renderMenu() {
     'pic',
     (o) => !o.mo,
   );
-  each('#orgs', ORIGINS, 'org', (o, v) => `<img src="${originFace(v)}" alt=""><div>${titleAndDesc(o.n, o.d)}</div>`, 'pic');
+  each(
+    '#orgs',
+    ORIGINS,
+    'org',
+    (o, v) => `<img src="${faceOf({ ...build.look, cloth: ORIGIN_CLOTH[v] })}" alt=""><div>${titleAndDesc(o.n, o.d)}</div>`,
+    'pic',
+  );
+  renderLook();
   each('#paths', PATHS, 'path', (o) => titleAndDesc(o.n, o.d));
   each(
     '#roots',
@@ -73,7 +81,7 @@ export function renderMenu() {
     (build.root.length > 1
       ? '<li>Các linh căn này chưa có phản ứng khi ghép. Thử Hỏa với Lôi, hoặc Băng với Thủy.</li>'
       : '<li>Đơn linh căn không kích phản ứng. Thêm một linh căn nữa để ghép.</li>');
-  setText($('#who'), ORIGINS[build.org].n + ', ' + build.path.map((p) => PATHS[p].n).join(' và '));
+  setText($('#who'), `${BODIES[build.look.body].n}, ${ORIGINS[build.org].n}, ${build.path.map((p) => PATHS[p].n).join(' và ')}`);
 }
 
 export function setMenuWriteError(hasError: boolean) {
@@ -105,6 +113,7 @@ function showNameError(text: string) {
 export function openMaking() {
   ($('#nameInput') as HTMLInputElement).value = '';
   showNameError('');
+  resetLook();
   $('#make').hidden = false;
   renderMenu();
   openStage();
@@ -136,10 +145,11 @@ export function initMenu(callbacks: MenuCallbacks) {
     openConfirmDialog(
       `Tạo ${res.name}?`,
       `${REGIONS[build.reg].dl}\n` +
-        `Xuất thân: ${ORIGINS[build.org].n}\n` +
+        `Dáng: ${BODIES[build.look.body].n} (${build.look.sex == 'nam' ? 'nam' : 'nữ'})\n` +
+        `Xuất thân: ${ORIGINS[build.org].n}${build.beast ? `, ${BEASTS[build.beast].n}` : ''}\n` +
         `Đại đạo: ${listNames(build.path, PATHS)}\n` +
         `Linh căn: ${listNames(build.root, ELEMENTS)}\n\n` +
-        'Tạo xong thì không đổi được tên và căn cơ nữa.',
+        'Tạo xong thì không đổi được tên, dáng người và căn cơ nữa.',
       'Tạo nhân vật',
       'Xem lại',
       () => callbacks.onCreate(res.name),
@@ -155,12 +165,16 @@ export function initMenu(callbacks: MenuCallbacks) {
     }
   };
   $('#list').addEventListener('click', (e) => {
-    const b = e.target.closest('.op');
+    const b = e.target.closest('[data-k]');
     if (!b || b.disabled) {
       return;
     }
     const { k, v } = b.dataset;
-    if (Array.isArray(build[k])) {
+    if (pickLook(k, v)) {
+      // đã đổi ngoại hình
+    } else if (k == 'ngau') {
+      randomLook();
+    } else if (Array.isArray(build[k])) {
       const a = [...build[k]];
       const i = a.indexOf(v);
       if (i >= 0) {
@@ -176,15 +190,19 @@ export function initMenu(callbacks: MenuCallbacks) {
       build[k] = a;
     } else {
       build[k] = v;
+      followOrigin();
     }
     const t = $('#list').scrollTop;
     renderMenu();
-    openStage();
+    if (k != 'hair' && k != 'cloth' && k != 'skin' && k != 'body' && k != 'sex' && k != 'ngau') {
+      openStage();
+    }
     $('#list').scrollTop = t;
     $('#' + b.id)?.focus({
       preventScroll: true,
     });
   });
+  $('#stage').onclick = () => game?.mode == 'menu' && turnShow();
   $('#bBack').onclick = () => callbacks.onBack();
   $('#bCreate').onclick = askCreate;
   $('#bCred').onclick = () => $('#cred').showModal();

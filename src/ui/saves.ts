@@ -8,7 +8,8 @@ import type { Account } from '../net/auth';
 import { MAX_IMPORT_BYTES, createNewSave, type SaveFile, type SlotId } from '../save/schema';
 import { corruptFileName, parseImportText, type SaveStore, type SlotState } from '../save/store';
 import { openConfirmDialog } from './dialog';
-import { originFace } from './menu';
+import { bust } from '../render/than-nhan-vat';
+import { outfitOf } from '../core/ngoai-hinh';
 
 export interface SaveUiCallbacks {
   onSelectSlot(slot: SlotId, save: SaveFile, created: boolean): void;
@@ -138,7 +139,7 @@ function slotCardHtml(state: SlotState, isActive: boolean): string {
     const weapons = save.build.wp.map((w) => `<b>${WEAPONS[w].n}</b>`).join(', ') || '<b>Tay không</b>';
     const { wins, losses } = save.stats;
     body =
-      `<div class="slot-hero"><img src="${originFace(save.build.org)}" alt=""><div><b>${save.name ? safeText(save.name) : 'Chưa đặt tên'}</b><span>${orgName}, ${pathNames}</span></div></div>` +
+      `<div class="slot-hero"><img src="${bust(outfitOf(save.build, save.progress.gear.eq)).url}" alt=""><div><b>${save.name ? safeText(save.name) : 'Chưa đặt tên'}</b><span>${orgName}, ${pathNames}</span></div></div>` +
       `<ul class="slot-meta">` +
       `<li>Quê: <b>${REGIONS[save.build.reg].dl}</b></li>` +
       `<li>Đang ở: <b>${ZONES[save.world.zone].name}</b></li>` +

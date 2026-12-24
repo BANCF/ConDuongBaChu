@@ -1,6 +1,7 @@
 // Luật đột phá đại cảnh giới và Thiên Kiếp (T03, docs/12): ai được lên đài, trượt mất gì, sét báo trước bao lâu, qua kiếp được gì.
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { DEFAULT_LOOK } from '../../../src/data/ngoai-hinh';
 import { WATER_MASK } from '../../../src/assets';
 import { guideText } from '../../../src/core/chi-dan';
 import { smiteHero } from '../../../src/core/damage';
@@ -150,7 +151,11 @@ describe('ngưng tụ', () => {
     expect(game.kiep ?? null).toBeNull();
     prog.failStreak = 9;
     expect(kiepRate()).toBe(0.95);
-    const s = createNewSave(1, { reg: 'tuyet', org: 'tien', path: ['linh'], root: ['hoa'], wp: ['kiem'] } as Build, 'Vân Hạc');
+    const s = createNewSave(
+      1,
+      { reg: 'tuyet', org: 'tien', path: ['linh'], root: ['hoa'], wp: ['kiem'], look: DEFAULT_LOOK } as Build,
+      'Vân Hạc',
+    );
     s.progress = cloneProgressSave(prog);
     const back = validateSave(JSON.parse(JSON.stringify(s)));
     expect(back.ok && back.value.progress.failStreak).toBe(9);
