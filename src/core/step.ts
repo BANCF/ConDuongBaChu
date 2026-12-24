@@ -30,6 +30,7 @@ import { stepPowers } from '../skills/than-thong';
 import { stepDan } from './dan-duoc';
 import { stepGuide } from './chi-duong';
 import { stepWalk } from './tu-di';
+import { stepBeasts } from './do-giam';
 import { noteDodge, stepQuests } from './nhiem-vu';
 import { stepTalk } from './thoai';
 
@@ -421,6 +422,7 @@ export function stepGame(dt: number) {
     stepPowers();
     stepQuests(dt);
     stepGuide(dt);
+    stepBeasts(dt);
     stepTalk();
   }
 }

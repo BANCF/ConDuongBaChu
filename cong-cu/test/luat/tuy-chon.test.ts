@@ -1,0 +1,61 @@
+// Luật T04: đổi phím, dọn tùy chọn đọc từ trình duyệt.
+import { afterEach, describe, expect, it } from 'vitest';
+import { shakeScreen } from '../../../src/core/effects';
+import { game } from '../../../src/core/state';
+import { ACTIONS, actionOf, bindKey, canBind, keyLabel, keyOf, loadOptions, opts, resetKeys } from '../../../src/core/tuy-chon';
+import { open } from '../san';
+
+describe('tùy chọn của người chơi (T04)', () => {
+  afterEach(() => loadOptions(null));
+
+  it('chưa đổi gì thì phím nào làm việc nấy, phím lạ đi qua nguyên vẹn', () => {
+    for (const [id] of ACTIONS) expect(actionOf(id)).toBe(id);
+    expect(actionOf('Escape')).toBe('Escape');
+    expect(actionOf('ArrowLeft')).toBe('ArrowLeft');
+  });
+
+  it('gán phím mới thì phím cũ thành phím trống', () => {
+    expect(bindKey('KeyE', 'KeyF')).toBe(true);
+    expect(actionOf('KeyF')).toBe('KeyE');
+    expect(actionOf('KeyE')).toBe('');
+    expect(keyLabel('KeyE')).toBe('F');
+  });
+
+  it('trùng phím thì hai việc đổi cho nhau, không việc nào mất phím', () => {
+    bindKey('KeyJ', 'KeyK');
+    expect([keyOf('KeyJ'), keyOf('KeyK')]).toEqual(['KeyK', 'KeyJ']);
+    bindKey('KeyJ', 'Space');
+    bindKey('KeyH', 'KeyJ');
+    const used = ACTIONS.map(([id]) => keyOf(id));
+    expect(new Set(used).size).toBe(used.length);
+    for (const [id] of ACTIONS) expect(actionOf(keyOf(id))).toBe(id);
+    resetKeys();
+    expect(opts.phim).toEqual({});
+  });
+
+  it('không cho gán Esc, mũi tên, phím chức năng', () => {
+    for (const k of ['Escape', 'ArrowUp', 'F5', 'Tab', 'Enter', 'ControlLeft']) {
+      expect(canBind(k), k).toBe(false);
+      expect(bindKey('KeyE', k)).toBe(false);
+    }
+  });
+
+  it('dữ liệu hỏng hay trùng phím thì về mặc định', () => {
+    loadOptions({ am: 7, rung: 'x', khi: 'la', nut: 0.1, phim: { KeyE: 'KeyJ', la: 'KeyF' } });
+    expect([opts.am, opts.rung, opts.khi, opts.nut]).toEqual([1, 1, 'gon', 0.88]);
+    expect(opts.phim).toEqual({});
+    loadOptions('hỏng');
+    expect(opts.am).toBe(1);
+  });
+
+  it('chọn không rung thì màn hình đứng yên', () => {
+    open({}, 'train');
+    game.shake = 0;
+    opts.rung = 0;
+    shakeScreen(8);
+    expect(game.shake).toBe(0);
+    opts.rung = 0.5;
+    shakeScreen(8);
+    expect(game.shake).toBe(4);
+  });
+});

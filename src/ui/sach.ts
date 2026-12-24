@@ -14,6 +14,7 @@ import { libraryPage } from './trang-tang-kinh';
 import { forgePage } from './trang-lo-ren';
 import { tradePage } from './trang-da-bao';
 import { questPage } from './trang-nhiem-vu';
+import { beastPage } from './trang-do-giam';
 
 export interface BookPage {
   /** tên trên thẻ và trên biển son */
@@ -34,7 +35,7 @@ export interface BookPage {
   open?(): void;
 }
 
-export type PageId = 'nv' | 'tui' | 'vk' | 'cp' | 'viec' | 'tk' | 'ren' | 'db';
+export type PageId = 'nv' | 'tui' | 'vk' | 'cp' | 'viec' | 'giam' | 'tk' | 'ren' | 'db';
 
 const PAGES: Record<PageId, BookPage> = {
   nv: heroPage,
@@ -42,13 +43,14 @@ const PAGES: Record<PageId, BookPage> = {
   vk: skillPage,
   cp: artPage,
   viec: questPage,
+  giam: beastPage,
   tk: libraryPage,
   ren: forgePage,
   db: tradePage,
 };
 /** Ba trang này chỉ mở khi nói chuyện với người giữ */
 const SHOPS: PageId[] = ['tk', 'ren', 'db'];
-const OWN: PageId[] = ['nv', 'tui', 'vk', 'cp', 'viec'];
+const OWN: PageId[] = ['nv', 'tui', 'vk', 'cp', 'viec', 'giam'];
 const BUTTON: Partial<Record<PageId, string>> = { nv: 'bChar', tui: 'bBag', vk: 'bArts', cp: 'bArts', viec: 'bQuest' };
 
 let open: PageId | null = null;

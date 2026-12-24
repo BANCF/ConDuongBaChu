@@ -1,4 +1,5 @@
 // Hạ quái: nhận tu vi, linh khí vào đan điền, món rơi nằm trên đất tự hút vào người (docs/11).
+import { noteBeastKill } from './do-giam';
 import { keyLabel } from './tuy-chon';
 import { ELEMENTS } from '../data/elements';
 import { QUAI } from '../data/quai';
@@ -88,6 +89,7 @@ export function onFoeKilled(e: Foe) {
   // quái trong bí cảnh không rơi lẻ, phần thưởng nằm trong rương (T28)
   if (e.secret) {
     noteKill(e);
+    noteBeastKill(e);
     return;
   }
   const el: ElementId = REGIONS[currentRegion()]?.el ?? 'kim';
@@ -111,6 +113,7 @@ export function onFoeKilled(e: Foe) {
   // linh thạch, trang bị, nguyên liệu rèn (T31), tạp vật (T32): gieo sau cùng để không đổi thứ tự các lần gieo cũ
   dropLoot(e.x, e.y, cls, k.realm, diffRow(kyDiff(k)).drop, [e.loai ?? '', `${currentRegion()}.${e.k}`]);
   noteKill(e);
+  noteBeastKill(e);
 }
 
 function noticeFull(e: Foe) {

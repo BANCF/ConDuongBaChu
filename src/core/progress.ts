@@ -136,6 +136,8 @@ export interface Progress {
   quay: Quay;
   /** nhiệm vụ đang làm, đã xong, đang theo dõi, điểm Hệ Thống (T08) */
   nv: QuestLog;
+  /** đồ giám yêu thú (T25): có mã là đã gặp, số là đã hạ bao nhiêu con */
+  quai: Record<string, number>;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -166,6 +168,7 @@ export function defaultProgress(): Progress {
     danT: {},
     quay: { left: 0, hang: [], lenh: 0 },
     nv: defaultQuestLog(),
+    quai: {},
   };
 }
 
@@ -190,6 +193,7 @@ export function cloneProgress(p: Progress): Progress {
     danT: { ...(p.danT ?? {}) },
     quay: { left: p.quay?.left ?? 0, hang: (p.quay?.hang ?? []).map(cloneGearItem), lenh: p.quay?.lenh ?? 0 },
     nv: cloneQuestLog(p.nv ?? defaultQuestLog()),
+    quai: { ...(p.quai ?? {}) },
   };
 }
 

@@ -85,6 +85,12 @@ export const MIGRATORS: Record<number, Migrator> = {
     version: 10,
     progress: isRecord(data.progress) ? { ...data.progress, nv: createQuests() } : data.progress,
   }),
+  // Đồ giám yêu thú từ bản 11 (T25). Nhân vật cũ bắt đầu với sách trống, số quái đã hạ trước đó không chia được theo loài.
+  10: (data) => ({
+    ...data,
+    version: 11,
+    progress: isRecord(data.progress) ? { ...data.progress, quai: {} } : data.progress,
+  }),
 };
 
 export function migrateSave(

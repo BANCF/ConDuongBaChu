@@ -14,12 +14,12 @@ import { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type Valida
 
 export { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult };
 
-export const SAVE_VERSION = 10 as const;
+export const SAVE_VERSION = 11 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
 
-/** Từ bản 6 có thêm linh thạch, trang bị, nguyên liệu rèn, sách chiêu, bộ chiêu nối (T31); từ bản 7 thêm tạp vật (T32), từ bản 8 thêm trận đã mở (T24), từ bản 9 thêm đan dược và quầy quý (T34), từ bản 10 thêm nhiệm vụ (T08) */
+/** Từ bản 6 có thêm linh thạch, trang bị, nguyên liệu rèn, sách chiêu, bộ chiêu nối (T31); từ bản 7 thêm tạp vật (T32), từ bản 8 thêm trận đã mở (T24), từ bản 9 thêm đan dược và quầy quý (T34), từ bản 10 thêm nhiệm vụ (T08), từ bản 11 thêm đồ giám yêu thú (T25) */
 export interface SaveProgress extends SaveTrove {
   realm: number;
   stage: number;
@@ -38,6 +38,8 @@ export interface SaveProgress extends SaveTrove {
   skillXp: Record<string, number>;
   arts: SaveArts;
   nv: SaveQuests;
+  /** Từ bản 11 (T25): loài đã gặp và số con đã hạ */
+  quai: Record<string, number>;
 }
 
 export interface SaveArts {
@@ -66,6 +68,7 @@ export function createDefaultProgress(): SaveProgress {
     arts: { known: {}, chu: null, phu: [null, null], boss: [] },
     ...createTrove(),
     nv: createQuests(),
+    quai: {},
   };
 }
 
@@ -91,6 +94,7 @@ export function cloneProgressSave(p: SaveProgress): SaveProgress {
     },
     ...cloneTrove(p),
     nv: cloneQuests(p.nv),
+    quai: { ...p.quai },
   };
 }
 
@@ -377,6 +381,17 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
     }
     secretsOk[id] = sec;
   }
+  const { quai = {} } = raw;
+  if (!isRecord(quai)) {
+    return { ok: false, error: 'Đồ giám yêu thú không hợp lệ.' };
+  }
+  const quaiOk: Record<string, number> = {};
+  for (const [id, n] of Object.entries(quai)) {
+    if (!/^[a-z_.]{1,40}$/.test(id) || !isNonNegInt(n)) {
+      return { ok: false, error: 'Đồ giám yêu thú không hợp lệ.' };
+    }
+    quaiOk[id] = n;
+  }
   const growth = validateGrowth(raw);
   if ('error' in growth) {
     return growth;
@@ -395,6 +410,7 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
       ...growth.value,
       ...trove.value,
       nv: quests.value,
+      quai: quaiOk,
       realm,
       stage,
       exp,
