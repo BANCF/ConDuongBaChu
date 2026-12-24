@@ -483,6 +483,9 @@ body:not(.touch) #news {
   #viec > div:nth-child(n + 3) {
     display: none;
   }
+  #mid {
+    top: max(calc(env(safe-area-inset-top, 0px) + 162px), var(--duoi, 0px));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   #thoai.het #thoaiTiep {

@@ -174,10 +174,10 @@ for (const s of SCREENS) {
         T.emit('quest');
       });
       await expect(page.locator('#viec')).toContainText('Nhặt hàn tinh 4/6');
-      // dòng theo dõi không đè lên nút nào, không ra ngoài màn
+      // dòng theo dõi không đè lên nút nào, tên khu; vùng cần chạm bên trái thì được, vì khối này không bắt chạm
       const bad = await page.evaluate(() => {
         const a = document.querySelector('#viec')!.getBoundingClientRect();
-        return [...document.querySelectorAll('.sk .ic, #top button, #minimap, #stick')]
+        return [...document.querySelectorAll('.sk .ic, #top button, #minimap')]
           .filter((e) => {
             const b = e.getBoundingClientRect();
             return (
@@ -190,6 +190,24 @@ for (const s of SCREENS) {
           .map((e) => e.id || e.className);
       });
       expect(bad).toEqual([]);
+      await page.evaluate(() => {
+        (window as any).T.game.zoneBanner = { name: 'Hàn Uyên Tuyết Nguyên', sub: 'Luyện Khí', t: 3 };
+      });
+      await expect(page.locator('#mid')).toContainText('Hàn Uyên');
+      const title = await page.evaluate(() => {
+        const r = document.createRange();
+        r.selectNodeContents(document.querySelector('#mid')!);
+        const t = r.getBoundingClientRect();
+        return [...document.querySelectorAll('#viec > div, #top button')].filter((e) => {
+          const b = e.getBoundingClientRect();
+          return (
+            b.width &&
+            Math.min(t.right, b.right) - Math.max(t.left, b.left) > 2 &&
+            Math.min(t.bottom, b.bottom) - Math.max(t.top, b.top) > 2
+          );
+        }).length;
+      });
+      expect(title, 'tên khu đè dòng theo dõi hoặc hàng nút').toBe(0);
       await page.screenshot({ path: info.outputPath('0-hud.png') });
 
       if (s.touch) await page.evaluate(() => (window as any).T.openBook('viec'));
