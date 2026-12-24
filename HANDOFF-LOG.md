@@ -17,6 +17,16 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T19 (chiêu riêng cho ba yêu thân), Claude, Chờ duyệt
+- Đã làm: Yêu tu hóa hình thì đánh bằng thân yêu thú. Hồ, Hổ, Xà mỗi bản thể bốn chiêu riêng, đòn thường riêng, nét riêng (Hồ lướt nhanh, Hổ thủ dày, Xà gieo yêu độc). Màu chiêu theo linh căn. Bốn ô mở ở Luyện Khí Sơ kỳ, Hậu kỳ, Viên mãn, Trúc Cơ. Trang Vũ kỹ có mục Yêu thân.
+- File chính: `src/data/yeu-than.ts`, `src/core/yeu-than.ts`, `src/skills/yeu-ho-ly.ts`, `yeu-ho.ts`, `yeu-xa.ts`, `src/combat/yeu-hinh.ts`, `cong-cu/hinh/ve_yeu.py`. Tài liệu ở docs/44.
+- Kiểm: `kiem-tra` 632/632, `can-bang` 41/41, bài hình 163 đạt và 2 bỏ qua như cũ, nhóm đo khung hình 10/10. Bài "V ngồi thiền" đỏ một lần lúc máy đang chạy việc nặng khác, chạy riêng 6 lượt đều đạt. Ảnh ở `BUILD/Conduongbachu/anh-T19/`.
+- Sát thương mỗi giây, vòng 60 giây: Hồ 167, Hổ 161, Xà 175; không hóa hình 127; Tiên tu 141, Ma tu 168. Trước T19 hóa hình yếu hơn cầm vũ khí (0,97 lần).
+- Đổi số: Kiếm Hồn cổ (Tuyết Vực Kiếm Trủng) `hpMul` 7,5 lên 9,5, vì Yêu tu đủ chiêu nên Hậu kỳ thắng 6/8 lượt, vượt trần 4/8. Sau chỉnh: Hậu kỳ 4/8, Viên mãn 6/8.
+- Sửa bài kiểm vì dữ liệu đổi thật: `quy-chuan/du-lieu` không còn đọc trường `ngang` của bản thể vì trường đó đã bỏ; `hinh/yeu-than` dựng cọc gỗ mới cho mỗi chiêu, trước đó tới chiêu cuối thì hết quái để đánh.
+- Tự đặt: tên và mô tả 12 chiêu, linh hồ sáu đuôi tự vẽ bằng mã.
+- Đề xuất: mở thêm Ưng tộc, Quy tộc (docs/44 mục 6).
+
 ## 2026-12-24, T13 (phần B: ngoại hình nam nữ, bản thể Yêu tu, đồ mặc hiện lên người), Claude, Chờ duyệt
 
 - Đã làm: màn tạo chọn được giới tính, 7 dáng, màu tóc, màu áo, màu da, nút Ngẫu nhiên, bấm vào nhân vật để xoay; Yêu tu chọn bản thể Hồ, Hổ, Xà. Món đang mặc (áo, mũ, giày, găng, đai, ngọc, pháp bảo, vũ khí) hiện lên người ngay khi thay, có mức tắt trong Cài đặt. Ô lưu có ảnh nhân vật. Bản lưu lên version 12, bản cũ tự mặc ngoại hình theo xuất thân.
