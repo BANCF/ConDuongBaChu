@@ -13,7 +13,7 @@ const TEX_HALF = 128;
 const FLAT = 0.84;
 
 export function drawFog(rt: number) {
-  const r0 = world.zone?.fog;
+  const r0 = game.suong ?? world.zone?.fog;
   if (!r0 || game.mode !== 'world' || !fogImg || !gFog) {
     return;
   }

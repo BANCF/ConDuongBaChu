@@ -239,6 +239,10 @@ export function drawSmith() {
 
 export function initSmith(cb: SmithCallbacks) {
   callbacks = cb;
+  // sang khu khác, hay tháp vừa mời chọn phúc, thì câu chỉ dẫn cũ không còn đúng: tính lại ngay
+  for (const ev of ['zone', 'thap'] as const) {
+    on(ev, () => (guideAt = -1e9));
+  }
   // trả xong việc mở vũ khí ngay tại lò rèn thì bảng chọn hiện luôn
   on('questLog', () => {
     justOpened = needsWeapon() && weaponOpen();

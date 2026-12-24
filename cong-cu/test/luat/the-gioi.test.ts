@@ -23,6 +23,7 @@ import { BANG_THIEN_SECRET_ZONES, BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from '
 import { HIEM_DIA_ZONES } from '../../../src/data/the-gioi/hiem-dia/khu';
 import { KIEP_ZONES } from '../../../src/data/the-gioi/van-kiep';
 import { PAD_X, PAD_Y, UNIT, toPxX, toPxY, worldPxH, worldPxW } from '../../../src/render/view';
+import { THAP_ZONES } from '../../../src/data/the-gioi/van-tam';
 import { migrateSave } from '../../../src/save/migrate';
 import { defaultProgress, prog, setProgress } from '../../../src/core/progress';
 import { SAVE_VERSION, createNewSave, validateSave } from '../../../src/save/schema';
@@ -31,7 +32,13 @@ import { ROOT, open, run } from '../san';
 import { webpSize } from '../webp';
 
 // khu chính và bí cảnh (T28): cổng Bí Cảnh Môn dẫn vào khu bí cảnh
-const ZONES: Record<string, Zone> = { ...BANG_THIEN_ZONES, ...BANG_THIEN_SECRET_ZONES, ...KIEP_ZONES, ...HIEM_DIA_ZONES };
+const ZONES: Record<string, Zone> = {
+  ...BANG_THIEN_ZONES,
+  ...BANG_THIEN_SECRET_ZONES,
+  ...KIEP_ZONES,
+  ...HIEM_DIA_ZONES,
+  ...THAP_ZONES,
+};
 const ZONE_LIST = BANG_THIEN_ZONE_IDS.map((id) => ZONES[id]);
 
 function makeWetCheck(z: Zone) {
@@ -351,7 +358,7 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
   });
 
   it('bản lưu version 1 nâng lên version hiện tại: đứng ở Tuyết Khê Thôn, chưa có tên, không mất vũ khí hay số trận', () => {
-    expect(SAVE_VERSION).toBe(14);
+    expect(SAVE_VERSION).toBe(15);
     const v1 = {
       version: 1,
       createdAt: 1700000000000,

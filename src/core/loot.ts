@@ -80,7 +80,7 @@ export function onFoeKilled(e: Foe) {
   if (w != 'tay') {
     gainMastery(w, KILL_KIND[k.cls] * diffRow(kyDiff(k)).exp);
   }
-  if (exp > 0) {
+  if (exp > 0 && !e.bong) {
     const art = rollArtDrop(e.loai, k.cls != 'thuong');
     if (art) {
       dropScroll(e.x, e.y, art);
@@ -94,6 +94,10 @@ export function onFoeKilled(e: Foe) {
     }
     floatText(e.x, e.y - 40, `+${Math.max(1, Math.round(exp))} tu vi`, '#f4d873', 0.8);
     gainExp(direct);
+  }
+  // bóng trong Vấn Tâm Tháp chỉ có tu vi: không phải con thú thật nên không tính vào nhiệm vụ, đồ giám (T43)
+  if (e.bong) {
+    return;
   }
   // quái trong bí cảnh không rơi lẻ, phần thưởng nằm trong rương (T28)
   if (e.secret) {

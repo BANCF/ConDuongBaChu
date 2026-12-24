@@ -1,6 +1,7 @@
 // Mọi thay đổi máu, khiên, trạng thái và phản ứng thuộc tính đi qua đây.
 import type { ElementId, Foe, HitOptions } from '../types';
 import { boltFx, burstFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
+import { shadowGone } from '../combat/bong';
 import { sealCount } from '../combat/seals';
 import { GROUND_D, mixTone, playVfx } from '../combat/vfx';
 import { playSound } from './audio';
@@ -11,6 +12,7 @@ import { emit } from './events';
 import { isNarrow } from './env';
 import { foeSpriteInfo, headHeight } from './foes';
 import { clamp, dist, rand, shortNum } from './math';
+import { tinhThuc } from './thap';
 import { onFoeKilled } from './loot';
 import { noteDodge, noteFeat, noteHurt } from './nhiem-vu';
 import { onCrit, onHurtPassive, passiveDmg } from './noi-tai';
@@ -101,6 +103,12 @@ export function killFoe(e: Foe) {
   const x = e.x;
   const y = e.y;
   const c = b ? ELEMENTS[R.el].c : '#ffd9a0';
+  if (e.bong) {
+    shadowGone(e, L);
+    game.p.mp = Math.min(100, game.p.mp + 6);
+    playSound('break_pot', 0.7, 0.3);
+    return;
+  }
   addFx({
     l: b ? 2.4 : 0.9,
     draw() {
@@ -466,6 +474,9 @@ function takeHit(d: number) {
   if (p.hp <= 0) {
     p.hp = 0;
     if (game.mode == 'world') {
+      if (tinhThuc()) {
+        return;
+      }
       emit('guc');
       respawnAtVillage();
     } else if (game.mode != 'fight') {

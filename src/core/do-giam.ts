@@ -125,7 +125,8 @@ export function stepBeasts(dt: number): void {
   clock = 0.5;
   for (const e of game.foes) {
     const id = beastId(e);
-    if (!e.dead && e.k !== 'coc' && known(id) && !beastMet(id) && dist(e, game.p) < SEE_R) {
+    // bóng trong Vấn Tâm Tháp không phải con thú thật (T43)
+    if (!e.dead && !e.bong && e.k !== 'coc' && known(id) && !beastMet(id) && dist(e, game.p) < SEE_R) {
       prog.quai[id] = 0;
       pushNews(`Đồ giám: ghi thêm ${foeDisplayName(e)}`, '#ffd98a', 'i/scroll');
     }

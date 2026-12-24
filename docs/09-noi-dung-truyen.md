@@ -171,6 +171,13 @@ Ngoại trang ở Vân Cẩm Các từ việc T42, đều Tự đặt, chỉ đ�
 - Vết chân: Cánh Đào, Vết Tuyết, Mực Loang, Lá Trúc, Đốm Lửa.
 - Danh hiệu: Tân Tu Chăm Chỉ, Một Tháng Không Nghỉ, Khách Đông Chí, Khách Du Xuân, Khách Giữa Hạ, Khách Cầu Ô Thước, Khách Trăng Rằm, Kẻ Đuổi Thú Vương, Người Hứng Sao.
 
+**Vấn Tâm Tháp** (T43, [48](48-viec-T43-van-tam-thap.md)), Tự đặt: tòa tháp bảy mái trong thành của mỗi đại lục, bước vào là gặp bóng của những thứ mình từng đánh. Truyện có Thí Luyện Tháp của Lạc Nam (khoảng chương 945) cũng là tháp ảo cảnh, nhưng đó là pháp bảo riêng của nhân vật chính, về sau rất xa nên game không dùng tên đó và không nhận là một.
+
+- Bảy ải lấy theo thất tình trong sách cổ: Hỉ, Nộ, Ai, Cụ, Ái, Ố, Dục, thêm Tĩnh. Kẻ giữ mốc: Tâm Ảnh (bóng của chính người chơi) và mười hai chúa vùng đã có.
+- Phúc thường: Chiến Ý, Thể Phách, Kiên Thủ, Tuệ Nhãn, Niệm Tốc, Huyết Ý, Khinh Thân, Thuật Ý, Liên Thức, Thông Mạch, Ngộ Tính.
+- Phúc hiếm: Sen Lửa, Gót Gió, Gương Hộ Tâm, Sét Theo Tay, Hơi Băng, Nguồn Trong, Tỉnh Thức, Ngộ Sâu.
+- Ngoại trang của tháp: danh hiệu Khách Vấn Tâm, vết chân Vết Sen, hào quang Trăng Trong Lòng.
+
 Quái và trùm của tám bí cảnh (T28, [32](32-mo-rong-the-gioi.md)), tên bí cảnh lẫn tên quái đều Tự đặt. Trùm: Vạn Niên Đằng Yêu (Vạn Đằng Mê Lộ), Trầm Sa Thi Vương (Sa Táng Địa Cung), Địa Tâm Hỏa Linh (Hỏa Linh Hạp), Thận Lâu Ảnh Long (Thận Lâu Hải Cung), Cốt Kình Hồn (Cự Kình Cốt Động). Quái: Huyết Nguyệt Lang, Huyết Nguyệt Oán Hồn, Đốm Lửa, Hải Cung Ngọc Vệ, Kình Lạc Cốt Binh.
 
 Tên nhà ở Đăng Hỏa Trại, đều Tự đặt: Trường Minh Đăng, Lò rèn, Tàng Kinh Các, Đa Bảo Các, Nhà trọ, Quán trà, Trướng thợ săn, Chợ đêm, Kho lương, Chuồng ngựa.

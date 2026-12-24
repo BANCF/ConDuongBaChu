@@ -19,6 +19,7 @@ import { passiveSpeed } from './noi-tai';
 import { stepPacks } from './packs';
 import { terrainSpeed } from './bay';
 import { stepSecret } from './bi-canh';
+import { stepThap } from './thap';
 import { stepKyNgo } from './ky-ngo';
 import { stepKiep } from './thien-kiep';
 import { rootAt } from './rules';
@@ -150,7 +151,7 @@ export function stepGame(dt: number) {
           x: p.dash.x,
           y: p.dash.y,
         };
-        if (game.mode == 'world' && world.zone?.truot) {
+        if (game.mode == 'world' && (game.truot || world.zone?.truot)) {
           p.truotT = SLIDE_T;
           p.vx += Math.cos(p.dash.a) * SLIDE_V;
           p.vy += Math.sin(p.dash.a) * SLIDE_V;
@@ -420,6 +421,7 @@ export function stepGame(dt: number) {
   } else if (game.mode == 'world') {
     stepPacks(dt);
     stepSecret(dt);
+    stepThap(dt);
     stepKyNgo(dt);
     stepKiep(dt);
     stepDan(dt);

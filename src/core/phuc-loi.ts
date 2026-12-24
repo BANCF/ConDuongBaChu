@@ -207,7 +207,7 @@ export function takeKyGift(): boolean {
 
 // ===== Chấm đỏ =====
 
-export type PlMuc = 'dd' | 'khoa' | 'kn' | 'le' | 'ky';
+export type PlMuc = 'dd' | 'khoa' | 'kn' | 'le' | 'ky' | 'thap';
 /** Mục nào đang có quà chờ lấy */
 export function plWaiting(m: PlMuc): boolean {
   switch (m) {
@@ -220,6 +220,7 @@ export function plWaiting(m: PlMuc): boolean {
     case 'le':
       return lePending();
     case 'kn':
+    case 'thap':
       return false;
   }
 }

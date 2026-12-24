@@ -51,6 +51,14 @@ export const LORDS: Record<string, LordKit> = {
   cot_soai: { el: 'tho', c: '#ffd9a0', moves: ['tu', 'theo', 'quet', 'dam'], every: 1.5, gian: 'xương trên đường đứng dậy' },
   xa_hau: { el: 'hoa', c: '#ff9a80', moves: ['mua', 'quet', 'lao', 'gom'], every: 1.4, rot: 'doc', gian: 'vảy đỏ dựng lên' },
   thach_tuong: { el: 'loi', c: '#c8a8ff', moves: ['tu', 'xoay', 'gom', 'luoi', 'mua'], every: 1.5, gian: 'sáu tay cùng mở ra' },
+  // Vấn Tâm Tháp (T43): bóng của chính người chơi, hệ và màu lấy theo linh căn đầu
+  tam_anh: {
+    el: 'kim',
+    c: '#b9a6ff',
+    moves: ['lao', 'xoay', 'theo', 'quet', 'luoi', 'gom'],
+    every: 1.3,
+    gian: 'bóng nhìn thẳng vào mình',
+  },
 };
 
 /** Số đo từng đòn: tầm, thời gian báo trước (giây), sát thương nhân với công; tho là lao xong đứng thở bấy lâu, chỗ để đánh trả */

@@ -282,6 +282,10 @@ export interface Foe extends Point {
   holdT?: number;
   holdX?: number;
   holdY?: number;
+  /** bóng trong Vấn Tâm Tháp (T43): tan thành khói, có tu vi mà không rơi gì, không tính vào nhiệm vụ và đồ giám */
+  bong?: boolean;
+  /** bóng đã bị bỏ xa bấy lâu (T43) */
+  xaT?: number;
   /** hệ số của bãi, nhân vào tu vi nhận được */
   scale?: number;
   /** Thú Vương của kỳ ngộ: vẽ to gấp chừng này (T41) */
@@ -529,6 +533,9 @@ export interface GameState {
   trap?: { k: TerrainTrap['k']; t: number } | null;
   trapTold?: Partial<Record<TerrainTrap['k'], boolean>>;
   bayTam?: (TerrainTrap & { het: number })[];
+  /** ải của Vấn Tâm Tháp đang bày: tầm nhìn trong sương, sàn băng (T43) */
+  suong?: number;
+  truot?: boolean;
   /** nước dâng ở Thận Lâu Hải Cung (T28): ngoài vòng này là nước xiết */
   trieu?: { x: number; y: number; r: number } | null;
   /** lúc trận vừa được kích hoạt, để vẽ sáng bừng */
@@ -718,6 +725,17 @@ export interface PhucLoi {
   ngoc: number;
   /** lễ đang dự: mã lễ kèm ngày mở, vật còn và tổng đã gom, mốc đã nhận (bit), số lần đã đổi */
   le: { id: string; co: number; tong: number; moc: number; doi: Record<string, number> } | null;
+}
+
+/** Vấn Tâm Tháp (T43, docs/48): tuần nào (ngày thứ Hai), mốc đã ghi, phúc đang giữ ở mốc đó, quà tuần đã nhận (bit), tầng cao nhất từ trước tới nay */
+export interface SoThap {
+  tuan: number;
+  tang: number;
+  phuc: Record<string, number>;
+  ruong: number;
+  cao: number;
+  /** qua mốc rồi mà chưa chọn phúc hiếm */
+  cho: boolean;
 }
 
 /** Tủ ngoại trang (T42): các món đã có, món đang mặc theo ô, ô đang ẩn */

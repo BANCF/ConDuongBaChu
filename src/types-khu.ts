@@ -88,6 +88,8 @@ export interface Zone {
   truot?: boolean;
   /** Vấn Kiếp Đài: nơi đột phá đại cảnh giới (T03) */
   kiep?: boolean;
+  /** Vấn Tâm Tháp: leo từng tầng, chọn phúc (T43) */
+  thap?: boolean;
   /** khu phụ (T24): nhãn cổng dẫn tới khu này nhường chỗ trên bản đồ nhỏ như Bí Cảnh Môn */
   side?: boolean;
   /** thành lớn (T35): không có yêu thú, đủ lò rèn, Tàng Kinh Các, Đa Bảo Các */

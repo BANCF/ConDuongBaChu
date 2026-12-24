@@ -60,7 +60,13 @@ function drawPit(b: TerrainTrap, T: number, still: boolean): void {
 
 function drawWhirl(b0: TerrainTrap, T: number, still: boolean): void {
   const b = { ...trapPos(b0), r: b0.r };
-  gfx.ell(0, '#d8a860', b.x, b.y, b.r, b.r * TRAP_FLAT, 0.16);
+  // trong Vấn Tâm Tháp là gió, ngoài Hoàng Sa là lốc cát
+  const [dat, dam, nhat] = world.zone?.thap ? ['#7fe0c4', '#8fe8d0', '#eafff6'] : ['#d8a860', '#e8c07c', '#fff0c8'];
+  gfx.ell(0, dat, b.x, b.y, b.r, b.r * TRAP_FLAT, 0.16);
+  if (world.zone?.thap) {
+    gfx.ring(0, nhat, b.x, b.y, b.r, b.r * TRAP_FLAT, 1.5, 0.5);
+    gfx.light(b.x, b.y - 20, 70, dat, 0.9);
+  }
   for (let i = 0; i < 26; i++) {
     const h = i / 26;
     const a = (still ? 0 : T * 7) + i * 0.9;
@@ -69,7 +75,7 @@ function drawWhirl(b0: TerrainTrap, T: number, still: boolean): void {
       z: h * 78,
       s: 0.7 + h * 1.1,
       a: 0.62 - h * 0.3,
-      t: i % 3 ? '#e8c07c' : '#fff0c8',
+      t: i % 3 ? dam : nhat,
     });
   }
 }
@@ -105,9 +111,28 @@ function drawOldWeb(b: TerrainTrap, T: number, still: boolean): void {
   }
 }
 
-function drawFlame(b: TerrainTrap, T: number): void {
-  gfx.ell(0, '#ff6a2a', b.x, b.y, b.r, b.r * TRAP_FLAT, 0.2 + 0.06 * Math.sin(T * 5 + b.x));
+const LUA = ['#fff2b0', '#ffc24a', '#ff8a2c', '#e0481c', '#8a2418'];
+/** Đất cháy: mép đỏ để biết đứng đâu là bỏng, lưỡi lửa liếm lên rồi tắt thành khói */
+function drawFlame(b: TerrainTrap, T: number, still: boolean): void {
+  gfx.ell(0, '#ff6a2a', b.x, b.y, b.r, b.r * TRAP_FLAT, 0.2 + (still ? 0 : 0.06 * Math.sin(T * 5 + b.x)));
+  gfx.ring(0, '#ff9a4a', b.x, b.y, b.r, b.r * TRAP_FLAT, 1.5, 0.55);
   gfx.glow(b.x, b.y, b.r * 0.9, '#ff8a3c', 0.24);
+  const n = Math.round(b.r / 3);
+  for (let i = 0; i < n; i++) {
+    const v = 0.9 + 0.7 * spot(i, b.y);
+    const t = still ? spot(i, 5) : T * v + spot(i, b.x);
+    const k = t % 1;
+    // mỗi lần bùng lại thì nhảy sang chỗ khác
+    const l = Math.floor(t);
+    const a = spot(i + l * 7, b.x) * TAU;
+    const d = Math.sqrt(spot(i + l * 3, b.y)) * b.r * 0.9;
+    drawSprite('px', b.x + Math.cos(a) * d + (still ? 0 : Math.sin(T * 9 + i) * 1.2), b.y + Math.sin(a) * d * TRAP_FLAT, {
+      z: k * 20,
+      s: 1.5 * (1 - k * 0.65),
+      a: 0.95 * (1 - k * k),
+      t: LUA[Math.min(4, Math.floor(k * 5))],
+    });
+  }
 }
 
 /** Vòng trận: khắc phù mờ khi chưa mở, sáng xanh và xoay chậm khi đã nhớ */
@@ -174,14 +199,15 @@ export function drawTerrain(see: See, T: number, still: boolean): void {
     else if (b.k === 'lun') drawQuicksand(b, T, still);
     else if (b.k === 'loc') drawWhirl(b, T, still);
     else if (b.k === 'to') drawOldWeb(b, T, still);
-    else drawFlame(b, T);
+    else drawFlame(b, T, still);
   }
   for (const b of game.bayTam ?? []) {
-    if (b.het <= game.t) continue;
+    if (b.het <= game.t || !see(b, 230)) continue;
     if (b.k === 'ho') drawPit(b, T, still);
     else if (b.k === 'to') drawWeb(b, b.het - game.t);
     else if (b.k === 'doc') drawPoison(b, T, still);
-    else drawFlame(b, T);
+    else if (b.k === 'loc') drawWhirl(b, T, still);
+    else drawFlame(b, T, still);
   }
   if (z.tran && see(z.tran, 120)) {
     drawTran(z.tran, prog.tran.includes(z.id), T, still);

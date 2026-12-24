@@ -2,6 +2,7 @@
 // Trình tự và số đo ở src/data/chua-vung.ts.
 import { boomFx, burstFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
 import { LORDS, LORD_HIT, type LordKit, type LordMove } from '../data/chua-vung';
+import { ELEMENTS } from '../data/elements';
 import { VFX_SPIKE } from '../data/vfx';
 import type { Foe } from '../types';
 import { playSound } from './audio';
@@ -9,11 +10,21 @@ import { addFire, addTrap } from './bay';
 import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
 import { TAU, angleTo, dist, rand } from './math';
 import { LEASH_R } from './packs';
-import { game } from './state';
+import { build, game } from './state';
 import { warnStrike } from './vung-do';
 import { collide, walkTo } from './world';
 
 const rage = (e: Foe) => e.hp < e.max * 0.5;
+
+/** Bộ đòn của một chúa vùng; Tâm Ảnh trong tháp thì mang hệ của chính người chơi (T43) */
+let anh: LordKit | null = null;
+export function kitOf(e: Foe): LordKit {
+  if (e.loai != 'tam_anh') {
+    return LORDS[e.loai!];
+  }
+  const el = build.root[0];
+  return anh?.el == el ? anh : (anh = { ...LORDS.tam_anh, el, c: ELEMENTS[el].c });
+}
 
 /** Một chùm vật chất trồi lên: gai hoặc cột tùy hệ có hình nào */
 function erupt(k: LordKit, x: number, y: number, s: number) {
@@ -312,7 +323,7 @@ const DO: Record<LordMove, (e: Foe, k: LordKit) => void> = {
 
 /** Một nhịp của chúa vùng khi đang giao chiến: đi tới, chọn đòn kế tiếp, còn nửa máu thì nhanh hơn */
 export function stepLordOfZone(e: Foe, dt: number) {
-  const k = LORDS[e.loai!];
+  const k = kitOf(e);
   const p = game.p;
   walkTo(e, e.x + e.vx * dt, e.y + e.vy * dt);
   e.vx *= 0.8;

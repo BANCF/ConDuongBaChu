@@ -69,6 +69,13 @@ describe('tài nguyên', () => {
   const files = ['hinh', 'nen', 'am-thanh'].flatMap((d) => walkFiles(d));
   const register = readFileSync(join(ROOT, 'docs/06-nguon-va-giay-phep.md'), 'utf8');
 
+  it('mã hình viết trong mã nguồn đều có thật trong atlas', () => {
+    const atlas = JSON.parse(readFileSync(join(dir, 'hinh/atlas.json'), 'utf8'));
+    const ma = [...code('src').matchAll(/['"`]((?:i|p|nt)\/[a-z_0-9]+)['"`]/g)].map((m) => m[1]);
+    expect(ma.length).toBeGreaterThan(500);
+    expect([...new Set(ma)].filter((m) => !atlas[m])).toEqual([]);
+  });
+
   it('có đủ file game cần', () => {
     for (const s of SOUND_IDS) expect(files).toContain(`am-thanh/${s}.mp3`);
     for (const r of REGION_IDS) expect(files).toEqual(expect.arrayContaining([`nen/${r}.webp`, `nen/${r}.nuoc.bin`]));

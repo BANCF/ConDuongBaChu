@@ -1,6 +1,6 @@
 // Trang Phúc lợi (phím N, T41, docs/47): điểm danh, nhật khóa, kỳ ngộ theo giờ, lễ theo mùa, quà lên cảnh giới.
 import { $ } from '../core/env';
-import { DAY, clockText, dayOf, dayStart, dayText, hourText, monthOf, now } from '../core/gio';
+import { DAY, clockText, dayOf, dayStart, dayText, hourText, monthOf, nextWeek, now } from '../core/gio';
 import { goKyNgo, knDeny, knPlaceName } from '../core/ky-ngo';
 import { isOpen, isTaken, luotList } from '../core/ky-ngo-lich';
 import { canTrade, doiLeft, leNext, leNow, mocState, takeMoc, tradeLe } from '../core/le-hoi';
@@ -25,7 +25,11 @@ import {
   type RuongTrang,
 } from '../core/phuc-loi';
 import { prog } from '../core/progress';
-import { world } from '../core/world';
+import { syncThap } from '../core/thap';
+import { demPhuc, phucDef } from '../core/thap-phuc';
+import { tangOf } from '../core/thap-tang';
+import { walkDeny, walkToGate } from '../core/tu-di';
+import { continentOf, landRegion, world } from '../core/world';
 import { KN_NGOC, KN_QUA, KY_NGO } from '../data/ky-ngo';
 import { LE_DOI, LE_MOC } from '../data/le-hoi';
 import { DUYEN_NGOC, NGOAI_TRANG } from '../data/ngoai-trang';
@@ -39,6 +43,8 @@ import {
   type NgayId,
   type Qua,
 } from '../data/phuc-loi';
+import { QUAI } from '../data/quai';
+import { AI, THAP_DINH, THAP_MOC, THAP_NT, THAP_QUA } from '../data/van-tam-thap';
 import { art, bar, esc, vnd } from './sach-mon';
 import { closeBook, openBook, type BookPage } from './sach';
 
@@ -87,6 +93,13 @@ const MUC: [PlMuc, string, string, () => string][] = [
       const n = leNext();
       return l ? `${l.def.n}, còn ${clockText(l.dong - now())}` : n ? `${n.def.n} từ ${dayText(n.tu)}` : 'Chưa có lễ';
     },
+  ],
+  [
+    'thap',
+    'Vấn Tâm Tháp',
+    'i/guong',
+    () =>
+      prog.realm < 2 ? 'Mở từ Trúc Cơ' : prog.thap.tang ? `Tuần này đã ghi mốc tầng ${prog.thap.tang}` : 'Tuần này chưa leo',
   ],
   ['ky', 'Quà tiến cảnh', 'i/pagoda', () => (kyWaiting() ? `${kyWaiting()} phần đang chờ` : 'Lên kỳ là có quà')],
 ];
@@ -205,14 +218,44 @@ function giftHtml(): string {
   return `<h3>Quà tiến cảnh<small>${w ? `${w} phần chờ nhận` : 'mỗi kỳ một phần'}</small></h3><div class="s-cuon d-chi" data-cuon="plChi"><p class="g-chu">Mỗi lần lên một kỳ có một phần quà, bước vào cảnh giới lớn mới thì phần quà to hơn. Không có hạn, lúc nào nhận cũng được.</p><ul class="m-ds">${rows}</ul></div><div class="s-day giua"><button type="button" class="s-nut son" data-do="ky"${w ? '' : ' disabled'}>${w ? `Nhận quà ${esc(kyGiftName(next))}` : 'Lên kỳ để nhận'}</button></div>`;
 }
 
-const RIGHT: Record<PlMuc, () => string> = { dd: checkInHtml, khoa: dayHtml, kn: eventHtml, le: feastHtml, ky: giftHtml };
+const cityHere = () => continentOf(landRegion()).city;
+
+function towerHtml(): string {
+  const s = prog.thap;
+  const moc = THAP_QUA.map((q, i) => {
+    const roi = !!(s.ruong & (1 << i));
+    const nt = THAP_NT[q.tang];
+    return `<li class="${roi ? 'ok' : ''}"><b>Tầng ${q.tang}</b>${chips({ ...q.qua, ...(nt && !hasNt(nt) ? { nt } : {}) })}<em>${roi ? 'Đã nhận' : s.tang >= q.tang ? 'Đã qua' : 'Chưa tới'}</em></li>`;
+  }).join('');
+  const tang = Array.from({ length: THAP_MOC }, (_, i) => tangOf(s.tuan, s.tang + 1 + i))
+    .map(
+      (t) =>
+        `<li style="--c:${AI[t.ai].c}" title="${esc(AI[t.ai].chu)}">${t.so}. ${esc(t.chua ? QUAI[t.chua].name : AI[t.ai].n)}</li>`,
+    )
+    .join('');
+  const phuc = Object.entries(s.phuc)
+    .map(([id, n]) => `${phucDef(id)!.n}${n > 1 ? ` ×${n}` : ''}`)
+    .join(', ');
+  const city = cityHere();
+  const why = prog.realm < 2 ? 'Tháp mở cho người từ Trúc Cơ' : !city ? 'Đại lục này không có tháp' : walkDeny(city);
+  return `<h3>Vấn Tâm Tháp<small>${now() ? `đổi tầng sau ${clockText(nextWeek() - now())}` : ''}</small></h3><div class="s-cuon d-chi" data-cuon="plChi"><p class="g-chu">Bóng trong tháp do lòng người leo dựng nên, mạnh đúng bằng người ấy. Qua mỗi tầng chọn một phúc, năm tầng ghi một mốc. Sang tuần thì tầng, phúc và quà làm mới.</p>${bar(Math.min(1, s.tang / THAP_DINH), '#6a58a8', `Mốc tuần này: tầng ${s.tang}`)}<p class="s-ghi trai">Cao nhất từ trước tới nay: tầng ${s.cao}.${phuc ? ` Đang giữ ${demPhuc(s.phuc)} phúc: ${esc(phuc)}.` : ''}</p><h4 class="g-vung">Năm tầng kế tiếp</h4><ul class="t-ai">${tang}</ul><h4 class="g-vung">Quà lần đầu qua mốc trong tuần</h4><ul class="t-moc">${moc}</ul></div><div class="s-day giua">${why ? `<span>${esc(why)}</span>` : ''}<button type="button" class="s-nut son" data-do="thap"${why ? ' disabled' : ''}>Đi tới tháp</button></div>`;
+}
+
+const RIGHT: Record<PlMuc, () => string> = {
+  dd: checkInHtml,
+  khoa: dayHtml,
+  kn: eventHtml,
+  le: feastHtml,
+  ky: giftHtml,
+  thap: towerHtml,
+};
 
 export const giftPage: BookPage = {
   tab: 'Phúc lợi',
   title: 'Phúc lợi',
   key: 'N',
   // có đồng hồ đếm ngược nên mỗi giây vẽ lại một lần
-  sig: () => [muc, Math.floor(now() / 1000), prog.pl, prog.nt.co.length, prog.realm, prog.stage, world.zone?.id],
+  sig: () => [muc, Math.floor(now() / 1000), prog.pl, prog.thap, prog.nt.co.length, prog.realm, prog.stage, world.zone?.id],
   left,
   right: () => RIGHT[muc](),
   tip: () => null,
@@ -241,10 +284,16 @@ export const giftPage: BookPage = {
       }
     } else if (name == 'tu') {
       openBook('nt');
+    } else if (name == 'thap') {
+      const city = cityHere();
+      if (city && walkToGate(city, 'van_tam', 'Vấn Tâm Tháp')) {
+        closeBook();
+      }
     }
   },
   open() {
     syncDay();
+    syncThap();
     // mở đúng chỗ đang có quà; không có thì vào kỳ ngộ nếu đang mở
     muc = (['dd', 'khoa', 'ky', 'le'] as PlMuc[]).find(plWaiting) ?? (isOpen(luotList(1)[0]) ? 'kn' : 'dd');
   },

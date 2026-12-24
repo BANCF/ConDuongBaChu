@@ -279,6 +279,13 @@ export const NGOAI_TRANG: Record<string, NtDef> = {
     ph: 3,
     gia: 460,
   },
+  hao_trang_long: {
+    n: 'Trăng Trong Lòng',
+    o: 'hao',
+    d: 'Vầng trăng tròn đi theo sau vai, lòng lặng thì trăng sáng.',
+    ph: 3,
+    nguon: 'Qua tầng 30 Vấn Tâm Tháp',
+  },
   // ===== Vết chân =====
   buoc_canh_dao: { n: 'Cánh Đào', o: 'buoc', d: 'Mỗi bước rơi lại vài cánh hoa.', ph: 1, gia: 180 },
   buoc_vet_tuyet: {
@@ -304,6 +311,7 @@ export const NGOAI_TRANG: Record<string, NtDef> = {
     gia: 100,
   },
   buoc_dom_lua: { n: 'Đốm Lửa', o: 'buoc', d: 'Tàn lửa lách tách theo gót giày.', ph: 1, gia: 180 },
+  buoc_vet_sen: { n: 'Vết Sen', o: 'buoc', d: 'Bước tới đâu sen tím nở tới đó.', ph: 2, nguon: 'Qua tầng 20 Vấn Tâm Tháp' },
   // ===== Danh hiệu =====
   hieu_tan_tu: {
     n: 'Tân Tu Chăm Chỉ',
@@ -353,6 +361,14 @@ export const NGOAI_TRANG: Record<string, NtDef> = {
     ph: 1,
     nguon: 'Mốc cuối Hội Trăng Rằm',
     c: '#ffe59a',
+  },
+  hieu_van_tam: {
+    n: 'Khách Vấn Tâm',
+    o: 'hieu',
+    d: 'Từng hỏi lòng mình tới tầng mười.',
+    ph: 1,
+    nguon: 'Qua tầng 10 Vấn Tâm Tháp',
+    c: '#cfc4ff',
   },
   hieu_thu_vuong: { n: 'Kẻ Đuổi Thú Vương', o: 'hieu', d: 'Hạ mười Thú Vương.', ph: 2, nguon: 'Hạ 10 Thú Vương', c: '#ffb070' },
   hieu_hung_sao: { n: 'Người Hứng Sao', o: 'hieu', d: 'Dự ba mươi lần kỳ ngộ.', ph: 2, nguon: 'Dự 30 kỳ ngộ', c: '#fff3c4' },

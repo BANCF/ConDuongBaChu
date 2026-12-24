@@ -7,10 +7,12 @@ import { prog, realmFactor } from './progress';
 import { artBonus } from './cong-phap';
 import { gearBonus } from './trang-bi';
 import { danBonus } from './dan-duoc';
+import { thapBonus } from './thap-phuc';
 import { monBonus } from './tong-mon-bac';
 import { beastElement, beastKit, inBeast, isBeastSkill } from './yeu-than';
 
-export function heroStats() {
+/** goc: chỉ tính phần bền, bỏ đan dược đang ngấm và phúc trong tháp */
+export function heroStats(goc = false) {
   const s = PATH_SHARE[build.path.length];
   const h = (p) => (build.path.includes(p) ? s : 0);
   const o = build.org;
@@ -26,9 +28,11 @@ export function heroStats() {
   for (const k of Object.keys(a)) {
     a[k] += G.stat[k];
   }
-  // đan dược đang ngấm (T34)
-  for (const [k, v] of Object.entries(danBonus())) {
-    a[k] += v;
+  // đan dược đang ngấm (T34), phúc của Vấn Tâm Tháp (T43)
+  for (const more of goc ? [] : [danBonus(), thapBonus()]) {
+    for (const [k, v] of Object.entries(more)) {
+      a[k] += v;
+    }
   }
   for (const [e, v] of Object.entries(G.el)) {
     elMul[e] = (elMul[e] ?? 0) + v;

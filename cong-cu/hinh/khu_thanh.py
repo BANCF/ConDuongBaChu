@@ -8,6 +8,7 @@ from khu_moi import Khu, la_nha
 from khu_u_nguyen import tran, ve_tran
 
 W, H, CX, CY = 1480, 1160, 740, 590
+TX, TY = 940, 910  # chân Vấn Tâm Tháp
 
 
 def khung(id, ten, vung, seed, mau, mo, **o):
@@ -26,6 +27,15 @@ def khung(id, ten, vung, seed, mau, mo, **o):
     k.duong([(1060, 380), (1060, 250)], 40)
     k.duong([(420, 800), (420, 930)], 40)
     k.duong([(1060, 800), (1060, 930)], 40)
+    # Vấn Tâm Tháp (T43) ở góc đông nam: sân nhỏ trước tháp, lối nối với phố bên và Truyền Tống Trận
+    k.san(TX, TY + 34, 78, 42)
+    k.duong([(1060, 930), (TX, TY + 34), (820, 944), (CX, 960)], 40)
+    k.dat("van_tam_thap", TX, TY)
+    k.cong("van_tam", TX, TY + 34, "vt_" + vung, "ra", need=dict(realm=[2, 1]))
+    k.noi_chon("thap", "Vấn Tâm Tháp", "thap", TX, TY)
+    for s in (-1, 1):
+        k.dat("bia_tam", TX + s * 56, TY + 14, 8, fx=s > 0)
+        k.dat("lamp", TX + s * 84, TY + 40, fx=s < 0, light=True)
     tran(k, CX, 906)
     k.spots.append(dict(id="linh_tuyen_thanh", x=CX, y=CY + 14, r=60))
     return k
@@ -75,7 +85,7 @@ def day_nha(k, kieu, bo=lambda x, y: False):
     i = 0
     for x, y in cho:
         x, y = x + k.rs.randint(-9, 10), y + k.rs.randint(-8, 9)
-        if bo(x, y) or any(la_nha(p["f"]) and math.hypot(p["x"] - x, (p["y"] - y) * 1.2) < 70 for p in k.props):
+        if bo(x, y) or 790 < x < 1036 and y > 850 or any(la_nha(p["f"]) and math.hypot(p["x"] - x, (p["y"] - y) * 1.2) < 70 for p in k.props):
             continue
         k.dat(kieu[i % len(kieu)], x, y, fx=k.rs.rand() < 0.5)
         i += 1

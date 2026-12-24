@@ -17,6 +17,14 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 25/12/2026, T43, Vấn Tâm Tháp, Claude, Chờ duyệt
+- Đã làm: tòa tháp leo từng tầng trong thành của bốn đại lục, vào từ Trúc Cơ. Bảy ải theo thất tình, chọn một trong ba phúc sau mỗi tầng, năm tầng một mốc có kẻ giữ, đỉnh ở tầng 30, sang tuần làm mới. Tâm Ảnh là bóng của chính người chơi, mang đúng linh căn của họ. Ba ngoại trang chỉ có ở tháp. Chi tiết ở `docs/48`, tên ở `docs/09`.
+- Theo truyện: truyện không có tháp này nên mọi thứ đều Tự đặt. Truyện có Thí Luyện Tháp là pháp bảo của Lạc Nam, game không dùng tên đó.
+- Bản lưu lên số 15, nhân vật cũ giữ nguyên mọi thứ.
+- Sửa kèm: đánh nhau trên vòng cổng ra thì không bị đẩy ra ngoài nữa (tháp và bí cảnh); 14 biểu tượng gọi nhầm tên, nay có bài kiểm soi; sang khu khác thì dòng chỉ dẫn đổi ngay; **phím G ở việc thứ ba của Băng Thiên (tìm Tiểu Mai) trước đây đứng im**, nay tìm đúng chỗ người đó đang đứng, có bài kiểm soi mọi bước của mọi việc. `packs.ts` quá dài nên tách `vung-lanh.ts`.
+- Kiểm: `kiem-tra` 836/836; `can-bang` đủ 17 bài; trọn bộ trình duyệt 232 đạt, 1 hỏng (chữ rộng ở điện thoại dọc), đã sửa rồi chạy lại 49 bài liên quan đều đạt; `ban-do` đạt. Bóp máy chậm 4 lần thì trong tháp vẫn trên 60 khung mỗi giây. Độ khó đo bằng máy tự chơi, chưa có người thật leo. Chưa thử trên điện thoại thật.
+- Đề xuất, chờ thầy: leo thử tháp một lượt bằng kiếm, một lượt bằng trượng, xem tầng mấy bắt đầu thấy khó; duyệt quà theo tuần ở `docs/48`.
+
 ## 25/12/2026, T35 bước 3, Hiểm Địa Tứ Lục và chương ba, Claude, Chờ duyệt
 - Đã làm: vùng thứ năm ở giữa bốn đại lục cho Kim Đan, năm khu (Đoạn Lộ Dịch Trạm, Vạn Ti Khô Lâm, Táng Cốt Cổ Đạo, Xích Chướng Đại Trạch, Phùng Thiên Đài), 16 loài quái, bốn chúa vùng với ba đòn mới, địa hình mạng tơ, linh khí mỏng, bốn nhân vật, sáu việc chính và ba việc phụ. Chi tiết ở `docs/42`, tên ở `docs/09`.
 - Theo truyện: vùng hoang nhiều hung thú, linh khí mỏng (chương 395); từ Luyện Hư Trung kỳ tới trước Độ Kiếp bị Huyết Linh Tông chiếm nên đường vào đóng. Tên khu, tên quái, chuyện vá trời đều Tự đặt, đã dò không trùng. Lời thoại không nhắc Lạc Nam hay Huyết Hoàng Địa.

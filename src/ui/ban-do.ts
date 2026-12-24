@@ -503,7 +503,7 @@ export function drawBigMap(): void {
     const yields = (secret || !!dest?.side) && compact;
     pushLabel(
       `gate:${gate.id}`,
-      secret ? (dest!.kiep ? destName : `Bí cảnh ${destName}`) : compact ? destName : `Tới ${destName}`,
+      secret ? (dest!.kiep || dest!.thap ? destName : `Bí cảnh ${destName}`) : compact ? destName : `Tới ${destName}`,
       gate.x * scale,
       gate.y * scale,
       secret || yields ? 6 : 1,

@@ -6,6 +6,7 @@ import { HIEM_DIA_ZONES } from './hiem-dia/khu';
 import { HOANG_SA_SECRET_ZONES, HOANG_SA_ZONES } from './hoang-sa/khu';
 import { U_NGUYEN_SECRET_ZONES, U_NGUYEN_ZONES } from './u-nguyen/khu';
 import { KIEP_ZONES } from './van-kiep';
+import { THAP_ZONES } from './van-tam';
 
 export interface Land {
   region: RegionId;
@@ -42,13 +43,14 @@ export const ZONES: Record<ZoneId, Zone> = {
   ...HIEM_DIA_ZONES,
 };
 
-/** Bí cảnh và Vấn Kiếp Đài: khu riêng, không lưu vị trí bên trong */
+/** Bí cảnh, Vấn Kiếp Đài và Vấn Tâm Tháp: khu riêng, không lưu vị trí bên trong */
 export const SECRET_ZONES: Record<ZoneId, Zone> = {
   ...BANG_THIEN_SECRET_ZONES,
   ...U_NGUYEN_SECRET_ZONES,
   ...HOANG_SA_SECRET_ZONES,
   ...HAI_CHAU_SECRET_ZONES,
   ...KIEP_ZONES,
+  ...THAP_ZONES,
 };
 
 /** Đại lục đã dựng xong. Thứ tự này cũng là thứ tự ở thẻ Thế giới */

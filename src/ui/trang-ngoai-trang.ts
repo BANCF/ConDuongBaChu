@@ -38,8 +38,13 @@ function halo(): string {
   const many = (id: string, cls: string, n: number) =>
     `<div class="${cls}">${Array.from({ length: n }, () => art(NT_ART[id], 3)).join('')}</div>`;
   return (
-    (h == 'hao_dai_sen' ? `<div class="nt-sen">${art(NT_ART[h], 4)}</div>` : h ? many(h, 'nt-vong', 6) : '') +
-    (b ? many(b, 'nt-buoc', 4) : '')
+    (h == 'hao_dai_sen'
+      ? `<div class="nt-sen">${art(NT_ART[h], 4)}</div>`
+      : h == 'hao_trang_long'
+        ? `<div class="nt-trang">${art(NT_ART[h], 5)}</div>`
+        : h
+          ? many(h, 'nt-vong', 6)
+          : '') + (b ? many(b, 'nt-buoc', 4) : '')
   );
 }
 
@@ -73,7 +78,7 @@ function face(id: string, d: NtDef): string {
   }
   return d.o == 'hieu'
     ? `<span class="nt-hieu" style="color:${d.c}">${esc(d.n)}</span>`
-    : art(NT_ART[id], id == 'hao_dai_sen' ? 1 : 3);
+    : art(NT_ART[id], id == 'hao_dai_sen' ? 1 : id == 'hao_trang_long' ? 2 : 3);
 }
 
 function card(id: string): string {

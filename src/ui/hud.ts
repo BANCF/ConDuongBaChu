@@ -2,6 +2,7 @@
 import { SEAL_MAX, sealCount } from '../combat/seals';
 import { danDienCap, expNeed, prog } from '../core/progress';
 import { secretBossHp, secretStatus } from '../core/bi-canh';
+import { thapBossHp, thapStatus } from '../core/thap';
 import { kiepStatus } from '../core/thien-kiep';
 import { wakeAudio } from '../core/audio';
 import { spareHeal } from '../core/dan-duoc';
@@ -146,12 +147,12 @@ export function drawHud() {
   }
   // bí cảnh: tên, đợt, giờ còn lại (T28)
   const sb = $('#secretBar') as HTMLElement;
-  const st = game.mode == 'world' ? (secretStatus() ?? kiepStatus()) : null;
+  const st = game.mode == 'world' ? (secretStatus() ?? kiepStatus() ?? thapStatus()) : null;
   sb.hidden = !st;
   if (st) {
     setText(sb, st);
     // trùm bí cảnh: vạch máu chạy dưới dòng chữ
-    const hp = secretBossHp();
+    const hp = secretBossHp() ?? thapBossHp();
     sb.classList.toggle('trum', hp !== null);
     sb.style.setProperty('--mau', String(hp ?? 0));
   }

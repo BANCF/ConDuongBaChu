@@ -133,6 +133,31 @@ def sen():
     return c.im()
 
 
+def trang():
+    """Trăng tròn treo sau đầu (T43): mặt trăng ngả vàng, vệt tối nhạt, viền sáng một bên"""
+    N = 38
+    c = Cv(N, N)
+    MAT = [(150, 138, 190), (206, 196, 226), (240, 232, 236), (255, 250, 232), (255, 255, 255)]
+    vet = [(13, 14, 4.4), (22, 11, 2.8), (19, 22, 5.2), (27, 20, 2.6), (12, 24, 2.4), (24, 28, 2.6)]
+    m = N / 2
+    for y in range(N):
+        for x in range(N):
+            dx, dy = x + 0.5 - m, y + 0.5 - m
+            d = math.hypot(dx, dy)
+            if d > 17.6:
+                continue
+            k = 2.9 - (dx + dy) / 24 - (1.5 if d > 16.4 and dx + dy > 0 else 0)
+            for vx, vy, r in vet:
+                q = math.hypot(x - vx, y - vy)
+                if q < r:
+                    k -= 0.95 if q < r - 1 else 0.45
+            if (x + y) % 2:
+                k += 0.18
+            c.p(x, y, MAT[max(0, min(4, round(k)))])
+    c.outline((255, 236, 170))
+    return c.im()
+
+
 PET = {"a": (255, 236, 242), "b": (255, 182, 206), "c": (222, 104, 146)}
 LEAF = {"a": (220, 246, 170), "b": (132, 206, 100), "c": (56, 128, 62)}
 
@@ -153,6 +178,8 @@ def sprites():
         ("nt/muc", text("....kkkk.....k\n..kkkkkkkkk...\nkkkkkkmkkkkkk.\n.kkkkkkkkkkk..\n...kkkkkk...k.\nk....kk.......", {"k": (30, 24, 42), "m": (74, 66, 98)})),
         ("nt/la_truc/0", text("a.......\nbba.....\n.bbba...\n..cbbba.\n...ccbbb\n.....ccc", LEAF)),
         ("nt/la_truc/1", text("...aabbb\n.abbbbcc\nbbbccc..\nccc.....", LEAF)),
+        ("nt/trang", trang()),
+        ("nt/sen_nho", text("...c...c...\n..cbc.cbc..\n.cbabcbabc.\ncbbaayaabbc\n.cbbyyybbc.\n..ccbbbcc..", {"a": (255, 236, 242), "b": (206, 182, 255), "c": (132, 98, 206), "y": (255, 224, 130)})),
         ("nt/dom_lua", text(".y.\nyWy\noyo\n.o.", {"W": (255, 250, 214), "y": (255, 206, 92), "o": (244, 112, 42)})),
     ]
     return [(n, im, im.width / 2, im.height / 2) for n, im in S]

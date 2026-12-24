@@ -9,6 +9,7 @@ import { game, heroName } from '../core/state';
 import { getZone, world } from '../core/world';
 import { NPCS } from '../data/the-gioi/nguoi';
 import { getNpcLivePosition } from './dan-lang';
+import { biaNames } from './thap';
 import { cam, dpr, toPxX, toPxY, zoom } from './view';
 import { placeLabel, type LabelBox } from './xep-ten';
 import type { Foe } from '../types';
@@ -110,8 +111,17 @@ export function drawText() {
       }
       // trong bí cảnh: cửa ra ghi rõ là bỏ cuộc, đặt dưới chân để không đè tên nhân vật (T28)
       const inSecret = !!world.zone.instance;
-      const label = world.zone.kiep ? 'Xuống núi' : inSecret ? 'Cửa ra (bỏ cuộc)' : `→ ${dest.name}`;
+      const label = world.zone.kiep
+        ? 'Xuống núi'
+        : world.zone.thap
+          ? 'Rời tháp'
+          : inSecret
+            ? 'Cửa ra (bỏ cuộc)'
+            : `→ ${dest.name}`;
       drawName(label, g.x, g.y + (inSecret ? 22 : -26), { color: '#dff7ff', alpha: 0.92 });
+    }
+    for (const b of biaNames()) {
+      drawName(b.n, b.x, b.y, { color: b.c });
     }
     for (const pr of world.zone.props) {
       if (pr.f === 'p/vsign' && dist(game.p, pr) <= 120) {

@@ -29,6 +29,8 @@ import { build, game, setRunning, startMode } from '../core/state';
 import { stepGame } from '../core/step';
 import { isMeditating, startThien, stopThien } from '../core/thien';
 import { condense, kiepDeny, kiepRate, startKiep } from '../core/thien-kiep';
+import { PHUC, PHUC_HIEM } from '../data/van-tam-thap';
+import { bongCon, chonBia, thapRun } from '../core/thap';
 import { world } from '../core/world';
 import { getFolkLivePositions } from '../render/dan-lang';
 import { fixSky, skyNow } from '../render/troi';
@@ -122,6 +124,10 @@ export function expose() {
     emit,
     enterZone,
     secretRun,
+    PHUC: { ...PHUC, ...PHUC_HIEM },
+    thapRun,
+    chonBia,
+    bongCon,
     setRunning,
     syncHero,
     stepGame,

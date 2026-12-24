@@ -6,6 +6,7 @@ import { createTrove, starterTrove } from './hanh-trang';
 import { createQuests } from './nhiem-vu';
 import { createMon } from './tong-mon';
 import { phucLoiMoi, tuMoi } from '../core/so-phuc-loi';
+import { thapMoi } from '../core/so-thap';
 import { SAVE_VERSION, createDefaultProgress, createDefaultWorld, isRecord, validateSave, type SaveFile } from './schema';
 
 export type MigrateResult =
@@ -117,6 +118,12 @@ export const MIGRATORS: Record<number, Migrator> = {
     ...data,
     version: 14,
     progress: isRecord(data.progress) ? { ...data.progress, pl: phucLoiMoi(), nt: tuMoi() } : data.progress,
+  }),
+  // Vấn Tâm Tháp từ bản 15 (T43). Nhân vật cũ chưa leo tầng nào.
+  14: (data) => ({
+    ...data,
+    version: 15,
+    progress: isRecord(data.progress) ? { ...data.progress, thap: thapMoi() } : data.progress,
   }),
 };
 

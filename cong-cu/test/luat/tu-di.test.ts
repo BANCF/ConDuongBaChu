@@ -20,6 +20,10 @@ import {
   walking,
 } from '../../../src/core/tu-di';
 import { world } from '../../../src/core/world';
+import { questWay, questWho } from '../../../src/core/chi-duong';
+import { goalNeed, questOf } from '../../../src/core/nhiem-vu';
+import { QUEST_LIST } from '../../../src/data/nhiem-vu';
+import { NPCS } from '../../../src/data/the-gioi/nguoi';
 import type { Point } from '../../../src/types';
 import { open, release, run } from '../san';
 
@@ -161,4 +165,51 @@ describe('tự đi (T21)', () => {
     const n = world.zone!.npcs.find((k) => k.id === who)!;
     expect(Math.hypot(g.x - n.x, g.y - n.y)).toBeLessThan(44);
   });
+
+  // người chơi máy từng đứng chết ở việc thứ ba của Băng Thiên: Tiểu Mai ra phế tích mà G vẫn tìm em ấy ở nhà
+  it('việc nào, bước nào có chỗ phải tới thì phím G cũng lên đường, dù người cần gặp không ở nhà', () => {
+    const truoc = (id: string, ra = new Set<string>()): Set<string> => {
+      const q = questOf(id)!;
+      for (const k of [...(q.sau ?? []), ...(q.sauMot ?? []).slice(0, 1)]) {
+        if (!ra.has(k)) {
+          ra.add(k);
+          truoc(k, ra);
+        }
+      }
+      return ra;
+    };
+    const hong: string[] = [];
+    // tìm đường tốn công: hai bước cùng nơi đi, cùng nơi tới thì dò một lần
+    const daDo = new Set<string>();
+    for (const q of QUEST_LIST) {
+      if (!q.vung || !q.giao) {
+        continue;
+      }
+      const que = NPCS[q.giao].zone;
+      for (let b = -1; b <= q.goals.length; b++) {
+        const g = q.goals[b];
+        if (g && (g.t == 'realm' || g.t == 'feat')) {
+          continue;
+        }
+        setProgress({ ...defaultProgress(), realm: 4, stage: 4 });
+        prog.nv.done = [...truoc(q.id)];
+        if (b >= 0) {
+          prog.nv.active[q.id] = q.goals.map((k, i) => (i < b ? goalNeed(k) : 0));
+        }
+        stopWalk();
+        enterZone(que, null);
+        game.travel = undefined as never;
+        const way = questWay(q.id);
+        const khoa = [que, questWho(q.id), way?.zone, way && Math.round(way.x / 40), way && Math.round(way.y / 40)].join();
+        if (way && daDo.has(khoa)) {
+          continue;
+        }
+        daDo.add(khoa);
+        if (!walkToQuest(q.id)) {
+          hong.push(`${q.id} bước ${b} từ ${que}: ${game.zoneNotice?.text ?? 'im lặng'}`);
+        }
+      }
+    }
+    expect(hong).toEqual([]);
+  }, 120_000);
 });

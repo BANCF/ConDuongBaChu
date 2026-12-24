@@ -22,6 +22,14 @@ export const monthOf = (day: number): number => Math.floor(day / 100);
 export const dayStart = (day: number): number =>
   new Date(Math.floor(day / 10000), (Math.floor(day / 100) % 100) - 1, day % 100).getTime();
 export const DAY = 86_400_000;
+/** Thứ Hai đầu tuần, dạng 20261221 */
+export function weekOf(t = ms): number {
+  const d = new Date(t);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return dayOf(d.getTime());
+}
+/** 0 giờ thứ Hai tuần sau */
+export const nextWeek = (t = ms): number => dayStart(weekOf(dayStart(weekOf(t)) + 7.5 * DAY));
 
 /** 6:05, 1:02:03; từ một ngày trở lên thì ghi "3 ngày 4 giờ" */
 export function clockText(left: number): string {

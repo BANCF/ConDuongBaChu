@@ -34,6 +34,21 @@ const HAO: Record<string, (p: Hero, z: number) => void> = {
     drawSprite('nt/sen', p.x, p.y, { s: k, a: 0.86, d: 20 });
     gfx.glow(p.x, p.y - 2, 26, '#ffd98a', 0.16);
   },
+  hao_trang_long: (p, z) => {
+    const up = 40 + z + Math.sin(game.t * 1.3) * 2;
+    gfx.glow(p.x, p.y - 2, 30, '#cfc4ff', 0.22, up - 4);
+    // lùi một chút theo chiều sâu nên luôn nằm sau lưng người
+    drawSprite('nt/trang', p.x, p.y - 1.5, { z: up, a: 0.92 });
+    for (let i = 0; i < 3; i++) {
+      const a = game.t * 0.9 + (i * TAU) / 3;
+      drawSprite('nt/sao', p.x + Math.cos(a) * 17, p.y - 1, {
+        z: up + Math.sin(a) * 9,
+        s: 0.7,
+        r: a,
+        a: 0.5 + 0.4 * Math.sin(game.t * 3 + i * 2),
+      });
+    }
+  },
 };
 /** Món phát sáng thì soi ra xung quanh chút ít, đi đêm cho đẹp */
 const LIGHT: Record<string, [string, number]> = {
@@ -41,6 +56,7 @@ const LIGHT: Record<string, [string, number]> = {
   hao_dai_sen: ['#ffd98a', 0.5],
   hao_lua_xanh: ['#5fd0ff', 0.55],
   hao_vong_sao: ['#c9b2ff', 0.4],
+  hao_trang_long: ['#e6dcff', 0.7],
   lung_canh_diep: ['#7ecff4', 0.4],
   lung_den_long: ['#ffb45a', 0.8],
 };
@@ -85,6 +101,12 @@ const DRAW: Record<string, (s: Step, u: number) => void> = {
   buoc_vet_tuyet: (s, u) => void drawSprite('nt/vet_tuyet', s.x, s.y, { a: 0.95 * (1 - u ** 3), d: 19 }),
   buoc_muc_loang: (s, u) =>
     void drawSprite('nt/muc', s.x, s.y, { a: 0.8 * (1 - u ** 2), s: 0.6 + Math.min(1, u * 5) * 0.55, fx: s.k > 0.5, d: 19 }),
+  buoc_vet_sen: (s, u) =>
+    void drawSprite('nt/sen_nho', s.x, s.y, {
+      a: 0.95 * (1 - u ** 3),
+      s: Math.min(1, u * 6) * (1 + 0.12 * Math.sin(u * 9)),
+      d: 20,
+    }),
   buoc_dom_lua: (s, u) => {
     for (let i = 0; i < 2; i++) {
       const w = s.k * 9 + i * 2.4;
@@ -140,9 +162,11 @@ export const NT_ART: Record<string, string> = {
   hao_tuyet_vu: 'nt/tuyet',
   hao_lua_xanh: 'nt/lua/1',
   hao_vong_sao: 'nt/sao',
+  hao_trang_long: 'nt/trang',
   buoc_canh_dao: 'nt/canh_dao/0',
   buoc_vet_tuyet: 'nt/vet_tuyet',
   buoc_muc_loang: 'nt/muc',
   buoc_la_truc: 'nt/la_truc/0',
   buoc_dom_lua: 'nt/dom_lua',
+  buoc_vet_sen: 'nt/sen_nho',
 };

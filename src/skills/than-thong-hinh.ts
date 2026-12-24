@@ -14,7 +14,7 @@ import { ELEMENTS } from '../data/elements';
 import { heroFrame, heroPose } from '../render/hero-pose';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import { fallFx, foesIn, threadFx } from './shared';
-import { area, color, hurt, shot, type PowerCtx } from './than-thong-chung';
+import { area, color, drawSlash, hurt, shot, type PowerCtx } from './than-thong-chung';
 import { HUYEN_POWER } from './than-thong-huyen';
 import { BEAST_POWER } from './than-thong-linh-thu';
 import { MON_POWER } from './than-thong-mon';
@@ -633,23 +633,6 @@ export const POWER_RUN: Record<string, (v: number, q: PowerCtx) => boolean | voi
     playSound('magic_cast', 1.6, 0.18);
   },
 };
-
-/** Vệt chém đứng một chỗ, cho tàn ảnh */
-function drawSlash(x: number, y: number, a: number, el: ElementId, s: number, f: number) {
-  addFx({
-    l: 0.22,
-    draw() {
-      const i = Math.min(4, Math.floor((this.t + 0.02) * 21));
-      drawSprite(`sl/${el}/${i}`, x + Math.cos(a) * 16, y - BODY_Y + Math.sin(a) * 16, {
-        r: a + f * (this.t / 0.22 - 0.5) * 0.5,
-        fy: f < 0,
-        s,
-        d: DEPTH_TOP + 7,
-      });
-      gfx.light(x, y, 60, color(el), 1 - this.t / 0.22);
-    },
-  });
-}
 
 /** Hỏa thạch nhỏ rơi chéo từ trời xuống */
 function emberFall(x: number, y: number, v: number) {

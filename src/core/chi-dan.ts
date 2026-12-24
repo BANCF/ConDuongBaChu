@@ -19,6 +19,7 @@ import { canRefine, danDienCap, diffRow, expNeed, kyIndex, lenhCount, prog, wait
 import { defaultSkills, heldWeapon, isCommon, linkCode, linkPaths } from './rules';
 import { build, game } from './state';
 import { chapterDone, mainId, questOf } from './nhiem-vu';
+import { thapGuide } from './thap';
 import { isMeditating } from './thien';
 import { kiepDeny, nextRealmName } from './thien-kiep';
 import { isBookSkill, masteryInfo, skillNeedTier, skillOpen } from './vu-ky';
@@ -69,6 +70,9 @@ export function huntZone(): string | null {
 export function guideText(touch: boolean, urgent = false): string | null {
   if (!game || game.mode != 'world' || !build.wp.length || secretRun() || game.kiep) {
     return null;
+  }
+  if (world.zone?.thap) {
+    return thapGuide();
   }
   const key = (k: string, btn: string) => (touch ? `bấm ${btn}` : `nhấn ${keyLabel('Key' + k)}`);
   if (waitingBreakthrough()) {
@@ -136,7 +140,7 @@ export function guideText(touch: boolean, urgent = false): string | null {
   const pct = Math.floor((prog.exp / expNeed()) * 100);
   const hunt = huntZone();
   if (hunt === 'het') {
-    return `Yêu thú khắp nơi đã quá yếu so với bạn (tu vi ${pct}%). Việc tông môn và kỳ ngộ vẫn cho tu vi`;
+    return `Yêu thú khắp nơi đã quá yếu so với bạn (tu vi ${pct}%). Vấn Tâm Tháp ở thành lớn có bóng đúng sức mình`;
   }
   return hunt ? `Tích tu vi (${pct}%): yêu thú hợp sức bạn ở ${hunt}` : `Hạ yêu thú cùng cảnh giới để tích tu vi (${pct}%)`;
 }

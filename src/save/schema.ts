@@ -8,6 +8,7 @@ import { SKILLS } from '../data/skills';
 import { CONTINENTS, ZONES } from '../data/the-gioi/dai-luc';
 import { WEAPONS } from '../data/weapons';
 import { chepPhucLoi, chepTu, phucLoiMoi, tuMoi } from '../core/so-phuc-loi';
+import { chepThap, thapMoi } from '../core/so-thap';
 import type {
   BeastId,
   BodyId,
@@ -18,6 +19,7 @@ import type {
   PathId,
   PhucLoi,
   RegionId,
+  SoThap,
   TuNgoaiTrang,
   WeaponId,
   ZoneId,
@@ -27,16 +29,17 @@ import { cloneTrove, createTrove, validateTrove, type SaveTrove } from './hanh-t
 import { cloneQuests, createQuests, validateQuests, type SaveQuests } from './nhiem-vu';
 import { cloneSaveMon, createMon, validateMon, type SaveMon } from './tong-mon';
 import { validatePhucLoi, validateTu } from './phuc-loi';
+import { validateThap } from './thap';
 import { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult } from './kiem';
 
 export { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult };
 
-export const SAVE_VERSION = 14 as const;
+export const SAVE_VERSION = 15 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
 
-/** Từ bản 6 có thêm linh thạch, trang bị, nguyên liệu rèn, sách chiêu, bộ chiêu nối (T31); từ bản 7 thêm tạp vật (T32), từ bản 8 thêm trận đã mở (T24), từ bản 9 thêm đan dược và quầy quý (T34), từ bản 10 thêm nhiệm vụ (T08), từ bản 11 thêm đồ giám yêu thú (T25), từ bản 12 thêm ngoại hình và bản thể trong build (T13), từ bản 13 thêm tông môn (T39), từ bản 14 thêm phúc lợi (T41) và tủ ngoại trang (T42) */
+/** Từ bản 6 có thêm linh thạch, trang bị, nguyên liệu rèn, sách chiêu, bộ chiêu nối (T31); từ bản 7 thêm tạp vật (T32), từ bản 8 thêm trận đã mở (T24), từ bản 9 thêm đan dược và quầy quý (T34), từ bản 10 thêm nhiệm vụ (T08), từ bản 11 thêm đồ giám yêu thú (T25), từ bản 12 thêm ngoại hình và bản thể trong build (T13), từ bản 13 thêm tông môn (T39), từ bản 14 thêm phúc lợi (T41) và tủ ngoại trang (T42), từ bản 15 thêm Vấn Tâm Tháp (T43) */
 export interface SaveProgress extends SaveTrove {
   realm: number;
   stage: number;
@@ -62,6 +65,8 @@ export interface SaveProgress extends SaveTrove {
   /** Từ bản 14 (T41, T42): phúc lợi, sự kiện, ngoại trang */
   pl: PhucLoi;
   nt: TuNgoaiTrang;
+  /** Từ bản 15 (T43): mốc trong tuần và phúc đang giữ */
+  thap: SoThap;
 }
 
 export interface SaveArts {
@@ -94,6 +99,7 @@ export function createDefaultProgress(): SaveProgress {
     mon: createMon(),
     pl: phucLoiMoi(),
     nt: tuMoi(),
+    thap: thapMoi(),
   };
 }
 
@@ -123,6 +129,7 @@ export function cloneProgressSave(p: SaveProgress): SaveProgress {
     mon: cloneSaveMon(p.mon),
     pl: chepPhucLoi(p.pl),
     nt: chepTu(p.nt),
+    thap: chepThap(p.thap),
   };
 }
 
@@ -482,6 +489,10 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
   if ('error' in nt) {
     return nt;
   }
+  const thap = validateThap(raw.thap);
+  if ('error' in thap) {
+    return thap;
+  }
   return {
     ok: true,
     value: {
@@ -492,6 +503,7 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
       mon: mon.value,
       pl: pl.value,
       nt: nt.value,
+      thap: thap.value,
       realm,
       stage,
       exp,

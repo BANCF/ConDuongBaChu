@@ -1,7 +1,7 @@
 // Tự đi (T21): bấm bản đồ, tên người hay dòng nhiệm vụ thì nhân vật tự tìm đường tới đó, qua cổng nếu ở khu khác.
 import type { Point, Zone, ZoneGate, ZoneId } from '../types';
 import { NPCS } from '../data/the-gioi/nguoi';
-import { questWay, questWho, trackLines, type TrackLine } from './chi-duong';
+import { questWay, questWho, trackLines, wayToNpc, type TrackLine } from './chi-duong';
 import { floatText } from './effects';
 import { emit, on } from './events';
 import { heldPads, joystick, keys, mouse } from './input';
@@ -157,14 +157,27 @@ export const walkToPoint = (to: Point, ten = 'chỗ đã chọn', xa = 5): boole
 /** Đi bộ sang một khu khác */
 export const walkToZone = (id: ZoneId): boolean => begin({ ten: getZone(id)?.name ?? id, zone: id, to: null, xa: 5 });
 
+/** Đi tới trước một cổng của khu kia, dừng ngoài vòng cổng để người chơi tự bước vào */
+export function walkToGate(id: ZoneId, gate: string, ten: string): boolean {
+  const g = getZone(id)?.gates.find((q) => q.id === gate);
+  return !!g && begin({ ten, zone: id, to: { x: g.x, y: g.y + 48 }, xa: 8 });
+}
+
 const npcIn = (z: Zone | undefined, id: string) => z?.npcs.find((n) => n.id === id && npcHere(n));
 
-/** Đi tới gặp một người, ở khu này trước rồi mới tới khu quê của người đó */
+const lac = (text: string): false => {
+  if (game) {
+    game.zoneNotice = { ten: 'Không đi bộ được', text, t: 2.2 };
+  }
+  return false;
+};
+
+/** Đi tới gặp một người: ở khu này trước, rồi chỗ gần nhất người đó đang đứng. Người của nhiệm vụ có lúc không ở nhà. */
 export function walkToNpc(id: string, viec?: string): boolean {
-  const zone = npcIn(world.zone, id) ? world.zone!.id : NPCS[id]?.zone;
+  const zone = npcIn(world.zone, id) ? world.zone!.id : (wayToNpc(id)?.zone ?? NPCS[id]?.zone);
   const n = npcIn(getZone(zone), id);
   if (!zone || !n) {
-    return false;
+    return lac('Chưa rõ người này đang ở đâu');
   }
   return begin({ ten: n.name ?? NPCS[id].name, zone, to: { x: n.x, y: n.y }, xa: NEAR_NPC, nguoi: id, viec });
 }
@@ -178,7 +191,7 @@ export function walkToQuest(id: string): boolean {
   }
   const way = questWay(id);
   if (!way || !world.zone) {
-    return false;
+    return lac('Việc này không có chỗ nào phải tới');
   }
   return begin({
     ten: questOf(id)?.ten ?? '',

@@ -9,11 +9,13 @@ import { addFx, addSparks, floatText, later, setSkillCtx } from '../core/effects
 import { TAU, clamp } from '../core/math';
 import { heldWeapon, rootAt } from '../core/rules';
 import { game } from '../core/state';
+import { thapRun } from '../core/thap';
 import { ARTS } from '../data/cong-phap';
 import { POWERS, type PowerWhen } from '../data/than-thong';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import { color, type PowerCtx } from './than-thong-chung';
 import { FIVE, POWER_RUN } from './than-thong-hinh';
+import { thapPower } from './than-thong-thap';
 
 interface PowerState {
   of: unknown;
@@ -98,6 +100,13 @@ export function firePowers(when: PowerWhen, q: Partial<PowerCtx> = {}) {
   }
   const p = game.p;
   const at: PowerCtx = { x: p.x, y: p.y, a: p.aim, n: 0, ...q };
+  if (thapRun()) {
+    s.busy = true;
+    const was = setSkillCtx(null);
+    thapPower(when, at);
+    setSkillCtx(was);
+    s.busy = false;
+  }
   for (const [id, slot] of activeArts()) {
     const d = POWERS[id];
     if (!d || d.when != when) {

@@ -15,13 +15,15 @@ import { TAU, clamp, dist, rand } from './math';
 import { inSpan, initPickups, isActive, isDone, potionCap, questOf } from './nhiem-vu';
 import { build, game } from './state';
 import { kiepDeny, kiepRunning } from './thien-kiep';
-import { TRAN_SAFE_R, stepTran } from './truyen-tong';
+import { stepTran } from './truyen-tong';
+import { GATE_SAFE_R, inSafeZone, keepOutOfSanctuaries, nearAnyGate } from './vung-lanh';
 import { buildMap, continentOf, currentRegion, getZone, landRegion, mapObstacles, world } from './world';
+
+export { GATE_SAFE_R, inSafeZone, keepOutOfSanctuaries, nearAnyGate };
 
 export const AGGRO_R = 130;
 export const SLEEP_AGGRO_R = 70;
 export const LEASH_R = 260;
-export const GATE_SAFE_R = 150;
 export const RESPAWN_EACH_T = 15;
 export const RESPAWN_MIN_DIST = 160;
 export const RESPAWN_BORN_T = 0.8;
@@ -32,6 +34,8 @@ export const GATE_R = 34;
 export const GATE_STAND_T = 0.4;
 /** Đang đánh dở trong bí cảnh thì phải đứng lâu hơn ở cổng ra, khỏi lỡ chân mất lượt (T28) */
 export const GATE_QUIT_T = 1.6;
+/** và phải ngơi tay bấy lâu thì cổng ra mới bắt đầu tính giờ (T43) */
+export const GATE_CALM_T = 1.2;
 export const GATE_FADE_T = 0.25;
 export const ZONE_BANNER_T = 2.0;
 export const PREFETCH_R = 300;
@@ -41,63 +45,7 @@ export const HOME_ZONE_ID: ZoneId = 'bt_thon';
 /** Phải đứng trong vòng cổng bao lâu thì qua */
 export function gateStandT(): number {
   const r = secretRun();
-  return r && r.phase !== 'thang' && r.phase !== 'thua' ? GATE_QUIT_T : GATE_STAND_T;
-}
-
-export function inSafeZone(pt: Point, zone: Zone | undefined = world.zone, pad = 0): boolean {
-  if (!zone?.safe) {
-    return false;
-  }
-  return Math.hypot(pt.x - zone.safe.x, pt.y - zone.safe.y) < zone.safe.r + pad;
-}
-
-export function nearAnyGate(pt: Point, zone: Zone | undefined = world.zone, limit = GATE_SAFE_R): boolean {
-  if (!zone) {
-    return false;
-  }
-  for (const g of zone.gates) {
-    if (Math.hypot(pt.x - g.x, pt.y - g.y) < limit) {
-      return true;
-    }
-  }
-  return !!zone.tran && Math.hypot(pt.x - zone.tran.x, pt.y - zone.tran.y) < Math.min(limit, TRAN_SAFE_R);
-}
-
-/** Đẩy quái ra khỏi vùng an toàn, vòng 150 đơn vị quanh cổng và vòng quanh Truyền Tống Trận. */
-export function keepOutOfSanctuaries(e: Foe): void {
-  const z = world.zone;
-  if (!z) {
-    return;
-  }
-  if (z.safe) {
-    const minD = z.safe.r + e.r;
-    const dx = e.x - z.safe.x;
-    const dy = e.y - z.safe.y;
-    const d = Math.hypot(dx, dy);
-    if (d < minD) {
-      const nx = d > 0.01 ? dx / d : 1;
-      const ny = d > 0.01 ? dy / d : 0;
-      e.x = z.safe.x + nx * minD;
-      e.y = z.safe.y + ny * minD;
-    }
-  }
-  const pushOut = (g: Point, r: number) => {
-    const dx = e.x - g.x;
-    const dy = e.y - g.y;
-    const d = Math.hypot(dx, dy);
-    if (d < r) {
-      const nx = d > 0.01 ? dx / d : e.home ? (e.home.x >= g.x ? 1 : -1) : 1;
-      const ny = d > 0.01 ? dy / d : 0;
-      e.x = g.x + nx * r;
-      e.y = g.y + ny * r;
-    }
-  };
-  for (const g of z.gates) {
-    pushOut(g, GATE_SAFE_R);
-  }
-  if (z.tran) {
-    pushOut(z.tran, TRAN_SAFE_R);
-  }
+  return world.zone?.thap || (r && r.phase !== 'thang' && r.phase !== 'thua') ? GATE_QUIT_T : GATE_STAND_T;
 }
 
 /** Kiểm điều kiện need của cổng. Trả về câu thông báo nếu chưa đạt, hoặc null nếu đi qua được. */
@@ -515,7 +463,8 @@ export function respawnAtVillage(): void {
   const land = continentOf(wildClosed() ? landRegion() : currentRegion());
   const to = out ? out.to : land.home;
   const at = out ? out.at : null;
-  const sub = !out ? land.wake : world.zone?.kiep ? 'Thiên Kiếp đánh bật xuống núi' : 'Bị đẩy ra khỏi bí cảnh';
+  const day = world.zone?.thap ? 'Tỉnh lại ngoài tháp' : 'Bị đẩy ra khỏi bí cảnh';
+  const sub = !out ? land.wake : world.zone?.kiep ? 'Thiên Kiếp đánh bật xuống núi' : day;
   game.travel = {
     gateId: null,
     standT: 0,
@@ -599,10 +548,13 @@ export function stepPacks(dt: number): void {
         tr.gateId = insideGate.id;
         tr.standT = 0;
       }
-      tr.standT += dt;
       const stand = gateStandT();
-      if (stand > GATE_STAND_T && tr.standT < dt * 1.5) {
-        game.zoneNotice = { ten: 'Bỏ dở bí cảnh?', text: 'Đứng yên trong vòng để ra ngoài, lệnh đã dùng sẽ mất', t: 1.6 };
+      const dodang = stand > GATE_STAND_T;
+      // đang đánh dở mà lỡ chân vào vòng thì chưa tính giờ, ngơi tay một chút mới tính
+      tr.standT = dodang && game.t - (game.lastCombatT ?? -99) < GATE_CALM_T ? 0 : tr.standT + dt;
+      if (dodang && tr.standT < dt * 1.5) {
+        const [ten, mat] = z.thap ? ['Rời tháp?', 'mốc đã ghi vẫn còn'] : ['Bỏ dở bí cảnh?', 'lệnh đã dùng sẽ mất'];
+        game.zoneNotice = { ten, text: `Đứng yên trong vòng để ra ngoài, ${mat}`, t: 1.6 };
       }
       if (tr.standT >= stand) {
         tr.gateId = null;

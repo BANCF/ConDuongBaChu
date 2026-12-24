@@ -4,6 +4,8 @@ import { applyDamage } from '../../../src/core/damage';
 import { LEASH_R, enterZone } from '../../../src/core/packs';
 import { defaultProgress, prog, setProgress } from '../../../src/core/progress';
 import { game } from '../../../src/core/state';
+import { bongCon, chonBia, thapRun } from '../../../src/core/thap';
+import { TAM_ANH } from '../../../src/core/thap-tang';
 import { isPointInDangerZone } from '../../../src/core/vung-do';
 import { LORDS, LORD_HIT } from '../../../src/data/chua-vung';
 import { QUAI } from '../../../src/data/quai';
@@ -15,7 +17,24 @@ afterEach(() => setProgress(defaultProgress()));
 
 const zoneOf = (id: string) => Object.values(ZONES).find((z) => z.packs.some((p) => p.loai === id))!;
 
+/** Tâm Ảnh chỉ có trong Vấn Tâm Tháp (T43): vào tháp ở tầng 10 rồi đứng cạnh nó */
+function enterAnh() {
+  open({ reg: 'tuyet' }, 'world', 3);
+  prog.realm = 2;
+  prog.stage = 3;
+  enterZone('vt_tuyet', 'ra');
+  Object.assign(thapRun()!, { tang: 10 });
+  chonBia(0);
+  run(1.8);
+  const [e] = bongCon();
+  game.p.x = e.x + 10;
+  game.p.y = e.y + 66;
+  run(0.7);
+  return e;
+}
+
 function enter(id: string) {
+  if (id === TAM_ANH) return enterAnh();
   const z = zoneOf(id);
   open({ reg: z.region === 'giua' ? 'tuyet' : z.region }, 'world', 3);
   prog.realm = z.packs[0].realm;
@@ -32,7 +51,7 @@ function enter(id: string) {
 describe('chúa vùng', () => {
   it('mỗi đại lục đúng hai con: khu Trúc Cơ thứ hai và khu cuối; bốn khu Hiểm Địa mỗi khu một con; đều là tinh anh, lối đánh khác nhau', () => {
     const wild = [...MIDDLE.far, MIDDLE.hiem];
-    expect(Object.keys(LORDS)).toHaveLength(CONTINENTS.length * 2 + wild.length);
+    expect(Object.keys(LORDS).filter((id) => id !== TAM_ANH)).toHaveLength(CONTINENTS.length * 2 + wild.length);
     for (const id of wild) {
       const l = ZONES[id].packs.filter((p) => p.loai && LORDS[p.loai]);
       expect([l.length, l[0].n], id).toEqual([1, 1]);

@@ -20,6 +20,7 @@ import { drawShot } from './shots';
 import { drawTerrain } from './dia-hinh';
 import { drawQuestGround } from './nhiem-vu';
 import { drawFog } from './suong';
+import { drawThap } from './thap';
 import { drawKiep } from './thien-kiep';
 import { drawText } from './text';
 import { drawSky, houseLight, stepSky } from './troi';
@@ -360,6 +361,7 @@ export function drawFrame() {
   drawKiep(see, RT, dtFrame);
   if (game.mode === 'world') {
     drawSecret(see, RT, dtFrame);
+    drawThap(see, RT);
     drawKyNgo(see);
     drawSteps(game.p, dtFrame);
   }

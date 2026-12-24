@@ -1,12 +1,13 @@
 // Phần chung của các thần thông: chuyện vừa xảy ra, đòn và đạn không để lại ấn.
 import type { ElementId, Foe, HitOptions, Point, Shot } from '../types';
 import { hitArea, hitFoe } from '../core/damage';
-import { addShot } from '../core/effects';
+import { addFx, addShot } from '../core/effects';
+import { BODY_Y } from '../core/constants';
 import { nearestFoe } from '../core/foes';
 import { clamp, dist } from '../core/math';
 import { game } from '../core/state';
 import { ELEMENTS } from '../data/elements';
-import { gfx } from '../render/view';
+import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import { foesIn } from './shared';
 
 /** Chuyện vừa xảy ra: quái liên quan, chỗ và góc */
@@ -61,4 +62,21 @@ export function crescent(x: number, y: number, r: number, a: number, c: string, 
     px = X;
     py = Y;
   }
+}
+
+/** Vệt chém đứng một chỗ, cho tàn ảnh */
+export function drawSlash(x: number, y: number, a: number, el: ElementId, s: number, f: number) {
+  addFx({
+    l: 0.22,
+    draw() {
+      const i = Math.min(4, Math.floor((this.t + 0.02) * 21));
+      drawSprite(`sl/${el}/${i}`, x + Math.cos(a) * 16, y - BODY_Y + Math.sin(a) * 16, {
+        r: a + f * (this.t / 0.22 - 0.5) * 0.5,
+        fy: f < 0,
+        s,
+        d: DEPTH_TOP + 7,
+      });
+      gfx.light(x, y, 60, color(el), 1 - this.t / 0.22);
+    },
+  });
 }

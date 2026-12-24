@@ -4,6 +4,7 @@ import { foeSpriteInfo } from '../core/foes';
 import { game } from '../core/state';
 import { currentRegion } from '../core/world';
 import { ELEMENTS } from '../data/elements';
+import { drawMirror } from './thap';
 import { REGIONS } from '../data/regions';
 import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from './view';
 
@@ -107,7 +108,14 @@ export function drawFoe(e: Foe) {
   } else if (info.tint) {
     o.t = info.tint;
   }
-  if (info.art) {
+  // bóng trong Vấn Tâm Tháp: màu thật pha tím, nhìn xuyên qua được một chút (T43)
+  if (e.bong && e.flash <= 0.03) {
+    o.t ??= '#d2c8fa';
+    o.a = (o.a ?? 1) * 0.92;
+  }
+  if (e.loai === 'tam_anh') {
+    drawMirror(e, o);
+  } else if (info.art) {
     // khung đơn: kiếm bia đứng yên; phi kiếm xoay mũi theo hướng lao, có vệt sáng bạc
     if (info.aim) {
       const ang = e.st == 'win' || e.st == 'run' ? (e.a ?? 0) : Math.atan2(game.p.y - e.y, game.p.x - e.x);

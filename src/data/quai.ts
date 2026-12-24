@@ -607,4 +607,20 @@ export const QUAI: Record<string, QuaiSpec> = {
   ...QUAI_TRUC_CO,
   ...QUAI_HAU_KY,
   ...QUAI_KIM_DAN,
+  // Vấn Tâm Tháp (T43): vẽ bằng chính hình người chơi (render/thap.ts), khung mượn ở đây chỉ để phòng xa
+  tam_anh: {
+    name: 'Tâm Ảnh',
+    sprite: 'demon',
+    base: 'truc',
+    hpMul: 21,
+    atMul: 2.7,
+    spMul: 1.5,
+    r: 11,
+    tv: 14,
+    countAs: 'tam_anh',
+    shadowS: 0.8,
+    headH: 36,
+    elite: true,
+    tint: '#b8a8f2',
+  },
 };

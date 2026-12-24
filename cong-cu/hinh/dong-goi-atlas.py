@@ -46,6 +46,8 @@ import ve_buoc_hai
 import ve_hao
 import ve_hiem_dia
 import ve_le
+import ve_phuc
+import ve_thap
 import ve_vat
 
 _ap = argparse.ArgumentParser(description="Đóng gói atlas từ Jade Pass")
@@ -427,6 +429,9 @@ for n, im, ax, ay in ve_buoc_hai.sprites():
     add(n, im, ax, ay)
 # T35 bước 3: tơ nhện, kén, cột mốc, khe trời
 for n, im, ax, ay in ve_hiem_dia.sprites():
+    add(n, im, ax, ay)
+# T43: Vấn Tâm Tháp ngoài phố, bia tâm trong tháp
+for n, im, ax, ay in ve_thap.sprites() + ve_phuc.sprites():
     add(n, im, ax, ay)
 # phúc lợi, lễ, kỳ ngộ (T41): hộp quà, vật của lễ, khối đá trời
 for n, im, ax, ay in ve_le.sprites() + ve_hao.sprites():

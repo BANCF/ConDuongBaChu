@@ -44,7 +44,7 @@ BK = {
     "cot_da": 14, "cot_da_to": 20, "xuong_rong": 6, "dua": 6, "san_ho": 6, "xac_thuyen": 30, "thuyen_can": 18,
     "luoi": 10, "day_gai": 17, "suon": 13, "dau_kinh": 0, "quan_tai": 14, "quan_tai_mo": 14, "cot_ngoc": 12, "cot_ngoc_gay": 11, "trai_ngoc": 11, "truyen_tong": 0, "bia_rong": 12, "long_cot": 0, "loi_thach": 12,
     "nam_to": 15, "nam_to_nho": 9, "thap_bang": 18, "thap_bang_nho": 13, "hai_dang": 26, "so_rong": 36, "tru_kim_o": 24, "tru_loi": 9, "cot_bang": 9, "bui_tuyet": 4,
-    "cong_trang": 26, "to_nhen": 16, "ken_to": 8, "moc_duong": 9, "khe_troi": 0, "bi_ngan": 0, "bi_ngan_cum": 0, "luu_ly": 18, "luu_ly_lam": 16, "luu_ly_nho": 13, "tuong_vua": 36, "cot_rong": 13, "cot_rong_gay": 13,
+    "cong_trang": 26, "van_tam_thap": 30, "to_nhen": 16, "ken_to": 8, "moc_duong": 9, "khe_troi": 0, "bi_ngan": 0, "bi_ngan_cum": 0, "luu_ly": 18, "luu_ly_lam": 16, "luu_ly_nho": 13, "tuong_vua": 36, "cot_rong": 13, "cot_rong_gay": 13,
 }
 NHA = {
     "thall", "tsmith", "tteahouse", "tinn", "tbarn", "tstable", "ttavern", "tdabao", "tstage", "tmill", "tcell", "tfort",
@@ -752,6 +752,8 @@ class Khu:
                     br.append(dict(x0=min(x0, x1), x1=max(x0, x1), y=y0, r=hw))
             o.append("bridges: [" + ", ".join(obj({k: int(v) if v == int(v) else v for k, v in b.items()}) for b in br) + "],")
         o.append(f"spawn: {{ x: {s.spawn[0]}, y: {s.spawn[1]} }},")
+        # cổng tháp đứng cuối danh sách: chỗ khác lấy cổng đầu làm cổng chính của khu
+        s.gates.sort(key=lambda g: g["id"] == "van_tam")
         for k in ("gates", "npcs", "folk", "places", "packs"):
             o.append(f"{k}: [" + ",\n".join(obj(d) for d in getattr(s, k)) + "],")
         # đường đi: [nửa rộng, x0, y0, x1, y1, ...], sân ghi thành đoạn ngắn; game dùng để không rải cỏ lên mặt đường
