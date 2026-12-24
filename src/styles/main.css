@@ -770,24 +770,56 @@ h3 {
     opacity: 0.55;
   }
 }
+/* Nút thiền (T32): ô hoa sen nhỏ nằm ngay cuối thanh tu vi, không chắn giữa màn hình */
+#tuVi {
+  position: relative;
+}
 #bThien {
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 188px);
-  min-height: 48px;
-  padding: 0 22px;
-  background: #24476a;
-  box-shadow: inset 0 0 0 2px #8fd0ff;
+  position: absolute;
+  left: calc(100% + 5px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46px;
+  height: 46px;
+  padding: 1px;
+  background: none;
+  box-shadow: none;
+  pointer-events: auto;
+}
+#bThien img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  box-shadow: 0 0 0 1px #8fd0ff;
+}
+#bThien kbd {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 18px;
+  padding: 0 4px;
+  font:
+    800 13px/18px 'Be Vietnam Pro',
+    sans-serif;
+  text-align: center;
   color: #fff;
-  font-weight: 800;
-  z-index: 6;
+  background: #24476a;
+  box-shadow: 0 0 0 1px var(--ink);
 }
-.touch #bThien {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 318px);
+.touch #bThien kbd {
+  display: none;
 }
-#bThien[aria-pressed='true'] {
-  background: #4a231f;
-  box-shadow: inset 0 0 0 2px var(--gold);
+#bThien.day img {
+  box-shadow:
+    0 0 0 2px #c8f0ff,
+    0 0 12px #8fd0ff;
+  animation: lkFull 1.2s ease-in-out infinite alternate;
+}
+#bThien[aria-pressed='true'] img {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 12px var(--gold);
+  animation: none;
 }
 #ob {
   display: flex;
@@ -1832,9 +1864,6 @@ dialog pre {
 }
 /* Điện thoại ngang: nút menu chỉ còn biểu tượng */
 @media (max-height: 560px) and (orientation: landscape) {
-  .touch #bThien {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
-  }
   #ov > div {
     padding: 12px 18px;
   }

@@ -22,6 +22,7 @@ import {
   unequipGear,
 } from '../../../src/core/trang-bi';
 import { offPath, setLink, skillDmgMul, skillGrade, skillOpen } from '../../../src/core/vu-ky';
+import { COIN_CHEST, COIN_DROP } from '../../../src/data/gia';
 import { CAP, PHAM } from '../../../src/data/pham-cap';
 import { GEAR, GEAR_BAG_CAP, GEAR_DROP, GRADE_RATE, GRADE_RATE_BOSS, REN, TRAI_DAO_MUL } from '../../../src/data/trang-bi';
 import { damageDuring, dummies, open, run, seed } from '../san';
@@ -158,8 +159,9 @@ describe('món mới', () => {
     game.foes = [];
     dropLoot(game.p.x + 6, game.p.y, 'trum', 1, 1);
     run(3);
-    expect(prog.gear.bag).toHaveLength(GEAR_DROP.trum);
-    expect(prog.coin).toBeGreaterThanOrEqual(60);
+    expect(prog.gear.bag.length).toBeGreaterThanOrEqual(GEAR_DROP.trum[0]);
+    expect(prog.gear.bag.length).toBeLessThanOrEqual(GEAR_DROP.trum[1]);
+    expect(prog.coin).toBeGreaterThanOrEqual(COIN_DROP.trum[0]);
     expect(prog.mat.yeuCot).toBeGreaterThan(0);
     expect(Object.values(prog.mat.tinhThach).reduce((a, b) => a + b!, 0)).toBe(1);
     const before = JSON.stringify([prog.gear, prog.coin, prog.mat]);
@@ -174,7 +176,7 @@ describe('món mới', () => {
     chestLoot(game.p.x, game.p.y - 8);
     run(4);
     expect(prog.gear.bag.length).toBeGreaterThanOrEqual(1);
-    expect(prog.coin).toBeGreaterThanOrEqual(40);
+    expect(prog.coin).toBeGreaterThanOrEqual(COIN_CHEST[0]);
     expect(Object.keys(prog.mat.tinhThach)).toHaveLength(1);
   });
 });

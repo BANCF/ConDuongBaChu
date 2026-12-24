@@ -79,7 +79,7 @@ Tu vi một con: `gốc(bậc của quái) × (1 + 0,12 × (kỳ của quái −
 ## 3. Đan điền và ngồi thiền
 
 - Đan điền chứa tối đa linh khí bằng **25% tu vi cần của kỳ hiện tại** (Luyện Khí Sơ kỳ: 150). Đầy thì linh khí mới bay mất, hiện chữ "Đan điền đầy, nên ngồi thiền" một lần.
-- **Bắt đầu thiền:** phím V, hoặc nút Thiền trên điện thoại. Nút chỉ hiện khi ngồi được, nằm cạnh cụm chiêu như nút Nói chuyện.
+- **Bắt đầu thiền:** phím V, hoặc nút Thiền trên điện thoại. Nút chỉ hiện khi ngồi được. Từ T32 là ô hoa sen nhỏ cuối thanh tu vi, góc trái trên.
 - **Ngồi được khi:** không có quái đang để ý mình trong 160 đơn vị, 3 giây vừa rồi không bị đánh, không đang qua cổng.
 - **Đang thiền:** đứng yên, linh khí xoáy quanh người, mỗi giây luyện hóa 1/20 sức chứa đan điền thành tu vi (đầy đan điền mất 20 giây). Sinh lực và linh lực hồi như trong vùng an toàn.
 - **Đứt khi:** di chuyển, ra chiêu, bị đánh, bấm V lần nữa. Phần đã luyện hóa giữ nguyên.

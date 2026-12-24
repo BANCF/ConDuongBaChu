@@ -13,6 +13,11 @@ import { game } from '../core/state';
 import { DEPTH_TOP, UNIT, drawSprite, gfx, toPxY } from '../render/view';
 import { AS_SKILL, fallFx, foesIn, purePathBonus, rootsBurst } from './shared';
 
+/** Kiếm Liên nở thêm bấy nhiêu quanh người; T32 hạ từ 78 vì kiếm cày quái nhanh hơn hẳn vũ khí khác (docs/38) */
+const LOTUS_R = 62;
+/** Tầm nổ của cự kiếm trong Cửu Tiêu Kiếm Lạc */
+const ULT_R = 64;
+
 export const KIEM_SKILLS: Record<string, SkillCast> = {
   // ===== KIẾM =====
   kiem_k(el, c, a) {
@@ -55,11 +60,11 @@ export const KIEM_SKILLS: Record<string, SkillCast> = {
       l: L,
       up() {
         const q = Math.sin(Math.min(1, this.t / L) * Math.PI);
-        const R = 18 + 78 * q;
+        const R = 18 + LOTUS_R * q;
         if (this.t > 0.12 + m * 0.17) {
           m++;
           for (const e of foesIn(p.x, p.y, R + 8)) {
-            hitFoe(e, 0.38 + 0.06 * n, el, {
+            hitFoe(e, 0.29 + 0.045 * n, el, {
               sk: 1,
               a: angleTo(p, e),
               knockback: m < 3 ? 40 : -60,
@@ -73,7 +78,7 @@ export const KIEM_SKILLS: Record<string, SkillCast> = {
       draw() {
         const u = this.t / L;
         const q = Math.sin(u * Math.PI);
-        const R = 18 + 78 * q;
+        const R = 18 + LOTUS_R * q;
         for (let i = 0; i < n; i++) {
           const z = u * 9 + (i * TAU) / n;
           for (let j = 2; j >= 0; j--) {
@@ -116,7 +121,7 @@ export const KIEM_SKILLS: Record<string, SkillCast> = {
           w: 'kiem',
           sm: 1,
         },
-        foesIn(p.x, p.y, 90),
+        foesIn(p.x, p.y, LOTUS_R + 16),
       ),
     );
   },
@@ -360,7 +365,7 @@ export const KIEM_SKILLS: Record<string, SkillCast> = {
           1.4,
           c,
           () => {
-            hitArea(X, Y, 16, 0.4, el, AS_SKILL);
+            hitArea(X, Y, 16, 0.32, el, AS_SKILL);
             burstFx(X, Y - 4, 9, el);
           },
           {
@@ -379,8 +384,8 @@ export const KIEM_SKILLS: Record<string, SkillCast> = {
         1.3,
         c,
         () => {
-          const h = foesIn(x, y, 72);
-          hitArea(x, y, 72, (2.9 + 0.5 * n) * P, el, {
+          const h = foesIn(x, y, ULT_R);
+          hitArea(x, y, ULT_R, (2.5 + 0.42 * n) * P, el, {
             sk: 1,
             stun: 1.2,
             knockback: 200,

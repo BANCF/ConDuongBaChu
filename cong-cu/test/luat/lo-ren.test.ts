@@ -1,11 +1,13 @@
-// Bài kiểm T31 (docs/37): lò rèn, Tàng Kinh Các, linh thạch, và phần hành trang trong bản lưu bản 6.
+// Bài kiểm T31 (docs/37): lò rèn, Tàng Kinh Các, linh thạch, và phần hành trang trong bản lưu (bản 6, tạp vật ở bản 7). Giá theo quy chuẩn docs/38.
 import { afterEach, describe, expect, it } from 'vitest';
 import { artShelf, bookShelf, buy } from '../../../src/core/cua-hang';
+import { giaCuong, giaHop, giaLuyen, giaSach } from '../../../src/core/gia';
+import { skillGrade } from '../../../src/core/vu-ky';
 import { defaultProgress, prog, setProgress, type GearItem } from '../../../src/core/progress';
 import { canEnhance, enhance, enhanceCost, openHop, refineReady, refineUp, salvage, salvageGain } from '../../../src/core/ren';
 import { addGear, gearMain } from '../../../src/core/trang-bi';
 import { ARTS } from '../../../src/data/cong-phap';
-import { GEAR, GIA_CONG_PHAP, GIA_VU_KY, REN } from '../../../src/data/trang-bi';
+import { GEAR, REN } from '../../../src/data/trang-bi';
 import { migrateSave } from '../../../src/save/migrate';
 import { createNewSave, validateSave } from '../../../src/save/schema';
 import { open } from '../san';
@@ -26,9 +28,9 @@ describe('lò rèn', () => {
     prog.mat.yeuCot = 100;
     const base = gearMain(prog.gear.eq.wp)[1];
     for (let k = 0; k < REN.max; k++) {
-      const [c, y] = [prog.coin, prog.mat.yeuCot];
+      const [c, y, cost] = [prog.coin, prog.mat.yeuCot, giaCuong(prog.gear.eq.wp)];
       expect(enhance({ slot: 'wp' })).toBe(true);
-      expect([c - prog.coin, y - prog.mat.yeuCot]).toEqual([REN.coin[k], REN.cot[k]]);
+      expect([c - prog.coin, y - prog.mat.yeuCot]).toEqual([cost, REN.cot[k]]);
     }
     expect(gearMain(prog.gear.eq.wp)[1] / base).toBeCloseTo(1 + REN.step * REN.max, 6);
     expect(enhanceCost(prog.gear.eq.wp)).toBeNull();
@@ -38,7 +40,7 @@ describe('lò rèn', () => {
 
   it('khai tương hợp cần từ Trung phẩm và 3 tinh thạch cùng hệ; khai hệ khác thì đổi', () => {
     world();
-    prog.coin = 500;
+    prog.coin = 160;
     prog.mat.tinhThach = { bang: 4, hoa: 3 };
     addGear(plain('suong_hoa_kiem', 0));
     expect(openHop({ bag: 0 }, 'bang')).toBe(false);
@@ -47,7 +49,7 @@ describe('lò rèn', () => {
     expect(openHop({ bag: 0 }, 'bang')).toBe(true);
     expect(prog.gear.bag[0].el).toBe('bang');
     expect(prog.mat.tinhThach).toEqual({ bang: 1, hoa: 3 });
-    expect(prog.coin).toBe(500 - REN.hop.coin);
+    expect(prog.coin).toBe(160 - giaHop(prog.gear.bag[0]));
     expect(openHop({ bag: 0 }, 'hoa')).toBe(true);
     expect(prog.gear.bag[0].el).toBe('hoa');
     expect(prog.mat.tinhThach).toEqual({ bang: 1 });
@@ -56,6 +58,7 @@ describe('lò rèn', () => {
   it('tinh luyện 5 món cùng phẩm ra 1 món phẩm trên cùng loại, giữ bậc cường hóa cao nhất', () => {
     world();
     prog.coin = 100;
+    const cost = giaLuyen(plain('tuyet_an_non', 0));
     addGear(plain('tuyet_an_non', 0));
     for (const r of [0, 2, 0, 1]) addGear(plain('han_ngoc_boi', 0, r));
     expect(refineReady([0, 1, 2, 3]).ok).toBe(false);
@@ -64,7 +67,7 @@ describe('lò rèn', () => {
     expect(GEAR[made.b].k).toBe('mu');
     expect([made.g, made.r, made.af.length]).toEqual([1, 2, 1]);
     expect(prog.gear.bag).toEqual([made]);
-    expect(prog.coin).toBe(100 - REN.luyen.coin[0]);
+    expect(prog.coin).toBe(100 - cost);
   });
 
   it('không tinh luyện món khác phẩm, Cực phẩm, hay thiếu linh thạch', () => {
@@ -107,7 +110,7 @@ describe('Tàng Kinh Các', () => {
     for (const i of list) {
       if (ARTS[i.id].boss || ARTS[i.id].chest) expect(i.price, i.id).toBeNull();
     }
-    const it1 = list.find((i) => i.price == GIA_CONG_PHAP[0])!;
+    const it1 = list.find((i) => i.price == giaSach(0))!;
     expect(buy(it1)).toBe(false);
     prog.coin = 200;
     expect(buy(it1)).toBe(true);
@@ -120,16 +123,17 @@ describe('Tàng Kinh Các', () => {
   it('chỉ bày sách chiêu trái đạo của vũ khí đang có; giá tự đặt từ ngoài vào không có tác dụng', () => {
     world();
     expect(bookShelf().map((i) => i.id)).toEqual(['kiem_the']);
-    prog.coin = GIA_VU_KY - 1;
+    const price = giaSach(skillGrade('kiem_the'));
+    prog.coin = price - 1;
     expect(buy({ id: 'kiem_the', type: 'book', price: 0, owned: false })).toBe(false);
-    prog.coin = GIA_VU_KY;
+    prog.coin = price;
     expect(buy({ id: 'dao_the', type: 'book', price: 0, owned: false })).toBe(false);
     expect(buy(bookShelf()[0])).toBe(true);
     expect([prog.coin, prog.books]).toEqual([0, ['kiem_the']]);
   });
 });
 
-describe('bản lưu bản 6', () => {
+describe('hành trang trong bản lưu', () => {
   const build = { reg: 'tuyet', org: 'tien', path: ['linh', 'hon'], root: ['bang'], wp: ['kiem'] } as any;
 
   it('nhân vật mới trắng tay: không linh thạch, không món nào', () => {
@@ -140,6 +144,7 @@ describe('bản lưu bản 6', () => {
       mat: { yeuCot: 0, tinhThach: {} },
       books: [],
       sets: {},
+      junk: {},
     });
   });
 
@@ -164,6 +169,7 @@ describe('bản lưu bản 6', () => {
       mat: { yeuCot: 9, tinhThach: { bang: 2 } },
       books: ['kiem_the'],
       sets: { kiem: ['the', 'hon'] },
+      junk: { 'nanh.0': 4, 'tan_hon.3': 1 },
     });
     const r = validateSave(JSON.parse(JSON.stringify(s)));
     expect(r.ok).toBe(true);
@@ -188,21 +194,35 @@ describe('bản lưu bản 6', () => {
       expect(make({ bag: [i], eq: {} }).ok, JSON.stringify(i)).toBe(false);
     expect(make({ bag: [], eq: {} }, { coin: -5 }).ok).toBe(false);
     expect(make({ bag: [], eq: {} }, { coin: 1.5 }).ok).toBe(false);
+    // tạp vật: mã lạ, phẩm lạ thì bỏ; số hỏng thì từ chối
+    const junk = make({ bag: [], eq: {} }, { junk: { 'nanh.0': 2, 'nanh.9': 1, 'la_lam.0': 5, 'da.1': 0 } });
+    expect(junk.ok && junk.value.progress.junk).toEqual({ 'nanh.0': 2 });
+    expect(make({ bag: [], eq: {} }, { junk: { 'nanh.0': -1 } }).ok).toBe(false);
     // món nằm sai ô thì không mặc
     const wrong = make({ bag: [], eq: { mu: { b: 'han_ngoc_boi', g: 0, r: 0, af: [] } } });
     expect(wrong.ok && wrong.value.progress.gear.eq).toEqual({});
   });
 
-  it('bản 5 nâng lên bản 6: vũ khí đang có thành món Sơ phẩm đang mặc, tiến trình khác giữ nguyên', () => {
+  it('bản 5 nâng lên bản hiện tại: vũ khí đang có thành món Sơ phẩm đang mặc, tiến trình khác giữ nguyên', () => {
     const { progress, ...rest } = createNewSave(1000, { ...build, wp: ['kiem', 'cung'] });
-    const { coin, gear, mat, books, sets, ...old } = progress;
-    void [coin, gear, mat, books, sets];
+    const { coin, gear, mat, books, sets, junk, ...old } = progress;
+    void [coin, gear, mat, books, sets, junk];
     const res = migrateSave({ ...rest, version: 5, progress: { ...old, exp: 77 } });
     expect(res.status).toBe('ok');
     if (res.status != 'ok') return;
-    expect(res.save.version).toBe(6);
+    expect(res.save.version).toBe(7);
     expect(res.save.progress.exp).toBe(77);
     expect(res.save.progress.gear.eq).toEqual({ wp: plain('kiem_dau', 0), wp2: plain('cung_dau', 0) });
     expect(res.save.progress.coin).toBe(0);
+  });
+
+  it('bản 6 nâng lên bản 7: linh thạch và đồ giữ nguyên, túi tạp vật trống', () => {
+    const { progress, ...rest } = createNewSave(1000, build);
+    const { junk, ...old } = progress;
+    void junk;
+    const res = migrateSave({ ...rest, version: 6, progress: { ...old, coin: 1234 } });
+    expect(res.status).toBe('ok');
+    if (res.status != 'ok') return;
+    expect(res.save.progress).toEqual({ ...progress, coin: 1234, junk: {} });
   });
 });

@@ -24,6 +24,7 @@ const HOUSE_FRAMES = new Set([
   'p/tbarn',
   'p/tstable',
   'p/ttavern',
+  'p/tdabao',
   'p/tstage',
   'p/tmill',
   'p/tcell',
@@ -136,7 +137,7 @@ describe('T20 đợt 2 bổ sung: số lượng nhà, vật, người, thú và 
       'đã bỏ cầu đá trên đất liền ở cổng đông',
     ).toBe(false);
 
-    expect(thon.npcs).toHaveLength(5);
+    expect(thon.npcs).toHaveLength(6);
     const thonDan = thon.folk.filter((f) => f.kind !== 'thu');
     const thonThu = thon.folk.filter((f) => f.kind === 'thu');
     expect(thonDan.length).toBeGreaterThanOrEqual(36);
@@ -232,14 +233,23 @@ describe('T20 đợt 2 bổ sung: số lượng nhà, vật, người, thú và 
     }
   });
 
-  it('tên và hình 6 nhân vật có tên khớp docs/09 từng chữ', () => {
-    expect(Object.keys(NPCS).sort()).toEqual(['bachtocam', 'hanbatung', 'thachdainguu', 'tieutuyet', 'tieuve', 'tomacthu']);
+  it('tên và hình 7 nhân vật có tên khớp docs/09 từng chữ', () => {
+    expect(Object.keys(NPCS).sort()).toEqual([
+      'bachtocam',
+      'hanbatung',
+      'thachdainguu',
+      'thienvanbao',
+      'tieutuyet',
+      'tieuve',
+      'tomacthu',
+    ]);
     expect(NPCS.hanbatung).toMatchObject({ name: 'Hàn Bá Tùng', role: 'Trưởng thôn', art: 'n/0' });
     expect(NPCS.thachdainguu).toMatchObject({ name: 'Thạch Đại Ngưu', role: 'Thợ rèn', art: 'n/1' });
     expect(NPCS.bachtocam).toMatchObject({ name: 'Bạch Tố Cầm', role: 'Thầy thuốc', art: 'n/4' });
     expect(NPCS.tieutuyet).toMatchObject({ name: 'Tiểu Tuyết', role: 'Cháu gái trưởng thôn', art: 'n/9' });
     expect(NPCS.tieuve).toMatchObject({ name: 'Tiêu Vệ', role: 'Lính tuần của Băng Huyền Đế Quốc', art: 'n/13' });
     expect(NPCS.tomacthu).toMatchObject({ name: 'Tô Mặc Thư', role: 'Giữ Tàng Kinh Các', art: 'n/5' });
+    expect(NPCS.thienvanbao).toMatchObject({ name: 'Thiên Vạn Bảo', role: 'Các chủ Đa Bảo Các', art: 'n/16' });
     for (const profile of Object.values(NPCS)) {
       expect(ATLAS[profile.art], profile.art).toBeDefined();
     }

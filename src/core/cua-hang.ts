@@ -1,13 +1,14 @@
-// Tàng Kinh Các (T31, docs/37): chép công pháp Sơ và Trung phẩm, học chiêu trái đại đạo bằng linh thạch.
+// Tàng Kinh Các (T31, docs/37): chép công pháp, học chiêu trái đại đạo bằng linh thạch. Giá theo phẩm cấp, tính ở core/gia.ts.
 import { ARTS, STARTER_ART } from '../data/cong-phap';
 import { SKILLS } from '../data/skills';
-import { GIA_CONG_PHAP, GIA_VU_KY } from '../data/trang-bi';
 import type { PathId } from '../types';
 import { learnArt } from './cong-phap';
 import { emit } from './events';
+import { giaSach } from './gia';
 import { prog } from './progress';
 import { build } from './state';
 import { pushNews } from './tin';
+import { skillGrade } from './vu-ky';
 
 export interface ShopItem {
   id: string;
@@ -24,7 +25,7 @@ export const artShelf = (): ShopItem[] =>
     .map((id) => ({
       id,
       type: 'art' as const,
-      price: ARTS[id].boss || ARTS[id].chest ? null : GIA_CONG_PHAP[ARTS[id].g],
+      price: ARTS[id].boss || ARTS[id].chest ? null : giaSach(ARTS[id].g),
       owned: !!prog.arts.known[id],
     }));
 
@@ -33,7 +34,12 @@ export const bookShelf = (): ShopItem[] =>
   build.wp.flatMap((w) =>
     (['linh', 'the', 'hon'] as PathId[])
       .filter((p) => !build.path.includes(p))
-      .map((p) => ({ id: `${w}_${p}`, type: 'book' as const, price: GIA_VU_KY, owned: prog.books.includes(`${w}_${p}`) })),
+      .map((p) => ({
+        id: `${w}_${p}`,
+        type: 'book' as const,
+        price: giaSach(skillGrade(`${w}_${p}`)),
+        owned: prog.books.includes(`${w}_${p}`),
+      })),
   );
 
 export const canBuy = (i: ShopItem) => !i.owned && i.price !== null && prog.coin >= i.price;

@@ -7,12 +7,14 @@ import { WEAPONS } from '../data/weapons';
 import type { PathId } from '../types';
 import { secretRun } from './bi-canh';
 import { sideOpen } from './cong-phap';
+import { junkValue } from './da-bao';
+import { chuLinhThach } from './gia';
 import { canRefine, danDienCap, expNeed, lenhCount, prog, waitingBreakthrough } from './progress';
 import { defaultSkills, heldWeapon } from './rules';
 import { build, game } from './state';
 import { isMeditating } from './thien';
 import { masteryInfo, skillNeedTier } from './vu-ky';
-import { currentRegion } from './world';
+import { currentRegion, world } from './world';
 
 /** Câu chỉ dẫn hiện tại, hoặc null. touch: máy cảm ứng thì nói nút thay cho phím. */
 export function guideText(touch: boolean): string | null {
@@ -24,7 +26,7 @@ export function guideText(touch: boolean): string | null {
     return 'Tu vi Viên mãn đã đầy. Đột phá Trúc Cơ sẽ mở ở bản sau, cứ luyện mạch và công pháp';
   }
   if (!isMeditating() && prog.linhKhi >= danDienCap() && danDienCap() > 0) {
-    return `Đan điền đầy: ${key('V', 'nút Thiền')} ngồi thiền để luyện hóa thành tu vi`;
+    return `Đan điền đầy: ${key('V', 'ô hoa sen cạnh thanh tu vi')} ngồi thiền để luyện hóa thành tu vi`;
   }
   const a = prog.arts;
   const spare = Object.keys(a.known).find((id) => a.chu != id && a.phu[0] != id && a.phu[1] != id);
@@ -38,6 +40,10 @@ export function guideText(touch: boolean): string | null {
   }
   if (lenhCount(currentRegion()) > 0 && prog.stage >= 2) {
     return 'Có Bí cảnh lệnh: tới Bí Cảnh Môn ở Tuyết Nguyên (dấu trên bản đồ)';
+  }
+  const junk = junkValue();
+  if (junk >= 10 && world.zone?.npcs?.some((n) => n.id == 'thienvanbao')) {
+    return `Túi có tạp vật đáng giá ${chuLinhThach(junk)}: ghé Đa Bảo Các bán cho Thiên Vạn Bảo`;
   }
   const w = heldWeapon();
   if (w != 'tay') {

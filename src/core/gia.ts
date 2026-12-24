@@ -1,0 +1,59 @@
+// Tính giá theo quy chuẩn (T32, docs/38): tách số linh thạch ra bốn phẩm, giá sách, giá món, giá bán lại, giá rèn.
+import { BAN_LAI, GIA_BAC, GIA_CAP, GIA_GOC, GIA_NGUYEN_LIEU, GIA_REN, LINH_THACH, LINH_THACH_RATE } from '../data/gia';
+import { GEAR } from '../data/trang-bi';
+import { capOf, phamOf } from './pham-cap';
+import type { GearItem } from './progress';
+
+export type LoaiGia = keyof typeof GIA_GOC;
+export type NguyenLieu = keyof typeof GIA_NGUYEN_LIEU;
+
+const viens = (v: number) => Math.max(1, Math.round(v));
+
+/** Giá gốc của một loại hàng ở bậc phẩm cấp g */
+export const giaGoc = (loai: LoaiGia, g: number) => GIA_GOC[loai][phamOf(g)] * GIA_CAP ** capOf(g);
+
+/** Công pháp, vũ kỹ bậc g */
+export const giaSach = (g: number) => giaGoc('sach', g);
+
+const gearBase = (i: GearItem) => giaGoc('trangBi', GEAR[i.b].cap * 4 + phamOf(i.g));
+
+/** Bán một món trang bị cho Đa Bảo Các */
+export const banTrangBi = (i: GearItem) => viens(gearBase(i) * (1 + GIA_BAC * i.r) * BAN_LAI.trangBi);
+/** Bán một món tạp vật phẩm ph (0 tới 3) */
+export const banTapVat = (ph: number) => viens(GIA_GOC.tapVat[ph] * BAN_LAI.tapVat);
+export const muaNguyenLieu = (k: NguyenLieu) => GIA_NGUYEN_LIEU[k];
+export const banNguyenLieu = (k: NguyenLieu) => viens(GIA_NGUYEN_LIEU[k] * BAN_LAI.nguyenLieu);
+
+/** Linh thạch cho bậc cường hóa kế tiếp */
+export const giaCuong = (i: GearItem) => viens(gearBase(i) * GIA_REN.cuong[i.r]);
+export const giaHop = (i: GearItem) => viens(gearBase(i) * GIA_REN.hop);
+/** Tinh luyện: tính theo món phẩm trên sẽ ra lò */
+export const giaLuyen = (i: GearItem) =>
+  viens(giaGoc('trangBi', GEAR[i.b].cap * 4 + Math.min(3, phamOf(i.g) + 1)) * GIA_REN.luyen);
+
+/** Tách số viên Hạ phẩm thành [số viên, phẩm] từ phẩm cao xuống, bỏ phẩm nào không có viên */
+export function tachLinhThach(n: number): [number, number][] {
+  const out: [number, number][] = [];
+  let left = Math.max(0, Math.floor(n));
+  for (let ph = LINH_THACH.pham.length - 1; ph >= 0; ph--) {
+    const one = LINH_THACH_RATE ** ph;
+    const k = Math.floor(left / one);
+    if (k) {
+      out.push([k, ph]);
+      left -= k * one;
+    }
+  }
+  return out.length ? out : [[0, 0]];
+}
+
+/** Cách ghi giá: nếu chia hết thì ghi trọn bằng linh thạch phẩm ph, không thì tách ra */
+export function ghiGia(n: number, ph?: number): [number, number][] {
+  const one = LINH_THACH_RATE ** (ph ?? 0);
+  return ph !== undefined && n >= one && n % one == 0 ? [[n / one, ph]] : tachLinhThach(n);
+}
+
+/** "4 trung 5 hạ" */
+export const chuLinhThach = (n: number, ph?: number) =>
+  ghiGia(n, ph)
+    .map(([k, p]) => `${k} ${LINH_THACH.pham[p].ngan}`)
+    .join(' ');

@@ -110,6 +110,8 @@ export interface Progress {
   mat: ForgeMat;
   books: string[];
   sets: Partial<Record<WeaponId, PathId[]>>;
+  /** tạp vật để bán, khóa 'nanh.0' là món và phẩm (T32) */
+  junk: Record<string, number>;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -134,6 +136,7 @@ export function defaultProgress(): Progress {
     mat: { yeuCot: 0, tinhThach: {} },
     books: [],
     sets: {},
+    junk: {},
   };
 }
 
@@ -152,6 +155,7 @@ export function cloneProgress(p: Progress): Progress {
     mat: { yeuCot: p.mat?.yeuCot ?? 0, tinhThach: { ...(p.mat?.tinhThach ?? {}) } },
     books: [...(p.books ?? [])],
     sets: Object.fromEntries(Object.entries(p.sets ?? {}).map(([k, v]) => [k, [...v!]])),
+    junk: { ...(p.junk ?? {}) },
   };
 }
 

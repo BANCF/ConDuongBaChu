@@ -564,20 +564,17 @@ export const HOP_PASSIVE = 1.3;
 /** Rơi ra phẩm nào: Sơ, Trung, Thượng, Cực. Trùm và rương gieo bằng bảng sau */
 export const GRADE_RATE = [0.6, 0.28, 0.1, 0.02];
 export const GRADE_RATE_BOSS = [0.3, 0.42, 0.22, 0.06];
-/** Tỉ lệ rơi trang bị, số món của trùm và rương */
-export const GEAR_DROP = { thuong: 0.02, tinhAnh: 0.2, trum: 2, ruong: [1, 2] as [number, number] };
-
-/** Linh thạch mỗi con: thường, tinh anh, trùm. Nhân 2 lần mỗi bậc cảnh giới của quái */
-export const COIN_DROP: Record<'thuong' | 'tinhAnh' | 'trum', [number, number]> = {
-  thuong: [1, 3],
-  tinhAnh: [8, 14],
-  trum: [60, 90],
+/** Tỉ lệ rơi trang bị, số món của trùm và rương. Linh thạch và giá nằm ở data/gia.ts */
+export const GEAR_DROP = {
+  thuong: 0.03,
+  tinhAnh: 0.28,
+  trum: [2, 3] as [number, number],
+  ruong: [1, 2] as [number, number],
 };
-export const COIN_CHEST: [number, number] = [40, 70];
 
 /** Nguyên liệu rèn */
-export const YEU_COT_DROP = { thuong: 0.08, tinhAnh: 1, trum: 4 };
-export const TINH_THACH_DROP = { thuong: 0, tinhAnh: 0.25, trum: 1 };
+export const YEU_COT_DROP = { thuong: 0.1, tinhAnh: 1, trum: 4 };
+export const TINH_THACH_DROP = { thuong: 0, tinhAnh: 0.3, trum: 1 };
 /** Tinh thạch rơi ra hợp linh căn của mình với tỉ lệ này, còn lại theo hệ của vùng */
 export const TINH_THACH_ROOT = 0.6;
 export const YEU_COT = {
@@ -591,29 +588,23 @@ export const TINH_THACH = {
   ic: 'i/crystal',
   d: 'Đá kết tinh linh khí một hệ. Mang tới lò rèn để khai tương hợp cho trang bị.',
 };
-export const LINH_THACH = { n: 'Linh thạch', ic: 'i/linh_thach', c: '#8fe6ff' };
 
 /** Túi trang bị chứa bấy nhiêu món; đầy thì món mới tự thành yêu cốt */
 export const GEAR_BAG_CAP = 60;
 
-/** Lò rèn */
+/** Lò rèn. Linh thạch cho mỗi việc tính theo giá món, ở GIA_REN trong data/gia.ts */
 export const REN = {
   /** cường hóa tối đa, mỗi bậc cộng chừng này vào chỉ số chính */
   max: 5,
   step: 0.08,
   cot: [2, 3, 5, 8, 12],
-  coin: [10, 20, 35, 55, 80],
-  /** khai tương hợp: tinh thạch cùng hệ và linh thạch; cần từ Trung phẩm */
-  hop: { tinhThach: 3, coin: 60, pham: 1 },
-  /** tinh luyện: số món cùng phẩm gộp thành một món phẩm trên, linh thạch theo phẩm hiện tại */
-  luyen: { n: 5, coin: [30, 80, 200] },
+  /** khai tương hợp: tinh thạch cùng hệ; cần từ Trung phẩm */
+  hop: { tinhThach: 3, pham: 1 },
+  /** tinh luyện: số món cùng phẩm gộp thành một món phẩm trên */
+  luyen: { n: 5 },
   /** phân giải ra yêu cốt theo phẩm */
   phanGiai: [1, 3, 8, 20],
 };
-
-/** Giá ở Tàng Kinh Các theo phẩm; phẩm không có giá thì không bán */
-export const GIA_CONG_PHAP: (number | null)[] = [120, 360, null, null];
-export const GIA_VU_KY = 300;
 
 /** Phẩm của vũ kỹ theo loại chiêu */
 export const VU_KY_PHAM = { k: 0, noi: 1, xt: 1, h: 2 };

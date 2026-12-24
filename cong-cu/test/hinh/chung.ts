@@ -106,7 +106,7 @@ export const GOOD_LAYOUT = { overlap: [], spill: [], small: [], tiny: [], off: [
 /** Nhân vật có đồ đang mặc, đồ trong túi, nguyên liệu và linh thạch */
 export const richSave = () =>
   fullSave({
-    version: 6,
+    version: 7,
     build: { reg: 'tuyet', org: 'tien', path: ['linh', 'hon'], root: ['bang', 'loi'], wp: ['kiem'] },
     progress: {
       realm: 1,
@@ -120,7 +120,7 @@ export const richSave = () =>
       mastery: { kiem: 230 },
       skillXp: { kiem_k: 40 },
       arts: { known: { dan_khi: { t: 1, x: 0 }, thiet_cot: { t: 1, x: 0 } }, chu: 'dan_khi', phu: [null, null], boss: [] },
-      coin: 1280,
+      coin: 12480,
       gear: {
         bag: [
           {
@@ -157,6 +157,7 @@ export const richSave = () =>
       mat: { yeuCot: 21, tinhThach: { bang: 4, hoa: 1 } },
       books: [],
       sets: {},
+      junk: { 'nanh.0': 6, 'da.1': 2, 'tan_hon.2': 1 },
     },
   });
 

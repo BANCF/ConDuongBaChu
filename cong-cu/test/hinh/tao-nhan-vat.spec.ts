@@ -69,7 +69,7 @@ for (const s of SCREENS) {
       await finishMaking(page, 'Vân Hạc');
       await worldReady(page);
       const made = await saved(page);
-      expect([made.version, made.name, made.build.org, made.build.wp]).toEqual([6, 'Vân Hạc', 'ma', []]);
+      expect([made.version, made.name, made.build.org, made.build.wp]).toEqual([7, 'Vân Hạc', 'ma', []]);
 
       // tay không: chỉ có đánh, lướt, bình; có dòng chỉ việc
       await expect(page.locator('.sk')).toHaveCount(3);

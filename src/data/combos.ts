@@ -38,7 +38,7 @@ export const COMBOS: Record<HeldId, ComboStep[]> = {
     },
     {
       duration: 0.52,
-      coef: 1.05,
+      coef: 0.95,
       spin: 1,
       frames: [7],
     },

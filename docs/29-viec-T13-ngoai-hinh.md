@@ -64,7 +64,7 @@ Thầy dặn 24/12/2026: **hình nhân vật phải đổi theo trang bị đang
 | Nạp và đổi khung | `src/main.ts`, `src/render/scene.ts`, `src/render/hero-pose.ts` |  |
 | Màn tạo nhân vật | `src/ui/menu.ts`, `index.html`, `main.css` |  |
 | Yêu hình | `src/render/hero.ts`, `src/core/step.ts` | Theo bản thể |
-| Lưu | `src/save/schema.ts`, `migrate.ts` | `version` 7 (T31 đã dùng 6) |
+| Lưu | `src/save/schema.ts`, `migrate.ts` | `version` kế tiếp (T31 đã dùng 6, T32 dùng 7) |
 | Bài kiểm | `cong-cu/test/luat/ngoai-hinh.test.ts`, `cong-cu/test/hinh/ngoai-hinh.spec.ts` |  |
 
 ### Dữ liệu và bản lưu

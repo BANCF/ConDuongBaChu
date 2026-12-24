@@ -58,6 +58,12 @@ export const MIGRATORS: Record<number, Migrator> = {
       progress: isRecord(data.progress) ? { ...data.progress, ...createTrove(), ...starterTrove(wp) } : data.progress,
     };
   },
+  // Tạp vật từ bản 7 (T32). Nhân vật cũ bắt đầu với túi tạp vật trống, các phần khác giữ nguyên.
+  6: (data) => ({
+    ...data,
+    version: 7,
+    progress: isRecord(data.progress) ? { ...data.progress, junk: {} } : data.progress,
+  }),
 };
 
 export function migrateSave(

@@ -17,6 +17,8 @@ export const BT_THON: Zone = {
     { id: 'tieutuyet', name: 'Tiểu Tuyết', role: 'Cháu gái trưởng thôn', x: 674, y: 488 },
     // giữ Tàng Kinh Các của thôn (T31): chép công pháp, học chiêu trái đạo
     { id: 'tomacthu', name: 'Tô Mặc Thư', role: 'Giữ Tàng Kinh Các', x: 748, y: 326 },
+    // mua bán ở Đa Bảo Các (T32)
+    { id: 'thienvanbao', name: 'Thiên Vạn Bảo', role: 'Các chủ Đa Bảo Các', x: 916, y: 412 },
   ],
   folk: [
     { art: 'n/2', kind: 'dan', path: [[734, 492]], wait: [4, 7] },
@@ -404,6 +406,7 @@ export const BT_THON: Zone = {
     { name: 'Tửu lầu', x: 726, y: 742 },
     { name: 'Bến cá', x: 520, y: 848 },
     { name: 'Tàng Kinh Các', x: 760, y: 285 },
+    { name: 'Đa Bảo Các', x: 980, y: 398 },
   ],
   packs: [{ id: 'bt_thon_soi', k: 'da', n: 3, x: 1110, y: 300, r: 60, realm: 1, stage: 1, scale: 1.3, every: 15, nep: 'dao' }],
   pickups: [],
@@ -444,10 +447,10 @@ export const BT_THON: Zone = {
     { f: 'p/thut_xam', x: 912, y: 882, r: 24 },
     { f: 'p/thome', x: 618, y: 668, r: 28, fx: true },
     { f: 'p/tcell', x: 312, y: 212, r: 26 },
-    { f: 'p/tmill', x: 968, y: 378, r: 26 },
+    { f: 'p/tdabao', x: 980, y: 398, r: 30 },
     { f: 'p/thut_nau', x: 988, y: 294, r: 24, fx: true },
     { f: 'p/thut_tuyet', x: 296, y: 798, r: 24 },
-    { f: 'p/thut_xam', x: 396, y: 802, r: 24, fx: true },
+    { f: 'p/tmill', x: 396, y: 802, r: 26, fx: true },
     { f: 'p/vbanner', x: 584, y: 336, r: 4 },
     { f: 'p/vbanner', x: 696, y: 336, r: 4, fx: true },
     { f: 'p/vlantern', x: 596, y: 368, r: 4 },

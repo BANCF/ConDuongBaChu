@@ -212,7 +212,7 @@ function isPointValidForSpawn(x: number, y: number, zone: Zone, avoidHero: boole
     return false;
   }
   const obs = world.obs ?? [];
-  if (obs.some((q) => Math.hypot(q.x - x, q.y - y) < q.r + 16)) {
+  if (obs.some((q) => Math.abs(q.x - x) < q.r + 16 && Math.hypot(q.x - x, q.y - y) < q.r + 16)) {
     return false;
   }
   if (inSafeZone({ x, y }, zone, 14)) {
@@ -226,7 +226,7 @@ function isPointValidForSpawn(x: number, y: number, zone: Zone, avoidHero: boole
   }
   if (minSep > 0) {
     for (const o of game.foes) {
-      if (!o.dead && Math.hypot(o.x - x, o.y - y) < minSep) {
+      if (!o.dead && Math.abs(o.x - x) < minSep && Math.hypot(o.x - x, o.y - y) < minSep) {
         return false;
       }
     }

@@ -96,8 +96,8 @@ export function onFoeKilled(e: Foe) {
     pushNews(`Nhận ${lenhName(r)}`, '#f4d873');
     addSparks(e.x, e.y - 20, '#f4d873', 14, 90);
   }
-  // linh thạch, trang bị, nguyên liệu rèn (T31): gieo sau cùng để không đổi thứ tự các lần gieo cũ
-  dropLoot(e.x, e.y, cls, k.realm, diffRow(kyDiff(k)).drop);
+  // linh thạch, trang bị, nguyên liệu rèn (T31), tạp vật (T32): gieo sau cùng để không đổi thứ tự các lần gieo cũ
+  dropLoot(e.x, e.y, cls, k.realm, diffRow(kyDiff(k)).drop, [e.loai ?? '', `${currentRegion()}.${e.k}`]);
 }
 
 function noticeFull(e: Foe) {

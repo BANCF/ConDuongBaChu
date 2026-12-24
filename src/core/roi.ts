@@ -1,11 +1,10 @@
 // Món rơi trên đất (T31): nảy ra, nằm chờ, lại gần thì bay vào người. Yêu đan, bí kíp, trang bị, linh thạch đều đi qua đây.
+import { COIN_CHEST, COIN_DROP, LINH_THACH } from '../data/gia';
+import { TAP_VAT, TAP_VAT_CUA, TAP_VAT_DROP, TAP_VAT_PHAM } from '../data/tap-vat';
 import {
-  COIN_CHEST,
-  COIN_DROP,
   GEAR_DROP,
   GRADE_RATE,
   GRADE_RATE_BOSS,
-  LINH_THACH,
   TINH_THACH,
   TINH_THACH_DROP,
   TINH_THACH_ROOT,
@@ -20,6 +19,7 @@ import type { ElementId } from '../types';
 import { playSound } from './audio';
 import { addFx, addSparks, floatText } from './effects';
 import { emit } from './events';
+import { chuLinhThach, tachLinhThach } from './gia';
 import { TAU, dist, rand } from './math';
 import { gradeColor, phamOf } from './pham-cap';
 import { prog, type FoeClass, type GearItem } from './progress';
@@ -135,16 +135,18 @@ export function addCoin(n: number) {
 }
 
 export function dropCoin(x: number, y: number, n: number) {
+  // viên nằm trên đất mang màu phẩm cao nhất trong số rơi ra
+  const top = LINH_THACH.pham[tachLinhThach(n)[0][1]];
   dropThing({
     x,
     y,
-    c: LINH_THACH.c,
-    ic: LINH_THACH.ic,
+    c: top.c,
+    ic: top.ic,
     s: n >= 20 ? 0.4 : 0.26,
     r: DROP_MAGNET_R * 1.6,
     onPick() {
       addCoin(n);
-      floatText(game.p.x, game.p.y - 46, `+${n} linh thạch`, LINH_THACH.c, 0.8);
+      floatText(game.p.x, game.p.y - 46, n < 10 ? `+${n} linh thạch` : `+${chuLinhThach(n)}`, top.c, 0.8);
     },
   });
 }
@@ -180,6 +182,36 @@ function dropMat(x: number, y: number, el: ElementId | null, n = 1) {
   });
 }
 
+/** Tạp vật (T32): chỉ để bán ở Đa Bảo Các */
+export function addJunk(id: string, ph: number, n = 1) {
+  const k = `${id}.${ph}`;
+  prog.junk[k] = (prog.junk[k] ?? 0) + n;
+  emit('progress');
+}
+
+function dropJunk(x: number, y: number, id: string, ph: number) {
+  const d = TAP_VAT[id];
+  const c = LINH_THACH.pham[ph].c;
+  dropThing({
+    x,
+    y,
+    c,
+    ic: d.ic,
+    s: 0.44,
+    onPick() {
+      addJunk(id, ph);
+      cheer(d.n, c, 50);
+      pushNews(`Nhặt ${d.n.toLowerCase()}, ${TAP_VAT_PHAM[ph]}`, c, d.ic);
+    },
+  });
+}
+
+const rollPham = (rate: readonly number[]) => {
+  let k = rand();
+  const i = rate.findIndex((r) => (k -= r) < 0);
+  return i < 0 ? rate.length - 1 : i;
+};
+
 /** Hệ của tinh thạch rơi ra: phần lớn hợp linh căn của mình */
 export const rollStoneEl = (): ElementId =>
   rand() < TINH_THACH_ROOT
@@ -188,8 +220,9 @@ export const rollStoneEl = (): ElementId =>
 
 const between = ([a, b]: readonly [number, number]) => Math.round(rand(a, b));
 
-/** Quái chết trong thế giới: linh thạch, trang bị, nguyên liệu. mul là hệ số chênh cảnh giới (quái xám thì 0) */
-export function dropLoot(x: number, y: number, cls: FoeClass, realm: number, mul: number) {
+/** Quái chết trong thế giới: linh thạch, trang bị, nguyên liệu, tạp vật. mul là hệ số chênh cảnh giới (quái xám thì 0).
+ * junk là mã trong TAP_VAT_CUA, thử lần lượt; không có thì không để lại tạp vật */
+export function dropLoot(x: number, y: number, cls: FoeClass, realm: number, mul: number, junk: string[] = []) {
   if (mul <= 0) {
     return;
   }
@@ -197,7 +230,7 @@ export function dropLoot(x: number, y: number, cls: FoeClass, realm: number, mul
   const coin = Math.max(1, Math.round(between(COIN_DROP[cls]) * 2 ** (realm - 1) * Math.min(1, mul)));
   dropCoin(...at(), coin);
   const boss = cls == 'trum';
-  const n = boss ? GEAR_DROP.trum : rand() < GEAR_DROP[cls] * mul ? 1 : 0;
+  const n = cls == 'trum' ? between(GEAR_DROP.trum) : rand() < GEAR_DROP[cls] * mul ? 1 : 0;
   for (let i = 0; i < n; i++) {
     dropGear(...at(), rollGear(boss ? GRADE_RATE_BOSS : GRADE_RATE));
   }
@@ -207,6 +240,14 @@ export function dropLoot(x: number, y: number, cls: FoeClass, realm: number, mul
   }
   if (TINH_THACH_DROP[cls] > 0 && rand() < TINH_THACH_DROP[cls] * mul) {
     dropMat(...at(), rollStoneEl());
+  }
+  const kinds = junk.map((k) => TAP_VAT_CUA[k]).find(Boolean);
+  if (kinds) {
+    const m = boss ? TAP_VAT_DROP.trum : rand() < TAP_VAT_DROP[cls as 'thuong'] * mul ? 1 : 0;
+    for (let i = 0; i < m; i++) {
+      const id = kinds[Math.floor(rand(kinds.length)) % kinds.length];
+      dropJunk(...at(), id, rollPham(boss ? GRADE_RATE_BOSS : GRADE_RATE));
+    }
   }
 }
 

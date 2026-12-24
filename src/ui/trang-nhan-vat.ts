@@ -1,6 +1,7 @@
 // Trang Nhân vật và Túi đồ (T31): bên trái là người và đồ đang mặc, bên phải là tu vi hoặc túi.
-import { bagEntries, fold, searchBag } from '../core/bag';
+import { fold } from '../core/bag';
 import { charSheet, pct, realmName, type SheetRecord } from '../core/char-sheet';
+import { junkWares, matWares } from '../core/da-bao';
 import { $ } from '../core/env';
 import { prog, type GearItem } from '../core/progress';
 import { heldWeapon } from '../core/rules';
@@ -8,11 +9,11 @@ import { build, game, heroName } from '../core/state';
 import { isMeditating, refiningPath, requestRefine } from '../core/thien';
 import { equipGear, gearBonus, gearDef, pct1, slotsFor, sortGear, totalScore, unequipGear } from '../core/trang-bi';
 import { ELEMENTS } from '../data/elements';
-import { GEAR_BAG_CAP, GEAR_SLOTS, LINH_THACH, TINH_THACH, YEU_COT, type GearSlot } from '../data/trang-bi';
+import { GEAR_BAG_CAP, GEAR_SLOTS, type GearSlot } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
-import type { ElementId, PathId } from '../types';
+import type { PathId } from '../types';
 import type { BookPage } from './sach';
-import { art, bar, cell, esc, gearTip, rowsHtml, thingTip, vnd, type Tip } from './sach-mon';
+import { art, bar, cell, esc, gearTip, rowsHtml, thingTip, tien, vnd, type Tip } from './sach-mon';
 import { mountainUrl } from './sach-ve';
 
 let getRecord: () => SheetRecord = () => ({ kills: game?.kills ?? 0, bossKills: game?.bossKills ?? 0, playSeconds: 0 });
@@ -205,7 +206,7 @@ export const heroPage: BookPage = {
 
 /* ---------- trang phải: túi ---------- */
 
-type Filter = 'all' | 'tb' | 'nl';
+type Filter = 'all' | 'tb' | 'nl' | 'tv';
 let filter: Filter = 'all';
 let query = '';
 
@@ -218,6 +219,9 @@ export interface Thing {
   c: string;
   sub: string;
   text: string;
+  /** giá bán ở Đa Bảo Các */
+  sell?: number;
+  junk?: boolean;
 }
 
 /** Nguyên liệu và vật phẩm không phải trang bị */
@@ -235,42 +239,8 @@ export function things(): Thing[] {
       text: 'Uống bằng phím H, hồi 30% sinh lực. Đầy lại khi về thôn.',
     });
   }
-  for (const e of bagEntries(prog.items)) {
-    out.push({
-      key: e.key,
-      name: e.name,
-      n: e.n,
-      ic: e.ic,
-      tone: e.el ? e.color : undefined,
-      c: e.color,
-      sub: 'Nguyên liệu tu luyện',
-      text: `${e.use}. Luyện hóa khi ngồi thiền (V).`,
-    });
-  }
-  if (prog.mat.yeuCot > 0) {
-    out.push({
-      key: 'yeuCot',
-      name: YEU_COT.n,
-      n: prog.mat.yeuCot,
-      ic: YEU_COT.ic,
-      c: YEU_COT.c,
-      sub: 'Nguyên liệu rèn',
-      text: YEU_COT.d,
-    });
-  }
-  for (const [e, n] of Object.entries(prog.mat.tinhThach) as [ElementId, number][]) {
-    if (n > 0) {
-      out.push({
-        key: 'tinhThach.' + e,
-        name: `${TINH_THACH.n} ${ELEMENTS[e].n}`,
-        n,
-        ic: TINH_THACH.ic,
-        tone: ELEMENTS[e].c,
-        c: ELEMENTS[e].c,
-        sub: 'Nguyên liệu rèn',
-        text: TINH_THACH.d,
-      });
-    }
+  for (const w of [...matWares(), ...junkWares()]) {
+    out.push({ ...w, key: w.key.slice(3), n: w.have, junk: w.key.startsWith('tv:') });
   }
   return out;
 }
@@ -288,14 +258,16 @@ export const bagCell = (i: GearItem, k: number, o: { drag?: boolean; cls?: strin
   });
 };
 
-export const purse = () => `<span class="s-tien" title="Linh thạch">${art(LINH_THACH.ic, 1)}<b>${vnd(prog.coin)}</b></span>`;
+export const purse = () => tien(prog.coin, undefined, 's-tien');
 
 function bagRight(): string {
   const q = fold(query);
   const gear = prog.gear.bag
     .map((i, k) => [i, k] as const)
-    .filter(([i]) => filter != 'nl' && (!q || fold(gearDef(i).n).includes(q)));
-  const mats = filter == 'tb' ? [] : things().filter((t) => !q || searchName(t.name, q));
+    .filter(([i]) => (filter == 'all' || filter == 'tb') && (!q || fold(gearDef(i).n).includes(q)));
+  const mats = things().filter(
+    (t) => (filter == 'all' || (filter != 'tb' && !!t.junk == (filter == 'tv'))) && (!q || fold(t.name).includes(q)),
+  );
   const cells = [
     ...gear.map(([i, k]) => bagCell(i, k, { drag: true })),
     ...mats.map((t) => cell({ ic: t.ic, tone: t.tone, c: t.c, n: t.n, key: 'mon:' + t.key, label: `${t.name}, ${t.n}` })),
@@ -306,13 +278,12 @@ function bagRight(): string {
   }
   const tab = (id: Filter, t: string) =>
     `<button type="button" data-do="loc" data-arg="${id}" class="${filter == id ? 'on' : ''}" aria-pressed="${filter == id}">${t}</button>`;
-  return `<h3>Túi đồ</h3><div class="s-loc">${tab('all', 'Tất cả')}${tab('tb', 'Trang bị')}${tab('nl', 'Nguyên liệu')}<input type="search" data-do="tim" value="${esc(
+  return `<h3>Túi đồ</h3><div class="s-loc">${tab('all', 'Tất cả')}${tab('tb', 'Trang bị')}${tab('nl', 'Nguyên liệu')}${tab('tv', 'Tạp vật')}<input type="search" data-do="tim" value="${esc(
     query,
   )}" placeholder="Tìm" aria-label="Tìm món trong túi" autocomplete="off"></div>
 <div class="s-luoi s-cuon" data-cuon="tui" data-drop="tui">${cells.join('')}</div>
 <div class="s-day">${purse()}<span class="s-gian"></span><span>${prog.gear.bag.length}/${GEAR_BAG_CAP} món</span><button type="button" class="s-nut" data-do="xep">Sắp xếp</button></div>`;
 }
-const searchName = (name: string, q: string) => searchBag([{ name } as any], q).length > 0;
 
 /** Bảng của một món trong túi: kèm món đang mặc cùng ô để so */
 export function bagTip(k: number, acts?: Tip['acts']): Tip | null {
@@ -336,14 +307,14 @@ export function bagTip(k: number, acts?: Tip['acts']): Tip | null {
 
 export function thingTipOf(key: string): Tip | null {
   const t = things().find((q) => q.key == key);
-  return t ? { html: thingTip(t.name, t.c, t.ic, t.sub, t.text, t.n, t.tone) } : null;
+  return t ? { html: thingTip(t.name, t.c, t.ic, t.sub, t.text, t.n, t.tone, t.sell) } : null;
 }
 
 export const bagPage: BookPage = {
   tab: 'Túi đồ',
   title: 'Hành trang',
   key: 'B',
-  sig: () => [heroSig(), prog.gear.bag, prog.items, prog.mat, prog.coin, game.p.potions, filter, query],
+  sig: () => [heroSig(), prog.gear.bag, prog.items, prog.mat, prog.junk, prog.coin, game.p.potions, filter, query],
   left: heroLeft,
   right: bagRight,
   tip(k) {

@@ -4,7 +4,7 @@ export interface NpcProfile {
   id: string;
   name: string;
   role: string;
-  /** Mã hình trong atlas ('n/0'..'n/15') */
+  /** Mã hình trong atlas ('n/0'..'n/16') */
   art: string;
   zone: string;
 }
@@ -43,6 +43,13 @@ export const NPCS: Record<string, NpcProfile> = {
     name: 'Tô Mặc Thư',
     role: 'Giữ Tàng Kinh Các',
     art: 'n/5',
+    zone: 'bt_thon',
+  },
+  thienvanbao: {
+    id: 'thienvanbao',
+    name: 'Thiên Vạn Bảo',
+    role: 'Các chủ Đa Bảo Các',
+    art: 'n/16',
     zone: 'bt_thon',
   },
   tieuve: {

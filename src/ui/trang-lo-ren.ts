@@ -22,10 +22,10 @@ import { gearDef, gearElBonus, gearLabel, gearMain, gearScore, pct1, statName } 
 import { ELEMENTS } from '../data/elements';
 import { PHAM } from '../data/pham-cap';
 import { NPCS } from '../data/the-gioi/nguoi';
-import { GEAR_SLOTS, LINH_THACH, REN, TINH_THACH, YEU_COT, type GearSlot } from '../data/trang-bi';
+import { GEAR_SLOTS, REN, TINH_THACH, YEU_COT, type GearSlot } from '../data/trang-bi';
 import type { ElementId } from '../types';
 import type { BookPage } from './sach';
-import { art, cell, esc, gearTip, rowsHtml, vnd } from './sach-mon';
+import { art, cell, esc, gearTip, rowsHtml, tien, vnd } from './sach-mon';
 import { bagCell, bagTip, purse, wornTip } from './trang-nhan-vat';
 
 type Job = 'cuong' | 'hop' | 'luyen' | 'giai';
@@ -54,6 +54,9 @@ const multi = () => job == 'luyen' || job == 'giai';
 const cost = (ic: string, name: string, have: number, need: number, tone?: string) =>
   `<span class="s-gia${have < need ? ' thieu' : ''}" title="${esc(name)}">${art(ic, 1, tone)}<b>${vnd(have)}/${vnd(need)}</b></span>`;
 
+/** Giá linh thạch, đỏ lên khi túi không đủ */
+const coinCost = (need: number) => `<span class="s-gia">${tien(need, undefined, prog.coin < need ? 'thieu' : '')}</span>`;
+
 function anvil(i: GearItem): string {
   const d = gearDef(i);
   return `<div class="s-de" style="--c:${gradeColor(i.g)}">${cell({ ic: d.ic, g: i.g, n: i.r ? '+' + i.r : '', label: d.n, cls: 'to' })}<div><b>${esc(gearLabel(i))}</b><p class="s-pham">${gradeName(
@@ -75,7 +78,7 @@ function enhanceBox(i: GearItem): string {
     YEU_COT.n,
     prog.mat.yeuCot,
     c.yeuCot ?? 0,
-  )}${cost(LINH_THACH.ic, 'Linh thạch', prog.coin, c.coin)}</div><div class="s-day giua"><button type="button" class="s-nut son" data-do="cuong"${
+  )}${coinCost(c.coin)}</div><div class="s-day giua"><button type="button" class="s-nut son" data-do="cuong"${
     canEnhance(i) ? '' : ' disabled'
   }>Cường hóa</button></div>`;
 }
@@ -99,7 +102,7 @@ function hopBox(i: GearItem): string {
         canHop(i, e) ? '' : ' disabled'
       }>${i.el == e ? 'Đang có' : 'Khai'}</button></li>`;
     })
-    .join('')}</ul><div class="s-gias">${cost(LINH_THACH.ic, 'Linh thạch', prog.coin, c.coin)}</div>`;
+    .join('')}</ul><div class="s-gias">${coinCost(c.coin)}</div>`;
 }
 
 function refineBox(): string {
@@ -113,7 +116,7 @@ function refineBox(): string {
   ).join('');
   return `<p class="s-ghi">Gộp ${REN.luyen.n} món cùng phẩm trong túi thành 1 món phẩm trên, cùng loại với món chọn đầu tiên. Bậc cường hóa cao nhất được giữ lại.</p><div class="s-nam">${slots}</div>${
     list.length && phamOf(g) < 3 ? `<p class="s-kq">Ra 1 món <b style="color:${gradeInk(g + 1)}">${gradeName(g + 1)}</b></p>` : ''
-  }<div class="s-gias">${r.coin ? cost(LINH_THACH.ic, 'Linh thạch', prog.coin, r.coin) : ''}</div><div class="s-day giua"><button type="button" class="s-nut" data-do="tuchon">Tự chọn</button><button type="button" class="s-nut son" data-do="luyen"${
+  }<div class="s-gias">${r.coin ? coinCost(r.coin) : ''}</div><div class="s-day giua"><button type="button" class="s-nut" data-do="tuchon">Tự chọn</button><button type="button" class="s-nut son" data-do="luyen"${
     r.ok ? '' : ' disabled'
   }>${r.ok ? 'Tinh luyện' : esc(r.why)}</button></div>`;
 }

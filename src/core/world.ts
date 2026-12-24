@@ -128,8 +128,14 @@ export function collide(o: Point, r: number) {
     return;
   }
   for (const q of world.obs) {
-    const d = Math.hypot(o.x - q.x, (o.y - q.y) * 1.35);
+    // loại nhanh vật ở xa trước khi tính khoảng cách, khu đông có hơn 300 vật cản
     const k = q.r + r;
+    const dx = o.x - q.x;
+    const dy = (o.y - q.y) * 1.35;
+    if (dx >= k || dx <= -k || dy >= k || dy <= -k) {
+      continue;
+    }
+    const d = Math.hypot(dx, dy);
     if (d < k && d > 0.01) {
       o.x = q.x + ((o.x - q.x) / d) * k;
       o.y = q.y + ((o.y - q.y) / d) * k;

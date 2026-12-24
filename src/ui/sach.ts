@@ -1,5 +1,5 @@
-// Cuốn sách của người chơi (T31, docs/37): Nhân vật (C), Túi đồ (B), Vũ kỹ (L), Công pháp (P), và hai chỗ có người giữ:
-// Tàng Kinh Các, Lò rèn. Không dừng game; bị đánh thì sách tự đóng. Mỗi trang chỉ lo dựng chữ và việc của nó.
+// Cuốn sách của người chơi (T31, docs/37): Nhân vật (C), Túi đồ (B), Vũ kỹ (L), Công pháp (P), và ba chỗ có người giữ:
+// Tàng Kinh Các, Lò rèn, Đa Bảo Các. Không dừng game; bị đánh thì sách tự đóng. Mỗi trang chỉ lo dựng chữ và việc của nó.
 import { playSound } from '../core/audio';
 import { $ } from '../core/env';
 import { game } from '../core/state';
@@ -11,6 +11,7 @@ import { skillPage } from './trang-vu-ky';
 import { artPage } from './trang-cong-phap';
 import { libraryPage } from './trang-tang-kinh';
 import { forgePage } from './trang-lo-ren';
+import { tradePage } from './trang-da-bao';
 
 export interface BookPage {
   /** tên trên thẻ và trên biển son */
@@ -31,7 +32,7 @@ export interface BookPage {
   open?(): void;
 }
 
-export type PageId = 'nv' | 'tui' | 'vk' | 'cp' | 'tk' | 'ren';
+export type PageId = 'nv' | 'tui' | 'vk' | 'cp' | 'tk' | 'ren' | 'db';
 
 const PAGES: Record<PageId, BookPage> = {
   nv: heroPage,
@@ -40,9 +41,10 @@ const PAGES: Record<PageId, BookPage> = {
   cp: artPage,
   tk: libraryPage,
   ren: forgePage,
+  db: tradePage,
 };
-/** Hai trang này chỉ mở khi nói chuyện với người giữ */
-const SHOPS: PageId[] = ['tk', 'ren'];
+/** Ba trang này chỉ mở khi nói chuyện với người giữ */
+const SHOPS: PageId[] = ['tk', 'ren', 'db'];
 const OWN: PageId[] = ['nv', 'tui', 'vk', 'cp'];
 const BUTTON: Partial<Record<PageId, string>> = { nv: 'bChar', tui: 'bBag', vk: 'bArts', cp: 'bArts' };
 

@@ -2,7 +2,7 @@
 import { artFitsRoot } from '../core/cong-phap';
 import { artShelf, bookShelf, buy, canBuy, type ShopItem } from '../core/cua-hang';
 import { prog } from '../core/progress';
-import { gradeColor, gradeName } from '../core/pham-cap';
+import { gradeColor, gradeName, phamOf } from '../core/pham-cap';
 import { build } from '../core/state';
 import { pct1, statName } from '../core/trang-bi';
 import { skillGrade } from '../core/vu-ky';
@@ -15,7 +15,7 @@ import { TRAI_DAO_MUL, type GearStat } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
 import type { WeaponId } from '../types';
 import type { BookPage } from './sach';
-import { art, artCover, artTip, bookOn, esc, rowsHtml, shelfRows, skillCover, skillTip, vnd } from './sach-mon';
+import { art, artCover, artTip, bookOn, esc, rowsHtml, shelfRows, skillCover, skillTip, tien } from './sach-mon';
 import { purse } from './trang-nhan-vat';
 
 let tab: 'art' | 'book' = 'art';
@@ -65,8 +65,8 @@ function left(): string {
     : i.price === null
       ? 'Không bán'
       : prog.coin < i.price
-        ? `Thiếu ${vnd(i.price - prog.coin)} linh thạch`
-        : `Chép với ${vnd(i.price)} linh thạch`;
+        ? `Còn thiếu ${tien(i.price - prog.coin)}`
+        : `Chép với ${tien(i.price, phamOf(g))}`;
   return `${say}<div class="s-xem" style="--c:${gradeColor(g)}"><div class="s-bia">${art(coverOf(i), 4)}</div><b>${esc(nameOf(i))}</b><p class="s-pham">${gradeName(g)}${
     d?.el ? ` · hệ ${ELEMENTS[d.el].n}` : ''
   }</p><p>${esc(d ? d.d : SKILLS[i.id].d)}</p>${rowsHtml(rows)}<p class="s-ghi">${esc(!i.owned && i.price === null && d ? `Lấy ở: ${d.src}` : fit)}</p></div><div class="s-day giua"><button type="button" class="s-nut son" data-do="chep" data-arg="${i.id}"${
@@ -89,7 +89,11 @@ function right(): string {
         on: i.id == now?.id,
         mark: i.owned ? 'Đã học' : undefined,
         dim: i.price === null && !i.owned,
-        sub: i.owned ? 'Đã có' : i.price === null ? 'Không bán' : `${vnd(i.price)} linh thạch`,
+        sub: i.owned
+          ? 'Đã có'
+          : i.price === null
+            ? 'Không bán'
+            : tien(i.price, phamOf(gOf(i)), prog.coin < i.price ? 'thieu' : ''),
       }),
     ),
     tab == 'art' ? 4 : 3,

@@ -54,7 +54,7 @@ test('đợt 2: chấm dân làng theo vị trí thật, tên NPC vàng <= 160, 
   });
   expect(folkCheck.moved, 'trẻ con chạy quanh giếng phải rời khỏi path[0]').toBeGreaterThan(8);
   expect(folkCheck.dotErr, 'chấm dân làng trên bản đồ nhỏ phải khớp vị trí đứng thật').toBeLessThan(0.5);
-  expect(folkCheck.npcCount, 'bt_thon có đủ 5 nhân vật có tên').toBe(5);
+  expect(folkCheck.npcCount, 'bt_thon có đủ 6 nhân vật có tên').toBe(6);
 
   // 2. Tên nhân vật có tên hiện màu vàng (#ffd84a) trên #tx khi đứng trong 160 đơn vị và ẩn khi đứng xa > 160
   const hasGoldNear = await page.evaluate(() => {

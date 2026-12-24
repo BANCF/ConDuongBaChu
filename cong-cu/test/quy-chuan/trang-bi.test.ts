@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ATLAS } from '../../../src/assets';
 import { ARTS, ART_STAT_NAME } from '../../../src/data/cong-phap';
+import { LINH_THACH } from '../../../src/data/gia';
 import { SKILLS } from '../../../src/data/skills';
 import { NPCS } from '../../../src/data/the-gioi/nguoi';
 import {
@@ -11,7 +12,6 @@ import {
   GEAR,
   GEAR_KIND_NAME,
   GEAR_SLOTS,
-  LINH_THACH,
   PASSIVES,
   PHAP_BAO_NHOM,
   TINH_THACH,
@@ -37,7 +37,7 @@ describe('dữ liệu trang bị', () => {
       expect(!!d.nhom, k).toBe(d.k == 'phapBao');
       expect(!!d.w, k).toBe(d.k == 'vuKhi');
     }
-    for (const s of [...GEAR_SLOTS, YEU_COT, TINH_THACH, LINH_THACH]) expect(ATLAS[s.ic], s.n).toBeTruthy();
+    for (const s of [...GEAR_SLOTS, YEU_COT, TINH_THACH, ...LINH_THACH.pham]) expect(ATLAS[s.ic], s.n).toBeTruthy();
   });
 
   it('sáu vũ khí đều có món đầu tiên trùng tên với data/weapons.ts và ít nhất một món rơi', () => {

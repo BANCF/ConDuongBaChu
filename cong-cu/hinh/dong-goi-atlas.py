@@ -316,6 +316,9 @@ add("p/thut_tuyet", hue_region(_hut_im, [(16, 62, 0.20, 0.20, 206, 0.24, 0.98)],
 add("p/thut_nau", hue_region(_hut_im, [(16, 62, 0.20, 0.20, 20, 0.85, 0.66)], y_max=84), 64, 124)
 add("p/thut_xam", hue_region(_hut_im, [(16, 62, 0.20, 0.20, 214, 0.26, 0.74)], y_max=84), 64, 124)
 
+# Đa Bảo Các (T32): tửu lầu lợp ngói vàng kim
+add("p/tdabao", hue_region(L("town/tavern.png"), [(155, 250, 0.05, 0.10, 36, 1.12, 1.62)]), 64, 124)
+
 # Cây thông to nhỏ xen kẽ, bụi cây tuyết, cột băng (Bạch Hổ Nhai / Động) và xác khôi lỗi (Động)
 _fir_sm = scale_pixel(L("flora/fir.png"), 0.70)
 add("p/fir_nho", _fir_sm, _fir_sm.width / 2, _fir_sm.height - 3)
@@ -346,13 +349,16 @@ add("p/lamp", im, 24, 44)
 for i in range(16):
     im = L(f"locals/{i}.png")
     add(f"n/{i}", im, im.width / 2, im.height - 4)
+# Thiên Vạn Bảo (T32): áo gấm đỏ đổi sang vàng kim
+im = hue_region(L("locals/6.png"), [(340, 14, 0.55, 0.20, 36, 0.95, 1.4)])
+add("n/16", im, im.width / 2, im.height - 4)
 for i in range(25):
     im = L(f"spirits/{i}.png")
     add(f"s/{i}", im, im.width / 2, im.height - 4)
 # ---- icon
 for (
     n
-) in "arms/bow arms/staff arms/claw arms/rapier relic/bracer relic/boot relic/bagua relic/pagoda relic/bell relic/seal relic/lotuslamp relic/compass relic/mask stock/potion trophies/0 trophies/1 trophies/2 trophies/3 trophies/10 trophies/16 trophies/17 trophies/4 trophies/12 relic/charm relic/pearl relic/horse sword dao spear gourd wind thunder fire water jade scroll stock/crystal spirits/1 spirits/8 arms/monk arms/quiver".split():
+) in "arms/bow arms/staff arms/claw arms/rapier relic/bracer relic/boot relic/bagua relic/pagoda relic/bell relic/seal relic/lotuslamp relic/compass relic/mask stock/potion trophies/0 trophies/1 trophies/2 trophies/3 trophies/10 trophies/16 trophies/17 trophies/4 trophies/12 relic/charm relic/pearl relic/horse sword dao spear gourd wind thunder fire water jade scroll stock/crystal spirits/1 spirits/8 arms/monk arms/quiver stock/fang stock/hide stock/feather stock/scale stock/antler stock/shell stock/leaves stock/salt trophies/14 trophies/15".split():
     if os.path.exists(J + n + ".png"):
         add(
             (

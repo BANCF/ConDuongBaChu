@@ -55,11 +55,12 @@ test.describe('tu vi trên máy tính', () => {
     await expect(page.locator('#bThien')).toBeHidden();
     await page.evaluate(() => (window as any).T.addLinhKhi(100));
     await expect(page.locator('#bThien')).toBeVisible();
-    await expect(page.locator('#bThien')).toHaveText('Ngồi thiền (V)');
+    // T32: nút chỉ còn ô hoa sen cạnh thanh tu vi, chữ nằm trong tên nút
+    await expect(page.locator('#bThien')).toHaveAccessibleName('Ngồi thiền (V)');
 
     const before = await prog(page);
     await page.keyboard.press('KeyV');
-    await expect(page.locator('#bThien')).toHaveText('Ngừng thiền (V)');
+    await expect(page.locator('#bThien')).toHaveAccessibleName('Ngừng thiền (V)');
     await page.waitForTimeout(1500);
     const mid = await prog(page);
     expect(mid.meditating).toBe(true);
@@ -107,7 +108,11 @@ for (const s of SCREENS) {
       expect(r.y).toBeGreaterThanOrEqual(0);
       expect(r.x + r.width).toBeLessThanOrEqual(s.width);
       expect(r.y + r.height).toBeLessThanOrEqual(s.height);
-      expect(await overlaps(page, '#bThien, #bTalk, .sk, #top button, #bWho, #minimapBox, #bMap')).toEqual([]);
+      // gọn ở góc trái trên, không nằm giữa màn chơi
+      expect(r.width).toBeLessThanOrEqual(56);
+      expect(r.x + r.width).toBeLessThan(s.width * 0.75);
+      expect(r.y + r.height).toBeLessThan(s.height * 0.45);
+      expect(await overlaps(page, '#bThien, #bTalk, .sk, #top button, #bWho, #hp, #xp, #minimapBox, #bMap')).toEqual([]);
       await page.screenshot({ path: info.outputPath('nut-thien.png') });
       if (s.touch) {
         await b.tap();

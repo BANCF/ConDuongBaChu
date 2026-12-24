@@ -83,7 +83,7 @@ Cả 16 tên: Tự đặt. Bốn tên ở cột Khu 2 đã có trong game từ t
 
 Quái thêm ở Băng Thiên từ việc [T20](30-viec-T20-map-song-dong.md), đều Tự đặt: Hàn Sơn Tuyết Viên, Băng Nguyên U Hồn, Trấn Động Thạch Sư, Hàn Tủy Ngô Công, Sương Nha Lang Vương.
 
-Tên nhà ở Tuyết Khê Thôn, hiện trên bản đồ lớn, đều Tự đặt: Từ đường, Lò rèn, Quán trà, Nhà trọ, Chợ, Sân khấu, Kho lúa, Tửu lầu, Bến cá, Tàng Kinh Các (T31).
+Tên nhà ở Tuyết Khê Thôn, hiện trên bản đồ lớn, đều Tự đặt: Từ đường, Lò rèn, Quán trà, Nhà trọ, Chợ, Sân khấu, Kho lúa, Tửu lầu, Bến cá, Tàng Kinh Các (T31), Đa Bảo Các (T32).
 
 ## Mạch chung của chương đầu (Tự đặt)
 
@@ -105,6 +105,7 @@ Cột Hình là số file trong `cong-cu/hinh/nguon/jade-pass/locals/`.
 | `thachdainguu` | Thạch Đại Ngưu | Tuyết Khê Thôn | Thợ rèn | Nói to, tốt bụng | chú em | 1 |
 | `bachtocam` | Bạch Tố Cầm | Tuyết Khê Thôn | Thầy thuốc | Dịu nhưng nghiêm | đạo hữu | 4 |
 | `tomacthu` | Tô Mặc Thư | Tuyết Khê Thôn | Giữ Tàng Kinh Các, cho chép công pháp và sách chiêu (T31) | Nho nhã, quý sách hơn vàng | tiểu hữu | 5 |
+| `thienvanbao` | Thiên Vạn Bảo | Tuyết Khê Thôn | Các chủ Đa Bảo Các, thu mua và bán nguyên liệu (T32, tên thầy đặt) | Xởi lởi, tính từng viên linh thạch | khách quý | 6, áo vàng kim (`n/16`) |
 | `tieutuyet` | Tiểu Tuyết | Tuyết Khê Thôn, rồi Tuyết Nguyên | Cháu gái trưởng thôn | Gan, hay tò mò | anh/chị | 9 |
 | `tieuve` | Tiêu Vệ | Hàn Uyên Tuyết Nguyên | Lính tuần của Băng Huyền Đế Quốc | Khô khan, đúng phép | ngươi | 13 |
 | `macba` | Mặc lão bà | Đăng Hỏa Trại | Người giữ đèn | Ít nói, nhớ mọi người đã mất | con | 10 |

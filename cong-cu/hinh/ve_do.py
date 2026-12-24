@@ -410,10 +410,18 @@ def bone():
     return cv.im()
 
 
-def spirit_stone():
-    """Linh thạch: hai phiến ngọc lục giác xếp chồng, viền sáng"""
+STONE = [
+    [(70, 86, 98), (112, 134, 146), (158, 182, 192), (204, 222, 228), (246, 252, 253)],
+    [(24, 84, 40), (46, 128, 58), (88, 178, 84), (150, 222, 126), (228, 255, 210)],
+    [(18, 60, 122), (32, 98, 172), (66, 148, 220), (132, 196, 248), (224, 244, 255)],
+    [(70, 30, 122), (110, 58, 174), (154, 98, 222), (200, 154, 250), (244, 228, 255)],
+]
+
+
+def spirit_stone(ph):
+    """Linh thạch bốn phẩm (hạ, trung, thượng, cực): hai phiến ngọc lục giác xếp chồng, viền sáng"""
     cv = Cv(32, 28)
-    T = [(18, 74, 110), (34, 118, 158), (70, 170, 206), (134, 218, 238), (222, 250, 255)]
+    T = STONE[ph]
     def gem(x, y):
         cv.poly([(x + 5, y), (x + 15, y), (x + 20, y + 7), (x + 15, y + 14), (x + 5, y + 14), (x, y + 7)], T[2])
         cv.poly([(x + 5, y), (x + 15, y), (x + 13, y + 4), (x + 7, y + 4)], T[4])
@@ -531,7 +539,8 @@ def sprites(icon):
     for k in ("dai_thu", "dai_ho"):
         add("i/" + k, belt(k))
     add("i/yeu_cot", bone())
-    add("i/linh_thach", spirit_stone())
+    for ph in range(4):
+        add(f"i/linh_thach{ph}", spirit_stone(ph))
     for n, src, f in ALT:
         add("i/" + n, f(icon(src)))
     return out

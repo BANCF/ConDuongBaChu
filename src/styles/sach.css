@@ -218,6 +218,8 @@
   width: var(--o);
   height: var(--o);
   display: grid;
+  /* khung cố định, hình cao hơn bề ngang không đẩy ô dài ra */
+  grid-template: 100% / 100%;
   place-items: center;
   background: #2b1f1d;
   box-shadow:
@@ -505,6 +507,48 @@
   gap: 6px;
   color: #3a1a12;
   font-size: 16px;
+}
+/* linh thạch bốn phẩm: mỗi phẩm một viên và số viên */
+.s-lt {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 10px;
+}
+.s-lt > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.s-lt img {
+  height: 20px;
+  width: auto;
+}
+.s-tien.s-lt img {
+  height: 24px;
+}
+.s-nut .s-lt {
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.s-nut .s-lt b {
+  color: inherit;
+}
+.s-gia1 {
+  margin-top: 4px;
+  font-size: 16px;
+}
+.s-gia1 .s-lt {
+  justify-content: flex-start;
+}
+.s-ghi.trai {
+  text-align: left;
+}
+.s-gop {
+  flex-wrap: wrap;
+  gap: 8px 10px;
 }
 
 /* ---- trang nhân vật ---- */
@@ -1069,6 +1113,13 @@
 }
 
 /* ---- bảng thuộc tính cạnh món ---- */
+.s-tip .s-ban {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: #d9c79f;
+}
 #tips {
   position: fixed;
   inset: 0;
@@ -1354,6 +1405,23 @@
   }
   .s-tip {
     font-size: 14px;
+  }
+  /* màn thấp: thu nhỏ lời chào để nút mua bán, rèn lên khỏi mép dưới */
+  .s-loi {
+    gap: 10px;
+    margin-bottom: 2px;
+  }
+  .s-loi img {
+    height: 54px;
+    width: auto;
+  }
+  .s-loi p {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .s-than .o.to {
+    width: 72px;
+    height: 72px;
   }
 }
 

@@ -1,8 +1,9 @@
-// Phần linh thạch, trang bị, nguyên liệu rèn, sách chiêu và bộ chiêu nối trong bản lưu (từ bản 6, T31).
+// Phần linh thạch, trang bị, nguyên liệu rèn, sách chiêu và bộ chiêu nối trong bản lưu (từ bản 6, T31); tạp vật từ bản 7 (T32).
 // Mã lạ thì bỏ món đó, không làm hỏng cả bản lưu. Số sai kiểu thì báo hỏng như các phần khác.
 import { ELEMENTS } from '../data/elements';
 import { CAP, PHAM } from '../data/pham-cap';
 import { SKILLS } from '../data/skills';
+import { TAP_VAT, TAP_VAT_PHAM } from '../data/tap-vat';
 import { AFFIX, GEAR, GEAR_BAG_CAP, GEAR_SLOTS, REN, type GearSlot, type GearStat } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
 import type { ElementId, PathId, WeaponId } from '../types';
@@ -24,6 +25,8 @@ export interface SaveTrove {
   books: string[];
   /** bộ chiêu nối đang đặt cho từng vũ khí, chỉ ghi khi khác đại đạo */
   sets: Partial<Record<WeaponId, PathId[]>>;
+  /** tạp vật chờ bán: 'nanh.0' là món và phẩm */
+  junk: Record<string, number>;
 }
 
 export const createTrove = (): SaveTrove => ({
@@ -32,6 +35,7 @@ export const createTrove = (): SaveTrove => ({
   mat: { yeuCot: 0, tinhThach: {} },
   books: [],
   sets: {},
+  junk: {},
 });
 
 /** Vũ khí của nhân vật cũ thành món Sơ phẩm đang mặc */
@@ -62,6 +66,7 @@ export const cloneTrove = (p: SaveTrove): SaveTrove => ({
   mat: { yeuCot: p.mat.yeuCot, tinhThach: { ...p.mat.tinhThach } },
   books: [...p.books],
   sets: Object.fromEntries(Object.entries(p.sets).map(([k, v]) => [k, [...v!]])),
+  junk: { ...p.junk },
 });
 
 const MAX_G = CAP.length * PHAM.length - 1;
@@ -93,7 +98,7 @@ function readItem(raw: unknown): SaveGearItem | null | undefined {
 
 export function validateTrove(raw: Record<string, unknown>): ValidationResult<SaveTrove> {
   const d = createTrove();
-  const { coin = 0, gear = d.gear, mat = d.mat, books = [], sets = {} } = raw;
+  const { coin = 0, gear = d.gear, mat = d.mat, books = [], sets = {}, junk = {} } = raw;
   const bad = (error: string) => ({ ok: false as const, error });
   if (!isNonNegInt(coin)) {
     return bad('Số linh thạch không hợp lệ.');
@@ -152,6 +157,19 @@ export function validateTrove(raw: Record<string, unknown>): ValidationResult<Sa
       st[w as WeaponId] = [...v] as PathId[];
     }
   }
+  if (!isRecord(junk)) {
+    return bad('Tạp vật trong bản lưu không hợp lệ.');
+  }
+  const jk: SaveTrove['junk'] = {};
+  for (const [k, n] of Object.entries(junk)) {
+    if (!isNonNegInt(n)) {
+      return bad('Số tạp vật không hợp lệ.');
+    }
+    const [id, ph] = k.split('.');
+    if (n > 0 && Object.hasOwn(TAP_VAT, id) && TAP_VAT_PHAM[+ph]) {
+      jk[`${id}.${+ph}`] = n;
+    }
+  }
   return {
     ok: true,
     value: {
@@ -160,6 +178,7 @@ export function validateTrove(raw: Record<string, unknown>): ValidationResult<Sa
       mat: { yeuCot: mat.yeuCot, tinhThach },
       books: [...new Set(books.filter((k): k is string => typeof k == 'string' && Object.hasOwn(SKILLS, k)))],
       sets: st,
+      junk: jk,
     },
   };
 }

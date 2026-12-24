@@ -17,6 +17,8 @@ Giao diện là HTML và CSS đặt trên khung hình game. Màu và cỡ chữ 
 
 Cần màu mới thì thêm biến ở đầu file và một dòng ở bảng này. Màu linh căn lấy từ `data/elements.ts`, màu tiểu phẩm lấy từ `data/pham-cap.ts`.
 
+Màu bốn phẩm linh thạch ([T32](38-viec-T32-kinh-te.md)): hạ `#d5e6ea`, trung `#8fdc7a`, thượng `#7fb8ff`, cực `#c79bff`. Số linh thạch luôn hiện kèm hình viên đúng phẩm, dùng hàm `tien()` ở `src/ui/sach-mon.ts`.
+
 Màu riêng của cuốn sách ([T31](37-viec-T31-sach-trang-bi.md)), khai ở đầu `src/styles/sach.css`:
 
 | Biến | Mã | Dùng cho |

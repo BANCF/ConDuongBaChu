@@ -1,5 +1,7 @@
 # T31 Sách, trang bị, lò rèn, Tàng Kinh Các
 
+> Từ 24/12/2026, giá và tỉ lệ rơi ở mục 3, 4, 5 đã thay bằng bộ quy chuẩn ở [T32](38-viec-T32-kinh-te.md). Các phần khác vẫn dùng.
+
 Thầy giao ngày 24/12/2026, sau khi chê bảng Nhân vật, Túi đồ, Tu luyện cũ "quá AI". Thầy đã xem bản thử và chốt: kiểu **sách giấy cũ**; **cho học chiêu trái đại đạo**; phân cấp vũ khí, công pháp, vũ kỹ theo hệ năm cấp trong truyện; ô đồ phải to; sách phải đẹp.
 
 | Mục | Nội dung |
@@ -112,5 +114,5 @@ Bạch Hổ, bot Luyện Khí Viên mãn, chơi bằng bot trong `can-bang`:
 
 - **Hình nhân vật đổi theo đồ đang mặc** (thầy dặn 24/12). Mỗi món đã có sẵn trường `look`; phần vẽ làm cùng T13 phần B ([29](29-viec-T13-ngoai-hinh.md)).
 - Đồ Huyền cấp trở lên: làm khi mở Kim Đan.
-- Cửa hàng bán trang bị, bán đồ lấy linh thạch: chờ thầy quyết.
+- ~~Bán đồ lấy linh thạch~~: đã làm ở [T32](38-viec-T32-kinh-te.md), Đa Bảo Các.
 - Kỹ năng bấm của pháp bảo (docs/00, hồi 45 giây).

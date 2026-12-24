@@ -1,6 +1,7 @@
 // Mảnh ghép dùng chung của cuốn sách (T31): ô đồ, quyển sách trên kệ, thanh, bảng thuộc tính của từng loại món.
 import { ARTS, ART_GRADES, SKILL_RANKS, MASTERY_TIERS } from '../data/cong-phap';
 import { ELEMENTS } from '../data/elements';
+import { LINH_THACH } from '../data/gia';
 import { CAP } from '../data/pham-cap';
 import { REALM_NAMES } from '../data/realms';
 import { SKILLS } from '../data/skills';
@@ -8,6 +9,7 @@ import { GEAR_KIND_NAME, HOP_EL, HOP_PASSIVE, PASSIVES, PHAP_BAO_NHOM, REN, TRAI
 import { WEAPONS } from '../data/weapons';
 import type { ElementId, WeaponId } from '../types';
 import { artFitsRoot, artLines, artMaxTier, artNeed, artSlotOf } from '../core/cong-phap';
+import { banTrangBi, ghiGia } from '../core/gia';
 import { capFit, capOf, gradeColor, gradeName, phamOf } from '../core/pham-cap';
 import { prog, type GearItem } from '../core/progress';
 import { ORIGINS } from '../data/builds';
@@ -46,6 +48,15 @@ export function art(f: string, k: number, tone?: string, cls = ''): string {
   const [w, h] = iconSize(f);
   return `<img alt="" draggable="false" class="${cls}" src="${cutIcon(f, tone)}" width="${w * k}" height="${h * k}">`;
 }
+
+/** Số linh thạch: tách ra bốn phẩm kèm hình từng phẩm. ph: ghi trọn bằng phẩm đó nếu chia hết */
+export const tien = (n: number, ph?: number, cls = '') =>
+  `<span class="s-lt ${cls}">${ghiGia(n, ph)
+    .map(([k, p]) => {
+      const d = LINH_THACH.pham[p];
+      return `<span title="${k} viên linh thạch ${d.n}">${art(d.ic, 1)}<b>${vnd(k)}</b></span>`;
+    })
+    .join('')}</span>`;
 
 export interface CellOpts {
   /** khung hình trong atlas */
@@ -152,6 +163,8 @@ const capRealms = (g: number) => {
   return a == b ? names[a - 1] : `${names[a - 1]}, ${names[b - 1]}`;
 };
 
+const sellLine = (v: number) => `<section class="s-ban"><span>Đa Bảo Các mua</span>${tien(v)}</section>`;
+
 export function gearTip(i: GearItem, old?: GearItem | null, worn = false): string {
   const d = gearDef(i);
   const c = gradeColor(i.g);
@@ -189,7 +202,8 @@ export function gearTip(i: GearItem, old?: GearItem | null, worn = false): strin
           ? `<span class="dn">Thấp cấp hơn cảnh giới, chỉ còn ${Math.round(fit * 100)}% tác dụng</span>`
           : `<span class="mo">Hợp cảnh giới ${esc(capRealms(i.g))}</span>`
       }</section>` +
-      `<section class="loi">${esc(d.d)}</section>`,
+      `<section class="loi">${esc(d.d)}</section>` +
+      (worn ? '' : sellLine(banTrangBi(i))),
   );
 }
 
@@ -283,11 +297,20 @@ export function artTip(id: string, note = ''): string {
 }
 
 /** Nguyên liệu và vật phẩm thường */
-export function thingTip(name: string, c: string, ic: string, sub: string, text: string, n?: number, tone?: string): string {
+export function thingTip(
+  name: string,
+  c: string,
+  ic: string,
+  sub: string,
+  text: string,
+  n?: number,
+  tone?: string,
+  sell?: number,
+): string {
   return wrap(
     c,
     head(c, name, sub, art(ic, 2, tone)) +
-      `<section>${esc(text)}</section>${n !== undefined ? `<section class="mo">Đang có ${vnd(n)}</section>` : ''}`,
+      `<section>${esc(text)}</section>${n !== undefined ? `<section class="mo">Đang có ${vnd(n)}</section>` : ''}${sell ? sellLine(sell) : ''}`,
   );
 }
 

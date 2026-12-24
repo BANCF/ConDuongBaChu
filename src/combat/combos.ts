@@ -106,7 +106,7 @@ export const COMBO_MOVES = {
           a,
           v: 260,
           l: 0.55,
-          co: 0.45,
+          co: 0.36,
           el,
           k: 'wave',
           pierce: 4,

@@ -1,9 +1,9 @@
-// Nút Thiền cạnh cụm chiêu và phím V (docs/11). Chỉ hiện khi ngồi được hoặc đang thiền.
+// Nút thiền: ô hoa sen nhỏ cuối thanh tu vi (T32) và phím V (docs/11). Chỉ hiện khi ngồi được hoặc đang thiền.
 import { $ } from '../core/env';
 import { canRefine, danDienCap, prog } from '../core/progress';
 import { game, build, running } from '../core/state';
 import { canMeditate, isMeditating, toggleThien } from '../core/thien';
-import { setText } from './hud';
+import { makeIcon } from './icons';
 
 const touch = () => document.body.classList.contains('touch');
 
@@ -24,9 +24,17 @@ export function drawThienButton() {
   if (!show) {
     return;
   }
-  const label = on ? 'Ngừng thiền' : 'Ngồi thiền';
-  setText(btn, touch() ? label : `${label} (V)`);
+  const img = btn.firstElementChild as HTMLImageElement;
+  if (!img.src) {
+    img.src = makeIcon('i/lotuslamp', 'thuy');
+  }
+  const label = (on ? 'Ngừng thiền' : 'Ngồi thiền') + (touch() ? '' : ' (V)');
+  if (btn.title != label) {
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+  }
   btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.classList.toggle('day', !on && prog.linhKhi >= danDienCap());
 }
 
 export function initThienButton() {

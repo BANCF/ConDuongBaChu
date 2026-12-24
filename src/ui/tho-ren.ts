@@ -1,5 +1,5 @@
 // Nói chuyện với người trong thôn: thợ rèn tặng món vũ khí đầu tiên (chỉ đường, bảng chọn, đánh thử),
-// có vũ khí rồi thì mở Lò rèn; Tô Mặc Thư mở Tàng Kinh Các (T31).
+// có vũ khí rồi thì mở Lò rèn; Tô Mặc Thư mở Tàng Kinh Các (T31), Thiên Vạn Bảo mở Đa Bảo Các (T32).
 import { guideText } from '../core/chi-dan';
 import { playSound } from '../core/audio';
 import { $ } from '../core/env';
@@ -35,6 +35,7 @@ const TALK_RANGE = 52;
 const KEEPERS: Record<string, { page: PageId; label: string }> = {
   [SMITH_ID]: { page: 'ren', label: 'Lò rèn' },
   tomacthu: { page: 'tk', label: 'Tàng Kinh Các' },
+  thienvanbao: { page: 'db', label: 'Đa Bảo Các' },
 };
 
 let callbacks: SmithCallbacks | null = null;

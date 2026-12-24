@@ -17,6 +17,15 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-24, T32 (quy chuẩn giá, linh thạch bốn phẩm, Đa Bảo Các), Claude, Chờ duyệt
+- Đã làm: thầy giao bốn ý, đây là đợt đầu. Một bộ giá chung cho sách, trang bị, tạp vật, nguyên liệu, việc rèn (`src/data/gia.ts`, `src/core/gia.ts`). Linh thạch chia Hạ, Trung, Thượng, Cực phẩm, sách phẩm nào trả bằng linh thạch phẩm đó. Đa Bảo Các của Các chủ Thiên Vạn Bảo ở Tuyết Khê Thôn: bán, bán gộp, mua nguyên liệu, mua lại. Mười tạp vật rơi theo loại quái. Trang bị rơi 2% lên 3%, tinh anh 20% lên 28%. Kiếm giảm về ngang mặt bằng. Nút thiền dời lên cạnh thanh tu vi. Bản lưu version 7.
+- File chính: `src/data/gia.ts`, `tap-vat.ts`; `src/core/gia.ts`, `da-bao.ts`, `roi.ts`, `ren.ts`, `cua-hang.ts`; `src/ui/trang-da-bao.ts`, `sach-mon.ts`, `thien-nut.ts`; `src/skills/kiem.ts`; `src/save/migrate.ts` (6 sang 7). Gói việc docs/38.
+- Kiểm: KIEM_O_DAY
+- Sửa bài kiểm vì luật đổi thật: version 6 thành 7 (`the-gioi`, `tao-nhan-vat`, `chung.ts`); giá lấy từ bộ giá mới (`lo-ren`, `trang-bi`); thôn có 6 nhân vật và 11 địa danh, cối xay dời chỗ (`ban-do`, `canh-vat`, cả bản luật lẫn bản hình); nút thiền ở chỗ mới (`tu-vi.spec`).
+- Bài mới: `luat/da-bao` bắt được một lỗi thật trước khi gộp, túi đầy mà mua lại thì món tan thành yêu cốt; đã sửa. `can-bang/cay-quai` đo số quái, linh thạch mỗi phút của sáu vũ khí và chặn kiếm vượt 20%.
+- Tự quyết định: tỉ giá 10 viên phẩm dưới đổi 1 viên phẩm trên (tra truyện không thấy ghi rõ). Tên mười tạp vật Tự đặt. Tạp vật bán đủ giá, trang bị bán 25% giá gốc.
+- Đề xuất, chờ thầy: trượng và quyền cày chậm hơn cung khoảng 30%, chưa đụng tới. Thầy chơi thử để duyệt nhịp kiếm linh thạch.
+
 ## 2026-12-24, T31 (sách giấy cũ, trang bị, lò rèn, Tàng Kinh Các), Claude, Chờ duyệt
 - Đã làm: thầy chê bảng Nhân vật, Túi đồ, Tu luyện, xem bản thử rồi chốt sách giấy cũ, cho học chiêu trái đại đạo, phân cấp theo truyện, ô đồ phải to. Cuốn sách sáu trang (C, B, L, P, Lò rèn, Tàng Kinh Các), rê chuột vào món thì bảng thuộc tính mở ngay cạnh kèm món đang mặc để so, mặc và thay chiêu bằng bấm đúp, chuột phải, kéo thả. Thang năm cấp, mỗi cấp bốn tiểu phẩm. Trang bị 9 ô, 36 món Hoàng cấp, 14 nội tại, tương hợp linh căn, rơi từ quái, trùm, rương. Lò rèn: cường hóa, khai tương hợp, tinh luyện, phân giải. Tàng Kinh Các (Tô Mặc Thư): chép công pháp, sách chiêu trái đạo mạnh 80%. Bản lưu lên version 6.
 - File chính: `src/data/pham-cap.ts`, `trang-bi.ts`; `src/core/trang-bi.ts`, `noi-tai.ts`, `roi.ts`, `ren.ts`, `cua-hang.ts`; `src/ui/sach*.ts`, `trang-*.ts`, `src/styles/sach.css`; `src/save/hanh-trang.ts`, `migrate.ts` (5 sang 6); `cong-cu/hinh/ve_do.py`. Xóa `src/ui/nhan-vat.ts`, `hanh-trang.ts`, `tu-luyen.ts`. Gói việc docs/37.

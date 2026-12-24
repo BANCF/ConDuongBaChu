@@ -3,6 +3,7 @@ import { PHAM } from '../data/pham-cap';
 import { GEAR, REN, type GearSlot } from '../data/trang-bi';
 import type { ElementId } from '../types';
 import { emit } from './events';
+import { giaCuong, giaHop, giaLuyen } from './gia';
 import { gradeColor, gradeName, phamOf } from './pham-cap';
 import { prog, type GearItem } from './progress';
 import { rand } from './math';
@@ -20,11 +21,8 @@ export interface Cost {
   tinhThach?: number;
 }
 
-const capMul = (i: GearItem) => 2 ** GEAR[i.b].cap;
-
 /** Giá bậc cường hóa kế tiếp, hoặc null khi đã tối đa */
-export const enhanceCost = (i: GearItem): Cost | null =>
-  i.r >= REN.max ? null : { yeuCot: REN.cot[i.r], coin: REN.coin[i.r] * capMul(i) };
+export const enhanceCost = (i: GearItem): Cost | null => (i.r >= REN.max ? null : { yeuCot: REN.cot[i.r], coin: giaCuong(i) });
 
 export const canEnhance = (i: GearItem) => {
   const c = enhanceCost(i);
@@ -45,7 +43,7 @@ export function enhance(a: GearAt): boolean {
   return true;
 }
 
-export const hopCost = (i: GearItem): Cost => ({ coin: REN.hop.coin * capMul(i), tinhThach: REN.hop.tinhThach });
+export const hopCost = (i: GearItem): Cost => ({ coin: giaHop(i), tinhThach: REN.hop.tinhThach });
 /** Khai tương hợp cần từ Trung phẩm */
 export const hopOpen = (i: GearItem) => phamOf(i.g) >= REN.hop.pham;
 
@@ -76,7 +74,7 @@ export function refineReady(idx: number[]): { ok: boolean; why: string; coin: nu
     return { ok: false, why: `Chọn ${REN.luyen.n} món cùng phẩm`, coin: 0 };
   }
   const g = list[0].g;
-  const coin = (REN.luyen.coin[phamOf(g)] ?? 0) * capMul(list[0]);
+  const coin = giaLuyen(list[0]);
   if (list.some((i) => i.g != g)) {
     return { ok: false, why: 'Các món phải cùng phẩm', coin };
   }
