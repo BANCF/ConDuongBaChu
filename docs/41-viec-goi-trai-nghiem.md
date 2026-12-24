@@ -37,4 +37,4 @@ Ba mức ở thẻ Hình, tiếng. **Gọn** là mặc định: lúc đánh nhau
 
 ## T17: bản lưu hỏng
 
-Tải đúng bản đang hỏng; đã tải về trong lần mở này thì bỏ được dù máy không cất được bản sao; màn thấp thì cuộn tới lời nhắc. Lỗi nút Âm đè thanh máu đã hết từ khi có hàng nút menu mới (T22), bài `man-hinh` đang giữ.
+Tải đúng bản đang hỏng; đã tải về trong lần mở này thì bỏ được dù máy không cất được bản sao; màn thấp thì cuộn tới lời nhắc. Lỗi nút Âm đè thanh máu đã hết từ khi có hàng nút menu mới (T22), bài `tu-vi` đang giữ.
