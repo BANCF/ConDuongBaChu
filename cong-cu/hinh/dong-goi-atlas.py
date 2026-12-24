@@ -42,6 +42,7 @@ import ve_do
 import ve_trum
 import ve_yeu
 import ve_mo_rong
+import ve_buoc_hai
 import ve_vat
 
 _ap = argparse.ArgumentParser(description="Đóng gói atlas từ Jade Pass")
@@ -406,6 +407,9 @@ for n, im, ax, ay in ve_vat.sprites(L, hue_region, scale_pixel):
     add(n, im, ax, ay)
 # mở rộng T35: nấm khổng lồ, tháp băng, hải đăng, trụ Kim Ô
 for n, im, ax, ay in ve_mo_rong.sprites(L):
+    add(n, im, ax, ay)
+# T35 bước 2: cổng trăng, bỉ ngạn, lưu ly, tượng vua, cột rồng
+for n, im, ax, ay in ve_buoc_hai.sprites():
     add(n, im, ax, ay)
 # sáu bí cảnh mới (T28): ba trùm tự vẽ và vật cảnh riêng
 for n, im, ax, ay in ve_trum.sprites():

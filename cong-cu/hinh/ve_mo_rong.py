@@ -48,11 +48,10 @@ def nam_to(mu, dom="#f4fff0", cao=1.0, hat=1):
     return v.vien().anh()
 
 
-def thap_bang(cao=1.0, hat=1):
+def thap_bang(cao=1.0, hat=1, B=("#2f6d94", "#4f97bd", "#86c4dc", "#c2e6f0", "#f6fdff"), dat=("#8fb4c8", "#c4dbe6", "#f4fafc")):
     """Cụm tháp băng: ba bốn lăng trụ nhọn, mặt sáng mặt tối."""
     W, H = 84, int(126 * cao)
     v = Ve(W, H)
-    B = ["#2f6d94", "#4f97bd", "#86c4dc", "#c2e6f0", "#f6fdff"]
     rs = np.random.RandomState(hat)
     for x, w, h, ng in ((22, 11, 0.52, -4), (62, 12, 0.60, 5), (42, 16, 1.0, 1), (32, 9, 0.36, -7), (54, 8, 0.32, 6)):
         dinh, day = H - 6 - (H - 10) * h, H - 6 + rs.uniform(-2, 2)
@@ -64,7 +63,7 @@ def thap_bang(cao=1.0, hat=1):
         v.to(m & (np.abs(v.xx - g) < 0.9), B, np.full((H, W), 1.0))
         v.to(m & (((v.yy + v.xx * 0.7) % 23) < 1.2), B, t + 0.2)
     q = ((v.xx - 42) / 36) ** 2 + ((v.yy - (H - 7)) / 6) ** 2 < 1
-    v.to(q, ["#8fb4c8", "#c4dbe6", "#f4fafc"], 0.9 - (v.yy - H + 12) / 12)
+    v.to(q, dat, 0.9 - (v.yy - H + 12) / 12)
     return v.vien().anh()
 
 

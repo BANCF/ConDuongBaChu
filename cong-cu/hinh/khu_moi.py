@@ -44,6 +44,7 @@ BK = {
     "cot_da": 14, "cot_da_to": 20, "xuong_rong": 6, "dua": 6, "san_ho": 6, "xac_thuyen": 30, "thuyen_can": 18,
     "luoi": 10, "day_gai": 17, "suon": 13, "dau_kinh": 0, "quan_tai": 14, "quan_tai_mo": 14, "cot_ngoc": 12, "cot_ngoc_gay": 11, "trai_ngoc": 11, "truyen_tong": 0, "bia_rong": 12, "long_cot": 0, "loi_thach": 12,
     "nam_to": 15, "nam_to_nho": 9, "thap_bang": 18, "thap_bang_nho": 13, "hai_dang": 26, "so_rong": 36, "tru_kim_o": 24, "tru_loi": 9, "cot_bang": 9, "bui_tuyet": 4,
+    "cong_trang": 26, "bi_ngan": 0, "bi_ngan_cum": 0, "luu_ly": 18, "luu_ly_lam": 16, "luu_ly_nho": 13, "tuong_vua": 36, "cot_rong": 13, "cot_rong_gay": 13,
 }
 NHA = {
     "thall", "tsmith", "tteahouse", "tinn", "tbarn", "tstable", "ttavern", "tdabao", "tstage", "tmill", "tcell", "tfort",
@@ -872,7 +873,7 @@ def _nguoi(id):
     return _AT["ng"].get(id, "n/0")
 
 
-NHOM = {"bt": ["khu_mo_rong"], "un": ["khu_u_nguyen", "khu_mo_rong"], "hs": ["khu_hoang_sa", "khu_mo_rong"], "hc": ["khu_hai_chau", "khu_mo_rong"], "bc": ["khu_bi_canh"]}
+NHOM = {"bt": ["khu_mo_rong", "khu_buoc_hai"], "un": ["khu_u_nguyen", "khu_mo_rong", "khu_buoc_hai"], "hs": ["khu_hoang_sa", "khu_mo_rong", "khu_buoc_hai"], "hc": ["khu_hai_chau", "khu_mo_rong", "khu_buoc_hai"], "bc": ["khu_bi_canh"]}
 
 
 def main(args):
