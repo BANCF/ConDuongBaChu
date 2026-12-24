@@ -15,13 +15,13 @@ export interface DanDef {
 export const DAN: Record<string, DanDef> = {
   hoi_xuan: {
     n: 'Hồi Xuân Đan',
-    ic: 'i/pearl',
+    ic: 'i/dan',
     c: '#9fe58a',
     d: 'Hồi 30% sinh lực. Bình đã cạn thì phím H tự uống viên này.',
   },
   thanh_linh: {
     n: 'Thanh Linh Đan',
-    ic: 'i/pearl',
+    ic: 'i/dan',
     c: '#8fd0ff',
     sec: 300,
     stat: [['mp', 0.3]],
@@ -29,7 +29,7 @@ export const DAN: Record<string, DanDef> = {
   },
   tat_phong: {
     n: 'Tật Phong Đan',
-    ic: 'i/pearl',
+    ic: 'i/dan',
     c: '#c4f2cc',
     sec: 300,
     stat: [['spd', 0.1]],
@@ -37,7 +37,7 @@ export const DAN: Record<string, DanDef> = {
   },
   bao_linh: {
     n: 'Bạo Linh Đan',
-    ic: 'i/pearl',
+    ic: 'i/dan',
     c: '#ff9a6a',
     sec: 300,
     stat: [['atk', 0.1]],
@@ -45,7 +45,7 @@ export const DAN: Record<string, DanDef> = {
   },
   thach_phu: {
     n: 'Thạch Phu Đan',
-    ic: 'i/pearl',
+    ic: 'i/dan',
     c: '#d8bd8a',
     sec: 300,
     stat: [
@@ -56,7 +56,7 @@ export const DAN: Record<string, DanDef> = {
   },
   tu_linh: {
     n: 'Tụ Linh Đan',
-    ic: 'i/pearl',
+    ic: 'i/dan',
     c: '#f4d873',
     sec: 600,
     stat: [['exp', 0.2]],

@@ -437,6 +437,15 @@
   font-weight: 800;
   font-size: 14px;
 }
+.s-so .up,
+.s-so .dn {
+  color: #1d5a19;
+  font-weight: 800;
+  font-size: 13px;
+}
+.s-so .dn {
+  color: #a5281c;
+}
 .s-ghi {
   color: var(--muc2);
   font-size: 14px;

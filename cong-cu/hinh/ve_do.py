@@ -439,6 +439,47 @@ def spirit_stone(ph):
     return cv.im()
 
 
+def pill():
+    """Đan dược: viên lớn có vân mây, một viên nhỏ lăn ra trước. Vẽ xám để trang túi tô màu theo loại đan"""
+    cv = Cv(32, 30)
+    K = (26, 22, 34)
+    G = [(84, 84, 88), (122, 122, 126), (164, 164, 168), (208, 208, 212), (246, 246, 248)]
+
+    def ball(cx, cy, r):
+        disc(cv, cx, cy, r + 1.1, lambda x, y, d: K)
+
+        def f(x, y, d):
+            k = ((x - cx) * 0.5 + (y - cy) * 0.87) / r
+            if d > r - 1.2 and k > 0.1:
+                return G[2] if k > 0.75 else G[0]
+            return G[4 if k < -0.6 else 3 if k < -0.12 else 2 if k < 0.42 else 1]
+
+        disc(cv, cx, cy, r, f)
+
+    cx, cy = 13, 13
+    ball(cx, cy, 11.2)
+    # vân mây: một đường xoắn hai vòng khắc chìm, có mép sáng dưới
+    t = 0.0
+    while t < 9.4:
+        a = 1.2 + t * 0.62
+        x, y = cx + math.cos(t + 0.6) * a * 1.12, cy + 1.2 + math.sin(t + 0.6) * a * 0.92
+        cv.p(round(x), round(y) + 1, G[4])
+        t += 0.05
+    t = 0.0
+    while t < 9.4:
+        a = 1.2 + t * 0.62
+        x, y = cx + math.cos(t + 0.6) * a * 1.12, cy + 1.2 + math.sin(t + 0.6) * a * 0.92
+        cv.p(round(x), round(y), G[0])
+        t += 0.05
+    cv.r(6, 5, 4, 2, (255, 255, 255))
+    cv.r(5, 7, 2, 2, (255, 255, 255))
+    # viên nhỏ nằm trước, lăn ra góc phải
+    ball(24, 22, 6)
+    cv.r(20, 18, 3, 1, (255, 255, 255))
+    cv.r(20, 19, 1, 2, (255, 255, 255))
+    return cv.im()
+
+
 def belt(k):
     cv = Cv(38, 30)
     L = [(66, 38, 22), (112, 68, 38), (158, 104, 60), (200, 148, 92)] if k == "dai_thu" else [(78, 84, 102), (124, 132, 152), (178, 186, 202), (230, 236, 242)]
@@ -543,6 +584,7 @@ def sprites(icon):
         add(f"i/linh_thach{ph}", spirit_stone(ph))
     for n, src, f in ALT:
         add("i/" + n, f(icon(src)))
+    add("i/dan", pill())
     return out
 
 

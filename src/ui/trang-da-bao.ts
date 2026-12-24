@@ -25,7 +25,7 @@ import { gearDef, gearLabel, gearScore, slotsFor } from '../core/trang-bi';
 import { keeperOf } from '../core/vai-tro';
 import { GEAR_BAG_CAP } from '../data/trang-bi';
 import type { BookPage } from './sach';
-import { art, cell, esc, gearTip, thingTip, tien, vnd } from './sach-mon';
+import { art, cell, esc, gearRows, gearTip, thingTip, tien, vnd } from './sach-mon';
 import { bagCell, bagTip, purse } from './trang-nhan-vat';
 
 type Tab = 'ban' | 'mua' | 'lai';
@@ -86,10 +86,16 @@ function current(): string {
 const btn = (act: string, arg: string | number, text: string, on: boolean, main = false) =>
   `<button type="button" class="s-nut${main ? ' son' : ''}" data-do="${act}" data-arg="${arg}"${on ? '' : ' disabled'}>${text}</button>`;
 
+/** Món đang mặc ở đúng ô mà món này sẽ lắp vào */
+const wornFor = (i: GearItem): GearItem | null =>
+  slotsFor(i)
+    .map((s) => prog.gear.eq[s])
+    .find(Boolean) ?? null;
+
 function gearBox(i: GearItem, price: number): string {
   return `<div class="s-de" style="--c:${gradeColor(i.g)}">${cell({ ic: gearDef(i).ic, g: i.g, n: i.r ? '+' + i.r : '', label: gearDef(i).n, cls: 'to' })}<div><b>${esc(
     gearLabel(i),
-  )}</b><p class="s-pham">${gradeName(i.g)} · lực chiến ${vnd(gearScore(i))}</p><p class="s-gia1">${tien(price)}</p></div></div>`;
+  )}</b><p class="s-pham">${gradeName(i.g)} · lực chiến ${vnd(gearScore(i))}</p><p class="s-gia1">${tien(price)}</p></div></div>${gearRows(i, wornFor(i))}`;
 }
 const wareBox = (w: Ware, price: number) =>
   `<div class="s-de" style="--c:${w.c}">${cell({ ic: w.ic, tone: w.tone, c: w.c, n: w.have || '', label: w.name, cls: 'to' })}<div><b>${esc(
@@ -125,8 +131,8 @@ function gearSaleBox(k: string, i: GearItem): string {
     ? 'Ngươi chưa dùng được món này. Ô vũ khí phụ mở ở Luyện Khí Hậu kỳ.'
     : gearDef(i).k == 'vuKhi' && slotsFor(i)[0] == 'wp2'
       ? 'Món này lắp vào ô vũ khí phụ, đổi qua lại bằng phím Q.'
-      : 'Rê chuột vào ô bên phải để so với món đang mặc.';
-  return `${gearBox(i, price)}<p class="s-ghi trai">${note}</p><div class="s-day giua">${btn(
+      : '';
+  return `${gearBox(i, price)}${note ? `<p class="s-ghi trai">${note}</p>` : ''}<div class="s-day giua">${btn(
     'muamon',
     k,
     full ? 'Túi trang bị đã đầy' : prog.coin < price ? 'Thiếu linh thạch' : 'Mua món này',
@@ -308,10 +314,8 @@ export const tradePage: BookPage = {
     }
     const i = saleGear(k);
     if (i) {
-      const worn = slotsFor(i)
-        .map((s) => prog.gear.eq[s])
-        .find(Boolean);
-      return { html: gearTip(i, worn ?? null), side: worn ? gearTip(worn, null, true) : undefined };
+      const worn = wornFor(i);
+      return { html: gearTip(i, worn), side: worn ? gearTip(worn, null, true) : undefined };
     }
     const w = wareAt(k);
     return w ? { html: thingTip(w.name, w.c, w.ic, w.sub, w.text, w.have, w.tone, w.sell) } : null;

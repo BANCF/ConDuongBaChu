@@ -208,6 +208,20 @@ export function gearTip(i: GearItem, old?: GearItem | null, worn = false): strin
   );
 }
 
+/** Thuộc tính món ghi thẳng lên trang giấy, có chênh so với món đang mặc. Trên điện thoại không có chuột để mở bảng. */
+export function gearRows(i: GearItem, old?: GearItem | null): string {
+  const prev: Partial<Record<GearStat, number>> = {};
+  for (const [s, v] of old ? [gearMain(old), ...gearAffix(old)] : []) {
+    prev[s] = (prev[s] ?? 0) + v;
+  }
+  const P = PASSIVES[gearDef(i).p];
+  return `<dl class="s-so">${[gearMain(i), ...gearAffix(i)]
+    .map(([s, v]) => `<div><dt>${statName(s)}</dt><dd><b>+${pct1(v)}</b>${old ? diff(v, prev[s] ?? 0) : ''}</dd></div>`)
+    .join('')}</dl><p class="s-ghi trai"><b>Nội tại ${esc(P.n)}:</b> ${
+    passiveAwake(i) ? esc(passiveText(i)) : 'thức tỉnh từ Thượng phẩm.'
+  }${old ? `<br>So với ${esc(gearDef(old).n)} đang mặc.` : ''}</p>`;
+}
+
 /** Dòng nói vì sao chiêu chưa dùng được, hoặc rỗng */
 export function skillLock(k: string, w: WeaponId): string {
   if (skillOpen(k, w)) {
