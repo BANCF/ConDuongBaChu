@@ -75,6 +75,9 @@ export function refineReady(idx: number[]): { ok: boolean; why: string; coin: nu
   }
   const g = list[0].g;
   const coin = giaLuyen(list[0]);
+  if (list.some((i) => i.bm !== undefined)) {
+    return { ok: false, why: 'Bản mệnh không bỏ vào lò luyện', coin };
+  }
   if (list.some((i) => i.g != g)) {
     return { ok: false, why: 'Các món phải cùng phẩm', coin };
   }
@@ -112,7 +115,7 @@ export const salvageGain = (i: GearItem) =>
   REN.phanGiai[phamOf(i.g)] + Math.floor(REN.cot.slice(0, i.r).reduce((a, b) => a + b, 0) / 2);
 
 export function salvage(idx: number[]): number {
-  const list = [...new Set(idx)].filter((k) => prog.gear.bag[k]);
+  const list = [...new Set(idx)].filter((k) => prog.gear.bag[k] && prog.gear.bag[k].bm === undefined);
   const got = list.reduce((a, k) => a + salvageGain(prog.gear.bag[k]), 0);
   if (!got) {
     return 0;

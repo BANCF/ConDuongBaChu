@@ -27,6 +27,7 @@ import { heroFrame, heroPose } from '../render/hero-pose';
 import { drawSprite, gfx, toWorld } from '../render/view';
 import { castSlot } from '../skills/index';
 import { stepPowers } from '../skills/than-thong';
+import { stepWeaponSpirit } from './ban-menh';
 import { stepDan } from './dan-duoc';
 import { stepGuide } from './chi-duong';
 import { stepWalk } from './tu-di';
@@ -420,6 +421,7 @@ export function stepGame(dt: number) {
     stepKiep(dt);
     stepDan(dt);
     stepPowers();
+    stepWeaponSpirit();
     stepQuests(dt);
     stepGuide(dt);
     stepBeasts(dt);

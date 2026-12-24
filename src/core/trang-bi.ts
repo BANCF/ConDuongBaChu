@@ -1,5 +1,6 @@
 // Trang bị (T31, docs/37): cộng chỉ số, gieo món mới, mặc và tháo, túi trang bị, lực chiến để so món.
 import { ART_STAT_NAME, type ArtStat } from '../data/cong-phap';
+import { BM } from '../data/ban-menh';
 import { PHAM } from '../data/pham-cap';
 import {
   AFFIX,
@@ -49,6 +50,11 @@ export const passiveAwake = (i: GearItem) => PHAM[phamOf(i.g)].passive;
 export const passivePower = (i: GearItem, hop = gearHop(i)) =>
   PASSIVES[gearDef(i).p].v * (hop ? HOP_PASSIVE : 1) * capFit(i.g, prog.realm);
 
+/** Linh tính của vũ khí bản mệnh, 1 tới 9; món thường là 0 (T10) */
+export const bmLevel = (i: GearItem): number => (i.bm === undefined ? 0 : BM.need.filter((n) => n <= i.bm!).length);
+/** Lực công bản mệnh cho chủ */
+export const bmAtk = (i: GearItem) => bmLevel(i) * BM.atk * capFit(i.g, prog.realm);
+
 /** Các món đang có tác dụng: vũ khí thì chỉ món đang cầm */
 export function activeGear(): GearItem[] {
   const held: GearSlot = game && game.p.weaponIdx == 1 ? 'wp2' : 'wp';
@@ -70,6 +76,7 @@ export function gearBonus(): GearBonus {
     for (const [s, v] of [gearMain(i), ...gearAffix(i)]) {
       stat[s] += v;
     }
+    stat.atk += bmAtk(i);
     if (i.el && gearHop(i)) {
       el[i.el] = (el[i.el] ?? 0) + gearElBonus(i);
     }
@@ -102,7 +109,7 @@ const WEIGHT: Record<GearStat, number> = {
 export function gearScore(i: GearItem): number {
   const sum = [gearMain(i), ...gearAffix(i)].reduce((a, [s, v]) => a + v * WEIGHT[s], 0);
   const extra = (passiveAwake(i) ? 3 * capFit(i.g, prog.realm) : 0) + (gearHop(i) ? gearElBonus(i) * 60 : 0);
-  return Math.round((sum + extra) * 10);
+  return Math.round((sum + extra + bmAtk(i) * WEIGHT.atk) * 10);
 }
 
 /** Lực chiến cả bộ đang mặc */

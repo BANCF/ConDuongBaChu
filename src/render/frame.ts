@@ -8,6 +8,7 @@ import { currentRegion, world } from '../core/world';
 import { REGIONS } from '../data/regions';
 import type { SpriteOptions } from '../types';
 import { drawAura } from './aura';
+import { drawSpirit } from './ban-menh';
 import { drawSecret } from './bi-canh';
 import { updateAndDrawZonePeople } from './dan-lang';
 import { drawFoe } from './foes';
@@ -544,6 +545,7 @@ export function drawFrame() {
   }
   if (!game.hideP) {
     drawThien();
+    drawSpirit();
     drawAura(p);
     drawHero(p);
   }

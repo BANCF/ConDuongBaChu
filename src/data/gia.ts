@@ -54,8 +54,8 @@ export const QUAY = { moi: 80, mon: 12, vuKhi: 5, thuong: 0.3, thuongThanh: 0.5,
 export const BAN_LAI = { tapVat: 1, trangBi: 0.25, nguyenLieu: 0.25, dan: 0.25 } as const;
 export const GIA_BAC = 0.1;
 
-/** Việc rèn tính theo giá gốc của món: năm bậc cường hóa, khai tương hợp, tinh luyện (theo món ra lò) */
-export const GIA_REN = { cuong: [0.15, 0.3, 0.5, 0.8, 1.2], hop: 0.5, luyen: 0.2 } as const;
+/** Việc rèn tính theo giá gốc của món: năm bậc cường hóa, khai tương hợp, tinh luyện (theo món ra lò), nhận bản mệnh */
+export const GIA_REN = { cuong: [0.15, 0.3, 0.5, 0.8, 1.2], hop: 0.5, luyen: 0.2, banMenh: 1 } as const;
 
 /** Linh thạch mỗi con theo Hạ phẩm: thường, tinh anh, trùm. Nhân 2 mỗi đại cảnh giới của quái */
 export const COIN_DROP: Record<'thuong' | 'tinhAnh' | 'trum', [number, number]> = {

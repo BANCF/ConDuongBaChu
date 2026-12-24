@@ -210,7 +210,8 @@ export const sold: { i: GearItem; price: number }[] = [];
 const SOLD_KEEP = 12;
 
 export function sellGear(idx: number[]): number {
-  const list = [...new Set(idx)].filter((k) => prog.gear.bag[k]);
+  // vũ khí bản mệnh không bán (T10)
+  const list = [...new Set(idx)].filter((k) => prog.gear.bag[k] && prog.gear.bag[k].bm === undefined);
   if (!list.length) {
     return 0;
   }
@@ -232,7 +233,8 @@ export function sellGear(idx: number[]): number {
 }
 
 /** Món Sơ phẩm trong túi chưa cường hóa, chưa khai tương hợp: bán gộp được */
-export const plainGear = () => prog.gear.bag.map((i, k) => (phamOf(i.g) == 0 && !i.r && !i.el ? k : -1)).filter((k) => k >= 0);
+export const plainGear = () =>
+  prog.gear.bag.map((i, k) => (phamOf(i.g) == 0 && !i.r && !i.el && i.bm === undefined ? k : -1)).filter((k) => k >= 0);
 
 /** Đủ linh thạch và túi còn chỗ thì mua lại */
 export function buyBack(n: number): boolean {

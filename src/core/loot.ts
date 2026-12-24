@@ -1,4 +1,5 @@
 // Hạ quái: nhận tu vi, linh khí vào đan điền, món rơi nằm trên đất tự hút vào người (docs/11).
+import { growWeapon } from './ban-menh';
 import { noteBeastKill } from './do-giam';
 import { keyLabel } from './tuy-chon';
 import { ELEMENTS } from '../data/elements';
@@ -79,6 +80,7 @@ export function onFoeKilled(e: Foe) {
     }
   }
   if (exp > 0) {
+    growWeapon(exp);
     const { direct, linhKhi } = splitKill(exp);
     if (addLinhKhi(linhKhi) > 0) {
       noticeFull(e);

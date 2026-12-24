@@ -1,4 +1,5 @@
 // Mảnh ghép dùng chung của cuốn sách (T31): ô đồ, quyển sách trên kệ, thanh, bảng thuộc tính của từng loại món.
+import { HO_CHU, KHI_LINH } from '../data/ban-menh';
 import { ARTS, ART_GRADES, SKILL_RANKS, MASTERY_TIERS } from '../data/cong-phap';
 import { ELEMENTS } from '../data/elements';
 import { LINH_THACH } from '../data/gia';
@@ -8,6 +9,7 @@ import { SKILLS } from '../data/skills';
 import { GEAR_KIND_NAME, HOP_EL, HOP_PASSIVE, PASSIVES, PHAP_BAO_NHOM, REN, TRAI_DAO_MUL, type GearStat } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
 import type { ElementId, WeaponId } from '../types';
+import { bmStep, trongName } from '../core/ban-menh';
 import { artFitsRoot, artLines, artMaxTier, artNeed, artSlotOf, powerValue } from '../core/cong-phap';
 import { banTrangBi, ghiGia } from '../core/gia';
 import { capFit, capOf, gradeColor, gradeName, phamOf } from '../core/pham-cap';
@@ -15,6 +17,8 @@ import { prog, type GearItem } from '../core/progress';
 import { ORIGINS } from '../data/builds';
 import { build, game } from '../core/state';
 import {
+  bmAtk,
+  bmLevel,
   gearAffix,
   gearDef,
   gearElBonus,
@@ -166,6 +170,18 @@ const capRealms = (g: number) => {
 
 const sellLine = (v: number) => `<section class="s-ban"><span>Đa Bảo Các mua</span>${tien(v)}</section>`;
 
+/** Dòng bản mệnh trong bảng món: linh tính, lực công cho chủ (T10) */
+function bmSection(i: GearItem): string {
+  if (i.bm === undefined) {
+    return '';
+  }
+  const lv = bmLevel(i);
+  const s = bmStep(i);
+  return `<section class="bm"><b>Vũ khí bản mệnh · Linh tính ${trongName(lv)}</b><br>Lực công +${pct1(bmAtk(i))}${
+    lv >= KHI_LINH.trong ? ', khí linh ra đòn' : ''
+  }${lv >= HO_CHU.trong ? ', khí linh hộ chủ' : ''}. ${s ? `Tu vi ${vnd(Math.floor(s[0]))}/${vnd(s[1])}` : 'Đã tới Cửu trọng'}</section>`;
+}
+
 export function gearTip(i: GearItem, old?: GearItem | null, worn = false): string {
   const d = gearDef(i);
   const c = gradeColor(i.g);
@@ -198,13 +214,18 @@ export function gearTip(i: GearItem, old?: GearItem | null, worn = false): strin
         : `<section class="mo">Tương hợp: chưa khai. ${
             phamOf(i.g) >= REN.hop.pham ? `Mang ${REN.hop.tinhThach} tinh thạch tới lò rèn.` : 'Cần từ Trung phẩm.'
           }${d.el ? ` Hợp nhất với hệ ${elName(d.el)}.` : ''}</section>`) +
+      bmSection(i) +
       `<section><span class="sao">${'◆'.repeat(i.r)}<s>${'◆'.repeat(REN.max - i.r)}</s></span> <span class="mo">Cường hóa ${i.r}/${REN.max}</span><br>${
         fit < 1
           ? `<span class="dn">Thấp cấp hơn cảnh giới, chỉ còn ${Math.round(fit * 100)}% tác dụng</span>`
           : `<span class="mo">Hợp cảnh giới ${esc(capRealms(i.g))}</span>`
       }</section>` +
       `<section class="loi">${esc(d.d)}</section>` +
-      (worn ? '' : sellLine(banTrangBi(i))),
+      (worn
+        ? ''
+        : i.bm !== undefined
+          ? '<section class="mo">Đã nhận chủ, không bán, không phân giải</section>'
+          : sellLine(banTrangBi(i))),
   );
 }
 

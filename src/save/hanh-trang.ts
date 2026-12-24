@@ -1,5 +1,6 @@
 // Phần linh thạch, trang bị, nguyên liệu rèn, sách chiêu và bộ chiêu nối trong bản lưu (từ bản 6, T31); tạp vật từ bản 7 (T32), trận đã mở từ bản 8 (T24), đan dược và quầy quý từ bản 9 (T34).
 // Mã lạ thì bỏ món đó, không làm hỏng cả bản lưu. Số sai kiểu thì báo hỏng như các phần khác.
+import { BM, THANG_PHAM } from '../data/ban-menh';
 import { DAN } from '../data/dan-duoc';
 import { ELEMENTS } from '../data/elements';
 import { QUAY } from '../data/gia';
@@ -18,6 +19,9 @@ export interface SaveGearItem {
   r: number;
   af: [GearStat, number][];
   el?: ElementId;
+  /** vũ khí bản mệnh (T10): tu vi và số lần đã thăng phẩm; bản lưu trước T10 không có thì là món thường */
+  bm?: number;
+  bmP?: number;
 }
 
 export interface SaveTrove {
@@ -68,6 +72,8 @@ const cloneItem = (i: SaveGearItem): SaveGearItem => ({
   r: i.r,
   af: i.af.map(([s, v]) => [s, v]),
   ...(i.el ? { el: i.el } : {}),
+  ...(i.bm !== undefined ? { bm: i.bm } : {}),
+  ...(i.bmP ? { bmP: i.bmP } : {}),
 });
 
 export const cloneTrove = (p: SaveTrove): SaveTrove => ({
@@ -110,7 +116,18 @@ function readItem(raw: unknown): SaveGearItem | null | undefined {
     return null;
   }
   const el = typeof raw.el == 'string' && Object.hasOwn(ELEMENTS, raw.el) ? (raw.el as ElementId) : undefined;
-  return { b: raw.b, g: raw.g, r: raw.r, af, ...(el ? { el } : {}) };
+  const out: SaveGearItem = { b: raw.b, g: raw.g, r: raw.r, af, ...(el ? { el } : {}) };
+  if (raw.bm !== undefined && GEAR[raw.b].k == 'vuKhi') {
+    const p = raw.bmP ?? 0;
+    if (!isNonNegFinite(raw.bm) || !isNonNegInt(p)) {
+      return undefined;
+    }
+    out.bm = Math.min(raw.bm, BM.need[BM.need.length - 1]);
+    if (p) {
+      out.bmP = Math.min(p, THANG_PHAM.length);
+    }
+  }
+  return out;
 }
 
 /** Mã ô nối có thật với vũ khí w: chiêu của đại đạo, vũ kỹ từ sách, hoặc vũ kỹ dùng chung (T33) */
@@ -191,6 +208,17 @@ export function validateTrove(raw: Record<string, unknown>): ValidationResult<Sa
     }
     if (i && GEAR[i.b].k == s.kind) {
       eq[s.id] = i;
+    }
+  }
+  // chỉ một món nhận chủ: bản lưu lạ có hai món thì giữ món đang mặc trước
+  let owned = false;
+  for (const i of [...Object.values(eq), ...bag]) {
+    if (i!.bm !== undefined) {
+      if (owned) {
+        delete i!.bm;
+        delete i!.bmP;
+      }
+      owned = true;
     }
   }
   if (!isRecord(mat) || !isNonNegInt(mat.yeuCot) || !isRecord(mat.tinhThach)) {

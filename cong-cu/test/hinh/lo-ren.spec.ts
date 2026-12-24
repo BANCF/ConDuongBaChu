@@ -38,6 +38,34 @@ test.describe('lò rèn và Tàng Kinh Các trên máy tính', () => {
     expect(errors).toEqual([]);
   });
 
+  test('T10: nhỏ máu nhận chủ, có khí linh theo sau, đổi món phải bấm hai lần', async ({ page }, info) => {
+    const errors = await openWorld(page, richSave());
+    await stand(page, 'thachdainguu');
+    await page.keyboard.press('KeyE');
+    await page.locator('[data-do="viec"][data-arg="menh"]').click();
+    // Luyện Khí thì chưa nhận được, nút nói rõ vì sao
+    await expect(page.locator('[data-do="menh"]')).toBeDisabled();
+    await expect(page.locator('[data-do="menh"]')).toContainText('Trúc Cơ');
+    await page.evaluate(() => Object.assign((window as any).T.prog, { realm: 2, stage: 1, exp: 0 }));
+    await page.evaluate(() => Object.assign((window as any).T.prog.mat, { yeuCot: 60 }));
+    await page.locator('[data-tip="mac:wp"]').click();
+    await page.locator('[data-do="menh"]').click();
+    expect(await T(page, '[T.prog.gear.eq.wp.bm, T.prog.mat.yeuCot]')).toEqual([0, 45]);
+    await expect(page.locator('.s-linhTinh')).toContainText('Nhất trọng');
+    await page.evaluate(() => ((window as any).T.prog.gear.eq.wp.bm = 900));
+    await expect(page.locator('.s-mocs .co')).toHaveCount(3);
+    await page.screenshot({ path: info.outputPath('ban-menh.png') });
+    // món khác: bấm một lần chỉ hỏi lại
+    await page.locator('[data-tip="tui:0"]').click();
+    await page.locator('[data-do="menh"]').click();
+    await expect(page.locator('[data-do="menh"]')).toHaveText('Bấm lần nữa để đổi');
+    expect(await T(page, '[T.prog.gear.eq.wp.bm, T.prog.gear.bag[0].bm ?? -1]')).toEqual([900, -1]);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: info.outputPath('khi-linh.png') });
+    expect(errors).toEqual([]);
+  });
+
   test('tinh luyện: tự chọn đủ 5 món Sơ phẩm, ra 1 món Trung phẩm', async ({ page }) => {
     const errors = await openWorld(page, richSave());
     await stand(page, 'thachdainguu');
@@ -163,6 +191,23 @@ for (const s of SCREENS) {
         expect(await bookLayout(page), id).toEqual(GOOD_LAYOUT);
         await page.screenshot({ path: info.outputPath(`${file}.png`) });
       }
+      // thẻ Bản mệnh (T10), món đã nhận chủ
+      await page.evaluate(() => {
+        const T = (window as any).T;
+        T.prog.realm = 2;
+        T.prog.gear.eq.wp.bm = 2100;
+        T.closeBook();
+        T.openBook('ren');
+      });
+      await page.locator('[data-do="viec"][data-arg="menh"]').click();
+      await page.waitForTimeout(250);
+      expect(await bookLayout(page), 'bản mệnh').toEqual(GOOD_LAYOUT);
+      await page.screenshot({ path: info.outputPath('ban-menh.png') });
+      await page.evaluate(() => {
+        const T = (window as any).T;
+        T.closeBook();
+        T.openBook('db');
+      });
       // năm quầy của thẻ Mua (T34)
       await page.locator('[data-do="the"][data-arg="mua"]').click();
       for (const q of ['vk', 'tb', 'quy', 'dan', 'nl']) {

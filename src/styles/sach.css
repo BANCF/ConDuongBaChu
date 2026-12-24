@@ -1568,3 +1568,66 @@
     transition: none;
   }
 }
+
+/* ---- vũ khí bản mệnh (T10) ---- */
+.s-linhTinh > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 16px;
+}
+.s-linhTinh b {
+  color: var(--son-dam);
+}
+.s-linhTinh > i {
+  display: block;
+  height: 12px;
+  margin: 5px 0 10px;
+  padding: 2px;
+  background: #6d5334;
+  box-shadow: inset 0 0 0 1px #3a2716;
+}
+.s-linhTinh u {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#e8b84a, #b0701c);
+}
+.s-mocs {
+  display: grid;
+  gap: 6px;
+}
+.s-mocs li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px 5px 5px;
+  background: rgba(255, 246, 220, 0.3);
+  box-shadow: inset 0 0 0 1px #b0905f;
+  color: var(--muc2);
+}
+.s-mocs em {
+  font:
+    700 17px/1 Charm,
+    serif;
+  text-align: center;
+  padding: 9px 0;
+  background: rgba(120, 92, 56, 0.16);
+}
+.s-mocs small {
+  display: block;
+  font-size: 13px;
+}
+.s-mocs li.co {
+  background: rgba(255, 246, 220, 0.62);
+  box-shadow: inset 0 0 0 2px #b8862e;
+  color: var(--muc);
+}
+.s-mocs li.co em {
+  background: var(--son-dam);
+  color: #ffe9b0;
+}
+.s-tip section.bm {
+  color: #ffd98a;
+  line-height: 1.45;
+}

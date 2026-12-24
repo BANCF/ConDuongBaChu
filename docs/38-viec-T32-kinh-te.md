@@ -49,6 +49,7 @@ Sách được chọn số để **trả vừa bằng linh thạch cùng phẩm 
 | Cường hóa bậc 1 tới 5 | 15%, 30%, 50%, 80%, 120% giá gốc của món, cộng yêu cốt như T31 |
 | Khai tương hợp | 50% giá gốc của món, cộng 3 tinh thạch |
 | Tinh luyện | 20% giá gốc của món sẽ ra lò, cộng 5 món cùng phẩm |
+| Nhận bản mệnh (T10) | 100% giá gốc của món, tính ở cấp hợp với cảnh giới của chủ, cộng 15 yêu cốt |
 
 **Không được có vòng sinh lời.** Bài `luat/da-bao.test.ts` thử mua rồi bán, cường hóa rồi bán, tinh luyện rồi bán, phân giải rồi bán, ở mọi phẩm. Thêm loại hàng mới thì phải qua bài này.
 

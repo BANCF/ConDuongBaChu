@@ -33,6 +33,7 @@ import { playSound } from './audio';
 import { realmName } from './char-sheet';
 import { smiteHero } from './damage';
 import { addFx, addSparks, shakeScreen } from './effects';
+import { weaponAscend } from './ban-menh';
 import { emit, on } from './events';
 import { TAU, clamp, dist, rand } from './math';
 import { chapterDone, mainId, questOf } from './nhiem-vu';
@@ -310,6 +311,7 @@ function passKiep(r: KiepRun) {
   prog.exp = 0;
   prog.failStreak = 0;
   prog.linhKhi = Math.min(prog.linhKhi, danDienCap());
+  weaponAscend();
   emit('levelup');
   emit('progress');
   r.sau = statLine();

@@ -72,7 +72,7 @@ Xong khi 10 người thử kín cùng ở trong một thế giới cả buổi k
 | --- | --- | --- | --- | --- |
 | T04 | Cài đặt: âm lượng, độ rung, cỡ nút cảm ứng, đổi phím | T01 | Không | Chờ duyệt, xem [41](41-viec-goi-trai-nghiem.md) |
 | T09 | Hành trang (docs/34): phần A khung trang bị và túi chứa món T02; phần B rơi đồ, 8 ô trang bị, phẩm cấp | A: T02. B: T14 | Tên trang bị | Gộp vào T31 |
-| T10 | Vũ khí bản mệnh | T09 | Không | Chưa làm |
+| T10 | Vũ khí bản mệnh | T09 | [43](43-viec-T10-ban-menh.md) | Chờ duyệt |
 | T11 | Gộp vào T24 | | | Gộp |
 | T21 | Bấm vào bản đồ lớn để tự đi, có tìm đường tránh vật cản | T20 | Không | Chờ duyệt, xem [41](41-viec-goi-trai-nghiem.md) |
 | T25 | Đồ giám yêu thú (phím U) | T02 | [33](33-tinh-nang-bo-sung.md) mục 5 | Chờ duyệt, xem [41](41-viec-goi-trai-nghiem.md) |

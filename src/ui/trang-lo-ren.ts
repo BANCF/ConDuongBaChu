@@ -1,5 +1,6 @@
-// Lò rèn của Thạch Đại Ngưu (T31): chọn món bên phải, bên trái xem trước và làm. Bốn việc: cường hóa, tương hợp, tinh luyện, phân giải.
+// Lò rèn của Thạch Đại Ngưu (T31): chọn món bên phải, bên trái xem trước và làm. Năm việc: cường hóa, tương hợp, bản mệnh (T10), tinh luyện, phân giải.
 import { playSound } from '../core/audio';
+import { bindCost, bindDeny, bindWeapon, bmItem, bmStep, trongName } from '../core/ban-menh';
 import { gradeColor, gradeName, phamOf } from '../core/pham-cap';
 import { prog, type GearItem } from '../core/progress';
 import {
@@ -18,7 +19,8 @@ import {
   type GearAt,
 } from '../core/ren';
 import { build } from '../core/state';
-import { gearDef, gearElBonus, gearLabel, gearMain, gearScore, pct1, statName } from '../core/trang-bi';
+import { bmLevel, gearDef, gearElBonus, gearLabel, gearMain, gearScore, pct1, statName } from '../core/trang-bi';
+import { MOC, TRONG } from '../data/ban-menh';
 import { ELEMENTS } from '../data/elements';
 import { PHAM } from '../data/pham-cap';
 import { keeperOf } from '../core/vai-tro';
@@ -28,10 +30,11 @@ import type { BookPage } from './sach';
 import { art, cell, esc, gearTip, rowsHtml, tien, vnd } from './sach-mon';
 import { bagCell, bagTip, purse, wornTip } from './trang-nhan-vat';
 
-type Job = 'cuong' | 'hop' | 'luyen' | 'giai';
+type Job = 'cuong' | 'hop' | 'menh' | 'luyen' | 'giai';
 const JOBS: [Job, string][] = [
   ['cuong', 'Cường hóa'],
   ['hop', 'Tương hợp'],
+  ['menh', 'Bản mệnh'],
   ['luyen', 'Tinh luyện'],
   ['giai', 'Phân giải'],
 ];
@@ -105,6 +108,49 @@ function hopBox(i: GearItem): string {
     .join('')}</ul><div class="s-gias">${coinCost(c.coin)}</div>`;
 }
 
+/** đã bấm đổi bản mệnh một lần, chờ bấm lần nữa cho chắc */
+let sure = false;
+
+/** Thanh linh tính và năm mốc của vũ khí bản mệnh */
+function fateRoad(i: GearItem): string {
+  const lv = bmLevel(i);
+  const s = bmStep(i);
+  return `<div class="s-linhTinh"><div><b>Linh tính ${trongName(lv)}</b><span>${
+    s ? `${vnd(Math.floor(s[0]))}/${vnd(s[1])}` : 'viên mãn'
+  }</span></div><i><u style="width:${s ? Math.round((s[0] / s[1]) * 100) : 100}%"></u></i></div>${milestones(lv)}`;
+}
+
+const milestones = (lv: number) =>
+  `<ul class="s-mocs">${MOC.map(
+    ([n, t, d]) => `<li class="${lv >= n ? 'co' : ''}"><em>${TRONG[n - 1]}</em><div><b>${t}</b><small>${d}</small></div></li>`,
+  ).join('')}</ul>`;
+
+function fateBox(i: GearItem | undefined): string {
+  if (i?.bm !== undefined) {
+    return `${anvil(i)}${fateRoad(i)}<p class="s-ghi">Hạ yêu thú thì vũ khí nhận thêm 20% tu vi, không trừ của ngươi. Ngươi độ kiếp thì nó lên cấp cùng.</p>`;
+  }
+  const old = bmItem();
+  const why = bindDeny(i);
+  const weapon = i && gearDef(i).k == 'vuKhi';
+  const c = weapon ? bindCost(i) : null;
+  const warn = old
+    ? `<p class="s-ghi">Bản mệnh đang là <b>${esc(gearDef(old).n)}</b>, ${trongName(bmLevel(old))}. Đổi sang món khác thì nó thành vũ khí thường, món mới chỉ nhận lại nửa tu vi.</p>`
+    : '<p class="s-ghi">Nhỏ máu nhận chủ một vũ khí: nó theo ngươi suốt đường tu, càng đánh càng có linh tính, không sợ lỗi thời.</p>';
+  return `${weapon ? anvil(i) : ''}${warn}${
+    c ? `<div class="s-gias">${cost(YEU_COT.ic, YEU_COT.n, prog.mat.yeuCot, c.yeuCot ?? 0)}${coinCost(c.coin)}</div>` : ''
+  }<div class="s-day giua"><button type="button" class="s-nut son" data-do="menh"${why ? ' disabled' : ''}>${
+    why && !weapon
+      ? 'Nhận chủ'
+      : why
+        ? esc(why.replace(/\.$/, ''))
+        : old
+          ? sure
+            ? 'Bấm lần nữa để đổi'
+            : 'Đổi bản mệnh'
+          : 'Nhỏ máu nhận chủ'
+  }</button></div>${why && !weapon ? `<p class="s-trong">${why}</p>` : ''}${milestones(0)}`;
+}
+
 function refineBox(): string {
   const r = refineReady(many);
   const list = many.map((k) => prog.gear.bag[k]).filter(Boolean);
@@ -150,9 +196,11 @@ function left(): string {
       ? refineBox()
       : job == 'giai'
         ? salvageBox()
-        : i
-          ? anvil(i) + (job == 'cuong' ? enhanceBox(i) : hopBox(i))
-          : '<p class="s-trong">Chọn một món ở trang bên phải để đặt lên đe.</p>';
+        : job == 'menh'
+          ? fateBox(i)
+          : i
+            ? anvil(i) + (job == 'cuong' ? enhanceBox(i) : hopBox(i))
+            : '<p class="s-trong">Chọn một món ở trang bên phải để đặt lên đe.</p>';
   return `${say}${tabs}<div class="s-cuon s-than" data-cuon="ren">${body}</div>`;
 }
 
@@ -190,7 +238,7 @@ function toggle(n: number) {
 
 /** Lấy sẵn 5 món cùng phẩm, phẩm thấp trước, món yếu trước, bỏ món đã khai tương hợp */
 function autoPick() {
-  const bag = prog.gear.bag.map((i, k) => ({ i, k })).filter((q) => !q.i.el && phamOf(q.i.g) < 3);
+  const bag = prog.gear.bag.map((i, k) => ({ i, k })).filter((q) => !q.i.el && q.i.bm === undefined && phamOf(q.i.g) < 3);
   for (const g of [...new Set(bag.map((q) => q.i.g))].sort((a, b) => a - b)) {
     const same = bag.filter((q) => q.i.g == g).sort((a, b) => gearScore(a.i) - gearScore(b.i));
     if (same.length >= REN.luyen.n) {
@@ -204,7 +252,7 @@ function autoPick() {
 export const forgePage: BookPage = {
   tab: 'Lò rèn',
   title: 'Lò rèn',
-  sig: () => [job, one, many, prog.gear, prog.mat, prog.coin, build.root],
+  sig: () => [job, one, many, sure, prog.gear, prog.mat, prog.coin, build.root],
   left,
   right,
   tip(k) {
@@ -225,6 +273,7 @@ export const forgePage: BookPage = {
       }
     } else {
       one = k;
+      sure = false;
     }
     return true;
   },
@@ -234,10 +283,18 @@ export const forgePage: BookPage = {
     if (name == 'viec') {
       job = arg as Job;
       many = [];
+      sure = false;
     } else if (name == 'cuong' && a) {
       good(enhance(a));
     } else if (name == 'hop' && a) {
       good(openHop(a, arg as ElementId));
+    } else if (name == 'menh' && a) {
+      if (bmItem() && !sure) {
+        sure = true;
+      } else if (bindWeapon(a)) {
+        sure = false;
+        playSound('level_up', 0.8, 0.6);
+      }
     } else if (name == 'luyen') {
       const made = refineUp(many);
       if (made) {
@@ -252,11 +309,14 @@ export const forgePage: BookPage = {
     } else if (name == 'tuchon') {
       autoPick();
     } else if (name == 'chonso') {
-      many = prog.gear.bag.map((_, k) => k).filter((k) => phamOf(prog.gear.bag[k].g) == 0 && !prog.gear.bag[k].el);
+      many = prog.gear.bag
+        .map((_, k) => k)
+        .filter((k) => phamOf(prog.gear.bag[k].g) == 0 && !prog.gear.bag[k].el && prog.gear.bag[k].bm === undefined);
     }
   },
   open() {
     many = [];
+    sure = false;
     one = prog.gear.eq.wp ? 'mac:wp' : '';
   },
 };

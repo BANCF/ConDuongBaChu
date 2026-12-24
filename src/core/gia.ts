@@ -47,6 +47,9 @@ export const banDan = (id: string) => viens(giaDan(id) * BAN_LAI.dan);
 /** Linh thạch cho bậc cường hóa kế tiếp */
 export const giaCuong = (i: GearItem) => viens(gearBase(i) * GIA_REN.cuong[i.r]);
 export const giaHop = (i: GearItem) => viens(gearBase(i) * GIA_REN.hop);
+/** Nhỏ máu nhận chủ (T10): món lên luôn cấp hợp với chủ nên tính theo giá gốc ở cấp đó */
+export const giaBanMenh = (i: GearItem, cap: number) =>
+  viens(giaGoc('trangBi', Math.max(cap, capOf(i.g)) * 4 + phamOf(i.g)) * GIA_REN.banMenh);
 /** Tinh luyện: tính theo món phẩm trên sẽ ra lò */
 export const giaLuyen = (i: GearItem) =>
   viens(giaGoc('trangBi', GEAR[i.b].cap * 4 + Math.min(3, phamOf(i.g) + 1)) * GIA_REN.luyen);

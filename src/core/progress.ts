@@ -60,6 +60,10 @@ export interface GearItem {
   r: number;
   af: [GearStat, number][];
   el?: ElementId;
+  /** tu vi của vũ khí bản mệnh (T10, docs/43); món thường thì không có */
+  bm?: number;
+  /** đã thăng phẩm mấy lần nhờ linh tính */
+  bmP?: number;
 }
 
 export interface GearState {
@@ -86,6 +90,8 @@ export const cloneGearItem = (i: GearItem): GearItem => ({
   r: i.r,
   af: i.af.map(([s, v]) => [s, v]),
   ...(i.el ? { el: i.el } : {}),
+  ...(i.bm !== undefined ? { bm: i.bm } : {}),
+  ...(i.bmP ? { bmP: i.bmP } : {}),
 });
 
 export const cloneGear = (s: GearState): GearState => ({

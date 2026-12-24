@@ -1,4 +1,5 @@
 // Dòng chỉ dẫn dưới thanh máu (T30): luôn nói người chơi nên làm gì tiếp, xếp theo việc gấp nhất.
+import { BM } from '../data/ban-menh';
 import { SECRETS } from '../data/bi-canh';
 import { ARTS } from '../data/cong-phap';
 import { MASTERY_TIERS } from '../data/cong-phap';
@@ -6,6 +7,7 @@ import { SKILLS } from '../data/skills';
 import { ITEM_NAMES, MACH_ITEM } from '../data/tu-vi';
 import { WEAPONS } from '../data/weapons';
 import type { PathId } from '../types';
+import { bmItem } from './ban-menh';
 import { secretRun } from './bi-canh';
 import { sideOpen } from './cong-phap';
 import { junkValue } from './da-bao';
@@ -63,6 +65,9 @@ export function guideText(touch: boolean, urgent = false): string | null {
     if (at) {
       return `Có Bí cảnh lệnh: tới Bí Cảnh Môn ở ${at} (dấu trên bản đồ)`;
     }
+  }
+  if (prog.realm >= BM.realm && !bmItem() && world.zone?.npcs?.some((n) => n.id == keeperOf('ren').id)) {
+    return `Đã tới Trúc Cơ: gặp ${keeperOf('ren').name}, thẻ Bản mệnh, nhận chủ một vũ khí`;
   }
   const junk = junkValue();
   if (junk >= 10 && world.zone?.npcs?.some((n) => n.id == keeperOf('bao').id)) {
