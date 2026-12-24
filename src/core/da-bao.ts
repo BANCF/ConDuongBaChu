@@ -232,7 +232,7 @@ export function sellGear(idx: number[]): number {
   return got;
 }
 
-/** Món Sơ phẩm trong túi chưa cường hóa, chưa khai tương hợp: bán gộp được */
+/** Món Hạ phẩm trong túi chưa cường hóa, chưa khai tương hợp: bán gộp được */
 export const plainGear = () =>
   prog.gear.bag.map((i, k) => (phamOf(i.g) == 0 && !i.r && !i.el && i.bm === undefined ? k : -1)).filter((k) => k >= 0);
 

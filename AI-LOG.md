@@ -49,3 +49,6 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 24/12/2026 | Claude Opus 5.6 | T13 phần B: chọn dáng nam nữ, màu tóc áo da, bản thể Yêu tu, đồ mặc hiện lên người, bản lưu 12 | chờ thầy Bằng |
 | 24/12/2026 | Claude Opus 5.6 | T19: bộ chiêu riêng cho Hồ tộc, Hổ tộc, Xà tộc khi hóa hình. Tên và mô tả chiêu do AI đặt, hình tự vẽ bằng mã | chờ thầy Bằng |
 | 24/12/2026 | Claude Opus 5.6 | O02: nhân vật trên tài khoản, đồng bộ nhiều máy, file SQL và quyền theo từng người, bài kiểm trên Postgres trong bộ nhớ | chờ thầy Bằng |
+| 24/12/2026 | Claude Opus 5.6 | O03: phần mã cho bản thử kín, sổ tay phát hành, trang riêng tư (nháp), xóa tài khoản; tên không đè nhau (T30) | chờ thầy Bằng |
+| 25/12/2026 | Claude Opus 5.6 | T35 bước 2: 12 khu, 28 loài quái, 4 chúa vùng, nền tự sinh bằng mã. Tên do AI đặt | chờ thầy Bằng |
+| 25/12/2026 | Claude Opus 5.6 | T38: đọc truyện do thầy đưa, viết trang Giang hồ (tin đồn, bảng vàng, thế lực) bằng lời riêng, vẽ lại tranh thế giới, sửa chỗ lệch truyện | chờ thầy Bằng |

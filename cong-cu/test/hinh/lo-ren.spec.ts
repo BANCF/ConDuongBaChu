@@ -66,7 +66,7 @@ test.describe('lò rèn và Tàng Kinh Các trên máy tính', () => {
     expect(errors).toEqual([]);
   });
 
-  test('tinh luyện: tự chọn đủ 5 món Sơ phẩm, ra 1 món Trung phẩm', async ({ page }) => {
+  test('tinh luyện: tự chọn đủ 5 món Hạ phẩm, ra 1 món Trung phẩm', async ({ page }) => {
     const errors = await openWorld(page, richSave());
     await stand(page, 'thachdainguu');
     await page.keyboard.press('KeyE');
@@ -139,7 +139,7 @@ test.describe('lò rèn và Tàng Kinh Các trên máy tính', () => {
     const errors = await openWorld(page, richSave());
     await page.evaluate(() => (window as any).T.openBook('db'));
     await page.locator('[data-do="the"][data-arg="mua"]').click();
-    // quầy vũ khí mở đầu tiên: đủ mười hai món Sơ phẩm, giá 40
+    // quầy vũ khí mở đầu tiên: đủ mười hai món Hạ phẩm, giá 40
     await expect(page.locator('.s-luoi [data-tip^="so:"]')).toHaveCount(12);
     await page.locator('[data-tip="so:tuyet_linh_thuong"]').click();
     await page.locator('[data-do="muamon"]').click();

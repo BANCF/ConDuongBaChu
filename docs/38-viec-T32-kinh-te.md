@@ -25,7 +25,7 @@ Mười viên phẩm dưới đổi một viên phẩm trên. Tỉ lệ này T�
 
 Tính bằng viên Hạ phẩm.
 
-| Loại | Sơ phẩm | Trung phẩm | Thượng phẩm | Cực phẩm |
+| Loại | Hạ phẩm | Trung phẩm | Thượng phẩm | Cực phẩm |
 | --- | --- | --- | --- | --- |
 | Công pháp, vũ kỹ | 80 (80 hạ) | 450 (45 trung) | 2400 (24 thượng) | 12000 (12 cực) |
 | Trang bị | 40 | 160 | 800 | 4000 |
@@ -68,7 +68,7 @@ Phẩm của tạp vật gieo theo bảng phẩm của trang bị. Con nào đ�
 ## 5. Đa Bảo Các
 
 - Thiên Vạn Bảo, Các chủ (thầy đặt tên), đứng trước tòa nhà ngói vàng sau dãy chợ Tuyết Khê Thôn. Đứng cạnh nhấn E.
-- **Bán:** chọn món rồi bán một, bán cả chồng, bán hết tạp vật, bán gộp các món Sơ phẩm chưa rèn. Món đang mặc không bao giờ nằm trong danh sách bán.
+- **Bán:** chọn món rồi bán một, bán cả chồng, bán hết tạp vật, bán gộp các món Hạ phẩm chưa rèn. Món đang mặc không bao giờ nằm trong danh sách bán.
 - **Mua:** yêu cốt, tinh thạch tám hệ, món luyện mạch đúng đại đạo của mình.
 - **Mua lại:** 12 món trang bị vừa bán, đúng giá đã bán. Rời game thì hết, không ghi vào bản lưu.
 - Bảng thuộc tính của mọi món có thêm dòng giá Đa Bảo Các mua. Túi đồ có thêm mục Tạp vật.
@@ -121,8 +121,8 @@ Thầy giao: vũ khí mới chỉ có rèn, chưa có chỗ mua; Đa Bảo Các 
 
 | Quầy | Có gì | Giá bán ra |
 | --- | --- | --- |
-| Vũ khí | 12 món Sơ phẩm, đủ sáu loại, lúc nào cũng có, không dòng phụ | Giá gốc trang bị (40) |
-| Trang bị | 18 món Sơ phẩm, đủ các ô, lúc nào cũng có | Giá gốc trang bị (40) |
+| Vũ khí | 12 món Hạ phẩm, đủ sáu loại, lúc nào cũng có, không dòng phụ | Giá gốc trang bị (40) |
+| Trang bị | 18 món Hạ phẩm, đủ các ô, lúc nào cũng có | Giá gốc trang bị (40) |
 | Hàng quý | 12 món Trung và Thượng phẩm, mỗi món một chiếc, 5 món đầu là vũ khí, khoảng 30% là Thượng phẩm; một tấm Bí cảnh lệnh ở đại lục có bí cảnh | Giá gốc theo phẩm; lệnh 300 |
 | Đan dược | Sáu loại, xem dưới | 15 tới 120 |
 | Nguyên liệu | Yêu cốt, tinh thạch, món luyện mạch | Như mục 5 |
@@ -147,4 +147,4 @@ Thầy giao: vũ khí mới chỉ có rèn, chưa có chỗ mua; Đa Bảo Các 
 
 Bản lưu version 9: `dan` số viên đang có, `danT` giây còn ngấm, `quay` lượt hàng hiện tại. `luat/quay-quy.test.ts` giữ các luật: không vòng nào mua rồi bán, phân giải hay tinh luyện mà có lời; túi đầy thì không mua được; tải lại trang hàng quý vẫn y nguyên.
 
-**Sách Huyền cấp trở lên (T36, 24/12/2026):** không nhân `GIA_CAP` như trang bị mà có bảng riêng `GIA_SACH_HUYEN` (3.000, 7.500, 18.000, 45.000), mỗi cấp cao hơn nữa nhân `GIA_SACH_BAC` = 8. Lý do: nhân 4 thì quyển Sơ phẩm Huyền cấp chỉ 320, rẻ hơn Trung phẩm Hoàng cấp.
+**Sách Huyền cấp trở lên (T36, 24/12/2026):** không nhân `GIA_CAP` như trang bị mà có bảng riêng `GIA_SACH_HUYEN` (3.000, 7.500, 18.000, 45.000), mỗi cấp cao hơn nữa nhân `GIA_SACH_BAC` = 8. Lý do: nhân 4 thì quyển Hạ phẩm Huyền cấp chỉ 320, rẻ hơn Trung phẩm Hoàng cấp.

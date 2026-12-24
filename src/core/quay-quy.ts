@@ -1,4 +1,4 @@
-// Hàng của Đa Bảo Các ngoài nguyên liệu (T34, docs/38 mục 10): trang bị Sơ phẩm luôn có, quầy quý đổi hàng theo số yêu thú đã hạ,
+// Hàng của Đa Bảo Các ngoài nguyên liệu (T34, docs/38 mục 10): trang bị Hạ phẩm luôn có, quầy quý đổi hàng theo số yêu thú đã hạ,
 // Bí cảnh lệnh. Đan dược là hàng xếp chồng, nằm ở core/da-bao.ts. Mọi giá lấy từ core/gia.ts.
 import { QUAY } from '../data/gia';
 import { GEAR, GEAR_BAG_CAP } from '../data/trang-bi';
@@ -16,7 +16,7 @@ import { currentRegion, world } from './world';
 /** Món gốc bán được: mọi món trừ vũ khí thợ rèn tặng */
 const goods = (weapon: boolean) => Object.keys(GEAR).filter((b) => !GEAR[b].dau && (GEAR[b].k == 'vuKhi') == weapon);
 
-/** Hàng Sơ phẩm luôn có, không dòng phụ */
+/** Hàng Hạ phẩm luôn có, không dòng phụ */
 export const plainStock = (weapon: boolean): GearItem[] => goods(weapon).map((b) => ({ b, g: GEAR[b].cap * 4, r: 0, af: [] }));
 
 const pickFrom = <T>(list: T[]): T => list[Math.floor(rand(list.length)) % list.length];

@@ -125,14 +125,11 @@ export const HAI_CHAU_QUESTS: Quest[] = [
         ['trieutamnuong', 'Mảnh thuyền này, anh ấy tự khắc chữ lên đây. {Goi} nhặt được ở đâu?'],
         ['toi', 'Ở Vân Đảo, lẫn trong gỗ dạt. Em xin lỗi chị.'],
         ['trieutamnuong', 'Hai năm rồi, chị chỉ cần một câu trả lời. Mà biển không cho ai ra, Chương Yêu kín cả mặt nước.'],
-        [
-          'trieutamnuong',
-          '{Goi} hạ giúp chị 8 con quanh Vân Đảo. Rồi nói chuyện với Tiểu Ngư một lát, nó giấu chị chuyện gì đó.',
-        ],
+        ['trieutamnuong', '{Goi} hạ giúp chị 8 con quanh Vân Đảo. Rồi nói chuyện với Tiểu Ốc một lát, nó giấu chị chuyện gì đó.'],
       ],
-      dang: [['trieutamnuong', 'Chương Yêu quanh bờ Vân Đảo. Còn Tiểu Ngư thì chắc lại ra mé nước rồi, {goi} tìm ở đó.']],
+      dang: [['trieutamnuong', 'Chương Yêu quanh bờ Vân Đảo. Còn Tiểu Ốc thì chắc lại ra mé nước rồi, {goi} tìm ở đó.']],
       tra: [
-        ['toi', 'Tiểu Ngư thấy người đi trên bãi mỗi đêm, về phía Trầm Chu Loan. Có người đi khập khiễng chân trái.'],
+        ['toi', 'Tiểu Ốc thấy người đi trên bãi mỗi đêm, về phía Trầm Chu Loan. Có người đi khập khiễng chân trái.'],
         ['trieutamnuong', 'Chân trái anh ấy gãy năm hai mươi ba tuổi, liền lại thì bị lệch.'],
         [
           'trieutamnuong',
@@ -140,7 +137,7 @@ export const HAI_CHAU_QUESTS: Quest[] = [
         ],
       ],
     },
-    tom: 'Tam Nương muốn biết chuyện của chồng. Dẹp Chương Yêu, rồi hỏi Tiểu Ngư đang giấu gì.',
+    tom: 'Tam Nương muốn biết chuyện của chồng. Dẹp Chương Yêu, rồi hỏi Tiểu Ốc đang giấu gì.',
     ket: 'Đêm nào cũng có người áo ướt đi trên bãi, về phía Trầm Chu Loan.',
   },
   {
@@ -266,7 +263,7 @@ export const HAI_CHAU_QUESTS: Quest[] = [
         ['tieungu', 'Em cho {goi} mấy viên đá nước này. Em nhặt trong bụng ốc đó, đẹp không?'],
       ],
     },
-    tom: 'Tiểu Ngư muốn xâu chuỗi vỏ ốc treo trước cửa cho cha nghe đường mà về.',
+    tom: 'Tiểu Ốc muốn xâu chuỗi vỏ ốc treo trước cửa cho cha nghe đường mà về.',
     ket: 'Chuỗi ốc xanh kêu rì rào trước cửa quán Tam Nương.',
   },
   {

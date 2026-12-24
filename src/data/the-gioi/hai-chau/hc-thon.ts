@@ -30,7 +30,7 @@ export const HC_THON: Zone = {
     { id: 'hailaotu', name: 'Hải Lão Tứ', role: 'Ngư ông già nhất thôn', x: 598, y: 520 },
     { id: 'trieutamnuong', name: 'Triệu Tam Nương', role: 'Chủ tửu quán', x: 770, y: 712 },
     { id: 'lotruongphuc', name: 'Lỗ Trường Phúc', role: 'Thợ đóng thuyền, kiêm thợ rèn', x: 330, y: 688 },
-    { id: 'tieungu', name: 'Tiểu Ngư', role: 'Con của Tam Nương', x: 664, y: 826 },
+    { id: 'tieungu', name: 'Tiểu Ốc', role: 'Con của Tam Nương', x: 664, y: 826 },
     { id: 'machaisinh', name: 'Mặc Hải Sinh', role: 'Thư sinh dạt vào bờ, giữ Tàng Kinh Các', x: 454, y: 286 },
     { id: 'thienkimnhi', name: 'Thiên Kim Nhi', role: 'Chưởng quầy Đa Bảo Các ở Hải Châu', x: 818, y: 500 },
     { id: 'havancuu', name: 'Hà Vân Cửu', role: 'Thầy thuốc', x: 938, y: 640 },

@@ -118,7 +118,7 @@ Thầy giao ngày 24/12/2026, sau khi xem đủ bốn đại lục: năm khu m�
 | --- | --- | --- |
 | 1 | Hai khu Trúc Cơ và một khu thành lớn (đông dân, nhiều cửa hàng) | 8 khu |
 | 2 | Hai khu Trúc Cơ Hậu kỳ, một khu hiểm ít người tới | 11 khu |
-| 3 | Vùng biển nối bốn đại lục, đi bằng thuyền, có đảo nhỏ | thêm khoảng 4 khu chung |
+| 3 | Hiểm Địa Tứ Lục, vùng hoang ở giữa bốn đại lục theo truyện ([45](45-du-lieu-truyen.md)) | thêm khoảng 4 khu chung |
 
 - Làm bước 1 sau T03 (lên được Trúc Cơ), nếu không thì khu mới không có ai đủ sức vào.
 - **Dung lượng phải tính trước.** Cả `public/assets` đang khoảng 17,8 MB trên trần 20 MB, riêng nền khu 14,7 MB cho 20 khu và 2 bí cảnh. Nền đã tải theo từng khu nên thêm khu không làm mở game chậm đi; trước khi làm T35 phải chọn một trong hai: vẽ nền từ ô ghép dùng chung (nhẹ hơn nhiều, nên làm), hoặc nâng trần có lý do.

@@ -309,7 +309,7 @@ Mặc đủ bộ Cực phẩm đúng cảnh giới thì mạnh thêm 25%. Con s�
 
 | Tiểu phẩm | Đủ bộ cộng | Tỉ lệ khi rơi đồ | Dòng phụ |
 | --- | --- | --- | --- |
-| Sơ phẩm | 10% | 60% | 0 |
+| Hạ phẩm | 10% | 60% | 0 |
 | Trung phẩm | 15% | 28% | 1 |
 | Thượng phẩm | 20% | 10% | 2, mở nội tại của món đồ |
 | Cực phẩm | 25% | 2% | 3 |

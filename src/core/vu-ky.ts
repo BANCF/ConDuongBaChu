@@ -51,7 +51,7 @@ export const isBookSkill = (k: string) => SKILLS[k]?.g !== undefined;
 /** Phải có sách mới học được: vũ kỹ của Tàng Kinh Các, và chiêu trái đại đạo */
 export const needsBook = (k: string) => isBookSkill(k) || offPath(k);
 
-/** Phẩm của vũ kỹ: khởi Sơ phẩm, nối và xuất thân Trung phẩm, hợp Thượng phẩm */
+/** Phẩm của vũ kỹ: khởi Hạ phẩm, nối và xuất thân Trung phẩm, hợp Thượng phẩm */
 export function skillGrade(k: string): number {
   const g = SKILLS[k]?.g;
   if (g !== undefined) {

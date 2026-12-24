@@ -57,7 +57,7 @@ Mỗi lần ra chiêu khi có quái trong tầm chọn mục tiêu (200 đơn v�
 
 | Tiểu phẩm | Tầng tối đa | Tu vi cần mỗi tầng (nhân với số tầng đang có) | Màu chữ |
 | --- | --- | --- | --- |
-| Sơ phẩm | 3 | 150 | xám trắng |
+| Hạ phẩm | 3 | 150 | xám trắng |
 | Trung phẩm | 5 | 200 | lục |
 | Thượng phẩm | 7 | 260 | lam |
 | Cực phẩm | 9 | 330 | tím |

@@ -35,7 +35,7 @@ export const POWER_FIT = 0.15;
 export const POWER_SIDE = 0.5;
 
 export const POWERS: Record<string, PowerDef> = {
-  // Sơ phẩm
+  // Hạ phẩm
   dan_khi: {
     n: 'Linh Khí Quy Thân',
     when: 'ha',

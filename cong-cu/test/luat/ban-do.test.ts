@@ -236,7 +236,7 @@ describe('T20 đợt 1: bản đồ nhỏ và chống đè nhãn bản đồ l�
         }
         // Thêm 4 NPC giả đứng gần nhau để kiểm tra dời chữ
         add('n:1', 'Hàn Bá Tùng', z.spawn.x - 15, z.spawn.y - 10, 2);
-        add('n:2', 'Tiểu Tuyết', z.spawn.x + 15, z.spawn.y - 8, 2);
+        add('n:2', 'Tiểu Mai', z.spawn.x + 15, z.spawn.y - 8, 2);
         add('n:3', 'Thạch Đại Ngưu', z.spawn.x + 12, z.spawn.y + 8, 2);
         add('n:4', 'Bạch Tố Cầm', z.spawn.x - 12, z.spawn.y + 10, 2);
         for (let i = 0; i < z.places.length; i++) add(`p:${i}`, z.places[i].name, z.places[i].x, z.places[i].y, 3);

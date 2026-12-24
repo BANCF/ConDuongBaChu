@@ -71,10 +71,10 @@ Mã vùng cũ giữ nguyên vì nằm trong bản lưu của người chơi.
 
 | Mã | Đại lục | Cảnh vật | Điều có trong truyện | Nguồn |
 | --- | --- | --- | --- | --- |
-| `tuyet` | Băng Thiên Đại Lục | Tuyết, hồ băng | Nơi truyện mở đầu. Thiên Sơn Tiên Cảnh và Băng Huyền Đế Quốc là hai thế lực Cửu Cấp, Lạc Gia là Bát Cấp | Tên và thế lực: Truyện. Tuyết: Suy ra |
-| `truc` | U Nguyên Đại Lục | Bình nguyên hoang, cổ thụ, đêm dài hơn ngày | Yêu thú chiếm khoảng chín phần sự sống, người ở rất ít | Truyện |
-| `viem` | Hoàng Sa Đại Lục | Sa mạc | Bạch Sa Hoàng Triều, Đại Địa Bộ Lạc | Tên và thế lực: Truyện. Hai thế lực này nằm ở Hoàng Sa: Suy ra |
-| `dao` | Hải Châu Đại Lục | Biển lớn, quần đảo | Tinh Linh Đảo, quần đảo Nga Mỹ | Tên và cảnh: Truyện. Hai địa danh này nằm ở Hải Châu: Suy ra |
+| `tuyet` | Băng Thiên Đại Lục | Tuyết, hồ băng | Ở phía bắc, nơi truyện mở đầu. Thiên Sơn Tiên Cảnh và Băng Huyền Đế Quốc là hai thế lực Cửu Cấp, Lạc gia là Bát Cấp | Truyện |
+| `truc` | U Nguyên Đại Lục | Bình nguyên hoang, cổ thụ, đêm dài hơn ngày | Ở phía tây. Yêu thú chiếm khoảng chín phần sự sống, người ở rất ít | Truyện |
+| `viem` | Hoàng Sa Đại Lục | Sa mạc | Ở phía đông. Bạch Sa Hoàng Triều, Hỏa Minh Giáo, Đại Địa Bộ Lạc | Truyện |
+| `dao` | Hải Châu Đại Lục | Biển lớn, quần đảo | Ở phía nam. Tinh Linh Đảo, quần đảo Nga Mỹ, Hải Cung | Truyện |
 
 **Thầy chốt ngày 22/12/2026: tên ghi theo truyện**, gồm cả "Hoàng Sa Đại Lục". Truyện có tên cho một nơi hay một thế lực thì dùng đúng tên đó, chỉ tự đặt khi truyện không có. Tên đại lục chỉ khai ở một chỗ trong dữ liệu. Không vẽ bản đồ thế giới giống bản đồ thật, vì "Hoàng Sa" trùng tên quần đảo và khâu xin phép soi kỹ bản đồ.
 
@@ -110,6 +110,22 @@ Cả 12 tên: Tự đặt. Quái Trúc Cơ, đều Tự đặt, tên in đậm l
 - U Nguyên: Lân Quang Cô Hạt, U Lâm Dã Trư, Cổ Tự Thạch Tăng, **Vong Nguyệt Quỷ Vương**.
 - Hoàng Sa: Tiềm Sa Ngô Công, Thiết Nha Sa Trư, Hỏa Vân Đường Lang, **Xích Diễm Cự Nhân**.
 - Hải Châu: San Hô Thụ Yêu, Triều Nha Lang, Lôi Quang Kính Yêu, **Lôi Minh Chương Vương**.
+
+Các khu Trúc Cơ Hậu kỳ và khu hiểm (T35 bước 2):
+
+| Đại lục | Khu thứ nhất | Khu thứ hai, có chúa vùng | Khu hiểm |
+| --- | --- | --- | --- |
+| Băng Thiên | Cửu Tiêu Tuyết Đỉnh | Băng Phong Phế Thành | Vô Quang Băng Uyên |
+| U Nguyên | Bỉ Ngạn Hoa Nguyên | Vong Xuyên Cổ Độ | Vạn Mộ Lĩnh |
+| Hoàng Sa | Cổ Sa Phế Đô | Lưu Ly Kính Hồ | Phần Thiên Hỏa Ngục |
+| Hải Châu | Long Cung Di Chỉ | Mê Vụ Đảo | Vô Đáy Hải Uyên |
+
+Cả 12 tên: Tự đặt, đã dò không trùng tên nào trong truyện. Chuyện nền: Cửu Tiêu Tuyết Đỉnh là sườn ngoài của dãy Thiên Sơn; Băng Phong Phế Thành là tòa thành của một thế lực Thất Cấp đã bị hút cạn người từ nhiều năm trước; Phần Thiên Hỏa Ngục nằm sâu dưới đất của Hỏa Minh Giáo. Quái, đều Tự đặt, tên in đậm là chúa vùng:
+
+- Băng Thiên: Sương Nhận Đường Lang, Tuyết Đỉnh Thạch Sư, Băng Giáp Cổ Binh, Băng Phách Linh, Băng Uyên Cự Viên, Vô Quang Hồ Mẫu, **Băng Phong Thành Chủ**.
+- U Nguyên: Bỉ Ngạn Hoa Yêu, Dẫn Hồn Hồ, Vong Xuyên Độ Hồn, Trầm Thuyền Thủy Thi, Thực Mộ Lang, Vạn Mộ Thi Tướng, **Vong Xuyên Đà Công**.
+- Hoàng Sa: Kim Giáp Sa Binh, Trấn Đô Thạch Sư, Lưu Ly Kính Linh, Lưu Ly Tinh Hạt, Hỏa Ngục Quỷ Binh, Địa Hỏa Cự Trư, **Lưu Ly Kính Vương**.
+- Hải Châu: Long Cung Cổ Vệ, Hải Để Ngô Công, Mê Vụ Ảnh Yêu, Vụ Đảo Bạch Viên, Trầm Hải Oán Hồn, Vô Đáy Cự Chương, **Mê Vụ Thụ Vương**.
 
 Tên nhà ở bốn thành lớn, đều Tự đặt. Thành nào cũng có Lò rèn, Tàng Kinh Các, Đa Bảo Các, Nhà trọ, Quán trà. Riêng từng thành: Hàn Nguyệt Thành có Phủ thành chủ, Tửu lầu, Sân khấu, Hàn Nguyệt Miếu, Chuồng ngựa, Vọng Tuyết Tháp, Kho lương; Dạ Lan Thành có Phủ thành chủ, Dạ Lan Tửu Lầu, Sân khấu đèn, Miếu Trường Minh, Chuồng ngựa, Tháp Đèn, Cối xay nước; Kim Ô Thành có Kim Ô Điện, Tửu lầu, Sân đấu vật, Thái Dương Miếu, Chuồng lạc đà, Vọng Nhật Tháp, Đình ốc đảo; Trấn Hải Thành có Phủ thành chủ, Vọng Hải Lâu, Sân khấu, Hải Thần Miếu, Chuồng ngựa, Vọng Triều Tháp, Cối xay nước.
 
@@ -155,8 +171,8 @@ Cột Hình là số file trong `cong-cu/hinh/nguon/jade-pass/locals/`.
 | `thachdainguu` | Thạch Đại Ngưu | Tuyết Khê Thôn | Thợ rèn | Nói to, tốt bụng | chú em/cô em | 1 |
 | `bachtocam` | Bạch Tố Cầm | Tuyết Khê Thôn | Thầy thuốc | Dịu nhưng nghiêm | đạo hữu | 4 |
 | `tomacthu` | Tô Mặc Thư | Tuyết Khê Thôn | Giữ Tàng Kinh Các, cho chép công pháp và sách chiêu (T31) | Nho nhã, quý sách hơn vàng | tiểu hữu | 5 |
-| `thienvanbao` | Thiên Vạn Bảo | Tuyết Khê Thôn | Các chủ Đa Bảo Các, thu mua và bán nguyên liệu (T32, tên thầy đặt) | Xởi lởi, tính từng viên linh thạch | khách quý | 6, áo vàng kim (`n/16`) |
-| `tieutuyet` | Tiểu Tuyết | Tuyết Khê Thôn, rồi Tuyết Nguyên | Cháu gái trưởng thôn | Gan, hay tò mò | anh/chị | 9 |
+| `thienvanbao` | Thiên Vạn Bảo | Tuyết Khê Thôn | Các chủ Đa Bảo Các (Truyện), đi chơi trốn việc tổng bộ nên đứng quầy ở thôn nhỏ (T32, thầy đặt ở đây) | Xởi lởi, tính từng viên linh thạch | khách quý | 6, áo vàng kim (`n/16`) |
+| `tieutuyet` | Tiểu Mai | Tuyết Khê Thôn, rồi Tuyết Nguyên | Cháu gái trưởng thôn | Gan, hay tò mò | anh/chị | 9 |
 | `tieuve` | Tiêu Vệ | Hàn Uyên Tuyết Nguyên | Lính tuần của Băng Huyền Đế Quốc | Khô khan, đúng phép | ngươi | 13 |
 | `macba` | Mặc lão bà | Đăng Hỏa Trại | Người giữ đèn | Ít nói, nhớ mọi người đã mất | con | 10 |
 | `lucthanh` | Lục Thanh | Đăng Hỏa Trại | Thợ săn trẻ | Nóng nảy, trọng lời hứa | huynh đệ/muội tử | 7 |
@@ -175,9 +191,9 @@ Cột Hình là số file trong `cong-cu/hinh/nguon/jade-pass/locals/`.
 | `hailaotu` | Hải Lão Tứ | Vọng Triều Ngư Thôn | Ngư ông già nhất thôn | Vui, hay kể quá lên | cháu | 15 |
 | `trieutamnuong` | Triệu Tam Nương | Vọng Triều Ngư Thôn | Chủ quán, chồng mất tích ngoài khơi | Cứng cỏi | em | 2 |
 | `lotruongphuc` | Lỗ Trường Phúc | Vọng Triều Ngư Thôn | Thợ đóng thuyền, kiêm thợ rèn (T24) | Kỹ tính | người anh em/cô em | 1 |
-| `tieungu` | Tiểu Ngư | Vọng Triều Ngư Thôn | Con của Tam Nương | Tin là cha còn sống | anh/chị | 8 |
+| `tieungu` | Tiểu Ốc | Vọng Triều Ngư Thôn | Con của Tam Nương | Tin là cha còn sống | anh/chị | 8 |
 | `machaisinh` | Mặc Hải Sinh | Vọng Triều Ngư Thôn | Thư sinh đắm thuyền dạt vào bờ, giữ Tàng Kinh Các (T24) | Lễ phép, mê sách hơn mê cơm | huynh đài/cô nương | 5 |
-| `thienkimnhi` | Thiên Kim Nhi | Vọng Triều Ngư Thôn | Chưởng quầy phân các Đa Bảo, con gái Thiên Vạn Bảo (T24) | Nhanh miệng, cân đo từng đồng nhưng thương dân chài | khách nhân | 12 |
+| `thienkimnhi` | Thiên Kim Nhi | Vọng Triều Ngư Thôn | Chưởng quầy phân các Đa Bảo, cháu họ Thiên Vạn Bảo (T24; con gái ông trong truyện là Thiên Diệp Dao) | Nhanh miệng, cân đo từng đồng nhưng thương dân chài | khách nhân | 12 |
 | `havancuu` | Hà Vân Cửu | Vọng Triều Ngư Thôn | Thầy thuốc (T24) | Điềm tĩnh, nói chậm | tiểu hữu | 0 |
 | `hannguyet` | Hàn Nguyệt Dao | Hàn Nguyệt Thành | Thành chủ (T35) | Thẳng, nói ít mà nhớ kỹ | đạo hữu | 4 |
 | `thietvosuong` | Thiết Vô Sương | Hàn Nguyệt Thành | Thợ rèn, sư huynh của Thạch Đại Ngưu (T35) | Chậm mà chắc | đạo hữu | 1 |
@@ -201,7 +217,7 @@ Cột Hình là số file trong `cong-cu/hinh/nguon/jade-pass/locals/`.
 | `thuyenlaodai` | Thuyền lão đại | Trấn Hải Thành | Chủ đội thuyền buôn, mất năm chiếc (T35) | Kiệm lời, tính tiền kỹ | cậu/cô | 15 |
 | `aotim` | Khách áo tím | Khu 4 của cả bốn đại lục, rồi khu cuối của chương hai | Người biết về Huyết tinh | Bí ẩn, không nói tên | tiểu tu sĩ | 14 |
 
-Hai người nói không đứng trong khu, đều Tự đặt: **Người đoàn buôn** (trong tháp Trầm Sa Cổ Thành, việc `hs5`), **Nhật ký Vọng Quy** (cuốn nhật ký ở xác thuyền Vọng Quy, việc `hc5`; Vọng Quy là tên thuyền của chồng Triệu Tam Nương). Con sói nhỏ của Tiểu Tuyết tên **Tiểu Bạch**.
+Hai người nói không đứng trong khu, đều Tự đặt: **Người đoàn buôn** (trong tháp Trầm Sa Cổ Thành, việc `hs5`), **Nhật ký Vọng Quy** (cuốn nhật ký ở xác thuyền Vọng Quy, việc `hc5`; Vọng Quy là tên thuyền của chồng Triệu Tam Nương). Con sói nhỏ của Tiểu Mai tên **Tiểu Bạch**.
 
 Lời thoại đầy đủ nằm ở `src/data/the-gioi/<đại lục>/nhiem-vu.ts`, câu chào ở `src/data/the-gioi/nguoi.ts`. AI viết nháp, thầy và tác giả sửa thẳng trong đó.
 
@@ -215,7 +231,7 @@ Mỗi đại lục 6 nhiệm vụ, làm lần lượt. Tu vi thưởng: 60, 120,
 | --- | --- | --- | --- | --- |
 | `bt1` | Tỉnh giữa gió tuyết | Hàn Bá Tùng | Nói chuyện với Bạch Tố Cầm | Người chơi tỉnh dậy trong thôn, không có gì trong tay. Được cho bình hồi sinh lực |
 | `bt2` | Sói xuống thôn | Thạch Đại Ngưu | Hạ 3 Sương Nha Lang gầy ở bìa thôn, bằng tay không | Hệ Thống thức tỉnh, tặng quà tân thủ |
-| `bt3` | Dấu chân nhỏ | Hàn Bá Tùng | Tới Tuyết Nguyên, tìm Tiểu Tuyết, hạ 10 Sương Nha Lang | Cô bé đi tìm con sói từng làm bạn với mình, giờ nó không nhận ra ai |
+| `bt3` | Dấu chân nhỏ | Hàn Bá Tùng | Tới Tuyết Nguyên, tìm Tiểu Mai, hạ 10 Sương Nha Lang | Cô bé đi tìm con sói từng làm bạn với mình, giờ nó không nhận ra ai |
 | `bt4` | Hàn tinh | Tiêu Vệ | Nhặt 6 hàn tinh, hạ 8 Hàn Thạch Khôi | Đế quốc thu hàn tinh làm thuế, mỏ hàn tinh lại tự sống dậy thành khôi lỗi |
 | `bt5` | Tiếng gọi trong động | Bạch Tố Cầm | Vào Băng Phách Động, hạ 12 Huyễn Kính Yêu, tới cuối động | Trong gương băng thấy Bạch Hổ bị ai đó đâm |
 | `bt6` | Bạch Hổ Nhai | Hàn Bá Tùng | Hạ Hàn Uyên Bạch Hổ | Rút Huyết tinh, Bạch Hổ tỉnh lại rồi bỏ đi. Khách áo tím xuất hiện |
@@ -249,13 +265,13 @@ Mỗi đại lục 6 nhiệm vụ, làm lần lượt. Tu vi thưởng: 60, 120,
 | `hc1` | Dạt vào bờ | Hải Lão Tứ | Nói chuyện với Triệu Tam Nương | Sóng đưa người chơi vào bãi. Được cho bình hồi sinh lực |
 | `hc2` | Heo rừng phá lưới | Lỗ Trường Phúc | Hạ 3 Thiết Giáp Trư con, bằng tay không | Hệ Thống thức tỉnh, tặng quà tân thủ |
 | `hc3` | Gỗ đóng thuyền | Lỗ Trường Phúc | Nhặt 6 khúc gỗ ở Vân Đảo, hạ 10 Thiết Giáp Trư | Trong gỗ dạt có mảnh thuyền của chồng Tam Nương |
-| `hc4` | Dưới mặt nước | Triệu Tam Nương | Hạ 8 Tử Hải Chương Yêu, nói chuyện với Tiểu Ngư | Tiểu Ngư kể đêm nào cũng thấy người đi trên bãi |
+| `hc4` | Dưới mặt nước | Triệu Tam Nương | Hạ 8 Tử Hải Chương Yêu, nói chuyện với Tiểu Ốc | Tiểu Ốc kể đêm nào cũng thấy người đi trên bãi |
 | `hc5` | Trầm Chu Loan | Triệu Tam Nương | Hạ 12 U Minh Cương Thi, tìm nhật ký thuyền | Người mất tích đã thành cương thi. Nhật ký kể con rùa lớn từng dẫn thuyền về, rồi quay ra đâm thuyền |
 | `hc6` | Huyền Vũ Tiều | Hải Lão Tứ | Hạ Thương Lãng Huyền Vũ | Rút Huyết tinh, sóng yên. Khách áo tím xuất hiện |
 
 ### Chương hai, từ Trúc Cơ (T35)
 
-Đều Tự đặt. Mỗi đại lục bốn việc nối sau việc số 6, tu vi thưởng 320, 420, 560, 760. Ở đâu cũng có một trận vẽ bằng máu, là một phần tư của "một cái cửa"; phá xong thì khách áo tím hẹn gặp ở vùng biển giữa bốn đại lục. Vẫn không nhắc tên Huyết Hoàng Địa.
+Đều Tự đặt. Mỗi đại lục bốn việc nối sau việc số 6, tu vi thưởng 320, 420, 560, 760. Ở đâu cũng có một trận vẽ bằng máu, là một phần tư của "một cái cửa"; phá xong thì khách áo tím hẹn gặp ở Hiểm Địa Tứ Lục, vùng hoang giữa bốn đại lục (Truyện, chương 395). Vẫn không nhắc tên Huyết Hoàng Địa.
 
 | Mã | Tên | Giao | Phải làm | Chuyện gì xảy ra |
 | --- | --- | --- | --- | --- |
@@ -284,14 +300,14 @@ Mỗi đại lục 6 nhiệm vụ, làm lần lượt. Tu vi thưởng: 60, 120,
 | --- | --- | --- | --- |
 | `btp1` | Giáp đá | Thạch Đại Ngưu | Lấy 5 mảnh giáp đá từ Hàn Thạch Khôi |
 | `btp2` | Hàn thảo | Bạch Tố Cầm | Hái 6 cây hàn thảo ở Tuyết Nguyên |
-| `btp3` | Con sói cũ | Tiểu Tuyết | Tới phế tích tìm Tiểu Bạch, không phải đánh |
+| `btp3` | Con sói cũ | Tiểu Mai | Tới phế tích tìm Tiểu Bạch, không phải đánh |
 | `unp1` | Đèn đom đóm | Đậu Tử | Bắt 6 con đom đóm ở Trúc Hải |
 | `unp2` | Nọc Bích Lân | Vân cô | Lấy 5 túi nọc từ Bích Lân Ngô Công |
 | `unp3` | Lõi trúc | Chu Mộc Sơn | Lấy 5 lõi trúc từ Trúc Mộc Tinh |
 | `hsp1` | Đá mát | Đỗ Lão Căn | Nhặt 5 viên đá mát ở Viêm Cốc |
 | `hsp2` | Càng bọ cạp | Thiết Sa Hùng | Lấy 5 càng bọ cạp từ Dung Giáp Hạt |
 | `hsp3` | Hoa xương rồng | Ninh bà bà | Hái 6 hoa xương rồng ở Phong Thực Thạch Lâm |
-| `hcp1` | Vỏ ốc xanh | Tiểu Ngư | Nhặt 6 vỏ ốc xanh ở Vân Đảo |
+| `hcp1` | Vỏ ốc xanh | Tiểu Ốc | Nhặt 6 vỏ ốc xanh ở Vân Đảo |
 | `hcp2` | Túi mực | Hà Vân Cửu | Lấy 5 túi mực từ Tử Hải Chương Yêu |
 | `hcp3` | Trang sách trôi | Mặc Hải Sinh | Nhặt 6 trang sách ở Trầm Chu Loan |
 
@@ -308,10 +324,10 @@ Tổng tu vi từ nhiệm vụ: 1.580 + 420 + 210 = 2.210, khoảng ba phần n�
 ## Chờ tác giả hoặc thầy
 
 1. Hệ Thống của người chơi có quan hệ gì với Hệ Thống Bá Chủ của Lạc Nam.
-2. Bạch Sa Hoàng Triều, Đại Địa Bộ Lạc có đúng ở Hoàng Sa không; Tinh Linh Đảo, quần đảo Nga Mỹ có đúng ở Hải Châu không.
-3. Các tên Tự đặt có trùng nhân vật hay địa danh nào trong truyện không.
-4. Mạch Huyết tinh có trái truyện không.
-5. Chương đầu xảy ra trước hay sau khi Lạc Nam rời Lạc Gia. Chưa rõ thì **không nhắc tên Lạc Nam** trong lời thoại.
+2. Đã rõ (đọc truyện 25/12/2026, [45](45-du-lieu-truyen.md)): Bạch Sa Hoàng Triều, Đại Địa Bộ Lạc ở Hoàng Sa; Tinh Linh Đảo, Nga Mỹ ở Hải Châu.
+3. Đã dò cả truyện: hai tên trùng đã đổi (Tiểu Mai, Tiểu Ốc).
+4. Mạch Huyết tinh không trái truyện: là lần thử trước của Huyết Linh Tông.
+5. Chương đầu xảy ra cùng lúc truyện mở đầu, lúc Thiên Đạo Chi Nhãn mở trên Lạc gia. Lời thoại nhiệm vụ vẫn **không nhắc tên Lạc Nam**; tên chỉ có ở trang Giang hồ.
 
 ## Nguồn
 

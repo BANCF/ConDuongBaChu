@@ -248,7 +248,7 @@ describe('T20 đợt 2 bổ sung: số lượng nhà, vật, người, thú và 
     expect(NPCS.hanbatung).toMatchObject({ name: 'Hàn Bá Tùng', role: 'Trưởng thôn', art: 'n/0' });
     expect(NPCS.thachdainguu).toMatchObject({ name: 'Thạch Đại Ngưu', role: 'Thợ rèn', art: 'n/1' });
     expect(NPCS.bachtocam).toMatchObject({ name: 'Bạch Tố Cầm', role: 'Thầy thuốc', art: 'n/4' });
-    expect(NPCS.tieutuyet).toMatchObject({ name: 'Tiểu Tuyết', role: 'Cháu gái trưởng thôn', art: 'n/9' });
+    expect(NPCS.tieutuyet).toMatchObject({ name: 'Tiểu Mai', role: 'Cháu gái trưởng thôn', art: 'n/9' });
     expect(NPCS.tieuve).toMatchObject({ name: 'Tiêu Vệ', role: 'Lính tuần của Băng Huyền Đế Quốc', art: 'n/13' });
     expect(NPCS.tomacthu).toMatchObject({ name: 'Tô Mặc Thư', role: 'Giữ Tàng Kinh Các', art: 'n/5' });
     expect(NPCS.thienvanbao).toMatchObject({ name: 'Thiên Vạn Bảo', role: 'Các chủ Đa Bảo Các', art: 'n/16' });

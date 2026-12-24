@@ -133,7 +133,7 @@ test('đợt 2: chấm dân làng theo vị trí thật, tên NPC vàng <= 160, 
   await expect(page.locator('#bigMapNpcs')).toContainText('Hàn Bá Tùng');
   await expect(page.locator('#bigMapNpcs')).toContainText('Thạch Đại Ngưu');
   await expect(page.locator('#bigMapNpcs')).toContainText('Bạch Tố Cầm');
-  await expect(page.locator('#bigMapNpcs')).toContainText('Tiểu Tuyết');
+  await expect(page.locator('#bigMapNpcs')).toContainText('Tiểu Mai');
   const labelOk = await page.evaluate(() => {
     const st = (window as any).T.getBigMapState();
     for (let i = 0; i < st.labels.length; i++) {

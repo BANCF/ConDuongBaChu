@@ -55,7 +55,7 @@ export const NPCS: Record<string, NpcProfile> = {
   },
   tieutuyet: {
     id: 'tieutuyet',
-    name: 'Tiểu Tuyết',
+    name: 'Tiểu Mai',
     role: 'Cháu gái trưởng thôn',
     art: 'n/9',
     zone: 'bt_thon',
@@ -83,7 +83,7 @@ export const NPCS: Record<string, NpcProfile> = {
     viec: 'bao',
     call: 'khách quý',
     hello: '{Goi} ghé chơi! Đa Bảo Các mua mọi thứ, trừ tuyết!',
-    xong: 'Từ ngày đường yên, khách tới đông gấp đôi. {Goi} là ân nhân của sổ sách nhà ta!',
+    xong: 'Tổng bộ gửi ba lá thư giục ta về rồi. {Goi} cứ coi như chưa từng thấy ta ở đây nhé!',
   },
   tieuve: {
     id: 'tieuve',
@@ -280,7 +280,7 @@ export const NPCS: Record<string, NpcProfile> = {
   },
   tieungu: {
     id: 'tieungu',
-    name: 'Tiểu Ngư',
+    name: 'Tiểu Ốc',
     role: 'Con của Tam Nương',
     art: 'n/8',
     zone: 'hc_thon',
@@ -308,7 +308,7 @@ export const NPCS: Record<string, NpcProfile> = {
     viec: 'bao',
     call: 'khách nhân',
     hello: '{Goi} cần mua hay bán? Cân của ta đúng tới từng hạt gạo.',
-    xong: 'Thuyền buôn về đều rồi. Ta vừa hạ giá muối cho cả thôn, cha mà biết chắc xót.',
+    xong: 'Thuyền buôn về đều rồi. Ta vừa hạ giá muối cho cả thôn, bác ta mà biết chắc xót.',
   },
   havancuu: {
     id: 'havancuu',

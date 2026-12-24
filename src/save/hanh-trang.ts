@@ -55,7 +55,7 @@ export const createTrove = (): SaveTrove => ({
   quay: { left: 0, hang: [], lenh: 0 },
 });
 
-/** Vũ khí của nhân vật cũ thành món Sơ phẩm đang mặc */
+/** Vũ khí của nhân vật cũ thành món Hạ phẩm đang mặc */
 export function starterTrove(wp: string[]): Pick<SaveTrove, 'gear'> {
   const eq: SaveTrove['gear']['eq'] = {};
   wp.slice(0, 2).forEach((w, i) => {

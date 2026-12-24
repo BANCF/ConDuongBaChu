@@ -133,7 +133,7 @@ export const HOANG_SA_QUESTS_2: Quest[] = [
           ['aotim', 'Kẻ khỏe nhất hẻm lại chọn cách nằm yên mà che. Ta học được từ nó đấy.'],
           ['toi', 'Các hạ hứa trả lời ta khi ta lên Trúc Cơ.'],
           ['aotim', 'Trận này là một phần tư của một cái cửa. Bốn đại lục, bốn trận. Đủ bốn thì có thứ từ ngoài kia bước vào.'],
-          ['aotim', 'Cả bốn cùng hướng về vùng biển ở giữa. Bao giờ có thuyền ra được đó, {goi} sẽ gặp ta.'],
+          ['aotim', 'Cả bốn cùng hướng về Hiểm Địa Tứ Lục ở giữa bốn đại lục. Bao giờ có đường vào, {goi} sẽ gặp ta.'],
         ],
       },
     ],

@@ -43,10 +43,10 @@ const wear = (i: GearItem) => {
 afterEach(() => setProgress(defaultProgress()));
 
 describe('thang phẩm cấp', () => {
-  it('5 cấp, mỗi cấp 4 phẩm, đếm liền từ Hoàng cấp Sơ phẩm tới Linh cấp Cực phẩm', () => {
+  it('5 cấp, mỗi cấp 4 phẩm, đếm liền từ Hoàng cấp Hạ phẩm tới Linh cấp Cực phẩm', () => {
     expect(CAP.map((c) => c.n)).toEqual(['Hoàng cấp', 'Huyền cấp', 'Địa cấp', 'Thiên cấp', 'Linh cấp']);
-    expect(PHAM.map((c) => c.n)).toEqual(['Sơ phẩm', 'Trung phẩm', 'Thượng phẩm', 'Cực phẩm']);
-    expect(gradeName(0)).toBe('Hoàng cấp Sơ phẩm');
+    expect(PHAM.map((c) => c.n)).toEqual(['Hạ phẩm', 'Trung phẩm', 'Thượng phẩm', 'Cực phẩm']);
+    expect(gradeName(0)).toBe('Hoàng cấp Hạ phẩm');
     expect(gradeName(6)).toBe('Huyền cấp Thượng phẩm');
     expect(gradeName(MAX_GRADE)).toBe('Linh cấp Cực phẩm');
     for (let g = 0; g <= MAX_GRADE; g++) expect(capOf(g) * 4 + phamOf(g)).toBe(g);
@@ -70,7 +70,7 @@ describe('thang phẩm cấp', () => {
 });
 
 describe('mặc và tháo', () => {
-  it('Sơ phẩm cộng 40% chỉ số chính, Cực phẩm cộng đủ; tháo ra thì về như cũ', () => {
+  it('Hạ phẩm cộng 40% chỉ số chính, Cực phẩm cộng đủ; tháo ra thì về như cũ', () => {
     world();
     const bare = heroStats().atk;
     expect(wear(plain('suong_hoa_kiem', 0))).toBe(true);
@@ -198,7 +198,7 @@ describe('nội tại', () => {
   /** Mặc một món có nội tại p; món kiếm thì vào ô vũ khí */
   const wearPassive = (p: string, g = 3) => wear(plain(gearOf(p), g));
 
-  it('Sơ phẩm, Trung phẩm chưa thức tỉnh; ngoài thế giới không chạy', () => {
+  it('Hạ phẩm, Trung phẩm chưa thức tỉnh; ngoài thế giới không chạy', () => {
     world();
     wearPassive('khai_phong', 1);
     expect(activePassives().size).toBe(0);
@@ -349,7 +349,7 @@ describe('thay chiêu và chiêu trái đại đạo', () => {
     expect(off / on).toBeLessThan(0.9);
   });
 
-  it('phẩm của vũ kỹ: khởi Sơ phẩm, nối và xuất thân Trung phẩm, hợp Thượng phẩm', () => {
+  it('phẩm của vũ kỹ: khởi Hạ phẩm, nối và xuất thân Trung phẩm, hợp Thượng phẩm', () => {
     expect(['kiem_k', 'kiem_linh', 'kiem_h', 'truong_hon'].map(skillGrade)).toEqual([0, 1, 2, 1]);
   });
 });

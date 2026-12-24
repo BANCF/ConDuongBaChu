@@ -100,7 +100,7 @@ describe('thần thông', () => {
     expect(by[1]).toBeGreaterThan(by[0]);
     expect(by[2]).toBeGreaterThan(by[1]);
     expect(by[3]).toBeGreaterThan(by[1]);
-    // Huyền cấp (T36): Sơ phẩm đã hơn Thượng phẩm Hoàng cấp, rồi mạnh dần theo phẩm
+    // Huyền cấp (T36): Hạ phẩm đã hơn Thượng phẩm Hoàng cấp, rồi mạnh dần theo phẩm
     expect(by[4]).toBeGreaterThan(by[2]);
     expect(by[5]).toBeGreaterThan(by[4]);
     expect(by[6]).toBeGreaterThan(by[5]);

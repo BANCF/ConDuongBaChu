@@ -76,9 +76,9 @@ export const BANG_THIEN_QUESTS: Quest[] = [
       {
         t: 'talk',
         npc: 'tieutuyet',
-        chu: 'Tìm Tiểu Tuyết ở phế tích trong Tuyết Nguyên',
+        chu: 'Tìm Tiểu Mai ở phế tích trong Tuyết Nguyên',
         thoai: [
-          ['toi', 'Tiểu Tuyết! Ông em lo đến bạc thêm mấy sợi tóc rồi.'],
+          ['toi', 'Tiểu Mai! Ông em lo đến bạc thêm mấy sợi tóc rồi.'],
           ['tieutuyet', 'Suỵt! {Goi} nói nhỏ thôi. Em thấy Tiểu Bạch rồi, nó ở trong bầy kia kìa.'],
           ['tieutuyet', 'Em gọi mà nó gầm lên với em. Mắt nó đỏ ngầu, không giống nó chút nào.'],
           ['toi', 'Nơi này nguy hiểm. Để {goi} dẹp bớt bầy sói rồi đưa em về.'],
@@ -98,12 +98,12 @@ export const BANG_THIEN_QUESTS: Quest[] = [
     thuong: { exp: 240, coin: 120, dan: { hoi_xuan: 2 } },
     thoai: {
       giao: [
-        ['hanbatung', '{Goi} có thấy con bé Tiểu Tuyết không? Sáng nay giường nó trống không, chỉ còn dấu chân đi về phía đông.'],
+        ['hanbatung', '{Goi} có thấy con bé Tiểu Mai không? Sáng nay giường nó trống không, chỉ còn dấu chân đi về phía đông.'],
         ['hanbatung', 'Nó cứ nhắc con sói con nó nuôi hồi mùa đông năm ngoái. Ta sợ nó ra Tuyết Nguyên tìm.'],
         ['toi', 'Cháu sẽ đi. Đồng tuyết rộng thế, cháu nên tìm ở đâu trước?'],
         ['hanbatung', 'Chỗ phế tích phía bắc đường lớn. Cẩn thận, sói ngoài ấy không gầy như trong thôn đâu.'],
       ],
-      dang: [['hanbatung', 'Có tin gì của Tiểu Tuyết chưa? Ta đứng đây ngóng cổng mãi.']],
+      dang: [['hanbatung', 'Có tin gì của Tiểu Mai chưa? Ta đứng đây ngóng cổng mãi.']],
       tra: [
         ['hanbatung', 'Con bé về rồi, đang ngồi hơ tay trong bếp. Ta mắng nó mà nước mắt cứ chảy.'],
         ['toi', 'Bầy sói lạ lắm ông ạ. Mắt con nào cũng đỏ, như bị ai xua.'],
@@ -113,8 +113,8 @@ export const BANG_THIEN_QUESTS: Quest[] = [
         ],
       ],
     },
-    tom: 'Tiểu Tuyết bỏ ra Tuyết Nguyên tìm con sói nhỏ từng làm bạn với mình.',
-    ket: 'Tiểu Tuyết về nhà bình an. Con sói Tiểu Bạch không còn nhận ra ai.',
+    tom: 'Tiểu Mai bỏ ra Tuyết Nguyên tìm con sói nhỏ từng làm bạn với mình.',
+    ket: 'Tiểu Mai về nhà bình an. Con sói Tiểu Bạch không còn nhận ra ai.',
   },
   {
     id: 'bt4',
@@ -311,7 +311,7 @@ export const BANG_THIEN_QUESTS: Quest[] = [
         chu: 'Tới phế tích phía đông Tuyết Nguyên, tìm con sói trán trắng',
         canh: [
           ['ke', 'Trong khe đá có một con sói nằm cuộn tròn, trán có vệt trắng. Nó nhe răng, rồi lại thôi.'],
-          ['toi', 'Tiểu Tuyết nhờ ta nhắn: em ấy không giận mày.'],
+          ['toi', 'Tiểu Mai nhờ ta nhắn: em ấy không giận mày.'],
           ['ke', 'Con sói nhìn rất lâu. Màu đỏ trong mắt nhạt đi một chút. Nó đẩy ra một viên đá lạnh, ngậm sẵn từ bao giờ.'],
         ],
       },
@@ -330,8 +330,8 @@ export const BANG_THIEN_QUESTS: Quest[] = [
         ['tieutuyet', 'Em biết mà. Nó chỉ ốm thôi. {Goi} giữ viên này đi, em có Tiểu Bạch là đủ rồi.'],
       ],
     },
-    tom: 'Tiểu Tuyết nhờ nhắn một câu với Tiểu Bạch, con sói cũ. Không phải đánh ai cả.',
-    ket: 'Tiểu Bạch vẫn giữ viên đá Tiểu Tuyết cho nó năm ngoái.',
+    tom: 'Tiểu Mai nhờ nhắn một câu với Tiểu Bạch, con sói cũ. Không phải đánh ai cả.',
+    ket: 'Tiểu Bạch vẫn giữ viên đá Tiểu Mai cho nó năm ngoái.',
   },
 ];
 

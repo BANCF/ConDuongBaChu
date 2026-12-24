@@ -17,6 +17,19 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-25, T38 và T35 bước 2 (dữ liệu truyện, 12 khu mới), Claude, Chờ duyệt
+- Đã làm: thầy đưa bản epub và cho chế thêm tùy ý, miễn không phá truyện. Trang **Giang hồ** (phím O): 32 tin đồn theo đúng thứ tự truyện, mỗi kỳ nghe thêm một tin; Hoàng Kim Bảng hai bản; 36 thế lực có "Chuyện về sau". Tranh thế giới vẽ lại theo hướng của truyện, Hiểm Địa Tứ Lục ở giữa, 12 tên đất của truyện. T35 bước 2: 12 khu Trúc Cơ Hậu kỳ và khu hiểm, 28 loài quái, 4 chúa vùng. Sửa chỗ lệch truyện: Hạ phẩm, Hiểm Địa Tứ Lục, Thiên Kim Nhi là cháu họ, Tiểu Mai và Tiểu Ốc (tên cũ trùng nhân vật truyện).
+- File chính: `src/data/giang-ho.ts`, `src/data/the-luc.ts`, `src/core/giang-ho.ts`, `src/ui/trang-giang-ho.ts`, `src/data/the-gioi/ban-do.ts`, `cong-cu/hinh/ve_the_gioi.py`, `cong-cu/hinh/khu_buoc_hai.py`, `src/data/quai-hau-ky.ts`. Tài liệu: docs/45, docs/42.
+- Kiểm: luật 656, quy chuẩn và cơ sở dữ liệu 61, cân bằng 43, đều đạt. Bài hình chạy trên máy này: 11 khu mỗi đại lục, trang Giang hồ bốn cỡ màn, nhiệm vụ, đăng nhập. Cả bộ bài hình chạy trên GitHub.
+- Lỗi cũ tìm ra và đã sửa: người mới bấm T xem Nhiệm vụ **trước khi nhận việc đầu tiên** thì trang văng lỗi (có từ T21); máy chậm bấm liền hai lần trong một khung hình thì nhảy qua một câu thoại.
+- Truyện epub và chữ trích ra để ngoài kho. Trong kho chỉ có dữ kiện kèm số chương, không chép câu.
+- Tự quyết định: tin đồn dừng ở chương 605 (rời Việt Long Tinh); người chơi không có hạng trên Hoàng Kim Bảng; chú gấu ngồi ở sa mạc và đảo thay bằng cừu núi, hạc.
+
+## 2026-12-25, O03 (phần mã) và tên không đè nhau, Claude, Chờ duyệt
+- Đã làm: chân màn mở đầu, báo lỗi, báo có bản mới, xóa tài khoản, trang riêng tư, ảnh WebP, thử lại khi mạng rớt, quy trình phát hành bấm tay, bài hình chạy trên GitHub 10 máy. Tên người, tên quái, tên khu tự dời để không đè chữ.
+- Bài hình chờ theo đồng hồ trong game (`playFor`), vì máy GitHub không có card hình, vẽ vài khung mỗi giây.
+- **Thầy cần làm:** theo `docs/huong-dan/phat-hanh.md` (bật Pages, hai biến, địa chỉ quay về, chạy `0002_xoa_tai_khoan.sql`, đọc trang riêng tư, chọn nhãn tuổi, danh sách mời).
+
 ## 2026-12-24, O02 (nhân vật nằm trên tài khoản), Claude, Chờ duyệt
 - Đã làm: đăng nhập thì ba ô lưu là của tài khoản, đổi máy vẫn còn. Mất mạng thì giữ trên máy rồi tự gửi khi có mạng. Hai máy lệch nhau thì hiện hai bản để chọn, bản còn lại tải về thành file. Nhân vật chơi thử được mời đưa lên, không tự đưa. Đạo hiệu trên tài khoản là duy nhất giữa mọi người chơi.
 - File chính: `src/save/sync.ts` (gửi, giữ, phát hiện lệch), `src/net/characters.ts` (nói chuyện với Supabase), `src/ui/tai-khoan.ts`, `supabase/migrations/0001_nhan_vat.sql` (bảng, danh sách mời, quyền). Tách `src/ui/nap-khu.ts` khỏi `main.ts`.

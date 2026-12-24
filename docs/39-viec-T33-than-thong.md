@@ -79,7 +79,7 @@ Mỗi vũ khí có hai quyển riêng, thêm bốn quyển vũ khí nào cũng d
 | Linh Thuẫn Hộ Thân | Mọi vũ khí | Trung | 10 | 24 | Vỏ linh khí chặn đòn, năm lần đẩy quái ra xa. Vũ khí nào cũng dùng được. |
 | Thiên Cương Chấn Ấn | Mọi vũ khí | Thượng | 10 | 36 | Ấn lớn từ trời nện xuống, choáng gần một giây. Vũ khí nào cũng dùng được. |
 
-Cần thuần thục vũ khí: Sơ phẩm từ Sơ học, Trung phẩm từ Nhập môn, Thượng phẩm từ Tiểu thành (`SACH_TIER`).
+Cần thuần thục vũ khí: Hạ phẩm từ Sơ học, Trung phẩm từ Nhập môn, Thượng phẩm từ Tiểu thành (`SACH_TIER`).
 
 ## 4. Số đo
 
@@ -87,7 +87,7 @@ Cần thuần thục vũ khí: Sơ phẩm từ Sơ học, Trung phẩm từ Nh�
 
 | Thần thông | Sát thương thêm khi cày một bầy |
 | --- | --- |
-| Sơ phẩm | 3% tới 6% (Dẫn Khí, Thiết Cốt không gây sát thương) |
+| Hạ phẩm | 3% tới 6% (Dẫn Khí, Thiết Cốt không gây sát thương) |
 | Trung phẩm | 5% tới 11% (Thanh Mộc chỉ hồi) |
 | Thượng phẩm | 6% tới 15% |
 | Hỗn Nguyên Vô Cực Công | khoảng 20% |
@@ -152,8 +152,8 @@ Mười hai công pháp, mười hai vũ kỹ. Mỗi đại lục giữ riêng b
 | Tinh La Kỳ Bàn | Trượng | Băng Thiên | Trung | 10 | 38 | Bàn cờ hiện dưới đất, quân đen quân trắng rơi thành thế rồi cả bàn cùng nổ. |
 
 - Giá: `GIA_SACH_HUYEN`, 3.000 tới 45.000 linh thạch hạ phẩm theo phẩm; cấp trên nữa nhân 8. Quyển kém nhất vẫn đắt hơn Thượng phẩm Hoàng cấp.
-- Thuần thục cần có: Sơ phẩm Đại thành, Trung và Thượng phẩm Viên mãn (`SACH_TIER`).
-- Số đo: Huyền Sơ phẩm thêm 9% tới 18% sát thương khi cày một bầy, Trung phẩm 12% tới 19%, Thượng phẩm 25% tới 27%. Vũ kỹ Huyền cấp mỗi giây hồi bằng 1,2 tới 1,9 lần trung bình ba chiêu nối sẵn có, không quá 1,6 lần chiêu mạnh nhất.
+- Thuần thục cần có: Hạ phẩm Đại thành, Trung và Thượng phẩm Viên mãn (`SACH_TIER`).
+- Số đo: Huyền Hạ phẩm thêm 9% tới 18% sát thương khi cày một bầy, Trung phẩm 12% tới 19%, Thượng phẩm 25% tới 27%. Vũ kỹ Huyền cấp mỗi giây hồi bằng 1,2 tới 1,9 lần trung bình ba chiêu nối sẵn có, không quá 1,6 lần chiêu mạnh nhất.
 - Bìa sách Huyền cấp màu đêm, vành trăng và sao bạc; trúc giản vũ kỹ Huyền cấp bằng ngọc đêm. Tự vẽ ở `ve_do.py`.
 - Hình và tác dụng ở `src/skills/than-thong-huyen.ts`, `sach-huyen-can.ts`, `sach-huyen-xa.ts`. Tên 12 công pháp, 12 thần thông, 12 vũ kỹ đều Tự đặt.
 - Còn để sau: Huyền cấp Cực phẩm (rơi từ trùm cảnh giới Trúc Cơ), Địa cấp.

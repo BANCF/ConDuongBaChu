@@ -332,7 +332,7 @@ describe('chỉ đường và người trong khu', () => {
     expect(w).toEqual({ zone: 'bt_dong', x: gate.x, y: gate.y });
   });
 
-  it('Tiểu Tuyết rời thôn trong việc Dấu chân nhỏ, về lại khi việc xong', () => {
+  it('Tiểu Mai rời thôn trong việc Dấu chân nhỏ, về lại khi việc xong', () => {
     const kid = () => getZone('bt_thon')!.npcs.find((n) => n.id == 'tieutuyet')!;
     expect(npcHere(kid())).toBe(true);
     prog.nv.done.push('bt1', 'bt2');

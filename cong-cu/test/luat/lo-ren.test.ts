@@ -215,7 +215,7 @@ describe('hành trang trong bản lưu', () => {
     expect(wrong.ok && wrong.value.progress.gear.eq).toEqual({});
   });
 
-  it('bản 5 nâng lên bản hiện tại: vũ khí đang có thành món Sơ phẩm đang mặc, tiến trình khác giữ nguyên', () => {
+  it('bản 5 nâng lên bản hiện tại: vũ khí đang có thành món Hạ phẩm đang mặc, tiến trình khác giữ nguyên', () => {
     const { progress, ...rest } = createNewSave(1000, { ...build, wp: ['kiem', 'cung'] });
     const { coin, gear, mat, books, sets, junk, ...old } = progress;
     void [coin, gear, mat, books, sets, junk];

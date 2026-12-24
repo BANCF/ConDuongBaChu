@@ -158,7 +158,7 @@ describe('Đa Bảo Các', () => {
     expect([prog.mat.tinhThach, prog.items.yeuHon, prog.items.yeuDan]).toEqual([{}, {}, 0]);
   });
 
-  it('bán gộp Sơ phẩm chừa món đã cường hóa, đã khai tương hợp và món đang mặc; mua lại đúng giá đã bán', () => {
+  it('bán gộp Hạ phẩm chừa món đã cường hóa, đã khai tương hợp và món đang mặc; mua lại đúng giá đã bán', () => {
     world();
     prog.gear.eq.wp = plain('kiem_dau', 0);
     for (const i of [plain('han_ngoc_boi', 0), plain('han_ngoc_boi', 0, 1), { ...plain('han_ngoc_boi', 0), el: 'bang' as const }])

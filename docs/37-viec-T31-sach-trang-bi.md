@@ -26,7 +26,7 @@ Một thang dùng chung cho vũ khí, trang bị, công pháp, vũ kỹ: **Hoàn
 
 | Tiểu phẩm | Màu | Sức mạnh so với Cực phẩm | Dòng phụ | Nội tại | Quái rơi | Trùm, rương rơi |
 | --- | --- | --- | --- | --- | --- | --- |
-| Sơ phẩm | Trắng | 40% | 0 | Chưa mở | 60% | 30% |
+| Hạ phẩm | Trắng | 40% | 0 | Chưa mở | 60% | 30% |
 | Trung phẩm | Lục | 60% | 1 | Chưa mở | 28% | 42% |
 | Thượng phẩm | Lam | 80% | 2 | Mở | 10% | 22% |
 | Cực phẩm | Tím | 100% | 3 | Mở | 2% | 6% |
@@ -71,7 +71,7 @@ Trước khi bấm, trang bên phải cho xem chỉ số sau khi rèn. Không c�
 
 - Tô Mặc Thư giữ Tàng Kinh Các ở Tuyết Khê Thôn (Tự đặt).
 - Từ T33 kệ có thêm vũ kỹ và công pháp mới, xem [39](39-viec-T33-than-thong.md); giá theo [38](38-viec-T32-kinh-te.md), không theo số dưới đây.
-- Chép **công pháp**: Sơ phẩm 120, Trung phẩm 360 linh thạch. Bí kíp của trùm và rương bày trên kệ nhưng không bán.
+- Chép **công pháp**: Hạ phẩm 120, Trung phẩm 360 linh thạch. Bí kíp của trùm và rương bày trên kệ nhưng không bán.
 - Chép **sách chiêu trái đại đạo** của vũ khí mình có: 300 linh thạch mỗi quyển. Dùng được khi thuần thục vũ khí tới Tiểu thành. **Chiêu trái đạo chỉ còn 80% sát thương**, ghi rõ trong bảng thuộc tính.
 - Trang Vũ kỹ: hai ô chiêu nối của mỗi vũ khí đổi được giữa các chiêu đã học, bằng bấm hoặc kéo thả. Chiêu hợp và chiêu xuất thân không đổi chỗ.
 
@@ -95,7 +95,7 @@ Bạch Hổ, bot Luyện Khí Viên mãn, chơi bằng bot trong `can-bang`:
 | Đồ | Biết né, thắng | Trung vị | Không né, thắng |
 | --- | --- | --- | --- |
 | Không đồ, 36 trận | 78% | 208 giây | 6% |
-| Đủ bộ Sơ phẩm, 18 trận | 78% | 194 giây | 0% |
+| Đủ bộ Hạ phẩm, 18 trận | 78% | 194 giây | 0% |
 | Đủ bộ Trung phẩm +1, có tương hợp, 18 trận | 83% | 153 giây | 17% |
 | Đủ bộ Thượng phẩm +2, có tương hợp, 18 trận | 89% | 119 giây | 44% |
 

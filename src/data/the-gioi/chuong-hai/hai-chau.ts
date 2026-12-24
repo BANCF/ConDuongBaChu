@@ -142,7 +142,10 @@ export const HAI_CHAU_QUESTS_2: Quest[] = [
           ['aotim', 'Yên thật. Ta quên mất biển ở đây kêu thế nào.'],
           ['toi', 'Các hạ hứa trả lời ta khi ta lên Trúc Cơ.'],
           ['aotim', 'Trận này là một phần tư của một cái cửa. Bốn đại lục, bốn trận. Đủ bốn thì có thứ từ ngoài kia bước vào.'],
-          ['aotim', 'Cả bốn cùng hướng về vùng biển ở giữa, ngay ngoài khơi kia. Có thuyền ra được đó thì {goi} sẽ gặp ta.'],
+          [
+            'aotim',
+            'Cả bốn cùng hướng về Hiểm Địa Tứ Lục, vùng hoang ở phía bắc biển này. Bao giờ có đường vào, {goi} sẽ gặp ta.',
+          ],
         ],
       },
     ],

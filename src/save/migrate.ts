@@ -60,7 +60,7 @@ export const MIGRATORS: Record<number, Migrator> = {
         : data.progress,
     };
   },
-  // Linh thạch, trang bị, thay chiêu từ bản 6 (T31). Nhân vật đã có vũ khí thì vũ khí đó thành món Sơ phẩm đang mặc.
+  // Linh thạch, trang bị, thay chiêu từ bản 6 (T31). Nhân vật đã có vũ khí thì vũ khí đó thành món Hạ phẩm đang mặc.
   5: (data) => {
     const b = isRecord(data.build) ? data.build : {};
     const wp = Array.isArray(b.wp) ? b.wp.filter((w): w is string => typeof w == 'string') : [];

@@ -20,7 +20,7 @@ export const BT_THON: Zone = {
     { id: 'hanbatung', name: 'Hàn Bá Tùng', role: 'Trưởng thôn', x: 608, y: 468 },
     { id: 'thachdainguu', name: 'Thạch Đại Ngưu', role: 'Thợ rèn', x: 800, y: 414 },
     { id: 'bachtocam', name: 'Bạch Tố Cầm', role: 'Thầy thuốc', x: 576, y: 396 },
-    { id: 'tieutuyet', name: 'Tiểu Tuyết', role: 'Cháu gái trưởng thôn', x: 674, y: 488 },
+    { id: 'tieutuyet', name: 'Tiểu Mai', role: 'Cháu gái trưởng thôn', x: 674, y: 488 },
     // giữ Tàng Kinh Các của thôn (T31): chép công pháp, học chiêu trái đạo
     { id: 'tomacthu', name: 'Tô Mặc Thư', role: 'Giữ Tàng Kinh Các', x: 748, y: 326 },
     // mua bán ở Đa Bảo Các (T32)

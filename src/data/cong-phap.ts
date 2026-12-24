@@ -23,13 +23,13 @@ export const ART_STAT_NAME: Record<ArtStat, string> = {
   el: 'Sát thương hệ',
 };
 
-/** Tiểu phẩm từ Hoàng cấp sơ phẩm lên: tên, tầng tối đa, tu vi mỗi tầng (nhân số tầng đang có), màu chữ */
+/** Tiểu phẩm từ Hoàng cấp hạ phẩm lên: tên, tầng tối đa, tu vi mỗi tầng (nhân số tầng đang có), màu chữ */
 export const ART_GRADES = [
-  { n: 'Hoàng cấp sơ phẩm', max: 3, need: 150, c: '#d8d8d0' },
+  { n: 'Hoàng cấp hạ phẩm', max: 3, need: 150, c: '#d8d8d0' },
   { n: 'Hoàng cấp trung phẩm', max: 5, need: 200, c: '#8fdc7a' },
   { n: 'Hoàng cấp thượng phẩm', max: 7, need: 260, c: '#7fb8ff' },
   { n: 'Hoàng cấp cực phẩm', max: 9, need: 330, c: '#c79bff' },
-  { n: 'Huyền cấp sơ phẩm', max: 5, need: 460, c: '#d8d8d0' },
+  { n: 'Huyền cấp hạ phẩm', max: 5, need: 460, c: '#d8d8d0' },
   { n: 'Huyền cấp trung phẩm', max: 7, need: 600, c: '#8fdc7a' },
   { n: 'Huyền cấp thượng phẩm', max: 9, need: 760, c: '#7fb8ff' },
 ] as const;

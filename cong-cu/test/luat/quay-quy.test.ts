@@ -28,7 +28,7 @@ function world(over = {}) {
 afterEach(() => setProgress(defaultProgress()));
 
 describe('quầy vũ khí và trang bị', () => {
-  it('đủ sáu loại vũ khí Sơ phẩm, không bán món thợ rèn tặng, không dòng phụ', () => {
+  it('đủ sáu loại vũ khí Hạ phẩm, không bán món thợ rèn tặng, không dòng phụ', () => {
     const wp = plainStock(true);
     expect(new Set(wp.map((i) => GEAR[i.b].w))).toEqual(new Set(Object.keys(WEAPONS)));
     for (const i of [...wp, ...plainStock(false)]) {

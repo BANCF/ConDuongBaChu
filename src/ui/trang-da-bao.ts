@@ -46,7 +46,7 @@ const SHELVES: [Shelf, string][] = [
 let tab: Tab = 'ban';
 let shelf: Shelf = 'vk';
 /** món đang xem: "tui:3" trang bị trong túi, "hang:tv:nanh.0" hàng xếp chồng, "lai:2" món vừa bán,
- * "so:han_nha_dao" món Sơ phẩm trên quầy, "quy:4" món ở quầy quý, "lenh:" Bí cảnh lệnh */
+ * "so:han_nha_dao" món Hạ phẩm trên quầy, "quy:4" món ở quầy quý, "lenh:" Bí cảnh lệnh */
 let picked = '';
 
 const wareAt = (k: string): Ware | null => (k.startsWith('hang:') ? wareOf(k.slice(5)) : null);
@@ -237,8 +237,8 @@ function right(): string {
         : wareCell(wareAt(k)!, wareAt(k)!.have || '', now == k);
     });
     const foot = {
-      vk: 'Sơ phẩm, lúc nào cũng có',
-      tb: 'Sơ phẩm, lúc nào cũng có',
+      vk: 'Hạ phẩm, lúc nào cũng có',
+      tb: 'Hạ phẩm, lúc nào cũng có',
       quy: `Hạ ${prog.quay.left} yêu thú nữa có hàng mới`,
       dan: 'Số trên ô là số ngươi đang có',
       nl: 'Số trên ô là số ngươi đang có',
@@ -279,7 +279,7 @@ function right(): string {
     `Bán hết tạp vật${junk ? `: ${tien(junk)}` : ''}`,
     junk > 0,
     true,
-  )}${btn('hetso', '', `Bán ${so.length} món Sơ phẩm${soValue ? `: ${tien(soValue)}` : ''}`, so.length > 0)}</div><div class="s-day">${purse()}<span class="s-gian"></span><span>${
+  )}${btn('hetso', '', `Bán ${so.length} món Hạ phẩm${soValue ? `: ${tien(soValue)}` : ''}`, so.length > 0)}</div><div class="s-day">${purse()}<span class="s-gian"></span><span>${
     prog.gear.bag.length
   }/${GEAR_BAG_CAP} món</span></div>`;
 }

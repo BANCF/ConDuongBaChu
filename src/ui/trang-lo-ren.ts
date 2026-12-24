@@ -178,7 +178,7 @@ function salvageBox(): string {
       ['Đang chọn', `${list.length} món`],
       ['Nhận về', `${got} yêu cốt`],
     ],
-  )}<div class="s-day giua"><button type="button" class="s-nut" data-do="chonso">Chọn hết Sơ phẩm</button><button type="button" class="s-nut son" data-do="giai"${
+  )}<div class="s-day giua"><button type="button" class="s-nut" data-do="chonso">Chọn hết Hạ phẩm</button><button type="button" class="s-nut son" data-do="giai"${
     list.length ? '' : ' disabled'
   }>Phân giải</button></div>`;
 }

@@ -146,7 +146,7 @@ export const BANG_THIEN_QUESTS_2: Quest[] = [
           ['aotim', 'Trúc Cơ rồi. Nhanh hơn ta tính ba tháng.'],
           ['toi', 'Trận này là gì?'],
           ['aotim', 'Một phần tư của một cái cửa. Bốn đại lục, bốn trận. Đủ cả bốn thì có thứ từ bên ngoài bước vào.'],
-          ['aotim', '{Goi} phá được một. Bốn trận cùng hướng về vùng biển ở giữa, ta sẽ chờ ở đó.'],
+          ['aotim', '{Goi} phá được một. Bốn trận cùng hướng về Hiểm Địa Tứ Lục, vùng hoang ở giữa bốn đại lục. Ta sẽ chờ ở đó.'],
         ],
       },
     ],
