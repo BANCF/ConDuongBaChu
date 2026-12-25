@@ -201,7 +201,7 @@ export function ganNhanVatThu(h: ThuHooks) {
       const p = game?.p;
       if (p) {
         p.hp = p.max;
-        p.mp = 100;
+        p.mp = p.mpMax;
         p.cd = {};
         p.potions = potionCap();
       }
