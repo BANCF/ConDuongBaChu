@@ -18,6 +18,7 @@ import { TRAI_DAO_MUL, type GearStat } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
 import type { RegionId, WeaponId } from '../types';
 import type { BookPage } from './sach';
+import { chanDung } from './chan-dung';
 import {
   art,
   artCover,
@@ -54,7 +55,7 @@ const coverOf = (i: ShopItem) => (i.type == 'art' ? artCover(i.id) : skillCover(
 function left(): string {
   const i = cur();
   const me = keeperOf('sach');
-  const say = `<div class="s-loi"><span>${art(me.art, 3)}</span><p><b>${esc(me.name)}</b> <small>${esc(me.role)}</small><br>“Quyển nào cũng có thần thông riêng, vận vào là thấy. Chọn quyển hợp linh căn mà học, đừng tham.”</p></div>`;
+  const say = `<div class="s-loi"><span>${chanDung(me.id, me.art, 3)}</span><p><b>${esc(me.name)}</b> <small>${esc(me.role)}</small><br>“Quyển nào cũng có thần thông riêng, vận vào là thấy. Chọn quyển hợp linh căn mà học, đừng tham.”</p></div>`;
   if (!i) {
     return `${say}<p class="s-trong">${build.wp.length ? 'Kệ này không còn gì để học.' : 'Có vũ khí rồi hãy quay lại xem sách chiêu.'}</p>`;
   }

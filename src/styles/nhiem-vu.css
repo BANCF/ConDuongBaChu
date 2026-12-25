@@ -55,6 +55,16 @@
   margin-top: 8px;
   max-width: none;
 }
+/* chân dung nhân vật có tên (T50): một khung 52 x 54 trong tấm 11 cột, phóng --k lần */
+.mat-nguoi {
+  --k: 2;
+  display: block;
+  width: calc(52px * var(--k));
+  height: calc(54px * var(--k));
+  background: var(--chan-dung) calc(var(--x) * -52px * var(--k)) calc(var(--y) * -54px * var(--k)) / calc(572px * var(--k)) auto
+    no-repeat;
+  image-rendering: pixelated;
+}
 #thoaiNoi {
   min-height: 108px;
   display: flex;

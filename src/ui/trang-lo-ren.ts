@@ -27,6 +27,7 @@ import { keeperOf } from '../core/vai-tro';
 import { GEAR_SLOTS, REN, TINH_THACH, YEU_COT, type GearSlot } from '../data/trang-bi';
 import type { ElementId } from '../types';
 import type { BookPage } from './sach';
+import { chanDung } from './chan-dung';
 import { art, cell, esc, gearTip, rowsHtml, tien, vnd } from './sach-mon';
 import { bagCell, bagTip, purse, wornTip } from './trang-nhan-vat';
 
@@ -190,7 +191,7 @@ function left(): string {
     ([id, n]) =>
       `<button type="button" data-do="viec" data-arg="${id}" class="${job == id ? 'on' : ''}" aria-pressed="${job == id}">${n}</button>`,
   ).join('')}</div>`;
-  const say = `<div class="s-loi"><span>${art(me.art, 3)}</span><p><b>${esc(me.name)}</b> <small>${esc(me.role)}</small><br>“Mang yêu cốt tới đây, lửa lò của ta còn đỏ. Đồ tốt là đồ chịu được nhiều nhát búa.”</p></div>`;
+  const say = `<div class="s-loi"><span>${chanDung(me.id, me.art, 3)}</span><p><b>${esc(me.name)}</b> <small>${esc(me.role)}</small><br>“Mang yêu cốt tới đây, lửa lò của ta còn đỏ. Đồ tốt là đồ chịu được nhiều nhát búa.”</p></div>`;
   const body =
     job == 'luyen'
       ? refineBox()

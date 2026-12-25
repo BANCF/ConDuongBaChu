@@ -165,6 +165,12 @@ export async function loadAssets(onPart: (part: number) => void = () => undefine
     bytes('hinh/than/than.json').then((b) => Object.assign(BODY_SHEET, JSON.parse(new TextDecoder().decode(b)))),
     ...['do', ...Object.keys(BODIES)].map((b) => image(`hinh/than/${b}.png`).then((i) => (IMAGES['than/' + b] = i))),
   ];
+  // thiếu tấm chân dung thì khung thoại dùng hình đứng như cũ (T50)
+  jobs.push(
+    image('hinh/chan-dung.webp')
+      .then((i) => (IMAGES.chanDung = i))
+      .catch(() => undefined),
+  );
   for (const r of REGION_IDS) {
     jobs.push(image(`nen/${r}.webp`).then((i) => (IMAGES[r] = i)));
     jobs.push(bytes(`nen/${r}.nuoc.bin`).then((b) => (WATER_MASK[r] = new Uint8Array(b))));

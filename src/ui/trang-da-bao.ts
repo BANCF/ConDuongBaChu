@@ -25,7 +25,8 @@ import { gearDef, gearLabel, gearScore, slotsFor } from '../core/trang-bi';
 import { keeperOf } from '../core/vai-tro';
 import { GEAR_BAG_CAP } from '../data/trang-bi';
 import type { BookPage } from './sach';
-import { art, cell, esc, gearRows, gearTip, thingTip, tien, vnd } from './sach-mon';
+import { chanDung } from './chan-dung';
+import { cell, esc, gearRows, gearTip, thingTip, tien, vnd } from './sach-mon';
 import { bagCell, bagTip, purse } from './trang-nhan-vat';
 
 type Tab = 'ban' | 'mua' | 'lai';
@@ -205,7 +206,7 @@ function left(): string {
         id == 'lai' && sold.length ? ` (${sold.length})` : ''
       }</button>`,
   ).join('')}</div>`;
-  const say = `<div class="s-loi"><span>${art(me.art, 3)}</span><p><b>${esc(me.name)}</b> <small>${esc(me.role)}</small><br>“${SAY[tab == 'mua' ? shelf : 'ban']}”</p></div>`;
+  const say = `<div class="s-loi"><span>${chanDung(me.id, me.art, 3)}</span><p><b>${esc(me.name)}</b> <small>${esc(me.role)}</small><br>“${SAY[tab == 'mua' ? shelf : 'ban']}”</p></div>`;
   return `${say}${tabs}<div class="s-cuon s-than" data-cuon="dabao">${tab == 'ban' ? sellBox(k) : tab == 'mua' ? buyBox(k) : backBox(k)}</div>`;
 }
 

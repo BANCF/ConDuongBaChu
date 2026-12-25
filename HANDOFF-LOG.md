@@ -17,6 +17,13 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-25, T50 (Chân dung cho mọi nhân vật có tên), Claude, Chờ duyệt
+- Đã làm: 65 người trong `data/the-gioi/nguoi.ts` và người đoàn buôn, mỗi người một khuôn mặt riêng, áo mũ tóc đi theo hình đứng ngoài bản đồ. Hiện ở khung thoại, Đa Bảo Các, Tàng Kinh Các, lò rèn, trang Nhiệm vụ. Chi tiết ở `docs/56`.
+- Hình do `cong-cu/hinh/ve_chan_dung.py` vẽ bằng thuật toán (một dòng mô tả cho mỗi người), xuất `public/assets/hinh/chan-dung.webp` 24 KB và `src/data/chan-dung.ts`. Tấm tải hỏng thì dùng hình đứng như cũ.
+- Ba người ở Vân Hải Độ đổi hình đứng cho đúng lời thoại: Cát Bà Bà, Hà Tiểu Vân, Tống Tri Vân. Mã người không đổi, bản lưu không đổi.
+- Lỗi bắt được lúc mở ảnh xem: khung mặt trống trơn mà bài hình vẫn xanh. Đường dẫn hình nằm trong biến CSS bị tính theo thư mục của file CSS. Đã dùng đường dẫn đầy đủ, và `hinh/chan-dung` giờ tải thật tấm hình CSS đang trỏ tới, không chỉ so tên file.
+- Kiểm: `kiem-tra` 1013/1013. Bài hình `chan-dung`, `nhiem-vu`, `lo-ren`, `tu-luyen`, `trai-nghiem`, `phu-chau`, `thay-nhau` 58/58, `ban-do` hai cỡ điện thoại 2/2; sau khi sửa lỗi trên `chan-dung` 4/4, đã mở ảnh xem.
+
 ## 2026-12-25, O07A (Thấy nhau trong khu), Claude, Chờ duyệt
 - Đã làm: đứng cùng khu thì thấy người chơi khác, đúng dáng, đồ mặc, vũ khí; thấy họ đi, lướt, đánh, tung chiêu đủ hiệu ứng, thiền, bay theo cột gió. Phím R hoặc nút Nói để chọn một trong tám câu có sẵn (không có ô gõ chữ). Bấm vào người thì hiện thẻ, có nút "Ẩn người này". Cài đặt, thẻ "Hình, tiếng": Người chơi khác Đủ, Gọn, Tắt. Chi tiết ở `docs/55`.
 - **Chưa có:** đánh chung một con quái, tổ đội. Mỗi người vẫn đánh bầy của máy mình.

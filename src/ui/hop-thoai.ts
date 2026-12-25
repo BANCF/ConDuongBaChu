@@ -7,8 +7,9 @@ import { build, game } from '../core/state';
 import { fillText, lastLine, speakerArt, speakerName, talkChoose, talkNext, talkSkip } from '../core/thoai';
 import type { Cau } from '../types';
 import { closeBigMap, isBigMapOpen } from './ban-do';
+import { chanDung } from './chan-dung';
 import { closeBook, isBookOpen } from './sach';
-import { art, esc } from './sach-mon';
+import { esc } from './sach-mon';
 import { installBookArt } from './sach-ve';
 import { closeSignpost, isSignpostOpen } from './signpost';
 import { isKiepOpen } from './thien-kiep';
@@ -29,10 +30,7 @@ let shown = -1;
 
 const typed = () => shown >= full.length;
 
-function face(who: string): string {
-  const f = who == 'toi' ? 'h/0/0/0' : speakerArt(who);
-  return f ? art(f, 4) : '';
-}
+const face = (who: string): string => chanDung(who, who == 'toi' ? 'h/0/0/0' : speakerArt(who), 4);
 
 /** Dựng khung cho câu mới. Chữ chưa tới lượt vẫn nằm sẵn trong khung, chỉ trong suốt, nên khung không nhảy. */
 function drawLine() {

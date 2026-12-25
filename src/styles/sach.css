@@ -997,6 +997,13 @@
   max-height: 104px;
   overflow: hidden;
 }
+.s-loi .mat-nguoi {
+  height: 104px;
+  background-color: #57402f;
+  box-shadow:
+    inset 0 0 0 2px #a87b42,
+    inset 0 0 0 4px #1a1216;
+}
 .s-loi b {
   font-size: 17px;
   color: var(--son-dam);
@@ -1458,6 +1465,10 @@
   .s-loi img {
     height: 54px;
     width: auto;
+  }
+  .s-loi .mat-nguoi {
+    --k: 1;
+    height: 54px;
   }
   .s-loi p {
     font-size: 13px;

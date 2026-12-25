@@ -30,7 +30,8 @@ import { NPCS } from '../data/the-gioi/nguoi';
 import { TINH_THACH, YEU_COT } from '../data/trang-bi';
 import type { ElementId, Quest } from '../types';
 import { closeBook, type BookPage } from './sach';
-import { art, bar, esc, tien } from './sach-mon';
+import { chanDung } from './chan-dung';
+import { bar, esc, tien } from './sach-mon';
 
 let picked = '';
 
@@ -124,7 +125,7 @@ function right(): string {
     })
     .join('');
   const say = who
-    ? `<div class="s-loi"><span>${art(who.art, 3)}</span><p><b>${esc(who.name)}</b> <small>${esc(who.role)}</small><br>${esc(q.tom)}</p></div>`
+    ? `<div class="s-loi"><span>${chanDung(who.id, who.art, 3)}</span><p><b>${esc(who.name)}</b> <small>${esc(who.role)}</small><br>${esc(q.tom)}</p></div>`
     : `<p class="v-tom">${esc(q.tom)}</p>`;
   const tra =
     back && (act || (!over && back != who))
