@@ -52,6 +52,8 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T50 | Chân dung riêng cho 65 nhân vật có tên, hiện ở khung thoại, cửa hàng, trang Nhiệm vụ (Claude tự đề ra 25/12/2026) | T07, T49 | [56](56-viec-T50-chan-dung.md) | Chờ duyệt |
 | T51 | Làm lại hình yêu tộc lúc hóa hình và chiêu yêu thân: năm yêu thú dựng khối đủ ba hướng, hư ảnh có khối, vệt vuốt sắc (thầy giao 25/12/2026) | T19, T48 | [57](57-viec-T51-yeu-hinh.md) | Chờ duyệt |
 | T52 | Màn chơi ít chữ: nút, chiêu, trạng thái, thời tiết chỉ có hình, không khung ô, rê chuột mới hiện tên và phím; nhiệm vụ một dòng, chỉ dẫn tự thu gọn (thầy giao 25/12/2026) | T30, T50 | [59](59-viec-T52-it-chu.md) | Chờ duyệt |
+| T53 | Trả lại khung cho ô chiêu. Thầy giao 25/12/2026: "khung viền của các kĩ năng k được bỏ". Thanh chiêu trên máy tính và điện thoại có khung như trước T52, hàng nút góc trên vẫn chỉ có hình | T52 | chưa viết gói | Chưa làm |
+| T54 | Thua là thua: bỏ quen đòn. Thầy giao 25/12/2026: "k được làm quái yếu đi, thua là thua". Trùm giữ nguyên sinh lực và công dù người chơi gục bao nhiêu lần. Bỏ luôn quen sét của Thiên Kiếp vì cùng kiểu | T44 | chưa viết gói | Chưa làm |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |
@@ -75,6 +77,7 @@ Xong khi 10 người thử kín cùng ở trong một thế giới cả buổi k
 | Mã | Việc | Cần xong trước | Gói việc | Trạng thái |
 | --- | --- | --- | --- | --- |
 | O07A | Thấy nhau trong khu: người chơi khác hiện ra, đi, đánh, tung chiêu có hiệu ứng, tám câu nói có sẵn, thẻ xem người. Đi qua kênh Realtime của Supabase nên chưa cần máy chủ riêng (Claude tách ra làm trước 25/12/2026) | O02 | [55](55-viec-O07A-thay-nhau.md) | Chờ duyệt |
+| O07B | Tổ đội tối đa bốn người: mời nhau, cùng hạ một con thú và chia phần, cứu nhau dậy, thấy mặt và sinh lực đồng đội (Claude tách ra làm trước 25/12/2026) | O07A | [58](58-viec-O07B-to-doi.md) | Đang làm |
 | O04 | Nhiều nhân vật trong một khu, sửa bên trong lõi | O03 | [17](17-viec-O04-nhieu-nhan-vat.md) | Chưa làm |
 | O05 | Luật đánh chung, tổ đội | O04 | [18](18-viec-O05-luat-danh-chung.md), viết lại | Chưa làm |
 | O06 | Máy chủ thế giới, mỗi khu một phòng | O05 | [19](19-viec-O06-may-chu-tran.md), viết lại | Chưa làm |
