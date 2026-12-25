@@ -126,17 +126,11 @@ body.touch #game:has(#thapThe:not([hidden])) #news {
 }
 @media (orientation: portrait) and (max-width: 600px) {
   body.touch #game:has(#thapThe:not([hidden])) #news {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 366px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 374px);
   }
   /* dòng chỉ dẫn nằm trên dòng trạng thái */
   #game:has(#thapThe:not([hidden])) #secretBar {
     top: calc(env(safe-area-inset-top, 0px) + 284px);
-  }
-}
-/* tên tầng hiện dưới dòng trạng thái, không nấp sau nó */
-@media (min-width: 1001px) {
-  #game:has(#secretBar:not([hidden])) #mid {
-    top: calc(env(safe-area-inset-top, 0px) + 106px);
   }
 }
 

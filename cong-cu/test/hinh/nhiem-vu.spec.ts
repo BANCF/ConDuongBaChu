@@ -1,6 +1,9 @@
 // Nhiệm vụ và nói chuyện trên màn hình (T07, T08): nhận, làm, trả bằng phím, chuột và cảm ứng; bố cục hộp thoại và trang Nhiệm vụ.
 import { expect, test, type Page } from '@playwright/test';
+import { ZONES } from '../../../src/data/the-gioi/dai-luc';
 import { GOOD_LAYOUT, SCREENS, bookLayout, fullSave, openWorld, playFor, SLOW } from './chung';
+
+const TEN_KHU_DAI = Object.values(ZONES).reduce((a, b) => (b.name.length > a.name.length ? b : a)).name;
 
 const HOME: Record<string, string> = { tuyet: 'bt_thon', truc: 'un_trai', viem: 'hs_tran', dao: 'hc_thon' };
 
@@ -247,6 +250,69 @@ for (const s of SCREENS) {
         }).length;
       });
       expect(title, 'tên khu đè dòng theo dõi hoặc hàng nút').toBe(0);
+      // đo lại với phông rộng và tên khu dài nhất trong game, kèm kiểm tra khi có #boss hoặc #secretBar
+      const wideFont = await page.addStyleTag({
+        content: '#mid, #bars, #minimap { font-family: Verdana, "DejaVu Sans", sans-serif !important; }',
+      });
+      await page.evaluate((ten) => {
+        (window as any).T.game.zoneBanner = { name: ten, sub: 'Luyện Khí', t: 10 };
+      }, TEN_KHU_DAI);
+      await playFor(page, 260);
+      const midClashes = (mode: '' | 'boss' | 'secret' = '') =>
+        page.evaluate((m) => {
+          const boss = document.querySelector<HTMLElement>('#boss')!;
+          const sb = document.querySelector<HTMLElement>('#secretBar')!;
+          const oldBoss = boss.hidden;
+          const oldSb = sb.hidden;
+          if (m == 'boss') {
+            boss.hidden = false;
+            boss.querySelector('b')!.textContent = 'Hàn Uyên Bạch Hổ';
+          }
+          if (m == 'secret') {
+            sb.hidden = false;
+            sb.textContent = 'Vấn Tâm Tháp · Tầng 10 / 30 · 01:45';
+          }
+          try {
+            const walk = document.createTreeWalker(document.querySelector('#mid')!, NodeFilter.SHOW_TEXT);
+            const text: DOMRect[] = [];
+            while (walk.nextNode()) {
+              const r = document.createRange();
+              r.selectNodeContents(walk.currentNode);
+              text.push(...r.getClientRects());
+            }
+            const sel =
+              '#viec > div, #top button, #minimapBox, #bMap, #hp, #mp, #xp, #bWho' +
+              (m == 'boss' ? ', #boss' : m == 'secret' ? ', #secretBar' : '');
+            const bad: string[] = [];
+            for (const t of text) {
+              if (t.width && (t.left < -1 || t.right > innerWidth + 1)) bad.push('tràn ngang');
+            }
+            for (const e of document.querySelectorAll(sel)) {
+              const b = e.getBoundingClientRect();
+              if (
+                b.width &&
+                getComputedStyle(e).visibility != 'hidden' &&
+                text.some(
+                  (t) =>
+                    t.width &&
+                    Math.min(t.right, b.right) - Math.max(t.left, b.left) > 2 &&
+                    Math.min(t.bottom, b.bottom) - Math.max(t.top, b.top) > 2,
+                )
+              ) {
+                bad.push(e.id || e.className);
+              }
+            }
+            return bad;
+          } finally {
+            boss.hidden = oldBoss;
+            sb.hidden = oldSb;
+          }
+        }, mode);
+      expect(await midClashes(), 'tên khu dài phông rộng bị đè hoặc tràn').toEqual([]);
+      expect(await midClashes('boss'), 'tên khu đè thanh máu trùm').toEqual([]);
+      expect(await midClashes('secret'), 'tên khu đè dòng bí cảnh').toEqual([]);
+      await wideFont.evaluate((e) => (e as Element).remove());
+      await playFor(page, 100);
       await page.screenshot({ path: info.outputPath('0-hud.png') });
 
       if (s.touch) await page.evaluate(() => (window as any).T.openBook('viec'));
@@ -265,6 +331,58 @@ for (const s of SCREENS) {
       await follow.click();
       await expect(follow).toHaveText('Theo dõi');
       expect((await nv(page)).theo).toEqual(['btp2', 'ht1']);
+      expect(errors).toEqual([]);
+    });
+
+    test('bảng tin ba dòng dài không đè ô chiêu, cần điều khiển, dòng việc, thanh sinh lực', async ({ page }, info) => {
+      const save = fullSave({
+        build: { reg: 'tuyet', org: 'tien', path: ['linh', 'the', 'hon'], root: ['hoa', 'bang', 'loi'], wp: ['kiem', 'truong'] },
+      });
+      const errors = await openWorld(page, save);
+      await page.evaluate(() => {
+        const T = (window as any).T;
+        Object.assign(T.prog.nv, {
+          active: { bt4: [4, 8], btp2: [2], ht1: [3] },
+          done: ['bt1', 'bt2', 'bt3'],
+          theo: ['bt4', 'btp2', 'ht1'],
+          diem: 2,
+        });
+        T.emit('quest');
+      });
+      if (s.touch) await page.touchscreen.tap(s.width / 2, s.height * 0.4);
+      const pushThree = () =>
+        page.evaluate(() => {
+          const T = (window as any).T;
+          T.pushNews('Linh Mạch Hiện ở Hàn Uyên Tuyết Nguyên: linh khí tràn ra, còn 4 phút', '#ffd98a');
+          T.pushNews('Thiên Kiếp đánh bật: mất 420 tu vi, lần sau ngưng tụ 85%', '#ff9a8a');
+          T.pushNews('Xong việc: Nhặt hàn tinh trên tuyết nguyên. Về gặp Hàn Bá Tùng', '#9fe58a');
+        });
+      await pushThree();
+      await playFor(page, 280);
+      await expect(page.locator('#news p')).toHaveCount(3);
+      const newsBad = () =>
+        page.evaluate(() => {
+          const box = document.querySelector<HTMLElement>('#news')!;
+          const r = box.getBoundingClientRect();
+          const out: string[] = [];
+          if (!r.width || !r.height) return ['bảng tin ẩn'];
+          if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)
+            out.push('bảng tin ra ngoài màn');
+          const sel = '.sk, .sk .ic, #stick, #viec > div, #hp, #mp, #xp, #bWho, #top button, #minimapBox, #bMap';
+          for (const e of document.querySelectorAll(sel)) {
+            const q = e.getBoundingClientRect();
+            if (!q.width || !q.height || getComputedStyle(e).visibility == 'hidden') continue;
+            const w = Math.min(r.right, q.right) - Math.max(r.left, q.left);
+            const h = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top);
+            if (w > 1 && h > 1) out.push(`đè ${e.id || e.className}`);
+          }
+          return out;
+        });
+      expect(await newsBad(), 'bảng tin phông game').toEqual([]);
+      await page.screenshot({ path: info.outputPath('news-3-dong.png') });
+      await page.addStyleTag({ content: '#news, #bars { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
+      await playFor(page, 260);
+      expect(await newsBad(), 'bảng tin phông rộng').toEqual([]);
       expect(errors).toEqual([]);
     });
   });

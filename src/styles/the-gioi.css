@@ -109,8 +109,11 @@
   justify-items: center;
   text-align: center;
 }
-/* tranh nhỏ (điện thoại dọc): sáu tên nằm sát nhau, cất dòng nhỏ; nơi đang đứng thì tô vàng và có dấu ▾ */
-@container (max-width: 520px) {
+/* tranh nhỏ (điện thoại dọc hoặc ngang thấp): sáu tên nằm sát nhau, cất dòng nhỏ; nơi đang đứng thì tô vàng và có dấu ▾ */
+@container (max-width: 520px) or (max-height: 360px) {
+  .tg-ten {
+    font-size: 16px;
+  }
   .tg-ten em {
     display: none;
   }
@@ -149,7 +152,7 @@
   content: '◆ ';
   color: #ff9a6e;
 }
-@container (max-width: 640px) {
+@container (max-width: 640px) or (max-height: 392px) {
   .tg-dat {
     display: none;
   }
@@ -311,7 +314,7 @@
   filter: brightness(1.2);
 }
 /* tranh nhỏ thì chỉ hiện tên khu đang chọn cho khỏi chồng chữ; khu đang đứng đã có mũi tên vàng */
-@container (max-width: 760px) {
+@container (max-width: 760px) or (max-height: 465px) {
   .tg-khu:not(.chon) span {
     display: none;
   }

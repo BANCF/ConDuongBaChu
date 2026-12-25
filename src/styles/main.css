@@ -1412,42 +1412,38 @@ h3 {
   width: 66px;
   height: 66px;
   margin: 0 auto;
+  overflow: hidden;
 }
 .ic img {
   width: 100%;
   height: 100%;
-  image-rendering: auto;
 }
-/* nhịp đòn thường: chấm tròn dưới chân hình */
+/* nhịp đòn thường: chấm vuông nằm trong khung, sát mép dưới */
 .ic u {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -3px;
+  bottom: 13%;
   display: flex;
-  gap: 4px;
+  gap: 3px;
   justify-content: center;
 }
 .ic u i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #d8cbb0;
-  box-shadow: 0 0 0 1.5px #140f1e;
-  opacity: 0.65;
+  width: 7px;
+  height: 7px;
+  background: #140f1e;
+  box-shadow: inset 0 0 0 1px #d9a85a;
 }
 .ic u i.on {
-  background: #ffe07a;
-  opacity: 1;
+  background: #ffe6a0;
 }
-/* đang hồi: bóng tối cắt đúng theo hình của chiêu */
+/* đang hồi: bóng tối phủ lòng ô (chừa viền khung) rồi rút dần */
 .ic s {
   position: absolute;
-  inset: 0;
-  background: #0b0812d9;
-  -webkit-mask: var(--hinh) center / 100% 100% no-repeat;
-  mask: var(--hinh) center / 100% 100% no-repeat;
-  clip-path: inset(100% 0 0);
+  inset: 11%;
+  background: #0b0812cc;
+  transform-origin: 0 100%;
+  transform: scaleY(0);
 }
 .ic q {
   position: absolute;
@@ -1462,31 +1458,36 @@ h3 {
     0 0 4px #000,
     0 2px 0 #000;
 }
-/* số bình còn lại nằm góc dưới, không đè giữa hình */
+/* số bình còn lại nằm góc dưới trong khung, không đè giữa hình */
 .dem .ic q {
+  inset: 12%;
   place-items: end;
   font-size: 15px;
-}
-.sk:hover .ic img {
-  filter: brightness(1.18);
-}
-.sk kbd,
-.dem .ic q {
   text-shadow:
     0 0 2px #000,
     0 0 2px #000,
     0 0 3px #000,
     0 1px 3px #000;
 }
+.sk:not(.no):not(.lock):hover .ic {
+  filter: drop-shadow(0 0 4px #ffd36a88);
+}
+.sk:hover .ic img {
+  filter: brightness(1.18);
+}
 .sk kbd {
   z-index: 1;
   position: absolute;
-  left: 4px;
-  top: -4px;
+  left: 0;
+  top: -6px;
   font:
-    800 14px/18px 'Be Vietnam Pro',
+    800 13px/18px 'Be Vietnam Pro',
     sans-serif;
-  color: #ffe9b8;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0 4px;
+  box-shadow: 0 0 0 1px var(--ink);
+  text-shadow: none;
 }
 .sk.no .ic img {
   filter: saturate(0.2) brightness(0.6);
@@ -1618,8 +1619,24 @@ dialog pre {
     gap: 4px;
   }
   #mid {
-    top: calc(env(safe-area-inset-top, 0px) + 120px);
     font-size: 18px;
+  }
+}
+/* tên khu dưới hàng nút, nhường chỗ cho thanh máu trùm và dòng bí cảnh (máy tính không đổi) */
+@media (min-width: 1001px) {
+  #mid {
+    top: calc(env(safe-area-inset-top, 0px) + 62px);
+  }
+  #game:has(#secretBar:not([hidden])) #mid {
+    top: calc(env(safe-area-inset-top, 0px) + 106px);
+  }
+  #game:has(#boss:not([hidden])) #mid {
+    top: calc(env(safe-area-inset-top, 0px) + 122px);
+  }
+}
+@media (max-width: 1000px) {
+  #mid {
+    top: calc(env(safe-area-inset-top, 0px) + 120px);
   }
 }
 @media (max-width: 760px) {
@@ -1742,10 +1759,6 @@ dialog pre {
   }
   #signBox {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
-  }
-  #mid {
-    top: calc(env(safe-area-inset-top, 0px) + 12px);
-    font-size: 17px;
   }
   .touch #bTalk {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
@@ -1956,6 +1969,20 @@ dialog pre {
 }
 /* Điện thoại ngang */
 @media (max-height: 560px) and (orientation: landscape) {
+  /* tên khu nằm dưới hàng nút, gọn trong khoảng trống giữa cột trái và bản đồ nhỏ */
+  #mid {
+    left: calc(env(safe-area-inset-left, 0px) + 290px);
+    right: calc(env(safe-area-inset-right, 0px) + 288px);
+    top: calc(env(safe-area-inset-top, 0px) + 62px);
+    font-size: 17px;
+    line-height: 1.25;
+  }
+  #game:has(#secretBar:not([hidden])) #mid {
+    top: calc(env(safe-area-inset-top, 0px) + 102px);
+  }
+  #game:has(#boss:not([hidden])) #mid {
+    top: calc(env(safe-area-inset-top, 0px) + 138px);
+  }
   #ov > div {
     padding: 12px 18px;
   }
@@ -1986,6 +2013,21 @@ dialog pre {
 }
 /* Điện thoại dọc: gập hàng nút vào một nút, bấm thì xổ xuống thành cột có chữ */
 @media (max-width: 600px) and (orientation: portrait) {
+  #mid {
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    top: max(calc(env(safe-area-inset-top, 0px) + 162px), var(--duoi, 0px));
+    line-height: 1.25;
+  }
+  #game:has(#boss:not([hidden])) #mid {
+    top: max(calc(env(safe-area-inset-top, 0px) + 190px), var(--duoi, 0px));
+  }
+  #game:has(#secretBar:not([hidden])) #mid {
+    top: max(calc(env(safe-area-inset-top, 0px) + 296px), var(--duoi, 0px));
+  }
+  #game:has(#thapThe:not([hidden])) #mid {
+    top: max(calc(env(safe-area-inset-top, 0px) + 334px), var(--duoi, 0px));
+  }
   #bMenu {
     display: inline-flex !important;
   }
@@ -2173,7 +2215,7 @@ dialog pre {
 }
 #news {
   left: max(14px, env(safe-area-inset-left, 0px));
-  top: calc(env(safe-area-inset-top, 0px) + 250px);
+  top: max(calc(env(safe-area-inset-top, 0px) + 250px), var(--duoi, 0px));
   width: min(300px, 46vw);
   pointer-events: none;
   z-index: 4;
@@ -2191,13 +2233,33 @@ dialog pre {
 .touch #news {
   top: auto;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(320px, 40vw);
+  left: calc(46% + 8px);
+  right: calc(env(safe-area-inset-right, 0px) + 258px);
+  width: auto;
   text-align: center;
 }
 .touch #news p {
   background: #140f1ec0;
+}
+@media (max-width: 780px) and (orientation: landscape) {
+  .touch #news {
+    left: calc(env(safe-area-inset-left, 0px) + 230px);
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .touch #news {
+    left: calc(46% + 8px);
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 276px);
+    text-align: left;
+  }
+  .touch #news p {
+    padding: 2px 6px;
+    line-height: 1.25;
+  }
+  .touch #game:has(#bTalk:not([hidden])) #news {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 318px);
+  }
 }
 #lowHp {
   position: absolute;
@@ -2211,7 +2273,7 @@ dialog pre {
 }
 .ic .lk {
   position: absolute;
-  inset: auto 0 6px;
+  inset: auto 0 12%;
   font-size: 13px;
   font-weight: 800;
   line-height: 18px;
@@ -2222,17 +2284,21 @@ dialog pre {
     0 0 3px #000,
     0 0 4px #000;
 }
-.sk.new .ic img {
-  filter: drop-shadow(0 0 2px #ffe6a0) drop-shadow(0 0 7px #ffd36a);
+.sk.new .ic {
+  box-shadow:
+    0 0 0 2px #ffe6a0,
+    0 0 14px #ffd36a;
   animation: skNew 0.6s ease-in-out infinite alternate;
 }
 @keyframes skNew {
   to {
-    filter: brightness(1.25) drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px #ffd36a);
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 22px #ffd36a;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sk.new .ic img {
+  .sk.new .ic {
     animation: none;
   }
 }
