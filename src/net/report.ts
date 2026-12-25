@@ -47,6 +47,22 @@ export function noteError(e: unknown, now = new Date()) {
 
 export const clearErrors = () => lines.splice(0);
 
+let lanBao = -9999;
+/** Chạy một nhịp của game. Hỏng thì vẫn báo lỗi như thường (mỗi giây một lần) nhưng vòng lặp chạy tiếp, người chơi không bị đứng hình */
+export function chayAn(f: () => void): void {
+  try {
+    f();
+  } catch (e) {
+    const luc = performance.now();
+    if (luc - lanBao > 1000) {
+      lanBao = luc;
+      setTimeout(() => {
+        throw e;
+      });
+    }
+  }
+}
+
 export interface ReportInfo {
   ban: string;
   agent: string;

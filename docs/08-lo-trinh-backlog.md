@@ -67,6 +67,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T66 | Màn chơi nét thật: vẽ đúng từng điểm màn hình, làm nét mọi hình bằng card đồ họa, nhân vật và cánh vẽ tay, cầm đúng vũ khí đang đeo, tùy chọn Nét hoặc Nhẹ (thầy giao 26/12/2026) | T64, T65 | [72](72-viec-T66-net-that.md) | Chờ duyệt |
 | T67 | Không khí cảnh vật: nước gợn, sương, bóng mây, tia nắng, tuyết, lá, tàn lửa, đèn lồng, khói bếp, cổng khu và đồ rơi phát sáng (Claude giao 26/12/2026 theo hướng đại tu đồ họa của thầy; Anti làm, Claude kiểm) | T64, T66 | [73](73-viec-T67-khong-khi-canh.md) | Chờ duyệt |
 | T68 | Mặt đất có chất: cỏ, tuyết, cát, đá có vân; vào khu và mở game lần đầu không khựng (Claude làm 26/12/2026 theo hướng đại tu đồ họa của thầy) | T66, T67 | [74](74-viec-T68-mat-dat-co-chat.md) | Chờ duyệt |
+| T69 | Khung hình gần hơn trên màn lớn, cụm góc trái có khung, một lỗi vẽ hay card đồ họa khởi động lại không làm đứng game (Claude làm 26/12/2026) | T66, T68 | [76](76-viec-T69-khung-hinh-gan.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |
