@@ -2,6 +2,8 @@
 
 Trạng thái: chờ duyệt (25/12/2026). Claude tự đề ra, nối tiếp T19 ([44](44-viec-T19-yeu-than.md)): năm bản thể của Yêu tu thì hai cái còn ghi "Sắp có".
 
+> T51 ([57](57-viec-T51-yeu-hinh.md)) đã làm lại hình: Ưng tộc hóa Đại bằng, Quy tộc hóa Huyền Quy. `ve_ung.py`, `ve_quy.py`, `ve_dai_yeu.py` không còn trong kho. Luật chơi và số không đổi.
+
 ## Có gì mới
 
 | | Ưng tộc | Quy tộc |

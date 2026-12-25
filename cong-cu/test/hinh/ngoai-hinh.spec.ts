@@ -1,6 +1,6 @@
 // Bài kiểm trình duyệt T13: màn tạo có dáng, màu, bản thể; vào game đúng hình đó; đồ mặc hiện lên người; đổi hình nhiều lần không phình bộ nhớ.
 import { expect, test, type Page } from '@playwright/test';
-import { BODIES } from '../../../src/data/ngoai-hinh';
+import { BEASTS, BODIES } from '../../../src/data/ngoai-hinh';
 import { SAVE_VERSION } from '../../../src/save/schema';
 import { finishMaking, openWorld, richSave, SCREENS, T, playFor } from './chung';
 
@@ -134,22 +134,18 @@ test.describe('ngoại hình trong game', () => {
       await page.evaluate(() => ((window as any).T.game.p.flash = 0.1));
       await playFor(page, 60);
     }
-    for (const beast of ['ho_ly', 'ho', 'xa', 'ung', 'quy']) {
+    for (const beast of ['ho_ly', 'ho', 'xa', 'ung', 'quy'] as const) {
       await page.evaluate((q) => {
         const T = (window as any).T;
         Object.assign(T.build, { org: 'yeu', beast: q });
         T.game.p.form = 5;
       }, beast);
       await playFor(page, 120);
-      const seen = await page.evaluate(() =>
-        (window as any).T.scene.children.list.filter((o: any) => o.visible).map((o: any) => o.frame?.name),
+      // tấm hình yêu thân chỉ tải khi cần (T51), tải xong mới thay khung chân dung trong atlas
+      await page.waitForFunction(
+        (t) => (window as any).T.scene.children.list.some((o: any) => o.visible && String(o.frame?.name).startsWith(`Y/${t}/`)),
+        BEASTS[beast].tam[0],
       );
-      expect(
-        seen.some((f: string) =>
-          f?.startsWith({ ho_ly: 'y/ho_ly', ho: 'y/ho/', xa: 'y/xa/', ung: 'y/ung/', quy: 'y/quy/' }[beast]!),
-        ),
-        beast,
-      ).toBe(true);
       await page.screenshot({ path: info.outputPath(`yeu-${beast}.png`), clip: { x: 480, y: 240, width: 320, height: 300 } });
     }
     expect(errors).toEqual([]);

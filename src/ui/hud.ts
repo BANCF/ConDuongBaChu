@@ -44,7 +44,7 @@ export function buildPads() {
       'atk',
       keyLabel('KeyJ'),
       f
-        ? makeIcon(beastKit().doc ? 'y/ran/1' : 'i/claw', build.root[0], beastKit().doc ? 0.7 : 1, beastKit().doc ? -0.6 : 0)
+        ? makeIcon(beastKit().doc ? 'y/ran/1' : 'i/claw', build.root[0], beastKit().doc ? 0 : 1, beastKit().doc ? -0.6 : 0)
         : makeIcon(WEAPON_ICON[w == 'tay' ? 'quyen' : w], w == 'tay' ? null : build.root[0]),
       f ? beastKit().don : w == 'tay' ? 'Tay không' : WEAPONS[w].t,
     ],

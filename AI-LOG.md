@@ -68,3 +68,4 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 25/12/2026 | Claude Opus 5.6 | T49: Thượng Không Phù Châu, tên, chuyện, lời thoại tự viết (đã dò không trùng truyện), nền, vật cảnh, yêu thú vẽ bằng mã trong `cong-cu/hinh/` | chờ thầy Bằng |
 | 25/12/2026 | Claude Opus 5.6 | O07A: thấy nhau trong khu, mã, giao diện, tám câu nói có sẵn, bài kiểm | chờ thầy Bằng |
 | 25/12/2026 | Claude Opus 5.6 | T50: chân dung cho 66 nhân vật, mã vẽ, chỗ hiện, bài kiểm | chờ thầy Bằng |
+| 25/12/2026 | Claude Opus 5.6 | T51: làm lại năm yêu hình và hình 20 chiêu yêu thân, bộ dựng khối, bài kiểm | chờ thầy Bằng |

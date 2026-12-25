@@ -9,9 +9,10 @@ import { healHero } from '../core/damage';
 import { addFx, addSparks, shakeScreen } from '../core/effects';
 import { emit } from '../core/events';
 import { TAU } from '../core/math';
+import { heroBeast } from '../core/ngoai-hinh';
 import { heldWeapon } from '../core/rules';
 import { game } from '../core/state';
-import { beastFrame } from '../render/hero-pose';
+import { BEASTS } from '../data/ngoai-hinh';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 
 // chiêu xuất thân chỉ ra được khi đã có vũ khí nên ở đây không bao giờ là tay không
@@ -89,7 +90,7 @@ export const ORIGIN_SKILLS: Record<string, SkillCast> = {
   yeu(el, c) {
     const p = game.p;
     p.form = 9 + 0.5 * sealCount(heldSealWeapon());
-    beastRise(beastFrame(p).f, el);
+    beastRise(BEASTS[heroBeast()].hu, el);
     boomFx(p.x, p.y, 44, el);
     addSparks(p.x, p.y - BODY_Y, c, 26, 180);
     shakeScreen(6);

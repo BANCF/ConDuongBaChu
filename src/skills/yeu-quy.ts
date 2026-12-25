@@ -1,7 +1,7 @@
-// Bốn chiêu của quy nhân (T48, docs/53): cuộn mai lao tới, thủy vực quanh mình, giáp phản chấn, cự quy đội núi. Chậm, lì, đánh lại kẻ đánh mình.
-import type { ElementId, Foe, SkillCast } from '../types';
+// Bốn chiêu của Huyền Quy (T48, docs/53; hình T51): cuộn mai lao tới, thủy vực quanh mình, giáp phản chấn, cự quy đội núi. Chậm, lì, đánh lại kẻ đánh mình.
+import type { Foe, SkillCast } from '../types';
 import { boomFx, burstFx, dustFx, ringFx, spikeFx } from '../combat/fx';
-import { toneOf } from '../combat/vfx';
+import { huAnh, sauLung } from '../combat/hu-anh';
 import { ngonSong, song } from '../combat/yeu-hinh';
 import { playSound } from '../core/audio';
 import { BODY_Y } from '../core/constants';
@@ -9,7 +9,7 @@ import { addShield, hitArea, hitFoe } from '../core/damage';
 import { addFx, addSparks, later, shakeScreen } from '../core/effects';
 import { TAU, angleTo, clamp, dist, rand } from '../core/math';
 import { game } from '../core/state';
-import { DEPTH_TOP, UNIT, drawSprite, gfx, toPxY } from '../render/view';
+import { drawSprite, gfx, toPxY } from '../render/view';
 import { foesIn } from './shared';
 import { giveSeal } from './yeu-ho-ly';
 
@@ -58,12 +58,12 @@ export const YEU_QUY: Record<string, SkillCast> = {
           const u = (i + 1) / vet.length;
           gfx.ell(0, c, x, y, 17 * u, 11 * u, 0.12 * u);
           if (i % 3 == 0) {
-            drawSprite('y/mai', x, y - 9, { s: 0.7, sy: 0.56, r: i, t: toneOf(el), ov: 1, a: 0.24 * u, d: 100 + toPxY(y) - 3 });
+            drawSprite(`y/cuon/${(i / 3) % 4}`, x, y, { t: c, a: 0.36 * u, add: 1, d: 100 + toPxY(y) - 3 });
           }
         });
         for (let i = 0; i < 4; i++) {
           const q = this.t * 26 + (i * TAU) / 4;
-          const r = 25;
+          const r = 30;
           gfx.line(
             1,
             i % 2 ? '#ffffff' : c,
@@ -171,9 +171,10 @@ export const YEU_QUY: Record<string, SkillCast> = {
         const X = p.x + Math.cos(q) * R;
         const Y = p.y - 15 + Math.sin(q) * R * 0.5;
         const truoc = Math.sin(q) > 0;
-        const O = { sx: s * (0.45 + 0.4 * Math.abs(Math.sin(q))), sy: s, d: 100 + toPxY(p.y) + (truoc ? 6 : -6) };
-        drawSprite('y/mai', X, Y, { ...O, t: toneOf(el), ov: 1, a: 0.94 * k });
-        drawSprite('y/mai', X, Y, { ...O, fill: c, add: 1, a: (0.12 + 0.12 * Math.sin(game.t * 9 + i)) * k, d: O.d + 1 });
+        // phiến ở trước mặt và sau lưng thấy trọn mặt, phiến hai bên chỉ thấy cạnh
+        const mat = Math.abs(Math.sin(q));
+        const O = { s, fx: Math.cos(q) < 0, d: 100 + toPxY(p.y) + (truoc ? 6 : -8) };
+        huAnh(`y/giap/${mat > 0.75 ? 0 : mat > 0.35 ? 1 : 2}`, X, Y, el, 0.94 * k, O, 0.3 + 0.2 * Math.sin(game.t * 9 + i));
       }
     };
     addFx({
@@ -181,9 +182,8 @@ export const YEU_QUY: Record<string, SkillCast> = {
       draw() {
         const t = this.t;
         const k = Math.min(1, t * 6);
-        phien(30 - 8 * Math.min(1, t * 5) + 3 * Math.sin(t * 4), t * 2.6, k, 0.44);
-        gfx.ell(1, c, p.x, p.y - 16, 27, 25, 0.08 * k);
-        lucGiac(1, p.x, p.y - 16, 27, c, 2.2, 0.5 * k, 0.94);
+        phien(42 - 8 * Math.min(1, t * 5) + 3 * Math.sin(t * 4), t * 2.6, k, 0.85);
+        lucGiac(1, p.x, p.y - 16, 38, c, 2, 0.4 * k, 0.8);
         // mỗi lần đỡ được thì vòng dưới chân sáng thêm một bậc
         for (let j = 0; j < Math.min(4, p.phanN ?? 0); j++) {
           gfx.ring(0, j % 2 ? '#ffffff' : c, p.x, p.y, 20 + j * 6, 13 + j * 4, 2, 0.75);
@@ -205,7 +205,7 @@ export const YEU_QUY: Record<string, SkillCast> = {
         l: 0.34,
         draw() {
           const u = this.t / 0.34;
-          phien(22 + 62 * u, this.t * 9, 1 - u, 0.44 + 0.2 * u);
+          phien(34 + 56 * u, this.t * 9, 1 - u, 0.85 + 0.3 * u);
         },
       });
       boomFx(x, y, 44, el);
@@ -259,34 +259,22 @@ export const YEU_QUY: Record<string, SkillCast> = {
         }
         const len = clamp((t - LEN + 0.12) / 0.2, 0, 1);
         const k = len * clamp((L - t) * 2.6, 0, 1);
-        // chồm lên trước mỗi lần giậm
-        let nhac = 0;
-        for (const g of GIAM) {
-          const d = t - (g - 0.32);
-          if (d > 0 && d < 0.32) {
-            nhac = Math.sin((d / 0.32) * Math.PI) * 20;
-          }
+        // chồm hai chân trước lên trước mỗi lần giậm, giậm xong thì khuỵu một nhịp
+        let f = 0;
+        for (const g of [LEN, ...GIAM]) {
+          const d = t - g;
+          f = d > -0.3 && d < 0 ? 1 : d >= 0 && d < 0.2 ? 2 : f;
         }
-        const s = 0.88;
+        const s = 1.12;
         const O = {
           fx: trai,
           sx: s,
-          sy: s * (0.25 + 0.75 * len) * (nhac ? 1.03 : 1),
-          z: nhac,
-          r: ((trai ? 1 : -1) * nhac) / 260,
+          sy: s * (0.25 + 0.75 * len),
           // đứng sau bầy quái, quái ngang chân nó vẫn thấy rõ
-          d: 100 + toPxY(at.y) - 34,
+          d: sauLung(at.x, at.y, 100 + toPxY(at.y) - 34),
         };
-        gfx.ell(0, '#000000', at.x, at.y - 4, 70, 22, 0.4 * k);
-        drawSprite('y/cu_quy', at.x, at.y + 2, { ...O, t: toneOf(el), ov: 1, a: 0.95 * k });
-        drawSprite('y/cu_quy', at.x, at.y + 2, { ...O, fill: c, add: 1, a: (0.1 + 0.3 * (1 - len)) * k, d: O.d + 1 });
-        // thác đổ từ ba ngọn núi trên lưng
-        for (let i = 0; i < 9; i++) {
-          const u = (t * 1.6 + i * 0.31) % 1;
-          const X = at.x + (i - 4) * 7;
-          const Y = at.y - (54 + (4 - Math.abs(i - 4)) * 5) + u * 28 - nhac / UNIT;
-          gfx.line(1, i % 2 ? '#ffffff' : c, X, Y, X, Y + 8, 1.8, 0.6 * k * (1 - u));
-        }
+        gfx.ell(0, '#000000', at.x, at.y - 4, 62, 20, 0.4 * k);
+        huAnh(`y/cu_quy/${f}`, at.x, at.y + 2, el, 0.95 * k, O, 0.35 + 0.4 * (1 - len));
         gfx.light(at.x, at.y - 30, 210, c, k);
       },
     });

@@ -1,5 +1,7 @@
 # 44. Việc T19: bộ chiêu riêng cho yêu thân
 
+> T51 ([57](57-viec-T51-yeu-hinh.md)) đã làm lại toàn bộ hình ở đây: yêu hình là yêu thú dựng khối, tên lúc hóa hình là Linh hồ, Mãnh hổ, Mãng xà. Luật chơi và số không đổi.
+
 Yêu tu hóa hình thì đánh bằng thân yêu thú, không cầm vũ khí ([00](00-thiet-ke-tong-the.md)). Mỗi bản thể có lối đánh riêng, để chọn Hồ, Hổ hay Xà là chọn một cách chơi chứ không chỉ chọn hình.
 
 ## 1. Luật

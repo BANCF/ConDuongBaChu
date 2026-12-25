@@ -3,7 +3,7 @@ import type { Foe, SkillCast } from '../types';
 import { elementVerb } from '../combat/element-verbs';
 import { boomFx, burstFx, dustFx, pillarFx, ringFx, slashFx } from '../combat/fx';
 import { addSeal, ensureSeals, sealCount } from '../combat/seals';
-import { GROUND_D, playVfx } from '../combat/vfx';
+import { BO_COT, GROUND_D, playVfx } from '../combat/vfx';
 import { playSound } from '../core/audio';
 import { BODY_Y } from '../core/constants';
 import { addShield, hitArea, hitFoe } from '../core/damage';
@@ -66,6 +66,7 @@ export const SACH_XA: Record<string, SkillCast> = {
       s: 0.6,
       v: 3,
       d: DEPTH_TOP + 4,
+      doi: BO_COT,
     });
     playSound('arrow_shoot', 0.7, 0.55);
     later(0.14, () => {

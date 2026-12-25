@@ -58,12 +58,18 @@ export const DEFAULT_LOOK: Look = { sex: 'nam', body: 'hiep_khach', hair: 0, clo
 export interface BeastDef {
   n: string;
   d: string;
-  /** hình yêu thân: tiền tố khung trong atlas, đủ ba hướng */
+  /** khung chân dung trong atlas là <art>/0/0: thẻ chọn tộc, biểu tượng, và lúc tấm hình chưa tải xong */
   art: string;
-  /** hình từ Trúc Cơ trở lên (T19: linh hồ mọc sáu đuôi) */
-  art2?: string;
-  /** có khung 6, 7 đung đưa lúc đứng */
-  dung?: boolean;
+  /** tấm hình yêu thân theo đại cảnh giới (T51); hết danh sách thì giữ tấm cuối */
+  tam: string[];
+  /** hư ảnh dựng sau lưng lúc vừa hóa hình */
+  hu: string;
+  /** số khung mỗi giây lúc chạy và lúc đứng */
+  nhip: [number, number];
+  /** bóng dưới chân: rộng, cao (phần của hình bóng chung) */
+  bong: [number, number];
+  /** yêu hình cao hơn người bấy nhiêu, để tên trên đầu không đè lên mặt */
+  cao: number;
   mo: boolean;
 }
 
@@ -71,24 +77,57 @@ export interface BeastDef {
 export const BEASTS: Record<BeastId, BeastDef> = {
   ho_ly: {
     n: 'Hồ tộc',
-    d: 'Hóa hình thành linh hồ. Chạy nhanh, lướt né hồi nhanh gần gấp đôi.',
+    d: 'Hóa hình thành linh hồ ba đuôi, tu cao thì đủ chín đuôi. Chạy nhanh, lướt né hồi nhanh gần gấp đôi.',
     art: 'y/ho_ly',
-    art2: 'y/ho_ly6',
-    dung: true,
+    tam: ['ho_ly3', 'ho_ly6', 'ho_ly9'],
+    hu: 'y/cuu_vi/0',
+    nhip: [13, 4],
+    bong: [1.15, 0.8],
+    cao: 14,
     mo: true,
   },
-  ho: { n: 'Hổ tộc', d: 'Hóa hình thành người hổ, thân nam. Đỡ đòn tốt, vuốt mạnh đánh bật quái.', art: 'y/ho', mo: true },
-  xa: { n: 'Xà tộc', d: 'Hóa hình thành người rắn, thân nữ. Đánh xa hơn, mỗi đòn gieo yêu độc.', art: 'y/xa', mo: true },
+  ho: {
+    n: 'Hổ tộc',
+    d: 'Hóa hình thành mãnh hổ mang giáp vai sắt. Đỡ đòn tốt, vuốt mạnh đánh bật quái.',
+    art: 'y/ho',
+    tam: ['ho'],
+    hu: 'y/ho_gam/2',
+    nhip: [11, 4],
+    bong: [1.35, 0.9],
+    cao: 12,
+    mo: true,
+  },
+  xa: {
+    n: 'Xà tộc',
+    d: 'Hóa hình thành mãng xà sừng ngọc. Đánh xa hơn, mỗi đòn gieo yêu độc.',
+    art: 'y/xa',
+    tam: ['xa'],
+    hu: 'y/anh_xa/0',
+    nhip: [10, 4],
+    bong: [1.3, 0.95],
+    cao: 14,
+    mo: true,
+  },
   ung: {
     n: 'Ưng tộc',
-    d: 'Hóa hình thành người ưng có cánh. Nhanh nhất, hay bạo kích, bổ xuống từ trên cao.',
+    d: 'Hóa hình thành đại bằng cánh vàng. Nhanh nhất, hay bạo kích, bổ xuống từ trên cao.',
     art: 'y/ung',
+    tam: ['ung'],
+    hu: 'y/bang/0',
+    nhip: [12, 6],
+    bong: [1.1, 0.7],
+    cao: 16,
     mo: true,
   },
   quy: {
     n: 'Quy tộc',
-    d: 'Hóa hình thành người rùa đeo mai. Chậm mà đỡ đòn tốt nhất, bị đánh thì dội lại.',
+    d: 'Hóa hình thành Huyền Quy mang mai núi. Chậm mà đỡ đòn tốt nhất, bị đánh thì dội lại.',
     art: 'y/quy',
+    tam: ['quy'],
+    hu: 'y/cu_quy/1',
+    nhip: [9, 4],
+    bong: [1.45, 1],
+    cao: 12,
     mo: true,
   },
 };

@@ -2,11 +2,13 @@
 import { expect, test } from '@playwright/test';
 import { SKILLS } from '../../../src/data/skills';
 import { YEU_THAN } from '../../../src/data/yeu-than';
-import { VFX_TONE } from '../../../src/data/vfx';
+import { HU_TONE, VFX_TONE } from '../../../src/data/vfx';
 import { bookLayout, GOOD_LAYOUT, openWorld, richSave, SCREENS, playFor } from './chung';
 
 /** trùng VFX_MAX trong src/combat/vfx.ts */
 const VFX_MAX = 72;
+/** màu của hai linh căn trong bản lưu: hiệu ứng nhuộm một sắc, hư ảnh linh thú nhuộm hai sắc (T51) */
+const MAU = [VFX_TONE.bang, VFX_TONE.loi, ...HU_TONE.bang, ...HU_TONE.loi];
 
 const yeuSave = (beast: string, root = ['bang', 'loi']) => {
   const s = richSave() as any;
@@ -40,7 +42,7 @@ test.describe('chiêu yêu thân T19', () => {
               .map((o: any) => [o.texture?.key, o.tintTopLeft] as [string, number]),
           );
           shown = Math.max(shown, v.filter(([key]) => key == 'v').length);
-          toned += v.filter(([, c]) => [VFX_TONE.bang, VFX_TONE.loi].includes('#' + c.toString(16).padStart(6, '0'))).length;
+          toned += v.filter(([, c]) => MAU.includes('#' + c.toString(16).padStart(6, '0'))).length;
           if (t == 260) {
             await page.screenshot({
               path: info.outputPath(`${beast}-${k}.png`),
@@ -54,6 +56,35 @@ test.describe('chiêu yêu thân T19', () => {
       expect(errors).toEqual([]);
     });
   }
+
+  test('tấm hình yêu thân tải hỏng: vẫn hóa hình, ra chiêu được bằng khung chân dung, không ném lỗi (T51)', async ({ page }) => {
+    let hits = 0;
+    await page.route(/hinh\/yeu\//, (r) => {
+      hits++;
+      return r.abort();
+    });
+    const errors = await openWorld(page, yeuSave('ho'));
+    const names = () =>
+      page.evaluate(() =>
+        (window as any).T.scene.children.list.filter((o: any) => o.visible).map((o: any) => String(o.frame?.name)),
+      );
+    await page.evaluate(() => {
+      const T = (window as any).T;
+      T.startMode('train');
+      T.game.p.form = 9;
+    });
+    await playFor(page, 400);
+    expect(await names()).toContain('y/ho/0/0');
+    await page.evaluate(() => (window as any).T.castNow('yt_vo', (window as any).T.game.foes[0]));
+    await playFor(page, 500);
+    const now = await names();
+    expect(now).toContain('y/ho/0/0');
+    expect(now.some((f: string) => f.startsWith('Y/'))).toBe(false);
+    // hỏng thì đợi rồi mới thử lại, không gọi dồn dập mỗi khung hình
+    expect(hits).toBeGreaterThan(0);
+    expect(hits).toBeLessThan(4);
+    expect(errors).toEqual([]);
+  });
 
   for (const s of SCREENS) {
     test.describe(s.name, () => {
@@ -82,7 +113,7 @@ test.describe('chiêu yêu thân T19', () => {
         }
         await page.keyboard.press('KeyL');
         await expect(page.locator('#sachTen')).toHaveText('Vũ kỹ');
-        const h = page.locator('#book h3', { hasText: 'Yêu thân: Hổ nhân' });
+        const h = page.locator('#book h3', { hasText: 'Yêu thân: Mãnh hổ' });
         await h.scrollIntoViewIfNeeded();
         await expect(h).toBeVisible();
         for (const k of YEU_THAN.ho.sk) {

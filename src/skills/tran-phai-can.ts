@@ -2,6 +2,7 @@
 import type { Foe, SkillCast } from '../types';
 import { elementVerb, pullTo } from '../combat/element-verbs';
 import { boomFx, burstFx, clawFx, dustFx, fistFX, ringFx, spikeFx, thrustFX } from '../combat/fx';
+import { huAnh } from '../combat/hu-anh';
 import { addSeal, ensureSeals, sealCount } from '../combat/seals';
 import { GROUND_D, playVfx } from '../combat/vfx';
 import { playSound } from '../core/audio';
@@ -422,7 +423,7 @@ export const TRAN_PHAI_CAN: Record<string, SkillCast> = {
               gfx.line(1, '#ffffff', ax + o[0], ay - 9 + o[1], X + o[0], Y - 9 + o[1], 1.8 * k, 0.9 * k);
             }
             if (u < 1) {
-              drawSprite(`y/ho_ly/1/${3 + (i % 2)}`, X, Y + 8, { s: 0.95, fx: Math.cos(z) < 0, t: c, a: 0.95, d: DEPTH_TOP + 8 });
+              huAnh(`y/anh_ho/${Math.floor(this.t * 18 + i) % 6}`, X, Y + 8, el, 0.95, { fx: Math.cos(z) < 0, d: DEPTH_TOP + 8 });
               gfx.glow(X, Y - 8, 26, '#ffd6ec', 0.6);
             }
           },

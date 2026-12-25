@@ -2,10 +2,11 @@
 import type { Hero, SpriteOptions } from '../types';
 import { BODY_Y } from '../core/constants';
 import { TAU, clamp, rand } from '../core/math';
+import { heroBeast } from '../core/ngoai-hinh';
 import { rootAt } from '../core/rules';
-import { build, game, running } from '../core/state';
+import { game, running } from '../core/state';
 import { ELEMENTS } from '../data/elements';
-import { REGIONS } from '../data/regions';
+import { BEASTS } from '../data/ngoai-hinh';
 import { beastFrame, heroFrame, heroPose } from './hero-pose';
 import { GIO_CAO, gioCao } from '../core/cot-gio';
 import { drawHalo } from './ngoai-trang';
@@ -18,10 +19,12 @@ export function drawHero(p: Hero) {
   if (!game.khung) {
     syncHero();
   }
+  const bong = p.form > 0 ? BEASTS[heroBeast()].bong : [0.62, 0.62];
   drawSprite('sh', p.x, p.y, {
     d: 21,
     a: 0.45,
-    s: (p.form > 0 ? 0.8 : 0.62) * (1 - 0.45 * gioCao()),
+    sx: bong[0] * (1 - 0.45 * gioCao()),
+    sy: bong[1] * (1 - 0.45 * gioCao()),
   });
   if (p.rage > 0) {
     drawSprite('glow', p.x, p.y, {
@@ -55,20 +58,19 @@ export function drawHero(p: Hero) {
   if (p.form > 0) {
     const h = beastFrame(p);
     const c = ELEMENTS[rootAt(0)].c;
-    gfx.light(p.x, p.y - 10, 56, c, 0.4);
-    gfx.glow(p.x, p.y - 8, 20, c, 0.16);
+    gfx.light(p.x, p.y - 16, 70, c, 0.4);
+    gfx.glow(p.x, p.y - 4, 24, c, 0.14);
     // Quy tộc đang thu mình trong mai thì chỉ còn chiếc mai xoay tít (T48)
     if ((p.cuonT ?? 0) > 0) {
-      drawSprite('y/mai', p.x, p.y - 9, { s: 0.95, sy: 0.76, r: T * 24, lit: 1, t: '#8fae8a', d: 100 + toPxY(p.y) });
+      drawSprite(`y/cuon/${Math.floor(T * 26) % 4}`, p.x, p.y, { z: 3 + 2 * Math.abs(Math.sin(T * 20)), lit: 1 });
       return;
     }
-    drawSprite(h.f, p.x, p.y, {
-      fx: h.fx,
-      a: blink,
-      s: 1.15,
-      z: z > 3 ? z : p.moving ? Math.abs(Math.sin(T * 14)) * 4 : 0,
-      lit: 1,
-    });
+    const o: SpriteOptions = { fx: h.fx, a: blink, z, lit: 1 };
+    if (p.flash > 0.07) {
+      o.scr = 1;
+      o.t = '#9a8a8a';
+    }
+    drawSprite(h.f, p.x, p.y, o);
   } else {
     const h = heroPose(p);
     const q = heroFrame(p, h.r, h.i);

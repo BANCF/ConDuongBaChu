@@ -13,7 +13,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-from luu_anh import luu_webp
+from luu_anh import luu_nen
 
 try:
     from scipy import ndimage as _nd
@@ -362,7 +362,7 @@ def make(k, seed):
     im = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).quantize(
         200, method=Image.MEDIANCUT, kmeans=1, dither=Image.NONE
     )
-    luu_webp(im, O + f"{k}.webp")
+    luu_nen(im, O + f"{k}.webp")
     np.packbits(wm[::8, ::8]).tofile(O + f"{k}.nuoc.bin")
     return im
 
@@ -694,13 +694,13 @@ def save_zone(name, a, wm, colors=160):
         colors, method=Image.MEDIANCUT, kmeans=1, dither=Image.NONE
     )
     ra = O + f"{name}.webp"
-    sz = luu_webp(im, ra)
+    sz = luu_nen(im, ra)
     # nếu vượt 1,15 MB thì giảm nhẹ số màu để bảo đảm dưới trần 1,2 MB
     if sz > 1_150_000:
         im = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).quantize(
             112, method=Image.MEDIANCUT, kmeans=1, dither=Image.NONE
         )
-        sz = luu_webp(im, ra)
+        sz = luu_nen(im, ra)
     np.packbits(wm[::8, ::8]).tofile(O + f"{name}.nuoc.bin")
     print(f"{name}: {im.size}, {sz:,} B ({sz / 1e6:.2f} MB), nuoc={os.path.getsize(O + name + '.nuoc.bin')} B")
     # ảnh xem nhanh cỡ vừa

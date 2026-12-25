@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { REGION_IDS, SOUND_IDS } from '../../../src/assets';
+import { YEU_TAM } from '../../../src/data/yeu-tam';
 import { ROOT } from '../san';
 import { webpSize } from '../webp';
 
@@ -95,6 +96,7 @@ describe('tài nguyên', () => {
     const sizeOf = (rel: string) => statSync(join(dir, rel)).size;
     const nenFiles = walkFiles('nen');
     const thanFiles = walkFiles('hinh/than');
+    const yeuFiles = walkFiles('hinh/yeu');
     const soundFiles = walkFiles('am-thanh');
 
     // Mỗi file trong nen/ dưới 1,2 MB
@@ -102,6 +104,14 @@ describe('tài nguyên', () => {
 
     // Mỗi file trong hinh/than/ (có từ T13) dưới 400 KB
     for (const f of thanFiles) expect(sizeOf(f), f).toBeLessThan(400e3);
+
+    // Tấm yêu hình (T51): lưới 14 cột 3 hàng đúng cỡ ô trong data/yeu-tam.ts, mỗi tấm dưới 400 KB
+    expect(yeuFiles.map((f) => f.slice(9, -5)).sort()).toEqual(Object.keys(YEU_TAM).sort());
+    for (const f of yeuFiles) {
+      const [w, h] = YEU_TAM[f.slice(9, -5)];
+      expect(webpSize(join(dir, f)), f).toEqual([w * 14, h * 3]);
+      expect(sizeOf(f), f).toBeLessThan(400e3);
+    }
 
     // Tải lúc mở game: atlas.webp, atlas.json, cả thư mục am-thanh/, cộng file nền lớn nhất và file thân lớn nhất < 5 MB
     const maxNen = nenFiles.reduce((m, f) => Math.max(m, sizeOf(f)), 0);

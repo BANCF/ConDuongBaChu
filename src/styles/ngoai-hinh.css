@@ -77,9 +77,13 @@
 }
 #nhThu .op img,
 #nhThu .op i {
-  width: 66px;
-  height: 66px;
+  width: 84px;
+  height: 78px;
   object-fit: contain;
+}
+/* hình yêu thú to hơn ô: thu nhỏ thì làm mịn */
+#nhThu .op img {
+  image-rendering: auto;
 }
 #nhThu .op i {
   display: grid;
@@ -100,7 +104,7 @@
 @media (max-width: 720px) {
   #nhThu .op img,
   #nhThu .op i {
-    width: 44px;
-    height: 44px;
+    width: 60px;
+    height: 56px;
   }
 }

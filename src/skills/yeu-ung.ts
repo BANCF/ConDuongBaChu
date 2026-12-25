@@ -1,8 +1,8 @@
-// Bốn chiêu của ưng nhân (T48, docs/53): bổ nhào, lông vũ đi rồi về, hai lốc xoáy, đại bằng che trời. Nhanh, từ trên cao, hay bạo kích.
+// Bốn chiêu của đại bằng (T48, docs/53; hình T51): bổ nhào, lông vũ đi rồi về, hai lốc xoáy, đại bằng che trời. Nhanh, từ trên cao, hay bạo kích.
 import type { ElementId, Foe, SkillCast } from '../types';
 import { boomFx, burstFx, dustFx, ringFx } from '../combat/fx';
+import { clawSweep, huAnh, sauLung } from '../combat/hu-anh';
 import { toneOf, vfxIndex, vfxTime } from '../combat/vfx';
-import { clawSweep } from '../combat/yeu-hinh';
 import { playSound } from '../core/audio';
 import { BODY_Y } from '../core/constants';
 import { hitArea, hitFoe } from '../core/damage';
@@ -24,15 +24,9 @@ export function longRoi(x: number, y: number, n: number, el: ElementId, R = 30, 
       draw() {
         const u = this.t / l;
         const ra = 1 - (1 - u) ** 2;
-        drawSprite('y/long_vu', x + Math.cos(q) * v * ra, y + Math.sin(q) * v * 0.6 * ra, {
-          r: q + Math.sin(u * 9 + i) * 0.9,
-          s: 0.42,
-          z: cao * (1 - u) + 4,
-          t: toneOf(el),
-          ov: 1,
-          a: Math.min(1, (1 - u) * 3),
-          d: DEPTH_TOP + 4,
-        });
+        const S = { r: q + Math.sin(u * 9 + i) * 0.9, s: 0.5, z: cao * (1 - u) + 4, d: DEPTH_TOP + 4 };
+        const f = `y/long_vu/${Math.floor(1.5 + 1.4 * Math.sin(u * 9 + i))}`;
+        huAnh(f, x + Math.cos(q) * v * ra, y + Math.sin(q) * v * 0.6 * ra, el, Math.min(1, (1 - u) * 3), S, 0.25);
       },
     });
   }
@@ -58,18 +52,11 @@ export const YEU_UNG: Record<string, SkillCast> = {
       l: L,
       draw() {
         const u = this.t / L;
-        // đôi cánh linh khí mở ra khi lên, khép lại khi bổ xuống
-        const mo = u < 0.5 ? 0.5 + u : 1.4 - u * 0.9;
+        // hư ảnh đại bằng vỗ cánh theo khi lên, giương vuốt khi bổ xuống
         const z = Math.sin(Math.min(1, u * 1.15) * Math.PI) * 60;
-        drawSprite('y/bang', p.x, p.y - 8, {
-          sx: 0.42 * mo,
-          sy: 0.42,
-          z,
-          t: toneOf(el),
-          ov: 1,
-          a: 0.62 * Math.min(1, u * 5) * clamp((1 - u) * 5, 0, 1),
-          d: 100 + toPxY(p.y) - 1,
-        });
+        const f = u < 0.5 ? [2, 1, 0][Math.floor(u * 6)] : 4;
+        const S = { s: 0.72, z, d: 100 + toPxY(p.y) - 2 };
+        huAnh(`y/bang/${f}`, p.x, p.y - 26, el, 0.7 * Math.min(1, u * 5) * clamp((1 - u) * 5, 0, 1), S);
         for (let i = -1; i < 2; i++) {
           const w = a + Math.PI;
           const n = i * 7;
@@ -88,8 +75,8 @@ export const YEU_UNG: Record<string, SkillCast> = {
       if (e) {
         hitFoe(e, 0.8, el, { sk: 1, crit: 1, noReact: 1 });
       }
-      clawSweep(a, 1, el, 0.8, 18, 0.3);
-      clawSweep(a, -1, el, 0.8, 18, 0.3);
+      clawSweep(a, 1, el, 1.8, 24, 0.3, 'cao');
+      clawSweep(a, -1, el, 1.8, 24, 0.3, 'cao');
       ringFx(x, y, 42, c, 0.34, 0);
       dustFx(x, y, 9);
       longRoi(x, y, 8, el, 40);
@@ -167,9 +154,9 @@ export const YEU_UNG: Record<string, SkillCast> = {
         for (const v of V) {
           const r = ve2 ? Math.atan2(p.y - v.y, p.x - v.x) : v.w + quay * Math.PI;
           const k = Math.min(1, t * 12) * clamp((L - t) * 14, 0, 1);
-          const O = { r, s: 0.78, z: 14, d: DEPTH_TOP + 7 };
-          drawSprite('y/long_vu', v.x, v.y, { ...O, t: toneOf(el), ov: 1, a: k });
-          drawSprite('y/long_vu', v.x, v.y, { ...O, fill: c, add: 1, a: 0.3 * k, d: DEPTH_TOP + 8 });
+          // lơ lửng quay mũi thì lật mình
+          const f = `y/long_vu/${quay > 0 && quay < 1 ? 1 + (Math.floor(t * 20) % 2) : 0}`;
+          huAnh(f, v.x, v.y, el, k, { r, s: 0.85, z: 14, d: DEPTH_TOP + 7 }, 0.5);
           if (t < DI || ve2) {
             const Y = v.y - 14 / UNIT;
             gfx.line(
@@ -209,15 +196,8 @@ export const YEU_UNG: Record<string, SkillCast> = {
       l: 0.42,
       draw() {
         const u = this.t / 0.42;
-        drawSprite('y/bang', p.x, p.y - 10, {
-          sx: 0.62 * (1 - 0.55 * Math.sin(u * Math.PI)),
-          sy: 0.62,
-          z: 10,
-          t: toneOf(el),
-          ov: 1,
-          a: 0.7 * (1 - u) * Math.min(1, u * 8),
-          d: 100 + toPxY(p.y) - 1,
-        });
+        const S = { s: 0.85, z: 10, d: 100 + toPxY(p.y) - 2 };
+        huAnh(`y/bang/${Math.floor(u * 4) % 4}`, p.x, p.y - 26, el, 0.85 * (1 - u * u) * Math.min(1, u * 8), S);
       },
     });
     const cot = [-1, 1].map((f) => ({ f, x: x0, y: y0 }));
@@ -236,9 +216,9 @@ export const YEU_UNG: Record<string, SkillCast> = {
         const g = -t * 8 + (i * TAU) / 5;
         const h = (i * 0.23 + t * 0.6) % 1;
         const r = (9 + 16 * h) * s;
-        drawSprite('y/long_vu', x + Math.cos(g) * r, y - 4 - h * 44 * s + Math.sin(g) * r * 0.36, {
+        drawSprite(`y/long_vu/${i % 3}`, x + Math.cos(g) * r, y - 4 - h * 44 * s + Math.sin(g) * r * 0.36, {
           r: g + 1.7,
-          s: 0.42 * s,
+          s: 0.5 * s,
           t: toneOf(el),
           ov: 1,
           a: 0.95 * k,
@@ -338,15 +318,13 @@ export const YEU_UNG: Record<string, SkillCast> = {
         const vao = Math.min(1, t * 2.2);
         const bo = clamp((t - BO + 0.24) / 0.24, 0, 1);
         const k = vao * clamp((L - t) * 2.4, 0, 1);
-        const vo = Math.sin(t * 7);
-        const s = 1.2 - 0.16 * bo;
-        const z = (1 - bo * bo) * 150 + 22 + (1 - vao) * 120;
+        // lượn trên cao thì vỗ cánh chậm, bổ xuống thì giương cánh giơ vuốt
+        const f = bo > 0 ? 4 : Math.floor(t * 7) % 4;
+        const z = (1 - bo * bo) * 150 + 60 + (1 - vao) * 120;
         // bổ xuống rồi thì nhạt dần cho thấy lại quái
         const mo = t > BO ? 0.72 : 0.92;
-        const sx = s * (bo > 0 ? 0.92 - 0.3 * bo * (t < BO ? 1 : 0) : 0.9 + 0.12 * vo);
-        const O = { sx, sy: s * (1 + (bo > 0 ? 0 : 0.05 * vo)), z, d: DEPTH_TOP + 12 };
-        drawSprite('y/bang', at.x, at.y, { ...O, t: toneOf(el), ov: 1, a: mo * k });
-        drawSprite('y/bang', at.x, at.y, { ...O, fill: c, add: 1, a: (t < BO ? 0.1 + 0.14 * bo : 0.04) * k, d: O.d + 1 });
+        const O = { s: 1.35 - 0.1 * bo, z, d: bo < 1 ? DEPTH_TOP + 12 : sauLung(at.x, at.y, DEPTH_TOP + 12) };
+        huAnh(`y/bang/${f}`, at.x, at.y, el, mo * k, O, t < BO ? 0.4 + 0.3 * bo : 0.2);
         if (bo > 0 && t < BO) {
           for (let i = -3; i < 4; i++) {
             const Y = at.y - z / UNIT;
@@ -367,15 +345,13 @@ export const YEU_UNG: Record<string, SkillCast> = {
           l: 0.55,
           draw() {
             const u = Math.min(1, this.t / 0.2);
-            drawSprite('y/long_vu', x + (1 - u) * 26, y, {
+            const S = {
               r: Math.PI / 2 + 0.16 * (u < 1 ? 1 : 0.4),
               s: 0.95,
-              z: (1 - u) * 170 + 20,
-              t: toneOf(el),
-              ov: 1,
-              a: clamp((0.55 - this.t) * 5, 0, 1),
+              z: (1 - u) * 170 + 24,
               d: u < 1 ? DEPTH_TOP + 9 : 100 + toPxY(y),
-            });
+            };
+            huAnh(`y/long_vu/${i % 2}`, x + (1 - u) * 26, y, el, clamp((0.55 - this.t) * 5, 0, 1), S);
             if (u < 1) {
               gfx.line(
                 1,
@@ -412,16 +388,9 @@ export const YEU_UNG: Record<string, SkillCast> = {
         addFx({
           l: 0.4,
           draw() {
-            const u = this.t / 0.4;
-            drawSprite('y/vuot', at.x, at.y - 14, {
-              r: 0.5 * f,
-              fx: f < 0,
-              s: 1.5 + 0.4 * u,
-              t: toneOf(el),
-              ov: 1,
-              a: 1 - u,
-              d: DEPTH_TOP + 14,
-            });
+            const i = Math.min(5, Math.floor(this.t * 15));
+            const S = { r: 0.5 * f + (f < 0 ? Math.PI : 0), fy: f < 0, s: 1.7, d: DEPTH_TOP + 14 };
+            huAnh(`y/vuot/${i}`, at.x, at.y - 14, el, 1, S, 0.7);
           },
         });
       }

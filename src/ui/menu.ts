@@ -13,7 +13,7 @@ import { TEN_GOI_Y } from '../data/ten-goi-y';
 import { turnShow } from '../render/hero-pose';
 import { resize, showRegion } from '../render/view';
 import type { NameResult } from '../save/name';
-import { faceOf, followOrigin, pickLook, randomLook, renderLook, resetLook } from './chon-ngoai-hinh';
+import { faceOf, followOrigin, pickLook, randomLook, renderLook, resetLook, showBeast } from './chon-ngoai-hinh';
 import { openConfirmDialog } from './dialog';
 import { setText } from './hud';
 import { cropArt, makeIcon } from './icons';
@@ -229,6 +229,9 @@ export function initMenu(callbacks: MenuCallbacks) {
     renderMenu();
     if (k != 'hair' && k != 'cloth' && k != 'skin' && k != 'body' && k != 'sex' && k != 'ngau') {
       openStage();
+      if (k == 'org' || k == 'beast') {
+        showBeast();
+      }
     }
     $('#list').scrollTop = t;
     $('#' + b.id)?.focus({

@@ -68,7 +68,12 @@ export interface VfxOpts {
   at?: Point;
   /** độ lệch dọc so với điểm bám */
   dy?: number;
+  /** đổi khung thứ i thành khung khác: bỏ một đoạn của dải hình */
+  doi?: (i: number) => number;
 }
+
+/** Dải vòng phù văn có một cột sáng ở giữa (khung 8 tới 13), nhuộm màu thì thành cây cột đặc: thay bằng vòng chữ sáng tắt */
+export const BO_COT = (i: number) => (i > 7 && i < 14 ? 6 + (i % 2) : i);
 
 /** Khung thứ mấy ở thời điểm t; null nếu không có hiệu ứng này */
 export function vfxIndex(name: string, t: number, v = 1): number | null {
@@ -133,7 +138,8 @@ export function playVfx(name: string, x: number, y: number, o: VfxOpts = {}) {
       const fade = A[2] ? clamp((l - this.t) * 5, 0, 1) * clamp(this.t * 8, 0, 1) : 1;
       S.a = (o.a ?? 1) * fade;
       S.d = o.d ?? 101 + toPxY(py);
-      drawSprite('v/' + name + '/' + vfxIndex(name, this.t, v), px, py, S);
+      const i = vfxIndex(name, this.t, v)!;
+      drawSprite('v/' + name + '/' + (o.doi ? o.doi(i) : i), px, py, S);
       const k = 1 - this.t / l;
       if (o.glow && !fxLite) {
         gfx.glow(px, py, o.glow, hi, 0.4 * k * fade, o.z || 0);
@@ -149,7 +155,18 @@ export function playVfx(name: string, x: number, y: number, o: VfxOpts = {}) {
 export function castCircle(p: Point, el: ElementId, el2?: ElementId, big = false) {
   const s = big ? 1.25 : 0.85;
   // nét vòng mảnh nên tô kiểu nhân: nét sáng ra đúng màu linh căn, không ngả trắng
-  playVfx('phu_van', p.x, p.y + 2, { el, mul: true, s, v: 2.2, d: GROUND_D, at: p, dy: 2, phu: true, light: big ? 70 : 0 });
+  playVfx('phu_van', p.x, p.y + 2, {
+    el,
+    mul: true,
+    s,
+    v: 2.2,
+    d: GROUND_D,
+    at: p,
+    dy: 2,
+    phu: true,
+    light: big ? 70 : 0,
+    doi: BO_COT,
+  });
   if (el2 && el2 != el) {
     playVfx('phu_van', p.x, p.y + 2, {
       el: el2,
@@ -161,6 +178,7 @@ export function castCircle(p: Point, el: ElementId, el2?: ElementId, big = false
       at: p,
       dy: 2,
       phu: true,
+      doi: BO_COT,
     });
   }
 }

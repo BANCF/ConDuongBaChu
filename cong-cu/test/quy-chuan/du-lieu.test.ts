@@ -10,6 +10,7 @@ import { HEAVY_ICON, SKILL_ICON, WEAPON_ICON } from '../../../src/data/icons';
 import { BEASTS, BODIES } from '../../../src/data/ngoai-hinh';
 import { REGIONS } from '../../../src/data/regions';
 import { SKILLS } from '../../../src/data/skills';
+import { CHOT_DUOI, YEU_TAM } from '../../../src/data/yeu-tam';
 import { FINISHER_TEXT, HEAVY_TEXT, SEAL_INFO, WEAPON_TITLE, WEAPONS } from '../../../src/data/weapons';
 import { ELEMENTS_ALL, ROOT, WEAPONS_ALL } from '../san';
 
@@ -119,14 +120,19 @@ describe('hình và âm thanh', () => {
     }
   });
 
-  it('mọi dáng nhân vật có cách cầm đủ 6 vũ khí, 3 hướng, 14 khung; yêu thân có đủ khung (T13)', () => {
+  it('mọi dáng nhân vật có cách cầm đủ 6 vũ khí, 3 hướng, 14 khung (T13)', () => {
     const sheet = JSON.parse(readFileSync(`${ROOT}public/assets/hinh/than/than.json`, 'utf8'));
     for (const b of Object.keys(BODIES))
       for (const w of WEAPONS_ALL) for (let d = 0; d < 3; d++) expect(sheet.dang[b].tay[w][d], `${b}/${w}/${d}`).toHaveLength(14);
-    for (const b of Object.values(BEASTS).filter((x) => x.mo))
-      for (const art of [b.art, b.art2 ?? b.art])
-        for (let d = 0; d < 3; d++)
-          for (let i = 0; i < (b.dung ? 8 : 6); i++) expect(ATLAS[`${art}/${d}/${i}`], `${b.n} ${art}`).toBeTruthy();
+  });
+
+  it('mỗi yêu hình có tấm riêng, khung chân dung để dùng tạm và hư ảnh trong atlas (T51)', () => {
+    for (const b of Object.values(BEASTS)) {
+      expect(b.tam.length, b.n).toBeGreaterThan(0);
+      for (const t of b.tam) expect(YEU_TAM[t], `${b.n} ${t}`).toHaveLength(4);
+      for (const f of [`${b.art}/0/0`, b.hu]) expect(ATLAS[f], `${b.n} ${f}`).toBeTruthy();
+    }
+    expect(CHOT_DUOI.map((q) => q.length)).toEqual([9, 9, 9, 9]);
   });
 
   it('danh sách âm thanh không trùng', () => expect(new Set(SOUND_IDS).size).toBe(SOUND_IDS.length));

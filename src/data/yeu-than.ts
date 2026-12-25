@@ -36,7 +36,7 @@ export const YEU_THAN: Record<string, BeastKit> = {
     hit: { t: 0.32, co: 0.72, rg: 34, arc: 2, day: 40 },
   },
   ho: {
-    ten: 'Hổ nhân',
+    ten: 'Mãnh hổ',
     don: 'Hổ trảo',
     net: 'Thân dày sức nặng: đỡ đòn tốt, vuốt chậm mà mạnh, đánh bật quái.',
     sk: ['yt_vo', 'yt_khieu', 'yt_trao', 'yt_nhac'],
@@ -47,7 +47,7 @@ export const YEU_THAN: Record<string, BeastKit> = {
     hit: { t: 0.46, co: 1, rg: 38, arc: 2.4, day: 90 },
   },
   xa: {
-    ten: 'Xà nhân',
+    ten: 'Mãng xà',
     don: 'Quật đuôi',
     net: 'Uyển chuyển và độc: đánh xa hơn, mỗi đòn gieo yêu độc ăn mòn sinh lực.',
     sk: ['yt_quan', 'yt_doc', 'yt_nha', 'yt_van'],
@@ -59,7 +59,7 @@ export const YEU_THAN: Record<string, BeastKit> = {
     doc: 1,
   },
   ung: {
-    ten: 'Ưng nhân',
+    ten: 'Đại bằng',
     don: 'Ưng trảo',
     net: 'Nhanh nhất trong các tộc, vuốt sắc: thêm 15% bạo kích, bổ xuống từ trên cao.',
     sk: ['yt_bo', 'yt_loc', 'yt_vu', 'yt_thien'],
@@ -71,7 +71,7 @@ export const YEU_THAN: Record<string, BeastKit> = {
     bao: 0.15,
   },
   quy: {
-    ten: 'Quy nhân',
+    ten: 'Huyền Quy',
     don: 'Giáp quyền',
     net: 'Chậm mà lì: đỡ đòn tốt nhất trong các tộc, bị đánh thì dội lại quanh mình.',
     sk: ['yt_mai', 'yt_dia', 'yt_phan', 'yt_huyen'],

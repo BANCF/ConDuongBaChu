@@ -1,12 +1,13 @@
-// Bốn chiêu của xà nhân (T19): quấn, sương độc, liên hoàn nanh, vạn xà triều tông. Gieo yêu độc rồi hút sinh lực.
+// Bốn chiêu của mãng xà (T19, hình T51): quấn, sương độc, liên hoàn nanh, vạn xà triều tông. Gieo yêu độc rồi hút sinh lực.
 import type { ElementId, Foe, SkillCast } from '../types';
 import { boomFx, burstFx, ringFx } from '../combat/fx';
+import { dauXa, huAnh, thanXa } from '../combat/hu-anh';
 import { playVfx, toneOf, vfxIndex } from '../combat/vfx';
 import { playSound } from '../core/audio';
 import { BODY_Y } from '../core/constants';
 import { hitArea, hitFoe } from '../core/damage';
 import { addFx, addSparks, later, shakeScreen } from '../core/effects';
-import { TAU, angleDiff, angleTo, clamp, dist, rand } from '../core/math';
+import { angleDiff, angleTo, clamp, dist, rand } from '../core/math';
 import { game } from '../core/state';
 import { addPoison, poisonOf } from '../core/yeu-than';
 import { DEPTH_TOP, drawSprite, gfx, toPxY } from '../render/view';
@@ -22,52 +23,30 @@ function snakeFly(x0: number, y0: number, x1: number, y1: number, l: number, el:
       const u = this.t / l;
       const x = x0 + (x1 - x0) * u;
       const y = y0 + (y1 - y0) * u;
-      drawSprite('y/ran/' + (Math.floor(this.t * 22) % 3), x, y, {
-        r: a,
-        fy: Math.cos(a) < 0,
-        s,
-        t: toneOf(el),
-        ov: 1,
-        a: Math.min(1, u * 6),
-        d: DEPTH_TOP + 6,
-      });
+      const f = 'y/ran/' + (Math.floor(this.t * 22) % 4);
+      huAnh(f, x, y, el, Math.min(1, u * 6), { r: a, fy: Math.cos(a) < 0, s, d: DEPTH_TOP + 6 });
       gfx.glow(x, y, 16 * s, c, 0.3);
     },
     end,
   });
 }
 
-/** Một đốt thân: lớp tối dưới làm viền, lớp sáng trên có vảy. Xếp dày thì thành ống liền. */
-function segment(x: number, y: number, s: number, z: number, d: number, el: ElementId, a: number) {
-  drawSprite('y/mang/than', x, y, { s: s * 1.16, z, fill: '#101820', a, d: d - 9 });
-  drawSprite('y/mang/than', x, y, { s, z, t: toneOf(el), ov: 1, a, d });
-}
-
-/** Thân rắn quấn quanh một điểm, n đốt, cao dần lên */
-function coil(at: { x: number; y: number }, r: number, el: ElementId, c: string, l: number, s = 0.42) {
-  const n = 60;
+/** Mãng xà quấn quanh một điểm: nửa thân sau lưng mục tiêu, nửa trước mặt. Mỗi lần siết (0,27 giây) thì trườn thêm một phần tư vòng */
+function coil(at: { x: number; y: number }, r: number, el: ElementId, c: string, l: number) {
   addFx({
     l,
     draw() {
       const t = this.t;
       const k = Math.min(1, t * 8) * clamp((l - t) * 5, 0, 1);
-      const sq = 1 - 0.1 * Math.abs(Math.sin(t * 9));
-      const N = Math.floor(n * Math.min(1, t * 5));
-      for (let i = 0; i < N; i++) {
-        const q = i * 0.3 + t * 5;
-        const y = at.y + Math.sin(q) * r * 0.42 * sq;
-        const w = s * (0.45 + 0.55 * Math.sin((i / n) * Math.PI));
-        segment(
-          at.x + Math.cos(q) * r * sq,
-          y,
-          w,
-          3 + i * 0.62,
-          100 + toPxY(at.y) + (Math.sin(q) > 0 ? 24 : -14) + i * 0.02,
-          el,
-          k,
-        );
-      }
-      gfx.ring(0, c, at.x, at.y, r * 1.3, r * 0.8, 2, 0.6 * k);
+      const u = t / 0.27;
+      const i = Math.floor(u) % 4;
+      // vừa siết xong thì thít lại rồi nới dần
+      const siet = 1 - 0.14 * Math.exp(-(u % 1) * 5);
+      const o = { sx: 0.96 * siet, sy: 0.6 + 0.36 * Math.min(1, t * 6) };
+      const d = 100 + toPxY(at.y);
+      huAnh(`y/quan/s${i}`, at.x, at.y + 2, el, 0.95 * k, { ...o, d: d - 20 });
+      huAnh(`y/quan/t${i}`, at.x, at.y + 2, el, 0.95 * k, { ...o, d: d + 24 });
+      gfx.ring(0, c, at.x, at.y, r * 1.5, r * 0.95, 2, 0.6 * k);
       gfx.light(at.x, at.y, r * 3, c, 0.7 * k);
     },
   });
@@ -151,15 +130,15 @@ export const YEU_XA: Record<string, SkillCast> = {
         // hai bóng rắn lượn trong sương
         for (let i = 0; i < 2; i++) {
           const q = t * 1.7 + i * Math.PI;
-          drawSprite('y/ran/' + (Math.floor(t * 9 + i) % 3), x + Math.cos(q) * R * 0.6, y + Math.sin(q) * R * 0.42 - 4, {
-            r: q + Math.PI / 2,
-            fy: Math.sin(q) > 0,
-            s: 0.85,
-            t: toneOf(el),
-            ov: 1,
-            a: 0.8 * k,
-            d: DEPTH_TOP + 3,
-          });
+          const S = { r: q + Math.PI / 2, fy: Math.sin(q) > 0, d: DEPTH_TOP + 3 };
+          huAnh(
+            'y/ran/' + (Math.floor(t * 9 + i) % 4),
+            x + Math.cos(q) * R * 0.6,
+            y + Math.sin(q) * R * 0.42 - 4,
+            el,
+            0.85 * k,
+            S,
+          );
         }
         gfx.light(x, y, 110, c, 0.5 * k);
       },
@@ -203,28 +182,20 @@ export const YEU_XA: Record<string, SkillCast> = {
             const hx = x0 + Math.cos(w) * D * u - Math.sin(w) * side * u;
             const hy = y0 + Math.sin(w) * D * u + Math.cos(w) * side * u;
             const k = clamp((0.3 - this.t) * 12, 0, 1);
-            for (let j = 0; j < 16; j++) {
-              const v = j / 16;
-              const b = Math.sin(v * Math.PI) * side * 0.7;
-              segment(
-                x0 + (hx - x0) * v - Math.sin(w) * b,
-                y0 + (hy - y0) * v + Math.cos(w) * b,
-                0.26 + v * 0.16,
-                0,
-                DEPTH_TOP + 5 + v,
-                el,
-                k,
-              );
-            }
-            drawSprite('y/mang/' + (this.t < 0.09 ? 2 : 0), hx, hy, {
-              r: w,
-              fy: Math.cos(w) < 0,
-              s: 0.5,
-              t: toneOf(el),
-              ov: 1,
-              a: k,
-              d: DEPTH_TOP + 6,
-            });
+            // cổ vươn từ người tới gáy, phần cổ nối đầu nằm sẵn trong hình đầu
+            const gay = Math.max(0, 1 - 20 / Math.max(20, Math.hypot(hx - x0, hy - y0)));
+            thanXa(
+              'mang_nho',
+              (v) => {
+                const q = v * gay;
+                const b = Math.sin(q * Math.PI) * side * 0.7;
+                return [x0 + (hx - x0) * q - Math.sin(w) * b, y0 + (hy - y0) * q + Math.cos(w) * b];
+              },
+              el,
+              k,
+              { co: (v) => 0.75 + 0.5 * v, d: (_, v) => DEPTH_TOP + 5 + v * 0.5 },
+            );
+            dauXa('mang_nho', hx, hy, w, this.t < 0.09 ? 2 : 0, el, k, { s: 1.25, d: DEPTH_TOP + 6 });
             gfx.light(hx, hy, 50, c, 0.7 * k);
           },
         });
@@ -250,7 +221,8 @@ export const YEU_XA: Record<string, SkillCast> = {
     const at = { x: T.x, y: T.y };
     const L = 3;
     const BITE = 2.2;
-    const N = 74;
+    /** thân dài bấy nhiêu góc quanh vòng */
+    const DAI = 5.3;
     const R = (t: number) => 74 - 16 * clamp((t - 0.4) / 1.4, 0, 1);
     addFx({
       l: L,
@@ -265,37 +237,53 @@ export const YEU_XA: Record<string, SkillCast> = {
         const k = Math.min(1, t * 4) * clamp((L - t) * 3, 0, 1);
         const r = R(t);
         const turn = Math.min(t, BITE) * 3.4 + a;
-        const show = Math.floor(N * Math.min(1, t * 2.2));
+        const show = DAI * Math.min(1, 0.1 + t * 2.2);
         gfx.ell(0, c, at.x, at.y, r, r * 0.7, 0.14 * k);
         gfx.ring(0, c, at.x, at.y, r * 1.22, r * 0.86, 2, 0.5 * k);
-        // thân: đuôi thon ở cuối, đốt phía trước che người, phía sau bị che
-        for (let i = show - 1; i >= 0; i--) {
-          const q = turn - i * 0.074;
-          const y = at.y + Math.sin(q) * r * 0.7;
-          const w = (1.08 - (i / N) ** 1.6 * 0.86) * (1 + 0.05 * Math.sin(t * 8 + i * 0.35));
-          segment(at.x + Math.cos(q) * r, y, w, 9 + 3 * Math.sin(i * 0.24 + t * 6), 100 + toPxY(y), el, k);
-        }
         // đầu: chạy theo vòng, tới lúc thì vươn cao rồi bổ xuống giữa
         const up = clamp((t - BITE + 0.5) / 0.3, 0, 1);
         const down = clamp((t - BITE + 0.14) / 0.14, 0, 1);
-        const hx = at.x + Math.cos(turn) * r * (1 - down);
-        const hy = at.y + Math.sin(turn) * r * 0.7 * (1 - down);
-        const z = 14 + 84 * Math.sin((up * Math.PI) / 2) * (1 - down * down);
-        const left = up ? Math.cos(turn) > 0 : Math.sin(turn) > 0;
-        for (let j = 1; j < 14 && up > 0; j++) {
-          const v = j / 14;
-          const far = r * (1 - v * down * 0.8);
-          segment(at.x + Math.cos(turn) * far, at.y + Math.sin(turn) * far * 0.7, 1.05, 10 + z * v, DEPTH_TOP + 3 + v, el, k);
+        const cao = 7 + 46 * Math.sin((up * Math.PI) / 2) * (1 - down * down);
+        const cx = Math.cos(turn);
+        const cy = Math.sin(turn);
+        const hx = at.x + cx * r * (1 - 0.35 * up) * (1 - down);
+        const hy = at.y + cy * r * 0.7 * (1 - 0.35 * up) * (1 - down) - cao;
+        // thân: chóp đuôi thon, thân nhấp nhô; đốt phía trước che bầy quái, đốt phía sau bị che
+        const gay = up > 0 ? 0 : 0.42;
+        thanXa(
+          'mang',
+          (v) => {
+            const q = turn - gay - (1 - v) * Math.max(0, show - gay);
+            return [at.x + Math.cos(q) * r, at.y + Math.sin(q) * r * 0.7 - 6 - 2 * Math.sin(q * 4 + t * 6)];
+          },
+          el,
+          k,
+          {
+            co: (v) => (0.22 + 0.86 * Math.min(1, v / 0.45) ** 0.7) * (1 + 0.04 * Math.sin(t * 8 + v * 26)),
+            d: (y) => 100 + toPxY(y + 6),
+          },
+        );
+        // nhìn về phía nó sắp tới: đang bơi thì theo vòng, vươn cao thì chúc vào giữa bầy
+        const nhin = up > 0 ? (cx > 0 ? Math.PI - 0.35 - 0.7 * down : 0.35 + 0.7 * down) : Math.atan2(cx * 0.7, -cy);
+        if (up > 0) {
+          const gx = at.x + cx * r;
+          const gy = at.y + cy * r * 0.7 - 6;
+          // cổ cong ra ngoài rồi vòng vào đầu
+          thanXa(
+            'mang',
+            (v) => {
+              const q = v * 0.86;
+              const b = Math.sin(q * Math.PI) * 13;
+              return [gx + (hx - gx) * q + (cx > 0 ? b : -b), gy + (hy - gy) * q - b * 0.4];
+            },
+            el,
+            k,
+            { d: (_, v) => DEPTH_TOP + 3 + v },
+          );
         }
-        drawSprite('y/mang/' + (up > 0 && down < 1 ? 2 : t % 0.7 < 0.2 ? 1 : 0), hx, hy, {
-          fx: left,
-          r: down > 0 ? (left ? -0.7 : 0.7) : 0,
-          s: 1.05,
-          z,
-          t: toneOf(el),
-          ov: 1,
-          a: k,
-          d: up > 0 ? DEPTH_TOP + 10 : 102 + toPxY(hy),
+        dauXa('mang', hx, hy, nhin, up > 0 && down < 1 ? 2 : t % 0.7 < 0.2 ? 1 : 0, el, k, {
+          s: 1.08,
+          d: up > 0 ? DEPTH_TOP + 10 : 102 + toPxY(hy + cao),
         });
         gfx.light(at.x, at.y, 200, c, 0.8 * k);
       },

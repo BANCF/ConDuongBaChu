@@ -16,7 +16,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw
 
-from luu_anh import luu_webp
+from luu_anh import luu_nen as luu_anh_nen
 
 G = os.path.dirname(os.path.abspath(__file__))
 _sp = importlib.util.spec_from_file_location("tao_nen", os.path.join(G, "tao-nen.py"))
@@ -726,7 +726,7 @@ class Khu:
         im = Image.fromarray(np.clip(s.a, 0, 255).astype("uint8"))
         for mau in (160, 112, 84, 64):
             q = im.quantize(mau, method=Image.MEDIANCUT, kmeans=1, dither=Image.NONE)
-            nang = luu_webp(q, noi + ".webp")
+            nang = luu_anh_nen(q, noi + ".webp")
             if nang < 1.15e6:
                 break
         np.packbits((s.wm | s.chan)[::8, ::8]).tofile(noi + ".nuoc.bin")

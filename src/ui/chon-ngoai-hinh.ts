@@ -1,8 +1,9 @@
 // Phần Ngoại hình và Bản thể của màn tạo nhân vật (T13, docs/29): giới, dáng, màu tóc áo da, nút Ngẫu nhiên.
 import { BODY_SHEET } from '../assets';
+import { beastRise } from '../combat/yeu-hinh';
 import { $ } from '../core/env';
 import { rand } from '../core/math';
-import { build } from '../core/state';
+import { build, game } from '../core/state';
 import {
   BEASTS,
   BODIES,
@@ -17,7 +18,7 @@ import {
 import { hasHair } from '../render/ngoai-hinh';
 import { bust } from '../render/than-nhan-vat';
 import type { BeastId, BodyId, Look } from '../types';
-import { cutIcon, iconSize } from './sach-ve';
+import { cutIcon } from './sach-ve';
 
 /** Người chơi đã tự chọn màu áo thì đổi xuất thân không đổi màu áo nữa */
 let clothPicked = false;
@@ -72,11 +73,7 @@ export function renderLook() {
   if (yeu) {
     $('#nhThu').innerHTML = (Object.entries(BEASTS) as [BeastId, BeastDef][])
       .map(([id, b]) => {
-        const f = `${b.art}/0/0`;
-        const [w, h] = iconSize(f);
-        const pic = b.mo
-          ? `<img src="${cutIcon(f)}" width="${w * 1.5}" height="${h * 1.5}" alt="">`
-          : '<i aria-hidden="true">?</i>';
+        const pic = b.mo ? `<img src="${cutIcon(`${b.art}/0/0`)}" alt="">` : '<i aria-hidden="true">?</i>';
         return `<button type="button" class="op pic thu" id="o-beast-${id}" data-k="beast" data-v="${id}" ${pressed(build.beast == id)}${b.mo ? '' : ' disabled'}>${pic}<div><b>${b.n}</b>${b.mo ? `<span>${b.d}</span>` : '<em>Sắp có</em>'}</div></button>`;
       })
       .join('');
@@ -89,6 +86,14 @@ export function followOrigin() {
     build.look.cloth = ORIGIN_CLOTH[build.org];
   }
   build.beast = build.org == 'yeu' ? (build.beast ?? 'ho_ly') : undefined;
+}
+
+/** Chọn Yêu tu hoặc đổi bản thể: nhân vật trên sân khấu hóa hình cho xem rồi trở lại */
+export function showBeast() {
+  if (build.org == 'yeu') {
+    game.p.form = 5.5;
+    beastRise(BEASTS[build.beast ?? 'ho_ly'].hu, build.root[0]);
+  }
 }
 
 /** Mở màn tạo lần mới */

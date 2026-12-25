@@ -1,8 +1,9 @@
 // Bốn chiêu của linh hồ (T19): vồ tới, phân thân, hồ hỏa, cửu vĩ. Màu theo linh căn của ô chiêu.
 import type { Foe, SkillCast, Target } from '../types';
-import { boomFx, burstFx, clawFx, pillarFx, ringFx } from '../combat/fx';
+import { boomFx, burstFx, pillarFx, ringFx } from '../combat/fx';
+import { clawSweep, huAnh } from '../combat/hu-anh';
 import { SEAL_MAX, ensureSeals, sealCount } from '../combat/seals';
-import { playVfx, toneOf } from '../combat/vfx';
+import { playVfx } from '../combat/vfx';
 import { playSound } from '../core/audio';
 import { BODY_Y } from '../core/constants';
 import { hitArea, hitFoe } from '../core/damage';
@@ -10,6 +11,7 @@ import { addFx, addSparks, later, shakeScreen } from '../core/effects';
 import { TAU, clamp, dist, rand } from '../core/math';
 import { heldWeapon } from '../core/rules';
 import { game } from '../core/state';
+import { CHOT_DUOI } from '../data/yeu-tam';
 import type { WeaponId } from '../types';
 import { DEPTH_TOP, UNIT, drawSprite, gfx, toPxY } from '../render/view';
 
@@ -38,8 +40,8 @@ export const YEU_HO_LY: Record<string, SkillCast> = {
           if (!e.dead && !seen.has(e) && dist(p, e) < 24 + e.r) {
             seen.add(e);
             hitFoe(e, 1.8, el, { sk: 1, a, stun: 0.4 });
-            clawFx(a, 1, c);
-            clawFx(a, -1, '#ffffff');
+            clawSweep(a, 1, el, 1.3, 30, 0.24, 'cao');
+            clawSweep(a, -1, el, 1.3, 30, 0.24, 'cao');
             playVfx('chem_x', e.x, e.y - BODY_Y, { el, s: 0.7, v: 1.6, d: DEPTH_TOP + 9 });
           }
         }
@@ -122,14 +124,14 @@ export const YEU_HO_LY: Record<string, SkillCast> = {
           const s = spot(i, this.t);
           const z = Math.sin(s.k * Math.PI) * 16;
           const run = s.k > 0 && s.k < 1;
-          const f = `y/ho_ly/1/${run ? 4 : 3}`;
+          const f = `y/anh_ho/${run ? Math.floor(s.k * 6) % 6 : 0}`;
           if (run) {
             for (let j = 1; j < 4; j++) {
-              const b = spot(i, this.t - j * 0.03);
-              drawSprite(f, b.x, b.y, { fx: s.left, s: 0.95, z, fill: c, add: 1, a: (0.36 - j * 0.09) * q });
+              const b = spot(i, this.t - j * 0.035);
+              drawSprite(f, b.x, b.y, { fx: s.left, z, t: c, add: 1, a: (0.5 - j * 0.12) * q });
             }
           }
-          drawSprite(f, s.x, s.y, { fx: s.left, s: 0.95, z, t: toneOf(el), ov: 1, a: 0.88 * q });
+          huAnh(f, s.x, s.y, el, 0.95 * q, { fx: s.left, z });
           gfx.light(s.x, s.y, 40, c, 0.5 * q);
         }
       },
@@ -207,11 +209,14 @@ export const YEU_HO_LY: Record<string, SkillCast> = {
     const p = game.p;
     p.swing = { t: 0, d: 0.7, a };
     const L = 2.7;
-    const tip = (i: number, s: number): [number, number] => {
-      const w = ((-8 + (196 * i) / (TAILS - 1)) * Math.PI) / 180;
-      return [p.x + (Math.cos(w) * 112 * s) / UNIT, p.y - ((26 + Math.sin(w) * 112) * s) / UNIT];
+    /** nhịp vẫy đuôi lúc t */
+    const vay = (t: number) => Math.floor(t * 6) % 4;
+    /** chót đuôi thứ i lúc t, hư ảnh phóng s lần */
+    const tip = (i: number, s: number, t: number): [number, number] => {
+      const [x, y] = CHOT_DUOI[vay(t)][i];
+      return [p.x + (x * s) / UNIT, p.y - 5 + (y * s) / UNIT];
     };
-    const size = (t: number) => 0.45 + 0.5 * (1 - (1 - Math.min(1, t / 0.35)) ** 3);
+    const size = (t: number) => 0.45 + 0.6 * (1 - (1 - Math.min(1, t / 0.35)) ** 3);
     playSound('boss_roar', 2, 0.4);
     playSound('fireball', 0.7, 0.5);
     addFx({
@@ -221,12 +226,11 @@ export const YEU_HO_LY: Record<string, SkillCast> = {
         const s = size(t) + Math.sin(t * 5) * 0.012;
         const k = Math.min(1, t * 5) * clamp((L - t) * 2.4, 0, 1);
         const d = 100 + toPxY(p.y) - 1;
-        drawSprite('y/cuu_vi', p.x, p.y + 4, { s, t: toneOf(el), ov: 1, a: 0.82 * k, d });
-        drawSprite('y/cuu_vi', p.x, p.y + 4, { s: s * 1.03, fill: c, add: 1, a: (0.12 + 0.06 * Math.sin(t * 9)) * k, d: d - 1 });
+        huAnh('y/cuu_vi/' + vay(t), p.x, p.y - 5, el, 0.9 * k, { s, d }, 0.4 + 0.12 * Math.sin(t * 9));
         for (let i = 0; i < TAILS; i++) {
           const on = clamp((t - 0.35 - i * 0.055) * 8, 0, 1) * (t < 0.95 + i * 0.09 ? 1 : 0);
           if (on) {
-            const [x, y] = tip(i, s);
+            const [x, y] = tip(i, s, t);
             drawSprite(`bo/${el}/${Math.floor(t * 14 + i) % 4}`, x, y + 7, { s: 0.42 * on, d: DEPTH_TOP + 7 });
             gfx.glow(x, y, 15, c, 0.5 * on);
             gfx.light(x, y, 40, c, 0.7 * on);
@@ -246,7 +250,7 @@ export const YEU_HO_LY: Record<string, SkillCast> = {
         const r = 8 + i * 7;
         const X = at.x + Math.cos(q) * r;
         const Y = at.y + Math.sin(q) * r * 0.72;
-        const [sx, sy] = tip(i, size(1));
+        const [sx, sy] = tip(i, size(1), 0.95 + i * 0.09);
         // đốm lửa vọt lên trời rồi giáng thành cột
         addFx({
           l: 0.2,

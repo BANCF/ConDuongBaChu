@@ -7,10 +7,11 @@ import { GIO_CAO, gioCao } from '../core/cot-gio';
 import { dongDao, hieuCua } from '../core/dong-dao';
 import { heroTitle } from '../core/ngoai-trang';
 import { npcHere } from '../core/packs';
-import { game, heroName } from '../core/state';
+import { game, heroName, trongVan } from '../core/state';
 import { getZone, world } from '../core/world';
 import { NPCS } from '../data/the-gioi/nguoi';
 import { getNpcLivePosition } from './dan-lang';
+import { beastTall } from './hero-pose';
 import { biaNames } from './thap';
 import { UNIT, cam, dpr, toPxX, toPxY, zoom } from './view';
 import { placeLabel, type LabelBox } from './xep-ten';
@@ -103,6 +104,9 @@ function drawLoi(chu: string, wx: number, wy: number, a: number) {
   taken.push({ x: l + w / 2, y, w, h });
 }
 
+/** Tên nhấc thêm bao nhiêu so với lúc đứng thường: đang bay theo cột gió, hoặc đang ở yêu hình cao hơn người */
+const nhac = () => (gioCao() * GIO_CAO) / UNIT + beastTall();
+
 /** Tên người chơi khác: xanh nhạt cho khác tên nhân vật phụ; đứng gần thì thêm danh hiệu */
 function drawDongDaoTen() {
   for (const o of dongDao()) {
@@ -110,8 +114,7 @@ function drawDongDaoTen() {
     if (!o.gan || o.hien <= 0 || dist(game.p, g.p) > 420) {
       continue;
     }
-    const cao = g.gio ? (Math.sin(Math.min(1, g.gio.t / g.gio.d) * Math.PI) * GIO_CAO) / UNIT : 0;
-    const y = g.p.y - 31 - cao;
+    const y = g.p.y - 31 - trongVan(o.van, nhac);
     drawName(o.gt.ten, g.p.x, y, { color: '#a8d4ff', alpha: 0.95 * o.hien, lift: 1 });
     const hieu = dist(game.p, g.p) < 130 ? hieuCua(o) : null;
     if (hieu) {
@@ -122,7 +125,7 @@ function drawDongDaoTen() {
     }
   }
   if (loiMinh && loiMinh.het > game.t && loiMinh.het - game.t < 5) {
-    drawLoi(loiMinh.chu, game.p.x, game.p.y - 31 - (heroTitle() ? 19 : 12), Math.min(1, (loiMinh.het - game.t) * 3));
+    drawLoi(loiMinh.chu, game.p.x, game.p.y - 31 - nhac() - (heroTitle() ? 19 : 12), Math.min(1, (loiMinh.het - game.t) * 3));
   }
 }
 
@@ -201,8 +204,7 @@ export function drawText() {
     }
     // Đạo hiệu của mình: đứng sát ai thì nhường chỗ cho tên người đó
     if (heroName && !game.over) {
-      // đang bay theo cột gió thì tên bay theo người
-      const cao = (gioCao() * GIO_CAO) / UNIT;
+      const cao = nhac();
       drawName(heroName, game.p.x, game.p.y - 31 - cao, { color: '#ffffff', alpha: 0.92 });
       const title = heroTitle();
       if (title) {

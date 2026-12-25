@@ -40,10 +40,8 @@ import rong
 from luu_anh import luu_webp
 import ve_do
 import ve_trum
+import ve_vuot
 import ve_yeu
-import ve_dai_yeu
-import ve_quy
-import ve_ung
 import ve_mo_rong
 import ve_buoc_hai
 import ve_hao
@@ -134,11 +132,6 @@ for n, p in dict(cot_binh="bone", phi_yeu="bat", xa_yeu="viper", ho_ve="tiger", 
         add(f"m/{n}/{i}", hang[j], 32, 60)
     nam = hang[5].rotate(-78, Image.NEAREST, expand=True)
     add(f"m/{n}/5", nam, nam.width // 2, nam.getbbox()[3] - 2)
-# yêu thân của Yêu tu (T13): người hổ, người rắn đủ ba hướng; linh hồ tự vẽ ở ve_yeu.py (T19)
-for n in ("ho", "xa"):
-    for r, row in enumerate(cells(Image.open(G + f"/nguon/than/yeu_{n}/than.png").convert("RGBA"), 64, 64)):
-        for i, c in enumerate(row):
-            add(f"y/{n}/{r}/{i}", c, 32, 60)
 for i, n in enumerate(["long", "tuoc", "ho", "quy", "atula"]):
     strip("b/" + n, f"wild/lords{i}.png", 112, 112, 56, 106)
 
@@ -450,11 +443,14 @@ for n, im, ax, ay in ve_le.sprites() + ve_hao.sprites():
 # sáu bí cảnh mới (T28): ba trùm tự vẽ và vật cảnh riêng
 for n, im, ax, ay in ve_trum.sprites():
     add(n, im, ax, ay)
-# yêu thân (T19): linh hồ ba đuôi và sáu đuôi, cửu vĩ hư ảnh, mãng xà, vuốt hổ
-for n, im, ax, ay in ve_yeu.sprites():
-    add(n, im, ax, ay)
-# Ưng tộc, Quy tộc (T48): thân ba hướng, đại bằng, lông vũ, mai rùa, cự quy đội núi
-for m in (ve_ung, ve_quy, ve_dai_yeu):
+# yêu thân (T51, docs/57): hư ảnh linh thú và vài khung thân dựng khối (yeu3d/dong_goi.py ra nguon/yeu/), vệt vuốt, vết nứt, phiến giáp, lông vũ
+# thân đủ nhịp của năm yêu hình nằm ở public/assets/hinh/yeu/, không nằm trong atlas
+_ng = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nguon", "yeu")
+_yeu = Image.open(os.path.join(_ng, "anh.webp")).convert("RGBA")
+with open(os.path.join(_ng, "anh.json")) as _f:
+    for n, (x, y, w, h, ax, ay) in json.load(_f).items():
+        add(n, _yeu.crop((x, y, x + w, y + h)), ax, ay)
+for m in (ve_yeu, ve_vuot):
     for n, im, ax, ay in m.sprites():
         add(n, im, ax, ay)
 # ---- hư ảnh rồng, khí tức quanh nhân vật (tự vẽ, xem rong.py)

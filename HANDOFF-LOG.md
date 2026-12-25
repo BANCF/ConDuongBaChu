@@ -17,6 +17,18 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-25, T51 (Làm lại yêu hình và chiêu yêu thân), Claude, Chờ duyệt
+- Thầy giao: "nhìn hình ảnh yêu tộc khi hóa hình đang hơi xấu, cả chiêu thức lẫn ngoại hình".
+- Đã làm: năm yêu hình thành yêu thú thật (linh hồ ba, sáu, chín đuôi; mãnh hổ; mãng xà; đại bằng; Huyền Quy), mỗi con ba hướng, 14 nhịp: đứng thở, chạy, lấy đà, ra đòn, trúng đòn. Vẽ lại hình của đòn thường và 20 chiêu yêu thân. Hư ảnh có khối, nhuộm hai sắc theo linh căn, rơi gần thì đứng sau lưng người. Ô chiêu, sách Vũ kỹ, thẻ chọn tộc dùng hình mới; màn tạo nhân vật bấm tộc nào thì hóa hình ngay cho xem. Chi tiết ở `docs/57`.
+- Tên lúc hóa hình đổi: Hổ nhân, Xà nhân, Ưng nhân, Quy nhân thành Mãnh hổ, Mãng xà, Đại bằng, Huyền Quy. Mã dữ liệu không đổi, bản lưu không đổi.
+- Hình tự dựng bằng `cong-cu/hinh/yeu3d/` (khối 3D ép ra điểm ảnh, chạy bằng Chrome có sẵn, không thêm thư viện). Dựng lại: `node cong-cu/hinh/yeu3d/dung-het.mjs` (khoảng 7 phút, cần card hình), rồi `python cong-cu/hinh/yeu3d/dong_goi.py`, rồi `python cong-cu/hinh/dong-goi-atlas.py`.
+- Mỗi con một tấm `public/assets/hinh/yeu/<tên>.webp` (41 tới 77 KB), chỉ tải khi có người cần. Tải hỏng thì dùng một khung có sẵn trong atlas, 15 giây sau mới thử lại.
+- Nền: nén lại mười tấm nền to nhất cho cả `public/assets` còn 39,4 MB (trần 40 MB giữ nguyên). Đã đo từng tấm: lệch nhiều nhất 1 trên 255.
+- Sửa thêm: vòng phù văn dưới chân có đoạn cột sáng bị nhuộm thành cây cột đặc, trước giờ thân người che khuất. Bỏ đoạn đó cho mọi chiêu.
+- Luật chơi không đổi: bảng `can-bang/yeu-than` trước và sau giống hệt từng số (một con: Hồ 140, Hổ 132, Xà 125, Ưng 126, Quy 110 sát thương mỗi giây).
+- Sửa bài kiểm vì cách đặt hình đổi thật: `quy-chuan/du-lieu` và `giao-dien` soát tấm yêu hình (đủ lưới 14 × 3, đúng cỡ ô, dưới 400 KB) thay cho khung cũ trong atlas; `hinh/ngoai-hinh` chờ tấm hình tải xong; `hinh/yeu-than` nhận thêm màu của hư ảnh hai sắc và có mục mới: tấm hình tải hỏng thì vẫn hóa hình, ra chiêu được.
+- Kiểm: `kiem-tra` xanh (1014 bài); `can-bang/yeu-than` 2/2; bài hình `yeu-than ngoai-hinh tao-nhan-vat tran-phai thay-nhau man-hinh hieu-ung luu` 58 đạt, 2 bỏ qua theo cỡ màn. Đã mở xem từng nhịp của cả 30 động tác, năm khu thật, thanh chiêu, sách Vũ kỹ, màn tạo nhân vật. Ảnh trước và sau ở `BUILD/Conduongbachu/anh-T51/`.
+
 ## 2026-12-25, T50 (Chân dung cho mọi nhân vật có tên), Claude, Chờ duyệt
 - Đã làm: 65 người trong `data/the-gioi/nguoi.ts` và người đoàn buôn, mỗi người một khuôn mặt riêng, áo mũ tóc đi theo hình đứng ngoài bản đồ. Hiện ở khung thoại, Đa Bảo Các, Tàng Kinh Các, lò rèn, trang Nhiệm vụ. Chi tiết ở `docs/56`.
 - Hình do `cong-cu/hinh/ve_chan_dung.py` vẽ bằng thuật toán (một dòng mô tả cho mỗi người), xuất `public/assets/hinh/chan-dung.webp` 24 KB và `src/data/chan-dung.ts`. Tấm tải hỏng thì dùng hình đứng như cũ.

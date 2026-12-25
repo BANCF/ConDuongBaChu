@@ -16,6 +16,18 @@ export const VFX_TONE: Record<ElementId, string> = {
   loi: '#9a6cf2',
 };
 
+/** Hư ảnh linh thú (T51) nhuộm hai sắc cho có chiều sâu: [màu lòng và chỗ khuất, màu rực ở chỗ sáng] */
+export const HU_TONE: Record<ElementId, [string, string]> = {
+  kim: ['#cc8416', '#ffe27a'],
+  moc: ['#2c9440', '#c6f060'],
+  thuy: ['#2460d4', '#66d4ff'],
+  hoa: ['#ee3e1c', '#ffb646'],
+  tho: ['#94562a', '#f2c274'],
+  bang: ['#3494dc', '#c4faff'],
+  phong: ['#24a088', '#ccffb4'],
+  loi: ['#6638e0', '#e6b0ff'],
+};
+
 /** Nổ khi trúng: [tên hình, hệ số cỡ so với bán kính nổ, lệch dọc theo bán kính (hình mọc từ đất)] */
 export const VFX_BURST: Record<ElementId, [string, number, number]> = {
   hoa: ['no_hoa', 1.15, 0],

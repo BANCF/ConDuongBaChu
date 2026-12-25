@@ -106,10 +106,21 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
   const Y = toPxY(y);
   if (s.fr !== f) {
     // khung bắt đầu bằng v/ nằm ở tấm hiệu ứng vfx.webp, h/ ở tấm hình nhân vật (render/than-nhan-vat.ts),
-    // hA/ tới hL/ ở tấm hình của người chơi khác (O07A)
+    // hA/ tới hL/ ở tấm hình của người chơi khác (O07A), Y/<con>/ ở tấm yêu thân (render/tam-yeu.ts)
     const c0 = f.charCodeAt(0);
     const c1 = f.charCodeAt(1);
-    const k = c1 === 47 ? (c0 === 118 ? 'v' : c0 === 104 ? 'n' : 'a') : c0 === 104 && f.charCodeAt(2) === 47 ? 'n' + f[1] : 'a';
+    const k =
+      c1 === 47
+        ? c0 === 118
+          ? 'v'
+          : c0 === 104
+            ? 'n'
+            : c0 === 89
+              ? 'Y' + f.slice(2, f.indexOf('/', 2))
+              : 'a'
+        : c0 === 104 && f.charCodeAt(2) === 47
+          ? 'n' + f[1]
+          : 'a';
     if (s.tk !== k) {
       s.setTexture(k, f);
       s.tk = k;

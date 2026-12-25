@@ -40,7 +40,7 @@ export function loadZoneAssets(bgKey: string): Promise<void> {
   const jobs: Promise<unknown>[] = [];
   if (!IMAGES[bgKey]) {
     jobs.push(
-      image(`nen/${bgKey}.webp`).then((i) => {
+      taiHinh(`nen/${bgKey}.webp`).then((i) => {
         IMAGES[bgKey] = i;
         return smallBg(bgKey, i.width);
       }),
@@ -145,7 +145,8 @@ async function bytes(file: string): Promise<ArrayBuffer> {
   });
 }
 
-const image = (file: string): Promise<HTMLImageElement> =>
+/** Tải một hình trong public/assets, giải mã xong mới trả về */
+export const taiHinh = (file: string): Promise<HTMLImageElement> =>
   retry(async () => {
     const img = new Image();
     img.src = assetUrl(file);
@@ -159,20 +160,20 @@ const image = (file: string): Promise<HTMLImageElement> =>
 export async function loadAssets(onPart: (part: number) => void = () => undefined): Promise<void> {
   const jobs: Promise<unknown>[] = [
     bytes('hinh/atlas.json').then((b) => Object.assign(ATLAS, JSON.parse(new TextDecoder().decode(b)))),
-    image('hinh/atlas.webp').then((i) => (IMAGES.atlas = i)),
+    taiHinh('hinh/atlas.webp').then((i) => (IMAGES.atlas = i)),
     bytes('hinh/vfx.json').then((b) => readVfx(new TextDecoder().decode(b))),
-    image('hinh/vfx.webp').then((i) => (IMAGES.vfx = i)),
+    taiHinh('hinh/vfx.webp').then((i) => (IMAGES.vfx = i)),
     bytes('hinh/than/than.json').then((b) => Object.assign(BODY_SHEET, JSON.parse(new TextDecoder().decode(b)))),
-    ...['do', ...Object.keys(BODIES)].map((b) => image(`hinh/than/${b}.png`).then((i) => (IMAGES['than/' + b] = i))),
+    ...['do', ...Object.keys(BODIES)].map((b) => taiHinh(`hinh/than/${b}.png`).then((i) => (IMAGES['than/' + b] = i))),
   ];
   // thiếu tấm chân dung thì khung thoại dùng hình đứng như cũ (T50)
   jobs.push(
-    image('hinh/chan-dung.webp')
+    taiHinh('hinh/chan-dung.webp')
       .then((i) => (IMAGES.chanDung = i))
       .catch(() => undefined),
   );
   for (const r of REGION_IDS) {
-    jobs.push(image(`nen/${r}.webp`).then((i) => (IMAGES[r] = i)));
+    jobs.push(taiHinh(`nen/${r}.webp`).then((i) => (IMAGES[r] = i)));
     jobs.push(bytes(`nen/${r}.nuoc.bin`).then((b) => (WATER_MASK[r] = new Uint8Array(b))));
   }
   // thiếu một tiếng thì game vẫn chơi được
