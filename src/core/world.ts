@@ -1,7 +1,7 @@
 // Sinh bản đồ, vật cản, nước và va chạm.
 import type { Point, RegionId, SpatialGrid, World, Zone, ZoneId } from '../types';
 import { WATER_MASK } from '../assets';
-import { clamp } from './math';
+import { TAU, clamp } from './math';
 import { build } from './state';
 import { QUEST_PLACES } from '../data/nhiem-vu';
 import { REGIONS } from '../data/regions';
@@ -191,9 +191,46 @@ export function collide(o: Point, r: number) {
       continue;
     }
     const d = Math.hypot(dx, dy);
-    if (d < k && d > 0.01) {
+    if (d < 0.01) {
+      // đúng tâm vật cản thì không biết đẩy phía nào: đẩy ra trước, đừng coi là chỗ trống
+      o.y = q.y + k / 1.35;
+    } else if (d < k) {
       o.x = q.x + ((o.x - q.x) / d) * k;
       o.y = q.y + ((o.y - q.y) / d) * k;
+    }
+  }
+}
+
+const uot = (x: number, y: number): boolean => !!world.block && !!world.wet(x, y + 2);
+
+/** Đẩy khỏi vật cản mà không rơi xuống nước (T44): bị đẩy ra nước thì thôi không đẩy; lỡ đang ở dưới nước thì lên bờ gần nhất */
+export function settle(o: Point, r: number) {
+  const x0 = o.x;
+  const y0 = o.y;
+  collide(o, r);
+  if (!uot(o.x, o.y)) {
+    return;
+  }
+  if (!uot(x0, y0)) {
+    o.x = x0;
+    o.y = y0;
+    return;
+  }
+  for (let d = 4; d <= 160; d += 4) {
+    for (let i = 0; i < 16; i++) {
+      const x = o.x + Math.cos((i * TAU) / 16) * d;
+      const y = o.y + Math.sin((i * TAU) / 16) * d;
+      const trong = x > 34 + r && x < world.w - 34 - r && y > 64 + r && y < world.h - 30 - r;
+      if (trong && !uot(x, y)) {
+        o.x = x;
+        o.y = y;
+        collide(o, r);
+        if (uot(o.x, o.y)) {
+          o.x = x;
+          o.y = y;
+        }
+        return;
+      }
     }
   }
 }

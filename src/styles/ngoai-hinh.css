@@ -8,6 +8,20 @@
   padding: 8px 18px;
   text-align: center;
 }
+.ten-hang {
+  display: flex;
+  gap: 10px;
+}
+.ten-hang .name-input {
+  flex: 1;
+  min-width: 0;
+}
+.ten-hang .op.gon {
+  flex: none;
+  width: auto;
+  min-height: 48px;
+  white-space: nowrap;
+}
 .nh-dau {
   display: flex;
   align-items: center;

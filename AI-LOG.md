@@ -59,3 +59,4 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 25/12/2026 | Claude Opus 5.6 | T42: ngoại trang sáu ô, 38 món, hình vẽ bằng mã trong `cong-cu/hinh/` | chờ thầy Bằng |
 | 25/12/2026 | Claude Opus 5.6 | T35 bước 3: Hiểm Địa Tứ Lục, nền và vật vẽ bằng mã trong `cong-cu/hinh/`; tên, lời thoại chương ba tự viết, đã dò không trùng truyện | chờ thầy Bằng |
 | 25/12/2026 | Claude Opus 5.6 | T43: Vấn Tâm Tháp (luật, số liệu, bảy ải, phúc, Tâm Ảnh, lời chữ), hình tháp và lòng tháp cùng tám biểu tượng vẽ bằng mã (`khu_thap.py`, `ve_thap.py`, `ve_phuc.py`) | chờ thầy Bằng |
+| 25/12/2026 | Claude Opus 5.6 | T44: đỡ người mới (thẻ mặc nhanh, lời sau khi gục, quen đòn, quen sét, 120 đạo hiệu gợi ý), sửa va chạm cạnh nước và tìm đường, bot chơi thử | chờ thầy Bằng |

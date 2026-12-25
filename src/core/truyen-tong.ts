@@ -27,6 +27,15 @@ export const isCross = (to: ZoneId): boolean => getZone(to)?.region !== world.zo
 
 export const travelCost = (to: ZoneId): number => (isCross(to) ? CROSS_COST : 0);
 
+/** Vì sao chưa vượt đại lục được, hoặc null */
+export function crossDeny(): string | null {
+  const [r, s] = CROSS_NEED;
+  if (prog.realm < r || (prog.realm === r && prog.stage < s)) {
+    return `Vượt đại lục cần đạt ${realmName(build.path[0], r, s)}.`;
+  }
+  return prog.coin < CROSS_COST ? `Vượt đại lục tốn ${chuLinhThach(CROSS_COST)}, bạn chưa đủ.` : null;
+}
+
 /** Lý do chưa đi được, hoặc null */
 export function travelDeny(to: ZoneId): string | null {
   const z = getZone(to);
@@ -45,14 +54,9 @@ export function travelDeny(to: ZoneId): string | null {
   if (z.region === 'giua' && world.zone?.region !== 'giua' && wildClosed()) {
     return WILD_CLOSED;
   }
-  if (isCross(to)) {
-    const [r, s] = CROSS_NEED;
-    if (prog.realm < r || (prog.realm === r && prog.stage < s)) {
-      return `Vượt đại lục cần đạt ${realmName(build.path[0], r, s)}.`;
-    }
-    if (prog.coin < CROSS_COST) {
-      return `Vượt đại lục tốn ${chuLinhThach(CROSS_COST)}, bạn chưa đủ.`;
-    }
+  const xa = isCross(to) ? crossDeny() : null;
+  if (xa) {
+    return xa;
   }
   if (game.foes.some((e) => !e.dead && e.aggro && !e.retreat)) {
     return 'Đang giao chiến, trận chưa yên để dịch chuyển.';

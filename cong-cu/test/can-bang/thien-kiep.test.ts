@@ -10,6 +10,7 @@ import { defaultProgress, expNeed, prog, setProgress } from '../../../src/core/p
 import { game } from '../../../src/core/state';
 import { kiepWaveSec, kiepWaves, startKiep } from '../../../src/core/thien-kiep';
 import { isPointInDangerZone } from '../../../src/core/vung-do';
+import { QUEN_KIEP } from '../../../src/data/loi-khuyen';
 import { KIEP_DAI, KIEP_INTRO } from '../../../src/data/thien-kiep';
 import type { ElementId, OriginId, Point } from '../../../src/types';
 import { ROOT, open, release, run } from '../san';
@@ -20,11 +21,15 @@ WATER_MASK.van_kiep = new Uint8Array(readFileSync(`${ROOT}public/assets/nen/van_
 let SEEN = 0.25;
 const flat = (q: Point) => Math.hypot(q.x - KIEP_DAI.x, (q.y - KIEP_DAI.y) / 0.75);
 
+const thay = new Map<unknown, boolean>();
 /** Đi tới chỗ trống gần nhất ngoài mọi vòng đỏ đang thấy, trên mặt đài; hòa thì chọn chỗ gần giữa đài */
 function dodge() {
   release();
   const p = game.p;
-  const zs = game.dangerZones.filter((z) => game.t - z.createdAt >= SEEN);
+  const zs = game.dangerZones.filter((z) => {
+    if (!thay.has(z.id)) thay.set(z.id, Math.random() < NHO);
+    return thay.get(z.id) && game.t - z.createdAt >= SEEN;
+  });
   // đứng sát mép vòng cũng coi là nguy hiểm, vì người thật không đo được từng đơn vị
   const bad = (q: Point) => zs.some((z) => isPointInDangerZone(q, { ...z, r: z.r + 5 }));
   if (!bad(p)) return;
@@ -51,8 +56,25 @@ function dodge() {
   if (y) keys[y > 0 ? 'KeyS' : 'KeyW'] = 1;
 }
 
-function tryOnce(seed: number, move: boolean, org: OriginId, root: ElementId) {
-  setProgress({ ...defaultProgress(), stage: 4 });
+/** Phần vùng đỏ mà bot để ý; 1 là vùng nào cũng thấy */
+let NHO = 1;
+/** Không nhìn vòng đỏ, chỉ bước đều một vòng quanh đài, như mẹo của Hệ Thống (T44) */
+function vong() {
+  release();
+  const p = game.p;
+  const a = Math.atan2((p.y - KIEP_DAI.y) / 0.75, p.x - KIEP_DAI.x);
+  const xa = flat(p);
+  // hướng tiếp tuyến, kéo dần về vòng bán kính 110
+  const g = a + Math.PI / 2 - Math.max(-0.9, Math.min(0.9, (110 - xa) / 60));
+  const h = Math.round(g / (Math.PI / 4)) * (Math.PI / 4);
+  const x = Math.round(Math.cos(h));
+  const y = Math.round(Math.sin(h));
+  if (x) keys[x > 0 ? 'KeyD' : 'KeyA'] = 1;
+  if (y) keys[y > 0 ? 'KeyS' : 'KeyW'] = 1;
+}
+
+function tryOnce(seed: number, move: boolean | 'vong', org: OriginId, root: ElementId, quen = 0) {
+  setProgress({ ...defaultProgress(), stage: 4, quen: quen ? { [QUEN_KIEP]: quen } : {} });
   open({ reg: 'tuyet', org, path: ['linh'], root: [root], wp: ['kiem'] }, 'world', seed);
   prog.exp = expNeed();
   prog.nv.done = [1, 2, 3, 4, 5, 6].map((i) => mainId(i));
@@ -66,7 +88,8 @@ function tryOnce(seed: number, move: boolean, org: OriginId, root: ElementId) {
   const r = game.kiep!;
   const max = (KIEP_INTRO + kiepWaveSec(kiepWaves()) * kiepWaves() + 1) * 60;
   for (let i = 0; i < max && r.phase != 'qua' && r.phase != 'guc'; i++) {
-    if (move) dodge();
+    if (move == 'vong') vong();
+    else if (move) dodge();
     run(1 / 60);
   }
   release();
@@ -74,8 +97,8 @@ function tryOnce(seed: number, move: boolean, org: OriginId, root: ElementId) {
 }
 
 const rows: string[] = [];
-const measure = (name: string, n: number, move: boolean, org: OriginId = 'tien', root: ElementId = 'hoa') => {
-  const all = Array.from({ length: n }, (_, i) => tryOnce(1000 + i, move, org, root));
+const measure = (name: string, n: number, move: boolean | 'vong', org: OriginId = 'tien', root: ElementId = 'hoa', quen = 0) => {
+  const all = Array.from({ length: n }, (_, i) => tryOnce(1000 + i, move, org, root, quen));
   const win = all.filter((q) => q.win).length / n;
   const hits = all.reduce((s, q) => s + q.hits, 0) / n;
   const sec = all.reduce((s, q) => s + q.sec, 0) / n;
@@ -106,4 +129,17 @@ describe('Thiên Kiếp lên Trúc Cơ', () => {
     expect(measure('Linh căn Lôi, né vòng đỏ', 40, true, 'tien', 'loi')).toBeGreaterThan(0.9);
     measure('Linh căn Lôi, đứng yên', 40, false, 'tien', 'loi');
   }, 90000);
+  it('mẹo "cứ bước đều quanh đài" là thật: không cần nhìn vòng đỏ cũng hơn hẳn đứng yên', () => {
+    expect(measure('Bước đều quanh đài', 60, 'vong')).toBeGreaterThan(0.3);
+  }, 60000);
+  // người chơi máy né vụng từng trượt mười sáu lần liền ở đây: quen sét là để không ai kẹt mãi dưới chân đài
+  it('người né vụng: lần đầu gần như chắc trượt, gục nhiều lần rồi thì qua được', () => {
+    NHO = 0.4;
+    const w = [0, 2, 3, 4, 5, 6].map((q) => measure(`Để ý bốn phần mười vòng đỏ, đã gục ${q} lần`, 40, true, 'tien', 'hoa', q));
+    NHO = 0.65;
+    for (const q of [0, 2, 3, 4]) measure(`Để ý hai phần ba vòng đỏ, đã gục ${q} lần`, 40, true, 'tien', 'hoa', q);
+    NHO = 1;
+    expect(w[0]).toBeLessThan(0.35);
+    expect(w[5]).toBeGreaterThan(0.85);
+  }, 120000);
 });

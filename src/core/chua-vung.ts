@@ -12,7 +12,7 @@ import { TAU, angleTo, dist, rand } from './math';
 import { LEASH_R } from './packs';
 import { build, game } from './state';
 import { warnStrike } from './vung-do';
-import { collide, walkTo } from './world';
+import { settle, walkTo } from './world';
 
 const rage = (e: Foe) => e.hp < e.max * 0.5;
 
@@ -77,7 +77,7 @@ const DO: Record<LordMove, (e: Foe, k: LordKit) => void> = {
               }
               e.x = to.x;
               e.y = to.y;
-              collide(e, e.r);
+              settle(e, e.r);
               addSparks(e.x, e.y, k.c, 2, 40, { up: 24 });
             },
             draw() {},
@@ -331,7 +331,7 @@ export function stepLordOfZone(e: Foe, dt: number) {
   if (e.stun > 0) {
     // choáng tan nhanh gấp ba, đòn đã báo thì vẫn rơi
     e.stun -= dt * 3;
-    collide(e, e.r);
+    settle(e, e.r);
     return;
   }
   if (rage(e) && !e.rg) {
@@ -363,5 +363,5 @@ export function stepLordOfZone(e: Foe, dt: number) {
       DO[m](e, k);
     }
   }
-  collide(e, e.r);
+  settle(e, e.r);
 }

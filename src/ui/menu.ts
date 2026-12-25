@@ -9,6 +9,7 @@ import { ORIGINS, PATHS } from '../data/builds';
 import { ELEMENTS, REACTIONS } from '../data/elements';
 import { BEASTS, BODIES, ORIGIN_CLOTH } from '../data/ngoai-hinh';
 import { REGIONS } from '../data/regions';
+import { TEN_GOI_Y } from '../data/ten-goi-y';
 import { turnShow } from '../render/hero-pose';
 import { resize, showRegion } from '../render/view';
 import type { NameResult } from '../save/name';
@@ -181,6 +182,14 @@ export function initMenu(callbacks: MenuCallbacks) {
     );
   };
 
+  // chưa nghĩ ra tên thì bấm lấy một tên, bấm nữa thì tên khác; không trùng người trong truyện hay nhân vật đã có
+  ($('#bTenGoi') as HTMLButtonElement).onclick = () => {
+    const ok = TEN_GOI_Y.filter((n) => n != nameInput.value && callbacks.checkName(n).ok);
+    if (ok.length) {
+      nameInput.value = ok[Math.floor(Math.random() * ok.length)];
+      showNameError('');
+    }
+  };
   nameInput.oninput = () => showNameError('');
   nameInput.onkeydown = (e) => {
     if (e.key === 'Enter' && !e.isComposing) {

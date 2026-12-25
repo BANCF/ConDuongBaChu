@@ -10,8 +10,9 @@ import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
 import { TAU, angleTo, dist, rand } from './math';
 import { keepOutOfSanctuaries } from './packs';
 import { prog, realmFactor } from './progress';
+import { theoQuen } from './quen-don';
 import { game } from './state';
-import { collide, currentRegion, walkTo } from './world';
+import { currentRegion, settle, walkTo } from './world';
 import { stepPoison } from './yeu-than';
 import { LORDS } from '../data/chua-vung';
 import { ELEMENTS } from '../data/elements';
@@ -132,6 +133,9 @@ export function spawnFoe(k: FoeKind, x: number, y: number, loai?: string, rs?: [
       e.fightGen = 0;
     }
   }
+  if (baseK == 'boss') {
+    theoQuen(e);
+  }
   game.foes.push(e);
   return e;
 }
@@ -236,7 +240,7 @@ export function stepFoe(e: Foe, dt: number) {
       e.ph += dt * 1.4;
       e.retreatT = (e.retreatT ?? 0) + dt;
       e.hp = Math.min(e.max, e.hp + e.max * 0.5 * dt);
-      collide(e, e.r);
+      settle(e, e.r);
       keepOutOfSanctuaries(e);
       if (dist(e, e.home) <= 18 || e.retreatT >= 5) {
         if (dist(e, e.home) > 18) {
@@ -308,7 +312,7 @@ export function stepFoe(e: Foe, dt: number) {
       } else {
         e.ph += dt * 0.4;
       }
-      collide(e, e.r);
+      settle(e, e.r);
       keepOutOfSanctuaries(e);
       return;
     }
@@ -351,7 +355,7 @@ export function stepFoe(e: Foe, dt: number) {
           }
         }
       }
-      collide(e, e.r);
+      settle(e, e.r);
       keepOutOfSanctuaries(e);
       return;
     }
@@ -391,7 +395,7 @@ export function stepFoe(e: Foe, dt: number) {
       e.st = 'go';
       e.t = 1;
     }
-    collide(e, e.r);
+    settle(e, e.r);
     return;
   }
   const s = e.slow > 0 ? 0.5 : 1;
@@ -669,7 +673,7 @@ export function stepFoe(e: Foe, dt: number) {
       e.t = rg ? 1 : 1.7;
     }
   }
-  collide(e, e.r);
+  settle(e, e.r);
   if (e.home) {
     keepOutOfSanctuaries(e);
   }

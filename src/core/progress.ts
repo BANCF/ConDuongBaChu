@@ -176,6 +176,8 @@ export interface Progress {
   nt: TuNgoaiTrang;
   /** Vấn Tâm Tháp (T43) */
   thap: SoThap;
+  /** Quen đòn (T44): đã gục trước chúa trùm nào mấy lần */
+  quen: Record<string, number>;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -211,6 +213,7 @@ export function defaultProgress(): Progress {
     pl: phucLoiMoi(),
     nt: tuMoi(),
     thap: thapMoi(),
+    quen: {},
   };
 }
 
@@ -240,6 +243,7 @@ export function cloneProgress(p: Progress): Progress {
     pl: chepPhucLoi(p.pl ?? phucLoiMoi()),
     nt: chepTu(p.nt ?? tuMoi()),
     thap: chepThap(p.thap ?? thapMoi()),
+    quen: { ...p.quen },
   };
 }
 

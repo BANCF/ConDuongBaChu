@@ -40,6 +40,7 @@ import './styles/ban-thu.css';
 import './styles/tong-mon.css';
 import './styles/phuc-loi.css';
 import './styles/thap.css';
+import './styles/the-nhanh.css';
 import { makeKillTally } from './core/kill-tally';
 import { defaultProgress, prog, setProgress } from './core/progress';
 import { grantStarterArt } from './core/cong-phap';
@@ -57,6 +58,7 @@ import { buildPads, drawHud, initHud } from './ui/hud';
 import { drawTalk } from './ui/hop-thoai';
 import { drawKnHud, initKnHud } from './ui/ky-ngo-hud';
 import { initThap } from './ui/thap';
+import { drawTheNhanh, initTheNhanh } from './ui/the-nhanh';
 import { initInput } from './ui/input';
 import { hideLoginScreen, initLogin, setLoginMsg, showLoginScreen } from './ui/login';
 import { showLoadError, showLoadPart } from './ui/man-tai';
@@ -384,6 +386,7 @@ function onFrame(dt: number) {
   drawKnHud();
   drawWalkButton();
   drawSmith();
+  drawTheNhanh();
   drawKiepPanel();
   drawTalk();
   drawBook();
@@ -637,6 +640,7 @@ async function start() {
   initMinimap();
   initKnHud();
   initThap();
+  initTheNhanh();
   initBigMap();
   setMinimapOpenHandler(() => {
     openBigMap();

@@ -29,12 +29,13 @@ import { cloneTrove, createTrove, validateTrove, type SaveTrove } from './hanh-t
 import { cloneQuests, createQuests, validateQuests, type SaveQuests } from './nhiem-vu';
 import { cloneSaveMon, createMon, validateMon, type SaveMon } from './tong-mon';
 import { validatePhucLoi, validateTu } from './phuc-loi';
+import { validateQuen } from './quen';
 import { validateThap } from './thap';
 import { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult } from './kiem';
 
 export { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult };
 
-export const SAVE_VERSION = 15 as const;
+export const SAVE_VERSION = 16 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
@@ -67,6 +68,8 @@ export interface SaveProgress extends SaveTrove {
   nt: TuNgoaiTrang;
   /** Từ bản 15 (T43): mốc trong tuần và phúc đang giữ */
   thap: SoThap;
+  /** Từ bản 16 (T44): đã gục trước chúa trùm nào mấy lần */
+  quen: Record<string, number>;
 }
 
 export interface SaveArts {
@@ -100,6 +103,7 @@ export function createDefaultProgress(): SaveProgress {
     pl: phucLoiMoi(),
     nt: tuMoi(),
     thap: thapMoi(),
+    quen: {},
   };
 }
 
@@ -130,6 +134,7 @@ export function cloneProgressSave(p: SaveProgress): SaveProgress {
     pl: chepPhucLoi(p.pl),
     nt: chepTu(p.nt),
     thap: chepThap(p.thap),
+    quen: { ...p.quen },
   };
 }
 
@@ -493,6 +498,10 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
   if ('error' in thap) {
     return thap;
   }
+  const quen = validateQuen(raw.quen);
+  if ('error' in quen) {
+    return quen;
+  }
   return {
     ok: true,
     value: {
@@ -504,6 +513,7 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
       pl: pl.value,
       nt: nt.value,
       thap: thap.value,
+      quen: quen.value,
       realm,
       stage,
       exp,

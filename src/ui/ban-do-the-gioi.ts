@@ -8,7 +8,7 @@ import { prog } from '../core/progress';
 import { build, game } from '../core/state';
 import { isCross, nearTran, tranKnown, travelCost, travelDeny, travelTo } from '../core/truyen-tong';
 import { wildName } from '../core/giang-ho';
-import { walkDeny, walkToZone } from '../core/tu-di';
+import { firstLine, walkDeny, walkToZone } from '../core/tu-di';
 import { currentRegion, getZone, world, zonesOfLand } from '../core/world';
 import { REGIONS } from '../data/regions';
 import { HIEM_DIA, LAND_ART, LAND_CORNER, LAND_SPOTS, LAND_ZOOM, WORLD_ART, WORLD_SPOTS } from '../data/the-gioi/ban-do';
@@ -146,8 +146,9 @@ export function renderWorldMap(force = false): void {
     return;
   }
   if (!picked) {
-    picked = here;
-    land = getZone(here)!.region;
+    // đứng trong trận mà việc đang theo dõi ở đại lục khác thì chọn sẵn nơi đó (T44)
+    picked = (nearTran() && firstLine()?.way?.tran) || here;
+    land = getZone(picked)!.region;
   }
   const key = [here, picked, land, prog.tran.join(), nearTran(), prog.coin, prog.realm, prog.stage, travelDeny(picked)].join('|');
   if (key === lastKey && !force) {

@@ -4,6 +4,7 @@ import { $ } from '../core/env';
 import { on } from '../core/events';
 import { enterZone } from '../core/packs';
 import { expNeed, prog } from '../core/progress';
+import { quenCua } from '../core/quen-don';
 import { build, game, running, setRunning } from '../core/state';
 import {
   atKiep,
@@ -16,9 +17,11 @@ import {
   kiepWaveSec,
   kiepWaves,
   nextRealmName,
+  quenSet,
 } from '../core/thien-kiep';
 import { homeName } from '../core/vai-tro';
 import { world } from '../core/world';
+import { QUEN_KIEP } from '../data/loi-khuyen';
 import { KIEP_FAIL_BONUS, KIEP_RATE_MAX } from '../data/thien-kiep';
 import type { HeroStatLine, KiepRun } from '../types';
 import { installBookArt } from './sach-ve';
@@ -83,6 +86,10 @@ export function openCondense() {
   }
   if (build.root.includes('loi')) {
     notes.push('Linh căn Lôi quen với sét: mỗi tia đánh nhẹ hơn một phần năm.');
+  }
+  const quen = quenSet();
+  if (quen) {
+    notes.push(`Thân thể đã quen sét sau ${quenCua(QUEN_KIEP)} lần bị đánh bật: mỗi tia nhẹ đi ${pct(quen)}.`);
   }
   show(
     `Đột phá ${nextRealmName()}`,

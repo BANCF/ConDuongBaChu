@@ -125,6 +125,12 @@ export const MIGRATORS: Record<number, Migrator> = {
     version: 15,
     progress: isRecord(data.progress) ? { ...data.progress, thap: thapMoi() } : data.progress,
   }),
+  // Quen đòn từ bản 16 (T44). Nhân vật cũ chưa ghi lần gục nào.
+  15: (data) => ({
+    ...data,
+    version: 16,
+    progress: isRecord(data.progress) ? { ...data.progress, quen: {} } : data.progress,
+  }),
 };
 
 export function migrateSave(

@@ -44,12 +44,15 @@ export function drawTrack() {
     fresh = true;
   }
   el.hidden = !lines.length || !!world.zone?.instance;
-  const now = lines.map((l) => `${l.id}|${l.ten}|${l.chu}|${l.xong}|${l.way?.zone ?? ''}`).join('/');
+  const now = lines.map((l) => `${l.id}|${l.ten}|${l.chu}|${l.xong}|${l.way?.zone ?? ''}|${l.way?.tran ?? ''}`).join('/');
   if (now != sig) {
     sig = now;
     el.innerHTML = lines
       .map((l) => {
-        const far = l.way && l.way.zone != world.zone?.id ? ` <small>· ở ${esc(getZone(l.way.zone)!.name)}</small>` : '';
+        const far =
+          l.way && l.way.zone != world.zone?.id
+            ? ` <small>· ở ${esc(getZone(l.way.zone)!.name)}${l.way.tran ? ', qua Truyền Tống Trận' : ''}</small>`
+            : '';
         return `<div class="${l.xong ? 'xong' : ''}" role="button" data-di="${l.id}" title="Bấm để tự đi tới"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l6 15-6-4-6 4z"/></svg><p><b>${esc(l.ten)}</b><span>${esc(l.chu)}${far}</span></p><i></i></div>`;
       })
       .join('');

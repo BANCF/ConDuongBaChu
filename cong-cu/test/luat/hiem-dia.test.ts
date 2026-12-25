@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { WATER_MASK } from '../../../src/assets';
 import { TRAP_SPEED, terrainSpeed } from '../../../src/core/bay';
-import { huntZone } from '../../../src/core/chi-dan';
+import { huntZone } from '../../../src/core/san-o';
 import { spawnFoe } from '../../../src/core/foes';
 import { WILD_CLOSED, wildClosed, wildName } from '../../../src/core/giang-ho';
 import { acceptQuest, bumpGoal, canOffer, goalNeed, isDone, questOf, questStep, turnIn } from '../../../src/core/nhiem-vu';

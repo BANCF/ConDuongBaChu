@@ -14,6 +14,8 @@ interface Grid {
   rows: number;
   /** 1 là ô không đi được */
   bad: Uint8Array;
+  /** số của vùng liền nhau mà ô này thuộc về, 0 là ô không đi được */
+  vung: Uint16Array;
 }
 
 let grid: Grid | null = null;
@@ -41,8 +43,63 @@ function gridNow(): Grid {
       bad[r * cols + c] = standable((c + 0.5) * CELL, (r + 0.5) * CELL) ? 0 : 1;
     }
   }
-  grid = { zone: world.zone, n, cols, rows, bad };
+  grid = { zone: world.zone, n, cols, rows, bad, vung: chiaVung(bad, cols) };
   return grid;
+}
+
+/** Đánh số các vùng ô liền nhau: khác số thì trên lưới không có đường sang */
+function chiaVung(bad: Uint8Array, cols: number): Uint16Array {
+  const vung = new Uint16Array(bad.length);
+  let so = 0;
+  for (let s = 0; s < bad.length; s++) {
+    if (bad[s] || vung[s]) {
+      continue;
+    }
+    vung[s] = ++so;
+    const cho = [s];
+    while (cho.length) {
+      const v = cho.pop()!;
+      const c = v % cols;
+      for (const w of [c ? v - 1 : -1, c < cols - 1 ? v + 1 : -1, v - cols, v + cols]) {
+        if (w >= 0 && w < bad.length && !bad[w] && !vung[w]) {
+          vung[w] = so;
+          cho.push(w);
+        }
+      }
+    }
+  }
+  return vung;
+}
+
+/**
+ * Lối lách từ một hốc hẹp ra vùng `vung` (T44). Lưới coi người to hơn thật một chút nên khe vừa người vẫn bị coi là kín;
+ * ở đây dò từng 4 điểm bằng đúng bán kính va chạm. Trả về các điểm đi qua, điểm cuối nằm trong ô của vùng đó.
+ */
+function lachRa(g: Grid, p: Point, vung: number): Point[] | null {
+  const cols = Math.ceil(world.w / LACH);
+  const o0 = Math.round(p.y / LACH) * cols + Math.round(p.x / LACH);
+  const truoc = new Map<number, number>([[o0, -1]]);
+  const hang = [o0];
+  for (let i = 0; i < hang.length && i < 6000; i++) {
+    const v = hang[i];
+    const x = (v % cols) * LACH;
+    const y = Math.floor(v / cols) * LACH;
+    const { c, r } = cellOf(g, { x, y });
+    if (g.vung[r * g.cols + c] == vung) {
+      const ra: Point[] = [{ x: (c + 0.5) * CELL, y: (r + 0.5) * CELL }];
+      for (let k = v; k >= 0; k = truoc.get(k)!) {
+        ra.unshift({ x: (k % cols) * LACH, y: Math.floor(k / cols) * LACH });
+      }
+      return ra;
+    }
+    for (const w of [v - 1, v + 1, v - cols, v + cols]) {
+      if (w >= 0 && !truoc.has(w) && dungDuoc((w % cols) * LACH, Math.floor(w / cols) * LACH)) {
+        truoc.set(w, v);
+        hang.push(w);
+      }
+    }
+  }
+  return null;
 }
 
 const cellOf = (g: Grid, p: Point) => ({
@@ -50,8 +107,33 @@ const cellOf = (g: Grid, p: Point) => ({
   r: Math.max(0, Math.min(g.rows - 1, Math.floor(p.y / CELL))),
 });
 
-/** Ô đi được gần nhất, tìm loang ra tối đa `max` vòng */
-function freeCell(g: Grid, p: Point, max: number): number {
+/** Bán kính thân thật lúc va chạm, và bước dò khi lách khỏi hốc hẹp */
+const THAN = 7;
+const LACH = 4;
+
+/** Người thật đứng được ở đây: không ướt chân, không chạm vật cản */
+function dungDuoc(x: number, y: number): boolean {
+  if (world.block && world.wet(x, y + 2)) {
+    return false;
+  }
+  const o = { x, y };
+  collide(o, THAN);
+  return Math.abs(o.x - x) + Math.abs(o.y - y) < 0.01;
+}
+
+/** Bước thẳng từ a tới b được, dò sát hơn lưới: mép nước hay góc đá có khi chỉ ăn vào góc một ô */
+export function thong(a: Point, b: Point): boolean {
+  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 2));
+  for (let i = 1; i <= n; i++) {
+    if (!dungDuoc(a.x + ((b.x - a.x) * i) / n, a.y + ((b.y - a.y) * i) / n)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** Ô đi được gần nhất, tìm loang ra tối đa `max` vòng. `from`: chỉ lấy ô bước thẳng tới được. */
+function freeCell(g: Grid, p: Point, max: number, from = false): number {
   const { c, r } = cellOf(g, p);
   let best = -1;
   let bd = 1e9;
@@ -62,7 +144,7 @@ function freeCell(g: Grid, p: Point, max: number): number {
           continue;
         }
         const d = Math.hypot((x + 0.5) * CELL - p.x, (y + 0.5) * CELL - p.y);
-        if (!g.bad[y * g.cols + x] && d < bd) {
+        if (!g.bad[y * g.cols + x] && d < bd && (!from || thong(p, { x: (x + 0.5) * CELL, y: (y + 0.5) * CELL }))) {
           bd = d;
           best = y * g.cols + x;
         }
@@ -146,8 +228,31 @@ function weigh(g: Grid, shun: Shun[], to: Point): Float32Array {
 /** Các điểm phải đi qua để tới `to`, điểm cuối là chỗ đứng được gần `to` nhất. Không có đường thì null. */
 export function findPath(from: Point, to: Point, shun: Shun[] = []): Point[] | null {
   const g = gridNow();
+  const tu = freeCell(g, from, 4, true);
+  const den = freeCell(g, to, 8);
+  if (den < 0 || (tu >= 0 && g.vung[tu] == g.vung[den])) {
+    return tren(g, from, to, shun);
+  }
+  // đang ở trong hốc hẹp thì lách ra đã; nơi đến nằm trong hốc thì đi tới miệng hốc rồi lách vào
+  const ra = lachRa(g, from, g.vung[den]);
+  if (ra) {
+    const tiep = tren(g, ra[ra.length - 1], to, shun);
+    return tiep && [...ra, ...tiep];
+  }
+  const vao = tu >= 0 ? lachRa(g, to, g.vung[tu]) : null;
+  if (!vao) {
+    return null;
+  }
+  vao.reverse();
+  const toi = tren(g, from, vao[0], shun);
+  return toi && [...toi, ...vao];
+}
+
+/** Tìm trên lưới, khi hai đầu cùng một vùng */
+function tren(g: Grid, from: Point, to: Point, shun: Shun[]): Point[] | null {
   const heavy = shun.length ? weigh(g, shun, to) : null;
-  const a = freeCell(g, from, 4);
+  const gan = freeCell(g, from, 4, true);
+  const a = gan < 0 ? freeCell(g, from, 4) : gan;
   const b = freeCell(g, to, 8);
   if (a < 0 || b < 0) {
     return null;
@@ -237,7 +342,8 @@ export function findPath(from: Point, to: Point, shun: Shun[] = []): Point[] | n
     return [tail];
   }
   // đứng sát vách thì lùi ra giữa ô trước, đi thẳng ngay sẽ quệt vào góc
-  if (Math.hypot(raw[0].x - from.x, raw[0].y - from.y) > CELL * 0.6 && !clear(g, from, out[0])) {
+  const xa = Math.hypot(raw[0].x - from.x, raw[0].y - from.y) > CELL * 0.6;
+  if ((xa && !clear(g, from, out[0])) || !thong(from, out[0])) {
     out.unshift(raw[0]);
   }
   return out;

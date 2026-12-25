@@ -58,7 +58,18 @@ export function registerDanger(z: Omit<DangerZone, 'id'>): DangerZone {
 
 export function removeDanger(id: number): void {
   const idx = game.dangerZones?.findIndex((d) => d.id === id) ?? -1;
-  if (idx >= 0) game.dangerZones!.splice(idx, 1);
+  if (idx >= 0) {
+    vuaDi = { z: game.dangerZones!.splice(idx, 1)[0], t: game.t };
+  }
+}
+
+/** Vùng vừa hết giờ báo: đòn rơi ngay sau khi vùng được gỡ */
+let vuaDi: { z: DangerZone; t: number } | null = null;
+
+/** Chỗ này đang đỏ, hoặc vừa đỏ trong nửa giây qua (T44: để biết người chơi có đứng trong vùng báo lúc trúng đòn không) */
+export function vuaDo(pt: Point): boolean {
+  const cu = vuaDi && game.t - vuaDi.t < 0.5 && game.t >= vuaDi.t ? [vuaDi.z] : [];
+  return [...(game.dangerZones ?? []), ...cu].some((z) => isPointInDangerZone(pt, z));
 }
 
 function arcPts(ox: number, oy: number, r: number, a0: number, a1: number, segs: number, rev = false): Point[] {

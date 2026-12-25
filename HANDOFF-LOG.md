@@ -17,7 +17,16 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
-## 25/12/2026, T43, Vấn Tâm Tháp, Claude, Chờ duyệt
+## 2026-12-25, T44, Đỡ người mới, Claude, Chờ duyệt
+- Đã làm: cho máy chơi thử từ màn tạo nhân vật như một người mới né vụng, rồi sửa những chỗ nó mắc lại. Thẻ mặc nhanh khi túi có món hơn; gục thì Hệ Thống nói vì sao và làm gì tiếp, kèm nút làm ngay; gục trước chúa trùm thì lần sau nó yếu đi 10%, tối đa 70%; bị Thiên Kiếp đánh bật thì mỗi tia nhẹ đi 15%, tối đa 90%; việc "Đạt cảnh giới" có mũi tên; nút Gợi ý đạo hiệu (120 tên). Chi tiết và số đo ở `docs/49`.
+- Theo truyện: mọi thứ Tự đặt, 120 tên đã dò không có trong truyện, không trùng người trong game.
+- Bản lưu lên số 16, nhân vật cũ giữ nguyên mọi thứ.
+- Lỗi cũ sửa kèm: 95 chỗ va chạm đẩy người chơi xuống nước rồi không nhúc nhích được nữa; tự đi báo "không có đường" khi đứng trong hốc đá hẹp (44 khu có hốc như vậy); việc ở đại lục khác thì mũi tên chỉ vào cổng còn khóa, nay dẫn tới Truyền Tống Trận và chọn sẵn nơi đến; phím G dừng trước vách chắn, tưởng đã tới bãi quái.
+- Kiểm: `kiem-tra` 876/876; `can-bang` 54/54; trọn bộ trình duyệt 249 đạt, 1 hỏng (thẻ mặc đồ che nút Tông môn trên điện thoại ngang), đã sửa rồi chạy lại 57 bài liên quan đều đạt; `ban-do` đạt. Bóp máy chậm 4 lần thì mỗi khung 6 tới 8 mili giây. Bốn người chơi máy đi lại từ đầu: ba người qua chương đầu, lên Trúc Cơ và sang đại lục khác; người thứ tư mắc ở vách chắn, đã sửa và có bài kiểm, chưa cho chạy lại trọn lượt. Chưa thử trên điện thoại thật.
+- Để lại: khi né vụng thì quyền, cung, trượng đánh linh thú dễ hơn hẳn kiếm, đao, thương. Làm ở việc sau.
+- Đề xuất, chờ thầy: duyệt hai mức 70% và 90%; đọc qua lời Hệ Thống ở `src/data/loi-khuyen.ts`.
+
+## 2026-12-25, T43, Vấn Tâm Tháp, Claude, Chờ duyệt
 - Đã làm: tòa tháp leo từng tầng trong thành của bốn đại lục, vào từ Trúc Cơ. Bảy ải theo thất tình, chọn một trong ba phúc sau mỗi tầng, năm tầng một mốc có kẻ giữ, đỉnh ở tầng 30, sang tuần làm mới. Tâm Ảnh là bóng của chính người chơi, mang đúng linh căn của họ. Ba ngoại trang chỉ có ở tháp. Chi tiết ở `docs/48`, tên ở `docs/09`.
 - Theo truyện: truyện không có tháp này nên mọi thứ đều Tự đặt. Truyện có Thí Luyện Tháp là pháp bảo của Lạc Nam, game không dùng tên đó.
 - Bản lưu lên số 15, nhân vật cũ giữ nguyên mọi thứ.
@@ -25,7 +34,7 @@ Mới nhất ở trên. Mẫu:
 - Kiểm: `kiem-tra` 836/836; `can-bang` đủ 17 bài; trọn bộ trình duyệt 232 đạt, 1 hỏng (chữ rộng ở điện thoại dọc), đã sửa rồi chạy lại 49 bài liên quan đều đạt; `ban-do` đạt. Bóp máy chậm 4 lần thì trong tháp vẫn trên 60 khung mỗi giây. Độ khó đo bằng máy tự chơi, chưa có người thật leo. Chưa thử trên điện thoại thật.
 - Đề xuất, chờ thầy: leo thử tháp một lượt bằng kiếm, một lượt bằng trượng, xem tầng mấy bắt đầu thấy khó; duyệt quà theo tuần ở `docs/48`.
 
-## 25/12/2026, T35 bước 3, Hiểm Địa Tứ Lục và chương ba, Claude, Chờ duyệt
+## 2026-12-25, T35 bước 3, Hiểm Địa Tứ Lục và chương ba, Claude, Chờ duyệt
 - Đã làm: vùng thứ năm ở giữa bốn đại lục cho Kim Đan, năm khu (Đoạn Lộ Dịch Trạm, Vạn Ti Khô Lâm, Táng Cốt Cổ Đạo, Xích Chướng Đại Trạch, Phùng Thiên Đài), 16 loài quái, bốn chúa vùng với ba đòn mới, địa hình mạng tơ, linh khí mỏng, bốn nhân vật, sáu việc chính và ba việc phụ. Chi tiết ở `docs/42`, tên ở `docs/09`.
 - Theo truyện: vùng hoang nhiều hung thú, linh khí mỏng (chương 395); từ Luyện Hư Trung kỳ tới trước Độ Kiếp bị Huyết Linh Tông chiếm nên đường vào đóng. Tên khu, tên quái, chuyện vá trời đều Tự đặt, đã dò không trùng. Lời thoại không nhắc Lạc Nam hay Huyết Hoàng Địa.
 - Dòng chỉ dẫn góc trái nay chỉ đúng khu hợp sức để săn. Trước đó nó bảo "hạ yêu thú" cả khi quái trong khu đã quá yếu, không cho tu vi nữa. Từ Nguyên Anh Viên mãn trở lên chưa khu nào cho tu vi, dòng này nói thẳng điều đó.

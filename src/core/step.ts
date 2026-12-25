@@ -24,7 +24,7 @@ import { stepKyNgo } from './ky-ngo';
 import { stepKiep } from './thien-kiep';
 import { rootAt } from './rules';
 import { autoAim, game } from './state';
-import { collide, khiMul, walkTo, world } from './world';
+import { khiMul, settle, walkTo, world } from './world';
 import { formMul } from './yeu-than';
 import { WAVES } from '../data/foes';
 import { beastFrame, heroFrame, heroPose } from '../render/hero-pose';
@@ -172,7 +172,7 @@ export function stepGame(dt: number) {
       });
     }
   }
-  collide(p, 7);
+  settle(p, 7);
   if (!autoAim && mouse.on && game.mode != 'menu') {
     const w = toWorld(mouse.x, mouse.y);
     p.aim = Math.atan2(w.y - p.y + BODY_Y, w.x - p.x);

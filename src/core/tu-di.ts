@@ -1,7 +1,7 @@
 // Tự đi (T21): bấm bản đồ, tên người hay dòng nhiệm vụ thì nhân vật tự tìm đường tới đó, qua cổng nếu ở khu khác.
 import type { Point, Zone, ZoneGate, ZoneId } from '../types';
 import { NPCS } from '../data/the-gioi/nguoi';
-import { questWay, questWho, trackLines, wayToNpc, type TrackLine } from './chi-duong';
+import { questWay, questWho, trackLines, tranNear, wayToHunt, wayToNpc, type TrackLine } from './chi-duong';
 import { floatText } from './effects';
 import { emit, on } from './events';
 import { heldPads, joystick, keys, mouse } from './input';
@@ -10,13 +10,16 @@ import { questOf } from './nhiem-vu';
 import { AGGRO_R, GATE_R, gateDeny, npcHere } from './packs';
 import { game } from './state';
 import { isMeditating, stopThien } from './thien';
-import { findPath, type Shun } from './tim-duong';
+import { findPath, thong, type Shun } from './tim-duong';
+import { crossDeny, nearTran } from './truyen-tong';
 import { getZone, world } from './world';
 
 /** Đứng cách người chừng này là nói chuyện được */
 const NEAR_NPC = 28;
 /** Tới bãi quái thì dừng ở ngoài tầm nó thấy, đánh là việc của người chơi */
 const NEAR_FOE = 150;
+/** Vào hẳn trong vòng Truyền Tống Trận mới dừng */
+const NEAR_TRAN = 16;
 /** Mỗi chừng này giây xem lại đường một lần: quái đi lại, tường vỡ */
 const REPATH = 1.5;
 /** Qua quá nhiều cổng mà chưa tới thì thôi */
@@ -30,6 +33,8 @@ export interface Walk {
   to: Point | null;
   nguoi?: string;
   viec?: string;
+  /** đang tới Truyền Tống Trận để sang khu này của đại lục khác (T44) */
+  tran?: ZoneId;
   /** dừng khi còn cách chừng này */
   xa: number;
   /** đường đang đi trong khu này */
@@ -122,7 +127,7 @@ export function walkDeny(to: ZoneId): string | null {
   return z.region === world.zone.region ? 'Đường tới đó còn bị chặn' : 'Khác đại lục, phải dùng Truyền Tống Trận';
 }
 
-type Aim = Pick<Walk, 'ten' | 'zone' | 'to' | 'xa' | 'nguoi' | 'viec'>;
+type Aim = Pick<Walk, 'ten' | 'zone' | 'to' | 'xa' | 'nguoi' | 'viec' | 'tran'>;
 
 function begin(aim: Aim): boolean {
   const why = walkDeny(aim.zone);
@@ -172,9 +177,33 @@ const lac = (text: string): false => {
   return false;
 };
 
+const TRAN_TEN = 'Truyền Tống Trận';
+const moTran = (dich: ZoneId) => {
+  game.zoneNotice = { ten: TRAN_TEN, text: `Mở trận rồi chọn ${getZone(dich)?.name ?? ''}`, t: 3 };
+};
+
+/** Nơi cần tới ở đại lục khác (T44): đi tới Truyền Tống Trận gần nhất, tới nơi thì nhắc chọn khu nào */
+function walkToTran(dich: ZoneId, viec?: string): boolean {
+  const way = tranNear();
+  const why = crossDeny() ?? (way ? null : 'Quanh đây không có Truyền Tống Trận');
+  if (why || !way) {
+    return lac(why ?? '');
+  }
+  if (nearTran()) {
+    moTran(dich);
+    return false;
+  }
+  const to = way.zone === world.zone?.id ? { x: way.x, y: way.y } : null;
+  return begin({ ten: TRAN_TEN, zone: way.zone, to, xa: NEAR_TRAN, viec, tran: dich });
+}
+
 /** Đi tới gặp một người: ở khu này trước, rồi chỗ gần nhất người đó đang đứng. Người của nhiệm vụ có lúc không ở nhà. */
 export function walkToNpc(id: string, viec?: string): boolean {
-  const zone = npcIn(world.zone, id) ? world.zone!.id : (wayToNpc(id)?.zone ?? NPCS[id]?.zone);
+  const way = npcIn(world.zone, id) ? null : wayToNpc(id);
+  if (way?.tran) {
+    return walkToTran(way.tran, viec);
+  }
+  const zone = npcIn(world.zone, id) ? world.zone!.id : (way?.zone ?? NPCS[id]?.zone);
   const n = npcIn(getZone(zone), id);
   if (!zone || !n) {
     return lac('Chưa rõ người này đang ở đâu');
@@ -193,6 +222,9 @@ export function walkToQuest(id: string): boolean {
   if (!way || !world.zone) {
     return lac('Việc này không có chỗ nào phải tới');
   }
+  if (way.tran) {
+    return walkToTran(way.tran, id);
+  }
   return begin({
     ten: questOf(id)?.ten ?? '',
     zone: way.zone,
@@ -200,6 +232,16 @@ export function walkToQuest(id: string): boolean {
     xa: stopAt(id),
     viec: id,
   });
+}
+
+/** Đi tới chỗ săn hợp sức nhất (T44) */
+export function walkToHunt(): boolean {
+  const way = wayToHunt();
+  if (!way) {
+    return lac('Chưa có chỗ săn nào hợp sức');
+  }
+  const day = way.zone === world.zone?.id;
+  return begin({ ten: getZone(way.zone)!.name, zone: way.zone, to: day ? { x: way.x, y: way.y } : null, xa: NEAR_FOE });
 }
 
 /** Việc hạ quái thì dừng ngoài tầm nó thấy, việc khác thì tới tận nơi */
@@ -246,7 +288,9 @@ function route(): boolean {
   if (w.at !== z.id) {
     w.at = z.id;
     // sang tới khu có việc rồi mới biết mục tiêu nằm đâu
-    if (z.id === w.zone && !w.to && w.viec) {
+    if (z.id === w.zone && w.tran) {
+      w.to = { x: z.tran!.x, y: z.tran!.y };
+    } else if (z.id === w.zone && !w.to && w.viec) {
       const way = questWay(w.viec);
       w.to = way && way.zone === z.id ? { x: way.x, y: way.y } : null;
       w.xa = stopAt(w.viec);
@@ -289,6 +333,9 @@ function takesOver(): boolean {
 
 function finish(): void {
   const who = walk?.nguoi ?? null;
+  if (walk?.tran) {
+    moTran(walk.tran);
+  }
   walk = null;
   arrived = who;
   emit('tuDi');
@@ -320,7 +367,8 @@ export function stepWalk(dt: number): Point | null {
     return { x: 0, y: 0 };
   }
   const goal = w.gate ?? w.to!;
-  if (!w.gate && dist(p, goal) <= w.xa) {
+  // tới bãi quái thì phải có lối thẳng vào mới dừng, đứng cách một vách đá hay con suối thì đi vòng tiếp
+  if (!w.gate && dist(p, goal) <= w.xa && (w.xa < NEAR_FOE || thong(p, goal))) {
     finish();
     return { x: 0, y: 0 };
   }
@@ -328,7 +376,11 @@ export function stepWalk(dt: number): Point | null {
     return { x: 0, y: 0 };
   }
   w.t -= dt;
-  while (w.path.length && dist(p, w.path[0]) < 6) {
+  // gần tới điểm này là rẽ sang điểm sau, trừ khi rẽ sớm thì quệt vào mép nước hay góc đá
+  for (let q = w.path[0]; q && dist(p, q) < 6; q = w.path[0]) {
+    if (w.path[1] && dist(p, q) > 2.5 && !thong(p, w.path[1])) {
+      break;
+    }
     w.path.shift();
   }
   if (w.t <= 0 || !w.path.length) {

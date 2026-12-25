@@ -8,7 +8,7 @@ import { fixNow, now } from '../core/gio';
 import { knRun, knZoneOf, luotAt } from '../core/ky-ngo-lich';
 import { ownNt, wearNt } from '../core/ngoai-trang';
 import { giveQua } from '../core/phuc-loi';
-import { killFoe } from '../core/damage';
+import { hurtHero, killFoe } from '../core/damage';
 import { spawnFoe } from '../core/foes';
 import { keys } from '../core/input';
 import { enterZone } from '../core/packs';
@@ -173,6 +173,7 @@ export function expose() {
     talkTo,
     spawnFoe,
     killFoe,
+    hurtHero,
     keys,
     getZoomLevel,
     getPreferredZoomLevel,

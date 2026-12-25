@@ -33,6 +33,7 @@ import {
 import { dropScroll, rollArtDrop } from './bi-kip';
 import { dropLoot, dropMat, dropThing } from './roi';
 import { countForStock } from './quay-quy';
+import { quenKey, xoaQuen } from './quen-don';
 import { heldWeapon } from './rules';
 import { build, game } from './state';
 import { pushNews } from './tin';
@@ -68,6 +69,7 @@ export function onFoeKilled(e: Foe) {
   onKillPassive();
   firePowers('ha', { e, x: e.x, y: e.y });
   countForStock();
+  xoaQuen(quenKey(e));
   noteDay('ha');
   const k = killInfoOf(e);
   if (k.cls != 'thuong') {
