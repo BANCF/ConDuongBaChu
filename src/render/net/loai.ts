@@ -63,29 +63,7 @@ export const enum OAnh {
 }
 
 /** Tấm hư ảnh đang có mấy hàng */
-export const HANG_ANH = 3;
-/** Ô chưa có tranh thì mượn ô gần giống */
-export const ANH_THAY: Record<number, OAnh> = {
-  [OAnh.BACH_HO]: OAnh.CHEM_VANG,
-  [OAnh.KIM_THAN]: OAnh.CHUONG_VANG,
-  [OAnh.MA_THAN]: OAnh.SET_TIM,
-  [OAnh.CHUONG_AP]: OAnh.CHUONG_VANG,
-  [OAnh.SEN]: OAnh.BANG_NO,
-  [OAnh.RONG_NUOC]: OAnh.RONG_SET,
-  [OAnh.HUYEN_QUY]: OAnh.BAT_QUAI,
-  [OAnh.QUY_THU]: OAnh.SET_TIM,
-  [OAnh.KY_LAN]: OAnh.PHUONG,
-  [OAnh.TRANG]: OAnh.BANG_NO,
-  [OAnh.NHAT]: OAnh.PHUONG,
-  [OAnh.TINH_VAN]: OAnh.BAT_QUAI,
-  [OAnh.HO_DEN]: OAnh.BAT_QUAI,
-  [OAnh.SONG_THAN]: OAnh.BANG_NO,
-  [OAnh.NUI]: OAnh.THIEN_THACH,
-  [OAnh.KIEM_LUAN]: OAnh.BAT_QUAI,
-  [OAnh.KIEM_KHI]: OAnh.CHEM_VANG,
-  [OAnh.DUNG_NHAM]: OAnh.THIEN_THACH,
-};
-
+export const HANG_ANH = 9;
 /** Mã loại hạt trong hệ hạt 3000 phần tử */
 export const enum LoaiHat {
   DOM = 0,

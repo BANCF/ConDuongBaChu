@@ -204,6 +204,26 @@ export const mountainUrl = () => mountUrl;
 const cache: Record<string, string> = {};
 on('hinhNet', () => Object.keys(cache).forEach((k) => delete cache[k]));
 
+/** Sách và trúc giản từ Địa cấp trở lên (g >= 8) mượn nền Huyền cấp cùng hệ, vẽ thêm sắc và viền theo cấp */
+const HIGH_COVER = /^(bk|tg)\/([^/]+)\/(\d+)$/;
+const CAP_STYLE: Record<number, { wash: string; rim: string; glow: string; star: string }> = {
+  2: { wash: 'rgba(206, 140, 48, 0.24)', rim: '#e6b85c', glow: '#f8d88a', star: '#ffe6a8' },
+  3: { wash: 'rgba(84, 168, 255, 0.25)', rim: '#92d2ff', glow: '#fff0a8', star: '#ffffff' },
+  4: { wash: 'rgba(190, 110, 255, 0.28)', rim: '#e4b8ff', glow: '#fff4b8', star: '#fff8d6' },
+};
+
+function baseHighCover(f: string): { base: string; cap: number; kind: string } | null {
+  const m = HIGH_COVER.exec(f);
+  if (!m) {
+    return null;
+  }
+  const g = Number(m[3]);
+  if (g < 8) {
+    return null;
+  }
+  return { base: `${m[1]}/${m[2]}/${4 + (g % 4)}`, cap: Math.min(4, Math.floor(g / 4)), kind: m[1] };
+}
+
 /** Cắt một khung trong atlas thành ảnh đúng cỡ gốc; tone thì nhuộm theo màu hệ */
 export function cutIcon(f: string, tone?: string): string {
   // h/... là hình nhân vật đang chơi, đổi theo đồ mặc nên không giữ ở đây
@@ -218,7 +238,8 @@ export function cutIcon(f: string, tone?: string): string {
   if (cache[key]) {
     return cache[key];
   }
-  const a = ATLAS[f];
+  const hi = ATLAS[f] ? null : baseHighCover(f);
+  const a = ATLAS[hi ? hi.base : f];
   if (!a || !IMAGES.atlas) {
     return '';
   }
@@ -228,6 +249,46 @@ export function cutIcon(f: string, tone?: string): string {
   const c = paint(w * k, h * k, (g) => {
     const hinh = () => (net ? g.drawImage(net, 0, 0) : g.drawImage(IMAGES.atlas, x, y, w, h, 0, 0, w, h));
     hinh();
+    if (hi) {
+      const st = CAP_STYLE[hi.cap] ?? CAP_STYLE[2];
+      // phủ nhẹ màu cấp lên bìa gấm mà giữ nguyên đường viền đen và nét vẽ gốc
+      g.globalCompositeOperation = 'source-atop';
+      R(g, st.wash, 0, 0, w * k, h * k);
+      g.globalCompositeOperation = 'source-over';
+      if (hi.kind == 'bk') {
+        // chỉ viền sáng và chấm sao đánh dấu cấp Địa, Thiên, Linh
+        const bx = 11 * k;
+        const by = 4 * k;
+        const bw = 24 * k;
+        const bh = 41 * k;
+        R(g, st.rim, bx, by, bw, k);
+        R(g, st.rim, bx, by + bh, bw, k);
+        R(g, st.rim, bx, by, k, bh);
+        R(g, st.rim, bx + bw - k, by, k, bh);
+        const so = hi.cap - 1;
+        for (let i = 0; i < so; i++) {
+          const sx = Math.round((15 + i * 7) * k);
+          const sy = Math.round(47 * k);
+          R(g, st.glow, sx, sy, 2 * k, 2 * k);
+          R(g, st.star, sx, sy, k, k);
+        }
+        if (hi.cap >= 3) {
+          R(g, st.star, 31 * k, 7 * k, 2 * k, 2 * k);
+          R(g, st.glow, 30 * k, 8 * k, 4 * k, k);
+        }
+        if (hi.cap >= 4) {
+          R(g, st.star, 13 * k, 7 * k, 2 * k, 2 * k);
+          R(g, st.glow, 12 * k, 8 * k, 4 * k, k);
+        }
+      } else {
+        // trúc giản cấp cao: thêm hai đường chỉ sáng ở mép trên dưới
+        R(g, st.rim, 10 * k, 5 * k, 32 * k, k);
+        R(g, st.rim, 10 * k, 44 * k, 32 * k, k);
+        for (let i = 0; i < hi.cap - 1; i++) {
+          R(g, st.star, (20 + i * 5) * k, 7 * k, 2 * k, 2 * k);
+        }
+      }
+    }
     if (tone) {
       g.globalCompositeOperation = 'color';
       R(g, tone, 0, 0, w * k, h * k);
@@ -244,7 +305,9 @@ export const iconSize = (f: string): [number, number] => {
     const s = heroShot(f);
     return [s.w, s.h];
   }
-  const a = ATLAS[f];
+  const hi = ATLAS[f] ? null : baseHighCover(f);
+  const key = hi ? hi.base : f;
+  const a = ATLAS[key];
   if (a && coNet(f)) {
     // hình nét cao nằm trong ô vuông
     const o = Math.max(a[2], a[3]);

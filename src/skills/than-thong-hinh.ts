@@ -15,9 +15,12 @@ import { heroFrame, heroPose } from '../render/hero-pose';
 import { DEPTH_TOP, OAnh, drawSprite, gfx, net } from '../render/view';
 import { fallFx, foesIn, threadFx } from './shared';
 import { area, color, drawSlash, hurt, shot, type PowerCtx } from './than-thong-chung';
+import { DIA_POWER } from './than-thong-dia';
 import { HUYEN_POWER } from './than-thong-huyen';
+import { LINH_POWER } from './than-thong-linh';
 import { BEAST_POWER } from './than-thong-linh-thu';
 import { MON_POWER } from './than-thong-mon';
+import { THIEN_POWER } from './than-thong-thien';
 
 /** Các quái gần một điểm nhất, tối đa n con */
 const closest = (q: Point, r: number, n: number) =>
@@ -440,6 +443,9 @@ export const POWER_RUN: Record<string, (v: number, q: PowerCtx) => boolean | voi
   ...BEAST_POWER,
   ...HUYEN_POWER,
   ...MON_POWER,
+  ...DIA_POWER,
+  ...THIEN_POWER,
+  ...LINH_POWER,
 
   kiem_y(v, q) {
     const p = game.p;

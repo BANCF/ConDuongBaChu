@@ -12,7 +12,7 @@ import { game } from '../core/state';
 import { thapRun } from '../core/thap';
 import { ARTS } from '../data/cong-phap';
 import { POWERS, type PowerWhen } from '../data/than-thong';
-import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+import { DEPTH_TOP, drawSprite, gfx, net } from '../render/view';
 import { color, type PowerCtx } from './than-thong-chung';
 import { FIVE, POWER_RUN } from './than-thong-hinh';
 import { thapPower } from './than-thong-thap';
@@ -196,6 +196,42 @@ export function stepPowers() {
       drawSprite('px', x, y, { s: 1.5, r: game.t * 5, t: '#ffffff', d: front ? DEPTH_TOP + 4 : undefined });
       gfx.light(x, y, 18, c, 0.6);
     });
+  }
+  if (ids.includes('nhat_nguyet')) {
+    orbiting(
+      'nhat_nguyet',
+      2,
+      (i, x, y, front, k) => {
+        const c = i == 0 ? '#ffc84a' : '#bfe8ff';
+        if (net.bat()) {
+          net.cau(x, y, 8 * k, game.t * 2 + i * Math.PI, { el: i == 0 ? 'hoa' : 'bang', alpha: 0.9 * k, duoi: 1.6 });
+        } else {
+          gfx.ell(1, c, x, y, 5.5 * k, 5.5 * k, 0.95 * k);
+          gfx.glow(x, y, 12, c, 0.6 * k);
+        }
+        gfx.light(x, y, 26, c, 0.6 * k);
+      },
+      31,
+      1.9,
+    );
+  }
+  if (ids.includes('tinh_ha')) {
+    orbiting(
+      'tinh_ha',
+      7,
+      (i, x, y, _front, k) => {
+        const c = i % 2 ? '#ffe6a0' : '#c6d8ff';
+        if (net.bat()) {
+          net.cau(x, y, 5.5 * k, game.t * 2.4 + i, { el: i % 2 ? 'kim' : 'trang', alpha: 0.88 * k, duoi: 1.3 });
+        } else {
+          gfx.glow(x, y, 8, c, 0.85 * k);
+          gfx.ell(1, '#ffffff', x, y, 2.5 * k, 2.5 * k, 0.95 * k);
+        }
+        gfx.light(x, y, 18, c, 0.45 * k);
+      },
+      34,
+      1.5,
+    );
   }
   // đang ngồi thiền, đứng trong thôn thì loại theo nhịp chỉ hồi sinh lực mới chạy
   firePowers('nhip');

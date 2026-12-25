@@ -166,6 +166,7 @@ test.describe('thần thông và vũ kỹ mới', () => {
     await playFor(page, 300);
     await page.screenshot({ path: info.outputPath('huyen-noi-khac.png') });
     await page.evaluate(() => ((window as any).T.prog.realm = 2));
+    await page.locator('[data-do="cap"][data-arg="1"]').click();
     await page.locator('.s-ke [data-tip="cp:cuu_han"]').click();
     await expect(page.locator('.s-day .son')).toContainText('Chép với');
     await page.locator('.s-day .son').click();

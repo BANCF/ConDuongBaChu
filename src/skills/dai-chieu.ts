@@ -83,12 +83,26 @@ interface No {
   /** hư ảnh nở ra ở tâm */
   anh?: OAnh;
   nut?: boolean;
+  /** đòn thần thông: không để lại ấn, không kích phản ứng */
+  noReact?: boolean;
+  /** hệ dùng khi tính sát thương (dùng null cho công pháp không phân hệ) */
+  hitEl?: ElementId | null;
 }
 /** Vụ nổ lớn ở tâm chiêu: sát thương, hai lớp nổ lệch nhịp, hai vòng sóng, mảnh văng, đất nứt */
 export function noLon(x: number, y: number, r: number, el: ElementId, co: number, o: No = {}): Foe[] {
   const c = ELEMENTS[el].c;
   const trung = foesIn(x, y, r);
-  hitArea(x, y, r, co, el, { sk: 1, stun: o.stun, knockback: o.knock, lifesteal: o.hut });
+  const dmgEl = o.hitEl !== undefined ? o.hitEl : el;
+  hitArea(
+    x,
+    y,
+    r,
+    co,
+    dmgEl,
+    o.noReact
+      ? { noReact: 1, stun: o.stun, knockback: o.knock, lifesteal: o.hut }
+      : { sk: 1, stun: o.stun, knockback: o.knock, lifesteal: o.hut },
+  );
   shakeScreen(o.rung ?? 9);
   game.stop = Math.max(game.stop ?? 0, o.khung ?? 0.05);
   playSound('explosion', o.tieng ?? 0.85, 0.6);
@@ -185,11 +199,21 @@ export function bay(
   r: number,
   co: number,
   el: ElementId,
-  o: { nhip?: number; toiDa?: number; stun?: number; knock?: number; hut?: number; keo?: boolean },
+  o: {
+    nhip?: number;
+    toiDa?: number;
+    stun?: number;
+    knock?: number;
+    hut?: number;
+    keo?: boolean;
+    noReact?: boolean;
+    hitEl?: ElementId | null;
+  },
   ve: (x: number, y: number, a: number, k: number, t: number) => void,
   het?: (x: number, y: number, a: number) => void,
 ) {
   const so = new Map<Foe, [lan: number, luc: number]>();
+  const dmgEl = o.hitEl !== undefined ? o.hitEl : el;
   addFx({
     l,
     up() {
@@ -200,7 +224,14 @@ export function bay(
           continue;
         }
         so.set(e, [(q?.[0] ?? 0) + 1, this.t]);
-        hitFoe(e, co, el, { sk: 1, a, stun: o.stun, knockback: o.knock, lifesteal: o.hut });
+        hitFoe(
+          e,
+          co,
+          dmgEl,
+          o.noReact
+            ? { noReact: 1, a, stun: o.stun, knockback: o.knock, lifesteal: o.hut }
+            : { sk: 1, a, stun: o.stun, knockback: o.knock, lifesteal: o.hut },
+        );
         burstFx(e.x, e.y - 8, 14, el, 0.8);
         if (o.keo && !e.dead && e.k != 'coc' && e.k != 'boss') {
           e.pull = { x: x + Math.cos(a) * 26, y: y + Math.sin(a) * 26, t: 0.2 };
@@ -225,11 +256,12 @@ export function vung(
   n: number,
   co: number,
   el: ElementId,
-  o: { stun?: number; hut?: number; keo?: boolean; theo?: boolean; lay?: number },
+  o: { stun?: number; hut?: number; keo?: boolean; theo?: boolean; lay?: number; noReact?: boolean; hitEl?: ElementId | null },
   ve: (x: number, y: number, k: number, t: number) => void,
   het?: () => void,
 ) {
   let i = 0;
+  const dmgEl = o.hitEl !== undefined ? o.hitEl : el;
   addFx({
     l,
     lay: o.lay ?? 1,
@@ -237,7 +269,14 @@ export function vung(
       const q = o.theo ? game.p : { x, y };
       if (i < n && this.t >= ((i + 0.5) * l) / n) {
         i++;
-        hitArea(q.x, q.y, r, co, el, { sk: 1, stun: o.stun, lifesteal: o.hut });
+        hitArea(
+          q.x,
+          q.y,
+          r,
+          co,
+          dmgEl,
+          o.noReact ? { noReact: 1, stun: o.stun, lifesteal: o.hut } : { sk: 1, stun: o.stun, lifesteal: o.hut },
+        );
       }
       if (o.keo) {
         for (const e of foesIn(q.x, q.y, r * 1.35)) {
@@ -284,11 +323,21 @@ export function muaRoi(
   r: number,
   co: number,
   el: ElementId,
-  o: { t?: number; h?: number; nghieng?: number; no?: number; stun?: number; tieng?: 'slash' | 'explosion' },
+  o: {
+    t?: number;
+    h?: number;
+    nghieng?: number;
+    no?: number;
+    stun?: number;
+    tieng?: 'slash' | 'explosion';
+    noReact?: boolean;
+    hitEl?: ElementId | null;
+  },
   ve: (x: number, y: number, a: number, i: number) => void,
 ) {
   const T = o.t ?? 0.24;
   const H = o.h ?? 230;
+  const dmgEl = o.hitEl !== undefined ? o.hitEl : el;
   for (let i = 0; i < n; i++) {
     const [x, y] = cho(i);
     const cho0 = (i * dai) / n;
@@ -305,7 +354,7 @@ export function muaRoi(
         gfx.ell(0, ELEMENTS[el].c, x, y, r * 0.7 * u, r * 0.46 * u, 0.3 * u);
       },
       end() {
-        hitArea(x, y, r, co, el, { sk: 1, stun: o.stun });
+        hitArea(x, y, r, co, dmgEl, o.noReact ? { noReact: 1, stun: o.stun } : { sk: 1, stun: o.stun });
         burstFx(x, y - 5, o.no ?? r * 0.75, el);
         if (net.bat()) {
           net.hat({ x, y, el, soLuong: 5, tocDo: 120, co: 3.4, doi: 0.4, bayLen: 60 });

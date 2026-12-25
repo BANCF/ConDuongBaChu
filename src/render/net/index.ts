@@ -2,9 +2,7 @@
 import { HeNetWebGL, type ThongKeNet } from './he';
 import { KieuDenLua, KieuHatTroi, guiDenLua, napLopHatTroi, veDoRoiGoi, type CauHinhKhongKhi } from './khong-khi';
 import {
-  ANH_THAY,
   BienTheHe,
-  HANG_ANH,
   HAT_CUA_HE,
   HU_ANH_CUA_HE,
   KieuPhanTu,
@@ -487,7 +485,7 @@ export const net = {
     he.themPhanTu(KieuPhanTu.KHOI, pt.x, pt.y, rr, rr * 0.78, 0, age, alpha * curMo, 0, layMau('khoi'), 9, 0, 0);
   },
 
-  /** Vẽ hư ảnh từ tấm hieu-ung.webp (3x3 ô), tự nạp lười nếu chưa tải */
+  /** Vẽ hư ảnh từ tấm hieu-ung.webp (ba cột chín hàng), tự nạp lười nếu chưa tải */
   anh(
     oAnh: OAnh,
     x: number,
@@ -518,7 +516,7 @@ export const net = {
       (o.alpha ?? 0.95) * curMo,
       o.seed ?? hashPos(x, y),
       mau,
-      oAnh < HANG_ANH * 3 ? oAnh : ANH_THAY[oAnh],
+      oAnh,
       o.nhuom ?? 0.25,
       o.sang ?? 0.85,
     );
