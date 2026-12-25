@@ -91,3 +91,5 @@ Phím Y, hoặc thẻ **Ngoại trang** trong sách. Bên trái là nhân vật 
 - Đồ lưng ghép vào thân một lần lúc thay đồ, không vẽ thêm lớp mỗi khung. Hào quang và vết chân vẽ từ tấm hình chung nên không thêm lượt nạp hình.
 
 Số liệu ở `src/data/ngoai-trang.ts`; luật ở `src/core/ngoai-trang.ts`; phần vẽ ở `src/render/ngoai-trang.ts` và `src/render/ngoai-hinh.ts`; giao diện ở `src/ui/trang-ngoai-trang.ts`.
+
+Từ việc **T63** ([69](69-viec-T63-ngoai-trang-ruc-ro.md)), hệ ngoại trang được dựng lại theo cách vẽ pixel art bằng mã lúc cần (`src/render/nt-hinh.ts`, `nt-ve-canh.ts`, `nt-ve-hao.ts`, `nt-ve-phu.ts`) và lớp lệnh chung (`nt-lop.ts`, `nt-lop-hao.ts`) dùng cho cả game lẫn tủ ngoại trang, mở rộng thêm 37 món mới (tổng 77 món), bậc 4 Thần phẩm (`NT_PHAM`), viền sáng áo quý, 7 trọn bộ (`NT_BO`) và sân khấu tủ đồ chạy thật.

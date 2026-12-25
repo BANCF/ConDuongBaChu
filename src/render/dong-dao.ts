@@ -32,13 +32,14 @@ function veMot(o: DongDao, chieu: boolean) {
     drawSeals();
   }
   setMo(o.hien);
-  if (dangThien(o)) {
+  const thien = dangThien(o);
+  if (thien) {
     const k = 0.6 + 0.4 * Math.sin(game.t * 2.4);
     gfx.ring(0, '#8fd0ff', p.x, p.y + 2, 26, 11, 2, 0.5 * k);
     gfx.glow(p.x, p.y - 14, 32, '#8fd0ff', 0.2 * k);
   }
   if (!game.hideP) {
-    drawHero(p);
+    drawHero(p, thien);
   }
   if (chieu) {
     setMo(MO * o.hien);

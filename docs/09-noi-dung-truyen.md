@@ -190,6 +190,15 @@ Ngoại trang ở Vân Cẩm Các từ việc T42, đều Tự đặt, chỉ đ�
 - Vết chân: Cánh Đào, Vết Tuyết, Mực Loang, Lá Trúc, Đốm Lửa.
 - Danh hiệu: Tân Tu Chăm Chỉ, Một Tháng Không Nghỉ, Khách Đông Chí, Khách Du Xuân, Khách Giữa Hạ, Khách Cầu Ô Thước, Khách Trăng Rằm, Kẻ Đuổi Thú Vương, Người Hứng Sao.
 
+Ngoại trang mở rộng từ việc T63 ([69](69-viec-T63-ngoai-trang-ruc-ro.md)), đều Tự đặt, chỉ đổi hình:
+
+- Y phục: Phượng Hoàng Niết Bàn Y, Long Văn Đế Bào, Băng Phách Ngọc Cốt Y, Lôi Đình Chiến Y, Huyết Nguyệt Ma Bào, Thái Hư Tinh Hà Bào, Kim Ô Diệu Nhật Bào, Bách Hoa Nghê Thường, Thanh Loan Vũ Y, U Minh Dạ Hành Y.
+- Sau lưng: Phượng Hoàng Dực, Hắc Long Dực, Lôi Đình Dực, Vạn Kiếm Dực, Hạo Quang Dực, Mộng Điệp Dực, Cửu Vĩ Linh Ảnh, Băng Tinh Dực, Huyết Ảnh Phi Phong.
+- Hào quang: Bát Quái Trận Đồ, Song Long Hộ Thể, Kim Quang Pháp Luân, Kiếm Luân Quy Nhất, Hồng Liên Nghiệp Hỏa, Tinh Hà Tuyền, Lôi Võng Hoàn, Huyết Nguyệt Lâm Không.
+- Trên đầu: Kim Long Quan, Phượng Vũ Trâm, Linh Hồ Nhĩ, Ma Tôn Giác, Băng Tinh Miện.
+- Vết chân: Bộ Bộ Sinh Liên, Lôi Ấn, Băng Hoa, Hỏa Ấn, Tinh Trần.
+- Trọn bộ: Niết Bàn, Đế Quân, Băng Phách, Lôi Đình, Huyết Nguyệt, Tinh Hà, Kiếm Tiên.
+
 **Trang bị Huyền cấp** (T46, [51](51-viec-T46-trang-bi-huyen-cap.md)), Tự đặt, đã dò cả truyện không trùng: 32 tên món và 21 tên nội tại ghi đủ ở docs/51.
 
 **Binh khí và vũ kỹ trấn phái** (T47, [52](52-viec-T47-tran-phai.md)), Tự đặt, đã dò cả truyện không trùng: 22 tên binh khí và 22 tên vũ kỹ ghi đủ ở docs/52. Tên 22 nơi thì theo truyện như ở T39.

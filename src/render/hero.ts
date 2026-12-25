@@ -9,11 +9,11 @@ import { ELEMENTS } from '../data/elements';
 import { BEASTS } from '../data/ngoai-hinh';
 import { beastFrame, heroFrame, heroPose } from './hero-pose';
 import { GIO_CAO, gioCao } from '../core/cot-gio';
-import { drawHalo } from './ngoai-trang';
+import { drawNt } from './ngoai-trang';
 import { syncHero } from './than-nhan-vat';
 import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from './view';
 
-export function drawHero(p: Hero) {
+export function drawHero(p: Hero, thien = false) {
   const T = game.t;
   // người chơi khác đã ghép hình từ trước, từng ô cầm một (render/dong-dao.ts)
   if (!game.khung) {
@@ -86,7 +86,7 @@ export function drawHero(p: Hero) {
     }
     drawSprite(q, p.x, p.y, o);
     drawWeaponAura(p, h, z);
-    drawHalo(p, z);
+    drawNt(p, z - bob, h, thien);
   }
   if (p.charging) {
     const k = Math.min(1, p.charging.t / 0.8);
