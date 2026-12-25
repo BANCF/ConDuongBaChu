@@ -89,7 +89,11 @@ async function expectNoBgEdgeExposed(page: Page, label: string) {
       zone: T.world.zone?.id,
     };
   });
-  expect(Number.isInteger(st.zoom) && st.zoom >= 1, `${label}: zoom phải là số nguyên >= 1`).toBe(true);
+  // vẽ điểm ảnh thì phải tròn số; vẽ nét thật (T69) được nửa bậc vì hình đã lấy mẫu mịn
+  const bac = (await page.evaluate(() => document.body.classList.contains('lam-net'))) ? 2 : 1;
+  expect(Number.isInteger(st.zoom * bac) && st.zoom >= 1, `${label}: zoom phải tròn ${bac == 2 ? 'nửa bậc' : 'số'} và >= 1`).toBe(
+    true,
+  );
   expect(st.viewW, `${label}: viewW <= bgW`).toBeLessThanOrEqual(st.bgW);
   expect(st.viewH, `${label}: viewH <= bgH`).toBeLessThanOrEqual(st.bgH);
   expect(st.camX, `${label}: camX >= 0`).toBeGreaterThanOrEqual(0);
@@ -258,13 +262,13 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
   // Đổi khung hình bằng phím '=' -> Vừa (2) rồi '=' -> Gần (3), kiểm lăn chuột nhanh nhiều phát (vuốt bàn di) chỉ đổi 1 mức trong 200ms
   await page.keyboard.press('Equal');
   await playFor(page, 120);
-  expect(await page.evaluate(() => (window as any).T.info().zoom)).toBe(2);
+  expect(await page.evaluate(() => (window as any).T.info().zoom)).toBe(vua);
   await page.keyboard.press('Equal');
   await playFor(page, 120);
   expect(await page.evaluate(() => (window as any).T.info().zoom)).toBe(3);
 
   await page.mouse.move(960, 540);
-  // Từ 3 (Gần), bắn 6 sự kiện lăn xuống liên tiếp trong cùng khung: nếu không chặn sẽ nhảy hết 3 -> 2 -> 1; có chặn 200ms phải dừng ở 2
+  // Từ 3 (Gần), bắn 6 sự kiện lăn xuống liên tiếp trong cùng khung: nếu không chặn sẽ nhảy hết Gần, Vừa, Xa; có chặn 200ms phải dừng ở Vừa
   const zoomAfterBurst = await page.evaluate(() => {
     const hit = document.getElementById('hit')!;
     for (let i = 0; i < 6; i++) {
@@ -272,7 +276,7 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
     }
     return (window as any).T.info().zoom;
   });
-  expect(zoomAfterBurst, 'vuốt nhanh nhiều phát chỉ đổi 1 mức (3 -> 2)').toBe(2);
+  expect(zoomAfterBurst, 'vuốt nhanh nhiều phát chỉ đổi 1 mức (Gần xuống Vừa)').toBe(vua);
   // Sau 250ms, lăn lên trên khung game -> về lại 3 (Gần)
   await playFor(page, 250);
   await page.mouse.wheel(0, -180);
