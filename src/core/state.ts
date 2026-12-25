@@ -2,10 +2,11 @@
 import { DEFAULT_LOOK } from '../data/ngoai-hinh';
 import type { Build, GameMode, GameState, Point, ZoneId } from '../types';
 import { STAGE_X, STAGE_Y } from './constants';
-import { emit } from './events';
+import { emit, lang } from './events';
 import { spawnFoe } from './foes';
 import { potionCap } from './nhiem-vu';
 import { HOME_ZONE_ID, enterZone } from './packs';
+import { datProg, type Progress } from './progress';
 import { heroStats } from './rules';
 import { buildMap, mapObstacles, world } from './world';
 
@@ -42,11 +43,9 @@ export let autoAim = true;
 
 export let running = false;
 
-export function newGame(mode: GameMode) {
-  const st = heroStats();
-  world.w = 720;
-  world.h = 560;
-  game = {
+/** Một ván mới tinh với một nhân vật có các chỉ số `st` */
+function vanMoi(mode: GameMode, st: ReturnType<typeof heroStats>): GameState {
+  return {
     mode,
     t: 0,
     wave: -1,
@@ -104,6 +103,54 @@ export function newGame(mode: GameMode) {
       ...st,
     },
   };
+}
+
+export function newGame(mode: GameMode) {
+  const st = heroStats();
+  world.w = 720;
+  world.h = 560;
+  game = vanMoi(mode, st);
+}
+
+/** Ván của một người chơi khác (O07A): có ván, bộ nhân vật và tiến trình riêng */
+export interface VanKhac {
+  game: GameState;
+  build: Build;
+  prog: Progress;
+}
+
+/** Trỏ ván, bộ nhân vật, tiến trình sang người khác, chạy f rồi trả lại. Bên trong không báo gì cho giao diện. Không có `await` ở trong f. */
+export function trongVan<T>(v: VanKhac, f: () => T): T {
+  const g = game;
+  const b = build;
+  const p = datProg(v.prog);
+  game = v.game;
+  build = v.build;
+  try {
+    return lang(f);
+  } finally {
+    game = g;
+    build = b;
+    datProg(p);
+  }
+}
+
+/** Dựng ván cho một người chơi khác đứng ở (x, y) trong khu đang mở */
+export function moVanKhac(b: Build, pr: Progress, x: number, y: number): VanKhac {
+  const v = { build: b, prog: pr } as VanKhac;
+  const g = game;
+  const b0 = build;
+  const p0 = datProg(pr);
+  build = b;
+  try {
+    v.game = vanMoi('world', heroStats(true));
+  } finally {
+    game = g;
+    build = b0;
+    datProg(p0);
+  }
+  Object.assign(v.game.p, { x, y });
+  return v;
 }
 
 export function startMode(mode: GameMode, zoneId?: ZoneId, pos?: Point) {

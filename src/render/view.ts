@@ -105,9 +105,11 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
   const X = Math.round(toPxX(x));
   const Y = toPxY(y);
   if (s.fr !== f) {
-    // khung bắt đầu bằng v/ nằm ở tấm hiệu ứng vfx.webp, h/ ở tấm hình nhân vật (render/than-nhan-vat.ts)
-    const c0 = f.charCodeAt(1) === 47 ? f.charCodeAt(0) : 0;
-    const k = c0 === 118 ? 'v' : c0 === 104 ? 'n' : 'a';
+    // khung bắt đầu bằng v/ nằm ở tấm hiệu ứng vfx.webp, h/ ở tấm hình nhân vật (render/than-nhan-vat.ts),
+    // hA/ tới hL/ ở tấm hình của người chơi khác (O07A)
+    const c0 = f.charCodeAt(0);
+    const c1 = f.charCodeAt(1);
+    const k = c1 === 47 ? (c0 === 118 ? 'v' : c0 === 104 ? 'n' : 'a') : c0 === 104 && f.charCodeAt(2) === 47 ? 'n' + f[1] : 'a';
     if (s.tk !== k) {
       s.setTexture(k, f);
       s.tk = k;
@@ -120,7 +122,7 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
   s.setRotation(o.r || 0);
   const k = o.s || 1;
   s.setScale((o.fx ? -1 : 1) * (o.sx || k), (o.fy ? -1 : 1) * (o.sy || k));
-  s.setAlpha(o.a ?? 1);
+  s.setAlpha((o.a ?? 1) * mo);
   s.setDepth(o.d ?? 100 + Y);
   const m = o.fill !== undefined ? TINT_FILL : o.ov ? TINT_OVERLAY : o.scr ? TINT_SCREEN : TINT_MULTIPLY;
   const c = m == TINT_FILL ? hexToInt(o.fill) : o.t !== undefined ? hexToInt(o.t) : 0xffffff;
@@ -148,23 +150,29 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
   return s;
 }
 
+/** Độ mờ chung cho mọi thứ vẽ lúc này: hiệu ứng của người chơi khác mờ hơn để không che đòn báo trước của yêu thú (O07A) */
+let mo = 1;
+export function setMo(v: number): void {
+  mo = v;
+}
+
 export const layerOf = (lay: number) => (lay ? gTop : gLow);
 
 export const gfx = {
   I: drawSprite,
   line(lay: number, c: string, x0: number, y0: number, x1: number, y1: number, w = 2, a = 1) {
     const g = layerOf(lay);
-    g.lineStyle(w, hexToInt(c), a);
+    g.lineStyle(w, hexToInt(c), a * mo);
     g.lineBetween(toPxX(x0), toPxY(y0), toPxX(x1), toPxY(y1));
   },
   ell(lay: number, c: string, x: number, y: number, rx: number, ry: number, a = 1) {
     const g = layerOf(lay);
-    g.fillStyle(hexToInt(c), a);
+    g.fillStyle(hexToInt(c), a * mo);
     g.fillEllipse(toPxX(x), toPxY(y), rx * 2 * UNIT, ry * 2 * UNIT, 28);
   },
   ring(lay: number, c: string, x: number, y: number, rx: number, ry: number, w = 2, a = 1) {
     const g = layerOf(lay);
-    g.lineStyle(w, hexToInt(c), a);
+    g.lineStyle(w, hexToInt(c), a * mo);
     g.strokeEllipse(toPxX(x), toPxY(y), rx * 2 * UNIT, ry * 2 * UNIT, 36);
   },
   glow(x: number, y: number, r: number, c: string | number, a = 0.5, z = 0) {
@@ -178,7 +186,8 @@ export const gfx = {
     });
   },
   light(x: number, y: number, r: number, c: string | number, i = 1) {
-    if (!hasWebGL || lightCount >= lightPool.length) {
+    // người chơi khác chỉ được dùng phần đèn còn dư
+    if (!hasWebGL || lightCount >= lightPool.length - (mo < 1 ? 6 : 0)) {
       return;
     }
     const l = lightPool[lightCount++];
@@ -186,7 +195,7 @@ export const gfx = {
     l.y = toPxY(y);
     l.radius = r * UNIT;
     l.z = r * UNIT * 0.45;
-    l.setColor(hexToInt(c)).setIntensity(i * 0.36);
+    l.setColor(hexToInt(c)).setIntensity(i * 0.36 * mo);
     l.setVisible(true);
   },
 };

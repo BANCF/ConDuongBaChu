@@ -147,6 +147,8 @@ test('bảy ải mỗi ải một vẻ, không lỗi trang', async ({ page }, in
   const errors = await openWorld(page, hero('bt_thanh'));
   await page.evaluate(() => (window as any).T.enterZone('vt_tuyet', 'ra'));
   await expect(page.locator('#thapThe button')).toHaveCount(3);
+  // màn chuyển khu còn mờ thì game chưa cho chọn, máy bận thì đoạn này dài hơn
+  await page.waitForFunction(() => !(window as any).T.game.travel?.fade);
   await page.evaluate(() => Object.assign((window as any).T.game.p, { x: 500, y: 440 }));
   const gap = new Set<string>();
   for (let t = 3; t < 30 && gap.size < 7; t++) {

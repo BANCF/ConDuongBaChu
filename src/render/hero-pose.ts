@@ -8,9 +8,9 @@ import { BEASTS } from '../data/ngoai-hinh';
 
 export const weaponAway = () => game.shots.some((o) => o.k == 'spr') || game.whirl > game.t;
 
-/** Khung của nhân vật đang chơi: h/<ô cầm>/<hướng>/<khung>, ô cầm 0 là tay không (render/than-nhan-vat.ts) */
+/** Khung của nhân vật: h/<ô cầm>/<hướng>/<khung>, ô cầm 0 là tay không (render/than-nhan-vat.ts). Trong ván của người khác thì là hA/... */
 export const heroFrame = (p, r, i) =>
-  `h/${weaponAway() || heldWeapon() == 'tay' ? 0 : game.p.weaponIdx + 1}/${i == 12 || i == 13 ? 0 : r}/${i}`;
+  `${game.khung ?? 'h'}/${weaponAway() || heldWeapon() == 'tay' ? 0 : game.p.weaponIdx + 1}/${i == 12 || i == 13 ? 0 : r}/${i}`;
 
 /** Khung yêu hình theo bản thể (T13, T19): ba hướng; linh hồ từ Trúc Cơ có sáu đuôi và đuôi đung đưa lúc đứng */
 export function beastFrame(p: Hero): { f: string; fx: boolean } {

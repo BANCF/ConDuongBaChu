@@ -37,6 +37,18 @@ test('đợt 2: chấm dân làng theo vị trí thật, tên NPC vàng <= 160, 
 
   // 1. Chờ 1,2 giây để trẻ con và dân làng di chuyển khỏi path[0], rồi đối chiếu chấm trên bản đồ nhỏ & bản đồ lớn
   await playFor(page, 1200);
+  // máy chậm thì lúc đo có thể đúng lúc em bé vừa chạy hết một vòng, đang đứng nghỉ ở path[0]: chờ em chạy tiếp rồi mới đo
+  await page.waitForFunction(
+    () => {
+      const T = (window as any).T;
+      const i = T.world.zone.folk.findIndex((f: any) => f.kind === 'tre');
+      const cur = T.getFolkLivePositions('bt_thon')?.[i];
+      const p0 = T.world.zone.folk[i].path[0];
+      return cur && Math.hypot(cur.x - p0[0], cur.y - p0[1]) > 8;
+    },
+    undefined,
+    { timeout: 10000 * SLOW },
+  );
   const folkCheck = await page.evaluate(() => {
     const T = (window as any).T;
     const live = T.getFolkLivePositions('bt_thon');
@@ -109,23 +121,30 @@ test('đợt 2: chấm dân làng theo vị trí thật, tên NPC vàng <= 160, 
   });
   expect(goldFarPx, 'đứng xa hơn 160 đơn vị không hiện tên NPC màu vàng').toBe(0);
 
-  // 3. Thêm 20 người giả đứng trong thôn: vẽ ổn định không lỗi và chụp ảnh kiểm
+  // 3. Thêm 20 người chơi khác đứng trong thôn (O07A): 12 người gần nhất được dựng hình, cả 20 có chấm trên bản đồ, vẽ ổn định không lỗi
   await page.evaluate(() => {
     const T = (window as any).T;
     T.game.p.x = 640;
     T.game.p.y = 555;
-    T.game.others = Array.from({ length: 20 }, (_, i) => ({
-      id: `gia_${i}`,
-      name: `Đạo hữu ${i + 1}`,
-      x: 550 + (i % 5) * 44,
-      y: 470 + Math.floor(i / 5) * 34,
-    }));
+    for (let i = 0; i < 20; i++) {
+      const id = `giagiagia${String(i).padStart(3, '0')}`;
+      const build = { ...T.build, look: { ...T.build.look, hair: i % 6, cloth: i % 6 } };
+      T.gapDongDao(id, { ten: `Đạo hữu ${i + 1}`, build, realm: 1, stage: 1, eq: {}, nt: {}, mon: null }, 1e6);
+      T.nhanLo(
+        id,
+        { t: 1e6, moc: [{ t: 1e6, x: 550 + (i % 5) * 44, y: 470 + Math.floor(i / 5) * 34, a: i, co: 0 }], dong: [] },
+        1e6,
+      );
+    }
   });
-  await playFor(page, 350);
-  await page.screenshot({ path: info.outputPath('thon-20-nguoi-gia.png') });
-  await page.evaluate(() => {
-    (window as any).T.game.others = [];
-  });
+  await playFor(page, 900);
+  expect(await page.evaluate(() => (window as any).T.dongDao().filter((o: any) => o.gan).length)).toBe(12);
+  expect(await page.evaluate(() => (window as any).T.game.others.length)).toBe(20);
+  await page.screenshot({ path: info.outputPath('thon-20-nguoi.png') });
+  await page.evaluate(() => (window as any).T.dongDao().forEach((o: any) => (o.roi = true)));
+  // người rời khu mờ dần trong 0,63 giây của game
+  await playFor(page, 900);
+  await expect.poll(() => page.evaluate(() => (window as any).T.dongDao().length)).toBe(0);
 
   // 4. Mở bản đồ lớn ở bt_thon (đã có 9 nhà + 4 NPC + 21 dân làng + cổng + bãi sói): không đè nhãn
   await page.keyboard.press('KeyM');

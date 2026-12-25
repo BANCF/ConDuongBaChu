@@ -248,7 +248,14 @@ export function cloneProgress(p: Progress): Progress {
 }
 
 /** Tiến trình của nhân vật đang chơi */
-export const prog: Progress = defaultProgress();
+export let prog: Progress = defaultProgress();
+
+/** Trỏ sang tiến trình khác, trả lại cái cũ. Chỉ `trongVan` ở state.ts dùng (O07A). */
+export function datProg(p: Progress): Progress {
+  const cu = prog;
+  prog = p;
+  return cu;
+}
 
 export function setProgress(p: Progress) {
   Object.assign(prog, cloneProgress(p));

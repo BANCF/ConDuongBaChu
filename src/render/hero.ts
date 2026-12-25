@@ -14,7 +14,10 @@ import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from '
 
 export function drawHero(p: Hero) {
   const T = game.t;
-  syncHero();
+  // người chơi khác đã ghép hình từ trước, từng ô cầm một (render/dong-dao.ts)
+  if (!game.khung) {
+    syncHero();
+  }
   drawSprite('sh', p.x, p.y, {
     d: 21,
     a: 0.45,

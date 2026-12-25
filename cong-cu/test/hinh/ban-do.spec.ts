@@ -482,12 +482,15 @@ test('1280x800: chấm bản đồ nhỏ/lớn đúng vị trí < 3px (kèm NPC/
   }
 
   // Qua lại bt_thon <-> bt_nguyen 20 lần (40 lần đổi khu)
+  // Dọn rác trước khi đo, để chỉ đếm phần game còn giữ thật chứ không đếm rác trình duyệt chưa kịp dọn
+  const cdp = await page.context().newCDPSession(page);
   const memSamples: number[] = [];
   for (let round = 1; round <= 20; round++) {
     for (const id of ['bt_thon', 'bt_nguyen']) {
       await page.evaluate((zid) => (window as any).T.enterZone(zid, null), id);
       await waitZoneReady(page, id, 0, true);
     }
+    await cdp.send('HeapProfiler.collectGarbage');
     const snap = await page.evaluate(() => {
       const T = (window as any).T;
       const info = T.info();
@@ -592,8 +595,12 @@ test.describe('dien-thoai-doc 390x844 dpr 3: khung hình mức xa ở Bạch H�
       return { w: cv.width, h: cv.height, cw: cv.clientWidth, ch: cv.clientHeight };
     });
     expect(miniHiDpi).toEqual({ w: 380, h: 300, cw: 190, ch: 150 });
+    const dung = await page.evaluate(() => [(window as any).T.game.p.x, (window as any).T.game.p.y]);
     await page.locator('#minimapBox').tap();
     await expect(page.locator('#bigMap')).toBeVisible();
+    // cú chạm mở bản đồ không được lọt xuống bản đồ lớn thành lệnh tự đi
+    await playFor(page, 500);
+    expect(await page.evaluate(() => [(window as any).T.game.p.x, (window as any).T.game.p.y])).toEqual(dung);
 
     // Cột bên phải nằm dưới bản đồ trên điện thoại dọc và không tràn ngang
     const layout = await page.evaluate(() => {

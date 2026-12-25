@@ -1,10 +1,11 @@
 // Trọng kích: giữ để tụ, thả để đánh, mang linh căn thứ hai.
-import type { Foe } from '../types';
+import type { Foe, Target } from '../types';
 import { elementVerb } from './element-verbs';
 import { boomFx, burstFx, ringFx, slashFx, thrustFX } from './fx';
 import { heroBodyY, hitArc, lunge, onHitFeel } from './hits';
 import { addSeal } from './seals';
 import { playSound } from '../core/audio';
+import { DONG, ghiDong } from '../core/ghi-dong';
 import { hitArea, hitFoe } from '../core/damage';
 import { addFx, addShot, later, shakeScreen } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
@@ -69,34 +70,44 @@ export function stepCharge(dt: number) {
     });
   }
   if ((!p.heavy && q.t >= 0.3) || q.t > 1.6) {
-    const lv = q.t >= 0.8 ? 2 : 1;
-    const a = p.aim;
-    p.charging = null;
-    p.heavyT = 1.4;
-    p.attackT = 0.5;
-    p.step = 0;
-    p.swing = {
-      t: 0,
-      d: 0.4,
-      a,
-      fr: [7],
-    };
-    HEAVY_ATTACK[w](a, el, c, lv, T);
-    game.heavies = (game.heavies || 0) + 1;
-    if (lv > 1) {
-      later(0.4, () => {
-        const e = nearestFoe(T, 60);
-        if (w != 'cung') {
-          addSeal(w, w == 'kiem' || w == 'quyen' ? p.x : T.x, w == 'kiem' || w == 'quyen' ? p.y : T.y, {
-            a,
-          });
-        } else if (e) {
-          addSeal(w, e.x, e.y, {
-            e,
-          });
-        }
-      });
-    }
+    releaseHeavy(q.t >= 0.8 ? 2 : 1, p.aim, T);
+  }
+}
+
+/** Thả trọng kích đã tụ tới bậc lv */
+export function releaseHeavy(lv: 1 | 2, a: number, T: Target) {
+  const p = game.p;
+  const w = heldWeapon();
+  if (w == 'tay') {
+    return;
+  }
+  const el = rootAt(1);
+  ghiDong(DONG.trong, lv, a, T);
+  p.charging = null;
+  p.heavyT = 1.4;
+  p.attackT = 0.5;
+  p.step = 0;
+  p.swing = {
+    t: 0,
+    d: 0.4,
+    a,
+    fr: [7],
+  };
+  HEAVY_ATTACK[w](a, el, ELEMENTS[el].c, lv, T);
+  game.heavies = (game.heavies || 0) + 1;
+  if (lv > 1) {
+    later(0.4, () => {
+      const e = nearestFoe(T, 60);
+      if (w != 'cung') {
+        addSeal(w, w == 'kiem' || w == 'quyen' ? p.x : T.x, w == 'kiem' || w == 'quyen' ? p.y : T.y, {
+          a,
+        });
+      } else if (e) {
+        addSeal(w, e.x, e.y, {
+          e,
+        });
+      }
+    });
   }
 }
 

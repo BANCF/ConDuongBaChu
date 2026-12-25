@@ -4,6 +4,7 @@ import { foeDisplayName, headHeight } from '../core/foes';
 import { foeClass, foeTag } from '../core/loot';
 import { clamp, dist } from '../core/math';
 import { GIO_CAO, gioCao } from '../core/cot-gio';
+import { dongDao, hieuCua } from '../core/dong-dao';
 import { heroTitle } from '../core/ngoai-trang';
 import { npcHere } from '../core/packs';
 import { game, heroName } from '../core/state';
@@ -68,6 +69,61 @@ function drawName(text: string, wx: number, wy: number, o: NameStyle) {
   textCtx.strokeText(text, at.x, at.y);
   textCtx.fillStyle = o.color;
   textCtx.fillText(text, at.x, at.y);
+}
+
+/** Câu mình vừa nói, và lúc hết (O07A) */
+let loiMinh: { chu: string; het: number } | null = null;
+export function datLoiMinh(chu: string): void {
+  loiMinh = { chu, het: game.t + 4.5 };
+}
+
+/** Lời nói trong khung bo tròn trên đầu, có đuôi nhỏ chỉ xuống người nói */
+function drawLoi(chu: string, wx: number, wy: number, a: number) {
+  const size = Math.round(14 * dpr);
+  textCtx.font = `600 ${size}px "Be Vietnam Pro",system-ui,sans-serif`;
+  const w = widthOf(chu, textCtx.font) + 18 * dpr;
+  const h = size + 12 * dpr;
+  const x = (toPxX(wx) - cam.sx) * zoom;
+  const y = (toPxY(wy) - cam.sy) * zoom;
+  // người nói ở ngoài màn thì thôi, không để lời dính ở mép
+  if (x < 0 || x > textCanvas.width || y < 0 || y > textCanvas.height + 60 * dpr) {
+    return;
+  }
+  const l = clamp(x - w / 2, 4 * dpr, textCanvas.width - w - 4 * dpr);
+  textCtx.globalAlpha = a;
+  textCtx.fillStyle = '#fff8e6';
+  textCtx.beginPath();
+  textCtx.roundRect(l, y - h, w, h, 7 * dpr);
+  textCtx.moveTo(x - 6 * dpr, y - 1);
+  textCtx.lineTo(x, y + 7 * dpr);
+  textCtx.lineTo(x + 6 * dpr, y - 1);
+  textCtx.fill();
+  textCtx.fillStyle = '#2b1a10';
+  textCtx.fillText(chu, l + w / 2, y - h + size + 3 * dpr);
+  taken.push({ x: l + w / 2, y, w, h });
+}
+
+/** Tên người chơi khác: xanh nhạt cho khác tên nhân vật phụ; đứng gần thì thêm danh hiệu */
+function drawDongDaoTen() {
+  for (const o of dongDao()) {
+    const g = o.van.game;
+    if (!o.gan || o.hien <= 0 || dist(game.p, g.p) > 420) {
+      continue;
+    }
+    const cao = g.gio ? (Math.sin(Math.min(1, g.gio.t / g.gio.d) * Math.PI) * GIO_CAO) / UNIT : 0;
+    const y = g.p.y - 31 - cao;
+    drawName(o.gt.ten, g.p.x, y, { color: '#a8d4ff', alpha: 0.95 * o.hien, lift: 1 });
+    const hieu = dist(game.p, g.p) < 130 ? hieuCua(o) : null;
+    if (hieu) {
+      drawName(hieu.n, g.p.x, y - 7, { color: hieu.c, size: 13, alpha: o.hien, lift: 1 });
+    }
+    if (o.noi) {
+      drawLoi(o.noi.chu, g.p.x, y - (hieu ? 19 : 12), Math.min(1, o.noi.t * 3) * o.hien);
+    }
+  }
+  if (loiMinh && loiMinh.het > game.t && loiMinh.het - game.t < 5) {
+    drawLoi(loiMinh.chu, game.p.x, game.p.y - 31 - (heroTitle() ? 19 : 12), Math.min(1, (loiMinh.het - game.t) * 3));
+  }
 }
 
 /** Tên khu hiện giữa màn vài giây lúc vừa vào: giữ chỗ cho nó, tên người bên dưới tạm ẩn */
@@ -153,6 +209,7 @@ export function drawText() {
         drawName(title.n, game.p.x, game.p.y - 38 - cao, { color: title.c, size: 13, weight: 700, lift: 1 });
       }
     }
+    drawDongDaoTen();
     drawFoeNames();
     textCtx.globalAlpha = 1;
   }

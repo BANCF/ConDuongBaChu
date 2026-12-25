@@ -4,6 +4,7 @@ import { ringFx } from '../combat/fx';
 import { QUAI } from '../data/quai';
 import type { Point, WindColumn } from '../types';
 import { playSound } from './audio';
+import { DONG, ghiDong } from './ghi-dong';
 import { addSparks } from './effects';
 import { clamp, dist, rand } from './math';
 import { game } from './state';
@@ -34,6 +35,7 @@ function rise(g: WindColumn): void {
   const p = game.p;
   const [x1, y1] = g.toi;
   const d = clamp(Math.hypot(x1 - p.x, y1 - p.y) / GIO_V, GIO_T[0], GIO_T[1]);
+  ghiDong(DONG.bay, d, 0, { x: x1, y: y1 });
   game.gio = { x0: p.x, y0: p.y, x1, y1, t: 0, d };
   p.dash = null;
   p.swing = null;

@@ -503,7 +503,7 @@ export interface MinimapMarker {
   nv?: boolean;
 }
 
-/** Người chơi khác trong cùng khu (chừa sẵn cho O04) */
+/** Người chơi khác trong cùng khu: chỗ đứng để chấm lên bản đồ (O07A, core/dong-dao.ts) */
 export interface OtherPlayer extends Point {
   id: string;
   name?: string;
@@ -574,6 +574,9 @@ export interface GameState {
   markers?: MinimapMarker[];
   /** người chơi khác trong khu (chừa sẵn cho O04) */
   others?: OtherPlayer[];
+  /** ván dựng lại của người chơi khác (O07A): tiền tố khung hình nhân vật ('hA'), và nghe to bao nhiêu theo khoảng cách */
+  khung?: string;
+  nghe?: number;
   /** bốn cột băng phá được trên sân Bạch Hổ Nhai */
   icePillars?: IcePillar[];
   /** vùng đỏ báo trước của Bạch Hổ đang hiện trên mặt đất */

@@ -1,6 +1,6 @@
 // T33 (docs/39): mọi thần thông và vũ kỹ mới vẽ được trên máy thật, chụp lại để xem; mua sách rồi lắp vào là dùng được.
 import { expect, test, type Page } from '@playwright/test';
-import { fullSave, openWorld, playFor, SLOW } from './chung';
+import { fullSave, openWorld, playFor, SLOW, keoTha } from './chung';
 import { ARTS } from '../../../src/data/cong-phap';
 import { SKILLS } from '../../../src/data/skills';
 
@@ -136,7 +136,7 @@ test.describe('thần thông và vũ kỹ mới', () => {
     await page.keyboard.press('KeyL');
     await playFor(page, 300);
     await page.screenshot({ path: info.outputPath('vu-ky.png') });
-    await page.dragAndDrop('.s-ke [data-tip="chieu:kiem_tran"]', '.s-chieu [data-drop="noi:0"]');
+    await keoTha(page, '.s-ke [data-tip="chieu:kiem_tran"]', '.s-chieu [data-drop="noi:0"]');
     await expect(page.locator('#s1 span')).toHaveText('Lưỡng Nghi Kiếm Trận');
     await page.keyboard.press('Escape');
     await page.keyboard.down('Digit2');

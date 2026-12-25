@@ -1,5 +1,5 @@
 // Dựng ảnh nền thật thu nhỏ của khu (dùng chung cho bản đồ nhỏ và bản đồ lớn) và vẽ chấm theo chuẩn docs/30.
-import { ATLAS, IMAGES } from '../assets';
+import { ATLAS, IMAGES, MAP_BG } from '../assets';
 import { knDots } from '../core/ky-ngo';
 import { gateDeny, npcHere } from '../core/packs';
 import { prog } from '../core/progress';
@@ -128,9 +128,9 @@ export function getZoneMapSurface(zone: Zone): ZoneMapSurface {
     ctx.fillRect(0, 0, cw, ch);
 
     if (bgImg) {
-      const srcW = Math.round(zone.w * UNIT);
-      const srcH = Math.round(zone.h * UNIT);
-      ctx.drawImage(bgImg, PAD_X, PAD_Y, srcW, srcH, 0, 0, cw, ch);
+      const small = MAP_BG[bgKey];
+      const k = small ? small.width / bgImg.width : 1;
+      ctx.drawImage(small ?? bgImg, PAD_X * k, PAD_Y * k, zone.w * UNIT * k, zone.h * UNIT * k, 0, 0, cw, ch);
     }
 
     if (atlasImg && props.length > 0) {

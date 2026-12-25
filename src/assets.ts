@@ -20,6 +20,8 @@ export const BODY_SHEET = {} as BodySheet;
 /** Bit 1 = ô nước 8x8 điểm ảnh, xem core/world.ts */
 export const WATER_MASK: Record<string, Uint8Array> = {};
 export const IMAGES: Record<string, HTMLImageElement> = {};
+/** Nền khu thu còn một nửa cho hai bản đồ: giải mã ngoài luồng chính, nên lần đầu vào khu không khựng */
+export const MAP_BG: Record<string, ImageBitmap> = {};
 export const SOUNDS: Record<string, ArrayBuffer> = {};
 
 export const REGION_IDS: RegionId[] = ['tuyet', 'truc', 'viem', 'dao'];
@@ -37,7 +39,12 @@ export function loadZoneAssets(bgKey: string): Promise<void> {
   }
   const jobs: Promise<unknown>[] = [];
   if (!IMAGES[bgKey]) {
-    jobs.push(image(`nen/${bgKey}.webp`).then((i) => (IMAGES[bgKey] = i)));
+    jobs.push(
+      image(`nen/${bgKey}.webp`).then((i) => {
+        IMAGES[bgKey] = i;
+        return smallBg(bgKey, i.width);
+      }),
+    );
   }
   if (!WATER_MASK[bgKey]) {
     jobs.push(bytes(`nen/${bgKey}.nuoc.bin`).then((b) => (WATER_MASK[bgKey] = new Uint8Array(b))));
@@ -51,10 +58,25 @@ export function loadZoneAssets(bgKey: string): Promise<void> {
   return p;
 }
 
+/**
+ * Đúng một nửa thì mức 'low' cho ra trung bình của bốn điểm gốc: mịn mà rẻ ('high' làm kẹt luồng chính 30 tới 60 ms).
+ * Máy không có createImageBitmap, hoặc thu hỏng: bản đồ dựng thẳng từ tấm nền to như trước.
+ */
+async function smallBg(bgKey: string, width: number): Promise<void> {
+  try {
+    const blob = new Blob([await bytes(`nen/${bgKey}.webp`)]);
+    MAP_BG[bgKey] = await createImageBitmap(blob, { resizeWidth: width >> 1, resizeQuality: 'low' });
+  } catch {
+    delete MAP_BG[bgKey];
+  }
+}
+
 /** Giải phóng ảnh HTMLImageElement của khu không còn giữ trong bộ nhớ hình. */
 export function evictZoneImage(bgKey: string): void {
   if (!REGION_SET.has(bgKey)) {
     delete IMAGES[bgKey];
+    MAP_BG[bgKey]?.close();
+    delete MAP_BG[bgKey];
   }
 }
 export const SOUND_IDS = [

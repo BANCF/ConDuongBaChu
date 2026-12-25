@@ -14,6 +14,7 @@ import { drawKyNgo } from './ky-ngo';
 import { drawSteps } from './ngoai-trang';
 import { updateAndDrawZonePeople } from './dan-lang';
 import { drawFoe } from './foes';
+import { drawDongDao } from './dong-dao';
 import { drawHero } from './hero';
 import { drawSeals } from './seals';
 import { drawShot } from './shots';
@@ -548,6 +549,9 @@ export function drawFrame() {
     if (see(e, 120)) {
       drawFoe(e);
     }
+  }
+  if (game.mode === 'world') {
+    drawDongDao(see);
   }
   if (!game.hideP) {
     drawThien();

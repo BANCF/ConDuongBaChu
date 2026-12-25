@@ -1,5 +1,6 @@
 // Cổng tài khoản (AuthPort), bản tắt (off) và bản Supabase nạp động bằng import().
 import { createSupabaseCharacters, type CharacterPort, type DbClient } from './characters';
+import { moKenhMang, type MayKenh, type MoKenh } from './kenh-khu';
 import { cleanRedirectUrl, oauthErrorMessage, readOAuthCallback, stripOAuthParams, type NetConfig } from './config';
 
 export interface Account {
@@ -24,6 +25,8 @@ export interface AuthPort {
   retry?(): Promise<void>;
   /** Nhân vật trên tài khoản (O02). Không có thì chỉ lưu trên máy. */
   characters?: CharacterPort;
+  /** Mở kênh gặp người chơi khác trong một khu (O07A) */
+  kenh?: MoKenh;
 }
 
 interface AuthUserLike {
@@ -286,5 +289,6 @@ export function createSupabaseAuth(config: NetConfig, opts: SupabaseAuthOptions 
     },
     retry: init,
     characters: createSupabaseCharacters(async () => (await ensureClient()) as unknown as DbClient),
+    kenh: moKenhMang(async () => (await ensureClient()) as unknown as MayKenh),
   };
 }

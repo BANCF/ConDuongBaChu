@@ -5,6 +5,7 @@ import {
   ACTIONS,
   KHI_LEVELS,
   MAC_LEVELS,
+  NGUOI_LEVELS,
   NUT_LEVELS,
   RUNG_LEVELS,
   TROI_LEVELS,
@@ -15,6 +16,7 @@ import {
   opts,
   resetKeys,
   type AuraLevel,
+  type NguoiLevel,
   type SkyLevel,
   type WearLevel,
 } from '../core/tuy-chon';
@@ -70,7 +72,13 @@ export function looksHtml(): string {
     TROI_LEVELS,
     opts.troi,
     'Một ngày dài 24 phút, trời đổi theo từng đại lục',
-  )}${picks('mac', 'Đồ mặc hiện trên người', MAC_LEVELS, opts.mac, 'Tắt thì nhân vật giữ đúng màu áo đã chọn lúc tạo')}${touch ? picks('nut', 'Cỡ nút chiêu', NUT_LEVELS, opts.nut) : ''}`;
+  )}${picks('mac', 'Đồ mặc hiện trên người', MAC_LEVELS, opts.mac, 'Tắt thì nhân vật giữ đúng màu áo đã chọn lúc tạo')}${picks(
+    'nguoi',
+    'Người chơi khác',
+    NGUOI_LEVELS,
+    opts.nguoi,
+    'Gọn: thấy người nhưng không dựng chiêu. Tắt: chơi một mình',
+  )}${touch ? picks('nut', 'Cỡ nút chiêu', NUT_LEVELS, opts.nut) : ''}`;
 }
 
 export function wireLooks(box: HTMLElement): void {
@@ -92,6 +100,8 @@ export function wireLooks(box: HTMLElement): void {
         opts.nut = +v!;
       } else if (tc == 'troi') {
         opts.troi = v as SkyLevel;
+      } else if (tc == 'nguoi') {
+        opts.nguoi = v as NguoiLevel;
       } else if (tc == 'mac') {
         opts.mac = v as WearLevel;
       } else {

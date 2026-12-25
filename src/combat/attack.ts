@@ -6,6 +6,7 @@ import { clawFx, ringFx } from './fx';
 import { foxStrike, lunge } from './hits';
 import { addSeal } from './seals';
 import { playSound } from '../core/audio';
+import { DONG, NHIP_LUOT, ghiDong } from '../core/ghi-dong';
 import { hitArea } from '../core/damage';
 import { later, shakeScreen } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
@@ -33,6 +34,7 @@ export function heroAttack() {
   }
   const a = p.aim;
   if (p.form > 0) {
+    ghiDong(DONG.danh, 0, a, T);
     beastAttack(a, el);
     return;
   }
@@ -52,6 +54,7 @@ export function heroAttack() {
       a,
       fr: [7],
     };
+    ghiDong(DONG.danh, NHIP_LUOT, a, T);
     DASH_ATTACK[w](a, rootAt(2), ELEMENTS[rootAt(2)].c);
     game.dashAttacks = (game.dashAttacks || 0) + 1;
     return;
@@ -68,6 +71,7 @@ export function heroAttack() {
     spin: s.spin,
     jump: s.jump,
   };
+  ghiDong(DONG.danh, p.step, a, T);
   COMBO_MOVES[w][p.step](a, el, c, s.coef);
   onAttackPower(a);
   if (p.step == C.length - 1 && w != 'tay') {

@@ -369,22 +369,4 @@ export function updateAndDrawZonePeople(dt: number, camX: number, camY: number, 
       drawSprite(art, npc.x, npc.y, BODY_OPT);
     }
   }
-
-  // 3. Vẽ người chơi khác (chừa sẵn cho O04 và dùng thử nghiệm hiệu năng 20 người trong thôn)
-  const others = game.others;
-  if (others && others.length > 0) {
-    for (let i = 0; i < others.length; i++) {
-      const o = others[i];
-      if (!inCameraView(o.x, o.y, camX, camY)) {
-        continue;
-      }
-      SHADOW_OPT.sx = 0.78;
-      SHADOW_OPT.sy = 0.68;
-      drawSprite('sh', o.x, o.y, SHADOW_OPT);
-
-      BODY_OPT.fx = i % 2 === 1;
-      BODY_OPT.z = reducedMotion ? 0 : Math.sin(rt * 2.5 + i) * 0.8;
-      drawSprite(`n/${i % 14}`, o.x, o.y, BODY_OPT);
-    }
-  }
 }

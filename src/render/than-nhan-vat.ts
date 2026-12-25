@@ -47,47 +47,68 @@ function heroMaker(): HeroMaker | null {
 const toImage = (p: Pix) =>
   new ImageData(new Uint8ClampedArray(p.d.buffer as ArrayBuffer, p.d.byteOffset, p.d.byteLength), p.w, p.h);
 
-let key = '';
-let sheet: HTMLCanvasElement | null = null;
+/** Một tấm hình: 'n' của mình, 'nA' tới 'nL' của người chơi khác (O07A) */
+interface Tam {
+  key: string;
+  sheet: HTMLCanvasElement;
+  /** ô cầm nào đã ghép */
+  xong: boolean[];
+}
+const tam: Record<string, Tam> = {};
 
-/** Gọi đầu mỗi khung hình: đồ, màu hay dáng đổi thì ghép lại tấm hình, không đổi thì thôi */
-export function syncHero(): void {
+function ghep(mk: HeroMaker, t: Tam, o: Outfit, s: number): void {
+  const g = t.sheet.getContext('2d')!;
+  g.clearRect(0, s * DIRS * CH, t.sheet.width, DIRS * CH);
+  for (let r = 0; r < DIRS; r++) {
+    for (let i = 0; i < HERO_FRAMES; i++) {
+      // hai khung ngã chỉ vẽ một hướng
+      if (i < 12 || !r) {
+        g.putImageData(toImage(crisp(mk.frame(o, o.hold[s], r, i))), i * CW, (s * DIRS + r) * CH);
+      }
+    }
+  }
+  t.xong[s] = true;
+}
+
+/** Gọi đầu mỗi khung hình: đồ, màu hay dáng đổi thì ghép lại tấm hình, không đổi thì thôi.
+ *  khung: tấm nào ('h' của mình, 'hA'... của người khác). cam: chỉ ghép ô cầm này, để người lạ hiện ra không làm khựng hình. */
+export function syncHero(khung = 'h', cam?: number): void {
   const o = heroOutfit();
   const k = outfitKey(o);
   const T = scene?.textures;
-  if (!T || (k == key && T.exists('n'))) {
+  const ten = 'n' + khung.slice(1);
+  let t = tam[ten];
+  const du = (q: Tam) => (cam === undefined ? q.xong.every(Boolean) : q.xong[cam]);
+  if (!T || (t && k == t.key && du(t) && T.exists(ten))) {
     return;
   }
   const mk = heroMaker();
   if (!mk) {
     return;
   }
-  key = k;
-  if (!sheet) {
-    sheet = document.createElement('canvas');
+  if (!t) {
+    const sheet = document.createElement('canvas');
     sheet.width = CW * HERO_FRAMES;
     sheet.height = CH * DIRS * HOLDS;
+    t = tam[ten] = { key: '', sheet, xong: [] };
   }
-  const g = sheet.getContext('2d')!;
-  g.clearRect(0, 0, sheet.width, sheet.height);
-  o.hold.forEach((h, s) => {
-    for (let r = 0; r < DIRS; r++) {
-      for (let i = 0; i < HERO_FRAMES; i++) {
-        // hai khung ngã chỉ vẽ một hướng
-        if (i < 12 || !r) {
-          g.putImageData(toImage(crisp(mk.frame(o, h, r, i))), i * CW, (s * DIRS + r) * CH);
-        }
-      }
+  if (t.key != k) {
+    t.key = k;
+    t.xong = Array.from({ length: HOLDS }, () => false);
+  }
+  for (let s = 0; s < HOLDS; s++) {
+    if (!t.xong[s] && (cam === undefined || cam === s)) {
+      ghep(mk, t, o, s);
     }
-  });
-  if (T.exists('n')) {
-    T.get('n').refresh();
+  }
+  if (T.exists(ten)) {
+    T.get(ten).refresh();
     return;
   }
-  const t = T.addCanvas('n', sheet);
+  const c = T.addCanvas(ten, t.sheet);
   for (let y = 0; y < DIRS * HOLDS; y++) {
     for (let i = 0; i < HERO_FRAMES; i++) {
-      const f = t.add(`h/${Math.floor(y / DIRS)}/${y % DIRS}/${i}`, 0, i * CW, y * CH, CW, CH);
+      const f = c.add(`${khung}/${Math.floor(y / DIRS)}/${y % DIRS}/${i}`, 0, i * CW, y * CH, CW, CH);
       f.customPivot = true;
       f.pivotX = FOOT_X / CW;
       f.pivotY = FOOT_Y / CH;

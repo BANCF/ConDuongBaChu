@@ -8,6 +8,7 @@ import { healHero } from './damage';
 import { addDan, spareHeal } from './dan-duoc';
 import { addSparks } from './effects';
 import { emit } from './events';
+import { DONG, ghiDong } from './ghi-dong';
 import { moveInput } from './input';
 import { onDodgePassive } from './noi-tai';
 import { heldWeapon, refreshHeroStats, spareWeapon } from './rules';
@@ -22,6 +23,7 @@ export const dodgeRoll = () => {
   }
   const m = moveInput();
   const a = m.x || m.y ? Math.atan2(m.y, m.x) : p.aim;
+  ghiDong(DONG.luot, 0, a, p);
   p.dash = {
     t: 0.17,
     a,

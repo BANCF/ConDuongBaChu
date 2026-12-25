@@ -15,8 +15,9 @@ import { REGIONS } from './data/regions';
 import { drawFrame } from './render/frame';
 import { createScene } from './render/scene';
 import { initText } from './render/text';
-import { createOffAuth, createSupabaseAuth, type AuthPort, type AuthState } from './net/auth';
-import { isInAppBrowser, readNetConfig } from './net/config';
+import type { AuthPort, AuthState } from './net/auth';
+import { createAuth, syncKenh } from './net/mo-cong';
+import { tickKhu } from './net/noi-khu';
 import { watchErrors } from './net/report';
 import { checkName } from './save/name';
 import {
@@ -41,6 +42,7 @@ import './styles/tong-mon.css';
 import './styles/phuc-loi.css';
 import './styles/thap.css';
 import './styles/the-nhanh.css';
+import './styles/dong-dao.css';
 import { makeKillTally } from './core/kill-tally';
 import { defaultProgress, prog, setProgress } from './core/progress';
 import { grantStarterArt } from './core/cong-phap';
@@ -50,26 +52,26 @@ import { clearNews, pushNews } from './core/tin';
 import { beastJustOpened } from './core/yeu-than';
 import { SKILLS } from './data/skills';
 import type { GameState } from './types';
-import { closeBigMap, drawBigMap, initBigMap, openBigMap } from './ui/ban-do';
+import { closeBigMap, initBigMap, openBigMap } from './ui/ban-do';
 import { initTrial } from './ui/ban-thu';
 import { fxChosen } from './ui/cai-dat';
 import { openConfirmDialog, openNameDialog } from './ui/dialog';
-import { buildPads, drawHud, initHud } from './ui/hud';
-import { drawTalk } from './ui/hop-thoai';
-import { drawKnHud, initKnHud } from './ui/ky-ngo-hud';
+import { initDongDao } from './ui/dong-dao';
+import { buildPads, initHud } from './ui/hud';
+import { initKnHud } from './ui/ky-ngo-hud';
 import { initThap } from './ui/thap';
-import { drawTheNhanh, initTheNhanh } from './ui/the-nhanh';
+import { initTheNhanh } from './ui/the-nhanh';
 import { initInput } from './ui/input';
 import { hideLoginScreen, initLogin, setLoginMsg, showLoginScreen } from './ui/login';
 import { showLoadError, showLoadPart } from './ui/man-tai';
 import { initMenu, openMaking, openStage, setMenuWriteError } from './ui/menu';
 import { closeMenuList, paintMenuIcons } from './ui/menu-bar';
-import { drawMinimap, initMinimap, invalidateMinimap, setMinimapOpenHandler } from './ui/minimap';
+import { initMinimap, invalidateMinimap, setMinimapOpenHandler } from './ui/minimap';
+import { drawUi } from './ui/moi-khung';
 import { hideSavesScreen, initSaves, lockSaves, setSavesAccount, showSavesScreen } from './ui/saves';
 import { enterGame, setScreenHooks, showResult } from './ui/screens';
-import { closeBook, drawBook } from './ui/sach';
+import { closeBook } from './ui/sach';
 import { setCharRecordSource, syncWho } from './ui/trang-nhan-vat';
-import { drawThienButton } from './ui/thien-nut';
 import { prefetchZone, showZone } from './ui/nap-khu';
 import { closeSignpost, initSignpost } from './ui/signpost';
 import {
@@ -85,10 +87,8 @@ import {
   onAccount,
   sendBeforeExit,
 } from './ui/tai-khoan';
-import { drawSmith, initSmith, resetSmith } from './ui/tho-ren';
-import { drawKiepPanel, initKiep } from './ui/thien-kiep';
-import { drawTrack } from './ui/viec-hud';
-import { drawWalkButton } from './ui/tu-di-nut';
+import { initSmith, resetSmith } from './ui/tho-ren';
+import { initKiep } from './ui/thien-kiep';
 
 let accumulator = 0;
 let saveStore: SaveStore | null = null;
@@ -378,19 +378,9 @@ function onFrame(dt: number) {
       }
     }
   }
+  tickKhu(dt);
   drawFrame();
-  drawHud();
-  drawMinimap();
-  drawBigMap();
-  drawTrack();
-  drawKnHud();
-  drawWalkButton();
-  drawSmith();
-  drawTheNhanh();
-  drawKiepPanel();
-  drawTalk();
-  drawBook();
-  drawThienButton();
+  drawUi();
 }
 
 function isPlayingOrMaking(): boolean {
@@ -400,6 +390,7 @@ function isPlayingOrMaking(): boolean {
 }
 
 function syncAuthScreen(state: AuthState) {
+  syncKenh(state, authPort);
   if (!booted) {
     // hình đang tải: màn mở đầu không cần hình nên hiện luôn, các màn khác chờ boot()
     if (state.status === 'guest' || state.status === 'error') {
@@ -440,24 +431,6 @@ function syncAuthScreen(state: AuthState) {
   }
   exitAccount();
   showLoginScreen(state);
-}
-
-async function createAuth(): Promise<{ port: AuthPort; isInApp: () => boolean }> {
-  if (import.meta.env.VITE_GIA_LAP === '1') {
-    const fake = await import('./net/fake-auth');
-    const port = fake.createFakeAuthFromUrl(window.location.href, window.sessionStorage);
-    if (port) {
-      return {
-        port,
-        isInApp: () => isInAppBrowser() || fake.isFakeInAppFromUrl(window.location.href),
-      };
-    }
-  }
-  const cfg = readNetConfig();
-  return {
-    port: cfg ? createSupabaseAuth(cfg) : createOffAuth(),
-    isInApp: () => isInAppBrowser(),
-  };
 }
 
 function boot() {
@@ -641,6 +614,7 @@ async function start() {
   initKnHud();
   initThap();
   initTheNhanh();
+  initDongDao();
   initBigMap();
   setMinimapOpenHandler(() => {
     openBigMap();

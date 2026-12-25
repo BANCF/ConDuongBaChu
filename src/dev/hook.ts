@@ -3,6 +3,7 @@ import { IMAGES, WATER_MASK } from '../assets';
 import { seedSeals } from '../combat/seals';
 import { fxLite, playVfx, setFxLite } from '../combat/vfx';
 import { secretRun } from '../core/bi-canh';
+import { dongDao, gapDongDao, nhanLo } from '../core/dong-dao';
 import { emit } from '../core/events';
 import { fixNow, now } from '../core/gio';
 import { knRun, knZoneOf, luotAt } from '../core/ky-ngo-lich';
@@ -122,6 +123,10 @@ export function expose() {
     stopThien,
     setBuild: (b: any) => Object.assign(build, b),
     startMode,
+    /** người chơi khác trong khu (O07A) */
+    dongDao,
+    gapDongDao,
+    nhanLo,
     emit,
     enterZone,
     secretRun,

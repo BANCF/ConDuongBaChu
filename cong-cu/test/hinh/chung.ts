@@ -1,5 +1,5 @@
 // Dùng chung cho bài kiểm trình duyệt: nhân vật có sẵn đủ đồ, và thao tác tạo nhân vật mới như người chơi.
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { DEFAULT_LOOK } from '../../../src/data/ngoai-hinh';
 import { SAVE_VERSION } from '../../../src/save/schema';
 
@@ -79,6 +79,44 @@ export async function openWorld(page: Page, save = fullSave()) {
   await page.waitForFunction(() => !(window as any).T.game?.travel?.fade);
   await playFor(page, 250);
   return errors;
+}
+
+/**
+ * Kéo món ở `from` thả vào `to`, đúng đường kéo thật của trình duyệt. Không dùng page.dragAndDrop: nó đoán "có đang kéo không"
+ * bằng một hẹn giờ 0 ms, máy kín thì đoán sai rồi không gửi lệnh thả (đo được 3 trên 28 lần, trang vẫn nhận dragstart).
+ * Ở đây chờ trình duyệt báo đã bắt đầu kéo; trang không cho kéo thì chờ hết 5 giây và báo đỏ.
+ */
+export async function keoTha(page: Page, from: string, to: string) {
+  // đo một lượt trong trang: sách vẽ lại giữa hai lệnh thì phần tử cũ đã rời trang
+  const giua = async (sel: string) => {
+    await expect(page.locator(sel).first()).toBeVisible();
+    return page.evaluate((s) => {
+      const e = document.querySelector(s)!;
+      e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const b = e.getBoundingClientRect();
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    }, sel);
+  };
+  const dich = await giua(to);
+  const goc = await giua(from);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.setInterceptDrags', { enabled: true });
+  const batDau = new Promise<any>((xong, hong) => {
+    cdp.once('Input.dragIntercepted', (e) => xong(e.data));
+    setTimeout(() => hong(new Error(`không kéo được ${from}`)), 5000 * SLOW);
+  });
+  const chuot = (type: 'mouseMoved' | 'mousePressed' | 'mouseReleased', o: { x: number; y: number }, buttons: number) =>
+    cdp.send('Input.dispatchMouseEvent', { type, ...o, button: 'left', buttons, clickCount: type == 'mouseMoved' ? 0 : 1 });
+  await page.mouse.move(goc.x, goc.y);
+  await chuot('mousePressed', goc, 1);
+  await chuot('mouseMoved', { x: goc.x + 12, y: goc.y + 6 }, 1);
+  const data = await batDau;
+  for (const type of ['dragEnter', 'dragOver', 'drop'] as const) {
+    await cdp.send('Input.dispatchDragEvent', { type, ...dich, data });
+  }
+  await chuot('mouseReleased', dich, 0);
+  await cdp.send('Input.setInterceptDrags', { enabled: false });
+  await cdp.detach();
 }
 
 /** Bốn cỡ màn của mọi bài bố cục */

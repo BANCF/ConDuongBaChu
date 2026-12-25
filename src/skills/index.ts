@@ -2,6 +2,7 @@
 import type { Target } from '../types';
 import { sealCount } from '../combat/seals';
 import { castCircle, playVfx, screenFlash } from '../combat/vfx';
+import { DONG, ghiDong } from '../core/ghi-dong';
 import { floatText, setSkillCtx, shakeScreen } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
 import { angleTo } from '../core/math';
@@ -84,6 +85,7 @@ export function castNow(k: string, T: Target) {
     playVfx('chop_sang', p.x, p.y - BODY_Y, { el, rad: 34, v: 1.4, glow: 30 });
     shakeScreen(5);
   }
+  ghiDong(DONG.chieu, k, p.aim, T);
   const was = setSkillCtx(k);
   try {
     SKILL_CAST[k](el, ELEMENTS[el].c, p.aim, T);

@@ -17,6 +17,20 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-25, O07A (Thấy nhau trong khu), Claude, Chờ duyệt
+- Đã làm: đứng cùng khu thì thấy người chơi khác, đúng dáng, đồ mặc, vũ khí; thấy họ đi, lướt, đánh, tung chiêu đủ hiệu ứng, thiền, bay theo cột gió. Phím R hoặc nút Nói để chọn một trong tám câu có sẵn (không có ô gõ chữ). Bấm vào người thì hiện thẻ, có nút "Ẩn người này". Cài đặt, thẻ "Hình, tiếng": Người chơi khác Đủ, Gọn, Tắt. Chi tiết ở `docs/55`.
+- **Chưa có:** đánh chung một con quái, tổ đội. Mỗi người vẫn đánh bầy của máy mình.
+- Đường truyền: đã đăng nhập thì đi qua kênh Realtime của Supabase, không thêm máy chủ, không thêm lệnh SQL. Chơi thử thì các cửa sổ trên cùng một máy thấy nhau. Mã phiên ngẫu nhiên, không gửi email, tên Google hay mã tài khoản. Tin tới coi là dữ liệu bẩn, sai khuôn thì bỏ.
+- Cách làm: mỗi người khác có một ván riêng (`trongVan` ở `src/core/state.ts`), nhận động tác thì gọi đúng hàm chiêu đang có trong ván đó, nên chiêu nào cũng dựng lại được mà không đụng máu, quái, đồ của mình. Đây là phần nền của O04.
+- File chính: `src/core/dong-dao.ts`, `ghi-dong.ts`, `buoc-chung.ts`; `src/net/tin-khu.ts`, `kenh-khu.ts`, `noi-khu.ts`, `mo-cong.ts`; `src/render/dong-dao.ts`; `src/ui/dong-dao.ts`, `moi-khung.ts`; `src/data/loi-noi.ts`. Bản lưu không đổi số. `main.ts` quá 750 dòng nên tách `ui/moi-khung.ts` và `net/mo-cong.ts`.
+- Sửa bài kiểm vì phần vẽ đổi: `hinh/canh-vat` mục 3 trước nhét 20 người giả vào `game.others`, giờ dùng 20 người chơi thật của luật mới (12 người gần nhất dựng hình, cả 20 có chấm trên bản đồ).
+- Vào khu lần đầu đỡ khựng: trước đây trình duyệt phải giải mã tấm nền lớn ngay lúc dựng bản đồ nhỏ (50 tới 85 ms). Giờ `src/assets.ts` thu sẵn nền còn một nửa ngoài luồng chính (`MAP_BG`), dựng bản đồ còn 0,4 tới 3,4 ms, hình như cũ.
+- **Sửa lỗi có từ trước trên điện thoại:** chạm bản đồ nhỏ thì bản đồ lớn mở ra ngay dưới ngón tay, lúc nhấc tay trình duyệt coi như bấm luôn vào bản đồ lớn, nên nhân vật tự chạy sang khu khác. `chanBamLot` ở `src/ui/input.ts` bỏ cú bấm rơi ngoài chỗ ngón tay đặt xuống; `hinh/ban-do` có thêm mục canh việc này.
+- Sửa cách đo, không nới khung số: kéo thả trong sách dùng `keoTha` (gửi sự kiện kéo qua CDP) vì `dragAndDrop` của Playwright thỉnh thoảng không gửi `drop` khi máy kín; `hinh/canh-vat` mục 1 chờ em bé chạy tiếp rồi mới đo vị trí, mục 3 chờ theo giờ trong game; `hinh/ban-do` dọn rác trước khi đo bộ nhớ (trần 12 MB giữ nguyên); `hinh/van-tam-thap` chờ hết màn chuyển khu rồi mới chọn phúc, vì game cố ý khóa nút trong lúc màn còn mờ.
+- Kiểm: `kiem-tra` 1010/1010. `can-bang` 58/58 (bài "người né vụng" chạy chung quá 120 giây vì máy kín, chạy riêng thì xanh). Trọn bộ bài hình trên Chrome GPU máy trường: xanh sau khi sửa các chỗ nêu trên; lượt cuối các bài có chạm 260 xanh, một bài đỏ (`van-tam-thap`) đã sửa và chạy lại 4/4; `ban-do` chạy riêng, hai cỡ điện thoại 8/8.
+- **Chưa thử trên Supabase thật.** Việc của thầy: đăng nhập bằng hai tài khoản Google trên hai máy, vào cùng khu. Không thấy nhau thì xem Supabase, Realtime, Settings, "Allow public access". Chơi thử thì mở hai cửa sổ cạnh nhau, đừng để che kín nhau.
+- Sửa lời ghi ở mục T49: yêu thú cũ bị trùng mã `ngoc_ve` nằm ở Thận Lâu Hải Cung, không phải "Cửu Khúc bí cảnh".
+
 ## 2026-12-25, T49 (Thượng Không Phù Châu), Claude, Chờ duyệt
 - Đã làm: vùng đất cho Nguyên Anh, năm khu đảo nổi trên biển mây, 16 yêu thú (12 loài thường, bốn chúa vùng), tám nhân vật, chương bốn sáu việc chính và ba việc phụ. Hai lối lên: thuyền mây ở Đoạn Lộ Dịch Trạm và bậc đá ở Cửu Tiêu Tuyết Đỉnh. Chi tiết, số đo ở `docs/54`, tên và chuyện ở `docs/09`.
 - Luật mới: **cột gió** (`src/core/cot-gio.ts`), bước vào thì bay sang đảo khác, đang bay không trúng đòn, không ra chiêu. Hai đòn mới của chúa vùng, `giat` và `sao`, đều báo trước ít nhất 0,9 giây.

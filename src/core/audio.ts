@@ -33,16 +33,19 @@ export const playSound = (k: string, rate = 1, v = 0.5) => {
   if (!soundOn || !opts.am || !audioCtx || !soundBuffers[k] || !game || game.mode == 'menu') {
     return;
   }
+  // tiếng từ người chơi khác nhỏ dần theo khoảng cách, và không chặn tiếng của mình (O07A)
+  const xa = game.nghe ?? 1;
+  const id = game.khung ? '~' + k : k;
   const n = audioCtx.currentTime;
-  if (n - (lastPlayed[k] || 0) < 0.045) {
+  if (xa < 0.04 || n - (lastPlayed[id] || 0) < 0.045) {
     return;
   }
-  lastPlayed[k] = n;
+  lastPlayed[id] = n;
   const s = audioCtx.createBufferSource();
   const g = audioCtx.createGain();
   s.buffer = soundBuffers[k];
   s.playbackRate.value = rate * rand(0.94, 1.06);
-  g.gain.value = v * opts.am;
+  g.gain.value = v * opts.am * xa;
   s.connect(g).connect(audioCtx.destination);
   s.start();
 };

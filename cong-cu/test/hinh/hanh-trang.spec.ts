@@ -1,7 +1,7 @@
 // Bài kiểm trình duyệt T09, T31: Hành trang trong cuốn sách. Mở đóng, rê chuột mở bảng cạnh món và so món đang mặc,
 // mặc tháo bằng bấm đúp, chuột phải, nút ghim, kéo thả, tìm không dấu, bốn cỡ màn.
 import { expect, test } from '@playwright/test';
-import { bookLayout, GOOD_LAYOUT, openWorld, richSave, SCREENS, T, playFor } from './chung';
+import { bookLayout, GOOD_LAYOUT, openWorld, richSave, SCREENS, T, playFor, keoTha } from './chung';
 
 const bagAt = (b: string) => `T.prog.gear.bag.findIndex((i) => i.b == '${b}')`;
 
@@ -88,9 +88,9 @@ test.describe('Hành trang trên máy tính', () => {
     await page.click(await at('thu_van_dai'));
     await page.locator('#tips .s-nut', { hasText: 'Mặc vào' }).click();
     await expect.poll(() => eq('dai')).toBe('thu_van_dai');
-    await page.dragAndDrop(await at('truy_phong_ngoa'), '[data-tip="o:giay"]');
+    await keoTha(page, await at('truy_phong_ngoa'), '[data-tip="o:giay"]');
     await expect.poll(() => eq('giay')).toBe('truy_phong_ngoa');
-    await page.dragAndDrop('[data-tip="mac:giay"]', '.s-luoi');
+    await keoTha(page, '[data-tip="mac:giay"]', '.s-luoi');
     await expect.poll(() => eq('giay')).toBeNull();
     // trước Hậu kỳ đao không mặc được khi chỉ có kiếm, bảng nói rõ lý do
     await T(page, 'T.prog.stage = 2');

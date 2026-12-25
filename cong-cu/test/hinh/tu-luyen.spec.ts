@@ -1,7 +1,7 @@
 // Bài kiểm trình duyệt T29, T30, T31: trang Vũ kỹ (L) và Công pháp (P), thay chiêu, vận công pháp,
 // ô chiêu khóa và lĩnh ngộ ở nhân vật mới, chỉ dẫn, bảng tin, bảng chiêu trên hàng nút, bốn cỡ màn.
 import { expect, test } from '@playwright/test';
-import { bookLayout, fullSave, GOOD_LAYOUT, openWorld, richSave, SCREENS, T, playFor } from './chung';
+import { bookLayout, fullSave, GOOD_LAYOUT, openWorld, richSave, SCREENS, T, playFor, keoTha } from './chung';
 
 /** Nhân vật vừa nhận kiếm ở thảo nguyên: thuần thục 22, chưa lĩnh ngộ chiêu nào ngoài chiêu Khởi */
 const newHero = () =>
@@ -76,7 +76,7 @@ test.describe('Tu luyện trên máy tính', () => {
     await expect(page.locator('#tips')).toContainText('còn 80% sát thương');
     await page.locator('#tips .s-nut', { hasText: 'Đặt vào ô 2' }).click();
     await expect(page.locator('#s1 span')).toHaveText('Nhân Kiếm Hợp Nhất');
-    await page.dragAndDrop('.s-ke [data-tip="chieu:kiem_hon"]', '.s-chieu [data-drop="noi:0"]');
+    await keoTha(page, '.s-ke [data-tip="chieu:kiem_hon"]', '.s-chieu [data-drop="noi:0"]');
     await expect(page.locator('#s1 span')).toHaveText('Kiếm Phách Tỏa Hồn');
     await expect(page.locator('#s2 span')).toHaveText('Nhân Kiếm Hợp Nhất');
     expect(await T(page, 'T.prog.sets')).toEqual({ kiem: ['hon', 'the'] });
@@ -99,7 +99,7 @@ test.describe('Tu luyện trên máy tính', () => {
     await expect(page.locator('#tips .s-nut')).toHaveText(['Đặt chủ tu']);
     await page.locator('#tips .s-nut').click();
     expect(await T(page, 'T.prog.arts.chu')).toBe('thiet_cot');
-    await page.dragAndDrop('.s-ke [data-tip="cp:dan_khi"]', '[data-drop="van:chu"]');
+    await keoTha(page, '.s-ke [data-tip="cp:dan_khi"]', '[data-drop="van:chu"]');
     expect(await T(page, 'T.prog.arts.chu')).toBe('dan_khi');
     await page.locator('[data-do="loc"][data-arg="all"]').click();
     await expect(page.locator('.s-ke .s-quyen.mo').first()).toBeVisible();

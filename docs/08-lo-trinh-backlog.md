@@ -71,10 +71,11 @@ Xong khi 10 người thử kín cùng ở trong một thế giới cả buổi k
 
 | Mã | Việc | Cần xong trước | Gói việc | Trạng thái |
 | --- | --- | --- | --- | --- |
+| O07A | Thấy nhau trong khu: người chơi khác hiện ra, đi, đánh, tung chiêu có hiệu ứng, tám câu nói có sẵn, thẻ xem người. Đi qua kênh Realtime của Supabase nên chưa cần máy chủ riêng (Claude tách ra làm trước 25/12/2026) | O02 | [55](55-viec-O07A-thay-nhau.md) | Chờ duyệt |
 | O04 | Nhiều nhân vật trong một khu, sửa bên trong lõi | O03 | [17](17-viec-O04-nhieu-nhan-vat.md) | Chưa làm |
 | O05 | Luật đánh chung, tổ đội | O04 | [18](18-viec-O05-luat-danh-chung.md), viết lại | Chưa làm |
 | O06 | Máy chủ thế giới, mỗi khu một phòng | O05 | [19](19-viec-O06-may-chu-tran.md), viết lại | Chưa làm |
-| O07 | Thấy nhau trong khu, mời tổ đội | O06 | [20](20-viec-O07-sanh-va-choi-chung.md), viết lại | Chưa làm |
+| O07 | Mời tổ đội, đánh chung; phần thấy nhau đã tách ra O07A | O06 | [20](20-viec-O07-sanh-va-choi-chung.md), viết lại | Chưa làm |
 | O08 | Máy chủ giữ tu vi, nhiệm vụ, đồ; chống sửa số | O07 | [21](21-viec-O08-may-chu-ghi-ket-qua.md), viết lại | Chưa làm |
 | O09 | Đưa máy chủ lên mạng, đo tải | O08 | [22](22-viec-O09-dua-may-chu-len-mang.md) | Chưa làm |
 

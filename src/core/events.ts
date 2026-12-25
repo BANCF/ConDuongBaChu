@@ -7,7 +7,22 @@ export const on = (n: string, f: () => void) => {
   (listeners[n] ??= []).push(f);
 };
 
+let im = 0;
+
+/** Chạy f mà không báo gì cho giao diện: dùng khi dựng lại động tác của người chơi khác (O07A) */
+export function lang<T>(f: () => T): T {
+  im++;
+  try {
+    return f();
+  } finally {
+    im--;
+  }
+}
+
 export const emit = (n: string) => {
+  if (im) {
+    return;
+  }
   for (const f of listeners[n] || []) {
     f();
   }

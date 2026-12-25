@@ -14,6 +14,7 @@ import { toggleThien } from '../core/thien';
 import { initThienButton } from './thien-nut';
 import { initTalk, isTalkOpen, talkKey } from './hop-thoai';
 import { closeMenuList, initMenuBar, isMenuListOpen } from './menu-bar';
+import { closeTheDao, isTheDaoOpen, noiKey, tapDongDao, toggleNoi } from './dong-dao';
 import { closeBook, initBook, isBookOpen, toggleBook, type PageId } from './sach';
 import { togglePause } from './screens';
 import { isKiepOpen } from './thien-kiep';
@@ -82,6 +83,11 @@ function handleSignpostTap(clientX: number, clientY: number): boolean {
   if (isSignpostOpen()) {
     closeSignpost();
   }
+  if (tapDongDao(pt)) {
+    wakeAudio();
+    return true;
+  }
+  closeTheDao();
   return false;
 }
 
@@ -94,6 +100,40 @@ export const setTouch = () => {
   setAutoAim(true);
   placePads();
 };
+
+/**
+ * Chạm vào một chỗ làm bảng mở ra ngay (bản đồ nhỏ, bảng chỉ đường) thì lúc nhấc tay, trình duyệt coi như bấm vào thứ
+ * vừa hiện dưới ngón tay: mở bản đồ lớn mà nhân vật tự chạy đi. Cú bấm rơi ngoài chỗ ngón tay đặt xuống thì bỏ.
+ */
+function chanBamLot() {
+  const dat = new Map<number, Node>();
+  addEventListener(
+    'pointerdown',
+    (e) => {
+      dat.set(e.pointerId, e.target as Node);
+      // kéo cần điều khiển thì không có cú bấm nào theo sau: chỉ nhớ vài chỗ đặt tay gần nhất
+      if (dat.size > 8) {
+        dat.delete(dat.keys().next().value as number);
+      }
+    },
+    true,
+  );
+  addEventListener(
+    'click',
+    (e) => {
+      const id = (e as PointerEvent).pointerId;
+      const a = dat.get(id);
+      const b = e.target as Node;
+      dat.delete(id);
+      // chỗ đặt tay đã bị vẽ lại thì không so được, cứ cho qua
+      if (a && e.detail > 0 && a.isConnected && !a.contains(b) && !b.contains(a)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    },
+    true,
+  );
+}
 
 export function initInput() {
   initOptions();
@@ -110,7 +150,15 @@ export function initInput() {
       talkKey(e);
       return;
     }
+    if (noiKey(code)) {
+      e.preventDefault();
+      return;
+    }
     if (code == 'Escape') {
+      if (isTheDaoOpen()) {
+        closeTheDao();
+        return;
+      }
       if (isBigMapOpen()) {
         closeBigMap();
         return;
@@ -142,6 +190,13 @@ export function initInput() {
         if (!e.repeat) {
           e.preventDefault();
           toggleBook(BOOK_KEYS[code]);
+        }
+        return;
+      }
+      if (code == 'KeyR') {
+        if (!e.repeat && game.mode === 'world') {
+          e.preventDefault();
+          toggleNoi();
         }
         return;
       }
@@ -274,6 +329,7 @@ export function initInput() {
   if (matchMedia('(pointer:coarse)').matches) {
     setTouch();
   }
+  chanBamLot();
   addEventListener(
     'pointerdown',
     (e) => {
