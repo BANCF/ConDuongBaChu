@@ -1,6 +1,7 @@
-// Hàng nút menu góc phải trên (docs/31): Nhân vật, Túi đồ, Tu luyện, Nhiệm vụ, Phúc lợi, Cài đặt. Điện thoại dọc gập vào nút Mục.
+// Hàng nút menu góc phải trên (docs/31): Nhân vật, Túi đồ, Tu luyện, Nhiệm vụ, Phúc lợi, Cài đặt. Chỉ có hình, không khung,
+// tên nằm trong nhãn rê chuột (T52, nhan-nut.ts). Điện thoại dọc gập vào một nút, danh sách xổ xuống mới có chữ.
 import { $ } from '../core/env';
-import { makeIcon } from './icons';
+import { bareIcon } from './icons';
 import { bookPage, closeBook, toggleBook } from './sach';
 import { togglePause } from './screens';
 
@@ -12,6 +13,7 @@ const ICONS: Record<string, string> = {
   bQuest: 'i/scroll',
   bQua: 'i/qua',
   bPause: 'i/bagua',
+  bMap: 'i/compass',
 };
 
 export const isMenuListOpen = () => $('#top').classList.contains('open');
@@ -26,7 +28,7 @@ export function paintMenuIcons() {
   for (const [id, f] of Object.entries(ICONS)) {
     const img = $('#' + id + ' img') as HTMLImageElement | null;
     if (img && !img.src) {
-      img.src = makeIcon(f, null);
+      img.src = bareIcon(44, f);
     }
   }
 }

@@ -17,6 +17,17 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-25, T52 (Màn chơi ít chữ, không khung ô), Claude, Chờ duyệt
+- Thầy giao: "đang nhiều chữ quá - các game khác nó chỉ để icon và khi đưa chuột vào thì mới hiện ra chữ", xem ảnh bản đầu thì giao thêm "bỏ luôn cái viền ô vuông xung quanh đi - chỉ còn icon thôi".
+- Đã làm: nút góc trên, ô chiêu, khí ấn, trạng thái, kỳ ngộ, nút Nói chỉ còn hình đứng một mình, không viền, không nền. Rê chuột thì hiện tên và phím; điện thoại giữ ngón tay. Nhiệm vụ còn một dòng; chỉ dẫn hiện 7 giây rồi thu vào ngọn đèn; cả bầy quái chỉ một con mang tên; giờ và thời tiết thành hình. Bảng trước và sau ở `docs/59`.
+- File chính: `src/ui/nhan-nut.ts` (nhãn chung), `src/ui/icons.ts` (`bareIcon()`), `src/ui/hinh-nho.ts`, `src/ui/chi-dan-hud.ts`, `src/styles/it-chu.css`. Không thêm file hình, không đổi luật chơi, không đổi bản lưu.
+- Luật mới ghi ở `docs/03`: thứ gì thêm vào màn chơi thì là hình trước, tên để trong nhãn, không khung ô vuông.
+- Sửa bài kiểm vì cách bày đổi thật: `hinh/tu-luyen` và `hinh/than-thong` trước đọc tên chiêu ở chữ dưới ô, giờ ô không còn chữ nên đọc tên của nút (vẫn đúng tên từng chiêu, từng ô).
+- Bài kiểm mới: `hinh/it-chu` (16 ca, bốn cỡ màn: hàng nút không chữ, hình không viền không nền, rê chuột, giữ ngón tay, trạng thái, chỉ dẫn, đổi phím); `quy-chuan/giao-dien` thêm luật nút trên màn chơi phải có nhãn; `hinh/ten-noi` thêm luật cả bầy cùng loại chỉ một con mang tên.
+- Lỗi bắt được trong lúc làm: thuộc tính `data-phim` trùng với bảng đổi phím trong Cài đặt, đã đổi thành `data-nhan-phim`.
+- Kiểm: `kiem-tra` xanh (1015 bài). Bài hình: `it-chu man-hinh nhan-vat tao-nhan-vat tu-vi phuc-loi nhiem-vu` 58 đạt, 2 bỏ qua theo cỡ màn; `the-gioi yeu-than thay-nhau nguoi-moi bi-canh van-tam-thap thien-kiep than-thong tu-luyen ten-noi troi hiem-dia phu-chau tong-mon` 112 đạt, 1 đỏ (điện thoại ngang phông rộng: hình cuốn sách chạm mép thẻ sau khi gục 1 điểm ảnh, đã sửa), chạy lại `nguoi-moi hanh-trang lo-ren it-chu` 52/52; `ban-do` 4/4. Đã mở ảnh xem: máy tính, điện thoại ngang, dọc, lúc hồi chiêu, trên tuyết trưa, máy phóng 125%. Ảnh trước và sau ở `BUILD/Conduongbachu/anh-T52/`.
+- Còn thấy, chưa sửa: điện thoại dọc thì bảng tin che ô lướt né (có từ trước).
+
 ## 2026-12-25, T51 (Làm lại yêu hình và chiêu yêu thân), Claude, Chờ duyệt
 - Thầy giao: "nhìn hình ảnh yêu tộc khi hóa hình đang hơi xấu, cả chiêu thức lẫn ngoại hình".
 - Đã làm: năm yêu hình thành yêu thú thật (linh hồ ba, sáu, chín đuôi; mãnh hổ; mãng xà; đại bằng; Huyền Quy), mỗi con ba hướng, 14 nhịp: đứng thở, chạy, lấy đà, ra đòn, trúng đòn. Vẽ lại hình của đòn thường và 20 chiêu yêu thân. Hư ảnh có khối, nhuộm hai sắc theo linh căn, rơi gần thì đứng sau lưng người. Ô chiêu, sách Vũ kỹ, thẻ chọn tộc dùng hình mới; màn tạo nhân vật bấm tộc nào thì hóa hình ngay cho xem. Chi tiết ở `docs/57`.

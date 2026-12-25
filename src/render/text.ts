@@ -234,16 +234,22 @@ export function drawText() {
   textCtx.globalAlpha = 1;
 }
 
+/** Những con quái mang tên ở khung trước */
+let daGhi = new Set<Foe>();
+
 /**
  * Tên và cảnh giới trên đầu quái: hiện khi quái để ý mình hoặc bị đánh trúng; tinh anh luôn hiện (docs/11).
- * Tinh anh trước, rồi con gần trước. Mỗi loại chỉ ghi tên một con, trừ con đang mất máu; hết chỗ thì thôi.
+ * Tinh anh trước, rồi con gần trước. Mỗi loại chỉ ghi tên một con dù cả bầy đang đánh (T52); hết chỗ thì thôi.
  */
 function drawFoeNames() {
   const rank = (e: Foe) => (foeClass(e) === 'tinhAnh' ? 0 : 1);
+  // con đang mang tên được ưu tiên thêm một quãng, kẻo tên nhảy qua nhảy lại giữa hai con đứng ngang nhau
+  const xa = (e: Foe) => dist(game.p, e) - (daGhi.has(e) ? 34 : 0);
   const foes = game.foes
     .filter((e) => !e.dead && e.k !== 'coc' && e.born <= 0)
-    .sort((a, b) => rank(a) - rank(b) || dist(game.p, a) - dist(game.p, b));
+    .sort((a, b) => rank(a) - rank(b) || xa(a) - xa(b));
   const named = new Set<string>();
+  const ghi = new Set<Foe>();
   for (const e of foes) {
     if (e.loai === 'bach_ho' && (e.pillarStun ?? 0) > 0) {
       drawName('Choáng', e.x, e.y - headHeight(e) - 10, { color: '#ffe07a', size: 18, weight: 800, alpha: 0.98, lift: 1 });
@@ -257,10 +263,11 @@ function drawFoeNames() {
       continue;
     }
     const name = foeDisplayName(e);
-    if (!isElite && e.hp >= e.max && named.has(name)) {
+    if (!isElite && named.has(name)) {
       continue;
     }
     named.add(name);
+    ghi.add(e);
     const tag = foeTag(e);
     drawName(game.mode === 'world' ? `${name} · ${tag.realm}` : name, e.x, e.y - headHeight(e) - 8, {
       color: tag.color,
@@ -270,4 +277,5 @@ function drawFoeNames() {
       lift: 1,
     });
   }
+  daGhi = ghi;
 }

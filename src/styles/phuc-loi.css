@@ -18,44 +18,52 @@
   pointer-events: none;
 }
 
-/* ---- dòng báo kỳ ngộ dưới bản đồ nhỏ ---- */
+/* ---- ô báo kỳ ngộ dưới bản đồ nhỏ: hình và đồng hồ, đang dự thì thêm dòng làm tới đâu (T52) ---- */
 #kyNgo {
   --c: #ffd98a;
+  position: relative;
   pointer-events: auto;
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0 10px;
-  align-self: stretch;
-  min-width: 196px;
-  min-height: 48px;
-  padding: 5px 10px 6px;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0 6px;
+  min-height: 46px;
+  padding: 0 4px;
   text-align: left;
   color: #fff4dc;
-  background: #1d1624e6;
-  box-shadow:
-    inset 4px 0 0 var(--c),
-    inset 0 0 0 1px #8a6236;
+  background: none;
+  text-shadow:
+    0 0 2px #000,
+    0 0 3px #000,
+    0 0 4px #000,
+    0 1px 3px #000;
 }
 #kyNgo[hidden] {
   display: none;
 }
-#kyNgo.mo {
-  box-shadow:
-    inset 4px 0 0 var(--c),
-    inset 0 0 0 2px var(--c);
+#kyNgo img {
+  width: 44px;
+  height: 44px;
 }
-#kyNgo:hover {
-  background: #362a3a;
+#kyNgo.mo img {
+  filter: drop-shadow(0 0 5px var(--c));
 }
-#kyNgo b {
-  font-size: 14px;
-  color: var(--c);
+#kyNgo:hover img {
+  filter: brightness(1.2) drop-shadow(0 0 6px var(--c));
+}
+/* chưa tới giờ thì mờ hình đi, đồng hồ đếm tới lúc mở */
+#kyNgo:not(.mo):not(:hover) img {
+  filter: grayscale(0.7) brightness(0.75);
 }
 #kyNgo i {
-  font-size: 14px;
+  font-size: 15px;
   font-style: normal;
-  font-weight: 700;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
+  color: var(--c);
+}
+#kyNgo:not(.dang) span {
+  display: none;
 }
 #kyNgo span {
   grid-column: 1 / -1;
@@ -704,7 +712,7 @@
     position: absolute;
     right: calc(100% + 6px);
     top: 0;
-    min-width: 176px;
+    width: max-content;
     min-height: 44px;
     padding: 3px 10px;
   }
@@ -753,8 +761,7 @@
 @media (max-width: 480px) {
   /* nằm vừa bên phải thanh sinh lực */
   #kyNgo {
-    width: 158px;
-    min-width: 0;
+    max-width: 158px;
     padding: 4px 8px 5px 10px;
   }
   .nt-vong,

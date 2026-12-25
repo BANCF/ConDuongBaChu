@@ -3,7 +3,8 @@ import { $ } from '../core/env';
 import { canRefine, danDienCap, prog } from '../core/progress';
 import { game, build, running } from '../core/state';
 import { canMeditate, isMeditating, toggleThien } from '../core/thien';
-import { makeIcon } from './icons';
+import { keyLabel } from '../core/tuy-chon';
+import { bareIcon } from './icons';
 
 const touch = () => document.body.classList.contains('touch');
 
@@ -26,12 +27,12 @@ export function drawThienButton() {
   }
   const img = btn.firstElementChild as HTMLImageElement;
   if (!img.src) {
-    img.src = makeIcon('i/lotuslamp', 'thuy');
+    img.src = bareIcon(44, 'i/lotuslamp');
   }
-  const label = (on ? 'Ngừng thiền' : 'Ngồi thiền') + (touch() ? '' : ' (V)');
-  if (btn.title != label) {
-    btn.title = label;
-    btn.setAttribute('aria-label', label);
+  const label = on ? 'Ngừng thiền' : 'Ngồi thiền';
+  if (btn.dataset.nhan != label) {
+    btn.dataset.nhan = label;
+    btn.setAttribute('aria-label', touch() ? label : `${label} (${keyLabel('KeyV')})`);
   }
   btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   btn.classList.toggle('day', !on && prog.linhKhi >= danDienCap());

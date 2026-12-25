@@ -252,17 +252,24 @@ body:not(.touch) #news {
   display: grid;
   gap: 5px;
 }
+/* mỗi việc một dòng: mũi tên, bước đang làm, khoảng cách; vạch vàng là chính truyện, vạch lam là việc phụ */
 #viec > div {
   position: relative;
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  gap: 8px;
-  align-items: start;
-  padding: 4px 8px 5px 6px;
-  background: #140f1ecc;
-  border-left: 3px solid #a87b42;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 7px;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 4px 8px 4px 6px;
+  background: linear-gradient(90deg, #140f1edd 70%, #140f1e66);
+  border-left: 3px solid #6fa8dc;
   pointer-events: auto;
   cursor: pointer;
+}
+#viec > .chinh {
+  border-color: #e0a94e;
 }
 #viec > div:hover {
   background: #2a2036e6;
@@ -274,9 +281,8 @@ body:not(.touch) #news {
   border-color: #7dff8a;
 }
 #viec svg {
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
+  width: 16px;
+  height: 16px;
   fill: #ffd98a;
   stroke: #140f1e;
   stroke-width: 1.5;
@@ -290,30 +296,14 @@ body:not(.touch) #news {
 }
 #viec p {
   margin: 0;
-  line-height: 1.35;
-}
-#viec b {
-  display: block;
   font-size: 13px;
-  font-weight: 800;
-  color: #ffe2a0;
-  padding-right: 62px;
-}
-#viec span {
-  font-size: 13px;
+  line-height: 1.3;
   color: #f1e6c8;
 }
-#viec .xong span {
+#viec .xong p {
   color: #b9ffbf;
 }
-#viec small {
-  font-size: 13px;
-  color: #9fd4ff;
-}
 #viec i {
-  position: absolute;
-  right: 8px;
-  top: 5px;
   font-style: normal;
   font-size: 13px;
   white-space: nowrap;

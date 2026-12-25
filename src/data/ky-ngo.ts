@@ -10,27 +10,31 @@ export const KN_MO = 8 * 60_000;
 export const KN_BAO = 3 * 60_000;
 export const KN_THU_TU: KnId[] = ['linh', 'thu', 'sao', 'vuong'];
 
-export const KY_NGO: Record<KnId, { n: string; c: string; bao: string; chu: string }> = {
+export const KY_NGO: Record<KnId, { n: string; ic: string; c: string; bao: string; chu: string }> = {
   linh: {
     n: 'Linh Triều',
+    ic: 'i/crystal',
     c: '#8fe6ff',
     bao: 'linh khí dâng lên',
     chu: 'Linh khí trào khỏi mặt đất, kết thành đốm sáng quanh người. Chạm vào để hứng. Ngồi thiền trong khu này lúc đó hấp thụ nhanh gấp đôi.',
   },
   thu: {
     n: 'Thú Triều',
+    ic: 'i/claw',
     c: '#ff9a78',
     bao: 'yêu thú kéo đàn',
     chu: 'Bốn đợt yêu thú tràn tới một bãi. Đứng trong vòng đỏ mà giữ, hạ hết đợt này đợt sau mới tới.',
   },
   sao: {
     n: 'Mưa Sao Sa',
+    ic: 'i/nang',
     c: '#ffd98a',
     bao: 'sao rơi giữa ban ngày',
     chu: 'Năm khối đá trời rơi rải khắp khu. Tránh vòng đỏ lúc nó rơi, rồi đứng cạnh vài giây để lấy tinh thạch bên trong.',
   },
   vuong: {
     n: 'Thú Vương',
+    ic: 'i/quan_vu',
     c: '#d6a0ff',
     bao: 'Thú Vương ra khỏi hang',
     chu: 'Một con đầu đàn to gấp rưỡi, máu dày, thỉnh thoảng gọi bầy và giậm đất. Vòng đỏ hiện thì tránh.',

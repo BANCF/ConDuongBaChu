@@ -3,9 +3,12 @@ import { $ } from '../core/env';
 import { clamp } from '../core/math';
 import { game } from '../core/state';
 import { keyLabel } from '../core/tuy-chon';
+import { inSafeZone } from '../core/packs';
 import { getZone, world } from '../core/world';
 import type { MinimapMarker, Zone } from '../types';
-import { skyText } from '../render/troi';
+import { skyNow, skyText } from '../render/troi';
+import { hinhNho } from './hinh-nho';
+import { cutIcon } from './sach-ve';
 import { drawWalkPath } from './tu-di-nut';
 import { drawMapDots, getMinimapBgSurface, releaseZoneMapSurface, type MapDotRecord } from './ban-do-nen';
 
@@ -45,6 +48,9 @@ export function setMinimapMarkers(markers: MinimapMarker[]): void {
 export function setMinimapOpenHandler(handler: () => void): void {
   onOpenBigMap = handler;
 }
+
+/** Bản đồ nhỏ đang hiện trên màn; điện thoại dọc có thể đang cất nó */
+export const minimapOn = (): boolean => !!wrapEl && !wrapEl.hidden && wrapEl.classList.contains('open');
 
 export function getMinimapState() {
   return lastState;
@@ -90,7 +96,6 @@ function syncToggleUi(): void {
   wrapEl.classList.toggle('open', open);
   wrapEl.classList.toggle('compact', isCompactLandscape());
   toggleBtn.setAttribute('aria-expanded', String(open));
-  toggleBtn.textContent = open ? 'Ẩn bản đồ' : 'Bản đồ';
 }
 
 /** Đặt bản đồ nhỏ luôn ngay dưới thanh nút #top để không đè Tự ngắm, Âm, Tạm dừng hay nút chiêu. */
@@ -167,6 +172,31 @@ export function invalidateMinimap(): void {
   placeMinimap();
 }
 
+/** Trời lúc này: hình ngày hoặc đêm, thêm hình thời tiết; câu chữ nằm trong nhãn rê chuột (T52) */
+function drawSky(): void {
+  if (!skyEl) {
+    return;
+  }
+  // điện thoại ngang khung chữ hẹp: "Tuất, bão tuyết" là đủ
+  const sky = isCompactLandscape() ? skyText().replace('Giờ ', '') : skyText();
+  const s = skyNow();
+  const gio = s && s.dem > 0.5 ? 'trang' : 'nang';
+  const tiet = s && s.k > 0.12 && s.tiet.k != 'quang' ? s.tiet.k : null;
+  const khoa = `${sky}|${gio}|${tiet}`;
+  if (skyEl.dataset.s === khoa) {
+    return;
+  }
+  Object.assign(skyEl.dataset, { s: khoa, nhan: sky });
+  const [chu, a, b] = skyEl.children as unknown as [HTMLElement, HTMLImageElement, HTMLImageElement];
+  chu.textContent = sky;
+  skyEl.hidden = !sky;
+  a.src = hinhNho(gio);
+  b.hidden = !tiet;
+  if (tiet) {
+    b.src = hinhNho(tiet);
+  }
+}
+
 export function drawMinimap(): void {
   if (!wrapEl || !canvasEl || !ctx || !boxEl) {
     return;
@@ -197,11 +227,18 @@ export function drawMinimap(): void {
   if (coordEl && coordEl.textContent !== coordText) {
     coordEl.textContent = coordText;
   }
-  // điện thoại ngang khung chữ hẹp: "Tuất, bão tuyết" là đủ
-  const sky = isCompactLandscape() ? skyText().replace('Giờ ', '') : skyText();
-  if (skyEl && skyEl.textContent !== sky) {
-    skyEl.textContent = sky;
-    skyEl.hidden = !sky;
+  drawSky();
+  // khu không cho yêu thú vào: tên xanh, có hình khiên
+  const yen = inSafeZone(game.p, zone);
+  if (nameEl && nameEl.classList.contains('yen') !== yen) {
+    nameEl.classList.toggle('yen', yen);
+    nameEl.style.setProperty('--hinh', `url(${cutIcon('i/khien')})`);
+    if (yen) {
+      Object.assign(nameEl.dataset, { nhan: 'Vùng an toàn', phu: 'Yêu thú không vào được đây' });
+    } else {
+      delete nameEl.dataset.nhan;
+      delete nameEl.dataset.phu;
+    }
   }
   const touch = document.body.classList.contains('touch');
   const hintText = touch ? 'Chạm: bản đồ lớn' : `${keyLabel('KeyM')}: bản đồ lớn`;

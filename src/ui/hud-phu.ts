@@ -11,12 +11,13 @@ import { gradeColor } from '../core/pham-cap';
 import { ARTS } from '../data/cong-phap';
 import { DAN } from '../data/dan-duoc';
 import { powerCount, powerWait } from '../skills/than-thong';
+import { skillArt } from './icons';
 import { artCover } from './sach-mon';
 import { cutIcon } from './sach-ve';
 
 /** Dòng tin hiện bấy nhiêu giây rồi mờ dần */
-const NEWS_SEC = 6;
-const NEWS_SHOW = 4;
+const NEWS_SEC = 5;
+const NEWS_SHOW = 3;
 
 const setText = (e: HTMLElement, s: string) => {
   if (e.textContent !== s) {
@@ -45,39 +46,73 @@ function drawNews() {
   el.hidden = !live.length;
 }
 
-/** Trạng thái đang có trên người: khiên, liên hoàn, cuồng nộ, thần tốc, yêu hình, kim cương */
-function drawBuffs() {
+interface TrangThai {
+  id: string;
+  /** ảnh trong ô */
+  hinh: () => string;
+  c: string;
+  /** số ngắn đè lên hình */
+  so: string;
+  /** câu đủ, nằm trong nhãn rê chuột */
+  chu: string;
+}
+
+/** 1243 thành 1,2k cho vừa ô */
+const gonSo = (n: number) => (n < 1000 ? String(Math.round(n)) : `${String(Math.floor(n / 100) / 10).replace('.', ',')}k`);
+
+/** Trạng thái đang có trên người: khiên, liên hoàn, cuồng nộ, thần tốc, yêu hình, kim cương, đan dược đang ngấm (T34) */
+function trangThai(): TrangThai[] {
   const p = game.p;
-  const L: [string, string][] = [];
-  const sec = (t: number) => ` ${Math.ceil(t)}`;
+  const L: TrangThai[] = [];
+  const them = (id: string, ic: string | (() => string), c: string, ten: string, so: string, chu = so) =>
+    L.push({ id, hinh: typeof ic == 'string' ? () => cutIcon(ic) : ic, c, so, chu: `${ten} ${chu}` });
+  const giay = (id: string, ic: string | (() => string), c: string, ten: string, t: number) => {
+    if (t > 0) {
+      them(id, ic, c, ten, String(Math.ceil(t)), `${Math.ceil(t)} giây`);
+    }
+  };
   if (p.shieldHp > 0) {
-    L.push([`Khiên ${Math.round(p.shieldHp)}`, '#f0cf82']);
+    them('khien', 'i/khien', '#f0cf82', 'Khiên', gonSo(p.shieldHp), String(Math.round(p.shieldHp)));
   }
   if (p.link > 0 && p.linkT > 0) {
-    L.push([`Liên hoàn ×${p.link}`, '#ffe6a0']);
+    them('lien', 'i/ngu_sac', '#ffe6a0', 'Liên hoàn', `×${p.link}`);
   }
-  if (p.rage > 0) {
-    L.push(['Cuồng nộ' + sec(p.rage), '#ff7a5a']);
-  }
-  if (p.haste > 0) {
-    L.push(['Thần tốc' + sec(p.haste), '#c4f2cc']);
-  }
-  if (p.form > 0) {
-    L.push(['Yêu hình' + sec(p.form), '#ffb46a']);
-  }
-  if (p.steel > 0) {
-    L.push(['Kim cương' + sec(p.steel), '#e6e6ff']);
-  }
-  // đan dược đang ngấm (T34): trên một phút thì ghi phút
+  giay('no', 'i/fire', '#ff7a5a', 'Cuồng nộ', p.rage);
+  giay('toc', 'i/wind', '#c4f2cc', 'Thần tốc', p.haste);
+  giay('yeu', () => skillArt('yeu'), '#ffb46a', 'Yêu hình', p.form);
+  giay('cuong', 'i/crystal', '#e6e6ff', 'Kim cương', p.steel);
   for (const [id, t] of game.mode == 'world' ? danOn() : []) {
-    L.push([`${DAN[id].n} ${t >= 60 ? Math.ceil(t / 60) + ' phút' : Math.ceil(t)}`, DAN[id].c]);
+    const d = DAN[id];
+    // trên một phút thì ghi phút
+    if (t >= 60) {
+      const m = Math.ceil(t / 60);
+      them(id, () => cutIcon(d.ic, d.c), d.c, d.n, `${m}p`, `${m} phút`);
+    } else {
+      giay(id, () => cutIcon(d.ic, d.c), d.c, d.n, t);
+    }
   }
+  return L;
+}
+
+/** Mỗi trạng thái một ô hình kèm số, tên nằm trong nhãn rê chuột (T52) */
+function drawBuffs() {
+  const L = trangThai();
   const el = $('#buffs') as HTMLElement;
-  const html = L.map(([s, c]) => `<i style="--c:${c}">${s}</i>`).join('');
-  if (el.dataset.s !== html) {
-    el.dataset.s = html;
-    el.innerHTML = html;
+  const sig = L.map((b) => b.id).join();
+  if (el.dataset.s !== sig) {
+    el.dataset.s = sig;
+    el.innerHTML = L.map(
+      (b) => `<i style="--c:${b.c}"><img alt="" src="${b.hinh()}"><b></b><span class="an-mat"></span></i>`,
+    ).join('');
   }
+  L.forEach((b, i) => {
+    const o = el.children[i] as HTMLElement;
+    setText(o.children[1] as HTMLElement, b.so);
+    if (o.dataset.nhan !== b.chu) {
+      o.dataset.nhan = b.chu;
+      setText(o.children[2] as HTMLElement, b.chu);
+    }
+  });
   el.hidden = !L.length;
 }
 
@@ -92,7 +127,7 @@ function drawPowers() {
     el.innerHTML = list
       .map(
         ([id]) =>
-          `<span style="--c:${gradeColor(ARTS[id].g)}" title="${ARTS[id].n}: ${POWERS[id].n}"><img alt="" src="${cutIcon(artCover(id))}"><i></i><b></b></span>`,
+          `<span style="--c:${gradeColor(ARTS[id].g)}" data-nhan="${ARTS[id].n}" data-phu="${POWERS[id].n}"><img alt="" src="${cutIcon(artCover(id))}"><i></i><b></b></span>`,
       )
       .join('');
   }
@@ -118,7 +153,7 @@ function drawLowHp() {
   }
 }
 
-/** Chữ trên thanh tu vi; khiên là vệt vàng đè dưới đáy thanh máu, không còn thanh trống riêng */
+/** Số trên thanh tu vi; khiên là vệt vàng đè dưới đáy thanh máu, không còn thanh trống riêng */
 function drawBarsText() {
   const p = game.p;
   ($('#sh') as HTMLElement).classList.toggle('on', p.shieldHp > 0);
@@ -127,7 +162,8 @@ function drawBarsText() {
   }
   const pct = Math.floor(clamp(prog.exp / expNeed(), 0, 1) * 100);
   const full = prog.linhKhi >= danDienCap() && danDienCap() > 0;
-  setText($('#xpT') as HTMLElement, `Tu vi ${pct}%${full ? ' · đan điền đầy' : ''}`);
+  setText($('#xpT') as HTMLElement, `${pct}%`);
+  ($('#xp') as HTMLElement).dataset.phu = full ? 'Đan điền đầy, ngồi thiền được rồi' : 'Vạch lam là linh khí trong đan điền';
 }
 
 export function drawHudExtras() {

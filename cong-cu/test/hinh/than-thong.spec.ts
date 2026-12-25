@@ -137,7 +137,7 @@ test.describe('thần thông và vũ kỹ mới', () => {
     await playFor(page, 300);
     await page.screenshot({ path: info.outputPath('vu-ky.png') });
     await keoTha(page, '.s-ke [data-tip="chieu:kiem_tran"]', '.s-chieu [data-drop="noi:0"]');
-    await expect(page.locator('#s1 span')).toHaveText('Lưỡng Nghi Kiếm Trận');
+    await expect(page.locator('#s1')).toHaveAccessibleName('Lưỡng Nghi Kiếm Trận');
     await page.keyboard.press('Escape');
     await page.keyboard.down('Digit2');
     await playFor(page, 400);

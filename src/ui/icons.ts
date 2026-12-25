@@ -150,9 +150,81 @@ export function skillArt(k: string, el?: ElementId | null): string {
   return (iconCache[key] = c.toDataURL());
 }
 
+/** Hình đang đo hay đang vẽ đều xếp như nhau: `rep` con xòe quạt quanh gốc, đơn vị là điểm của ô 44 */
+function xep(g: CanvasRenderingContext2D, [im, x, y, w, h]: ReturnType<typeof piece>, sc: number, rot: number, rep: number) {
+  for (let i = 0; i < rep; i++) {
+    const o = i - (rep - 1) / 2;
+    g.save();
+    g.translate(o * 9, rep > 1 ? -o * 3 : 0);
+    g.rotate(rot);
+    g.scale(sc, sc);
+    g.drawImage(im, x, y, w, h, -Math.round(w / 2), -Math.round(h / 2), w, h);
+    g.restore();
+  }
+}
+
+/** Mép của phần nhìn thấy, đo trên khung nháp */
+function mep(p: ReturnType<typeof piece>, sc: number, rot: number, rep: number): [number, number, number, number] {
+  const K = 3;
+  const N = 288;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d', { willReadFrequently: true })!;
+  g.setTransform(K, 0, 0, K, N / 2, N / 2);
+  xep(g, p, sc, rot, rep);
+  const d = g.getImageData(0, 0, N, N).data;
+  let [a, b, m, n] = [N, N, 0, 0];
+  for (let i = 3; i < d.length; i += 4) {
+    if (d[i] > 40) {
+      const x = ((i - 3) / 4) % N;
+      const y = Math.floor((i - 3) / 4 / N);
+      a = Math.min(a, x);
+      b = Math.min(b, y);
+      m = Math.max(m, x + 1);
+      n = Math.max(n, y + 1);
+    }
+  }
+  return m > a ? [(a - N / 2) / K, (b - N / 2) / K, (m - N / 2) / K, (n - N / 2) / K] : [-17, -17, 17, 17];
+}
+
+/**
+ * Hình đứng một mình trên màn chơi (T52, docs/59): không khung, không nền, tự phóng cho vừa ô `side` điểm. Quanh hình có
+ * quầng tối mỏng để trên tuyết hay cát vẫn rõ. Vẽ gấp đôi cỡ hiện; hình món đồ (i/...) phóng số lần nguyên cho điểm ảnh đều.
+ */
+export function bareIcon(side: number, f: string, el?: ElementId | null, sc0 = 1, rot = 0, rep = 1): string {
+  const key = ['tran', side, f, el, sc0, rot, rep].join('.');
+  if (iconCache[key] || !IMAGES.atlas) {
+    return iconCache[key] ?? '';
+  }
+  const p = piece(f, el);
+  const sc = fit(f, sc0, 34);
+  const [a, b, m, n] = mep(p, sc, rot, rep);
+  const N = side * 2;
+  const mon = f.startsWith('i/') && !rot && rep == 1;
+  let z = (N - (mon ? 4 : N * 0.1)) / Math.max(m - a, n - b);
+  if (mon && sc * z >= 1) {
+    z = Math.floor(sc * z + 0.02) / sc;
+  }
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d')!;
+  g.setTransform(z, 0, 0, z, Math.round(N / 2 - ((a + m) / 2) * z), Math.round(N / 2 - ((b + n) / 2) * z));
+  g.imageSmoothingEnabled = sc * z < 1;
+  g.imageSmoothingQuality = 'high';
+  g.shadowColor = '#0b0812';
+  g.shadowBlur = N * 0.05;
+  xep(g, p, sc, rot, rep);
+  g.shadowBlur = N * 0.02;
+  xep(g, p, sc, rot, rep);
+  return (iconCache[key] = c.toDataURL());
+}
+
+/** Cỡ ô chiêu ở máy tính */
+export const O_CHIEU = 66;
+
 export const skillIcon = (k: string, el?: ElementId | null) => {
   const [f, s, r, n] = artOf(k);
-  return makeIcon(f, el, s, r, n || 1);
+  return bareIcon(O_CHIEU, f, el, s, r, n || 1);
 };
 
 export function cropArt(w, h, f) {

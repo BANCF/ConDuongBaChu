@@ -51,6 +51,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T49 | Thượng Không Phù Châu: năm khu đảo nổi cho Nguyên Anh, 16 yêu thú, bốn chúa vùng, cột gió, chương bốn (Claude tự đề ra 25/12/2026, theo lời thầy "thế giới phải hoành tráng") | T35, T47 | [54](54-viec-T49-phu-chau.md) | Chờ duyệt |
 | T50 | Chân dung riêng cho 65 nhân vật có tên, hiện ở khung thoại, cửa hàng, trang Nhiệm vụ (Claude tự đề ra 25/12/2026) | T07, T49 | [56](56-viec-T50-chan-dung.md) | Chờ duyệt |
 | T51 | Làm lại hình yêu tộc lúc hóa hình và chiêu yêu thân: năm yêu thú dựng khối đủ ba hướng, hư ảnh có khối, vệt vuốt sắc (thầy giao 25/12/2026) | T19, T48 | [57](57-viec-T51-yeu-hinh.md) | Chờ duyệt |
+| T52 | Màn chơi ít chữ: nút, chiêu, trạng thái, thời tiết chỉ có hình, không khung ô, rê chuột mới hiện tên và phím; nhiệm vụ một dòng, chỉ dẫn tự thu gọn (thầy giao 25/12/2026) | T30, T50 | [59](59-viec-T52-it-chu.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |

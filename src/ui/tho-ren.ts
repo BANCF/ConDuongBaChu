@@ -2,7 +2,6 @@
 // giữa Vấn Kiếp Đài thì ngưng tụ (T03),
 // người giữ chỗ hết chuyện thì mở Lò rèn, Tàng Kinh Các (T31), Đa Bảo Các (T32), đại lục nào cũng có (T24).
 import { keyLabel } from '../core/tuy-chon';
-import { guideText } from '../core/chi-dan';
 import { playSound } from '../core/audio';
 import { takenText } from '../core/char-sheet';
 import { $ } from '../core/env';
@@ -29,7 +28,6 @@ import { makeIcon } from './icons';
 import { closeBook, isBookOpen, openBook, renderBook, type PageId } from './sach';
 import { canCondense, openCondense } from './thien-kiep';
 import { showMon } from './trang-giang-ho';
-import { hasTrack } from './viec-hud';
 
 export interface SmithCallbacks {
   /** Nhận món này: ghi vào bản lưu */
@@ -185,13 +183,7 @@ export function tapSmith(pt: Point): boolean {
   return talkAction();
 }
 
-/** Dòng chỉ dẫn tính lại năm lần mỗi giây là đủ, khỏi dò khu và túi đồ ở mọi khung hình */
-const GUIDE_MS = 200;
-let guideAt = -1e9;
-let guideNeed = false;
-let guide: string | null = null;
-
-/** Gọi mỗi khung: dòng chỉ dẫn, nút nói chuyện */
+/** Gọi mỗi khung: nút nói chuyện */
 export function drawSmith() {
   if (!game || game.mode === 'menu') {
     return;
@@ -200,19 +192,6 @@ export function drawSmith() {
     trying = null;
   }
   const need = needsWeapon();
-  const goal = $('#goal') as HTMLElement;
-  // chỉ dẫn việc kế tiếp (T30); đã có dòng theo dõi nhiệm vụ thì chỉ nói chuyện gấp
-  const now = performance.now();
-  if (now - guideAt > GUIDE_MS || need != guideNeed) {
-    guideAt = now;
-    guideNeed = need;
-    guide = need ? null : guideText(document.body.classList.contains('touch'), hasTrack());
-  }
-  goal.hidden = !guide;
-  goal.classList.toggle('guide', !!guide);
-  if (guide) {
-    setText(goal, guide);
-  }
   const btn = $('#bTalk') as HTMLElement;
   const n = nearNpc();
   const what = n && !isBookOpen() ? doingWith(n) : null;
@@ -241,10 +220,6 @@ export function drawSmith() {
 
 export function initSmith(cb: SmithCallbacks) {
   callbacks = cb;
-  // sang khu khác, hay tháp vừa mời chọn phúc, thì câu chỉ dẫn cũ không còn đúng: tính lại ngay
-  for (const ev of ['zone', 'thap'] as const) {
-    on(ev, () => (guideAt = -1e9));
-  }
   // trả xong việc mở vũ khí ngay tại lò rèn thì bảng chọn hiện luôn
   on('questLog', () => {
     justOpened = needsWeapon() && weaponOpen();

@@ -75,10 +75,11 @@ test.describe('Tu luyện trên máy tính', () => {
     await page.locator('.s-ke [data-tip="chieu:kiem_the"]').click();
     await expect(page.locator('#tips')).toContainText('còn 80% sát thương');
     await page.locator('#tips .s-nut', { hasText: 'Đặt vào ô 2' }).click();
-    await expect(page.locator('#s1 span')).toHaveText('Nhân Kiếm Hợp Nhất');
+    // T52: ô chiêu chỉ còn hình, tên chiêu là tên của nút
+    await expect(page.locator('#s1')).toHaveAccessibleName('Nhân Kiếm Hợp Nhất');
     await keoTha(page, '.s-ke [data-tip="chieu:kiem_hon"]', '.s-chieu [data-drop="noi:0"]');
-    await expect(page.locator('#s1 span')).toHaveText('Kiếm Phách Tỏa Hồn');
-    await expect(page.locator('#s2 span')).toHaveText('Nhân Kiếm Hợp Nhất');
+    await expect(page.locator('#s1')).toHaveAccessibleName('Kiếm Phách Tỏa Hồn');
+    await expect(page.locator('#s2')).toHaveAccessibleName('Nhân Kiếm Hợp Nhất');
     expect(await T(page, 'T.prog.sets')).toEqual({ kiem: ['hon', 'the'] });
     await page.keyboard.press('Escape');
     await page.locator('#s2').hover();

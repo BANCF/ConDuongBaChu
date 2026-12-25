@@ -5,7 +5,7 @@ import { on } from '../core/events';
 import { realmName } from '../core/char-sheet';
 import { heroOutfit } from '../core/ngoai-hinh';
 import { game, trongVan } from '../core/state';
-import { keyLabel, opts } from '../core/tuy-chon';
+import { opts } from '../core/tuy-chon';
 import { ORIGINS, PATHS } from '../data/builds';
 import { ELEMENTS } from '../data/elements';
 import { LOI_NOI } from '../data/loi-noi';
@@ -17,6 +17,7 @@ import { datLoiMinh } from '../render/text';
 import { standing } from '../render/than-nhan-vat';
 import type { Point } from '../types';
 import { isBigMapOpen } from './ban-do';
+import { hinhNho } from './hinh-nho';
 import { isBookOpen } from './sach';
 import { esc } from './sach-mon';
 import { isSmithOpen } from './tho-ren';
@@ -142,9 +143,11 @@ function veThe(o: DongDao): void {
 export function drawDongDaoHud(): void {
   const n = game?.mode === 'world' ? dongDao().length : 0;
   const el = $('#soDao') as HTMLElement;
+  // hình người kèm con số; câu đủ nằm trong nhãn rê chuột (T52)
   const chu = n ? `${n} đạo hữu trong khu` : '';
   if (el.textContent !== chu) {
-    el.textContent = chu;
+    el.lastElementChild!.textContent = chu;
+    Object.assign(el.dataset, { so: n, nhan: chu });
     el.hidden = !chu;
   }
   const b = nut();
@@ -169,7 +172,8 @@ export function initDongDao(): void {
   for (const el of [bang(), the(), nut()]) {
     el.addEventListener('pointerdown', (e) => e.stopPropagation());
   }
-  nut().innerHTML = `Nói<kbd aria-hidden="true">${keyLabel('KeyR')}</kbd>`;
+  (nut().firstElementChild as HTMLImageElement).src = hinhNho('noi');
+  ($('#soDao img') as HTMLImageElement).src = hinhNho('nguoi');
   nut().onclick = () => {
     toggleNoi();
     nut().blur();

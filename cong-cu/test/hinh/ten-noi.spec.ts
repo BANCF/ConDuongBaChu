@@ -1,6 +1,11 @@
 // Tên nổi trong khu: không chữ nào đè chữ nào, tên khu lúc vừa vào không bị tên người chen vào.
 import { expect, test, type Page } from '@playwright/test';
+import { QUAI } from '../../../src/data/quai';
 import { SCREENS, openWorld, playFor } from './chung';
+
+const TINH_ANH = Object.values(QUAI)
+  .filter((q) => q.elite)
+  .map((q) => q.name);
 
 interface Label {
   s: string;
@@ -100,6 +105,12 @@ for (const sc of SCREENS) {
       expect(last.flatMap(clashes)).toEqual([]);
       // vẫn phải đọc được tên quái, không phải ẩn hết cho khỏi đè
       expect(Math.min(...last.map((f) => f.filter((x) => x.s.includes('·')).length))).toBeGreaterThan(0);
+      // cả bầy cùng loại đang đánh cũng chỉ một con mang tên (T52); tinh anh thì con nào cũng ghi
+      const lap = (f: { s: string }[]) => {
+        const ten = f.map((x) => x.s).filter((x) => x.includes('·') && !TINH_ANH.some((t) => x.startsWith(t)));
+        return ten.length - new Set(ten).size;
+      };
+      expect(Math.max(...last.map(lap))).toBe(0);
       expect(errors).toEqual([]);
     });
   });

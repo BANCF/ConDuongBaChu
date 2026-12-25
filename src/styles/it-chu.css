@@ -1,0 +1,150 @@
+/* Màn chơi ít chữ (T52, docs/59): nút và trạng thái chỉ có hình, tên hiện trong nhãn khi rê chuột, đi phím Tab, hoặc giữ ngón tay */
+
+/* chữ chỉ dành cho trình đọc màn hình */
+.an-mat {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#nhan {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  width: max-content;
+  max-width: min(268px, 80vw);
+  padding: 5px 10px 6px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--paper);
+  background: #17101ef5;
+  box-shadow:
+    inset 0 0 0 1px #d9a85a,
+    0 0 0 2px var(--ink),
+    0 4px 12px #0009;
+  pointer-events: none;
+}
+#nhan[hidden] {
+  display: none;
+}
+#nhan b {
+  font-weight: 800;
+  color: #ffe9b8;
+}
+#nhan kbd {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 8px;
+  padding: 0 5px;
+  font:
+    800 13px/18px 'Be Vietnam Pro',
+    sans-serif;
+  text-align: center;
+  color: var(--ink);
+  background: var(--paper);
+}
+#nhan small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #d9ccb4;
+}
+
+/* cột trái: chỗ có nhãn thì phải bắt được chuột */
+#hp,
+#mp,
+#xp,
+#ob,
+#than span,
+#buffs i,
+#soDao {
+  pointer-events: auto;
+}
+
+/* trạng thái: hình đứng một mình, số nằm góc dưới */
+#buffs {
+  gap: 7px;
+  margin: 2px 3px 5px;
+}
+#buffs i {
+  position: relative;
+  width: 30px;
+  height: 30px;
+}
+#buffs img {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+#buffs b {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 14px;
+  color: #fff;
+  text-shadow:
+    0 0 3px #000,
+    0 0 3px #000,
+    0 0 2px #000;
+}
+
+/* chỉ dẫn: câu mới hiện vài giây rồi thu vào ngọn đèn, rê chuột hoặc chạm thì đọc lại */
+#goal {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 6px 3px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #ffe6a0;
+}
+#goal[hidden] {
+  display: none;
+}
+#goal img {
+  flex: none;
+  width: 24px;
+  height: 30px;
+  object-fit: contain;
+}
+#goal.gon {
+  width: 30px;
+  height: 32px;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
+}
+#goal.gon:hover img {
+  filter: brightness(1.15) drop-shadow(0 0 6px #ffd36a);
+}
+#goal.gon span {
+  display: none;
+}
+.touch #goal.gon {
+  width: 44px;
+  height: 44px;
+  align-items: center;
+}
+
+/* tên khu trên bản đồ nhỏ: chỗ an toàn thì chữ xanh, có hình khiên */
+#minimapName.yen {
+  color: #a6ecb0;
+}
+#minimapName.yen::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 5px;
+  vertical-align: -2px;
+  background: var(--hinh) center / contain no-repeat;
+}

@@ -1,8 +1,9 @@
-// Dòng theo dõi nhiệm vụ dưới thanh máu (T08): tên việc, bước đang làm, mũi tên chỉ hướng và khoảng cách.
+// Dòng theo dõi nhiệm vụ dưới thanh máu (T08): mũi tên chỉ hướng, bước đang làm, khoảng cách. Tên việc và nơi phải tới
+// nằm trong nhãn rê chuột (T52), trình đọc màn hình vẫn đọc được.
 import { trackLines, type TrackLine } from '../core/chi-duong';
 import { $ } from '../core/env';
 import { dist } from '../core/math';
-import { isActive } from '../core/nhiem-vu';
+import { isActive, questOf } from '../core/nhiem-vu';
 import { game } from '../core/state';
 import { getZone, world } from '../core/world';
 import { esc } from './sach-mon';
@@ -51,9 +52,10 @@ export function drawTrack() {
       .map((l) => {
         const far =
           l.way && l.way.zone != world.zone?.id
-            ? ` <small>· ở ${esc(getZone(l.way.zone)!.name)}${l.way.tran ? ', qua Truyền Tống Trận' : ''}</small>`
+            ? `ở ${esc(getZone(l.way.zone)!.name)}${l.way.tran ? ', qua Truyền Tống Trận' : ''}`
             : '';
-        return `<div class="${l.xong ? 'xong' : ''}" role="button" data-di="${l.id}" title="Bấm để tự đi tới"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l6 15-6-4-6 4z"/></svg><p><b>${esc(l.ten)}</b><span>${esc(l.chu)}${far}</span></p><i></i></div>`;
+        const lop = [l.xong ? 'xong' : '', questOf(l.id)?.loai == 'chinh' || !l.id ? 'chinh' : ''].join(' ').trim();
+        return `<div class="${lop}" role="button" data-di="${l.id}" data-nhan="${esc(l.ten)}" data-phu="${[far && far[0].toUpperCase() + far.slice(1), 'Bấm để tự đi tới'].filter(Boolean).join('. ')}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l6 15-6-4-6 4z"/></svg><p><b class="an-mat">${esc(l.ten)}.</b> ${esc(l.chu)}<small class="an-mat"> · ${far}</small></p><i></i></div>`;
       })
       .join('');
   }

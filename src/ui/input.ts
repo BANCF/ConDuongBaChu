@@ -12,7 +12,9 @@ import { closeBigMap, isBigMapOpen, toggleBigMap } from './ban-do';
 import { placePads } from './hud';
 import { toggleThien } from '../core/thien';
 import { initThienButton } from './thien-nut';
+import { initGuide } from './chi-dan-hud';
 import { initTalk, isTalkOpen, talkKey } from './hop-thoai';
+import { initNhan } from './nhan-nut';
 import { closeMenuList, initMenuBar, isMenuListOpen } from './menu-bar';
 import { closeTheDao, isTheDaoOpen, noiKey, tapDongDao, toggleNoi } from './dong-dao';
 import { closeBook, initBook, isBookOpen, toggleBook, type PageId } from './sach';
@@ -423,6 +425,8 @@ export function initInput() {
   initThienButton();
   initWalkButton();
   initTrack();
+  initGuide();
+  initNhan();
   addEventListener('resize', resize);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && game && running && !game.over) {

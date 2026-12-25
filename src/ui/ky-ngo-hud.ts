@@ -1,4 +1,5 @@
-// Dòng báo kỳ ngộ dưới bản đồ nhỏ và chấm đỏ trên nút Phúc lợi (T41). Bấm dòng báo thì tự đi tới.
+// Ô báo kỳ ngộ dưới bản đồ nhỏ và chấm đỏ trên nút Phúc lợi (T41). Bấm vào thì tự đi tới. Từ T52 chỉ còn hình và đồng hồ,
+// đang dự mới hiện thêm dòng làm tới đâu; tên và nơi mở nằm trong nhãn rê chuột.
 import { $ } from '../core/env';
 import { clockText } from '../core/gio';
 import { goKyNgo, knTin, type KnTin } from '../core/ky-ngo';
@@ -6,6 +7,7 @@ import { dist } from '../core/math';
 import { plAny } from '../core/phuc-loi';
 import { game } from '../core/state';
 import { setText } from './hud';
+import { bareIcon } from './icons';
 import { openBook } from './sach';
 
 let at = -9;
@@ -44,8 +46,19 @@ export function drawKnHud(): void {
   }
   el.style.setProperty('--c', tin.c);
   el.classList.toggle('mo', tin.mo);
+  const img = $('#kyNgo img') as HTMLImageElement;
+  if (img.dataset.ic != tin.ic) {
+    img.dataset.ic = tin.ic;
+    img.src = bareIcon(44, tin.ic);
+  }
   setText($('#kyNgo b'), tin.ten);
-  setText($('#kyNgo i'), tin.mo ? clockText(tin.con) : `sau ${clockText(tin.con)}`);
+  setText($('#kyNgo i'), clockText(tin.con));
   const d = tin.way ? Math.round(dist(game.p, tin.way) / 50) * 5 : 0;
-  setText($('#kyNgo span'), d > 10 ? `${tin.chu} · ${d} bước` : tin.chu);
+  const chu = d > 10 ? `${tin.chu} · ${d} bước` : tin.chu;
+  setText($('#kyNgo span'), tin.dang ? chu : '');
+  el.classList.toggle('dang', tin.dang);
+  Object.assign(el.dataset, {
+    nhan: tin.mo ? tin.ten : `${tin.ten}, còn ${clockText(tin.con)} nữa mới mở`,
+    phu: `${tin.dang ? chu : `Ở ${tin.chu}`}. Bấm để ${tin.mo ? 'tự đi tới' : 'xem lịch'}`,
+  });
 }

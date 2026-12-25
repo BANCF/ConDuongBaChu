@@ -365,10 +365,13 @@ export function stepKyNgo(dt: number): void {
 export interface KnTin {
   luot: Luot;
   ten: string;
+  ic: string;
   c: string;
   /** câu ngắn: khu nào, hoặc làm tới đâu */
   chu: string;
   mo: boolean;
+  /** đang ở trong khu mà dự */
+  dang: boolean;
   /** mili giây còn lại tới lúc đóng, hoặc tới lúc mở */
   con: number;
   /** chỗ cần tới khi đã ở trong khu */
@@ -417,9 +420,11 @@ export function knTin(): KnTin | null {
   return {
     luot: l,
     ten: KY_NGO[l.id].n,
+    ic: KY_NGO[l.id].ic,
     c: KY_NGO[l.id].c,
     chu: here ? progressText(r!) : getZone(at)!.name,
     mo,
+    dang: here,
     con: mo ? l.den - t : l.tu - t,
     way: here ? knGoal(r!) : null,
   };

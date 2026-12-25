@@ -1,7 +1,7 @@
 /* Vấn Tâm Tháp (T43, docs/48): thẻ chọn phúc trên màn chơi và mục tháp trong trang Phúc lợi */
 #thapThe {
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 134px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 102px);
   z-index: 6;
   display: flex;
   align-items: flex-end;

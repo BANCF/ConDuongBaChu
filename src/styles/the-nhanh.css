@@ -1,7 +1,7 @@
 /* Thẻ mặc nhanh và lời Hệ Thống sau khi gục (T44, docs/49) */
 #theNhanh {
   right: max(14px, env(safe-area-inset-right, 0px));
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 134px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 102px);
   z-index: 6;
   width: min(330px, 92vw);
   color: #f4efff;
@@ -118,7 +118,7 @@ body.touch #game:has(#theNhanh:not([hidden]) .tn-guc) :is(#bTalk, #bDi) {
   body.touch #theNhanh:has(.tn-guc) {
     left: calc(env(safe-area-inset-left, 0px) + 10px);
   }
-  #game:has(#theNhanh:not([hidden]) .tn-guc) :is(#goal, #viec, #inf, #buffs) {
+  #game:has(#theNhanh:not([hidden]) .tn-guc) :is(#goal, #viec, #inf, #buffs, #than) {
     visibility: hidden;
   }
   .tn-guc {

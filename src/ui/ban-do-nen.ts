@@ -327,7 +327,8 @@ function drawEdgeGatePointer(
   ctx.stroke();
   ctx.restore();
 
-  if (!destName || cw < 110) {
+  // bản đồ gọn 120x80 của điện thoại ngang: ba bốn cái tên đã kín hình, chỉ giữ mũi tên (T52)
+  if (!destName || cw <= 130) {
     return;
   }
   ctx.save();
@@ -342,8 +343,7 @@ function drawEdgeGatePointer(
   let ly = ey - Math.sin(angle) * 8;
   if (Math.abs(dx) >= Math.abs(dy)) {
     lx = dx > 0 ? ex - 7 - tw : ex + 7;
-    // Ở bản đồ nhỏ gọn 120x80, nhích chữ lên trên trục giữa để không che mũi tên người chơi ở giữa
-    ly = cw <= 130 && Math.abs(ey - ch / 2) < 16 ? Math.max(11, ey - 16) : ey;
+    ly = ey;
   } else {
     lx = ex - tw / 2;
     ly = dy > 0 ? ey - 12 : ey + 12;

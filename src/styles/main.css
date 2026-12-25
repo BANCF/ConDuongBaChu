@@ -449,16 +449,10 @@ body:not(.ready) #saves {
   cursor: default;
   filter: none;
 }
-#goal {
-  margin: 6px 3px 0;
-  font-size: 14px;
-  line-height: 1.4;
-  color: #b9ffbf;
-}
 #bTalk {
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 132px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 100px);
   min-height: 48px;
   padding: 0 22px;
   background: var(--son);
@@ -473,7 +467,7 @@ body:not(.ready) #saves {
 #bDi {
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 188px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 156px);
   max-width: min(440px, 80vw);
   min-height: 44px;
   padding: 0 18px;
@@ -812,51 +806,27 @@ h3 {
   display: block;
   width: 44px;
   height: 44px;
-  box-shadow: 0 0 0 1px #8fd0ff;
-}
-#bThien kbd {
-  position: absolute;
-  right: -4px;
-  bottom: -4px;
-  min-width: 18px;
-  padding: 0 4px;
-  font:
-    800 13px/18px 'Be Vietnam Pro',
-    sans-serif;
-  text-align: center;
-  color: #fff;
-  background: #24476a;
-  box-shadow: 0 0 0 1px var(--ink);
-}
-.touch #bThien kbd {
-  display: none;
+  image-rendering: auto;
 }
 #bThien.day img {
-  box-shadow:
-    0 0 0 2px #c8f0ff,
-    0 0 12px #8fd0ff;
+  filter: drop-shadow(0 0 3px #c8f0ff) drop-shadow(0 0 7px #8fd0ff);
   animation: lkFull 1.2s ease-in-out infinite alternate;
 }
 #bThien[aria-pressed='true'] img {
-  box-shadow:
-    0 0 0 2px var(--gold),
-    0 0 12px var(--gold);
+  filter: drop-shadow(0 0 3px #ffe6a0) drop-shadow(0 0 8px var(--gold));
   animation: none;
 }
 #ob {
   display: flex;
   align-items: center;
   gap: 4px;
+  width: fit-content;
   margin: 2px 3px 6px;
-  font-size: 13px;
 }
 #ob img {
-  width: 26px;
-  height: 26px;
-}
-#ob b {
-  margin-right: 4px;
-  white-space: nowrap;
+  width: 30px;
+  height: 30px;
+  image-rendering: auto;
 }
 #ob i {
   width: 11px;
@@ -888,33 +858,38 @@ h3 {
   display: flex;
   gap: 6px;
 }
+/* chỉ có hình (T52): không khung, không nền; tên hiện ở nhãn rê chuột */
 #top .mn {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 10px 0 6px;
+  width: 46px;
+  height: 46px;
+  padding: 1px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: #1d1624e6;
-  box-shadow: inset 0 0 0 1px #8a6236;
+  gap: 8px;
+  background: none;
   color: #fff;
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
 }
+#top .mn span {
+  display: none;
+}
 #top .mn img {
-  width: 30px;
-  height: 30px;
-  image-rendering: pixelated;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  image-rendering: auto;
 }
-#top .mn:hover {
-  background: #362a3a;
+#top .mn:hover img,
+#bMap:hover img {
+  filter: brightness(1.2) drop-shadow(0 0 5px #ffd36acc);
 }
-#top .mn[aria-expanded='true'] {
-  box-shadow: inset 0 0 0 2px var(--gold);
+#top .mn:active img {
+  transform: translateY(1px);
 }
-#top .mn.soon {
-  opacity: 0.6;
+#top .mn[aria-expanded='true'] img {
+  filter: brightness(1.15) drop-shadow(0 0 3px #ffe6a0) drop-shadow(0 0 8px #ffd36a);
 }
 #bMenu {
   display: none !important;
@@ -962,13 +937,19 @@ h3 {
 }
 #bMap {
   pointer-events: auto;
-  min-height: 44px;
-  padding: 0 12px;
-  background: #1d1624e6;
-  box-shadow: inset 0 0 0 1px #8a6236;
-  color: var(--paper);
-  font-size: 14px;
-  font-weight: 600;
+  width: 46px;
+  height: 46px;
+  padding: 1px;
+  background: none;
+}
+#bMap[hidden] {
+  display: none;
+}
+#bMap img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  image-rendering: auto;
 }
 #minimapBox {
   pointer-events: auto;
@@ -1006,17 +987,21 @@ h3 {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* trời lúc này: hình ngày đêm, hình thời tiết (T52) */
 #minimapTroi {
-  order: 0;
-  text-align: center;
-  font-size: 13px;
-  line-height: 1.3;
-  color: var(--soft);
-  background: var(--lac);
-  padding: 0 6px 3px;
-  white-space: nowrap;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 #minimapTroi[hidden] {
+  display: none;
+}
+#minimapTroi img {
+  width: 15px;
+  height: 15px;
+}
+#minimapTroi img[hidden] {
   display: none;
 }
 #minimapCv {
@@ -1051,7 +1036,7 @@ h3 {
   justify-content: space-between;
   /* cột chữ nới theo tên khu và phông chữ của máy, đừng xuống dòng làm khung cao lên */
   width: max-content;
-  min-width: 118px;
+  min-width: 84px;
   max-width: 142px;
   padding: 3px 6px;
   border-right: 1px solid var(--line);
@@ -1063,20 +1048,9 @@ h3 {
   white-space: normal;
   line-height: 1.2;
 }
-#minimap.compact #minimapTroi {
-  text-align: left;
-  padding: 0;
-  line-height: 1.2;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 #minimap.compact #minimapFoot {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
   padding: 0;
   border-top: 0;
-  white-space: normal;
 }
 #bigMap {
   position: absolute;
@@ -1318,7 +1292,7 @@ h3 {
 #signBox {
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 122px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
   width: min(360px, calc(100vw - 24px));
   background: var(--lac);
   color: var(--paper);
@@ -1424,7 +1398,7 @@ h3 {
 .sk {
   pointer-events: auto;
   position: relative;
-  width: 88px;
+  width: 70px;
   text-align: center;
   font-size: 13px;
   line-height: 1.2;
@@ -1433,46 +1407,47 @@ h3 {
   touch-action: none;
   padding: 0;
 }
-.sk span {
-  display: block;
-  background: #140f1ecc;
-  padding: 3px 4px;
-}
 .ic {
   position: relative;
   width: 66px;
   height: 66px;
-  margin: 0 auto 4px;
-  overflow: hidden;
+  margin: 0 auto;
 }
 .ic img {
   width: 100%;
   height: 100%;
+  image-rendering: auto;
 }
+/* nhịp đòn thường: chấm tròn dưới chân hình */
 .ic u {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 8px;
+  bottom: -3px;
   display: flex;
-  gap: 3px;
+  gap: 4px;
   justify-content: center;
 }
 .ic u i {
-  width: 7px;
-  height: 7px;
-  background: #140f1e;
-  box-shadow: inset 0 0 0 1px #d9a85a;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d8cbb0;
+  box-shadow: 0 0 0 1.5px #140f1e;
+  opacity: 0.65;
 }
 .ic u i.on {
-  background: #ffe6a0;
+  background: #ffe07a;
+  opacity: 1;
 }
+/* đang hồi: bóng tối cắt đúng theo hình của chiêu */
 .ic s {
   position: absolute;
-  inset: 6px;
-  background: #0b0812cc;
-  transform-origin: 0 100%;
-  transform: scaleY(0);
+  inset: 0;
+  background: #0b0812d9;
+  -webkit-mask: var(--hinh) center / 100% 100% no-repeat;
+  mask: var(--hinh) center / 100% 100% no-repeat;
+  clip-path: inset(100% 0 0);
 }
 .ic q {
   position: absolute;
@@ -1487,18 +1462,31 @@ h3 {
     0 0 4px #000,
     0 2px 0 #000;
 }
+/* số bình còn lại nằm góc dưới, không đè giữa hình */
+.dem .ic q {
+  place-items: end;
+  font-size: 15px;
+}
+.sk:hover .ic img {
+  filter: brightness(1.18);
+}
+.sk kbd,
+.dem .ic q {
+  text-shadow:
+    0 0 2px #000,
+    0 0 2px #000,
+    0 0 3px #000,
+    0 1px 3px #000;
+}
 .sk kbd {
   z-index: 1;
   position: absolute;
-  left: 6px;
-  top: -6px;
+  left: 4px;
+  top: -4px;
   font:
-    800 13px/18px 'Be Vietnam Pro',
+    800 14px/18px 'Be Vietnam Pro',
     sans-serif;
-  background: var(--paper);
-  color: var(--ink);
-  padding: 0 5px;
-  text-shadow: none;
+  color: #ffe9b8;
 }
 .sk.no .ic img {
   filter: saturate(0.2) brightness(0.6);
@@ -1540,7 +1528,6 @@ h3 {
   position: absolute;
   width: 56px;
 }
-.touch .sk span,
 .touch .sk kbd {
   display: none;
 }
@@ -1625,8 +1612,7 @@ dialog pre {
 }
 @media (max-width: 1050px) {
   .sk {
-    width: 70px;
-    font-size: 13px;
+    width: 66px;
   }
   #pad {
     gap: 4px;
@@ -1676,9 +1662,6 @@ dialog pre {
   }
   #ob {
     gap: 2px;
-  }
-  #ob b {
-    font-size: 13px;
   }
   #ob i {
     width: 9px;
@@ -1763,9 +1746,6 @@ dialog pre {
   #mid {
     top: calc(env(safe-area-inset-top, 0px) + 12px);
     font-size: 17px;
-  }
-  .sk span {
-    display: none;
   }
   .touch #bTalk {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
@@ -1974,7 +1954,7 @@ dialog pre {
   display: grid;
   gap: 8px;
 }
-/* Điện thoại ngang: nút menu chỉ còn biểu tượng */
+/* Điện thoại ngang */
 @media (max-height: 560px) and (orientation: landscape) {
   #ov > div {
     padding: 12px 18px;
@@ -2003,14 +1983,8 @@ dialog pre {
     min-height: 44px;
     padding: 6px 10px;
   }
-  #top .mn span {
-    display: none;
-  }
-  #top .mn {
-    padding: 0 7px;
-  }
 }
-/* Điện thoại dọc: gập hàng nút vào nút Mục, bấm thì xổ xuống thành cột */
+/* Điện thoại dọc: gập hàng nút vào một nút, bấm thì xổ xuống thành cột có chữ */
 @media (max-width: 600px) and (orientation: portrait) {
   #bMenu {
     display: inline-flex !important;
@@ -2028,6 +2002,13 @@ dialog pre {
   }
   #top.open #menuList {
     display: flex;
+  }
+  #menuList .mn {
+    width: auto;
+    padding-right: 14px;
+  }
+  #menuList .mn span {
+    display: block;
   }
 }
 
@@ -2149,7 +2130,7 @@ dialog pre {
 }
 #than {
   display: flex;
-  gap: 5px;
+  gap: 7px;
   margin: 2px 3px 5px;
 }
 #than[hidden] {
@@ -2157,21 +2138,20 @@ dialog pre {
 }
 #than span {
   position: relative;
-  width: 30px;
-  height: 30px;
-  overflow: hidden;
-  background: #140f1e;
-  box-shadow: 0 0 0 2px var(--c);
+  width: 27px;
+  height: 36px;
 }
+/* cuốn công pháp đứng một mình, viền sáng nhẹ theo bậc */
 #than img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  image-rendering: pixelated;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 0 2px var(--c));
 }
 #than i {
   position: absolute;
-  inset: 0;
+  inset: 1px;
   background: conic-gradient(#0c0914c8 calc(var(--k, 0) * 360deg), transparent 0);
 }
 #than b {
@@ -2190,25 +2170,6 @@ dialog pre {
   flex-wrap: wrap;
   gap: 4px;
   margin: 0 3px 4px;
-}
-#buffs i {
-  font-style: normal;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 18px;
-  padding: 0 6px;
-  color: var(--c);
-  background: #140f1ecc;
-  box-shadow: inset 0 0 0 1px var(--c);
-}
-#goal.guide {
-  color: #ffe6a0;
-  font-size: 13px;
-}
-#goal.guide::before {
-  content: 'Chỉ dẫn: ';
-  color: var(--gold);
-  font-weight: 800;
 }
 #news {
   left: max(14px, env(safe-area-inset-left, 0px));
@@ -2255,23 +2216,23 @@ dialog pre {
   font-weight: 800;
   line-height: 18px;
   color: var(--paper);
-  background: #140f1ee0;
+  text-shadow:
+    0 0 2px #000,
+    0 0 2px #000,
+    0 0 3px #000,
+    0 0 4px #000;
 }
-.sk.new .ic {
-  box-shadow:
-    0 0 0 2px #ffe6a0,
-    0 0 14px #ffd36a;
+.sk.new .ic img {
+  filter: drop-shadow(0 0 2px #ffe6a0) drop-shadow(0 0 7px #ffd36a);
   animation: skNew 0.6s ease-in-out infinite alternate;
 }
 @keyframes skNew {
   to {
-    box-shadow:
-      0 0 0 2px #fff,
-      0 0 22px #ffd36a;
+    filter: brightness(1.25) drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px #ffd36a);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sk.new .ic {
+  .sk.new .ic img {
     animation: none;
   }
 }

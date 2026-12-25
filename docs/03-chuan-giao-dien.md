@@ -41,6 +41,7 @@ Màu riêng của cuốn sách ([T31](37-viec-T31-sach-trang-bi.md)), khai ở �
 - ✔ Nút trong bảng cao từ 44px. Nút chiêu trên điện thoại từ 44 × 44px.
 - ✔ Chừa phần tai thỏ và thanh vuốt bằng `env(safe-area-inset-*)`.
 - Trong trận, vùng giữa màn hình để trống. Thông tin nằm ở mép.
+- ✔ **Màn chơi ít chữ** (thầy chốt 25/12/2026, [59](59-viec-T52-it-chu.md)): nút, chiêu, trạng thái, thời tiết chỉ có hình, không khung ô vuông, không nền (vẽ bằng `bareIcon()`). Tên và phím nằm trong nhãn rê chuột, màn chạm thì giữ ngón tay. Thêm nút mới thì ghi `data-nhan`, `data-nhan-phim`, `aria-label`, không dùng `title`. Chỉ để chữ khi là con số, là việc phải làm ngay, hoặc là tin hiện vài giây rồi mất.
 - ✔ Cuốn sách (Nhân vật, Hành trang, Vũ kỹ, Công pháp, Lò rèn, Tàng Kinh Các) nằm giữa màn nên bị đánh thì tự đóng, trên mọi máy.
 - ✔ Bảng thuộc tính của món đồ, chiêu, công pháp mở ngay cạnh món đang chỉ, không che món đó, không để ở đáy bảng.
 - ✔ Ô đồ to theo màn, không nhỏ hơn 44 điểm ảnh.

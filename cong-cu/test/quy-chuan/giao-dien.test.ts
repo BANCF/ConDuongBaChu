@@ -36,6 +36,19 @@ describe('giao diện', () => {
     expect(contrast('#ffffff', token('son'))).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('nút trên màn chơi chỉ có hình: đủ nhãn rê chuột và tên cho trình đọc màn hình, không dùng nhãn title của máy (T52)', () => {
+    const trang = readFileSync(join(ROOT, 'index.html'), 'utf8');
+    const man = trang.slice(trang.indexOf('<div class="hud" id="bars">'), trang.indexOf('<div id="bigMap"'));
+    expect(man.length).toBeGreaterThan(1000);
+    expect(man).not.toContain('title=');
+    const nut = [...man.matchAll(/<button[^>]*class="mn"[^>]*>/g)].map((m) => m[0]);
+    expect(nut.length).toBe(7);
+    for (const n of nut) {
+      expect(n).toMatch(/aria-label="[^"]+"/);
+      if (!n.includes('bMenu')) expect(n).toMatch(/data-nhan="[^"]+" data-nhan-phim="[^"]+"/);
+    }
+  });
+
   it('có viền khi chọn bằng bàn phím và có chừa tai thỏ', () => {
     expect(css).toContain(':focus-visible');
     expect(css).toContain('safe-area-inset-bottom');

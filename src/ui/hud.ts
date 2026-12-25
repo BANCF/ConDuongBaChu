@@ -23,13 +23,15 @@ import { HEAVY_ICON, WEAPON_ICON } from '../data/icons';
 import { REGIONS } from '../data/regions';
 import { SKILLS } from '../data/skills';
 import { HEAVY_TEXT, SEAL_INFO, WEAPONS } from '../data/weapons';
-import type { WeaponId } from '../types';
-import { keyLabel, keyOf } from '../core/tuy-chon';
-import { makeIcon, skillIcon } from './icons';
+import type { ElementId, WeaponId } from '../types';
+import { keyLabel } from '../core/tuy-chon';
+import { O_CHIEU, bareIcon, skillIcon } from './icons';
 import { skillTip } from './sach-mon';
+import { catNhan } from './nhan-nut';
 import { hideTip, showTip, tipKey } from './sach-tip';
 import { glowUntil, skillCdMul, skillMpMul, skillNeedTier, skillOpen, skillRankInfo } from '../core/vu-ky';
 import { drawHudExtras } from './hud-phu';
+import { minimapOn } from './minimap';
 
 export let padButtons: any = [];
 
@@ -39,26 +41,28 @@ export function buildPads() {
   const ks = castSlots();
   const w = heldWeapon();
   const w2 = spareWeapon();
+  const hinh = (f: string, el?: ElementId | null, sc?: number, rot?: number, rep?: number) =>
+    bareIcon(O_CHIEU, f, el, sc, rot, rep);
   const L: any[] = [
     [
       'atk',
       keyLabel('KeyJ'),
       f
-        ? makeIcon(beastKit().doc ? 'y/ran/1' : 'i/claw', build.root[0], beastKit().doc ? 0 : 1, beastKit().doc ? -0.6 : 0)
-        : makeIcon(WEAPON_ICON[w == 'tay' ? 'quyen' : w], w == 'tay' ? null : build.root[0]),
+        ? hinh(beastKit().doc ? 'y/ran/1' : 'i/claw', build.root[0], beastKit().doc ? 0 : 1, beastKit().doc ? -0.6 : 0)
+        : hinh(WEAPON_ICON[w == 'tay' ? 'quyen' : w]),
       f ? beastKit().don : w == 'tay' ? 'Tay không' : WEAPONS[w].t,
     ],
     ...(f || w == 'tay'
       ? []
-      : [['hv', keyLabel('KeyK'), makeIcon(HEAVY_ICON[w][0], rootAt(1), HEAVY_ICON[w][1], HEAVY_ICON[w][2]), HEAVY_TEXT[w][0]]]),
+      : [['hv', keyLabel('KeyK'), hinh(HEAVY_ICON[w][0], rootAt(1), HEAVY_ICON[w][1], HEAVY_ICON[w][2]), HEAVY_TEXT[w][0]]]),
     ...ks.map((k, i) => ['s' + i, keyLabel('Digit' + (i + 1)), skillIcon(k, skillElement(k)), SKILLS[k].n]),
-    ['dash', keyOf('Space') == 'Space' ? '␣' : keyLabel('Space'), makeIcon('i/boot', 'phong'), 'Lướt né'],
-    ...(w2 ? [['swap', keyLabel('KeyQ'), makeIcon(WEAPON_ICON[w2], null), 'Đổi: ' + WEAPONS[w2].t]] : []),
-    ['pot', keyLabel('KeyH'), makeIcon('i/potion', 'moc'), 'Hồi sinh lực'],
+    ['dash', keyLabel('Space'), hinh('i/boot'), 'Lướt né'],
+    ...(w2 ? [['swap', keyLabel('KeyQ'), hinh(WEAPON_ICON[w2]), 'Đổi: ' + WEAPONS[w2].t]] : []),
+    ['pot', keyLabel('KeyH'), hinh('i/potion'), 'Hồi sinh lực'],
   ];
   $('#pad').innerHTML = L.map(
     ([id, k, h, n]) =>
-      `<button class="sk" id="${id}" aria-label="${n}"><kbd>${k}</kbd><div class="ic"><img src="${h}" alt=""><s></s><q></q>${id == 'atk' && !f ? `<u>${COMBOS[w].map(() => '<i></i>').join('')}</u>` : ''}${id[0] == 's' && id != 'swap' ? '<b class="lk" hidden></b>' : ''}</div><span>${n}</span></button>`,
+      `<button class="sk" id="${id}" aria-label="${n}" data-nhan="${n}"><kbd>${k}</kbd><div class="ic"><img src="${h}" alt=""><s style="--hinh:url(${h})"></s><q></q>${id == 'atk' && !f ? `<u>${COMBOS[w].map(() => '<i></i>').join('')}</u>` : ''}${id[0] == 's' && id != 'swap' ? '<b class="lk" hidden></b>' : ''}</div></button>`,
   ).join('');
   padButtons = L.map(([id]) => ({
     id,
@@ -110,7 +114,11 @@ function watchSkill(el: HTMLElement) {
       return;
     }
     clearTimeout(tipWait);
-    tipWait = window.setTimeout(() => showTip('hud:' + k, { html: skillTip(k, w) }, el), 280);
+    // tên hiện ngay trong nhãn; nán lại thêm một chút thì mở cả bảng
+    tipWait = window.setTimeout(() => {
+      catNhan();
+      showTip('hud:' + k, { html: skillTip(k, w) }, el);
+    }, 420);
   });
   el.addEventListener('pointerleave', () => {
     clearTimeout(tipWait);
@@ -200,7 +208,8 @@ export function drawHud() {
     } else if (q.id == 'swap') {
       no = p.form > 0;
     }
-    q.s.style.transform = `scaleY(${clamp(t / m, 0, 1)})`;
+    // bóng tối phủ đúng hình của chiêu, rút dần từ trên xuống
+    q.s.style.clipPath = `inset(${100 - clamp(t / m, 0, 1) * 100}% 0 0)`;
     setText(
       q.q,
       t > 0.05 && q.id != 'dash' && q.id != 'hv'
@@ -210,6 +219,7 @@ export function drawHud() {
           : '',
     );
     q.el.classList.toggle('no', no);
+    q.el.classList.toggle('dem', q.id == 'pot' && t <= 0.05);
   }
   const ow = heldWeapon();
   const on = ow == 'tay' ? 0 : sealCount(ow);
@@ -217,8 +227,9 @@ export function drawHud() {
   $('#ob').hidden = ow == 'tay';
   if (ow != 'tay' && padButtons.seals !== ok2) {
     padButtons.seals = ok2;
+    Object.assign($('#ob').dataset, { nhan: SEAL_INFO[ow].n, phu: SEAL_INFO[ow].d });
     $('#ob').innerHTML =
-      `<img src="${makeIcon(SEAL_INFO[ow].ic, rootAt(0), ow == 'thuong' ? 0.7 : ow == 'dao' ? 0.8 : 1, ow == 'kiem' || ow == 'thuong' || ow == 'dao' ? -0.8 : 0)}" alt=""><b>${SEAL_INFO[ow].n}</b>${Array.from(
+      `<img src="${bareIcon(30, SEAL_INFO[ow].ic, rootAt(0), ow == 'thuong' ? 0.7 : ow == 'dao' ? 0.8 : 1, ow == 'kiem' || ow == 'thuong' || ow == 'dao' ? -0.8 : 0)}" alt="">${Array.from(
         {
           length: SEAL_MAX,
         },
@@ -243,7 +254,8 @@ export function drawHud() {
       s = game.zoneNotice.ten ?? 'Chưa thể qua cổng';
       u = game.zoneNotice.text;
     }
-    setText($('#inf'), z ? z.name + (inSafeZone(p, z) ? ' · Vùng an toàn' : '') : REGIONS[currentRegion()].n);
+    // bản đồ nhỏ đã ghi tên khu, chỉ máy đang cất bản đồ mới cần dòng này
+    setText($('#inf'), minimapOn() ? '' : z ? z.name + (inSafeZone(p, z) ? ' · Vùng an toàn' : '') : REGIONS[currentRegion()].n);
   } else if (!game.over) {
     if (!game.foes.length) {
       s = game.wave < 0 ? 'Chuẩn bị' : game.wave + 1 < WAVES.length ? 'Đợt ' + (game.wave + 2) + ' sắp tới' : '';
