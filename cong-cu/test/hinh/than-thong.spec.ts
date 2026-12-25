@@ -97,7 +97,7 @@ test.describe('thần thông và vũ kỹ mới', () => {
         page,
         `Object.keys(T.SKILLS).filter((k) => T.SKILLS[k].g !== undefined && !T.SKILLS[k].mon && (k.startsWith('${w}_') || ('${w}' == 'kiem' && k.startsWith('chung_'))))`,
       )) as string[];
-      expect(list.length).toBe(w == 'kiem' ? 8 : 4);
+      expect(list.length).toBe(w == 'kiem' ? 15 : 8);
       for (const k of list) {
         await stage(page, w);
         await page.evaluate((id) => {
@@ -153,6 +153,7 @@ test.describe('thần thông và vũ kỹ mới', () => {
       T.addCoin(9000);
       T.openBook('tk');
     });
+    await page.locator('[data-do="cap"][data-arg="1"]').click();
     await page.locator('.s-ke [data-tip="cp:cuu_han"]').click();
     await expect(page.locator('.s-day .son')).toHaveText('Cần tới Trúc Cơ');
     await playFor(page, 300);
@@ -162,6 +163,7 @@ test.describe('thần thông và vũ kỹ mới', () => {
     await playFor(page, 300);
     await page.screenshot({ path: info.outputPath('huyen-noi-khac.png') });
     await page.evaluate(() => ((window as any).T.prog.realm = 2));
+    await page.locator('[data-do="cap"][data-arg="1"]').click();
     await page.locator('.s-ke [data-tip="cp:cuu_han"]').click();
     await expect(page.locator('.s-day .son')).toContainText('Chép với');
     await page.locator('.s-day .son').click();

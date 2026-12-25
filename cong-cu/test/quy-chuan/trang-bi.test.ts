@@ -67,7 +67,10 @@ describe('dữ liệu trang bị', () => {
   });
 
   it('mọi công pháp và chiêu có bìa sách, trúc giản đúng phẩm trong atlas', () => {
-    for (const [k, a] of Object.entries(ARTS)) expect(ATLAS[`bk/${a.el ?? 'khong'}/${a.g}`], k).toBeTruthy();
+    for (const [k, a] of Object.entries(ARTS)) {
+      const g = a.g < 8 ? a.g : 4 + (a.g % 4);
+      expect(ATLAS[`bk/${a.el ?? 'khong'}/${g}`], k).toBeTruthy();
+    }
     for (const k of Object.keys(SKILLS)) {
       const w = k.split('_')[0];
       for (const g of [0, 1, 2, 3])

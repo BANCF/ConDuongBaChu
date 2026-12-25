@@ -1,5 +1,6 @@
 // Công pháp, phẩm cấp, thuần thục vũ khí và cảnh giới vũ kỹ (T29, docs/35). Chỉ dữ liệu.
 import type { ElementId, RegionId } from '../types';
+import { CAO_ARTS } from './cong-phap-cao';
 import { MON_ARTS } from './cong-phap-mon';
 
 /** Dòng hiệu quả của công pháp */
@@ -33,6 +34,19 @@ export const ART_GRADES = [
   { n: 'Huyền cấp hạ phẩm', max: 5, need: 460, c: '#d8d8d0' },
   { n: 'Huyền cấp trung phẩm', max: 7, need: 600, c: '#8fdc7a' },
   { n: 'Huyền cấp thượng phẩm', max: 9, need: 760, c: '#7fb8ff' },
+  { n: 'Huyền cấp cực phẩm', max: 9, need: 940, c: '#c79bff' },
+  { n: 'Địa cấp hạ phẩm', max: 6, need: 1300, c: '#d8d8d0' },
+  { n: 'Địa cấp trung phẩm', max: 7, need: 1650, c: '#8fdc7a' },
+  { n: 'Địa cấp thượng phẩm', max: 8, need: 2050, c: '#7fb8ff' },
+  { n: 'Địa cấp cực phẩm', max: 9, need: 2500, c: '#c79bff' },
+  { n: 'Thiên cấp hạ phẩm', max: 7, need: 3300, c: '#d8d8d0' },
+  { n: 'Thiên cấp trung phẩm', max: 8, need: 4100, c: '#8fdc7a' },
+  { n: 'Thiên cấp thượng phẩm', max: 9, need: 5000, c: '#7fb8ff' },
+  { n: 'Thiên cấp cực phẩm', max: 9, need: 6000, c: '#c79bff' },
+  { n: 'Linh cấp hạ phẩm', max: 8, need: 8000, c: '#d8d8d0' },
+  { n: 'Linh cấp trung phẩm', max: 9, need: 9800, c: '#8fdc7a' },
+  { n: 'Linh cấp thượng phẩm', max: 9, need: 12000, c: '#7fb8ff' },
+  { n: 'Linh cấp cực phẩm', max: 9, need: 15000, c: '#c79bff' },
 ] as const;
 
 export interface ArtDef {
@@ -401,6 +415,7 @@ export const ARTS: Record<string, ArtDef> = {
     vung: 'dao',
   },
   ...MON_ARTS,
+  ...CAO_ARTS,
 };
 
 /** Công pháp nhận kèm vũ khí đầu tiên */
