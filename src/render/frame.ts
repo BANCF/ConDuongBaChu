@@ -15,6 +15,7 @@ import { drawKyNgo } from './ky-ngo';
 import { drawSteps } from './ngoai-trang';
 import { updateAndDrawZonePeople } from './dan-lang';
 import { drawFoe } from './foes';
+import { buocVaVeXacQuai, ghiQuaiCpuMs } from './quai-dong';
 import { drawDongDao } from './dong-dao';
 import { drawHero } from './hero';
 import { drawSeals } from './seals';
@@ -578,12 +579,15 @@ export function drawFrame() {
     }
   }
   drawSeals();
+  const tQuai0 = performance.now();
+  buocVaVeXacQuai(dtFrame, see, p.x, p.y, r.el, reducedMotion);
   for (let i = 0; i < game.foes.length; i++) {
     const e = game.foes[i];
     if (see(e, 120)) {
-      drawFoe(e);
+      drawFoe(e, dtFrame, RT);
     }
   }
+  ghiQuaiCpuMs(performance.now() - tQuai0);
   if (game.mode === 'world') {
     drawDongDao(see);
   }
@@ -697,5 +701,5 @@ export function drawFrame() {
   }
   buocNhipTheGioi(game, prog, r.el, build.root[0], RT, reducedMotion);
   endFrame();
-  drawText();
+  drawText(dtFrame, RT);
 }

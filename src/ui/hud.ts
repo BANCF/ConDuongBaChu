@@ -153,6 +153,13 @@ export const setText = (e, s) => {
   }
 };
 
+// Trạng thái vệt trắng tụt theo sau và hiệu ứng hiện/ẩn mượt cho thanh máu trùm #boss (T70)
+let bossRef: unknown = null;
+let bossTrail = 1;
+let bossTrailHold = 0;
+let bossHideAt = 0;
+let bossLastMs = 0;
+
 export function drawHud() {
   if (game.mode == 'menu') {
     return;
@@ -315,12 +322,53 @@ export function drawHud() {
   }
   drawHudExtras();
   const bo = game.foes.find((e) => e.k == 'boss');
-  const bossEl = $('#boss');
-  bossEl.hidden = !bo;
+  const bossEl = $('#boss') as HTMLElement;
+  const nowMs = performance.now();
+  const bossDt = bossLastMs > 0 ? clamp((nowMs - bossLastMs) / 1000, 0, 0.05) : 1 / 60;
+  bossLastMs = nowMs;
   if (bo) {
+    const ratio = clamp(bo.hp / Math.max(1, bo.max), 0, 1);
+    if (bossRef !== bo) {
+      bossRef = bo;
+      bossTrail = ratio;
+      bossTrailHold = 0;
+    } else if (ratio < bossTrail - 0.008) {
+      if (bossTrailHold <= 0) {
+        bossTrailHold = 0.09;
+      }
+      if (bossTrailHold > 0) {
+        bossTrailHold = Math.max(0, bossTrailHold - bossDt);
+      } else {
+        bossTrail += (ratio - bossTrail) * (1 - Math.exp(-bossDt * 5.8));
+      }
+    } else {
+      bossTrail = ratio;
+      bossTrailHold = 0;
+    }
+    bossHideAt = 0;
+    bossEl.hidden = false;
+    bossEl.classList.remove('an');
+    bossEl.classList.add('hien');
     setText($('#boss b'), foeDisplayName(bo));
     bossEl.classList.toggle('phased', bo.phase !== undefined);
-    b('#boss', bo.hp / bo.max);
+    bossEl.classList.toggle('no-gian', !!bo.rg || (bo.phase ?? 1) >= 2);
+    b('#boss', ratio);
+    const barEl = $('#boss .bar') as HTMLElement;
+    barEl.style.setProperty('--trail', String(clamp(bossTrail, ratio, 1)));
+  } else {
+    bossRef = null;
+    if (!bossEl.hidden) {
+      bossEl.classList.remove('hien');
+      bossEl.classList.add('an');
+      if (bossHideAt === 0) {
+        bossHideAt = nowMs + 260;
+      }
+      if (nowMs >= bossHideAt) {
+        bossEl.hidden = true;
+        bossEl.classList.remove('an');
+        bossHideAt = 0;
+      }
+    }
   }
 }
 
