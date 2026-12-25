@@ -191,14 +191,15 @@ export function capNhatKhongKhiCanh(
   // Bí cảnh / Vấn Tâm Tháp: bụi linh khí hoặc tàn lửa chuyên biệt
   const sec = game.mode === 'world' ? secretRun() : null;
   if (sec) {
-    const k = sec.def.luat.k;
+    // Băng Tinh Quật không có luật riêng: bụi băng xanh nhạt
+    const k = sec.def.luat?.k;
     if (k === 'lua') {
       net.themHatTroi(KieuHatTroi.TAN_LUA, 64, 0.7, 0.88, '#ffb85c', '#ff5a1c', true);
     } else if (k === 'cat') {
       net.themHatTroi(KieuHatTroi.GIO_CAT, 70, 0.55, 0.52, '#e8c98c', '#c89a58', false);
     } else if (k === 'trang') {
       net.themHatTroi(KieuHatTroi.LINH_KHI, 54, 0.6, 0.72, '#ff8a80', '#ff4840', true);
-    } else if (k === 'trieu') {
+    } else if (k === 'trieu' || !k) {
       net.themHatTroi(KieuHatTroi.LINH_KHI, 56, 0.55, 0.68, '#c8f4ff', '#6cc8f0', true);
     } else {
       net.themHatTroi(KieuHatTroi.LINH_KHI, 52, 0.5, 0.74, '#b8f28c', '#5ce0b8', true);
