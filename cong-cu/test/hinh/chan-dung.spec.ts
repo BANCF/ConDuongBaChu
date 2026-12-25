@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { GOOD_LAYOUT, SCREENS, T, bookLayout, openWorld, playFor, richSave } from './chung';
 
-/** Khung mặt đang hiện: có hình thật, đúng người, không méo điểm ảnh */
+/** Khung mặt đang hiện: có hình thật, đúng người. Máy có card đồ họa thì tấm mặt đã làm nét to gấp bốn và thu phóng mịn (T66) */
 const mat = (page: Page, sel: string) =>
   page.evaluate(async (s) => {
     const e = document.querySelector(s) as HTMLElement | null;
@@ -13,12 +13,13 @@ const mat = (page: Page, sel: string) =>
     const im = new Image();
     im.src = /^url\("(.+)"\)$/.exec(c.backgroundImage)?.[1] ?? '';
     const hinh = await im.decode().then(
-      () => im.naturalWidth == 572,
+      () => im.naturalWidth == 572 * (document.body.classList.contains('lam-net') && im.src.startsWith('blob:') ? 4 : 1),
       () => false,
     );
     return {
       hinh,
       net: c.imageRendering,
+      can: document.body.classList.contains('lam-net') ? 'auto' : 'pixelated',
       x: +e.style.getPropertyValue('--x'),
       y: +e.style.getPropertyValue('--y'),
       vi: c.backgroundPosition,
@@ -47,7 +48,7 @@ for (const s of SCREENS) {
       await playFor(page, 300);
       const m = (await mat(page, '#thoaiMat .mat-nguoi'))!;
       expect(m.hinh).toBe(true);
-      expect(m.net).toBe('pixelated');
+      expect(m.net).toBe(m.can);
       expect([m.w, m.h]).toEqual([104, 108]);
       expect(m.co.startsWith('1144px')).toBe(true);
       expect(m.vi).toBe(`${-104 * m.x}px ${-108 * m.y}px`);

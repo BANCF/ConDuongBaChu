@@ -5,12 +5,20 @@ import { heroBeast } from '../core/ngoai-hinh';
 import { prog } from '../core/progress';
 import { game } from '../core/state';
 import { BEASTS } from '../data/ngoai-hinh';
+import { DANG_CU } from '../data/nguoi-net';
+import { nguoiNet } from './nguoi-net';
 import { tamYeu } from './tam-yeu';
 
 export const weaponAway = () => game.shots.some((o) => o.k == 'spr') || game.whirl > game.t;
 
 /** Khung của nhân vật: h/<ô cầm>/<hướng>/<khung>, ô cầm 0 là tay không (render/than-nhan-vat.ts). Trong ván của người khác thì là hA/... */
-export const heroFrame = (p, r, i) =>
+export const heroFrame = (p, r, i) => {
+  const net = nguoiNet();
+  return net ? `${net}/${r}/${DANG_CU[i] ?? 0}` : khungCu(r, i);
+};
+
+/** Khung của tấm ghép điểm ảnh cũ, dùng khi máy vẽ nhẹ hoặc dáng chưa có tranh nét cao */
+const khungCu = (r, i) =>
   `${game.khung ?? 'h'}/${weaponAway() || heldWeapon() == 'tay' ? 0 : game.p.weaponIdx + 1}/${i == 12 || i == 13 ? 0 : r}/${i}`;
 
 /** Nhịp của yêu hình (T51): 0..3 đứng, 4..9 chạy, 10 lấy đà, 11 ra đòn, 12 thu về, 13 trúng đòn */
@@ -52,7 +60,7 @@ export function beastFrame(p: Hero): { f: string; fx: boolean } {
 }
 
 /** Yêu hình cao hơn người bấy nhiêu đơn vị: tên trên đầu nhấc theo */
-export const beastTall = (): number => (game.p.form > 0 ? BEASTS[heroBeast()].cao : 0);
+export const beastTall = (): number => (game.p.form > 0 ? BEASTS[heroBeast()].cao : nguoiNet() ? 7 : 0);
 
 const SHOW_T = 1.2;
 let showAt = 0;

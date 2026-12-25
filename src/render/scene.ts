@@ -3,6 +3,7 @@ import * as Phaser from 'phaser';
 import { ATLAS, IMAGES, VFX_FRAMES } from '../assets';
 import { emit } from '../core/events';
 import { build } from '../core/state';
+import { lamNetDuoc } from './lam-net';
 import { chinhSac, dungBong } from './sac-canh';
 import {
   DEPTH_TOP,
@@ -79,6 +80,7 @@ export function createScene() {
       .setDepth(DEPTH_TOP + 150)
       .setVisible(false),
   );
+  document.body.classList.toggle('lam-net', lamNetDuoc());
   if (hasWebGL) {
     scene.lights.enable().setAmbientColor(0xffffff);
     ground.setLighting(true);

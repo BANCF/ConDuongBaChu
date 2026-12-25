@@ -196,8 +196,11 @@
   filter: drop-shadow(0 3px 3px #0008);
 }
 .s-nut.son {
-  color: #4b1c07;
-  text-shadow: 0 1px 0 #fff3b8aa;
+  color: #3d1403;
+  font-weight: 800;
+  text-shadow:
+    0 0 3px #ffe9a8,
+    0 1px 0 #fff3b8;
   background: none;
   border-image: var(--k-nut-vang) 34 fill / 17px;
   box-shadow: none;

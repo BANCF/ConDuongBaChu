@@ -11,6 +11,7 @@ import {
 } from '../data/bi-canh';
 import { ringFx } from '../combat/fx';
 import { GROUND_D, playVfx, vfxTime } from '../combat/vfx';
+import { veDuong, veVung } from '../render/bao-don';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import type { DangerZone, Foe } from '../types';
 import { playSound } from './audio';
@@ -36,7 +37,7 @@ export function stepGuard(e: Foe, dt: number) {
   const cy = e.y;
   hold(e, GUARD_SLAM_WARN + 0.25);
   // vòng cảnh báo PVFX chạy đúng bằng thời gian báo (T23)
-  const warn = playVfx('canh_bao', cx, cy, {
+  playVfx('canh_bao', cx, cy, {
     tone: SLAM_TONE,
     rad: r,
     v: vfxTime('canh_bao') / GUARD_SLAM_WARN,
@@ -47,9 +48,7 @@ export function stepGuard(e: Foe, dt: number) {
     lay: 0,
     draw() {
       const k = this.t / GUARD_SLAM_WARN;
-      gfx.ell(0, '#ff5a42', cx, cy, r, r * 0.62, (warn ? 0.06 : 0.12) + 0.18 * k);
-      gfx.ring(0, '#ff8a6a', cx, cy, r, r * 0.62, 2, 0.8);
-      gfx.ring(0, '#ffd0c0', cx, cy, r * k, r * 0.62 * k, 2, 0.7);
+      veVung(cx, cy, r, k, 0.62);
     },
     end() {
       if (e.dead) {
@@ -108,20 +107,7 @@ export function stepLord(e: Foe, dt: number) {
     draw() {
       const k = this.t / LORD_VOLLEY_WARN;
       for (const z of zones) {
-        const ca = Math.cos(z.a!);
-        const sa = Math.sin(z.a!);
-        for (let i = 16; i < LORD_VOLLEY_LEN; i += 16) {
-          const lit = i < LORD_VOLLEY_LEN * k;
-          gfx.ell(
-            0,
-            lit ? '#ff5a3a' : '#a8281a',
-            cx + ca * i,
-            cy + sa * i,
-            LORD_VOLLEY_HALF_W * 0.8,
-            LORD_VOLLEY_HALF_W * 0.5,
-            lit ? 0.42 : 0.2,
-          );
-        }
+        veDuong(cx, cy, z.a!, LORD_VOLLEY_LEN, LORD_VOLLEY_HALF_W, k, 16);
       }
     },
     end() {

@@ -570,3 +570,13 @@ img[src$='#vuong'] {
     opacity: 0;
   }
 }
+
+/* T66: máy có card đồ họa thì mọi hình điểm ảnh đã được làm nét trước khi hiện, thu phóng phải mịn */
+body.lam-net img,
+body.lam-net canvas,
+body.lam-net .mat-nguoi,
+body.lam-net .s-tranh,
+body.lam-net .o,
+body.lam-net [style*='background-image'] {
+  image-rendering: auto !important;
+}

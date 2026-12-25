@@ -1,5 +1,6 @@
 // Màn chọn 3 ô lưu, xuất và nhập file, báo lỗi hỏng, hỏi xác nhận bằng hộp thoại của game.
 import { $ } from '../core/env';
+import { on } from '../core/events';
 import { ORIGINS, PATHS } from '../data/builds';
 import { REGIONS } from '../data/regions';
 import { ZONES } from '../data/the-gioi/dai-luc';
@@ -276,6 +277,9 @@ export function renderSaves(focusTarget?: FocusTarget) {
     ($('#saveMsg') as HTMLElement | null)?.scrollIntoView({ block: 'nearest' });
   }
 }
+
+// tranh nhân vật tải xong sau khi màn này đã dựng thì vẽ lại ảnh ở các ô lưu
+on('hinhNet', () => ($('#saves') as HTMLElement | null)?.hidden === false && renderSaves());
 
 export function showSavesScreen(initialNotice?: Notice) {
   if (storeRef) {

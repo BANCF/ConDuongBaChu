@@ -1,7 +1,7 @@
 // Điểm khởi động: nạp tài nguyên, nối sự kiện, nối lớp lưu và chạy vòng lặp 60 bước/giây.
 import { exitSpot } from './core/bi-canh';
 import { setNow } from './core/gio';
-import { meterFrame, setFxLite } from './combat/vfx';
+import { meterFrame } from './combat/vfx';
 import * as Phaser from 'phaser';
 import { loadAssets } from './assets';
 import { $ } from './core/env';
@@ -59,7 +59,7 @@ import { SKILLS } from './data/skills';
 import type { GameState } from './types';
 import { closeBigMap, initBigMap, openBigMap } from './ui/ban-do';
 import { initTrial } from './ui/ban-thu';
-import { fxChosen } from './ui/cai-dat';
+import { giamTai } from './ui/cai-dat';
 import { openConfirmDialog, openNameDialog } from './ui/dialog';
 import { initDongDao } from './ui/dong-dao';
 import { buildPads, initHud } from './ui/hud';
@@ -364,9 +364,7 @@ function onFrame(dt: number) {
   }
   setNow(Date.now());
   // máy chạy dưới 50 khung mỗi giây mà người chơi chưa tự chọn thì chuyển hiệu ứng sang Gọn (T23)
-  if (running && meterFrame(dt) && !fxChosen()) {
-    setFxLite(true);
-  }
+  giamTai(running ? meterFrame(dt) : 0);
   if (running) {
     if (game.mode !== 'menu' && !game.over) {
       pendingPlaySeconds += dt;

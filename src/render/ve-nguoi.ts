@@ -1,0 +1,293 @@
+// Vẽ nhân vật nét cao (T66, docs/72): thân có nhịp thở, bước chân, lấy đà, lao tới; binh khí thật cầm trên tay vung theo đòn; cánh hai bên vỗ.
+import { reducedMotion } from '../core/env';
+import { TAU, clamp } from '../core/math';
+import { heroOutfit } from '../core/ngoai-hinh';
+import { rootAt } from '../core/rules';
+import { game } from '../core/state';
+import { ELEMENTS } from '../data/elements';
+import { WEAPON_ART } from '../data/ngoai-hinh';
+import { CAM, CANH, DANG } from '../data/nguoi-net';
+import type { Hero, SpriteOptions, WeaponId } from '../types';
+import type { heroPose } from './hero-pose';
+import { weaponAway } from './hero-pose';
+import { coCanh, khungCam } from './nguoi-net';
+import { UNIT, drawSprite, gfx, net, toPxY } from './view';
+
+type Dang = ReturnType<typeof heroPose>;
+
+/** Tư thế của một khung hình: dáng nào, nghiêng, co giãn, nhấc và lệch theo điểm ảnh của cảnh */
+interface TuThe {
+  i: number;
+  r: number;
+  sx: number;
+  sy: number;
+  z: number;
+  x: number;
+  y: number;
+}
+
+const ra = (u: number) => 1 - (1 - u) ** 3;
+
+export function tuThe(p: Hero, h: Dang): TuThe {
+  const T = game.t;
+  const dir = h.fx ? -1 : 1;
+  const o: TuThe = { i: DANG.dung, r: 0, sx: 1, sy: 1, z: 0, x: 0, y: 0 };
+  if (p.dead) {
+    const u = clamp((game.over?.t ?? 1) / 0.45, 0, 1);
+    o.r = -dir * ra(u) * 1.45;
+    o.z = Math.sin(u * Math.PI) * 6 + 5 * u;
+    return o;
+  }
+  if (p.flash > 0) {
+    o.r = -dir * 0.16;
+    o.sx = 1.04;
+    o.sy = 0.96;
+    o.x = -dir * 2;
+    return o;
+  }
+  if (p.castT > 0) {
+    o.i = DANG.niem;
+    o.z = 2.5 + Math.sin(T * 6) * 0.8;
+    o.sy = 1.03;
+    return o;
+  }
+  if (p.swing) {
+    const u = p.swing.t / p.swing.d;
+    const a = p.swing.a;
+    const da = u < 0.22 ? -(u / 0.22) : u < 0.5 ? ra((u - 0.22) / 0.28) * 2 - 1 : 1 - (u - 0.5) / 0.5;
+    o.i = DANG.vung;
+    o.r = h.r === 1 ? dir * da * 0.15 : 0;
+    o.x = Math.cos(a) * da * 5;
+    o.y = Math.sin(a) * da * 3.4;
+    o.sy = 1 + (da < 0 ? da * 0.06 : da * 0.03);
+    o.sx = 2 - o.sy;
+    return o;
+  }
+  if (p.charging) {
+    o.i = DANG.vung;
+    o.r = -dir * 0.07;
+    o.sy = 0.95 + Math.sin(T * 24) * 0.006;
+    o.sx = 1.04;
+    return o;
+  }
+  if (p.dash || game.gio) {
+    o.i = DANG.phai;
+    o.r = h.r === 1 ? dir * 0.3 : 0;
+    o.sx = h.r === 1 ? 1.06 : 0.95;
+    o.sy = h.r === 1 ? 0.95 : 1.06;
+    return o;
+  }
+  if (p.moving) {
+    const k = T * 2.75;
+    const n = Math.floor(k * 4) % 4;
+    o.i = n === 1 ? DANG.trai : n === 3 ? DANG.phai : DANG.dung;
+    const s = Math.abs(Math.sin(k * TAU));
+    o.z = s * 2.2;
+    o.r = h.r === 1 ? dir * 0.06 : Math.sin(k * TAU) * 0.025;
+    o.sy = 1 + (s - 0.5) * 0.035;
+    o.sx = 1 - (s - 0.5) * 0.02;
+    return o;
+  }
+  if (!reducedMotion) {
+    const s = Math.sin(T * 2.3);
+    o.sy = 1 + s * 0.012;
+    o.sx = 1 - s * 0.007;
+  }
+  return o;
+}
+
+/** Vẽ một bên cánh. ben: 1 là phải màn hình, -1 là trái */
+function mot(
+  k: string,
+  p: Hero,
+  ben: number,
+  x: number,
+  z: number,
+  sx: number,
+  s: number,
+  r: number,
+  d: number,
+  a: number,
+  sang: number,
+) {
+  const o: SpriteOptions = { fx: ben < 0, sx: sx * s, sy: s, r: ben * r, z, d, a, lit: 1 };
+  drawSprite(`C/${k}`, p.x + x / UNIT, p.y, o);
+  if (sang > 0.02) {
+    drawSprite(`C/${k}`, p.x + x / UNIT, p.y, { ...o, lit: 0, add: 1, a: a * sang, d: d + 0.05 });
+  }
+}
+
+/** Đôi cánh vẽ tay. Trả false khi tấm hình chưa tải xong */
+export function veCanh(p: Hero, h: Dang, z: number, k: string): boolean {
+  if (!coCanh()) {
+    return false;
+  }
+  const T = reducedMotion ? 0 : game.t;
+  const def = CANH[k];
+  const danh = p.swing || p.castT > 0 || p.dash;
+  const nhip = p.moving ? 8.5 : danh ? 11 : 2.6;
+  const vo = Math.sin(T * nhip);
+  const mo = danh ? 1.12 : p.moving ? 0.94 : 1;
+  const sx = mo * (1 + vo * (p.moving ? 0.16 : 0.09));
+  const r = -0.05 - vo * (p.moving ? 0.17 : 0.08) - (danh ? 0.14 : 0);
+  const dir = h.fx ? -1 : 1;
+  const nen = 100 + toPxY(p.y);
+  const sau = h.r === 2 ? nen + 1.2 : nen - 1.4;
+  const sang = def.sang * (0.7 + 0.3 * Math.sin(T * 3.1));
+  const vai = z + 26;
+  if (h.r === 1) {
+    // nhìn ngang: hai cánh cùng mọc ở lưng, cánh xa hẹp và mờ hơn
+    mot(k, p, -dir, -dir * 3, vai + 1.5, sx * 0.62, 0.86, r + 0.34, nen - 1.8, 0.82, sang * 0.7);
+    mot(k, p, -dir, -dir * 2, vai, sx * 0.86, 1, r, nen - 1.2, 1, sang);
+  } else {
+    mot(k, p, 1, 2, vai, sx, 1, r, sau, 1, sang);
+    mot(k, p, -1, -2, vai, sx, 1, r, sau, 1, sang);
+  }
+  gfx.light(p.x, p.y - 14, 62, def.c, def.sang * 0.7);
+  return true;
+}
+
+/** Góc và chỗ cầm lúc nghỉ, theo hướng nhìn: [x, z, góc của mũi (độ), có nằm trước thân không] */
+export const NGHI: Record<string, [number, number, number, boolean][]> = {
+  luoi: [
+    [-10, 15, 112, true],
+    [3, 15, 148, true],
+    [10, 15, 68, false],
+  ],
+  can: [
+    [-13, 16, -98, true],
+    [7, 14, -62, true],
+    [13, 16, -82, false],
+  ],
+  cung: [
+    [-11, 17, 200, true],
+    [8, 17, -8, true],
+    [11, 17, -20, false],
+  ],
+};
+
+/** Binh khí đang cầm, đúng hình món đồ */
+function veCam(p: Hero, h: Dang, t: TuThe, z: number, a: number): void {
+  const cam = heroOutfit().hold[game.p.weaponIdx + 1];
+  const w = cam?.kind as WeaponId;
+  const c = CAM[w];
+  if (!c || weaponAway() || p.dead) {
+    return;
+  }
+  const f = khungCam(w, w === 'quyen' ? 'bracer' : cam.art, w === 'quyen' ? 'bracer' : WEAPON_ART[w]);
+  if (!f) {
+    return;
+  }
+  const T = game.t;
+  const dir = h.fx ? -1 : 1;
+  const nen = 100 + toPxY(p.y);
+  let x: number;
+  let cao: number;
+  let goc: number;
+  let truoc: boolean;
+  const act = p.swing || p.charging || p.castT > 0;
+  if (act && !(w === 'truong' && p.castT > 0)) {
+    const ngam = p.swing ? p.swing.a : p.aim;
+    const u = p.swing ? p.swing.t / p.swing.d : 0;
+    const ve = Math.cos(ngam) < 0 ? -1 : 1;
+    let xa = 9;
+    goc = ngam;
+    if (p.swing?.spin) {
+      goc = T * 21 * ve;
+    } else if (w === 'kiem' || w === 'dao') {
+      const q = p.swing ? (u < 0.2 ? -0.25 * (u / 0.2) : u < 0.62 ? -0.25 + 1.25 * ra((u - 0.2) / 0.42) : 1) : -0.25;
+      goc = ngam + ve * (-1.75 + 3.3 * q);
+      xa = 8 + Math.max(0, q) * 5;
+    } else if (w === 'thuong') {
+      const q = p.swing ? (u < 0.25 ? -(u / 0.25) : u < 0.5 ? -1 + 2 * ra((u - 0.25) / 0.25) : 1 - ((u - 0.5) / 0.5) * 0.7) : -1;
+      xa = 6 + q * 13;
+    } else if (w === 'truong') {
+      goc = ngam + ve * (-0.9 + 1.2 * ra(u));
+      xa = 10;
+    } else if (w === 'cung') {
+      xa = 10 - (p.swing && u > 0.4 ? (1 - u) * 5 : 0);
+    } else {
+      xa = p.swing ? 6 + 14 * Math.sin(Math.min(1, u * 1.4) * Math.PI) : 6;
+    }
+    x = Math.cos(ngam) * xa + t.x;
+    cao = 19 - Math.sin(ngam) * xa * 0.72 - t.y;
+    truoc = Math.sin(ngam) > -0.35;
+  } else if (w === 'quyen') {
+    return;
+  } else {
+    const kieu = w === 'cung' ? 'cung' : w === 'thuong' || w === 'truong' ? 'can' : 'luoi';
+    const [nx, nz, ng, nt] = NGHI[kieu][h.r];
+    const lac = p.moving ? Math.sin(T * 17.3) * 0.07 : Math.sin(T * 2.3) * 0.02;
+    x = nx * dir;
+    cao = nz + (p.castT > 0 ? 9 : 0);
+    goc = ((dir < 0 ? 180 - ng : ng) * Math.PI) / 180 + lac;
+    truoc = nt;
+  }
+  // mũi quay sang trái thì lật hình để lưỡi và tua không lộn ngược
+  const lat = Math.cos(goc) < 0;
+  const goc0 = (c.goc * Math.PI) / 180;
+  const o: SpriteOptions = {
+    s: c.s,
+    fy: lat,
+    r: goc - (lat ? -goc0 : goc0),
+    z: z + t.z + cao,
+    a,
+    lit: 1,
+    d: nen + (truoc ? 1.4 : -0.8),
+  };
+  drawSprite(f, p.x + x / UNIT, p.y, o);
+  const el = rootAt(0);
+  const mau = ELEMENTS[el].c;
+  const tho = 0.07 + 0.05 * Math.sin(T * 5);
+  drawSprite(f, p.x + x / UNIT, p.y, { ...o, lit: 0, add: 1, t: mau, a: a * (act ? 0.26 : tho), d: o.d! + 0.05 });
+  if (w !== 'quyen' && w !== 'cung' && !reducedMotion && net.bat() && Math.random() < (act ? 0.5 : 0.1)) {
+    const l = (10 + Math.random() * 20) * c.s;
+    net.hat({
+      x: p.x + (x + Math.cos(goc) * l) / UNIT,
+      y: p.y - (z + t.z + cao - Math.sin(goc) * l) / UNIT,
+      el,
+      soLuong: 1,
+      tocDo: 6,
+      co: 1.6,
+      doi: 0.55,
+      bayLen: 10,
+      alpha: 0.8,
+    });
+  }
+}
+
+/** Thân, binh khí, cánh của người có tranh nét cao. ten: tấm thân ('N', 'NA'...) */
+export function veNguoi(ten: string, p: Hero, h: Dang, z: number, a: number, canh?: string): void {
+  const t = tuThe(p, h);
+  const o: SpriteOptions = {
+    fx: h.fx,
+    a,
+    r: t.r,
+    sx: t.sx,
+    sy: t.sy,
+    z: z + t.z,
+    lit: 1,
+  };
+  if (canh) {
+    veCanh(p, h, z + t.z, canh);
+  }
+  const x = p.x + t.x / UNIT;
+  const y = p.y + t.y / UNIT;
+  o.d = 100 + toPxY(p.y);
+  if (p.flash > 0.07) {
+    o.scr = 1;
+    o.t = '#d8b0a8';
+  }
+  drawSprite(`${ten}/${p.dead ? 1 : h.r}/${t.i}`, x, y, o);
+  veCam(p, h, t, z, a);
+  if (p.dash && !reducedMotion) {
+    drawSprite(`${ten}/${h.r}/${t.i}`, x - Math.cos(p.ma) * 9, y - Math.sin(p.ma) * 9, {
+      ...o,
+      lit: 0,
+      a: a * 0.35,
+      add: 1,
+      t: ELEMENTS[rootAt(0)].c,
+      d: o.d - 0.4,
+    });
+  }
+}

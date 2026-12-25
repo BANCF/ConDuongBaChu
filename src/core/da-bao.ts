@@ -67,7 +67,7 @@ function matWare(kind: NguyenLieu, el?: ElementId): Ware {
     ...base,
     name: ITEM_NAMES[kind] + (E ? ` ${E.n}` : ''),
     sub: 'Nguyên liệu tu luyện',
-    text: `${BAG_ITEMS[kind].use}. Luyện hóa khi ngồi thiền (V).`,
+    text: `${BAG_ITEMS[kind].use}. Luyện hóa khi ngồi thiền.`,
     ic: BAG_ITEMS[kind].ic,
     tone: E?.c,
     c: E?.c ?? ITEM_COLORS[kind],

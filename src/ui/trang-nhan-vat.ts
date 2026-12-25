@@ -174,7 +174,7 @@ function cultivateRight(): string {
             ? `Cần ${t.cost} ${r.itemName.toLowerCase()}`
             : sit
               ? `Tốn ${t.cost} ${r.itemName.toLowerCase()}`
-              : 'Ngồi thiền (V) rồi luyện';
+              : 'Ngồi thiền rồi luyện';
       return `<li class="s-mach${r.on ? '' : ' tat'}${refiningPath() == r.id ? ' luyen' : ''}"><div class="s-machTen"><b>${esc(r.name)}</b><span>${
         r.on ? `Tầng ${r.tang}` : 'Chưa chọn'
       }</span></div><div class="s-machChu"><p>${esc(r.on && r.tang ? r.tangFx : r.effects.join(', '))}</p><small>${esc(r.itemName)}: ${r.items} · ${esc(
@@ -189,7 +189,7 @@ ${bar(t.exp / t.need, '#e0a03c', `Tu vi ${vnd(t.exp)} / ${vnd(t.need)}`)}<p clas
     t.waiting ? 'Viên mãn: chờ đột phá' : `Còn ${vnd(t.need - t.exp)} tu vi để lên ${esc(t.next)}`
   }</p>
 ${bar(t.linhKhi / Math.max(1, t.cap), '#4d9db2', `Linh khí ${vnd(t.linhKhi)} / ${vnd(t.cap)}`)}<p class="s-ghi">${
-    sit ? 'Đang thiền: linh khí đang hóa thành tu vi' : 'Ngồi thiền (V) để hóa linh khí thành tu vi'
+    sit ? 'Đang thiền: linh khí đang hóa thành tu vi' : 'Ngồi thiền để hóa linh khí thành tu vi'
   }</p>
 <h3>Ba mạch <small>${t.machTotal} / ${t.machCap} tầng</small></h3><ul class="s-machs">${paths}</ul>
 <h3>Thành tích</h3>${rowsHtml([...s.record, ['Quê nhà', s.region], ...(monLine() ? [['Tông môn', monLine()!] as [string, string]] : []), ...t.lenh.map((x) => x.split(': ') as [string, string])])}`;

@@ -50,7 +50,7 @@ test.describe('chiêu yêu thân T19', () => {
               .filter((o: any) => o.visible && o.type == 'Image')
               .map((o: any) => [o.texture?.key, o.tintTopLeft] as [string, number]),
           );
-          shown = Math.max(shown, v.filter(([key]) => key == 'v').length);
+          shown = Math.max(shown, v.filter(([key]) => key == 'v' || key == 'v@').length);
           toned += v.filter(([, c]) => MAU.includes('#' + c.toString(16).padStart(6, '0'))).length;
           const net: number[] = await page.evaluate((ks) => {
             const n = (window as any).T.net;

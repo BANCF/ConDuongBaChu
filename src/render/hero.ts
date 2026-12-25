@@ -9,7 +9,11 @@ import { ELEMENTS } from '../data/elements';
 import { BEASTS } from '../data/ngoai-hinh';
 import { beastFrame, heroFrame, heroPose } from './hero-pose';
 import { GIO_CAO, gioCao } from '../core/cot-gio';
+import { shownNt } from '../core/ngoai-trang';
+import { CANH_NT } from '../data/nguoi-net';
 import { drawNt } from './ngoai-trang';
+import { nguoiNet } from './nguoi-net';
+import { veNguoi } from './ve-nguoi';
 import { syncHero } from './than-nhan-vat';
 import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from './view';
 
@@ -71,6 +75,11 @@ export function drawHero(p: Hero, thien = false) {
       o.t = '#9a8a8a';
     }
     drawSprite(h.f, p.x, p.y, o);
+  } else if (nguoiNet()) {
+    const h = heroPose(p);
+    const lung = shownNt('lung');
+    veNguoi(nguoiNet()!, p, h, z, blink, lung ? CANH_NT[lung] : undefined);
+    drawNt(p, z, h, thien);
   } else {
     const h = heroPose(p);
     const q = heroFrame(p, h.r, h.i);

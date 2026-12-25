@@ -936,7 +936,8 @@
 .s-van small {
   font-size: 14px;
   font-weight: 800;
-  color: var(--son-dam);
+  color: #ffcb74;
+  text-shadow: 0 1px 2px #000;
 }
 .s-van p {
   font-size: 14px;
@@ -944,11 +945,9 @@
   line-height: 1.2;
   margin-top: 5px !important;
   color: #d9c8aa;
-  text-shadow:
-    2px 0 0 #d8c196,
-    -2px 0 0 #d8c196,
-    0 2px 0 #d8c196,
-    0 -2px 0 #d8c196;
+  padding: 1px 8px;
+  background: #150f19b8;
+  text-shadow: 0 1px 2px #000;
 }
 .s-van .s-bia {
   display: grid;

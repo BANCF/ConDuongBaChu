@@ -17,10 +17,19 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T66 đợt 1 (màn chơi nét thật), Claude, Chờ duyệt
+- Thầy giao: nhân vật, cảnh, món đồ sắc nét như Bát Hoang Lục. Gói việc ở docs/72.
+- Đã làm: game vẽ đúng từng điểm màn hình thay cho phóng to hình nhỏ; mọi hình điểm ảnh được card đồ họa làm nét một lần lúc nạp; dáng Hiệp khách có tranh vẽ tay ba hướng, năm tư thế, đổi được màu tóc, áo, viền; tay cầm đúng món đang đeo; chín đôi cánh vẽ tay; phòng thử đồ có cảnh đêm trăng.
+- Báo đòn của yêu thú và số sát thương vẽ lại cho rõ và đẹp; cỡ vùng, thời gian báo, sát thương không đổi.
+- Cài đặt có mục "Nét hình" (Tự chọn, Nét, Nhẹ); máy chậm tự hạ mức và nhớ cho lần sau.
+- Lưu ý cho Anti: tấm Phaser vẽ lại thì gọi `quenNet(tên)`; tấm làm nét mang tên gốc thêm `@`; vị trí vẽ làm tròn theo điểm màn hình.
+- Sửa bài kiểm theo thiết kế mới, lý do ghi ở docs/72 mục 4.
+- Còn: sáu dáng chưa có tranh (vẫn dùng hình cũ đã làm nét), đồ đội đầu, mặt người trong thôn, yêu thú, bìa sách.
+
 ## 2026-12-26, T64 (hiệu ứng chiêu nét cao) và T63 (ngoại trang rực rỡ), Antigravity và Claude, Chờ duyệt
 - Thầy giao: hiệu ứng chiêu thua xa Võ Lâm, Bát Hoang Lục; ngoại trang xấu. Gói việc ở docs/70 và docs/69.
 - T64: Anti dựng lớp WebGL2 riêng `#hd` (vệt chém, sóng, nổ, cột, sét, tia, trận, hạt, hào quang nhiều tầng). Claude thêm 35 binh khí vẽ tay, hư ảnh phượng và rồng, lốc, thủy triều; màu tự đậm lên trên nền sáng; cảnh tối nhẹ khi ra chiêu cuối.
-- T63: Anti làm 44 món ngoại trang mới (cánh, hào quang, dấu chân, viền sáng, đốm bay), tủ đồ xem thử thấy đúng hiệu ứng.
+- T63: Anti làm 37 món ngoại trang mới và 7 trọn bộ (cánh, hào quang, dấu chân, viền sáng, đốm bay), tủ đồ xem thử thấy đúng hiệu ứng.
 - Máy không có WebGL2 bằng card đồ họa, hoặc chọn "Gọn": vẽ theo đường cũ. Đo ở máy thầy, 1920×1080: xả chiêu liên tục 146 khung/giây, đứng yên 165.
 - Kiểm: tsc, prettier, luật và quy chuẩn 1034 bài; toàn bộ bài kiểm hình (322 lượt) xanh sau khi sửa 4 bài. `hinh/hieu-ung` tách làm hai: đường vẽ cũ và lớp nét cao, cùng một luật. `hinh/yeu-than` đếm thêm màu ở lớp nét cao, vì chiêu Toàn Giáp Phá Trận giờ vẽ hết ở lớp đó.
 - Chưa làm: chưa chạy lại csdl và can-bang (không đổi số nào). Chưa thử trên điện thoại thật.
