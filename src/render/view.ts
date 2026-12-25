@@ -7,6 +7,7 @@ import { clamp } from '../core/math';
 import { build, game } from '../core/state';
 import { currentRegion, world } from '../core/world';
 import { REGIONS } from '../data/regions';
+import { heSoNet, lamNetDuoc, tenNet, themNen } from './tam-net';
 import { BienTheHe, HU_ANH_CUA_HE, LoaiHat, OAnh, net, type KhungNhin } from './net';
 import { tenBinh } from './net/binh';
 import { textCanvas } from './text';
@@ -30,6 +31,15 @@ export let viewW = 320;
 export let viewH = 200;
 
 export let zoom = 2;
+
+/** Hệ số nét của khung vẽ (T66): bằng zoom thì vẽ đúng điểm ảnh thật của màn hình, bằng 1 thì vẽ nhỏ rồi phóng to như cũ */
+export let doNet = 1;
+
+/** Người chơi hoặc máy yếu chọn vẽ nhẹ */
+let veNhe = typeof location !== 'undefined' && location.search.includes('venhe');
+
+/** Đang dùng tấm hình làm nét (render/tam-net.ts) thay hình điểm ảnh */
+let lamNet = false;
 
 export let hasWebGL = false;
 
@@ -204,10 +214,12 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
   if (!s) {
     s = scene.add.image(0, 0, 'a', 'px');
     s.tk = 'a';
+    s.hn = 1;
     spritePool.push(s);
   }
   spriteCount++;
-  const X = Math.round(toPxX(x));
+  // vẽ đúng điểm ảnh thật thì hình đi mượt từng điểm màn hình, không nhảy từng ô to
+  const X = Math.round(toPxX(x) * doNet) / doNet;
   const Y = toPxY(y);
   if (s.fr !== f) {
     // khung bắt đầu bằng v/ nằm ở tấm hiệu ứng vfx.webp, h/ ở tấm hình nhân vật (render/than-nhan-vat.ts),
@@ -228,21 +240,23 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
           : f === 'sh'
             ? 'bong'
             : 'a';
+    s.hn = lamNet ? heSoNet(scene.textures, k, f) : 1;
+    const tk = s.hn > 1 ? tenNet(k) : k;
     if (k === 'bong') {
       s.setTexture(k);
       s.tk = k;
-    } else if (s.tk !== k) {
-      s.setTexture(k, f);
-      s.tk = k;
+    } else if (s.tk !== tk) {
+      s.setTexture(tk, f);
+      s.tk = tk;
     } else {
       s.setFrame(f);
     }
     s.fr = f;
   }
-  s.setPosition(X, Math.round(Y - (o.z || 0)));
+  s.setPosition(X, Math.round((Y - (o.z || 0)) * doNet) / doNet);
   s.setRotation(o.r || 0);
-  const k = o.s || 1;
-  s.setScale((o.fx ? -1 : 1) * (o.sx || k), (o.fy ? -1 : 1) * (o.sy || k));
+  const k = (o.s || 1) / s.hn;
+  s.setScale((o.fx ? -1 : 1) * (o.sx ? o.sx / s.hn : k), (o.fy ? -1 : 1) * (o.sy ? o.sy / s.hn : k));
   s.setAlpha((o.a ?? 1) * mo);
   s.setDepth(o.d ?? 100 + Y);
   const m = o.fill !== undefined ? TINT_FILL : o.ov ? TINT_OVERLAY : o.scr ? TINT_SCREEN : TINT_MULTIPLY;
@@ -366,6 +380,8 @@ export const stripAt = (n: string, el: ElementId, x: number, y: number, t: numbe
   drawSprite(`${n}/${el}/${Math.min(4, Math.floor(t * fps))}`, x, y, o);
 
 const MAX_GROUND_TEXTURES = 2;
+/** Tấm nền khu to gấp mấy lần bản gốc (bản làm nét) */
+const nenTo: Record<string, number> = {};
 const loadedGroundKeys: string[] = [];
 let activeGroundKey = '';
 
@@ -409,7 +425,10 @@ export function ensureGroundTexture(key: string, img?: HTMLImageElement, makeCur
     }
     // Gỡ bớt texture cũ (không đang gắn trên ground) trước khi thêm để không bao giờ vượt quá 2 nền
     evictGroundUntil(MAX_GROUND_TEXTURES - 1, activeGroundKey || key);
-    scene.textures.addImage(texKey, src);
+    nenTo[key] = (lamNet && themNen(scene.textures, texKey, src)) || 1;
+    if (nenTo[key] === 1) {
+      scene.textures.addImage(texKey, src);
+    }
     loadedGroundKeys.push(key);
   } else {
     const idx = loadedGroundKeys.indexOf(key);
@@ -419,7 +438,10 @@ export function ensureGroundTexture(key: string, img?: HTMLImageElement, makeCur
     loadedGroundKeys.push(key);
   }
   if (makeCurrent && ground) {
-    ground.setTexture(texKey).setOrigin(0);
+    ground
+      .setTexture(texKey)
+      .setOrigin(0)
+      .setScale(1 / (nenTo[key] ?? 1));
     activeGroundKey = key;
     evictGroundUntil(MAX_GROUND_TEXTURES, key);
   }
@@ -602,6 +624,18 @@ export function stepZoomLevel(delta: -1 | 1): boolean {
   return setZoomLevel(options[nextIdx].level);
 }
 
+/** Đổi giữa hình làm nét và hình điểm ảnh: bỏ nền đã nạp và cho mọi hình trong bể chọn lại tấm */
+function doiNet(): void {
+  for (const s of spritePool) {
+    s.fr = '';
+  }
+  for (const k of loadedGroundKeys.splice(0)) {
+    scene.textures.remove('g_' + k);
+  }
+  activeGroundKey = '';
+  showRegion();
+}
+
 export function resize() {
   if (!scene) {
     return;
@@ -624,13 +658,26 @@ export function resize() {
   }
   viewW = Math.ceil(w / zoom);
   viewH = Math.ceil(h / zoom);
-  scene.scale.resize(viewW, viewH);
+  doNet = veNhe || !hasWebGL ? 1 : zoom;
+  const moi = doNet > 1 && lamNetDuoc();
+  if (moi !== lamNet) {
+    lamNet = moi;
+    doiNet();
+  }
+  scene.scale.resize(viewW * doNet, viewH * doNet);
+  scene.cameras.main.setOrigin(0, 0).setZoom(doNet);
   const c = scene.game.canvas;
   c.style.width = (viewW * zoom) / d + 'px';
   c.style.height = (viewH * zoom) / d + 'px';
   textCanvas.width = w;
   textCanvas.height = h;
   net.doiCo(innerWidth, innerHeight, d);
+}
+
+export const dangVeNhe = () => veNhe;
+export function datVeNhe(v: boolean): void {
+  veNhe = v;
+  resize();
 }
 
 export const stageMid = () => {

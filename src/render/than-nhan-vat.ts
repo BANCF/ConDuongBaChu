@@ -20,6 +20,7 @@ import {
 } from './ngoai-hinh';
 import { crisp } from './got-net';
 import { NT_LUNG_MOI } from './nt-lop';
+import { quenNet } from './tam-net';
 import { scene } from './view';
 
 /** Ba ô cầm (tay không, vũ khí, vũ khí phụ), mỗi ô ba hướng nhìn */
@@ -163,11 +164,13 @@ export function syncHero(khung = 'h', cam?: number): void {
   }
   if (T.exists(ten)) {
     T.get(ten).refresh();
+    quenNet(ten);
   } else {
     addSheetFrames(T.addCanvas(ten, t.sheet), khung);
   }
   if (T.exists(rimTexKey)) {
     T.get(rimTexKey).refresh();
+    quenNet(rimTexKey);
   } else {
     addSheetFrames(T.addCanvas(rimTexKey, t.rim), `Y/vg_${ten}`);
   }

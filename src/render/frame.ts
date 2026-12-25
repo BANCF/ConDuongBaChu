@@ -32,6 +32,7 @@ import {
   UNIT,
   beginFrame,
   cam,
+  doNet,
   drawSprite,
   endFrame,
   gLow,
@@ -226,8 +227,8 @@ export function drawFrame() {
     X = worldW > viewW ? clamp(X, padX, Math.max(padX, worldW - viewW - padX)) : (worldW - viewW) / 2;
     Y = worldH > viewH ? clamp(Y, padY, maxY) : (worldH - viewH) / 2;
   }
-  X = Math.round(X + rand(-1, 1) * game.shake);
-  Y = Math.round(Y + rand(-1, 1) * game.shake);
+  X = Math.round((X + rand(-1, 1) * game.shake) * doNet) / doNet;
+  Y = Math.round((Y + rand(-1, 1) * game.shake) * doNet) / doNet;
   if (!menu) {
     const worldW = worldPxW(world.w);
     const worldH = worldPxH(world.h);
