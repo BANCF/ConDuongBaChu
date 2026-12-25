@@ -7,6 +7,7 @@ import {
   KIEP_FAIL_BONUS,
   KIEP_FLASH_GAP,
   KIEP_GAP,
+  KIEP_DO_MU,
   KIEP_HIT,
   KIEP_INTRO,
   KIEP_LOI,
@@ -84,7 +85,7 @@ export function kiepHit(): number {
   const { max, df } = heroStats();
   const than = (THAN_TRAN.max * rf) / max;
   const giap = (2 * THAN_TRAN.df * rf) / (THAN_TRAN.df * rf + df);
-  return KIEP_HIT * clamp(than * giap, KIEP_NHE_TOI, 1) * (build.root.includes('loi') ? KIEP_LOI : 1);
+  return KIEP_HIT * clamp((than * giap) ** KIEP_DO_MU, KIEP_NHE_TOI, 1) * (build.root.includes('loi') ? KIEP_LOI : 1);
 }
 
 /** Tu vi mất khi trượt */

@@ -73,3 +73,5 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 25/12/2026 | Antigravity (Gemini) làm, Claude Opus 5.6 kiểm | T53: trả lại khung cho ô chiêu (`src/ui/hud.ts`, `icons.ts`, `src/styles/main.css`), bài kiểm `hinh/it-chu` | chờ thầy Bằng |
 | 25/12/2026 | Antigravity (Gemini) làm, Claude Opus 5.6 kiểm | T60: tên khu, bản đồ Thế giới, bảng tin không đè nhau trên điện thoại (`src/styles/`), bài kiểm `hinh/nhiem-vu`, `hinh/hiem-dia` | chờ thầy Bằng |
 | 25/12/2026 | Claude Opus 5.6 | T61: nhân vật thử mở sẵn mọi thứ, chỉ có trên máy thầy (`src/dev/`), bài kiểm `luat/nhan-vat-thu`, `hinh/nhan-vat-thu` | chờ thầy Bằng |
+| 25/12/2026 | Claude Opus 5.6 | T54, T55: bỏ quen đòn; cảnh giới, quái, trùm mạnh theo kỳ; linh lực lớn theo tu vi; linh khí theo nơi (`src/data/canh-gioi.ts`, `linh-khi.ts`), bài kiểm `luat/linh-khi`, `can-bang/trum-chuan-bi` | chờ thầy Bằng |
+| 26/12/2026 | Antigravity (Gemini) làm, Claude Opus 5.6 kiểm | T57: vòng quay cơ duyên (`src/data/vong-quay.ts`, `core`, `save`, `ui`), bài kiểm `luat/vong-quay`, `hinh/vong-quay` | chờ thầy Bằng |

@@ -23,7 +23,7 @@ import { stepKyNgo } from './ky-ngo';
 import { stepKiep } from './thien-kiep';
 import { autoAim, game, napLinh } from './state';
 import { settle, walkTo, world } from './world';
-import { khiHoi } from './linh-khi';
+import { khiDanh, khiHoi } from './linh-khi';
 import { formMul } from './yeu-than';
 import { HOI_LINH } from '../data/canh-gioi';
 import { WAVE_SUC, WAVES } from '../data/foes';
@@ -64,7 +64,11 @@ export function stepGame(dt: number) {
   const worldAggro = game.mode == 'world' && game.foes.some((e) => !e.dead && e.aggro);
   // ngoài thế giới hồi theo phần của linh lực tối đa và theo linh khí nơi đang đứng (T55); sân đấu cũ và sân tập giữ nhịp cũ để so vũ khí
   const hoi =
-    game.mode == 'world' ? p.mpMax * (worldAggro ? HOI_LINH.danh : HOI_LINH.yen) * khiHoi() : game.mode == 'fight' ? 11 : 26;
+    game.mode == 'world'
+      ? p.mpMax * (worldAggro ? HOI_LINH.danh * khiDanh() : HOI_LINH.yen * khiHoi())
+      : game.mode == 'fight'
+        ? 11
+        : 26;
   napLinh(dt * hoi * (p.mpMul ?? 1));
   if (game.mode != 'fight' && game.mode != 'world') {
     p.hp = Math.min(p.max, p.hp + dt * 4);

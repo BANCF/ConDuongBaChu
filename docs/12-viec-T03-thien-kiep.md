@@ -33,8 +33,8 @@ Luyện Khí Viên mãn đầy tu vi thì đột phá lên Trúc Cơ: ngưng t�
 
 - Trượt ngưng tụ: mất 10% tu vi của kỳ, lần sau cộng 10 điểm %, tối đa 95%. Bảng phải hiện rõ tỷ lệ trước khi bấm.
 - Trong 60 giây chia đều các đợt. Giữa hai đợt nghỉ ít nhất 3 giây.
-- **Các số dưới đây là đề xuất, đo bằng bot rồi báo thầy chốt:** mỗi tia báo trước 0,9 giây bằng vòng đỏ bán kính 30; trúng mất 25% sinh lực tối đa (T55 nâng từ 20%; giáp, mạch Thể, Thể tu làm nhẹ bớt); đợt thứ n có 4 + 2n tia, một phần ba nhắm vào chỗ người chơi đang đứng, còn lại rải quanh trong 140 đơn vị.
-- Sét không giết ngay: từ hơn 25% sinh lực trở lên không bao giờ gục vì một tia.
+- **Các số dưới đây là đề xuất, đo bằng bot rồi báo thầy chốt:** mỗi tia báo trước 0,9 giây bằng vòng đỏ bán kính 30; trúng mất 22% sinh lực tối đa (T55 nâng từ 20%; giáp, mạch Thể, Thể tu làm nhẹ bớt, nhẹ nhất còn một phần tư); đợt thứ n có 4 + 2n tia, một phần ba nhắm vào chỗ người chơi đang đứng, còn lại rải quanh trong 140 đơn vị.
+- Sét không giết ngay: từ hơn 22% sinh lực trở lên không bao giờ gục vì một tia.
 - Linh căn Lôi nhận ít hơn 20% sát thương sét. Ma tu thêm 2 đợt. Yêu tu không hóa hình được.
 - Được dùng lướt né, bình hồi sinh lực, chiêu tạo khiên.
 - Gục: coi như trượt, mất 10% tu vi, tỉnh ở vùng an toàn. Không mất nhân vật.
