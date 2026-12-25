@@ -35,6 +35,7 @@ import {
   KIEP_DAI,
   KIEP_GAP,
   KIEP_HIT,
+  KIEP_LOI,
   KIEP_LOI_DAN,
   KIEP_LOSS,
   KIEP_REST,
@@ -245,7 +246,7 @@ describe('Thiên Kiếp', () => {
     p.invulnT = 0.3;
     expect(smiteHero(kiepHit())).toBe(false);
     ready({ root: ['loi'] });
-    expect(kiepHit()).toBeCloseTo(0.2);
+    expect(kiepHit()).toBeCloseTo(KIEP_HIT * KIEP_LOI, 6);
   });
 
   it('không bị đẩy khỏi mặt đài, sét đang giáng thì không tự hồi máu', () => {
