@@ -17,6 +17,15 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-25, T54 (Thua là thua), Claude, Chờ duyệt
+- Thầy giao: bỏ "quen đòn", "quen sét". Nay thua thì trùm và Thiên Kiếp vẫn nguyên sức, Hệ Thống chỉ mách chỗ còn thiếu trên người. Bản lưu cũ còn sổ quen đòn vẫn mở được. Chi tiết ở `docs/61`.
+- File chính: `src/data/loi-khuyen.ts`, `src/core/loi-khuyen.ts`, `src/core/thien-kiep.ts`, bài `luat/nguoi-moi`, `can-bang/trum-chuan-bi`.
+## 2026-12-25, T55 (Cảnh giới nặng ký, quái và trùm mạnh hơn, linh khí theo nơi), Claude, Chờ duyệt
+- Thầy giao: quái và nhất là trùm phải mạnh hơn, lên bậc phải tăng máu và linh lực, hồi linh lực vừa phải và tùy nơi đứng.
+- Đã làm: lên kỳ thêm 25%, lên đại cảnh giới gấp 2,6; linh lực tối đa lớn theo tu vi; uy áp tính từng kỳ; bảng sức quái và trùm riêng (`src/data/canh-gioi.ts`); 43 khu có mức linh khí riêng (`src/data/linh-khi.ts`), hiện ở bảng tên khu, nhãn linh lực, bảng nhân vật và bản đồ thế giới.
+- Khung cân bằng đổi có chủ ý, số cũ và số mới ghi ở `docs/62`. Máy đánh nay có mặc đồ (`cong-cu/test/bo-do.ts`), vì tay trơn thì phải thua.
+- Chưa làm ở gói này: chiêu càng cao càng tốn linh lực. Việc đó đi cùng trang bị và vũ kỹ mọi cấp ở T56.
+
 ## 2026-12-25, T61 (Nhân vật thử mở sẵn mọi thứ), Claude, Chờ duyệt
 - Thầy giao: một nhân vật cố định, mở hết mọi thứ để thầy thử game cho dễ.
 - Đã làm: dòng "Nhân vật thử" ở màn mở đầu và màn chọn nhân vật, chỉ khi mở game bằng `localhost`. Trong game có nút Thử (F2): đổi cảnh giới, mức đồ, vũ khí, xuất thân, đại đạo, linh căn, tới khu bất kỳ, không mất máu, hồi đầy. Cách dùng ở `docs/68`.

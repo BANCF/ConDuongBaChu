@@ -109,7 +109,7 @@ for (const s of MAN)
       // gục: Hệ Thống nói, có nút mặc ngay vì trong túi còn đồ hơn
       await guc(page);
       await expect(the).toContainText('Ký chủ vừa nằm xuống trước Hàn Uyên Bạch Hổ');
-      await expect(the).toContainText('yếu đi 10%');
+      await expect(the).not.toContainText('yếu đi');
       await playFor(page, 300);
       await page.screenshot({ path: info.outputPath('2-guc.png') });
       expect(await theXau(page)).toEqual([]);
@@ -173,7 +173,7 @@ test('việc ở đại lục khác: G dẫn tới Truyền Tống Trận, mở 
   expect(errors).toEqual([]);
 });
 
-test('bị Thiên Kiếp đánh bật: Hệ Thống bày cách né sét, lần sau bảng ngưng tụ ghi sét nhẹ đi', async ({ page }, info) => {
+test('bị Thiên Kiếp đánh bật: Hệ Thống bày cách né sét, lần sau sét vẫn nặng như cũ (T54)', async ({ page }, info) => {
   const s = hero([]) as any;
   Object.assign(s.progress, { stage: 4 });
   s.progress.nv = { active: {}, done: ['bt1', 'bt2', 'bt3', 'bt4', 'bt5', 'bt6'], theo: [], diem: 0 };
@@ -206,14 +206,16 @@ test('bị Thiên Kiếp đánh bật: Hệ Thống bày cách né sét, lần s
   });
   const the = page.locator('#theNhanh');
   await expect(the).toContainText('Ký chủ vừa nằm xuống trước Thiên Kiếp');
-  await expect(the).toContainText('yếu đi 15%');
+  await expect(the).not.toContainText('yếu đi');
   await playFor(page, 300);
   await page.screenshot({ path: info.outputPath('1-the.png') });
   expect(await theXau(page)).toEqual([]);
   await the.getByRole('button', { name: 'Đã rõ' }).click();
   await lenDai();
   await page.keyboard.press('KeyE');
-  await expect(page.locator('#kiepDlg')).toContainText('mỗi tia nhẹ đi 15%');
+  await expect(page.locator('#kiepDlg')).toBeVisible();
+  // linh căn Lôi: 22% nhẹ đi một phần năm, trượt rồi vẫn y vậy
+  await expect(page.locator('#kiepDlg')).toContainText('Mất 18% sinh lực');
   await playFor(page, 300);
   await page.screenshot({ path: info.outputPath('2-bang.png') });
   expect(errors).toEqual([]);

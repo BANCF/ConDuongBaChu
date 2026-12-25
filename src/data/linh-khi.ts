@@ -67,6 +67,8 @@ export const KHI_HANH: Record<RegionId, ElementId[]> = {
   troi: ['phong', 'loi'],
 };
 export const KHI_HOP_CAN = 1.15;
+/** Đang giao chiến thì khó tĩnh tâm: chỗ đậm hay cạn chỉ còn tính bấy nhiêu phần chênh lệch */
+export const KHI_DANH = 0.5;
 
 /** Tên mức linh khí: từ bấy nhiêu trở lên thì gọi vậy */
 export const KHI_TEN: [number, string][] = [

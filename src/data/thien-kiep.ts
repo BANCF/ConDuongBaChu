@@ -30,8 +30,9 @@ export const KIEP_INTRO = 2.6;
 export const KIEP_WARN = 0.9;
 export const KIEP_R = 30;
 export const KIEP_HIT = 0.22;
-/** Sinh lực dày, thủ cao thì mỗi tia nhẹ đi, nhưng còn ít nhất bấy nhiêu phần (T55) */
-export const KIEP_NHE_TOI = 0.32;
+/** Sinh lực dày, thủ cao thì mỗi tia nhẹ đi theo số mũ này, nhưng còn ít nhất bấy nhiêu phần (T55) */
+export const KIEP_DO_MU = 1.3;
+export const KIEP_NHE_TOI = 0.25;
 /** Tia chính cuối đợt: to hơn, báo lâu hơn */
 export const KIEP_BIG_R = 62;
 export const KIEP_BIG_WARN = 1.5;

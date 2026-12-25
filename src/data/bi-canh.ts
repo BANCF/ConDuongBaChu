@@ -81,11 +81,11 @@ export const SECRETS: Record<string, SecretDef> = {
       [{ k: 'den', loai: 'u_hon', n: 6, realm: 1, stage: 2 }],
       [
         { k: 'da', n: 5, realm: 1, stage: 2 },
-        { k: 'da', loai: 'ngo_cong', n: 3, realm: 1, stage: 2 },
+        { k: 'da', loai: 'ngo_cong', n: 2, realm: 1, stage: 2 },
       ],
       [
         { k: 'truc', loai: 'tuyet_vien', n: 3, realm: 1, stage: 3 },
-        { k: 'den', loai: 'u_hon', n: 4, realm: 1, stage: 3 },
+        { k: 'den', loai: 'u_hon', n: 3, realm: 1, stage: 3 },
       ],
     ],
     boss: { k: 'da', loai: 'bang_tinh_thu_ve', n: 1, realm: 1, stage: 3 },

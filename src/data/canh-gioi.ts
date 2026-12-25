@@ -42,7 +42,7 @@ export const SUC_QUAI: Record<'thuong' | 'tinhAnh' | 'trum', [number, number, nu
     [1.1, 1.25, 1],
     [1.1, 1.25, 1],
     [1.1, 1.3, 1],
-    [1.2, 1.62, 0.72],
+    [1.15, 1.55, 0.72],
     [1.25, 1.55, 0.72],
   ],
 };
