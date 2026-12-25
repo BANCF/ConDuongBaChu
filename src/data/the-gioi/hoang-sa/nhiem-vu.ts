@@ -100,7 +100,7 @@ export const HOANG_SA_QUESTS: Quest[] = [
     tra: 'nguyetvan',
     sau: ['hs3'],
     goals: [{ t: 'kill', la: 'truc', n: 8 }],
-    thuong: { exp: 340, coin: 150, dan: { bao_linh: 1 } },
+    thuong: { exp: 400, coin: 150, dan: { bao_linh: 1 } },
     thoai: {
       giao: [
         ['sathuaan', 'Cổ thành? Ấy, {goi} nghe ai nói vậy. Chỗ đó chỉ có cát thôi.'],
@@ -145,7 +145,7 @@ export const HOANG_SA_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 460, coin: 180, dan: { thach_phu: 1 } },
+    thuong: { exp: 620, coin: 180, dan: { thach_phu: 1 } },
     thoai: {
       giao: [
         ['nguyetvan', '{Goi} muốn vào thành ư? Khúc này có câu: đèn mang mặt người thì đừng đi theo.'],

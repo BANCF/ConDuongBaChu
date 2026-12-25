@@ -17,7 +17,8 @@ import { refreshHeroStats } from './rules';
 import { build, game, napLinh } from './state';
 import { kiepRunning } from './thien-kiep';
 import { pushNews } from './tin';
-import { khiMul, world } from './world';
+import { atLinhTuyen, khiHoi, khiMul } from './linh-khi';
+import { world } from './world';
 import { realmName } from './char-sheet';
 import { knThienMul } from './ky-ngo-lich';
 import { noteDay } from './nhat-khoa';
@@ -119,12 +120,6 @@ export function toggleThien() {
   }
 }
 
-/** Người chơi đứng trong vòng linh tuyền của khu đang đứng */
-export function atLinhTuyen(): boolean {
-  const z = world.zone;
-  return !!z?.spots?.some((s) => s.id.startsWith('linh_tuyen') && dist(s, game.p) <= s.r);
-}
-
 /** Tốc độ luyện hóa linh khí mỗi giây */
 export function absorbRate(): number {
   const org = ORIGIN_RATE[build.org]?.thien ?? 1;
@@ -189,7 +184,7 @@ export function stepThien(dt: number) {
   st.t += dt;
   const p = game.p;
   p.hp = Math.min(p.max, p.hp + p.max * HOI_MAU.thien * dt);
-  napLinh(p.mpMax * HOI_LINH.thien * khiMul() * dt);
+  napLinh(p.mpMax * HOI_LINH.thien * khiHoi() * dt);
   if (!waitingBreakthrough()) {
     const before = prog.linhKhi;
     absorbLinhKhi(absorbRate() * dt);

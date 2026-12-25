@@ -32,7 +32,7 @@ Tu vi tính trên máy người chơi, ghi vào bản lưu. Người chơi tự 
 
 8 đại cảnh giới, mỗi cảnh 4 kỳ. Đánh số kỳ liền từ 0 (Luyện Khí Sơ kỳ) tới 31 (Độ Kiếp Viên mãn): `kyIndex = (bậc − 1) × 4 + (kỳ − 1)`.
 
-Hệ số chỉ số: `2,2^(bậc − 1) × (1 + 0,18 × (kỳ − 1))`, nhân vào sinh lực, công, thủ của cả người và quái. Chỉ số hiện tại trong game đúng bằng Luyện Khí Sơ kỳ.
+Hệ số chỉ số: `2,6^(bậc − 1) × (1 + 0,25 × (kỳ − 1))`, nhân vào sinh lực, công, thủ của cả người và quái (T55 nâng từ 2,2 và 0,18, xem [62](62-viec-T55-canh-gioi.md)). Chỉ số hiện tại trong game đúng bằng Luyện Khí Sơ kỳ.
 
 Lên kỳ trong cùng cảnh giới thì tự động. Đầy Viên mãn thì tu vi đứng yên, thanh ghi "Chờ đột phá" (đột phá làm ở T03).
 
@@ -81,7 +81,7 @@ Tu vi một con: `gốc(bậc của quái) × (1 + 0,12 × (kỳ của quái −
 - Đan điền chứa tối đa linh khí bằng **25% tu vi cần của kỳ hiện tại** (Luyện Khí Sơ kỳ: 150). Đầy thì linh khí mới bay mất, hiện chữ "Đan điền đầy, nên ngồi thiền" một lần.
 - **Bắt đầu thiền:** phím V, hoặc nút Thiền trên điện thoại. Nút chỉ hiện khi ngồi được. Từ T32 là ô hoa sen nhỏ cuối thanh tu vi, góc trái trên.
 - **Ngồi được khi:** không có quái đang để ý mình trong 160 đơn vị, 3 giây vừa rồi không bị đánh, không đang qua cổng.
-- **Đang thiền:** đứng yên, linh khí xoáy quanh người, mỗi giây luyện hóa 1/20 sức chứa đan điền thành tu vi (đầy đan điền mất 20 giây). Sinh lực và linh lực hồi như trong vùng an toàn.
+- **Đang thiền:** đứng yên, linh khí xoáy quanh người, mỗi giây luyện hóa 1/40 sức chứa đan điền thành tu vi (đầy đan điền mất 40 giây; trước T55 là 20). Sinh lực và linh lực hồi như trong vùng an toàn.
 - **Đứt khi:** di chuyển, ra chiêu, bị đánh, bấm V lần nữa. Phần đã luyện hóa giữ nguyên.
 - **Linh tuyền:** chỗ có linh khí đậm (giếng Tuyết Khê Thôn là chỗ đầu tiên, khai trong `spots` của khu với mã `linh_tuyen`). Ngồi trong vòng linh tuyền thì nhanh gấp đôi.
 - Ma tu thiền chậm hơn 30%. Tiên tu và Yêu tu như thường.

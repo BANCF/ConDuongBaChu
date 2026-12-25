@@ -7,6 +7,7 @@ import { SKILLS } from '../data/skills';
 import { HO_THE, WEAPONS } from '../data/weapons';
 import { ITEM_NAMES, MACH_ITEM, MACH_STEP } from '../data/tu-vi';
 import type { HeldId, Hero, PathId, RegionId } from '../types';
+import { khiLine } from './linh-khi';
 import {
   canRefine,
   danDienCap,
@@ -203,6 +204,7 @@ export function charSheet(p: Hero, rec: SheetRecord): CharSheet {
         title: 'Hồi phục',
         rows: [
           ['Linh lực', `${Math.round(p.mp)} / ${p.mpMax}`],
+          ['Linh khí nơi này', khiLine().replace('Linh khí ', '')],
           ['Hút sinh lực', pct(p.lifesteal)],
         ],
       },

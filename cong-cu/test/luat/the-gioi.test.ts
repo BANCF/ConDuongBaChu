@@ -18,6 +18,7 @@ import {
 } from '../../../src/core/packs';
 import { game } from '../../../src/core/state';
 import { buildMap, world } from '../../../src/core/world';
+import { SUC_QUAI } from '../../../src/data/canh-gioi';
 import { FOES } from '../../../src/data/foes';
 import { BANG_THIEN_SECRET_ZONES, BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from '../../../src/data/the-gioi/bang-thien/khu';
 import { HIEM_DIA_ZONES } from '../../../src/data/the-gioi/hiem-dia/khu';
@@ -197,8 +198,8 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
     expect(world.h).toBe(1060);
     expect(inSafeZone(game.p, world.zone)).toBe(true);
     expect(game.foes).toHaveLength(3);
-    expect(game.foes[0].max).toBe(Math.round(FOES.da.hp * 1.15));
-    expect(game.foes[0].at).toBe(Math.round(FOES.da.at * 1.15));
+    expect(game.foes[0].max).toBe(Math.round(FOES.da.hp * 1.15 * SUC_QUAI.thuong[0][0]));
+    expect(game.foes[0].at).toBe(Math.round(Math.round(FOES.da.at * 1.15) * SUC_QUAI.thuong[0][1]));
     for (const e of game.foes) {
       for (const g of world.zone!.gates) {
         expect(Math.hypot(e.x - g.x, e.y - g.y)).toBeGreaterThanOrEqual(GATE_SAFE_R);

@@ -167,8 +167,7 @@ describe('Thiên Kiếp cũng không nương tay (T54), chỉ thân dày giáp c
     }
     refreshHeroStats(true);
     expect(kiepHit()).toBeLessThan(tran * 0.9);
-    game.p.max *= 100;
-    game.p.df *= 100;
+    Object.assign(prog.mach, { linh: 0, the: 60, hon: 0 });
     expect(kiepHit()).toBeCloseTo(KIEP_HIT * KIEP_NHE_TOI, 6);
   });
 });

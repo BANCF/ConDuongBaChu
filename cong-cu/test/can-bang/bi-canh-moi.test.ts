@@ -14,6 +14,7 @@ import { world } from '../../../src/core/world';
 import { SECRETS } from '../../../src/data/bi-canh';
 import { SECRETS_MOI } from '../../../src/data/bi-canh-moi';
 import type { Build, Point, WeaponId } from '../../../src/types';
+import { samDo, type MucDo } from '../bo-do';
 import { open, release, run } from '../san';
 
 const REACH: Partial<Record<WeaponId, number>> = { cung: 120, truong: 105 };
@@ -48,6 +49,7 @@ function escape(walking: boolean): Point | null {
 function trial(id: string, b: Partial<Build>, stage: number, seedN: number) {
   const def = SECRETS[id];
   setProgress({ ...defaultProgress(), stage, lenh: { [def.region]: 1 } });
+  samDo((process.env.MUC ?? 'chuanBi') as MucDo, b.wp![0])();
   open({ reg: def.region, ...b }, 'world', seedN);
   enterZone(def.zone, 'ra');
   const r = secretRun()!;

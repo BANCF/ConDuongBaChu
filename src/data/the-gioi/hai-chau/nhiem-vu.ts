@@ -119,7 +119,7 @@ export const HAI_CHAU_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 340, coin: 150, dan: { bao_linh: 1 } },
+    thuong: { exp: 400, coin: 150, dan: { bao_linh: 1 } },
     thoai: {
       giao: [
         ['trieutamnuong', 'Mảnh thuyền này, anh ấy tự khắc chữ lên đây. {Goi} nhặt được ở đâu?'],
@@ -165,7 +165,7 @@ export const HAI_CHAU_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 460, coin: 180, dan: { thach_phu: 1 } },
+    thuong: { exp: 620, coin: 180, dan: { thach_phu: 1 } },
     thoai: {
       giao: [
         ['trieutamnuong', 'Chị không khóc đâu, {goi} đừng nhìn chị thế. Chị chỉ muốn biết chuyện gì đã xảy ra.'],

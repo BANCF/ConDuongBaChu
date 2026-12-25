@@ -13,7 +13,8 @@ import { defaultProgress, kyIndex, prog, setProgress } from '../../../src/core/p
 import { build, game } from '../../../src/core/state';
 import { travelDeny } from '../../../src/core/truyen-tong';
 import { isPointInDangerZone } from '../../../src/core/vung-do';
-import { getZone, khiMul, landRegion, world } from '../../../src/core/world';
+import { khiKhu, khiMul } from '../../../src/core/linh-khi';
+import { getZone, landRegion, world } from '../../../src/core/world';
 import { LORD_HIT } from '../../../src/data/chua-vung';
 import { REGIONS } from '../../../src/data/regions';
 import { CONTINENTS, MIDDLE, ZONES } from '../../../src/data/the-gioi/dai-luc';
@@ -125,7 +126,7 @@ describe('dòng chỉ dẫn nói săn ở đâu', () => {
 });
 
 describe('đất linh khí mỏng', () => {
-  it('bốn khu hoang hồi linh lực chậm một nửa, yêu thú cho thêm tu vi; trạm nghỉ có linh tuyền thì như thường', () => {
+  it('bốn khu hoang linh khí cạn nên hồi linh lực chậm hẳn, yêu thú cho thêm tu vi; trạm nghỉ đỡ hơn', () => {
     const back = (id: string) => {
       enterZone(id, null);
       game.foes = [];
@@ -133,11 +134,12 @@ describe('đất linh khí mỏng', () => {
       run(1);
       return game.p.mp - 10;
     };
-    const full = back('tl_tram');
-    expect(khiMul()).toBe(1);
+    const full = back('tl_tram') / khiMul();
+    expect(khiKhu(ZONES.tl_tram)).toBe(0.8);
     for (const id of [...MIDDLE.far, MIDDLE.hiem]) {
       expect(ZONES[id].mong, id).toBe(true);
-      expect(back(id) / full, id).toBeCloseTo(MONG.khi, 1);
+      expect(khiKhu(ZONES[id]), id).toBeLessThanOrEqual(0.6);
+      expect(back(id) / full, id).toBeCloseTo(khiMul(), 1);
     }
     enterZone('tl_lam', null);
     expect(game.foes.every((e) => e.scale === MONG.exp)).toBe(true);

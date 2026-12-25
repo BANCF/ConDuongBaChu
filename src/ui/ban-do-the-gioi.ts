@@ -9,6 +9,7 @@ import { build, game } from '../core/state';
 import { isCross, nearTran, tranKnown, travelCost, travelDeny, travelTo } from '../core/truyen-tong';
 import { SKY_REALM, wildName } from '../core/giang-ho';
 import { firstLine, walkDeny, walkToZone } from '../core/tu-di';
+import { khiKhuLine } from '../core/linh-khi';
 import { currentRegion, getZone, world, zonesOfLand } from '../core/world';
 import { REGIONS } from '../data/regions';
 import {
@@ -129,7 +130,7 @@ function detail(id: ZoneId): string {
   if (jobs.length) rows.push(['Có', jobs.map((v) => JOBS[v]).join(', ')]);
   if (traps.length) rows.push(['Coi chừng', traps.join(', ')]);
   if (z.gio) rows.push(['Lối tắt', `${z.gio.length} cột gió, bước vào là bay sang đảo bên kia`]);
-  if (z.mong) rows.push(['Linh khí', 'Mỏng: thiền và hồi linh lực chậm một nửa, yêu thú cho nhiều tu vi hơn']);
+  rows.push(['Linh khí', khiKhuLine(z) + (z.mong ? '. Yêu thú cho nhiều tu vi hơn' : '')]);
   if (z.fog) rows.push(['Tầm nhìn', 'Sương dày, chỉ thấy quanh mình']);
   if (z.tran)
     rows.push(['Trận', prog.tran.includes(id) ? 'Đã kích hoạt' : tranKnown(id) ? 'Tới được, chưa kích hoạt' : 'Chưa kích hoạt']);

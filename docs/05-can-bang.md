@@ -1,6 +1,6 @@
 # Cân bằng
 
-Đo bằng máy trước, bằng người chơi thật sau. Chạy `npm run can-bang`, mất bảy tới tám phút. Đừng chạy việc nặng khác cùng lúc: hai bài dài nhất (quen đòn, thiên kiếp) có hạn 120 giây, máy bận kín thì quá giờ dù số đo vẫn đúng; khi đó chạy riêng hai bài ấy.
+Đo bằng máy trước, bằng người chơi thật sau. Chạy `npm run can-bang`, mất bảy tới tám phút. Đừng chạy việc nặng khác cùng lúc: hai bài dài nhất (trùm với bốn mức đồ, thiên kiếp) có hạn 120 giây, máy bận kín thì quá giờ dù số đo vẫn đúng; khi đó chạy riêng hai bài ấy.
 
 ## Khung cho phép, kiểm tự động
 
@@ -14,7 +14,7 @@
 | Nội tại Huyền cấp lúc cày đồng ở Kim Đan (T46, [51](51-viec-T46-trang-bi-huyen-cap.md)) | mỗi cái thêm 3 tới 15% sát thương, trừ bốn cái không thêm sát thương |
 
 Sức là phần máu trùm lấy được trên mỗi thanh máu mình mất, tính trung bình bốn con. Người né vụng là máy biết đứng ngoài chờ nổ xong nhưng chỉ để ý được sáu phần mười vùng đỏ. Mỗi món đánh 36 trận một vòng; lệch quá 20 điểm thì đánh thêm, nhiều nhất ba vòng, vì 36 trận thì riêng may rủi đã lệch được chừng đó.
-Khung riêng của từng việc (linh thú, bí cảnh, thiên kiếp, tháp, quen đòn) ghi ở gói việc của nó và ở đầu từng file trong `cong-cu/test/can-bang/`.
+Khung riêng của từng việc (linh thú, bí cảnh, thiên kiếp, tháp, trùm với bốn mức đồ) ghi ở gói việc của nó và ở đầu từng file trong `cong-cu/test/can-bang/`.
 
 Hạ khung để bài kiểm xanh là không được. Muốn đổi khung thì đề xuất kèm lý do.
 
