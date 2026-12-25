@@ -26,6 +26,8 @@ import { pushNews } from '../core/tin';
 import { addGear, equipGear, grantStarterGear, makeGear, unequipGear } from '../core/trang-bi';
 import { gainMastery, setLink } from '../core/vu-ky';
 import { firePowers, powerState } from '../skills/than-thong';
+import { NGOAI_TRANG, NT_BO } from '../data/ngoai-trang';
+import { ntStats } from '../render/ngoai-trang';
 import { POWERS } from '../data/than-thong';
 import { SKILLS } from '../data/skills';
 import { build, game, setRunning, startMode } from '../core/state';
@@ -113,6 +115,9 @@ export function expose() {
     luotAt,
     ownNt,
     wearNt,
+    NT_IDS: Object.keys(NGOAI_TRANG).filter((id) => NGOAI_TRANG[id].o !== 'hieu'),
+    NT_BO,
+    ntStats,
     giveQua,
     syncVq,
     vqKy,

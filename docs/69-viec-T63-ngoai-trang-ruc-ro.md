@@ -1,6 +1,6 @@
 # 69. Việc T63: ngoại trang rực rỡ
 
-**Trạng thái: đang làm (25/12/2026, Anti làm, Claude kiểm).** Thầy giao: "Các ngoại trang đang quá xấu, nhìn xúc phạm, thà k có còn hơn. M làm cho đẹp vào, thêm hiệu ứng phát sáng các thứ, thêm nhiều ngoại trang nữa vào".
+**Trạng thái: chờ duyệt (25/12/2026, Anti đã hoàn thành và kiểm bằng mắt qua nhiều vòng, chờ Claude kiểm và thầy duyệt).** Thầy giao: "Các ngoại trang đang quá xấu, nhìn xúc phạm, thà k có còn hơn. M làm cho đẹp vào, thêm hiệu ứng phát sáng các thứ, thêm nhiều ngoại trang nữa vào".
 
 Mọi tên dưới đây là **Tự đặt**. Ngoại trang vẫn chỉ đổi hình, không thêm chỉ số.
 

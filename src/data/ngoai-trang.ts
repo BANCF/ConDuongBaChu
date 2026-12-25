@@ -1,5 +1,17 @@
-// Ngoại trang (T42, docs/47): chỉ đổi hình, không thêm chỉ số. Đổi bằng Duyên Ngọc kiếm được khi chơi, hoặc nhận từ lễ và mốc quà. Chỉ dữ liệu.
+// Ngoại trang (T42, T63, docs/47, docs/69): chỉ đổi hình, không thêm chỉ số. Đổi bằng Duyên Ngọc kiếm được khi chơi, hoặc nhận từ lễ và mốc quà. Chỉ dữ liệu.
 import type { WearDef } from './ngoai-hinh';
+import { NGOAI_TRANG_MOI, NT_AO_FX, NT_BO, NT_SANG, type NtAoFx, type NtBoDef, type NtDomId } from './ngoai-trang-moi';
+
+export { NT_AO_FX, NT_BO, NT_SANG, type NtAoFx, type NtBoDef, type NtDomId };
+
+/** Bảng bậc riêng cho ngoại trang, thêm bậc 4 Thần phẩm (không đụng PHAM) */
+export const NT_PHAM = [
+  { n: 'Hạ phẩm', c: '#d8d8d0' },
+  { n: 'Trung phẩm', c: '#8fdc7a' },
+  { n: 'Thượng phẩm', c: '#7fb8ff' },
+  { n: 'Cực phẩm', c: '#c79bff' },
+  { n: 'Thần phẩm', c: '#ff7a4a' },
+] as const;
 
 export type NtSlot = 'ao' | 'dau' | 'lung' | 'hao' | 'buoc' | 'hieu';
 export const NT_SLOTS: [NtSlot, string][] = [
@@ -18,8 +30,8 @@ export interface NtDef {
   n: string;
   o: NtSlot;
   d: string;
-  /** độ quý 0 tới 3, chỉ để tô màu tên */
-  ph: 0 | 1 | 2 | 3;
+  /** độ quý 0 tới 4, chỉ để tô màu tên và viền thẻ */
+  ph: 0 | 1 | 2 | 3 | 4;
   /** giá Duyên Ngọc ở Vân Cẩm Các; không có thì không bày bán */
   gia?: number;
   /** lấy ở đâu nếu không mua được */
@@ -372,4 +384,5 @@ export const NGOAI_TRANG: Record<string, NtDef> = {
   },
   hieu_thu_vuong: { n: 'Kẻ Đuổi Thú Vương', o: 'hieu', d: 'Hạ mười Thú Vương.', ph: 2, nguon: 'Hạ 10 Thú Vương', c: '#ffb070' },
   hieu_hung_sao: { n: 'Người Hứng Sao', o: 'hieu', d: 'Dự ba mươi lần kỳ ngộ.', ph: 2, nguon: 'Dự 30 kỳ ngộ', c: '#fff3c4' },
+  ...NGOAI_TRANG_MOI,
 };

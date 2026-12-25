@@ -1,4 +1,4 @@
-// Tấm hình nhân vật đang chơi: ghép một lần khi vào game và mỗi khi đổi đồ, rồi đưa cho Phaser; kèm ảnh nhỏ cho giao diện.
+// Tấm hình nhân vật đang chơi: ghép một lần khi vào game và mỗi khi đổi đồ, rồi đưa cho Phaser; kèm tấm viền sáng áo quý (T63) và ảnh nhỏ cho giao diện.
 import { BODY_SHEET, IMAGES } from '../assets';
 import { heroOutfit } from '../core/ngoai-hinh';
 import type { BodyId } from '../types';
@@ -19,6 +19,7 @@ import {
   type Pix,
 } from './ngoai-hinh';
 import { crisp } from './got-net';
+import { NT_LUNG_MOI } from './nt-lop';
 import { scene } from './view';
 
 /** Ba ô cầm (tay không, vũ khí, vũ khí phụ), mỗi ô ba hướng nhìn */
@@ -47,10 +48,49 @@ function heroMaker(): HeroMaker | null {
 const toImage = (p: Pix) =>
   new ImageData(new Uint8ClampedArray(p.d.buffer as ArrayBuffer, p.d.byteOffset, p.d.byteLength), p.w, p.h);
 
+/** Bỏ món cánh vẽ bằng lớp mới ra khỏi tấm thân để không vẽ chồng hình cũ nhỏ trong do.png */
+function stripNewWings(o: Outfit): Outfit {
+  return o.wear.some((w) => NT_LUNG_MOI.has(w)) ? { ...o, wear: o.wear.filter((w) => !NT_LUNG_MOI.has(w)) } : o;
+}
+
+/** Tấm viền sáng quanh người (T63): nở mặt nạ thân 1 rồi 2 điểm ảnh, trừ thân; vẽ cộng màu phía sau */
+export function makeRimPix(p: Pix): Pix {
+  const { w, h, d } = p;
+  const out = newPix(w, h);
+  const ring1 = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      const i = row + x;
+      if (d[i]) {
+        continue;
+      }
+      if ((x > 0 && d[i - 1]) || (x < w - 1 && d[i + 1]) || (y > 0 && d[i - w]) || (y < h - 1 && d[i + w])) {
+        ring1[i] = 1;
+        out.d[i] = ((235 << 24) | 0xffffff) >>> 0;
+      }
+    }
+  }
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      const i = row + x;
+      if (d[i] || ring1[i]) {
+        continue;
+      }
+      if ((x > 0 && ring1[i - 1]) || (x < w - 1 && ring1[i + 1]) || (y > 0 && ring1[i - w]) || (y < h - 1 && ring1[i + w])) {
+        out.d[i] = ((108 << 24) | 0xffffff) >>> 0;
+      }
+    }
+  }
+  return out;
+}
+
 /** Một tấm hình: 'n' của mình, 'nA' tới 'nL' của người chơi khác (O07A) */
 interface Tam {
   key: string;
   sheet: HTMLCanvasElement;
+  rim: HTMLCanvasElement;
   /** ô cầm nào đã ghép */
   xong: boolean[];
 }
@@ -58,28 +98,45 @@ const tam: Record<string, Tam> = {};
 
 function ghep(mk: HeroMaker, t: Tam, o: Outfit, s: number): void {
   const g = t.sheet.getContext('2d')!;
+  const gr = t.rim.getContext('2d')!;
   g.clearRect(0, s * DIRS * CH, t.sheet.width, DIRS * CH);
+  gr.clearRect(0, s * DIRS * CH, t.rim.width, DIRS * CH);
+  const clean = stripNewWings(o);
   for (let r = 0; r < DIRS; r++) {
     for (let i = 0; i < HERO_FRAMES; i++) {
       // hai khung ngã chỉ vẽ một hướng
       if (i < 12 || !r) {
-        g.putImageData(toImage(crisp(mk.frame(o, o.hold[s], r, i))), i * CW, (s * DIRS + r) * CH);
+        const pix = crisp(mk.frame(clean, clean.hold[s], r, i));
+        g.putImageData(toImage(pix), i * CW, (s * DIRS + r) * CH);
+        gr.putImageData(toImage(makeRimPix(pix)), i * CW, (s * DIRS + r) * CH);
       }
     }
   }
   t.xong[s] = true;
 }
 
-/** Gọi đầu mỗi khung hình: đồ, màu hay dáng đổi thì ghép lại tấm hình, không đổi thì thôi.
+function addSheetFrames(tex: any, prefix: string): void {
+  for (let y = 0; y < DIRS * HOLDS; y++) {
+    for (let i = 0; i < HERO_FRAMES; i++) {
+      const f = tex.add(`${prefix}/${Math.floor(y / DIRS)}/${y % DIRS}/${i}`, 0, i * CW, y * CH, CW, CH);
+      f.customPivot = true;
+      f.pivotX = FOOT_X / CW;
+      f.pivotY = FOOT_Y / CH;
+    }
+  }
+}
+
+/** Gọi đầu mỗi khung hình: đồ, màu hay dáng đổi thì ghép lại tấm hình và tấm viền, không đổi thì thôi.
  *  khung: tấm nào ('h' của mình, 'hA'... của người khác). cam: chỉ ghép ô cầm này, để người lạ hiện ra không làm khựng hình. */
 export function syncHero(khung = 'h', cam?: number): void {
   const o = heroOutfit();
   const k = outfitKey(o);
   const T = scene?.textures;
   const ten = 'n' + khung.slice(1);
+  const rimTexKey = 'Yvg_' + ten;
   let t = tam[ten];
   const du = (q: Tam) => (cam === undefined ? q.xong.every(Boolean) : q.xong[cam]);
-  if (!T || (t && k == t.key && du(t) && T.exists(ten))) {
+  if (!T || (t && k == t.key && du(t) && T.exists(ten) && T.exists(rimTexKey))) {
     return;
   }
   const mk = heroMaker();
@@ -90,7 +147,10 @@ export function syncHero(khung = 'h', cam?: number): void {
     const sheet = document.createElement('canvas');
     sheet.width = CW * HERO_FRAMES;
     sheet.height = CH * DIRS * HOLDS;
-    t = tam[ten] = { key: '', sheet, xong: [] };
+    const rim = document.createElement('canvas');
+    rim.width = sheet.width;
+    rim.height = sheet.height;
+    t = tam[ten] = { key: '', sheet, rim, xong: [] };
   }
   if (t.key != k) {
     t.key = k;
@@ -103,16 +163,13 @@ export function syncHero(khung = 'h', cam?: number): void {
   }
   if (T.exists(ten)) {
     T.get(ten).refresh();
-    return;
+  } else {
+    addSheetFrames(T.addCanvas(ten, t.sheet), khung);
   }
-  const c = T.addCanvas(ten, t.sheet);
-  for (let y = 0; y < DIRS * HOLDS; y++) {
-    for (let i = 0; i < HERO_FRAMES; i++) {
-      const f = c.add(`${khung}/${Math.floor(y / DIRS)}/${y % DIRS}/${i}`, 0, i * CW, y * CH, CW, CH);
-      f.customPivot = true;
-      f.pivotX = FOOT_X / CW;
-      f.pivotY = FOOT_Y / CH;
-    }
+  if (T.exists(rimTexKey)) {
+    T.get(rimTexKey).refresh();
+  } else {
+    addSheetFrames(T.addCanvas(rimTexKey, t.rim), `Y/vg_${ten}`);
   }
 }
 
@@ -143,7 +200,8 @@ export function standing(o: Outfit, hold = 0, r = 0): Portrait {
     if (!mk) {
       return NONE;
     }
-    const f = crisp(mk.frame(o, o.hold[hold], r, 0));
+    const clean = stripNewWings(o);
+    const f = crisp(mk.frame(clean, clean.hold[hold], r, 0));
     s = toUrl(cut(f, ...bounds(f)));
     if (shots.size > 120) {
       shots.clear();
@@ -151,6 +209,42 @@ export function standing(o: Outfit, hold = 0, r = 0): Portrait {
     shots.set(k, s);
   }
   return s;
+}
+
+export interface FrameCanvas {
+  body: HTMLCanvasElement;
+  rim: HTMLCanvasElement;
+}
+
+const frameCvs = new Map<string, FrameCanvas>();
+
+/** Khung nhân vật nguyên cỡ 104x108 (chân ở 52, 84) kèm tấm viền sáng để vẽ trực tiếp lên canvas tủ ngoại trang */
+export function heroFrameCanvas(o: Outfit, hold = 0, r = 0, i = 0): FrameCanvas | null {
+  const k = `${outfitKey(o)}|${hold}|${r}|${i}`;
+  const hit = frameCvs.get(k);
+  if (hit) {
+    return hit;
+  }
+  const mk = heroMaker();
+  if (!mk) {
+    return null;
+  }
+  const clean = stripNewWings(o);
+  const pix = crisp(mk.frame(clean, clean.hold[hold], r, i));
+  const rimPix = makeRimPix(pix);
+  const toCv = (p: Pix) => {
+    const c = document.createElement('canvas');
+    c.width = p.w;
+    c.height = p.h;
+    c.getContext('2d')!.putImageData(toImage(p), 0, 0);
+    return c;
+  };
+  const res = { body: toCv(pix), rim: toCv(rimPix) };
+  if (frameCvs.size > 160) {
+    frameCvs.clear();
+  }
+  frameCvs.set(k, res);
+  return res;
 }
 
 /** Ảnh ô vuông từ đầu tới ngang người, cho thẻ nhân vật và ô chọn xuất thân */

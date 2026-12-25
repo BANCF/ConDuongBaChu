@@ -41,6 +41,7 @@ import './styles/tai-khoan.css';
 import './styles/ban-thu.css';
 import './styles/tong-mon.css';
 import './styles/phuc-loi.css';
+import './styles/ngoai-trang.css';
 import './styles/vong-quay.css';
 import './styles/thap.css';
 import './styles/the-nhanh.css';
