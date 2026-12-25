@@ -1,0 +1,55 @@
+# 63. Việc T56: Trang bị Địa, Thiên, Linh cấp
+
+**Trạng thái: đang làm đợt 1 (26/12/2026).** Thầy giao: "các trang bị, vũ khí, vũ kỹ, công pháp đều đang là hoàng cấp luyện khí, bán thêm các thể loại của các cấp đi, càng nhiều càng đặc sắc. Sức mạnh và tiêu hao cũng phải phù hợp với cấp độ."
+
+Ba đợt: (1) trang bị, (2) vũ kỹ và công pháp, (3) kỳ trân cho vòng quay. File này nói đợt 1.
+
+## 1. Số liệu
+
+| Cấp | Hoàng | Huyền | Địa | Thiên | Linh |
+| --- | --- | --- | --- | --- | --- |
+| Hệ số `suc` | 1 | 1,3 | 1,6 | 1,9 | 2,2 |
+| Lực công của vũ khí Cực phẩm | .10 | .13 | .16 | .19 | .22 |
+
+- Mỗi cấp 32 món: 12 vũ khí (mỗi loại hai món), 12 món mặc, 8 pháp bảo. Dữ liệu ở `src/data/trang-bi-dia.ts`, `-thien.ts`, `-linh.ts`. Tên đã dò với truyện, không trùng vật có chủ.
+- Dòng phụ của món từ Địa cấp trở lên nhân `suc[cấp] / suc[Huyền]`. Món Hoàng, Huyền giữ số cũ, bản lưu cũ không đổi.
+- **Đồ thấp cấp hơn cảnh giới:** như cũ, mỗi cấp thấp hơn còn một nửa.
+- **Đồ cao cấp hơn cảnh giới** (mới): cầm được, nhưng chỉ phát huy tới sức của cấp mình cộng thêm 8% mỗi cấp vượt: `suc[cấp của người] / suc[cấp của món] × (1 + 0,08 × số cấp vượt)`. Lên cảnh giới thì món tự mở ra hết sức. Nhờ vậy mua sớm vẫn đáng tiền mà không phá trận đấu.
+- Giá theo quy chuẩn sẵn có ở docs/38: mỗi cấp gấp bốn.
+
+## 2. Nội tại theo khuôn
+
+96 món có 96 nội tại. Mỗi nội tại khai một `khuon` trong dữ liệu, phần đánh và vẽ nằm ở `src/core/noi-tai-cap.ts`, mỗi khuôn một hàm.
+
+| `k` | Lúc chạy làm gì | Tham số |
+| --- | --- | --- |
+| `roi` | `n` vật rơi từ trời xuống quanh mục tiêu, mỗi vật gây `v` công trong bán kính `r` | n, r, h |
+| `xich` | chuyền qua `n` quái gần, mỗi bước xa nhất `r`, mỗi con chịu `v` công | n, r, h |
+| `vung` | vùng dưới đất bán kính `r` tồn tại `l` giây, `n` nhịp chia đều, mỗi nhịp `v` công | n, r, l, h |
+| `song` | `n` vòng sóng lan từ người (lúc `bao` thì từ mục tiêu) tới `r`, mỗi vòng `v` công, mỗi con một lần một vòng | n, r, h |
+| `lao` | `n` vật lao thẳng tới `r`, xòe đều trong góc `goc` độ quanh hướng nhìn (360 là tỏa tròn), trúng con nào `v` công, mỗi con tối đa hai lần một lượt | n, r, goc, h |
+| `bay` | `n` vật tự tìm quái gần, `v` công mỗi vật | n, h |
+| `quay` | `n` vật xoay quanh người ở bán kính `r` trong `l` giây, chạm quái gây `v` công, cùng một con cách nhau 0,5 giây | n, r, l, h |
+| `no` | nổ bán kính `r`, `v` công; `cho` là số giây chờ trước khi nổ tại chỗ cũ | r, cho, h |
+| `hut` | kéo quái thường và tinh anh trong `r` về giữa trong 0,5 giây rồi nổ `v` công; trùm không bị kéo, vẫn chịu nổ | r, h |
+| `khien` | khiên bằng `v` sinh lực trong `l` giây (`addShield`) | l |
+| `giam` | đòn phải chịu giảm `v` trong `l` giây, dùng chung sổ với Kim Giáp Hộ (lấy mức cao hơn) | l |
+| `hoi` | hồi `v` sinh lực chia đều trong `l` giây | l |
+| `linh` | hồi `v` linh lực ngay (`napLinh`) | |
+| `tang` | sát thương tăng `v` trong `l` giây, chồng tới `n` tầng | n, l |
+| `nhanh` | tốc chạy tăng `v` trong `l` giây | l |
+| `an` | dấu trên quái `l` giây, nó nhận thêm `v` sát thương; nhiều dấu thì lấy dấu mạnh nhất, không cộng | l, h |
+| `neu` | sát thương tăng `v` khi đúng điều kiện: `xa` (quá 96), `gan` (dưới 40), `dayMau` (trên 80%), `yeuMau` (dưới 30%), `minhYeu` (mình dưới 40%), `trum` (tinh anh và trùm), `dot` (đang cháy) | neu |
+
+`tt` là thứ kèm theo: `choang` (giây), `cham` (giây), `dot` (giây), `day` (lực đẩy). `he` là hệ, quyết định màu và tiếng. `h` là vật vẽ. Nội tại không để lại ấn và không kích phản ứng (`NT`).
+
+## 3. Cửa hàng
+
+- Đa Bảo Các: trên lưới hàng vũ khí và lưới hàng đồ mặc có một hàng thẻ cấp: Hoàng, Huyền, Địa, Thiên, Linh. Mở ra ở cấp hợp với mình. Cấp nào cũng xem và mua được.
+- Món vượt cảnh giới có dòng: "Vượt cảnh giới: hiện phát huy N%".
+- Quầy quý: thêm một món trấn quầy, cao hơn cảnh giới một cấp, Thượng phẩm, giá gấp rưỡi.
+- Quái, rương, trùm rơi đồ đúng cấp cảnh giới của chúng.
+
+## 4. Hình
+
+Tranh nét cao vẽ theo tờ (h1 tới h6), `cong-cu/hinh/dong_vat.py` đóng vào `vat.webp`, `ve_cap.py` thu thành hình ô đồ điểm ảnh cho atlas. Món chưa có tranh tạm mượn hình Huyền cấp đổi màu.
