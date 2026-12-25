@@ -1,9 +1,11 @@
 """Hình ô đồ cỡ điểm ảnh của bộ Địa, Thiên, Linh cấp (T56, docs/63): thu từ biểu tượng nét cao trong hinh/vat.webp.
 
-Món nào chưa có tranh thì tạm lấy hình món Huyền cấp cùng ô, đổi màu theo hệ. Chạy dong_vat.py trước, rồi dong-goi-atlas.py.
+Món nào chưa có tranh thì tạm lấy hình món Huyền cấp cùng ô, đổi màu theo hệ. Chạy dong_vat.py trước, rồi dong-goi-atlas.py,
+sau cùng chạy thẳng file này để thêm vũ khí vào tấm đồ cầm tay hinh/than/do.png (dùng khi vẽ kiểu cũ).
 """
 
 import colorsys
+import json
 import re
 from pathlib import Path
 
@@ -78,8 +80,40 @@ def sprites(cu):
             im = _nho(vat.crop((j % 16 * 96, j // 16 * 96, j % 16 * 96 + 96, j // 16 * 96 + 96)))
         else:
             thieu.append(ma)
-            im = _doi(cu(MUON[o]), he, (i // 32) * 0.03 + (i % 2) * 0.012)
+            im = _doi(cu(MUON[o]), he, (i // 32) * 0.03 + (i % 32) * 0.004)
         ra.append((k, im, None, im.height / 2))
     if thieu:
         print("chưa có tranh:", len(thieu), ", ".join(thieu))
     return ra
+
+
+def cam_tay():
+    """Nối vũ khí ba cấp vào hàng trên của do.png và ghi chỗ vào than.json; chạy lại thì thay phần đã nối"""
+    than = GOC / "public/assets/hinh/than"
+    j = json.loads((than / "than.json").read_text(encoding="utf-8"))
+    ma = [m for m, o, _ in _mon() if o in ("kiem", "dao", "thuong", "cung", "truong")]
+    for m in ma:
+        j["do"].pop(m, None)
+    cu = Image.open(than / "do.png").convert("RGBA")
+    x = max(v[0] + v[2] for v in j["do"].values() if v[1] == 0)
+    rong = max(v[0] + v[2] for v in j["do"].values())
+    khung = json.loads((GOC / "public/assets/hinh/atlas.json").read_text(encoding="utf-8"))
+    atlas = Image.open(GOC / "public/assets/hinh/atlas.webp").convert("RGBA")
+    tam = Image.new("RGBA", (max(rong, x + 32 * len(ma)), cu.height))
+    tam.paste(cu.crop((0, 0, rong, cu.height)), (0, 0))
+    for m in ma:
+        fx, fy, w, h = khung["i/" + m][:4]
+        o = Image.new("RGBA", (32, 32))
+        o.paste(atlas.crop((fx, fy, fx + w, fy + h)), ((32 - w) // 2, (32 - h) // 2))
+        tam.paste(o, (x, 0))
+        j["do"][m] = [x, 0, 32, 32]
+        x += 32
+    a = np.array(tam)
+    a[a[..., 3] == 0] = 0
+    Image.fromarray(a).save(than / "do.png", optimize=True)
+    (than / "than.json").write_text(json.dumps(j, separators=(",", ":"), ensure_ascii=False), encoding="utf-8", newline="")
+    print("do.png", tam.size, "thêm", len(ma))
+
+
+if __name__ == "__main__":
+    cam_tay()

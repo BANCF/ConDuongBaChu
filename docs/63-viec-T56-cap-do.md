@@ -1,6 +1,6 @@
 # 63. Việc T56: Trang bị Địa, Thiên, Linh cấp
 
-**Trạng thái: đang làm đợt 1 (26/12/2026).** Thầy giao: "các trang bị, vũ khí, vũ kỹ, công pháp đều đang là hoàng cấp luyện khí, bán thêm các thể loại của các cấp đi, càng nhiều càng đặc sắc. Sức mạnh và tiêu hao cũng phải phù hợp với cấp độ."
+**Trạng thái: đợt 1 chờ thầy duyệt (26/12/2026), Antigravity làm, Claude giao và kiểm. Đợt 2, 3 chưa làm.** Thầy giao: "các trang bị, vũ khí, vũ kỹ, công pháp đều đang là hoàng cấp luyện khí, bán thêm các thể loại của các cấp đi, càng nhiều càng đặc sắc. Sức mạnh và tiêu hao cũng phải phù hợp với cấp độ."
 
 Ba đợt: (1) trang bị, (2) vũ kỹ và công pháp, (3) kỳ trân cho vòng quay. File này nói đợt 1.
 
@@ -63,6 +63,9 @@ Tranh nét cao vẽ theo tờ (h1 tới h6), `cong-cu/hinh/dong_vat.py` đóng v
   - `cong-cu/test/luat/quay-quy.test.ts`: quầy quý có `QUAY.mon + 1` món ở các cấp dưới Linh cấp (gồm 1 món trấn quầy cấp trên, giá tính theo `rarePrice`).
   - `cong-cu/test/luat/trang-bi.test.ts`: `capFit(4, 1)` đổi từ `1` sang `(1 / 1,3) * 1,08` theo công thức đồ vượt cảnh giới ở mục 1.
   - `cong-cu/test/hinh/lo-ren.spec.ts`: số ô quầy quý ở Luyện Khí đổi từ 12/11 sang 13/12 do có thêm 1 món trấn quầy cấp trên.
+
+- `cong-cu/test/quy-chuan/trang-bi.test.ts`: trần 25% của chỉ số chính là trần cho Hoàng, Huyền cấp. Từ Địa cấp trần nhân theo `suc[cấp] / suc[Huyền]`, vì theo bảng ở mục 1 món Linh cấp phải hơn món Huyền cấp cùng ô; giữ trần cũ thì cấp cao không còn ý nghĩa.
+- **Claude kiểm thêm:** 96 hình ô đồ không được trùng nhau (đổi sắc theo từng món trong `ve_cap.py`), 30 vũ khí mới có hình cầm trên tay (`than/do.png`).
 
 ## 6. Còn lại
 

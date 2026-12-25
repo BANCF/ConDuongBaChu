@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ATLAS } from '../../../src/assets';
 import { ARTS, ART_STAT_NAME } from '../../../src/data/cong-phap';
+import { CAP } from '../../../src/data/pham-cap';
 import { LINH_THACH } from '../../../src/data/gia';
 import { SKILLS } from '../../../src/data/skills';
 import { NPCS } from '../../../src/data/the-gioi/nguoi';
@@ -23,7 +24,7 @@ import { WEAPONS } from '../../../src/data/weapons';
 const gear = Object.entries(GEAR);
 
 describe('dữ liệu trang bị', () => {
-  it('mỗi món có hình trong atlas, nội tại có thật, hệ có thật, chỉ số chính dưới 25%, có mã bộ hình để mặc sau này', () => {
+  it('mỗi món có hình trong atlas, nội tại có thật, hệ có thật, chỉ số chính dưới 25% (Địa cấp trở lên nhân theo sức của cấp, T56), có mã bộ hình để mặc sau này', () => {
     const stats = new Set(Object.keys(ART_STAT_NAME).filter((s) => s != 'el'));
     for (const a of AFFIX) expect(stats.has(a.s), a.s).toBe(true);
     for (const [k, d] of gear) {
@@ -32,7 +33,7 @@ describe('dữ liệu trang bị', () => {
       expect(ELEMENTS_ALL).toContain(d.el);
       expect(stats.has(d.main[0]), k).toBe(true);
       expect(d.main[1]).toBeGreaterThan(0);
-      expect(d.main[1]).toBeLessThanOrEqual(0.25);
+      expect(d.main[1], k).toBeLessThanOrEqual((0.25 * Math.max(CAP[d.cap].suc, CAP[1].suc)) / CAP[1].suc + 1e-9);
       expect(d.look, k).toMatch(/^[a-z0-9_]+$/);
       expect(!!d.nhom, k).toBe(d.k == 'phapBao');
       expect(!!d.w, k).toBe(d.k == 'vuKhi');
