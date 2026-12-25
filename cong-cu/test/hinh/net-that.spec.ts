@@ -85,7 +85,7 @@ test('qua khu: mở màn thì nền đã nét, có vân mặt đất, không n�
     while ((T.game.travel?.loading || !T.scene.textures.exists('g_un_truc')) && performance.now() < het) {
       await new Promise((r) => setTimeout(r, 30));
     }
-    const rong = T.scene.textures.get('g_un_truc').getSourceImage().width;
+    const rong = T.scene.textures.get('g_un_truc').source[0].width;
     await new Promise((r) => setTimeout(r, 1500));
     return { rong, nap, che: !!T.game.travel?.loading };
   });
