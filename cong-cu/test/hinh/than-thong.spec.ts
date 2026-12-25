@@ -91,13 +91,15 @@ test.describe('thần thông và vũ kỹ mới', () => {
 
   for (const w of ['kiem', 'dao', 'thuong', 'quyen', 'cung', 'truong'])
     test(`vũ kỹ mới của ${w} vẽ được`, async ({ page }, info) => {
+      test.setTimeout(120_000 * SLOW);
       const errors = await openWorld(page);
       await field(page);
       const list = (await T(
         page,
         `Object.keys(T.SKILLS).filter((k) => T.SKILLS[k].g !== undefined && !T.SKILLS[k].mon && (k.startsWith('${w}_') || ('${w}' == 'kiem' && k.startsWith('chung_'))))`,
       )) as string[];
-      expect(list.length).toBe(w == 'kiem' ? 8 : 4);
+      // T56 đợt 2: thêm bốn quyển mỗi loại vũ khí và ba quyển chung
+      expect(list.length).toBe(w == 'kiem' ? 15 : 8);
       for (const k of list) {
         await stage(page, w);
         await page.evaluate((id) => {
@@ -153,6 +155,8 @@ test.describe('thần thông và vũ kỹ mới', () => {
       T.addCoin(9000);
       T.openBook('tk');
     });
+    // kệ chia theo cấp (T56 đợt 2): mở thẻ Huyền trước
+    await page.locator('[data-do="cap"][data-arg="1"]').click();
     await page.locator('.s-ke [data-tip="cp:cuu_han"]').click();
     await expect(page.locator('.s-day .son')).toHaveText('Cần tới Trúc Cơ');
     await playFor(page, 300);
