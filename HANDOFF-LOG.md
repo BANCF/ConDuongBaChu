@@ -17,6 +17,14 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-25, T46 (trang bị Huyền cấp), Claude, Chờ duyệt
+- Đã làm: 32 món Huyền cấp cho Kim Đan, Nguyên Anh (12 vũ khí, 12 món mặc, 8 pháp bảo) và 21 nội tại mới, cái nào chạy cũng có hiệu ứng riêng. Mặc vào thì hình nhân vật đổi theo. Chi tiết, số đo ở `docs/51`, tên ở `docs/09`.
+- Luật mới: đồ rơi theo cảnh giới của con quái (từ Kim Đan rơi Huyền cấp); cửa hàng, quà, đổi công theo cảnh giới người chơi; năm món Huyền cấp luyện ra một món Huyền cấp phẩm trên; lên Kim Đan thì quầy quý của Đa Bảo Các tự thay hàng. Giá theo bảng `GIA_CAP` có sẵn, không thêm số mới.
+- File chính: `src/data/trang-bi-huyen.ts`, `src/core/noi-tai-huyen.ts`, `noi-tai-bao.ts`, `noi-tai-chung.ts`, `src/core/trang-bi.ts`, `src/core/roi.ts`; hình tự vẽ bằng `cong-cu/hinh/ve_binh.py`, `ve_huyen.py`, `do_huyen.py`. Bản lưu không đổi số.
+- Bài kiểm mới: `luat/huyen-cap`, `can-bang/huyen-cap`, `hinh/huyen-cap`. Sửa `luat/ngoai-hinh`: số pháp bảo cất trong tay áo, không đeo trên người, từ bốn thành tám vì thêm bốn món như vậy.
+- Kiểm: `kiem-tra` 910/910 xanh. `can-bang` 55 xanh, một bài `thien-kiep` quá giờ lúc máy kín, chạy riêng cả file thì 6/6 xanh. Bài hình trọn bộ 249 xanh, 3 đỏ (`nguoi-moi` hai cỡ laptop thấp, `tu-luyen` kéo sách) vì lúc đó máy đang đóng gói hình; chạy riêng lại hai nhóm đó thì 26/26 xanh. `ban-do` chạy một mình 4/4 xanh. Đã mở ảnh xem: trang Nhân vật, Đa Bảo Các, 21 nội tại.
+- Đề xuất, chờ thầy: có muốn kiểu **bộ đồ** (mặc đủ nhiều món cùng dáng thì có thưởng) không; bộ Địa cấp cho Hóa Thần để làm cùng khu mới.
+
 ## 2026-12-25, T45 (cân sáu vũ khí), Claude, Chờ duyệt
 - Đã làm: người né vụng cầm món nào cũng qua linh thú với sức gần bằng nhau. Kiếm, đao, thương chịu đòn nhẹ hơn; quyền, cung, trượng nặng hơn; tinh ấn của cung không nhân dồn nữa. Người chơi thấy mức chịu đòn ở ô chọn vũ khí của thợ rèn, bảng thuộc tính và trang Nhân vật. Chi tiết và số đo ở `docs/50`, bảng số ở `docs/05`.
 - Số đã đổi (cũ, mới): hộ thể kiếm 1 → 0,74, đao 1 → 0,77, thương 1 → 0,70, quyền 1 → 1,16, cung 1 → 1,08, trượng 1 → 1,12; khiên phát kình của quyền 2,5% → 1,4% sinh lực; tinh ấn mỗi dấu +6% nhân dồn (tối đa 42%) → dấu đầu +6%, dấu chồng +1% (tối đa 11%); sân luyện công đợt 3, 4, 5 khỏe gấp 1,1, 1,2, 1,3; Băng Tinh Thủ Vệ sinh lực 7 → 8, công 1,6 → 1,7; Kiếm Hồn cổ sinh lực 9,5 → 11,5, công 1,5 → 1,75; bóng trong Vấn Tâm Tháp theo vũ khí 0,94, 0,94, 0,84, 1,4, 1,05, 1,5 → 1,1, 1, 0,95, 1,2, 0,97, 1,34; trần 35% một đòn trùm nay kẹp cả phần nặng thêm của quyền, cung, trượng; bóng thường trong tháp tới tầng 30 cũng kẹp 35%.

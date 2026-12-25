@@ -232,7 +232,7 @@ export function dropLoot(x: number, y: number, cls: FoeClass, realm: number, mul
   const boss = cls == 'trum';
   const n = cls == 'trum' ? between(GEAR_DROP.trum) : rand() < GEAR_DROP[cls] * mul ? 1 : 0;
   for (let i = 0; i < n; i++) {
-    dropGear(...at(), rollGear(boss ? GRADE_RATE_BOSS : GRADE_RATE));
+    dropGear(...at(), rollGear(boss ? GRADE_RATE_BOSS : GRADE_RATE, realm));
   }
   const cot = YEU_COT_DROP[cls];
   if (cot >= 1 || rand() < cot * mul) {
@@ -251,12 +251,12 @@ export function dropLoot(x: number, y: number, cls: FoeClass, realm: number, mul
   }
 }
 
-/** Rương bí cảnh: linh thạch, một hai món trang bị, tinh thạch */
-export function chestLoot(x: number, y: number) {
+/** Rương bí cảnh: linh thạch, một hai món trang bị, tinh thạch. realm là cảnh giới của trùm giữ rương */
+export function chestLoot(x: number, y: number, realm = prog.realm) {
   dropCoin(x + rand(-20, 20), y + 14, between(COIN_CHEST));
   const n = between(GEAR_DROP.ruong);
   for (let i = 0; i < n; i++) {
-    dropGear(x + rand(-34, 34), y + rand(6, 22), rollGear(GRADE_RATE_BOSS));
+    dropGear(x + rand(-34, 34), y + rand(6, 22), rollGear(GRADE_RATE_BOSS, realm));
   }
   dropMat(x + rand(-30, 30), y + 18, rollStoneEl());
 }

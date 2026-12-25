@@ -12,6 +12,7 @@ import os
 import numpy as np
 from PIL import Image
 
+import ve_binh
 import ve_do
 from chung import AX, AY, CH, CW, DX, DY, G, H, L, bare, cell48, cell64, cells, hue
 from dung_yen import cham_mat, dung
@@ -264,7 +265,9 @@ def mask(body, im, src, r, k, n, cx):
 
 
 def icon32(n):
-    """Hình vũ khí trong ô 32x32 gốc, kể cả bản đổi màu của ve_do.py"""
+    """Hình vũ khí trong ô 32x32 gốc, kể cả bản đổi màu của ve_do.py và bản tự vẽ của ve_binh.py"""
+    if n in ve_binh.BINH:
+        return ve_binh.hinh(n)
     where = {"sword": "sword.png", "dao": "dao.png", "spear": "spear.png", "bow": "arms/bow.png", "staff": "arms/staff.png"}
     alt = {a: (s_, f) for a, s_, f in ve_do.ALT}
     base, f = alt.get(n, (n, None))
@@ -277,7 +280,7 @@ def icon32(n):
     return o
 
 
-ICONS = [b + s_ for b in ("sword", "dao", "spear", "bow", "staff") for s_ in ("", "2", "3")]
+ICONS = [b + s_ for b in ("sword", "dao", "spear", "bow", "staff") for s_ in ("", "2", "3")] + list(ve_binh.BINH)
 
 
 def xuat():
@@ -306,13 +309,14 @@ def xuat():
             "tay": {k: draws(b, "kiem" if k == "kiem0" else k, m) for k, m in mp.items()},
             "dau": dau[b],
         }
+    from do_huyen import SPR as SPR_HUYEN
     from do_mac import SPR
 
     import ve_lung
 
     # hàng trên là vũ khí và món nhỏ, hàng dưới là món đeo lưng (T42), kèm số dòng từ mép trên tới điểm vai
     nho = {k: im for k, im in ve_lung.SPR.items() if k not in ve_lung.NEO}
-    spr = [(k, icon32(k)) for k in ICONS] + list(SPR.items()) + list(nho.items())
+    spr = [(k, icon32(k)) for k in ICONS] + list(SPR.items()) + list(SPR_HUYEN.items()) + list(nho.items())
     lung = [(k, ve_lung.SPR[k]) for k in ve_lung.NEO]
     W = max(sum(im.width for _, im in l) for l in (spr, lung))
     sh = Image.new("RGBA", (W, 32 + max(im.height for _, im in lung)))

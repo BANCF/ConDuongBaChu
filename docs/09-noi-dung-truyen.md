@@ -171,6 +171,8 @@ Ngoại trang ở Vân Cẩm Các từ việc T42, đều Tự đặt, chỉ đ�
 - Vết chân: Cánh Đào, Vết Tuyết, Mực Loang, Lá Trúc, Đốm Lửa.
 - Danh hiệu: Tân Tu Chăm Chỉ, Một Tháng Không Nghỉ, Khách Đông Chí, Khách Du Xuân, Khách Giữa Hạ, Khách Cầu Ô Thước, Khách Trăng Rằm, Kẻ Đuổi Thú Vương, Người Hứng Sao.
 
+**Trang bị Huyền cấp** (T46, [51](51-viec-T46-trang-bi-huyen-cap.md)), Tự đặt, đã dò cả truyện không trùng: 32 tên món và 21 tên nội tại ghi đủ ở docs/51.
+
 **Vấn Tâm Tháp** (T43, [48](48-viec-T43-van-tam-thap.md)), Tự đặt: tòa tháp bảy mái trong thành của mỗi đại lục, bước vào là gặp bóng của những thứ mình từng đánh. Truyện có Thí Luyện Tháp của Lạc Nam (khoảng chương 945) cũng là tháp ảo cảnh, nhưng đó là pháp bảo riêng của nhân vật chính, về sau rất xa nên game không dùng tên đó và không nhận là một.
 
 - Bảy ải lấy theo thất tình trong sách cổ: Hỉ, Nộ, Ai, Cụ, Ái, Ố, Dục, thêm Tĩnh. Kẻ giữ mốc: Tâm Ảnh (bóng của chính người chơi) và mười hai chúa vùng đã có.

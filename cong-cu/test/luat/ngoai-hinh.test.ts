@@ -163,9 +163,10 @@ describe('ghép hình', () => {
 });
 
 describe('đồ mặc hiện lên người', () => {
-  const hidden = ['thap', 'nhan', 'dang', 'linh'];
+  // tháp, mắt, đèn, chuông; bản Huyền cấp là lầu ngọc, mắt vàng, bàn cờ, đàn (T46)
+  const hidden = ['thap', 'nhan', 'dang', 'linh', 'cac', 'nhan_vang', 'ky_ban', 'cam'];
 
-  it('món nào mặc được cũng có hình khi mặc, trừ bốn pháp bảo không đeo trên người', () => {
+  it('món nào mặc được cũng có hình khi mặc, trừ tám pháp bảo không đeo trên người', () => {
     for (const [id, d] of Object.entries(GEAR)) {
       if (d.k == 'vuKhi' ? d.w == 'quyen' : !hidden.includes(d.look)) {
         expect(WEAR[d.look], id).toBeTruthy();

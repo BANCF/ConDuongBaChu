@@ -20,7 +20,7 @@ import {
 import type { ElementId, WeaponId } from '../types';
 import { emit } from './events';
 import { rand } from './math';
-import { capFit, gradeColor, phamOf } from './pham-cap';
+import { capFit, capForRealm, gradeColor, phamOf } from './pham-cap';
 import { prog, type GearItem } from './progress';
 import { refreshHeroStats } from './rules';
 import { build, game } from './state';
@@ -130,11 +130,18 @@ export function rollAffix(b: string, g: number, n: number = PHAM[phamOf(g)].line
 
 export const makeGear = (b: string, g: number): GearItem => ({ b, g: GEAR[b].cap * 4 + phamOf(g), r: 0, af: rollAffix(b, g) });
 
-/** Món gốc được rơi: bỏ món thợ rèn tặng, vũ khí thì chỉ loại nhân vật đang có */
-export const dropPool = () => Object.keys(GEAR).filter((b) => !GEAR[b].dau && (!GEAR[b].w || build.wp.includes(GEAR[b].w!)));
+/** Cấp cao nhất đang có món. Cảnh giới cao hơn nữa thì tạm nhận đồ cấp này (T46) */
+const TOP_CAP = Math.max(...Object.values(GEAR).map((d) => d.cap));
+/** Cấp của trang bị rơi ra, bày bán ở bậc cảnh giới này */
+export const gearCapAt = (realm: number) => Math.min(TOP_CAP, capForRealm(realm));
 
-export function rollGear(rate: readonly number[]): GearItem {
-  const pool = dropPool();
+/** Món gốc được rơi ở một cấp: bỏ món thợ rèn tặng, vũ khí thì chỉ loại nhân vật đang có */
+export const dropPool = (cap = gearCapAt(prog.realm)) =>
+  Object.keys(GEAR).filter((b) => !GEAR[b].dau && GEAR[b].cap == cap && (!GEAR[b].w || build.wp.includes(GEAR[b].w!)));
+
+/** realm: cảnh giới của con quái hay của rương */
+export function rollGear(rate: readonly number[], realm = prog.realm): GearItem {
+  const pool = dropPool(gearCapAt(realm));
   let k = rand();
   const ph = rate.findIndex((r) => (k -= r) < 0);
   return makeGear(pool[Math.floor(rand(pool.length)) % pool.length], ph < 0 ? rate.length - 1 : ph);

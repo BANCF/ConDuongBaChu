@@ -45,6 +45,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T43 | Vấn Tâm Tháp: leo từng tầng, chọn phúc, mốc và quà theo tuần (Claude tự đề ra 25/12/2026, sau khi thầy bảo tham khảo Bát Hoang Lục) | T41 | [48](48-viec-T43-van-tam-thap.md) | Chờ duyệt |
 | T44 | Đỡ người mới: thẻ mặc nhanh, lời Hệ Thống sau khi gục, quen đòn, quen sét, chỉ đường không bỏ dở, gợi ý đạo hiệu (Claude tự đề ra 25/12/2026, sau khi cho máy chơi thử như người mới) | T43 | [49](49-viec-T44-do-nguoi-moi.md) | Chờ duyệt |
 | T45 | Cân sáu vũ khí: bớt sức dồn của cung, thêm hộ thể cho kiếm, đao, thương, giữ nguyên tổng độ khó (Claude tự đề ra 25/12/2026, từ số đo của T44) | T44 | [50](50-viec-T45-can-vu-khi.md) | Chờ duyệt |
+| T46 | Trang bị Huyền cấp cho Kim Đan, Nguyên Anh: 32 món, 21 nội tại, hình mặc trên người (Claude tự đề ra 25/12/2026) | T45 | [51](51-viec-T46-trang-bi-huyen-cap.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |

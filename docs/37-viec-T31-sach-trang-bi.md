@@ -31,7 +31,7 @@ Một thang dùng chung cho vũ khí, trang bị, công pháp, vũ kỹ: **Hoàn
 | Thượng phẩm | Lam | 80% | 2 | Mở | 10% | 22% |
 | Cực phẩm | Tím | 100% | 3 | Mở | 2% | 6% |
 
-Đồ hay công pháp thấp hơn cảnh giới một cấp thì còn nửa tác dụng (theo docs/00). Đợt này chỉ có đồ Hoàng cấp, vì game mới mở tới Luyện Khí.
+Đồ hay công pháp thấp hơn cảnh giới một cấp thì còn nửa tác dụng (theo docs/00). Đợt này chỉ có đồ Hoàng cấp, vì game mới mở tới Luyện Khí. Đồ Huyền cấp có từ [T46](51-viec-T46-trang-bi-huyen-cap.md).
 
 ## 3. Trang bị
 

@@ -119,27 +119,54 @@ export const WEAR: Record<string, WearDef> = {
     do: 'vai',
     cho: 'vai',
   },
+  // áo Huyền cấp (T46): gấm chàm viền vàng; giáp vảy đen vai vàng
+  ao_van: { mau: { ao: ['#1b2566', '#31489e', '#5a7ed0', '#a8c4f4'], phu: VANG, dai: ['#1f6a6c', '#56b8b0', '#d2fff0'] } },
+  ao_lan: {
+    mau: {
+      ao: ['#10162a', '#22345e', '#3f5f9c', '#86aee8'],
+      phu: VANG,
+      dai: ['#7c1f2a', '#d8403a', '#ffa08a'],
+    },
+    do: 'vai_lan',
+    cho: 'vai',
+  },
   // mũ
   non_la: { do: 'non', cho: 'dau', y: 9 },
   quan_dong: { do: 'quan', cho: 'dau', y: 10 },
+  quan_vu: { do: 'quan_vu', cho: 'dau', y: 10 },
+  non_sa: { do: 'non_sa', cho: 'dau', y: 14 },
   // giày
   giay_tuyet: { mau: { giay: ['#4a2a24', '#8a4a34', '#d08a5c', '#ffd9a8'] } },
   giay_phong: { mau: { giay: ['#1c2f58', '#315a9c', '#5f94d6', '#b9dcff'] } },
+  giay_van: { mau: { giay: ['#3a3466', '#7468b8', '#b4a8ec', '#f0ecff'] } },
+  giay_lan: { mau: { giay: ['#5c1418', '#b02a28', '#f0683c', '#ffd070'] } },
   // hộ oản
   oan_thiet: { vong: ['#8a1f2c', '#e0564a'] },
   oan_ho: { vong: ['#1f4f8c', '#5fb0f0'] },
+  oan_long: { vong: ['#1f6a5c', '#6fe0c0'] },
+  oan_tinh: { vong: ['#3a2a8c', '#9a8cff'] },
   // đai
   dai_thu: { mau: { dai: ['#5a3420', '#a5662c', '#e6b554'] } },
   dai_ho: { mau: { dai: ['#5b7c94', '#a9cbd8', '#f2fbff'] } },
+  dai_ngoc: { mau: { dai: ['#2c7a5c', '#8fe0b8', '#f6f0d8'] } },
+  dai_giao: { mau: { dai: ['#123c44', '#2f8c8c', '#ffd070'] } },
   // ngọc bội, pháp bảo đeo người
   ngoc_tinh: { do: 'ngoc_tinh', cho: 'hong' },
   ngoc_han: { do: 'ngoc_han', cho: 'hong' },
   tui: { do: 'tui', cho: 'hong' },
   mat_na: { do: 'mat_na', cho: 'mat' },
+  ngoc_loan: { do: 'ngoc_loan', cho: 'hong' },
+  ngoc_huyet: { do: 'ngoc_huyet', cho: 'hong' },
+  ho_lo_tim: { do: 'ho_lo_tim', cho: 'hong' },
+  kinh: { do: 'kinh', cho: 'hong' },
+  nhu_y: { do: 'nhu_y', cho: 'hong' },
+  mat_vo: { do: 'mat_vo', cho: 'mat' },
   // quyền sáo nhuộm bàn tay
   quyen_thep: { mau: { tay: ['#6b4a24', '#b98a44', '#f0cf86'] } },
   quyen_son: { mau: { tay: ['#4a5060', '#8d95a8', '#dfe5ee'] } },
   quyen_diem: { mau: { tay: ['#1d4f78', '#3f97c4', '#a8e6f4'] } },
+  quyen_kim: { mau: { tay: ['#8a4a14', '#e8a834', '#fff0a0'] } },
+  quyen_loi: { mau: { tay: ['#4a2580', '#9a6cf2', '#e6d4ff'] } },
 };
 
 /** Hình cầm mặc định của từng loại vũ khí khi món đang cầm không có hình riêng (đánh thử ở lò rèn) */

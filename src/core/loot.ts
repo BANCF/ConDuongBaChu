@@ -66,7 +66,7 @@ export function onFoeKilled(e: Foe) {
   if (!counts(e)) {
     return;
   }
-  onKillPassive();
+  onKillPassive(e);
   firePowers('ha', { e, x: e.x, y: e.y });
   countForStock();
   xoaQuen(quenKey(e));

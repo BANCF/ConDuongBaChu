@@ -7,6 +7,7 @@ import { emit } from '../core/events';
 import { fixNow, now } from '../core/gio';
 import { knRun, knZoneOf, luotAt } from '../core/ky-ngo-lich';
 import { ownNt, wearNt } from '../core/ngoai-trang';
+import { onCastPassive, onCrit, onDodgePassive, onHurtPassive, onKillPassive, onUltPassive, passiveDmg } from '../core/noi-tai';
 import { giveQua } from '../core/phuc-loi';
 import { hurtHero, killFoe } from '../core/damage';
 import { spawnFoe } from '../core/foes';
@@ -153,6 +154,16 @@ export function expose() {
     addYeuCot,
     addTinhThach,
     dropGear,
+    /** gọi nội tại trang bị đúng lúc nó chạy (T46) */
+    noiTai: {
+      bao: onCrit,
+      ha: onKillPassive,
+      biDanh: onHurtPassive,
+      luot: onDodgePassive,
+      chieu: onCastPassive,
+      hop: onUltPassive,
+      satThuong: passiveDmg,
+    },
     addGear,
     makeGear,
     equipGear,

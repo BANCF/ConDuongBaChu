@@ -1,6 +1,7 @@
 // Trang bị (T31, docs/37): ô mặc, món gốc, dòng phụ, nội tại, tỉ lệ rơi, bảng giá lò rèn. Chỉ dữ liệu.
 import type { ArtStat } from './cong-phap';
 import type { ElementId, WeaponId } from '../types';
+import { GEAR_HUYEN, PASSIVES_HUYEN } from './trang-bi-huyen';
 
 export type GearSlot = 'wp' | 'wp2' | 'mu' | 'ao' | 'giay' | 'gang' | 'dai' | 'ngoc' | 'phapBao';
 export type GearKind = 'vuKhi' | 'mu' | 'ao' | 'giay' | 'gang' | 'dai' | 'ngoc' | 'phapBao';
@@ -42,7 +43,7 @@ export const PHAP_BAO_NHOM = {
 } as const;
 
 /** Nội tại: lúc nào chạy, số liệu, giây nghỉ. Câu mô tả có {v} là phần trăm đã tính cả tương hợp. */
-export type PassiveWhen = 'bao' | 'ha' | 'biDanh' | 'luot' | 'hop' | 'satThuong';
+export type PassiveWhen = 'bao' | 'ha' | 'biDanh' | 'luot' | 'chieu' | 'hop' | 'satThuong';
 export interface PassiveDef {
   n: string;
   when: PassiveWhen;
@@ -78,6 +79,7 @@ export const PASSIVES: Record<string, PassiveDef> = {
     d: 'Đánh quái còn trên 70% sinh lực thì sát thương tăng {v}.',
   },
   truy_menh: { n: 'Truy Mệnh', when: 'satThuong', v: 0.12, cd: 0, d: 'Đánh quái còn dưới 30% sinh lực thì sát thương tăng {v}.' },
+  ...PASSIVES_HUYEN,
 };
 export type PassiveId = keyof typeof PASSIVES & string;
 
@@ -537,6 +539,7 @@ export const GEAR: Record<string, GearDef> = {
     look: 'linh',
     d: 'Rung một tiếng, hồn yêu thú đứng lại nghe.',
   },
+  ...GEAR_HUYEN,
 };
 
 /** Dòng phụ: giá trị ở Cực phẩm, trọng số chọn; không trùng chỉ số chính của món */

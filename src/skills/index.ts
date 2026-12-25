@@ -12,7 +12,7 @@ import { ELEMENTS } from '../data/elements';
 import { SKILLS } from '../data/skills';
 import { MASTERY_TIERS, SKILL_XP_RANGE } from '../data/cong-phap';
 import { prog } from '../core/progress';
-import { onUltPassive } from '../core/noi-tai';
+import { onCastPassive, onUltPassive } from '../core/noi-tai';
 import { gainSkillXp, needsBook, skillCdMul, skillMpMul, skillNeedTier, skillOpen } from '../core/vu-ky';
 import { beastNeed, isBeastSkill, isBeastUlt } from '../core/yeu-than';
 import { ULT_FLASH } from '../data/vfx';
@@ -141,6 +141,7 @@ export function castSlot(i: number) {
   if (p.link) {
     floatText(p.x, p.y - 44, 'liên hoàn ' + p.link, '#ffe6a0', 1);
   }
+  onCastPassive();
   if (k.endsWith('_h')) {
     onUltPassive();
   }

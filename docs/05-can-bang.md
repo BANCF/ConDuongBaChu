@@ -11,6 +11,7 @@
 | Cả bộ chiêu, 6 vũ khí, một mục tiêu | lệch không quá 35% |
 | Bot đứng đánh, không né, 36 trận | thắng từ 60% đến 98% |
 | Sáu vũ khí, người né vụng đánh bốn linh thú, 216 tới 648 trận (T45) | tỉ lệ thắng của món tốt nhất và món kém nhất cách nhau không quá 30 điểm; sức của từng món lệch không quá 30% so với trung bình; tính chung thắng 10 tới 45% |
+| Nội tại Huyền cấp lúc cày đồng ở Kim Đan (T46, [51](51-viec-T46-trang-bi-huyen-cap.md)) | mỗi cái thêm 3 tới 15% sát thương, trừ bốn cái không thêm sát thương |
 
 Sức là phần máu trùm lấy được trên mỗi thanh máu mình mất, tính trung bình bốn con. Người né vụng là máy biết đứng ngoài chờ nổ xong nhưng chỉ để ý được sáu phần mười vùng đỏ. Mỗi món đánh 36 trận một vòng; lệch quá 20 điểm thì đánh thêm, nhiều nhất ba vòng, vì 36 trận thì riêng may rủi đã lệch được chừng đó.
 Khung riêng của từng việc (linh thú, bí cảnh, thiên kiếp, tháp, quen đòn) ghi ở gói việc của nó và ở đầu từng file trong `cong-cu/test/can-bang/`.

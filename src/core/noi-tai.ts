@@ -7,6 +7,7 @@ import { BODY_Y } from './constants';
 import { addShield, healHero, hitFoe } from './damage';
 import { addSparks } from './effects';
 import { dist } from './math';
+import { NOI_TAI_HUYEN, damHuyen } from './noi-tai-huyen';
 import { game } from './state';
 import { activeGear, gearDef, passiveAwake, passivePower } from './trang-bi';
 
@@ -41,7 +42,8 @@ export function activePassives(): Map<PassiveId, number> {
   return out;
 }
 
-function run(when: PassiveWhen, f: (id: PassiveId, v: number) => void) {
+/** Nội tại của bộ Huyền cấp tự lo phần đánh và vẽ (T46); f là phần của các nội tại còn lại. e là con quái vừa trúng hay vừa ngã. */
+function run(when: PassiveWhen, f: (id: PassiveId, v: number) => void, e?: Foe) {
   if (!game || game.mode != 'world') {
     return;
   }
@@ -54,7 +56,13 @@ function run(when: PassiveWhen, f: (id: PassiveId, v: number) => void) {
     if (d.cd) {
       s.ready[id] = game.t + d.cd;
     }
-    f(id, v);
+    const rieng = NOI_TAI_HUYEN[id as keyof typeof NOI_TAI_HUYEN];
+    if (!rieng) {
+      f(id, v);
+    } else if (rieng(v, e) === false) {
+      // không có mục tiêu thì lần này không tính giây nghỉ
+      s.ready[id] = -1;
+    }
   }
 }
 
@@ -75,45 +83,53 @@ export function onCrit(e: Foe) {
   }
   s.busy = true;
   try {
-    run('bao', (id, v) => {
-      if (id == 'suong_ngan') {
-        for (const q of game.foes) {
-          if (!q.dead && dist(q, e) < 46 + q.r) {
-            q.slow = Math.max(q.slow, 1.8);
+    run(
+      'bao',
+      (id, v) => {
+        if (id == 'suong_ngan') {
+          for (const q of game.foes) {
+            if (!q.dead && dist(q, e) < 46 + q.r) {
+              q.slow = Math.max(q.slow, 1.8);
+              hitFoe(q, v, null, { noReact: 1 });
+            }
+          }
+          burstFx(e.x, e.y - BODY_Y, 26, 'bang');
+        } else if (id == 'dan_loi') {
+          const q = nearest(e, 150);
+          if (q) {
+            boltFx(e, q, '#cfa8ff');
             hitFoe(q, v, null, { noReact: 1 });
           }
+        } else if (id == 'liet_hoa') {
+          e.burn = Math.max(e.burn, 4);
+          burstFx(e.x, e.y - BODY_Y, 18, 'hoa');
+          hitFoe(e, v, null, { noReact: 1 });
         }
-        burstFx(e.x, e.y - BODY_Y, 26, 'bang');
-      } else if (id == 'dan_loi') {
-        const q = nearest(e, 150);
-        if (q) {
-          boltFx(e, q, '#cfa8ff');
-          hitFoe(q, v, null, { noReact: 1 });
-        }
-      } else if (id == 'liet_hoa') {
-        e.burn = Math.max(e.burn, 4);
-        burstFx(e.x, e.y - BODY_Y, 18, 'hoa');
-        hitFoe(e, v, null, { noReact: 1 });
-      }
-    });
+      },
+      e,
+    );
   } finally {
     s.busy = false;
   }
 }
 
-export function onKillPassive() {
+export function onKillPassive(e?: Foe) {
   const s = state();
   const p = game.p;
-  run('ha', (id, v) => {
-    if (id == 'hap_huyet') {
-      healHero(p.max * v);
-    } else if (id == 'tu_khi') {
-      p.mp = Math.min(100, p.mp + 100 * v);
-    } else if (id == 'sat_y') {
-      s.satY = s.satYT > game.t ? Math.min(3, s.satY + 1) : 1;
-      s.satYT = game.t + 5;
-    }
-  });
+  run(
+    'ha',
+    (id, v) => {
+      if (id == 'hap_huyet') {
+        healHero(p.max * v);
+      } else if (id == 'tu_khi') {
+        p.mp = Math.min(100, p.mp + 100 * v);
+      } else if (id == 'sat_y') {
+        s.satY = s.satYT > game.t ? Math.min(3, s.satY + 1) : 1;
+        s.satYT = game.t + 5;
+      }
+    },
+    e,
+  );
 }
 
 export function onHurtPassive() {
@@ -143,6 +159,11 @@ export function onDodgePassive() {
       s.anhT = game.t + 2;
     }
   });
+}
+
+/** Tung một chiêu bất kỳ, kể cả chiêu hợp (T46) */
+export function onCastPassive() {
+  run('chieu', () => {});
 }
 
 export function onUltPassive() {
@@ -187,5 +208,5 @@ export function passiveDmg(e: Foe): number {
   if (s.anhT > game.t) {
     k += on.get('tan_anh') ?? 0;
   }
-  return k;
+  return k + damHuyen(e, on);
 }

@@ -7,14 +7,15 @@ import type { RegionId } from '../types';
 import { emit } from './events';
 import { chuLinhThach, muaTrangBi } from './gia';
 import { rand } from './math';
-import { gradeColor } from './pham-cap';
+import { capOf, gradeColor } from './pham-cap';
 import { addLenh, lenhName, prog, type GearItem } from './progress';
 import { pushNews } from './tin';
-import { addGear, gearDef, makeGear } from './trang-bi';
+import { addGear, gearCapAt, gearDef, makeGear } from './trang-bi';
 import { landRegion, world } from './world';
 
-/** Món gốc bán được: mọi món trừ vũ khí thợ rèn tặng */
-const goods = (weapon: boolean) => Object.keys(GEAR).filter((b) => !GEAR[b].dau && (GEAR[b].k == 'vuKhi') == weapon);
+/** Món gốc bán được: đúng cấp hợp với người mua (T46), trừ vũ khí thợ rèn tặng */
+const goods = (weapon: boolean) =>
+  Object.keys(GEAR).filter((b) => !GEAR[b].dau && GEAR[b].cap == gearCapAt(prog.realm) && (GEAR[b].k == 'vuKhi') == weapon);
 
 /** Hàng Hạ phẩm luôn có, không dòng phụ */
 export const plainStock = (weapon: boolean): GearItem[] => goods(weapon).map((b) => ({ b, g: GEAR[b].cap * 4, r: 0, af: [] }));
@@ -45,9 +46,10 @@ export function countForStock() {
   }
 }
 
-/** Quầy quý hiện tại. Đủ số yêu thú thì tự đổi hàng khi người chơi ghé xem. */
+/** Quầy quý hiện tại. Đủ số yêu thú, hoặc vừa lên cảnh giới dùng đồ cấp trên, thì tự đổi hàng khi người chơi ghé xem. */
 export function rareStock(): GearItem[] {
-  if (prog.quay.left <= 0) {
+  const cu = prog.quay.hang.length > 0 && prog.quay.hang.every((i) => capOf(i.g) < gearCapAt(prog.realm));
+  if (prog.quay.left <= 0 || cu) {
     restock();
   }
   return prog.quay.hang;

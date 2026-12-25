@@ -101,7 +101,7 @@ export function refineUp(idx: number[]): GearItem | null {
   }
   const list = idx.map((k) => prog.gear.bag[k]);
   const d = gearDef(list[0]);
-  const pool = dropPool().filter((b) => GEAR[b].k == d.k && GEAR[b].w == d.w && GEAR[b].cap == d.cap);
+  const pool = dropPool(d.cap).filter((b) => GEAR[b].k == d.k && GEAR[b].w == d.w);
   const pick = GEAR[list[0].b].dau || !pool.length ? pool[Math.floor(rand(pool.length)) % (pool.length || 1)] : list[0].b;
   const made = makeGear(pick ?? list[0].b, phamOf(list[0].g) + 1);
   made.r = Math.max(...list.map((i) => i.r));

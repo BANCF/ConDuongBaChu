@@ -16,6 +16,7 @@ import { tinhThuc } from './thap';
 import { onFoeKilled } from './loot';
 import { noteDodge, noteFeat, noteHurt } from './nhiem-vu';
 import { onCrit, onHurtPassive, passiveDmg } from './noi-tai';
+import { chiuHuyen } from './noi-tai-huyen';
 import { inSafeZone, notifyFoeDied, promoteChaserOnHit, respawnAtVillage } from './packs';
 import { heldWeapon } from './rules';
 import { masteryHitMul, skillDmgMul } from './vu-ky';
@@ -431,7 +432,7 @@ function canBeHurt(): boolean {
 export function hurtHero(d: number) {
   if (canBeHurt()) {
     const p = game.p;
-    takeHit(((d * d) / (d + p.df * formMul('df') * (p.steel > 0 ? 1.8 : 1))) * HO_THE[heldWeapon()]);
+    takeHit(((d * d) / (d + p.df * formMul('df') * (p.steel > 0 ? 1.8 : 1))) * HO_THE[heldWeapon()] * chiuHuyen());
   }
 }
 

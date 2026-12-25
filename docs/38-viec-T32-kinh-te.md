@@ -127,6 +127,7 @@ Thầy giao: vũ khí mới chỉ có rèn, chưa có chỗ mua; Đa Bảo Các 
 | Đan dược | Sáu loại, xem dưới | 15 tới 120 |
 | Nguyên liệu | Yêu cốt, tinh thạch, món luyện mạch | Như mục 5 |
 
+- **Bán đúng cấp của người mua** (T46): từ Kim Đan thì ba quầy đầu bày đồ Huyền cấp, giá gấp bốn.
 - **Cực phẩm không bán**, để phần này cho trùm, rương và tinh luyện.
 - **Đổi hàng quý** sau mỗi 80 yêu thú hạ được, không theo giờ thật. Đổi khi ghé xem, nên không có hàng nào biến mất trước mắt. Dòng phụ gieo lúc nhập hàng, xem được trước khi trả tiền. Nhập hàng lúc đang đứng ở thành lớn (T35) thì nửa số món là Thượng phẩm.
 - **Ô vũ khí phụ mở từ Luyện Khí Hậu kỳ.** Trước T34 nhân vật mới không có cách nào lấy món thứ hai. Mua, nhặt hay rèn được món khác loại với món đang cầm thì lắp vào ô phụ, đổi bằng phím Q. Chưa tới Hậu kỳ thì món đó hiện mờ trên quầy, vẫn mua để dành được.

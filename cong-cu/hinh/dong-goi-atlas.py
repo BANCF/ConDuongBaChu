@@ -45,6 +45,7 @@ import ve_mo_rong
 import ve_buoc_hai
 import ve_hao
 import ve_hiem_dia
+import ve_huyen
 import ve_le
 import ve_phuc
 import ve_thap
@@ -447,6 +448,9 @@ for n, im, ax, ay in rong.sprites(EL):
     add(n, im, ax, ay)
 # sách, trúc giản, áo, mũ, đai và vũ khí đổi màu tự vẽ (T31)
 for n, im, ax, ay in ve_do.sprites(lambda k: F["i/" + k][0].crop(F["i/" + k][0].getbbox())):
+    add(n, im, ax, ay)
+# trang bị Huyền cấp (T46)
+for n, im, ax, ay in ve_huyen.sprites(L):
     add(n, im, ax, ay)
 # ---- xếp atlas
 items = []

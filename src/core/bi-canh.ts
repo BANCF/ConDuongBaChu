@@ -167,8 +167,8 @@ function openChest(r: SecretRun) {
   if (art) {
     dropScroll(p.x + 30, p.y + 10, art);
   }
-  // linh thạch, trang bị, tinh thạch (T31)
-  chestLoot(p.x, p.y);
+  // linh thạch, trang bị, tinh thạch (T31). Huyết Nguyệt Lâm không có trùm thì tính theo cảnh giới vào cửa
+  chestLoot(p.x, p.y, def.boss?.realm ?? def.band[0]);
   noteMonSecret();
   noteDay('bi');
   const used = def.timeSec - r.t;
