@@ -22,7 +22,8 @@ import {
 } from '../../../src/core/progress';
 import { heroStats } from '../../../src/core/rules';
 import { game } from '../../../src/core/state';
-import { atLinhTuyen, canMeditate, isMeditating, startThien, stopThien } from '../../../src/core/thien';
+import { atLinhTuyen } from '../../../src/core/linh-khi';
+import { canMeditate, isMeditating, startThien, stopThien } from '../../../src/core/thien';
 import { enterZone } from '../../../src/core/packs';
 import { world } from '../../../src/core/world';
 import { keys } from '../../../src/core/input';
@@ -42,32 +43,32 @@ afterEach(() => {
 describe('T02: cảnh giới và chỉ số', () => {
   it('hệ số chỉ số đủ 32 mốc theo công thức, Luyện Khí Sơ kỳ bằng 1', () => {
     expect(realmFactor(1, 1)).toBe(1);
-    expect(realmFactor(1, 4)).toBeCloseTo(1.54, 5);
-    expect(realmFactor(2, 1)).toBeCloseTo(2.2, 5);
+    expect(realmFactor(1, 4)).toBeCloseTo(1.75, 5);
+    expect(realmFactor(2, 1)).toBeCloseTo(2.6, 5);
     for (let r = 1; r <= 8; r++)
-      for (let s = 1; s <= 4; s++) expect(realmFactor(r, s)).toBeCloseTo(2.2 ** (r - 1) * (1 + 0.18 * (s - 1)), 9);
+      for (let s = 1; s <= 4; s++) expect(realmFactor(r, s)).toBeCloseTo(2.6 ** (r - 1) * (1 + 0.25 * (s - 1)), 9);
     expect(kyIndex(1, 1)).toBe(0);
     expect(kyIndex(8, 4)).toBe(31);
   });
 
-  it('kiểm tay: Luyện Khí Viên mãn 308 sinh lực, 30,8 công; Trúc Cơ Sơ kỳ 440 và 44 (chưa tính đại đạo)', () => {
+  it('kiểm tay: Luyện Khí Viên mãn 350 sinh lực, 35 công; Trúc Cơ Sơ kỳ 520 và 52 (chưa tính đại đạo)', () => {
     open({ path: ['linh'], org: 'tien' });
     setProgress({ ...defaultProgress(), stage: 4 });
     const a = heroStats();
     // Linh tu: sinh lực x0,9, công x1,18
-    expect(a.max / 0.9).toBeCloseTo(308, 5);
-    expect(a.atk / 1.18).toBeCloseTo(30.8, 5);
+    expect(a.max / 0.9).toBeCloseTo(350, 5);
+    expect(a.atk / 1.18).toBeCloseTo(35, 5);
     setProgress({ ...defaultProgress(), realm: 2 });
     const b = heroStats();
-    expect(b.max / 0.9).toBeCloseTo(440, 5);
-    expect(b.atk / 1.18).toBeCloseTo(44, 5);
+    expect(b.max / 0.9).toBeCloseTo(520, 5);
+    expect(b.atk / 1.18).toBeCloseTo(52, 5);
   });
 
   it('quái trong bãi mạnh theo cảnh giới của bãi, cọc gỗ thì không', () => {
     open({});
     const a = spawnFoe('da', 300, 300, undefined, [1, 1]);
     const b = spawnFoe('da', 300, 300, undefined, [1, 4]);
-    expect(b.max / a.max).toBeCloseTo(1.54, 1);
+    expect(b.max / a.max).toBeCloseTo(1.75, 1);
     expect(b.realm).toBe(1);
     expect(b.stage).toBe(4);
     const c = spawnFoe('coc', 300, 300, undefined, [3, 1]);
@@ -199,7 +200,7 @@ describe('T02: ba mạch', () => {
 });
 
 describe('T02: ngồi thiền', () => {
-  it('ngồi được khi không có quái để ý; đứt khi đi hoặc bị đánh; linh khí thành tu vi trong 20 giây', () => {
+  it('ngồi được khi không có quái để ý; đứt khi đi hoặc bị đánh; linh khí đầy đan điền thành tu vi trong 40 giây (T55)', () => {
     // Tuyết Nguyên: ngoài vùng an toàn nên quái đánh được, không có linh tuyền
     open({}, 'world');
     enterZone('bt_nguyen', null);
@@ -207,7 +208,7 @@ describe('T02: ngồi thiền', () => {
     addLinhKhi(150);
     expect(canMeditate()).toBe(true);
     expect(startThien()).toBe(true);
-    run(10);
+    run(20);
     expect(prog.linhKhi).toBeCloseTo(75, 0);
     expect(prog.exp).toBeCloseTo(75, 0);
     keys.KeyD = 1;
@@ -238,7 +239,7 @@ describe('T02: ngồi thiền', () => {
     expect(atLinhTuyen()).toBe(true);
     addLinhKhi(150);
     startThien();
-    run(5);
+    run(10);
     expect(prog.linhKhi).toBeCloseTo(75, 0);
     stopThien();
   });

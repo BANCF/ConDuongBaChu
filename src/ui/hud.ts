@@ -1,5 +1,6 @@
 // Thanh máu, linh lực, khí ấn và hàng nút chiêu.
 import { SEAL_MAX, sealCount } from '../combat/seals';
+import { khiLine } from '../core/linh-khi';
 import { danDienCap, expNeed, prog } from '../core/progress';
 import { secretBossHp, secretStatus } from '../core/bi-canh';
 import { thapBossHp, thapStatus } from '../core/thap';
@@ -164,6 +165,13 @@ export function drawHud() {
   }
   setText($('#hp u'), Math.min(Math.round(p.max), Math.ceil(p.hp)) + ' / ' + Math.round(p.max));
   setText($('#mp u'), Math.floor(p.mp) + ' / ' + p.mpMax);
+  if (game.mode == 'world') {
+    const nhan = `Linh lực. ${khiLine()}`;
+    const mp = $('#mp') as HTMLElement;
+    if (mp.dataset.nhan != nhan) {
+      mp.dataset.nhan = nhan;
+    }
+  }
   const ks = castSlots();
   for (const q of padButtons) {
     let t = 0;

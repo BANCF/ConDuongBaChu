@@ -127,7 +127,7 @@ export const BANG_THIEN_QUESTS: Quest[] = [
       { t: 'collect', item: 'han_tinh', n: 6 },
       { t: 'kill', la: 'truc', n: 8 },
     ],
-    thuong: { exp: 340, coin: 150, dan: { bao_linh: 1 } },
+    thuong: { exp: 400, coin: 150, dan: { bao_linh: 1 } },
     thoai: {
       giao: [
         ['tieuve', 'Đứng lại. Tuyết Nguyên thuộc phạm vi tuần tra của Băng Huyền Đế Quốc. Nói tên và việc.'],
@@ -173,7 +173,7 @@ export const BANG_THIEN_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 460, coin: 180, dan: { thach_phu: 1 } },
+    thuong: { exp: 620, coin: 180, dan: { thach_phu: 1 } },
     thoai: {
       giao: [
         ['bachtocam', 'Tiếng gầm trong Băng Phách Động? Ta có nghe. Không phải tiếng dọa, {goi} ạ. Đó là tiếng đau.'],

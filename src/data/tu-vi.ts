@@ -49,8 +49,8 @@ export const DAN_DIEN_SHARE = 0.25;
 export const THIEN_FULL_SEC = 40;
 /** Thiền trong vòng linh tuyền thì nhanh gấp */
 export const LINH_TUYEN_MUL = 2;
-/** Đất linh khí mỏng (Hiểm Địa Tứ Lục): yêu thú cho thêm tu vi; thiền, hồi linh lực ngoài lúc đánh còn một nửa */
-export const MONG = { exp: 1.15, khi: 0.5 } as const;
+/** Đất linh khí mỏng (Hiểm Địa Tứ Lục): yêu thú cho thêm tu vi, bù cho linh khí cạn (data/linh-khi.ts) */
+export const MONG = { exp: 1.15 } as const;
 /** Quái đang để ý trong khoảng này thì không ngồi được */
 export const THIEN_FOE_R = 160;
 /** Vừa bị đánh trong bấy nhiêu giây thì không ngồi được */

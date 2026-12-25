@@ -33,7 +33,7 @@ Người chơi là một tu sĩ riêng sống cùng thời với Lạc Nam và g
 
 ## Sức mạnh nhân vật
 
-Lên một đại cảnh giới thì mạnh gấp 2,2 lần; lên một kỳ thì cộng thêm 18% chỉ số gốc của cảnh đó.
+Lên một đại cảnh giới thì mạnh gấp 2,6 lần; lên một kỳ thì cộng thêm 25% chỉ số gốc của cảnh đó. Thầy cho nâng ngày 25/12/2026 (T55), trước đó là 2,2 lần và 18%.
 
 ### Thang cảnh giới
 
@@ -61,28 +61,31 @@ Bậc 1–12 chia Sơ kỳ, Trung kỳ, Hậu kỳ, Viên mãn. Bậc 13–15 ch
 
 ### Chỉ số gốc trước khi tính đại đạo và xuất thân
 
-| Cảnh giới | Sinh lực, Sơ kỳ → Viên mãn | Công | Thủ |
-| --- | --- | --- | --- |
-| Luyện Khí | 200 → 308 | 20 → 31 | 10 → 15 |
-| Trúc Cơ | 440 → 678 | 44 → 68 | 22 → 34 |
-| Kim Đan | 968 → 1.491 | 97 → 149 | 48 → 75 |
-| Nguyên Anh | 2.130 → 3.280 | 213 → 328 | 106 → 164 |
-| Hóa Thần | 4.685 → 7.215 | 469 → 722 | 234 → 361 |
-| Luyện Hư | 10.307 → 15.873 | 1.031 → 1.587 | 515 → 794 |
-| Hợp Thể | 22.676 → 34.921 | 2.268 → 3.492 | 1.134 → 1.746 |
-| Độ Kiếp | 49.887 → 76.826 | 4.989 → 7.683 | 2.494 → 3.841 |
+| Cảnh giới | Sinh lực, Sơ kỳ → Viên mãn | Công | Thủ | Linh lực |
+| --- | --- | --- | --- | --- |
+| Luyện Khí | 200 → 350 | 20 → 35 | 10 → 18 | 100 → 145 |
+| Trúc Cơ | 520 → 910 | 52 → 91 | 26 → 46 | 180 → 225 |
+| Kim Đan | 1.352 → 2.366 | 135 → 237 | 68 → 118 | 260 → 305 |
+| Nguyên Anh | 3.515 → 6.152 | 352 → 615 | 176 → 308 | 340 → 385 |
+| Hóa Thần | 9.140 → 15.994 | 914 → 1.599 | 457 → 800 | 420 → 465 |
+| Luyện Hư | 23.763 → 41.585 | 2.376 → 4.158 | 1.188 → 2.079 | 500 → 545 |
+| Hợp Thể | 61.783 → 108.121 | 6.178 → 10.812 | 3.089 → 5.406 | 580 → 625 |
+| Độ Kiếp | 160.636 → 281.113 | 16.064 → 28.111 | 8.032 → 14.056 | 660 → 705 |
+
+Linh lực là linh khí trong người, dùng để ra chiêu. Quái và trùm có thêm bảng sức riêng theo kỳ, xem [62](62-viec-T55-canh-gioi.md).
 
 ### Công thức sát thương
 
 ```
 sát thương = Công × hệ số chiêu × Công / (Công + Thủ đối phương) × áp chế
 chí mạng: 10%, gây gấp 1,5
-áp chế khi đánh kẻ cao hơn n đại cảnh:
-  gây ra    × max(0,2 ; 1 − 0,35n)
-  nhận vào  × (1 + 0,35n)
+áp chế khi đánh kẻ cao hơn 1, 2, 3, 4 kỳ (T55):
+  gây ra    × 0,77 ; 0,6 ; 0,47 ; 0,37
+  nhận vào  × 1,4 ; 1,75 ; 2,15 ; 2,6
+đánh kẻ thấp hơn thì ngược lại, bảng đủ ở docs/62
 ```
 
-Áp chế giữ đúng cảm giác của truyện. Trong mô phỏng với chỉ số gốc, Luyện Khí Viên mãn hạ được quái thường Nhị Giai trong khoảng 11 giây, nhưng gặp tinh anh Nhị Giai thì chỉ thắng 1%.
+Áp chế giữ đúng cảm giác của truyện. Trong mô phỏng, Luyện Khí Trung kỳ đứng đánh ba con Hậu kỳ cùng lúc thì mất hơn nửa máu, năm con thì phần lớn là gục; Luyện Khí Viên mãn gặp một con Trúc Cơ Hậu kỳ thì gục cả 12 lượt.
 
 ### Tu vi cần để lên kỳ
 

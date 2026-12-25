@@ -8,10 +8,12 @@ import { defaultProgress, setProgress } from '../../../src/core/progress';
 import { game } from '../../../src/core/state';
 import { world } from '../../../src/core/world';
 import type { Build } from '../../../src/types';
+import { samDo, type MucDo } from '../bo-do';
 import { open, run } from '../san';
 const MOVE = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyJ', 'KeyH', 'Digit1', 'Digit2', 'Digit3', 'Digit4'];
 function trial(b: Partial<Build>, stage: number, seedN: number) {
   setProgress({ ...defaultProgress(), stage, lenh: { tuyet: 1 } });
+  samDo((process.env.MUC ?? 'chuanBi') as MucDo, b.wp![0])();
   open({ reg: 'tuyet', ...b }, 'world', seedN);
   enterZone('bc_kiem_trung', 'ra');
   const r = secretRun()!;

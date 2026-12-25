@@ -99,7 +99,7 @@ export const U_NGUYEN_QUESTS: Quest[] = [
     giao: 'vantukinh',
     sau: ['un3'],
     goals: [{ t: 'kill', la: 'truc', n: 8 }],
-    thuong: { exp: 340, coin: 150, dan: { bao_linh: 1 } },
+    thuong: { exp: 400, coin: 150, dan: { bao_linh: 1 } },
     thoai: {
       giao: [
         ['vantukinh', 'Đừng động! Con bọ kia đang lột xác... À, nó bay rồi. {Goi} vừa nói gì nhỉ?'],
@@ -139,7 +139,7 @@ export const U_NGUYEN_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 460, coin: 180, dan: { thach_phu: 1 } },
+    thuong: { exp: 620, coin: 180, dan: { thach_phu: 1 } },
     thoai: {
       giao: [
         ['lucthanh', 'Chạy trốn cái đầm? Hèn gì mấy đêm nay đèn ngoài rìa trại cứ tự tắt rồi biến mất!'],

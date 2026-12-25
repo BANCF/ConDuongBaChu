@@ -25,8 +25,8 @@ export const UY_AP: Record<number, [number, number]> = {
  */
 export const SUC_QUAI: Record<'thuong' | 'tinhAnh' | 'trum', [number, number, number][]> = {
   thuong: [
-    [1.25, 1.3, 1],
-    [1.9, 2.1, 0.75],
+    [1, 0.9, 1.1],
+    [1.6, 1.7, 0.82],
     [2.1, 2.2, 0.68],
     [2.3, 2.25, 0.64],
     [2.4, 2.3, 0.6],
@@ -42,7 +42,7 @@ export const SUC_QUAI: Record<'thuong' | 'tinhAnh' | 'trum', [number, number, nu
     [1.1, 1.25, 1],
     [1.1, 1.25, 1],
     [1.1, 1.3, 1],
-    [1.15, 1.55, 0.72],
+    [1.2, 1.62, 0.72],
     [1.25, 1.55, 0.72],
   ],
 };

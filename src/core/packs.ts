@@ -15,6 +15,7 @@ import { spawnFoe } from './foes';
 import { TAU, clamp, dist, rand } from './math';
 import { inSpan, initPickups, isActive, isDone, potionCap, questOf } from './nhiem-vu';
 import { build, game } from './state';
+import { khiBaoKhu } from './linh-khi';
 import { kiepDeny, kiepRunning } from './thien-kiep';
 import { stepTran } from './truyen-tong';
 import { GATE_SAFE_R, inSafeZone, keepOutOfSanctuaries, nearAnyGate } from './vung-lanh';
@@ -438,7 +439,7 @@ export function enterZone(zoneId: ZoneId, atGateId: string | null, subtitle = ''
   initPickups();
   game.zoneBanner = {
     name: dest.name,
-    sub: subtitle,
+    sub: subtitle || khiBaoKhu(dest),
     t: ZONE_BANNER_T,
   };
   emit('zone');

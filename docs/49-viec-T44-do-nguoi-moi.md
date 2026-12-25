@@ -1,6 +1,6 @@
 # T44: Đỡ người mới
 
-**Trạng thái: chờ thầy duyệt** (làm ngày 25/12/2026).
+**Trạng thái: chờ thầy duyệt** (làm ngày 25/12/2026). **Quen đòn và quen sét đã bỏ ở T54** ([61](61-viec-T54-thua-la-thua.md)) theo lời thầy "thua là thua"; các mục nói về hai thứ đó bên dưới chỉ còn để tra lại.
 
 Người chơi của game là người đọc truyện, nhiều người không quen đánh nhau trong game. Tôi cho một "người chơi mới" bằng máy chơi từ màn tạo nhân vật: đọc lời thoại, đi theo nhiệm vụ, đánh, nhặt, ngồi thiền. Lượt đầu ở Băng Thiên, tới phút 14 nó gặp Hàn Uyên Bạch Hổ rồi gục đi gục lại hơn 75 phút. Suốt lúc đó game không nói vì sao thua, cũng không nói trong túi đang có đồ tốt hơn. Việc này sửa chỗ đó.
 

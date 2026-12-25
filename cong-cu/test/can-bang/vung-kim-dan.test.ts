@@ -32,7 +32,7 @@ describe('Hiểm Địa Tứ Lục (T35 bước 3)', () => {
     }
   }, 240000);
 
-  it('chúa vùng trụ được 20 giây tới 2 phút rưỡi trước người cùng cảnh giới, đứng yên 25 giây thì gục', () => {
+  it('chúa vùng trụ được 20 giây tới 2 phút 40 giây trước người cùng cảnh giới, đứng yên 25 giây thì gục', () => {
     const rows = KHU.flatMap(([id, st]) =>
       (['kiem', 'truong'] as const).map((w) => {
         const r = fight(REG, id, 3, st, w, 170, true);
@@ -43,7 +43,7 @@ describe('Hiểm Địa Tứ Lục (T35 bước 3)', () => {
     console.table(rows);
     for (const r of rows) {
       expect(r.giay, JSON.stringify(r)).toBeGreaterThan(20);
-      expect(r.giay, JSON.stringify(r)).toBeLessThan(150);
+      expect(r.giay, JSON.stringify(r)).toBeLessThan(160);
       expect(r.dungYen25s, `đứng yên trước chúa vùng thì phải gục ${JSON.stringify(r)}`).toBeGreaterThan(1);
     }
   }, 240000);

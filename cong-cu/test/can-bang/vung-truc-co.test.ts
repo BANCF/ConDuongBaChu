@@ -39,7 +39,7 @@ describe('khu Trúc Cơ (T35)', () => {
     const rows: Record<string, unknown>[] = [];
     for (const c of CONTINENTS)
       for (const w of ['kiem', 'truong'] as const) {
-        const r = fight(c.region, c.far[1], 2, 3, w, 150, true);
+        const r = fight(c.region, c.far[1], 2, 3, w, 170, true, false, true);
         const s = fight(c.region, c.far[1], 2, 3, w, 25, true, true);
         rows.push({ dai: c.region, w, giay: +r.t.toFixed(0), matMau: +r.total.toFixed(1), dungYen25s: +s.total.toFixed(1) });
       }

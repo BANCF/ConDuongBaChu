@@ -5,7 +5,6 @@ import { TAU, clamp } from './math';
 import { build } from './state';
 import { QUEST_PLACES } from '../data/nhiem-vu';
 import { REGIONS } from '../data/regions';
-import { MONG } from '../data/tu-vi';
 import { LANDS, SECRET_ZONES, ZONES, type Land } from '../data/the-gioi/dai-luc';
 import { PAD_X, PAD_Y, UNIT, toPxX, toPxY, worldPxH, worldPxW } from '../render/view';
 
@@ -153,9 +152,6 @@ export const zonesOfLand = (c: Land): ZoneId[] => [
 export const currentRegion = (): RegionId => (world.zone ? world.zone.region : build.reg);
 /** Đại lục dùng cho Bí cảnh lệnh, kệ sách, Vấn Kiếp Đài: ở Hiểm Địa Tứ Lục không có mấy thứ đó nên tính theo quê */
 export const landRegion = (): RegionId => (REGIONS[currentRegion()].hoang ? build.reg : currentRegion());
-
-/** Linh khí nơi đang đứng: đất mỏng thì thiền và hồi linh lực chậm lại */
-export const khiMul = (): number => (world.zone?.mong ? MONG.khi : 1);
 
 export const mapObstacles = () => world.props.filter((q) => q.r && !q.broken);
 
