@@ -1363,27 +1363,59 @@ h3 {
   text-shadow:
     0 0 4px #000,
     0 1px 2px #000;
+  opacity: 1;
+  transition:
+    opacity 0.26s ease-out,
+    transform 0.26s ease-out;
+}
+#boss.hien {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+#boss.an {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-8px);
 }
 #boss .bar {
   height: 16px;
   margin: 4px 3px;
+  position: relative;
+}
+#boss .bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform: scaleX(var(--trail, 0));
+  background: linear-gradient(#ffffff, #ffe8be);
+  opacity: 0.9;
+  pointer-events: none;
 }
 #boss i {
-  background: #e2a53a;
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(#ffbe82, #e25324 34%, #a81612 84%, #c92d1c);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 232, 0.55);
 }
 #boss .boss-tick {
   display: none;
   position: absolute;
+  z-index: 2;
   top: 0;
   bottom: 0;
   width: 2px;
   transform: translateX(-1px);
-  background: #fff4dc;
+  background: linear-gradient(#fffbe8, #ffd685);
   box-shadow: 0 0 0 1px rgba(20, 15, 30, 0.9);
   pointer-events: none;
 }
 #boss.phased .boss-tick {
   display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  #boss {
+    transition: none;
+  }
 }
 #pad {
   right: max(16px, env(safe-area-inset-right, 0px));

@@ -23,8 +23,8 @@ const LINEAR = 0;
 const heSo = new Map<string, number>();
 const cachCua = (key: string): CachLam => (key[0] === 'n' ? CACH_NGUOI : CACH_HINH);
 
-/** Cây, đá, nhà, quái: hình to nên làm trơn mạnh hơn; mặt người và biểu tượng nhỏ thì giữ nét chấm */
-const CANH_VAT = /^(p|m|bc|y|s)\//;
+/** Hình to thì làm trơn mạnh hơn: trùm nhất, rồi quái và yêu thân, rồi cây, đá, nhà; mặt người và biểu tượng nhỏ giữ nét chấm */
+const mucTron = (n: string): number => (n.startsWith('b/') ? 1 : /^[my]\//.test(n) ? 0.8 : /^(p|bc|s)\//.test(n) ? 0.66 : 0);
 /** Lọc trơn cho tấm vốn đã mềm (bóng, vòng xoay): khỏi làm nét, chỉ cần đừng để ô vuông lộ ra */
 const chiLocTron = (key: string) => key === 'bong' || key.startsWith('Ynt_fs_');
 
@@ -36,7 +36,7 @@ function chepO(T: any, key: string): { o: OHinh[]; ten: string[] } {
     if (n !== '__BASE') {
       const f = t.frames[n];
       ten.push(n);
-      o.push([f.cutX, f.cutY, f.cutWidth, f.cutHeight, key === 'a' && CANH_VAT.test(n) ? 0.66 : 0]);
+      o.push([f.cutX, f.cutY, f.cutWidth, f.cutHeight, key === 'a' ? mucTron(n) : 0]);
     }
   }
   return { o, ten };

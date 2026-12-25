@@ -12,6 +12,7 @@ import { getZone, world } from '../core/world';
 import { NPCS } from '../data/the-gioi/nguoi';
 import { getNpcLivePosition } from './dan-lang';
 import { beastTall } from './hero-pose';
+import { drawFoeBarsAndMarks, drawQuestMarkerHiRes } from './quai-thanh';
 import { biaNames } from './thap';
 import { UNIT, cam, dpr, toPxX, toPxY, zoom } from './view';
 import { placeLabel, type LabelBox } from './xep-ten';
@@ -146,10 +147,13 @@ function reserveBanner() {
   }
 }
 
-export function drawText() {
+export function drawText(dt = 1 / 60, rt = game.t) {
   textCtx.clearRect(0, 0, textCanvas.width, textCanvas.height);
   textCtx.textAlign = 'center';
   textCtx.lineJoin = 'round';
+  if (game.mode !== 'menu') {
+    drawFoeBarsAndMarks(textCtx, textCanvas.width, textCanvas.height, dt, rt);
+  }
   if (game.mode === 'world' && world.zone) {
     taken = [];
     textCtx.lineWidth = 4 * dpr;
@@ -192,19 +196,12 @@ export function drawText() {
         drawName('Biển chỉ đường', pr.x, pr.y - 26, { color: '#f3ead8', alpha: 0.9 });
       }
     }
-    // Dấu chấm than trên đầu người đang có việc cho mình
-    textCtx.font = `800 ${Math.round(24 * dpr)}px "Be Vietnam Pro",system-ui,sans-serif`;
+    // Dấu chấm than / chấm hỏi nét cao trên đầu người đang có việc cho mình (nảy nhẹ, quầng vàng)
     for (const m of game.markers ?? []) {
       if (m.kind !== 'quest') {
         continue;
       }
-      const x = (toPxX(m.x) - cam.sx) * zoom;
-      const y = (toPxY(m.y - 38) - cam.sy) * zoom;
-      textCtx.globalAlpha = 1;
-      const c = m.chu ?? '!';
-      textCtx.strokeText(c, x, y);
-      textCtx.fillStyle = c == '?' ? '#ffd84a' : '#7dff8a';
-      textCtx.fillText(c, x, y);
+      drawQuestMarkerHiRes(textCtx, m.x, m.y, m.chu ?? '!', rt);
     }
     // Đạo hiệu của mình: đứng sát ai thì nhường chỗ cho tên người đó
     if (heroName && !game.over) {
@@ -295,14 +292,23 @@ function drawFoeNames() {
   const named = new Set<string>();
   const ghi = new Set<Foe>();
   for (const e of foes) {
+    const extraMarkH = (e.sk && e.sk.n > 0 ? 7 : 0) + (e.mark ? 10 : 0);
     if (e.loai === 'bach_ho' && (e.pillarStun ?? 0) > 0) {
-      drawName('Choáng', e.x, e.y - headHeight(e) - 10, { color: '#ffe07a', size: 18, weight: 800, alpha: 0.98, lift: 1 });
+      drawName('Choáng', e.x, e.y - headHeight(e) - 18 - extraMarkH, {
+        color: '#ffe07a',
+        size: 18,
+        weight: 800,
+        alpha: 0.98,
+        lift: 1,
+      });
       continue;
     }
-    if (e.k === 'boss') {
-      continue;
-    }
+    const isBoss = e.k === 'boss';
     const isElite = rank(e) === 0;
+    if (isBoss) {
+      // Trùm thế giới đã có biển tên #boss lớn trên đỉnh màn hình, chỉ giữ thanh máu mảnh phía trên đỉnh đầu để không che mặt trùm
+      continue;
+    }
     if ((!isElite && e.hp >= e.max && !e.aggro) || dist(game.p, e) > (isElite ? 220 : 140)) {
       continue;
     }
@@ -313,7 +319,8 @@ function drawFoeNames() {
     named.add(name);
     ghi.add(e);
     const tag = foeTag(e);
-    drawName(game.mode === 'world' ? `${name} · ${tag.realm}` : name, e.x, e.y - headHeight(e) - 8, {
+    const barGap = e.hp < e.max || isElite ? 14 : 8;
+    drawName(game.mode === 'world' ? `${name} · ${tag.realm}` : name, e.x, e.y - headHeight(e) - barGap - extraMarkH, {
       color: tag.color,
       size: isElite ? 14 : 13,
       weight: isElite ? 800 : 600,

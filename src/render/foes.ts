@@ -1,33 +1,55 @@
-// Vẽ quái, boss và dấu trạng thái trên đầu.
+// Vẽ quái, boss và gọi chuyển động, hiện ra, khí thế, trạng thái (T70).
 import type { Foe, SpriteOptions } from '../types';
 import { reducedMotion } from '../core/env';
 import { foeSpriteInfo } from '../core/foes';
-import { game } from '../core/state';
-import { currentRegion } from '../core/world';
+import { build, game } from '../core/state';
+import { currentRegion, world } from '../core/world';
 import { ELEMENTS } from '../data/elements';
-import { net } from './net';
-import { veKhiTheQuaiNet } from './net/nhip';
-import { drawMirror } from './thap';
 import { REGIONS } from '../data/regions';
-import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from './view';
+import {
+  capNhatVaTinhQuai,
+  kieuHienRaCua,
+  luuKhungQuai,
+  taoBienDoiRong,
+  veBongMoLao,
+  veHienRaQuai,
+  veKhiTheQuai,
+  veTrangThaiQuai,
+} from './quai-dong';
+import { drawMirror } from './thap';
+import { DEPTH_TOP, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from './view';
+import { textCtx } from './text';
 
-export function drawFoe(e: Foe) {
+// Đối tượng tái sử dụng mỗi khung để không tạo rác trong vòng lặp 30+ quái
+const BD = taoBienDoiRong();
+const SH_OPT: SpriteOptions = { d: 20, a: 0.42, sx: 1, sy: 1 };
+const BODY_OPT: SpriteOptions = { lit: 1, diem: 1 };
+
+export function drawFoe(e: Foe, dt = 1 / 60, rt = game.t) {
   const T = game.t;
   const st = e.stun > 0 || e.frozen > 0;
   // cá voi đang lao thì quay mặt theo hướng lao, còn lại quái nhìn về phía người
   const L = e.pha && e.pha !== 'ruot' && e.loai === 'cot_kinh' ? Math.cos(e.a ?? 0) < 0 : game.p.x < e.x;
   if (e.k == 'coc') {
-    drawSprite('sh', e.x, e.y, {
-      d: 20,
-      a: 0.4,
-      s: 0.6,
-    });
-    const w = e.flash > 0 ? Math.sin(T * 70) * 1 : 0;
-    drawSprite('p/vdummy', e.x + w, e.y, {
-      lit: 1,
-      fill: e.flash > 0.05 ? '#ffffff' : undefined,
-    });
-    drawFoeMarks(e, 46);
+    SH_OPT.a = 0.4;
+    SH_OPT.sx = 0.6;
+    SH_OPT.sy = 0.6;
+    drawSprite('sh', e.x, e.y, SH_OPT);
+    const w = e.flash > 0 && !reducedMotion ? Math.sin(T * 70) * 1.6 : 0;
+    BODY_OPT.fx = false;
+    BODY_OPT.sx = e.flash > 0 && !reducedMotion ? 1.07 : 1;
+    BODY_OPT.sy = e.flash > 0 && !reducedMotion ? 0.94 : 1;
+    BODY_OPT.r = w * 0.04;
+    BODY_OPT.z = 0;
+    BODY_OPT.a = 1;
+    BODY_OPT.lit = 1;
+    BODY_OPT.t = undefined;
+    BODY_OPT.scr = 0;
+    BODY_OPT.fill = e.flash > 0.05 ? '#ffffff' : undefined;
+    drawSprite('p/vdummy', e.x + w, e.y, BODY_OPT);
+    if (!textCtx) {
+      drawFoeMarks(e, 46);
+    }
     return;
   }
   if ((e.hideT ?? 0) > 0) {
@@ -43,15 +65,19 @@ export function drawFoe(e: Foe) {
   const info = foeSpriteInfo(e);
   // Thú Vương của kỳ ngộ to hơn đồng loại (T41)
   const to = e.to ?? 1;
-  // khung linh thú b/ có bốn dáng riêng, trùm bí cảnh mượn khung này thì theo dáng đang diễn (T28)
   const B0 = info.big;
   const beast = B0 && e.fightGen !== undefined;
   const R = REGIONS[currentRegion()];
   const f = info.sprite;
   const bornDur = e.bornDur || 0.6;
   const born = e.born > 0 ? Math.max(0, Math.min(1, 1 - e.born / bornDur)) : 1;
+  const el = e.bong ? 'loi' : R.el;
+  const heroEl = build.root[0] ?? 'kim';
+
+  // Cập nhật trạng thái chuyển động và tính biến đổi (co giãn, nhún, lùi, giật, bóng mờ)
+  const qst = capNhatVaTinhQuai(e, dt, rt, game.p.x, game.p.y, info, el, R.pk, heroEl, reducedMotion, BD);
+
   let i;
-  let z = 0;
   if (B0 && e.k != 'boss') {
     i = e.pose == 3 ? 2 : e.pose == 2 ? 1 : 0;
   } else if (B0) {
@@ -59,98 +85,107 @@ export function drawFoe(e: Foe) {
   } else {
     i = st ? 4 : e.st == 'win' ? 2 : e.st == 'run' || e.strikeT > 0 ? 3 : Math.floor(e.ph * 6) % 2;
   }
-  if (!st && !B0 && ((e.k == 'den' && !info.dat) || info.aim)) {
-    z = 8 + Math.sin(e.ph * 3) * 3;
+
+  let z = BD.z + (e.cao ?? 0);
+  if (f == 'jiangshi' && i == 1 && born >= 1 && !st) {
+    z += 5;
   }
-  if (B0 && i == 0) {
-    z = Math.abs(Math.sin(e.ph * 4)) * 3;
-  }
-  if (f == 'jiangshi' && i == 1) {
-    z = 5;
-  }
-  // Chui lên từ tuyết/đất trong 0,8 giây: dịch nhẹ từ dưới lên kèm vòng khói đất nét cao
+
+  // Hiệu ứng hiện ra theo vùng (tuyết trồi băng, đất nứt, nước loang, trận triệu hồi; trùm bóng đổ đáp đất)
   if (born < 1) {
-    z -= (1 - born) * 14;
-    if (net.bat()) {
-      const smokeCol = R.pk === 'snow' ? '#d4ecfa' : R.pk === 'ember' ? '#c89268' : '#b8b2a2';
-      net.khoi(e.x, e.y + 2, (e.r + 12) * (0.65 + 0.65 * born), born, { el: smokeCol, alpha: 0.58 * (1 - born) });
-      net.song(e.x, e.y + 2, (e.r + 16) * (0.55 + 0.65 * born), born, { el: smokeCol, alpha: 0.45 * (1 - born) });
-    } else {
-      gfx.ell(0, '#c8e4f0', e.x, e.y + 2, (e.r + 6) * (0.6 + 0.5 * born), (e.r + 4) * 0.48, 0.35 * (1 - born));
-    }
-  } else if (e.waitChase && !st) {
-    // Con chờ ngoài nhóm 8 nhún gầm gừ
-    z += Math.abs(Math.sin(e.ph * 6)) * 2.5;
+    const isWater = !!world.wet?.(e.x, e.y) || (world.zone?.id ?? '').startsWith('hc_');
+    const kieu = kieuHienRaCua(e, R.pk, info.dat, isWater);
+    veHienRaQuai(e, qst, born, B0, kieu, el, reducedMotion);
   }
-  // Khí thế mờ thở nhẹ dưới chân trùm và tinh anh (không giống vòng đỏ báo đòn)
-  if (born >= 0.9 && (B0 || info.elite) && net.bat() && !e.dead) {
-    veKhiTheQuaiNet(e, e.bong ? 'loi' : R.el, B0, T, reducedMotion);
+
+  // Khí thế tinh anh và trùm (tách biệt hẳn màu đỏ báo đòn, mạnh hơn ở giai đoạn sau)
+  if (born >= 0.9 && (B0 || info.elite) && !e.dead) {
+    veKhiTheQuai(e, qst, el, B0, info.elite, dt, rt, reducedMotion);
   }
-  // trùm nhảy lên cao: bóng ở lại dưới đất, nhỏ dần
-  z += e.cao ?? 0;
-  drawSprite('sh', e.x, e.y, {
-    d: 20,
-    a: 0.42 * born * mo,
-    s: info.shadowS * to,
-    sy: (B0 ? info.shadowS * 0.85 : info.shadowS) * to,
-  });
-  const o: SpriteOptions = {
-    fx: info.aim ? 0 : L,
-    a: born * mo,
-    z,
-    lit: 1,
-    s: info.scale * to,
-    diem: 1,
-  };
+
+  // Bóng dưới chân (co giãn nhẹ theo độ cao nhảy/bay; trùm hiện ra thì bóng to đổ xuống trước)
+  const shAir = Math.max(0.45, 1 - Math.max(0, z) * 0.0045);
+  const shScale = info.shadowS * to * shAir * (born < 1 && B0 ? BD.bossDropShadow : 1);
+  SH_OPT.a = (born < 1 && B0 ? 0.52 * BD.bossDropShadow : 0.4 * born) * mo;
+  SH_OPT.sx = shScale;
+  SH_OPT.sy = (B0 ? shScale * 0.85 : shScale) * 0.95;
+  drawSprite('sh', e.x + BD.ox * 0.65, e.y + BD.oy * 0.65, SH_OPT);
+
+  const baseScale = info.scale * to;
+  const drawX = e.x + BD.ox;
+  const drawY = e.y + BD.oy;
+  const yOff = info.art ? 2 : B0 ? 6 : 2;
+  const frameKey = info.art
+    ? info.artN
+      ? `${info.art}/${Math.min(!st && (e.pose ?? 0) >= 2 ? e.pose! : Math.floor(T * 2.6 + e.ph) % 2, info.artN - 1)}`
+      : info.art
+    : info.prefix + f + '/' + i;
+
+  BODY_OPT.fx = info.aim ? false : L;
+  BODY_OPT.a = born * mo;
+  BODY_OPT.z = z;
+  BODY_OPT.lit = 1;
+  BODY_OPT.s = undefined;
+  BODY_OPT.sx = baseScale * BD.sx;
+  BODY_OPT.sy = baseScale * BD.sy;
+  BODY_OPT.r = BD.rot;
+  BODY_OPT.t = undefined;
+  BODY_OPT.scr = 0;
+  BODY_OPT.fill = undefined;
+
   if (e.flash > 0.03) {
-    // chớp sáng khi trúng đòn: làm sáng kiểu screen, giữ nét quái và tắt đèn động. Tô kín
-    // màu trắng như trước thì chiêu nhiều phát biến quái thành cục mây trắng suốt chiêu (T23)
-    o.t = '#4a4642';
-    o.scr = 1;
-    o.lit = 0;
+    // Chớp sáng trúng đòn kiểu screen, giữ rõ dáng quái
+    BODY_OPT.t = '#4a4642';
+    BODY_OPT.scr = 1;
+    BODY_OPT.lit = 0;
   } else if ((e.invulnT ?? 0) > 0 && mo > 0.9) {
-    o.t = Math.floor(T * 14) % 2 ? '#c8f8ff' : '#8fd8ff';
-  } else if ((e.st == 'win' || e.st == 'aim') && Math.floor(e.t * 13) % 2) {
-    // linh thú chớp hồng nhạt để vẫn ra màu lông màu vảy
-    o.t = beast ? '#ffc4b4' : '#ff7a5c';
+    BODY_OPT.t = Math.floor(T * 14) % 2 ? '#c8f8ff' : '#8fd8ff';
+  } else if (BD.winTint) {
+    // Lấy đà: sáng chuyển mượt theo màu hệ (đã bỏ chớp hồng 13Hz)
+    BODY_OPT.t = BD.winTint;
   } else if (e.frozen > 0) {
-    o.t = '#8fd8ff';
+    BODY_OPT.t = '#8fd8ff';
   } else if (e.slow > 0) {
-    o.t = '#b8dcff';
+    BODY_OPT.t = '#b8dcff';
   } else if (e.rg) {
-    o.t = beast ? '#ffe6de' : '#ffb8a0';
+    BODY_OPT.t = beast ? '#ffe6de' : '#ffb8a0';
   } else if (info.tint) {
-    o.t = info.tint;
+    BODY_OPT.t = info.tint;
   }
-  // bóng trong Vấn Tâm Tháp: màu thật pha tím, nhìn xuyên qua được một chút (T43)
+
+  // Bóng trong Vấn Tâm Tháp: màu pha tím, hơi trong suốt (T43)
   if (e.bong && e.flash <= 0.03) {
-    o.t ??= '#d2c8fa';
-    o.a = (o.a ?? 1) * 0.92;
+    BODY_OPT.t ??= '#d2c8fa';
+    BODY_OPT.a = (BODY_OPT.a ?? 1) * 0.92;
   }
+
+  // Lưu thông tin khung hiện tại để lúc chết tạo xác ngã khớp 100%
+  luuKhungQuai(qst, frameKey, !!BODY_OPT.fx, baseScale, B0, e.k === 'boss', yOff, info.tint, el, e.r, info.aim, BD.rot);
+
   if (e.loai === 'tam_anh') {
-    drawMirror(e, o);
+    drawMirror(e, BODY_OPT);
   } else if (info.art) {
-    // khung đơn: kiếm bia đứng yên; phi kiếm xoay mũi theo hướng lao, có vệt sáng bạc
     if (info.aim) {
       const ang = e.st == 'win' || e.st == 'run' ? (e.a ?? 0) : Math.atan2(game.p.y - e.y, game.p.x - e.x);
-      o.r = ang;
-      o.z = (o.z ?? 0) + 12;
-      gfx.glow(e.x, e.y - 18 - z, 12, '#b8d0f0', 0.3 * born);
+      BODY_OPT.r = ang;
+      BODY_OPT.z = (BODY_OPT.z ?? 0) + 12;
+      gfx.glow(drawX, drawY - 18 - z, 12, '#b8d0f0', 0.3 * born);
     }
-    if (info.artN) {
-      const f2 = !st && (e.pose ?? 0) >= 2 ? e.pose! : Math.floor(T * 2.6 + e.ph) % 2;
-      drawSprite(`${info.art}/${Math.min(f2, info.artN - 1)}`, e.x, e.y + 2, o);
-    } else {
-      drawSprite(info.art, e.x, e.y + 2, o);
+    if (BD.ghostN > 0) {
+      veBongMoLao(frameKey, drawX, drawY + yOff, BODY_OPT.z ?? 0, BODY_OPT, BD, el);
     }
+    drawSprite(frameKey, drawX, drawY + yOff, BODY_OPT);
   } else {
-    drawSprite(info.prefix + f + '/' + i, e.x, e.y + (B0 ? 6 : 2), o);
+    if (BD.ghostN > 0) {
+      veBongMoLao(frameKey, drawX, drawY + yOff, BODY_OPT.z ?? 0, BODY_OPT, BD, el);
+    }
+    drawSprite(frameKey, drawX, drawY + yOff, BODY_OPT);
   }
+
   if (e.loai === 'kiem_hon_co') {
-    // năm thanh kiếm xoay quanh Kiếm Hồn cổ
     for (let j = 0; j < 5; j++) {
       const q = T * 1.6 + (j * Math.PI * 2) / 5;
-      drawSprite('fly', e.x + Math.cos(q) * 30, e.y - 30 + Math.sin(q) * 12, {
+      drawSprite('fly', drawX + Math.cos(q) * 30, drawY - 30 + Math.sin(q) * 12, {
         r: q + Math.PI / 2,
         s: 1.1,
         a: 0.85 * born,
@@ -169,43 +204,28 @@ export function drawFoe(e: Foe) {
   if (e.k == 'den') {
     const glowCol = e.loai === 'u_hon' ? '#7fd8ff' : e.loai === 'chieu_hon' ? '#c78cf0' : '#ff9a4e';
     if (game.mode === 'world') {
-      gfx.glow(e.x, e.y - 14, 14, glowCol, 0.24);
+      gfx.glow(drawX, drawY - 14, 14, glowCol, 0.24);
     } else {
-      gfx.light(e.x, e.y - 14, 34, glowCol, 0.7);
+      gfx.light(drawX, drawY - 14, 34, glowCol, 0.7);
     }
   }
-  if (e.frozen > 0) {
-    const freezeScale = e.fightGen !== undefined ? 1.25 : e.loai === 'soi_dau_dan' ? 0.92 : B0 ? 0.9 : 0.62;
-    drawSprite('sp/bang/2', e.x, e.y + 2, {
-      s: freezeScale,
-      a: 0.75,
-    });
-  }
+
   const H = info.headH;
-  if (e.stun > 0 && !(e.frozen > 0)) {
-    const starR = e.fightGen !== undefined ? 16 : e.loai === 'soi_dau_dan' ? 12 : 9;
-    for (let j = 0; j < 3; j++) {
-      const q = T * 6 + j * 2.1;
-      drawSprite('px', e.x + Math.cos(q) * starR, e.y - H + Math.sin(q) * 3, {
-        s: e.fightGen !== undefined ? 0.75 : 0.5,
-        t: '#ffe07a',
-        d: DEPTH_TOP + 30,
-      });
+  veTrangThaiQuai(e, qst, BD, H, z, B0, beast, el, dt, rt, reducedMotion);
+
+  // Fallback khi chưa có canvas độ phân giải thật #tx (môi trường test không DOM)
+  if (!textCtx) {
+    drawFoeMarks(e, H + z / 1.6);
+    if (e.k != 'boss' && (e.hp < e.max || info.elite)) {
+      const barW = info.elite ? 38 : 26;
+      const half = Math.round(barW / 2);
+      gTop.fillStyle(0x140f1e, 0.9);
+      const a = Math.round(toPxX(e.x)) - half;
+      const b = Math.round(toPxY(e.y)) + (info.elite ? 8 : 6);
+      gTop.fillRect(a, b, barW, info.elite ? 5 : 4);
+      gTop.fillStyle(info.elite ? 0xff7b42 : 0xe0452e, 1);
+      gTop.fillRect(a + 1, b + 1, Math.max(0, Math.round(((barW - 2) * e.hp) / e.max)), info.elite ? 3 : 2);
     }
-  }
-  if (e.burn > 0 && Math.floor(T * 12 + e.ph) % 2) {
-    gfx.glow(e.x, e.y, 12, '#ff7a2c', 0.35, 12);
-  }
-  drawFoeMarks(e, H + z / UNIT);
-  if (e.k != 'boss' && (e.hp < e.max || info.elite)) {
-    const barW = info.elite ? 38 : 26;
-    const half = Math.round(barW / 2);
-    gTop.fillStyle(0x140f1e, 0.9);
-    const a = Math.round(toPxX(e.x)) - half;
-    const b = Math.round(toPxY(e.y)) + (info.elite ? 8 : 6);
-    gTop.fillRect(a, b, barW, info.elite ? 5 : 4);
-    gTop.fillStyle(info.elite ? 0xff7b42 : 0xe0452e, 1);
-    gTop.fillRect(a + 1, b + 1, Math.max(0, Math.round(((barW - 2) * e.hp) / e.max)), info.elite ? 3 : 2);
   }
 }
 

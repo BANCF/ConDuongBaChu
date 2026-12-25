@@ -4,11 +4,15 @@ import type { ElementId, Point } from '../types';
 import { heroBodyY } from './hits';
 import { fxLite, playVfx, vfxTime } from './vfx';
 import { BODY_Y } from '../core/constants';
+import { reducedMotion } from '../core/env';
 import { addFx, addSparks } from '../core/effects';
 import { TAU, clamp, rand } from '../core/math';
 import { game } from '../core/state';
+import { currentRegion } from '../core/world';
 import { ELEMENTS } from '../data/elements';
+import { REGIONS } from '../data/regions';
 import { VFX_BURST, VFX_PILLAR, VFX_SPIKE } from '../data/vfx';
+import { thuBatXacTuBurst } from '../render/quai-dong';
 import { DEPTH_TOP, LoaiHat, UNIT, drawSprite, gfx, net, stripAt, toPxY } from '../render/view';
 
 export const ringFx = (x: number, y: number, r: number, c: string, l = 0.35, lay = 1) =>
@@ -30,6 +34,7 @@ export const ringFx = (x: number, y: number, r: number, c: string, l = 0.35, lay
   });
 
 export const burstFx = (x: number, y: number, r: number, el: ElementId, sc = 1) => {
+  thuBatXacTuBurst(x, y, BODY_Y, REGIONS[currentRegion()].el, reducedMotion);
   const c = ELEMENTS[el].c;
   if (net.bat()) {
     const rad = Math.max(12, r * 1.18 * sc);

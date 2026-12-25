@@ -39,6 +39,7 @@ import { bongCon, chonBia, thapRun } from '../core/thap';
 import { world } from '../core/world';
 import { getFolkLivePositions } from '../render/dan-lang';
 import { getLoadedGroundKeys } from '../render/nen-khu';
+import { quaiCpuMs } from '../render/quai-dong';
 import { fixSky, skyNow } from '../render/troi';
 import {
   cam,
@@ -218,6 +219,7 @@ export function expose() {
     getBigMapState,
     getZoneMapStats,
     getFolkLivePositions,
+    quaiCpuMs,
     toScreen: (x: number, y: number) => ({
       x: ((toPxX(x) - (cam.sx ?? 0)) * zoom) / dpr,
       y: ((toPxY(y) - (cam.sy ?? 0)) * zoom) / dpr,

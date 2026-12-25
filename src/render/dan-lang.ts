@@ -55,8 +55,8 @@ let liveOut: LiveFolkPos[] = [];
 let rngState = 13579;
 
 // Đối tượng tùy chọn tái sử dụng khi vẽ để không tạo object mới mỗi khung hình
-const SHADOW_OPT: SpriteOptions = { d: 20, a: 0.36, sx: 0.72, sy: 0.65 };
-const BODY_OPT: SpriteOptions = { lit: 1, fx: false, z: 0 };
+const SHADOW_OPT: SpriteOptions = { d: 20, a: 0.28, sx: 0.72, sy: 0.65 };
+const BODY_OPT: SpriteOptions = { lit: 1, fx: false, z: 0, sx: 1, sy: 1, r: 0 };
 
 function nextRand(): number {
   rngState = (rngState * 16807) % 2147483647;
@@ -330,7 +330,7 @@ export function updateAndDrawZonePeople(dt: number, camX: number, camY: number, 
     stepFolkAgents(dt, game.p.x, game.p.y);
   }
 
-  // 1. Vẽ dân làng, trẻ con, thú (ngoài khung không vẽ, không tạo object mới)
+  // 1. Vẽ dân làng, trẻ con, thú (thở nhẹ, đi có nhún, bóng mềm; không tạo object mới)
   for (let i = 0; i < agents.length; i++) {
     const a = agents[i];
     if (!inCameraView(a.x, a.y, camX, camY)) {
@@ -338,16 +338,38 @@ export function updateAndDrawZonePeople(dt: number, camX: number, camY: number, 
     }
     const moving = a.vx !== 0 || a.vy !== 0;
     const isBeast = a.kind === 'thu';
-    SHADOW_OPT.sx = isBeast ? 0.52 : a.kind === 'tre' ? 0.56 : 0.72;
-    SHADOW_OPT.sy = isBeast ? 0.48 : a.kind === 'tre' ? 0.52 : 0.64;
+    const step = moving ? Math.abs(Math.sin(a.phase)) : 0;
+    const breath = Math.sin(a.phase);
+    const shShrink = reducedMotion ? 1 : 1 - step * 0.1;
+    const baseShX = isBeast ? 0.54 : a.kind === 'tre' ? 0.58 : 0.74;
+    const baseShY = isBeast ? 0.46 : a.kind === 'tre' ? 0.5 : 0.62;
+    SHADOW_OPT.a = moving ? 0.26 : 0.29;
+    SHADOW_OPT.sx = baseShX * shShrink;
+    SHADOW_OPT.sy = baseShY * shShrink;
     drawSprite('sh', a.x, a.y, SHADOW_OPT);
 
     BODY_OPT.fx = a.fx;
-    BODY_OPT.z = reducedMotion ? 0 : moving ? Math.abs(Math.sin(a.phase)) * 1.8 : Math.sin(a.phase) * 0.8;
+    if (reducedMotion) {
+      BODY_OPT.z = 0;
+      BODY_OPT.sx = 1;
+      BODY_OPT.sy = 1;
+      BODY_OPT.r = 0;
+    } else if (moving) {
+      BODY_OPT.z = step * (isBeast ? 2.3 : a.kind === 'tre' ? 2.9 : 2.4);
+      const squash = (step - 0.5) * 2;
+      BODY_OPT.sy = 1 + squash * 0.032;
+      BODY_OPT.sx = 1 - squash * 0.022;
+      BODY_OPT.r = (a.vx >= 0 ? 1 : -1) * Math.sin(a.phase) * (isBeast ? 0.055 : 0.045);
+    } else {
+      BODY_OPT.z = 0;
+      BODY_OPT.sy = 1 + breath * 0.024;
+      BODY_OPT.sx = 1 - breath * 0.014;
+      BODY_OPT.r = 0;
+    }
     drawSprite(a.art, a.x, a.y, BODY_OPT);
   }
 
-  // 2. Vẽ nhân vật có tên (đứng tại chỗ, có bóng dưới chân, xếp lớp theo y chân)
+  // 2. Vẽ nhân vật có tên (đứng tại chỗ thở nhẹ, bóng mềm, xếp lớp theo y chân)
   const npcs = zone.npcs;
   if (npcs) {
     for (let i = 0; i < npcs.length; i++) {
@@ -360,12 +382,17 @@ export function updateAndDrawZonePeople(dt: number, camX: number, camY: number, 
       }
       const profile = NPCS[npc.id];
       const art = profile ? profile.art : 'n/0';
-      SHADOW_OPT.sx = 0.74;
-      SHADOW_OPT.sy = 0.66;
+      const breath = Math.sin(rt * 2.4 + i * 1.7);
+      SHADOW_OPT.a = 0.29;
+      SHADOW_OPT.sx = 0.76;
+      SHADOW_OPT.sy = 0.64;
       drawSprite('sh', npc.x, npc.y, SHADOW_OPT);
 
       BODY_OPT.fx = game.p.x < npc.x;
-      BODY_OPT.z = reducedMotion ? 0 : Math.sin(rt * 2.4 + i * 1.7) * 0.8;
+      BODY_OPT.z = 0;
+      BODY_OPT.sy = reducedMotion ? 1 : 1 + breath * 0.022;
+      BODY_OPT.sx = reducedMotion ? 1 : 1 - breath * 0.013;
+      BODY_OPT.r = 0;
       drawSprite(art, npc.x, npc.y, BODY_OPT);
     }
   }
