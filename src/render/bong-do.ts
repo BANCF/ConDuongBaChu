@@ -17,28 +17,17 @@ let dam = 0;
 let ngang = 0;
 let doc = 0;
 let gocCon = 0;
-let gocKhung = 0;
-let s1 = 1;
-let s2 = 1;
 
 /** Tách ma trận [1, -ngang; 0, doc] thành xoay, co giãn, xoay để khung cha và hình con chia nhau */
-function tach(): void {
-  const a = 1;
-  const b = 0;
-  const c = -ngang;
-  const d = doc;
-  const e = (a + d) / 2;
-  const f = (a - d) / 2;
-  const g = (b + c) / 2;
-  const h = (b - c) / 2;
-  const q = Math.hypot(e, h);
+export function tachXien(ngang: number, doc: number) {
+  const e = (1 + doc) / 2;
+  const f = (1 - doc) / 2;
+  const g = -ngang / 2;
+  const q = Math.hypot(e, g);
   const r = Math.hypot(f, g);
-  s1 = q + r;
-  s2 = q - r;
   const a1 = Math.atan2(g, f);
-  const a2 = Math.atan2(h, e);
-  gocCon = (a2 - a1) / 2;
-  gocKhung = (a2 + a1) / 2;
+  const a2 = Math.atan2(-g, e);
+  return { khung: (a2 + a1) / 2, con: (a2 - a1) / 2, s1: q + r, s2: q - r };
 }
 
 /**
@@ -63,8 +52,9 @@ export function moBong(sc: any, gio: number, dem: number, may: number, toi: bool
   if (Math.abs(n - ngang) > 0.002 || Math.abs(c - doc) > 0.002) {
     ngang = n;
     doc = c;
-    tach();
-    khung.setRotation(gocKhung).setScale(s1, s2);
+    const m = tachXien(n, c);
+    gocCon = m.con;
+    khung.setRotation(m.khung).setScale(m.s1, m.s2);
   }
   khung.setVisible(true);
 }

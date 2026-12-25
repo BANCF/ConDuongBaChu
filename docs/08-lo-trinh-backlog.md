@@ -71,6 +71,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T70 | Yêu thú và trùm có hồn: thở, lấy đà, bóng mờ, hiện ra, tan biến, thanh máu và thanh trùm nét cao (Antigravity làm 26/12/2026) | T68 | [75](75-viec-T70-yeu-thu-co-hon.md) | Chờ duyệt |
 | T72 | Vẽ lại nét cao yêu thú, năm trùm, dân làng, cây, đồ vật; nhân vật chính hết viền xanh, da hết nhợt; thêm tranh cho Tuyết Nữ, Võ Tăng (Claude làm 26/12/2026, bộ tạo ảnh của Antigravity vẽ) | T66, T70 | [79](79-viec-T72-ve-lai-net-cao.md) | Chờ duyệt |
 | T73 | Nước, dung nham, biển mây sống: sóng, vân nắng, bọt ôm bờ, vỏ đá trôi, mây cuộn; 56 khu (Claude làm 26/12/2026) | T67, T68 | [80](80-viec-T73-nuoc-dung-nham-bien-may.md) | Chờ duyệt |
+| T75 | Bóng đổ theo nắng: nhà, cây, người, quái in bóng đúng dáng, dài ngắn theo giờ trong ngày (Claude làm 26/12/2026) | T72 | [82](82-viec-T75-bong-do.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |
