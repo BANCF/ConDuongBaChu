@@ -10,7 +10,7 @@ import { hasNt } from '../../../src/core/ngoai-trang';
 import { GATE_CALM_T, GATE_QUIT_T, checkGateNeed, enterZone } from '../../../src/core/packs';
 import { cloneProgress, defaultProgress, prog, setProgress } from '../../../src/core/progress';
 import { heroStats } from '../../../src/core/rules';
-import { game } from '../../../src/core/state';
+import { build, game } from '../../../src/core/state';
 import { bongCon, chonBia, syncThap, thapBossHp, thapGuide, thapRun, thapStatus } from '../../../src/core/thap';
 import { coPhuc, datPhuc, demPhuc, thapBonus, thapPhuc } from '../../../src/core/thap-phuc';
 import { TAM_ANH, aiOf, chuaOf, danhOf, laMoc, mauOf, nangOf, tangOf } from '../../../src/core/thap-tang';
@@ -379,6 +379,26 @@ describe('một lượt leo', () => {
       expect(THAP_VK[w].danh, w).toBeGreaterThan(0.7);
       expect(THAP_VK[w].danh, w).toBeLessThanOrEqual(1.5);
     }
+  });
+
+  it('từ đỉnh trở xuống không bóng thường nào đánh một đòn quá 35% sinh lực, trên đỉnh thì hết trần (T45)', () => {
+    const nang = (tang: number, w: keyof typeof WEAPONS) => {
+      vao();
+      build.wp = [w];
+      Object.assign(thapRun()!, { tang, than: 8 });
+      chonBia(0);
+      run(1.7);
+      expect(bongCon().length, w).toBeGreaterThan(0);
+      return Math.max(
+        ...bongCon().map((e) => {
+          Object.assign(game.p, { hp: game.p.max, invulnT: 0, shieldHp: 0 });
+          hurtHero(e.at);
+          return (game.p.max - game.p.hp) / game.p.max;
+        }),
+      );
+    };
+    for (const w of Object.keys(WEAPONS) as (keyof typeof WEAPONS)[]) expect(nang(THAP_DINH - 2, w), w).toBeLessThanOrEqual(0.35);
+    expect(nang(THAP_DINH + 2, 'truong')).toBeGreaterThan(0.35);
   });
 
   it('ải bày đất ngay lúc nghỉ và dọn sạch khi qua tầng', () => {

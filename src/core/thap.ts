@@ -36,6 +36,7 @@ import { giveQua } from './phuc-loi';
 import { prog, realmFactor } from './progress';
 import { heroStats, refreshHeroStats } from './rules';
 import { build, game } from './state';
+import { capBossRawAt } from './vung-do';
 import { TAM_ANH, danhOf, laMoc, mauOf, tangOf, type Tang } from './thap-tang';
 import { coPhuc, datPhuc, demPhuc, dungPhuc, phucDef, thapPhuc, themPhuc } from './thap-phuc';
 import { pushNews } from './tin';
@@ -111,10 +112,11 @@ function choHien(): Point {
   return at;
 }
 
-function goiBong(loai: string, at: Point, mau: number, danh: number, tuVi: number): Foe {
+function goiBong(loai: string, at: Point, mau: number, danh: number, tuVi: number, chua = false): Foe {
   const e = spawnFoe(QUAI[loai].base, at.x, at.y, loai, [prog.realm, prog.stage]);
   e.max = e.hp = Math.max(1, Math.round(mau));
-  e.at = Math.max(1, Math.round(danh));
+  // từ đỉnh trở xuống, đòn của bóng thường cũng theo trần 35% sinh lực như đòn trùm (T45). Chúa vùng, Tâm Ảnh đã kẹp lúc ra đòn.
+  e.at = Math.max(1, Math.floor(chua || run!.tang > THAP_DINH ? danh : capBossRawAt(danh)));
   e.bong = true;
   e.aggro = true;
   e.born = e.bornDur = 0.8;
@@ -140,6 +142,7 @@ function raDot(r: ThapRun, t: Tang): void {
       gocMau * (anh ? L.anhMau : L.chuaMau),
       gocDanh * (anh ? L.anhDanh : L.chuaDanh),
       tuVi * 4,
+      true,
     );
     e.t = 1.4;
     playSound('boss_roar', 0.8, 0.5);

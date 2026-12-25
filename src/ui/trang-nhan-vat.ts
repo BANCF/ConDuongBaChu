@@ -12,7 +12,7 @@ import { equipGear, gearBonus, gearDef, pct1, slotsFor, sortGear, totalScore, un
 import { DAN } from '../data/dan-duoc';
 import { ELEMENTS } from '../data/elements';
 import { GEAR_BAG_CAP, GEAR_SLOTS, type GearSlot } from '../data/trang-bi';
-import { WEAPONS } from '../data/weapons';
+import { HO_THE, WEAPONS } from '../data/weapons';
 import type { PathId } from '../types';
 import type { BookPage } from './sach';
 import { monLine } from '../core/tong-mon';
@@ -85,6 +85,8 @@ export function heroLeft(): string {
     ['Sinh lực', vnd(Math.round(p.max)), plus(g.max)],
     ['Bạo kích', pct(p.crit), plus(g.crit)],
     ['Thủ', vnd(Math.round(p.df)), plus(g.df)],
+    // đang cầm món gì thì chịu đòn theo món đó, bấm Q đổi món là số này đổi (T45)
+    ['Đòn phải chịu', pct(HO_THE[heldWeapon()])],
     ['Xuyên giáp', pct(p.pen), plus(g.pen)],
     ['Hút sinh lực', pct(p.lifesteal), plus(g.ls)],
     ['Giảm hồi chiêu', pct(p.cooldownCut), plus(g.cd)],

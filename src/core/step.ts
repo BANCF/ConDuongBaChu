@@ -26,7 +26,7 @@ import { rootAt } from './rules';
 import { autoAim, game } from './state';
 import { khiMul, settle, walkTo, world } from './world';
 import { formMul } from './yeu-than';
-import { WAVES } from '../data/foes';
+import { WAVE_SUC, WAVES } from '../data/foes';
 import { beastFrame, heroFrame, heroPose } from '../render/hero-pose';
 import { drawSprite, gfx, toWorld } from '../render/view';
 import { castSlot } from '../skills/index';
@@ -396,7 +396,10 @@ export function stepGame(dt: number) {
               playSound('boss_roar', 1, 0.7);
               shakeScreen(8);
             }
-            spawnFoe(w[i], x, y);
+            const e = spawnFoe(w[i], x, y);
+            const suc = WAVE_SUC[game.wave] ?? 1;
+            e.hp = e.max = Math.round(e.max * suc);
+            e.at = Math.round(e.at * suc);
             const X = x;
             const Y = y;
             addFx({

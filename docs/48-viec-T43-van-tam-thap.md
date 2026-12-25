@@ -59,18 +59,18 @@ Hạ bóng có tu vi như cày ngoài đồng, không rơi đồ, không tính v
 
 ## Số đo
 
-Máy tự chơi, sáu vũ khí, mỗi ô tám tuần khác nhau. Số trong bảng là tầng trung bình lên được:
+Máy tự chơi, sáu vũ khí, mỗi ô tám tuần khác nhau. Số trong bảng là tầng trung bình lên được, đo lại sau T45:
 
 | Đồ đang mặc | Kiếm | Đao | Thương | Quyền | Cung | Trượng | Chung |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Không có gì | 14 | 20 | 14 | 22 | 21 | 25 | 19 |
-| Đồ vừa | 20 | 24 | 22 | 23 | 30 | 28 | 25 |
-| Đồ đủ | 37 | 31 | 38 | 35 | 39 | 35 | 36 |
+| Không có gì | 26 | 24 | 16 | 21 | 21 | 20 | 21 |
+| Đồ vừa | 31 | 28 | 28 | 30 | 27 | 31 | 29 |
+| Đồ đủ | 36 | 32 | 36 | 32 | 34 | 34 | 34 |
 
-- Đo ở Trúc Cơ; ở cảnh giới thứ bảy thì đồ vừa lên trung bình 27, gần như nhau. Một lượt có thể lệch mười tầng tùy may rủi, nên chỉ đọc số trung bình.
-- Lần đo đầu, người cầm trượng, quyền hay cung chẳng cần đồ cũng lên tầng 32 tới 38, vì lùi vừa bắn hoặc có kình che thân. Đã sửa hai cách: bóng áp sát bị bỏ xa thì **nhoáng tới gần** (từ tầng 4, có vòng tím báo trước, từng con một), và bóng **mạnh nhẹ theo vũ khí** người leo đang mang.
+- Hàng đầu và hàng cuối đo ở Trúc Cơ, hàng giữa ở Kim Đan; máy dừng ở tầng 36. Trước T45 ba hàng là 19, 25 và 36, kiếm và thương kém trượng tới mười một tầng khi chưa có đồ. Một lượt có thể lệch mười tầng tùy may rủi, nên chỉ đọc số trung bình.
+- Lần đo đầu, người cầm trượng, quyền hay cung chẳng cần đồ cũng lên tầng 32 tới 38, vì lùi vừa bắn hoặc có kình che thân. Đã sửa hai cách: bóng áp sát bị bỏ xa thì **nhoáng tới gần** (từ tầng 4, có vòng tím báo trước, từng con một), và bóng **mạnh nhẹ theo vũ khí** người leo đang mang. Từ T45, món gần đã có hộ thể ở mọi nơi nên phần bù này nhỏ lại.
 - Một tầng mất 21 tới 32 giây, cả một chặng khoảng ba phút.
-- Từ tầng 30 trở xuống, đòn nặng nhất lấy 35 tới 38% sinh lực, nên không ai đang đầy máu mà gục vì một đòn.
+- Từ tầng 30 trở xuống, không đòn nào lấy quá 35% sinh lực: đòn của chúa vùng, Tâm Ảnh và cả bóng thường đều bị kẹp ở mức đó (T45). Trên đỉnh thì bóng thường hết bị kẹp.
 - Tu vi mỗi phút ngang 18 tới 25 con quái thường; ngoài đồng là 15 tới 90.
 - Độ mượt: bóp máy chậm 4 lần, một khung trong tháp mất 5 tới 13 ms, nặng nhất là ải Dục với 12 bóng cùng lúc. Vẫn trên 60 khung mỗi giây.
 

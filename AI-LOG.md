@@ -61,3 +61,4 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 25/12/2026 | Claude Opus 5.6 | T43: Vấn Tâm Tháp (luật, số liệu, bảy ải, phúc, Tâm Ảnh, lời chữ), hình tháp và lòng tháp cùng tám biểu tượng vẽ bằng mã (`khu_thap.py`, `ve_thap.py`, `ve_phuc.py`) | chờ thầy Bằng |
 | 25/12/2026 | Claude Opus 5.6 | T44: đỡ người mới (thẻ mặc nhanh, lời sau khi gục, quen đòn, quen sét, 120 đạo hiệu gợi ý), sửa va chạm cạnh nước và tìm đường, bot chơi thử | chờ thầy Bằng |
 | 25/12/2026 | Claude Opus 5.6 | T45 (đang làm): đo sáu vũ khí trước linh thú, gộp máy đo, thử số hộ thể và tinh ấn | chờ thầy Bằng |
+| 25/12/2026 | Claude Opus 5.6 | T45: cân sáu vũ khí (hộ thể, tinh ấn, khiên quyền, trùm bí cảnh, bóng trong tháp), chữ báo mức chịu đòn, bài đo cố định sáu vũ khí | chờ thầy Bằng |

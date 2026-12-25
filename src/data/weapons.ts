@@ -20,7 +20,7 @@ export const WEAPONS = {
   quyen: {
     n: 'Huyền Nhạc Trấn Ma Thủ',
     t: 'Quyền',
-    d: '5 nhịp: đấm, đấm, móc, húc gối, phát kình. Trúng liên tục đánh nhanh dần',
+    d: '5 nhịp: đấm, đấm, móc, húc gối, phát kình được khiên. Trúng liên tục đánh nhanh dần',
   },
   cung: {
     n: 'Trục Nguyệt Xuyên Tiêu Cung',
@@ -34,11 +34,21 @@ export const WEAPONS = {
   },
 };
 
-/** Hộ thể (T45): đánh gần đứng sát trùm nên chịu đòn chỉ còn chừng này. Quyền đã có khiên từ nhịp phát kình; cung, trượng đứng xa. */
-export const HO_THE: Record<HeldId, number> = { tay: 1, kiem: 0.7, dao: 0.78, thuong: 0.65, quyen: 1, cung: 1, truong: 1 };
+/** Hộ thể (T45, docs/50): mỗi đòn phải chịu nhân với số này, theo món đang cầm. Kiếm, đao, thương đứng sát trùm mà không có gì đỡ
+ * nên chịu nhẹ hơn; quyền có khiên phát kình, cung và trượng đứng xa nên đòn nào trúng thì đau hơn. Tính chung sáu món
+ * thì độ khó cả game không đổi. Đổi số ở đây phải chạy lại can-bang/sau-vu-khi. */
+export const HO_THE: Record<HeldId, number> = {
+  tay: 1,
+  kiem: 0.74,
+  dao: 0.77,
+  thuong: 0.7,
+  quyen: 1.16,
+  cung: 1.08,
+  truong: 1.12,
+};
 
-/** Nhịp phát kình của quyền trúng đích thì được khiên bằng chừng này của sinh lực đầy */
-export const KHIEN_KINH = { phan: 0.025 };
+/** Nhịp phát kình của quyền trúng đích thì được khiên bằng chừng này của sinh lực đầy (T45, trước là 2,5%) */
+export const KHIEN_KINH = { phan: 0.014 };
 
 /** Tinh ấn của cung: quái có dấu nhận thêm chừng này, mỗi dấu chồng lên cùng con đó thêm một chút (T45, trước là 6% mỗi dấu, nhân dồn tới 42%) */
 export const TINH_AN = { dau: 0.06, chong: 0.01 };
@@ -152,7 +162,7 @@ export const SEAL_INFO = {
   cung: {
     n: 'Tinh ấn',
     ic: 'i/compass',
-    d: 'Dấu sao trên người quái, mỗi dấu nhận thêm 6% sát thương. Quái chết thì ấn nhảy sang con khác.',
+    d: 'Quái dính dấu sao nhận thêm 6% sát thương, mỗi dấu chồng lên thêm 1%. Quái chết thì ấn nhảy sang con khác.',
   },
   truong: {
     n: 'Trận nhãn',

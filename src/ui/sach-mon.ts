@@ -10,6 +10,7 @@ import { GEAR_KIND_NAME, HOP_EL, HOP_PASSIVE, PASSIVES, PHAP_BAO_NHOM, REN, TRAI
 import { WEAPONS } from '../data/weapons';
 import type { ElementId, WeaponId } from '../types';
 import { bmStep, trongName } from '../core/ban-menh';
+import { takenText } from '../core/char-sheet';
 import { artFitsRoot, artLines, artMaxTier, artNeed, artSlotOf, powerValue } from '../core/cong-phap';
 import { banTrangBi, ghiGia } from '../core/gia';
 import { capFit, capOf, gradeColor, gradeName, phamOf } from '../core/pham-cap';
@@ -207,7 +208,7 @@ export function gearTip(i: GearItem, old?: GearItem | null, worn = false): strin
       `<section class="s-luc"><span>Lực chiến</span><b>${vnd(score)}${ds ? ` <span class="${ds > 0 ? 'up' : 'dn'}">${ds > 0 ? '▲' : '▼'}${Math.abs(ds)}</span>` : ''}</b></section>` +
       `<section>${`<div class="chinh"><span>${statName(ms)}</span><span>+${pct1(mv)}${cmp(ms, mv)}</span></div>`}${gearAffix(i)
         .map(([s, v]) => line(statName(s), `+${pct1(v)}${cmp(s, v)}`))
-        .join('')}</section>` +
+        .join('')}${d.w ? `<div class="mo">${takenText(d.w)}</div>` : ''}</section>` +
       (passiveAwake(i)
         ? `<section class="nt"><b>Nội tại: ${esc(PASSIVES[d.p].n)}</b><br>${esc(passiveText(i))}</section>`
         : `<section class="mo"><b>Nội tại: ${esc(PASSIVES[d.p].n)}</b><br>Thức tỉnh từ Thượng phẩm.</section>`) +

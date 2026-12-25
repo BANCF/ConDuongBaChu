@@ -13,7 +13,7 @@ Hai ý gốc, thêm gì cũng phải theo:
 | `dao` | Vết nứt nằm lại trên đất, làm chậm | 3 nhịp nặng | quạt |
 | `thuong` | Thương cắm trên sân làm mốc | 4 nhịp, đầu mũi mạnh hơn 25% | đường thẳng |
 | `quyen` | Quyền cương trên người, +3% sát thương mỗi tầng | 5 nhịp, trúng liên tục đánh nhanh dần | điểm |
-| `cung` | Tinh ấn trên người quái, +6% sát thương nhận vào mỗi dấu | 3 nhịp | điểm |
+| `cung` | Tinh ấn trên người quái, +6% sát thương nhận vào, mỗi dấu chồng thêm +1% | 3 nhịp | điểm |
 | `truong` | Trận nhãn trên đất, làm chậm | 3 nhịp | vòng |
 
 Số liệu từng nhịp ở `data/combos.ts`, động tác ở `combat/combos.ts`.

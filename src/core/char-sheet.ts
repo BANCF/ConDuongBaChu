@@ -4,9 +4,9 @@ import { ELEMENTS } from '../data/elements';
 import { REALM_NAMES, STAGE_NAMES } from '../data/realms';
 import { REGIONS } from '../data/regions';
 import { SKILLS } from '../data/skills';
-import { WEAPONS } from '../data/weapons';
+import { HO_THE, WEAPONS } from '../data/weapons';
 import { ITEM_NAMES, MACH_ITEM, MACH_STEP } from '../data/tu-vi';
-import type { Hero, PathId, RegionId } from '../types';
+import type { HeldId, Hero, PathId, RegionId } from '../types';
 import {
   canRefine,
   danDienCap,
@@ -92,6 +92,12 @@ export function pct(v: number): string {
   const x = v * 100;
   const s = Math.abs(x) < 10 ? (Math.round(x * 10) / 10).toString() : Math.round(x).toString();
   return s.replace('.', ',') + '%';
+}
+
+/** Cầm món này thì mỗi đòn phải chịu nặng nhẹ ra sao (T45), nói cho người chơi ở lò rèn, bảng món và trang Nhân vật */
+export function takenText(w: HeldId): string {
+  const v = Math.round((HO_THE[w] - 1) * 100);
+  return v < 0 ? `Mỗi đòn phải chịu nhẹ đi ${-v}%` : v > 0 ? `Mỗi đòn phải chịu nặng thêm ${v}%` : 'Đòn phải chịu giữ nguyên';
 }
 
 const signed = (v: number) => (v >= 0 ? '+' : '-') + pct(Math.abs(v));

@@ -17,6 +17,15 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-25, T45 (cân sáu vũ khí), Claude, Chờ duyệt
+- Đã làm: người né vụng cầm món nào cũng qua linh thú với sức gần bằng nhau. Kiếm, đao, thương chịu đòn nhẹ hơn; quyền, cung, trượng nặng hơn; tinh ấn của cung không nhân dồn nữa. Người chơi thấy mức chịu đòn ở ô chọn vũ khí của thợ rèn, bảng thuộc tính và trang Nhân vật. Chi tiết và số đo ở `docs/50`, bảng số ở `docs/05`.
+- Số đã đổi (cũ, mới): hộ thể kiếm 1 → 0,74, đao 1 → 0,77, thương 1 → 0,70, quyền 1 → 1,16, cung 1 → 1,08, trượng 1 → 1,12; khiên phát kình của quyền 2,5% → 1,4% sinh lực; tinh ấn mỗi dấu +6% nhân dồn (tối đa 42%) → dấu đầu +6%, dấu chồng +1% (tối đa 11%); sân luyện công đợt 3, 4, 5 khỏe gấp 1,1, 1,2, 1,3; Băng Tinh Thủ Vệ sinh lực 7 → 8, công 1,6 → 1,7; Kiếm Hồn cổ sinh lực 9,5 → 11,5, công 1,5 → 1,75; bóng trong Vấn Tâm Tháp theo vũ khí 0,94, 0,94, 0,84, 1,4, 1,05, 1,5 → 1,1, 1, 0,95, 1,2, 0,97, 1,34; trần 35% một đòn trùm nay kẹp cả phần nặng thêm của quyền, cung, trượng; bóng thường trong tháp tới tầng 30 cũng kẹp 35%.
+- Đo (108 trận mỗi món, thắng linh thú): để ý sáu phần mười vùng đỏ thì sáu món lệch nhau 13 điểm, trước là 45; thấy hết vùng đỏ thì lệch 22, trước là 41. Khung độ khó cũ không nới chỗ nào.
+- File chính: `src/data/weapons.ts`, `src/core/damage.ts`, `src/core/vung-do.ts`, `src/core/thap.ts`, `src/data/van-tam-thap.ts`, `src/data/quai.ts`, `src/data/foes.ts`, `src/ui/tho-ren.ts`, `src/ui/trang-nhan-vat.ts`. Bài kiểm mới `luat/can-vu-khi`, `can-bang/sau-vu-khi`; `luat/van-tam-thap` sửa theo số `THAP_VK` mới.
+- Kiểm: `kiem-tra` 884/884. `can-bang` trọn bộ 53 đạt, 2 đỏ vì quá giờ 120 giây lúc máy kín (`quen-don` Bạch Hổ, `thien-kiep`), chạy riêng cùng mã thì đều đạt. Trọn bộ trình duyệt 249 đạt, 2 bỏ qua, 1 đỏ lúc máy kín (bị Thiên Kiếp đánh bật), chạy riêng cả nhóm đó thì đạt; `ban-do` chạy một mình 4/4. Đã mở xem ảnh lò rèn, bảng món, trang Nhân vật.
+- Lưu ý: chạy `can-bang` thì đừng chạy việc nặng khác cùng lúc. Đây là số máy chơi, chưa có người thật thử.
+- Đề xuất, chờ thầy: chơi thử kiếm và quyền trước Bạch Hổ, xem còn thấy món nào thiệt không.
+
 ## 2026-12-25, T45, Cân sáu vũ khí, Claude, Đang làm (tạm dừng, thầy lên trường)
 - Đã làm: tìm ra vì sao kiếm, đao, thương thua thiệt trước linh thú (tinh ấn của cung nhân dồn tới 42%; đánh gần ăn đòn nhiều hơn; máy đo cũ nhào vào vùng đỏ). Gộp hai máy đo vào `cong-cu/test/bot-ne.ts`, thêm lối biết chờ. Số đo và cách làm tiếp ở `docs/50`.
 - Số đã đổi trong `src/data/weapons.ts`: tinh ấn cũ +6% mỗi dấu nhân dồn, mới dấu đầu +6%, dấu chồng +1%; hộ thể kiếm 0,70, đao 0,78, thương 0,65 (trước đều là 1).

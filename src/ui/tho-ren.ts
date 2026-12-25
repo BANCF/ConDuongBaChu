@@ -4,6 +4,7 @@
 import { keyLabel } from '../core/tuy-chon';
 import { guideText } from '../core/chi-dan';
 import { playSound } from '../core/audio';
+import { takenText } from '../core/char-sheet';
 import { $ } from '../core/env';
 import { emit, on } from '../core/events';
 import { dist } from '../core/math';
@@ -100,9 +101,10 @@ function doingWith(n: Near): 'noi' | 'vu-khi' | 'cho' {
 const canTravel = (): boolean =>
   !!game && game.mode === 'world' && running && !game.travel?.fade && !isBigMapOpen() && !isBookOpen() && nearTran();
 
-/** Ô đang chọn mở thêm khí ấn và tên các chiêu sẽ có */
+/** Ô đang chọn mở thêm khí ấn, mức chịu đòn (T45) và tên các chiêu sẽ có */
 const moreInfo = (w: WeaponId): string =>
   `<span class="more"><i>${SEAL_INFO[w].n}.</i> ${SEAL_INFO[w].d}</span>` +
+  `<span class="more"><i>Hộ thể.</i> ${takenText(w)}.</span>` +
   `<span class="more"><i>Chiêu:</i> ${skillsOf(w)
     .map((k) => SKILLS[k].n)
     .join(', ')}.</span>`;

@@ -51,3 +51,5 @@ export const WAVES: any[][] = [
   ['truc', 5, 'den', 3, 'da', 2],
   ['boss', 1, 'truc', 2],
 ];
+/** Quái của từng đợt khỏe và đánh đau gấp chừng này: đợt sau nặng tay hơn đợt trước. Có từ T45, để bù cho hộ thể của kiếm, đao, thương */
+export const WAVE_SUC = [1, 1, 1.1, 1.2, 1.3];

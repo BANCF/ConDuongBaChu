@@ -46,14 +46,15 @@ export const THAP_LUC = {
 } as const;
 
 /** Bóng biết mình cầm gì: vũ khí tự che chở được (kình hộ thân, linh vực) thì bóng dữ hơn, vũ khí phải áp sát thì nhẹ tay hơn.
- *  Nhân vào sinh lực và công của bóng; mang hai vũ khí thì lấy trung bình. Số đo từ `can-bang/thap`. */
+ *  Nhân vào sinh lực và công của bóng; mang hai vũ khí thì lấy trung bình. Số đo từ `can-bang/thap`.
+ *  Từ T45 món gần đã có hộ thể (HO_THE ở weapons.ts) nên phần bù ở đây nhỏ đi: kiếm, đao, thương tăng, quyền, cung, trượng giảm. */
 export const THAP_VK: Record<WeaponId, { mau: number; danh: number }> = {
-  kiem: { mau: 1, danh: 0.94 },
-  dao: { mau: 1, danh: 0.94 },
-  thuong: { mau: 0.95, danh: 0.84 },
-  quyen: { mau: 1.12, danh: 1.4 },
-  cung: { mau: 1.05, danh: 1.05 },
-  truong: { mau: 1.18, danh: 1.5 },
+  kiem: { mau: 1, danh: 1.1 },
+  dao: { mau: 1, danh: 1 },
+  thuong: { mau: 0.95, danh: 0.95 },
+  quyen: { mau: 1.12, danh: 1.2 },
+  cung: { mau: 1.05, danh: 0.97 },
+  truong: { mau: 1.18, danh: 1.34 },
 };
 
 /** Nghỉ trước mỗi tầng, giữa hai đợt; đứng trên bia bấy lâu thì nhận; phải rời bia chừng này rồi mới tính */

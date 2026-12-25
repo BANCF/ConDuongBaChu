@@ -1,8 +1,10 @@
 // Vùng đỏ báo trước đòn của linh thú: ghi vùng, vẽ vùng, tính trúng, kẹp sát thương. Dùng chung cho Bạch Hổ (T20) và ba linh thú T24.
+import { HO_THE } from '../data/weapons';
 import type { DangerZone, Foe, Point } from '../types';
 import { hurtHero } from './damage';
 import { addFx } from './effects';
 import { TAU, angleTo, clamp, dist } from './math';
+import { heldWeapon } from './rules';
 import { game } from './state';
 import { formMul } from './yeu-than';
 import { gLow, gfx, toPxX, toPxY } from '../render/view';
@@ -40,10 +42,11 @@ export function isPointInDangerZone(pt: Point, z: DangerZone): boolean {
   return Math.abs(wrapAngle(angleTo(z, pt) - (z.a ?? 0))) > (z.arc ?? 0.56);
 }
 
-/** Kẹp công của một đòn Bạch Hổ sao cho một phát không bao giờ lấy quá 35% sinh lực đầy của người chơi. */
+/** Kẹp công của một đòn trùm sao cho một phát không bao giờ lấy quá 35% sinh lực đầy của người chơi, kể cả khi món đang cầm
+ *  chịu đòn nặng hơn (HO_THE, T45). Món chịu nhẹ hơn thì vẫn được nhẹ hơn mức trần. */
 export function capBossRawAt(raw: number): number {
   const p = game.p;
-  const maxDmg = p.max * 0.345;
+  const maxDmg = (p.max * 0.345) / Math.max(1, HO_THE[heldWeapon()]);
   const effDf = Math.max(1, p.df * formMul('df') * (p.steel > 0 ? 1.8 : 1));
   const maxRaw = (maxDmg + Math.sqrt(maxDmg * maxDmg + 4 * maxDmg * effDf)) / 2;
   return Math.min(raw, maxRaw);
