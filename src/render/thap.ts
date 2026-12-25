@@ -7,6 +7,7 @@ import { thapRun } from '../core/thap';
 import { THAP_NHIP, THAP_SAN } from '../data/van-tam-thap';
 import type { Foe, Point, SpriteOptions } from '../types';
 import { heroFrame } from './hero-pose';
+import { KieuDenLua, net } from './net';
 import { DEPTH_TOP, PAD_X, PAD_Y, UNIT, cam, drawSprite, gfx, viewH, viewW } from './view';
 
 type See = (o: Point, m?: number) => boolean;
@@ -64,14 +65,37 @@ function drawBia(see: See, T: number): void {
     const tren = r.tren == i;
     const nhip = reducedMotion ? 0.8 : 0.7 + 0.3 * Math.sin(T * 3 + i);
     const R = THAP_NHIP.xa - 6;
-    gfx.ell(0, b.c, b.x, b.y, R, R * THAP_SAN.dep, tren ? 0.26 : 0.1);
-    gfx.ring(0, b.c, b.x, b.y, R, R * THAP_SAN.dep, 2, tren ? 1 : 0.7 * nhip);
-    if (tren) {
-      const k = clamp(r.dung / THAP_NHIP.dung, 0, 1);
-      gfx.ell(0, '#ffffff', b.x, b.y, R * k, R * THAP_SAN.dep * k, 0.35);
+    const standK = tren ? clamp(r.dung / THAP_NHIP.dung, 0, 1) : 0;
+    if (net.bat()) {
+      net.tran(b.x, b.y, R, 0.42, {
+        el: b.c,
+        el2: tren ? '#ffffff' : undefined,
+        alpha: tren ? 0.92 : 0.68 * nhip,
+        kieu: tren ? 1.4 : 0.58,
+        det: 0.68,
+      });
+      net.denLua(
+        KieuDenLua.MAN_CONG,
+        b.x,
+        b.y - 24,
+        0,
+        R * 0.9,
+        28 + standK * 22,
+        i,
+        tren ? 1.15 : 0.72 * nhip,
+        tren ? 1.2 : 0.5,
+        b.c,
+        tren ? 0.76 : 0.52,
+      );
+    } else {
+      gfx.ell(0, b.c, b.x, b.y, R, R * THAP_SAN.dep, tren ? 0.26 : 0.1);
+      gfx.ring(0, b.c, b.x, b.y, R, R * THAP_SAN.dep, 2, tren ? 1 : 0.7 * nhip);
+      if (tren) {
+        gfx.ell(0, '#ffffff', b.x, b.y, R * standK, R * THAP_SAN.dep * standK, 0.35);
+      }
+      gfx.glow(b.x, b.y - 34, 26, b.c, 0.4 * nhip);
     }
     drawSprite('p/bia_tam', b.x, b.y - 8, { lit: 1 });
-    gfx.glow(b.x, b.y - 34, 26, b.c, 0.4 * nhip);
     gfx.light(b.x, b.y - 24, 80, b.c, 1.3);
     // hình của phúc lơ lửng trên đầu bia
     drawSprite(b.ic, b.x, b.y - 8, { z: 66 + (reducedMotion ? 0 : Math.sin(T * 2 + i * 1.6) * 3), s: 0.85, d: DEPTH_TOP + 40 });
@@ -80,7 +104,7 @@ function drawBia(see: See, T: number): void {
 
 /** Đốm sáng trôi chậm lên phía trên, như bụi sao trong lòng tháp */
 function drawMotes(T: number): void {
-  if (reducedMotion) {
+  if (reducedMotion || net.bat()) {
     return;
   }
   const wrap = (v: number, m: number) => ((v % m) + m) % m;

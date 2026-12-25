@@ -1,4 +1,5 @@
 // Khung đệm HDR RGBA16F, lọc hào quang Dual-Kawase 5 tầng và tone mapping mềm giữ màu bão hòa.
+import { linkProgram, type CapMa } from './dich-som';
 import { VS_FULLSCREEN } from './shader-chung';
 
 const FS_DOWN = `#version 300 es
@@ -114,40 +115,12 @@ interface Target {
   h: number;
 }
 
-function makeShader(gl: WebGL2RenderingContext, type: number, src: string): WebGLShader {
-  const s = gl.createShader(type);
-  if (!s) {
-    throw new Error('Không tạo được shader');
-  }
-  gl.shaderSource(s, src);
-  gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-    const info = gl.getShaderInfoLog(s) || '';
-    gl.deleteShader(s);
-    throw new Error('Lỗi biên dịch shader: ' + info);
-  }
-  return s;
-}
-
-export function linkProgram(gl: WebGL2RenderingContext, vsSrc: string, fsSrc: string): WebGLProgram {
-  const vs = makeShader(gl, gl.VERTEX_SHADER, vsSrc);
-  const fs = makeShader(gl, gl.FRAGMENT_SHADER, fsSrc);
-  const prog = gl.createProgram();
-  if (!prog) {
-    throw new Error('Không tạo được program');
-  }
-  gl.attachShader(prog, vs);
-  gl.attachShader(prog, fs);
-  gl.linkProgram(prog);
-  gl.deleteShader(vs);
-  gl.deleteShader(fs);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-    const info = gl.getProgramInfoLog(prog) || '';
-    gl.deleteProgram(prog);
-    throw new Error('Lỗi nối shader program: ' + info);
-  }
-  return prog;
-}
+/** Mã của ba chương trình, để giao dịch sẵn từ lúc mở trang */
+export const MA_BLOOM: readonly CapMa[] = [
+  [VS_FULLSCREEN, FS_DOWN],
+  [VS_FULLSCREEN, FS_UP],
+  [VS_FULLSCREEN, FS_COMPOSITE],
+];
 
 /** Hệ thống khung đệm HDR + Dual-filter Bloom 5 tầng */
 export class BloomPipeline {

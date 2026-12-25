@@ -10,6 +10,7 @@ import { fxLite } from '../combat/vfx';
 import { REGIONS } from '../data/regions';
 import { DAY_MS, WEATHER } from '../data/troi';
 import type { SpriteOptions } from '../types';
+import { KieuDenLua, net } from './net';
 import { DEPTH_TOP, PAD_X, PAD_Y, UNIT, drawSprite, gLow, gfx, hasWebGL, scene, viewH, viewW } from './view';
 
 export interface SkyView {
@@ -176,8 +177,11 @@ function drawBugs(k: number, X: number, Y: number, RT: number) {
   }
 }
 
-/** Vẽ thời tiết phủ trên cảnh */
+/** Vẽ thời tiết phủ trên cảnh (khi lớp nét cao bật thì hạt trời do GPU vẽ trong canh-khong-khi.ts) */
 export function drawSky(X: number, Y: number, RT: number): void {
+  if (net.bat()) {
+    return;
+  }
   const s = view.sky;
   if (!s || reducedMotion) {
     return;
@@ -202,6 +206,10 @@ export function drawSky(X: number, Y: number, RT: number): void {
 /** Ánh đèn hắt ra từ cửa nhà lúc trời tối */
 export function houseLight(q: { x: number; y: number }, w: number): void {
   if (view.toi > 0.15 && view.sky) {
-    gfx.glow(q.x, q.y, w, 0xffae58, 0.4 * view.toi, 20);
+    if (net.bat()) {
+      net.denLua(KieuDenLua.DEN, q.x, q.y, 20, w * 1.35, w * 1.15, q.x * 0.05, 0.72 * view.toi, 0.25, 0xffae58, 0.44 * view.toi);
+    } else {
+      gfx.glow(q.x, q.y, w, 0xffae58, 0.4 * view.toi, 20);
+    }
   }
 }

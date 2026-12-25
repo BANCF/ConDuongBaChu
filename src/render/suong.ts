@@ -1,6 +1,7 @@
 // Sương mù khu Hàn Vụ Lâm (T24, docs/32): chừa vòng nhìn rõ quanh nhân vật, ra xa sương dày dần, ngoài cùng phủ kín.
 import { game } from '../core/state';
 import { world } from '../core/world';
+import { net } from './net';
 import { UNIT, cam, fogImg, gFog, toPxX, toPxY, viewH, viewW } from './view';
 
 /** Màu và độ đặc của phần sương phủ kín, khớp với mép ảnh 'suong' tạo trong scene.ts */
@@ -16,6 +17,11 @@ export function drawFog(rt: number) {
   const r0 = game.suong ?? world.zone?.fog;
   if (!r0 || game.mode !== 'world' || !fogImg || !gFog) {
     return;
+  }
+  // Tăng nhẹ lớp sương trôi sát đất ở vùng có sương mù (vẫn kẹp cứng <= 0.22 trong shader)
+  const cfg = net.khongKhi();
+  if (cfg) {
+    cfg.fogAmt = Math.min(0.22, Math.max(cfg.fogAmt, 0.19));
   }
   const p = game.p;
   const cx = toPxX(p.x);

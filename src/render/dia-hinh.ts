@@ -7,6 +7,8 @@ import { game } from '../core/state';
 import { TRAN_R, nearTran } from '../core/truyen-tong';
 import { world } from '../core/world';
 import { TAU } from '../core/math';
+import { net } from './net';
+import { veCongKhuNet } from './net/nhip';
 import { drawSprite, gfx } from './view';
 
 type See = (o: Point, m?: number) => boolean;
@@ -198,8 +200,16 @@ function drawFlight(T: number): void {
 
 /** Vòng trận: khắc phù mờ khi chưa mở, sáng xanh và xoay chậm khi đã nhớ */
 function drawTran(at: Point, on: boolean, T: number, still: boolean): void {
-  const c = on ? '#7ae3ff' : '#c8d2d8';
   const lit = game.tranLit !== undefined ? Math.max(0, 1 - (game.t - game.tranLit) / 1.4) : 0;
+  if (net.bat()) {
+    const standFrac = on ? Math.max(lit, nearTran() ? 0.35 : 0) : 0;
+    veCongKhuNet(at.x, at.y, TRAN_R, !on, standFrac, T, still);
+    if (on) {
+      gfx.light(at.x, at.y - 6, 84, 0x7ae3ff, world.zone?.amb !== undefined ? 1.5 : 0.4);
+    }
+    return;
+  }
+  const c = on ? '#7ae3ff' : '#c8d2d8';
   const a = on ? 0.62 + (still ? 0 : 0.2 * Math.sin(T * 2.4)) : 0.24;
   const F = 0.72;
   gfx.ell(0, on ? '#2f7fa8' : '#4a5058', at.x, at.y, TRAN_R, TRAN_R * F, on ? 0.26 : 0.2);

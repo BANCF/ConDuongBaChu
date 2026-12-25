@@ -67,3 +67,32 @@ test('đổi nét liên tục khi đang chơi không lỗi, nhân vật vẫn đ
   expect(await page.evaluate(() => (window as any).T.game.p.x)).toBeGreaterThan(x0);
   expect(errors).toEqual([]);
 });
+
+test('qua khu: mở màn thì nền đã nét, có vân mặt đất, không nạp lặp khu kề bên (T68)', async ({ page }) => {
+  const errors = await openWorld(page, hero());
+  await playFor(page, 600);
+  const net = await page.evaluate(() => document.body.classList.contains('lam-net'));
+  const so = await page.evaluate(async () => {
+    const T = (window as any).T;
+    let nap = 0;
+    const cu = T.scene.textures.create;
+    T.scene.textures.create = function (k: string, ...a: unknown[]) {
+      nap += k.startsWith('g_') ? 1 : 0;
+      return cu.call(this, k, ...a);
+    };
+    T.enterZone('un_truc', null, '');
+    const het = performance.now() + 8000;
+    while ((T.game.travel?.loading || !T.scene.textures.exists('g_un_truc')) && performance.now() < het) {
+      await new Promise((r) => setTimeout(r, 30));
+    }
+    const rong = T.scene.textures.get('g_un_truc').getSourceImage().width;
+    await new Promise((r) => setTimeout(r, 1500));
+    return { rong, nap, che: !!T.game.travel?.loading };
+  });
+  expect(so.che).toBe(false);
+  // bản nét to gấp đôi tấm gốc; tấm gốc rộng 2560
+  expect(so.rong).toBeGreaterThan(net ? 4000 : 2000);
+  // khu đang đứng và nhiều nhất hai lần nạp trước
+  expect(so.nap).toBeLessThanOrEqual(4);
+  expect(errors).toEqual([]);
+});

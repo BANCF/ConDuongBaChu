@@ -38,12 +38,12 @@ import { PHUC, PHUC_HIEM } from '../data/van-tam-thap';
 import { bongCon, chonBia, thapRun } from '../core/thap';
 import { world } from '../core/world';
 import { getFolkLivePositions } from '../render/dan-lang';
+import { getLoadedGroundKeys } from '../render/nen-khu';
 import { fixSky, skyNow } from '../render/troi';
 import {
   cam,
   dpr,
   fogImg,
-  getLoadedGroundKeys,
   getPreferredZoomLevel,
   getZoomLevel,
   getZoomOptions,

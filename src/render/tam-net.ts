@@ -1,5 +1,19 @@
 // Tấm hình nét cao cho Phaser (T66): bản làm nét của từng tấm 'a', 'v', 'n', 'Y...' và nền khu, dựng lần đầu cần tới rồi giữ lại.
-import { CACH_HINH, CACH_NEN, CACH_NGUOI, donNet, lamNet, lamNetDuoc, type CachLam, type OHinh } from './lam-net';
+import { IMAGES } from '../assets';
+import { MAU_NEN } from '../data/chat-dat';
+import {
+  CACH_HINH,
+  CACH_NEN,
+  CACH_NGUOI,
+  dongTamDan,
+  donNet,
+  lamNet,
+  lamNetDuoc,
+  moTamDan,
+  type CachLam,
+  type OHinh,
+  type TamDan,
+} from './lam-net';
 
 /** Đuôi tên tấm nét cao trong kho hình của Phaser */
 const DUOI = '@';
@@ -87,11 +101,21 @@ export function quenNet(key: string): void {
   heSo.delete(key);
 }
 
-/** Nền khu: đưa bản làm nét vào kho hình dưới đúng tên tấm nền. Trả hệ số to, 0 là chưa đưa (nơi gọi dùng ảnh gốc) */
-export function themNen(T: any, key: string, img: HTMLImageElement): number {
-  const cv = lamNet(img, img.width, img.height, [[0, 0, img.width, img.height, 0]], CACH_NEN);
+/** Nền khu: mở việc làm nét từng dải, có phủ vân mặt đất (T68). Trống là máy không làm được */
+export function moNen(bgKey: string, img: HTMLImageElement | ImageBitmap): TamDan | null {
+  const mau = MAU_NEN[bgKey];
+  const chat = mau && IMAGES.chatDat ? { hinh: IMAGES.chatDat, mau } : undefined;
+  return moTamDan(img, img.width, img.height, CACH_NEN, chat);
+}
+
+/** Làm xong hết các dải: đưa vào kho hình dưới tên `key`. Trả hệ số to, 0 là hỏng */
+export function xongNen(T: any, key: string, t: TamDan): number {
+  const cv = dongTamDan(t, true);
   if (!cv) {
     return 0;
+  }
+  if (T.exists(key)) {
+    T.remove(key);
   }
   dua(T, key, cv).setFilter(LINEAR);
   donNet();

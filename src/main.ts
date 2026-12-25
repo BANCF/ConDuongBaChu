@@ -13,7 +13,7 @@ import { canResume } from './core/packs';
 import { world } from './core/world';
 import { REGIONS } from './data/regions';
 import { drawFrame } from './render/frame';
-import { createScene } from './render/scene';
+import { createScene, moSom } from './render/scene';
 import { initText } from './render/text';
 import type { AuthPort, AuthState } from './net/auth';
 import { createAuth, syncKenh } from './net/mo-cong';
@@ -567,6 +567,7 @@ window.addEventListener('beforeunload', () => {
 });
 
 async function start() {
+  moSom();
   taiHinhNet();
   // tải hình ngay từ đầu, trong lúc đó màn mở đầu đã bấm được
   const assets = loadAssets(showLoadPart).then(

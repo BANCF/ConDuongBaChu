@@ -6,6 +6,7 @@ import { atKiep, kiepDeny, kiepRunning } from '../core/thien-kiep';
 import { world } from '../core/world';
 import { KIEP_DAI, KIEP_INTRO, KIEP_SANG, KIEP_TAM_R, KIEP_TU } from '../data/thien-kiep';
 import type { KiepRun, Point } from '../types';
+import { KieuDenLua, net } from './net';
 import { DEPTH_TOP, PAD_X, PAD_Y, UNIT, cam, drawSprite, gRays, gfx, hasWebGL, scene, viewH, viewW } from './view';
 
 type See = (o: Point, m?: number) => boolean;
@@ -64,8 +65,11 @@ function farLightning(T: number) {
   }
 }
 
-/** Mưa xiên, dày theo độ tối */
+/** Mưa xiên, dày theo độ tối (chế độ cũ khi tắt lớp nét cao) */
 function rain(T: number) {
+  if (net.bat()) {
+    return;
+  }
   const n = Math.round(110 * clamp(dark * 1.5 - 0.2, 0, 1));
   if (!n) {
     return;
@@ -111,9 +115,33 @@ function center(T: number) {
   const on = atKiep();
   const pulse = reducedMotion ? 0.8 : 0.7 + 0.3 * Math.sin(T * 2.4);
   const c = kiepDeny() ? '#8f9bbd' : '#ffe2a0';
-  gfx.ell(0, c, x, y, KIEP_TAM_R, KIEP_TAM_R * FLAT, (on ? 0.16 : 0.07) * pulse);
-  gfx.ring(0, c, x, y, KIEP_TAM_R, KIEP_TAM_R * FLAT, 2, (on ? 0.95 : 0.6) * pulse);
-  gfx.ring(0, c, x, y, KIEP_TAM_R * 0.72, KIEP_TAM_R * 0.72 * FLAT, 1, 0.45 * pulse);
+  if (net.bat()) {
+    net.tran(x, y, KIEP_TAM_R, 0.44, {
+      el: c,
+      alpha: (on ? 0.95 : 0.65) * pulse,
+      kieu: on ? 1.15 : 0.5,
+      det: 0.72,
+    });
+    if (!kiepDeny()) {
+      net.denLua(
+        KieuDenLua.MAN_CONG,
+        x,
+        y - 28,
+        0,
+        KIEP_TAM_R * 0.92,
+        34,
+        0.5,
+        (on ? 1.1 : 0.72) * pulse,
+        on ? 1.1 : 0.4,
+        c,
+        0.68,
+      );
+    }
+  } else {
+    gfx.ell(0, c, x, y, KIEP_TAM_R, KIEP_TAM_R * FLAT, (on ? 0.16 : 0.07) * pulse);
+    gfx.ring(0, c, x, y, KIEP_TAM_R, KIEP_TAM_R * FLAT, 2, (on ? 0.95 : 0.6) * pulse);
+    gfx.ring(0, c, x, y, KIEP_TAM_R * 0.72, KIEP_TAM_R * 0.72 * FLAT, 1, 0.45 * pulse);
+  }
   if (!kiepDeny()) {
     gfx.light(x, y - 6, 90, 0xffe2a0, on ? 1.1 : 0.6);
   }
@@ -123,6 +151,19 @@ function center(T: number) {
 function gather(r: KiepRun, T: number) {
   const p = game.p;
   const k = clamp(r.w / KIEP_TU, 0, 1);
+  if (net.bat()) {
+    net.tran(p.x, p.y, 72 + 24 * k, 0.45, {
+      el: '#bfe4ff',
+      el2: '#ffe9a8',
+      alpha: 0.7 + 0.25 * k,
+      kieu: 1.4 + k * 1.4,
+      det: 0.72,
+    });
+    net.cot(p.x, p.y, 26 + 18 * k, 130 + 70 * k, 0.35 + 0.3 * k, { el: '#bfe4ff', alpha: 0.5 + 0.45 * k, manh: 1.15 });
+    net.denLua(KieuDenLua.DEN, p.x, p.y, 14, 34 + 34 * k, 34 + 34 * k, 0.3, 0.9 + 0.8 * k, 0.9, '#cfe4ff', 0.78);
+    gfx.light(p.x, p.y - 8, 120, 0xcfe4ff, 0.8 + 2 * k);
+    return;
+  }
   const n = reducedMotion ? 14 : 46;
   for (let i = 0; i < n; i++) {
     const c = reducedMotion ? spot(i, 9) : (spot(i, 9) + T * (0.5 + 0.5 * k)) % 1;
@@ -154,11 +195,33 @@ function gates(see: See, T: number) {
     const open = !kiepDeny();
     const y = g.y - 16;
     const k = reducedMotion ? 0.8 : 0.72 + 0.28 * Math.sin(T * 2.1 + g.x);
-    gfx.glow(g.x, y, open ? 30 : 15, open ? '#b9a8ff' : '#7f8cc0', (open ? 0.6 : 0.26) * k, 62);
+    if (net.bat()) {
+      net.denLua(
+        KieuDenLua.DEN,
+        g.x,
+        y,
+        62,
+        open ? 34 : 18,
+        open ? 34 : 18,
+        g.x * 0.05,
+        (open ? 1.1 : 0.55) * k,
+        open ? 0.9 : 0.2,
+        open ? '#b9a8ff' : '#7f8cc0',
+        open ? 0.85 : 0.45,
+      );
+      if (open && !reducedMotion) {
+        net.denLua(KieuDenLua.MAN_CONG, g.x, y - 24, 0, 28, 36, g.x * 0.03, 0.95 * k, 0.8, '#b9a8ff', 0.72);
+      }
+    } else {
+      gfx.glow(g.x, y, open ? 30 : 15, open ? '#b9a8ff' : '#7f8cc0', (open ? 0.6 : 0.26) * k, 62);
+    }
     if (!open || reducedMotion) {
       continue;
     }
     gfx.light(g.x, g.y - 8, 80, 0xb9a8ff, 0.5);
+    if (net.bat()) {
+      continue;
+    }
     for (let i = 0; i < 7; i++) {
       const c = (T * 0.45 + spot(i, 2)) % 1;
       drawSprite('px', g.x + (spot(i, 6) - 0.5) * 46 + Math.sin(T * 3 + i) * 3, y, {
