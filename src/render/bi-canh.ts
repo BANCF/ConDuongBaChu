@@ -9,6 +9,7 @@ import { world } from '../core/world';
 import type { SecretRule } from '../data/bi-canh';
 import { EMBER_SEC } from '../data/bi-canh-moi';
 import type { Point } from '../types';
+import { KieuDenLua, net } from './net';
 import { DEPTH_TOP, PAD_X, PAD_Y, UNIT, cam, drawSprite, gLow, gfx, hasWebGL, scene, toPxX, toPxY, viewH, viewW } from './view';
 
 type See = (o: Point, m?: number) => boolean;
@@ -26,10 +27,22 @@ function drawChest(r: SecretRun) {
     return;
   }
   const pulse = 0.6 + 0.4 * Math.sin(game.t * 3);
-  gfx.glow(s.x, s.y - 8, 40, '#f4d873', r.chestOpen ? 0.15 : 0.35 * pulse);
-  gfx.ring(0, '#f4d873', s.x, s.y + 2, s.r, s.r * 0.5, 2, r.chestOpen ? 0.2 : 0.7 * pulse);
+  if (net.bat()) {
+    net.tran(s.x, s.y + 2, s.r, 0.42, {
+      el: '#f4d873',
+      alpha: r.chestOpen ? 0.25 : 0.74 * pulse,
+      kieu: 0.65,
+      det: 0.66,
+    });
+    if (!r.chestOpen) {
+      net.denLua(KieuDenLua.MAN_CONG, s.x, s.y - 22, 0, s.r * 0.85, 28, s.x * 0.04, 0.85 * pulse, 0.7, '#f4d873', 0.65);
+    }
+  } else {
+    gfx.glow(s.x, s.y - 8, 40, '#f4d873', r.chestOpen ? 0.15 : 0.35 * pulse);
+    gfx.ring(0, '#f4d873', s.x, s.y + 2, s.r, s.r * 0.5, 2, r.chestOpen ? 0.2 : 0.7 * pulse);
+  }
   drawSprite('p/vchest', s.x, s.y, { s: 1.1, a: r.chestOpen ? 0.6 : 1 });
-  if (!r.chestOpen) {
+  if (!r.chestOpen && !net.bat()) {
     drawSprite('glow', s.x, s.y - 10, { s: 0.3, t: '#f4d873', a: 0.6 * pulse, add: 1, d: DEPTH_TOP + 50 });
   }
 }
@@ -43,11 +56,21 @@ function drawFruits(r: SecretRun, l: Rule<'qua'>, see: See, T: number) {
     }
     const up = 20 + (reducedMotion ? 0 : Math.sin(T * 2 + i) * 3);
     const c = bound ? '#7fae5a' : '#ffb0c8';
-    gfx.ell(0, bound ? '#2c4a26' : '#7a3a52', x, y, 24, 15, 0.32);
-    gfx.ring(0, c, x, y, 24, 15, 2, bound ? 0.5 : 0.65 + 0.25 * Math.sin(T * 3 + i));
+    if (net.bat()) {
+      net.tran(x, y, 26, 0.4, {
+        el: c,
+        alpha: bound ? 0.5 : 0.74 + 0.18 * Math.sin(T * 3 + i),
+        kieu: bound ? 0.35 : 0.75,
+        det: 0.66,
+      });
+      net.denLua(KieuDenLua.DEN, x, y, up, bound ? 18 : 30, bound ? 18 : 30, i, bound ? 0.6 : 1.05, 0.7, c, bound ? 0.36 : 0.65);
+    } else {
+      gfx.ell(0, bound ? '#2c4a26' : '#7a3a52', x, y, 24, 15, 0.32);
+      gfx.ring(0, c, x, y, 24, 15, 2, bound ? 0.5 : 0.65 + 0.25 * Math.sin(T * 3 + i));
+      gfx.glow(x, y, bound ? 14 : 26, c, bound ? 0.2 : 0.45, up);
+    }
     drawSprite('sh', x, y, { d: 20, a: 0.4, s: 0.5 });
     drawSprite('bc/qua', x, y, { z: up, lit: 1, a: bound ? 0.75 : 1 });
-    gfx.glow(x, y, bound ? 14 : 26, c, bound ? 0.2 : 0.45, up);
     gfx.light(x, y - 12, bound ? 40 : 78, c, bound ? 0.8 : 1.6);
     if (bound) {
       for (let k = 0; k < 5; k++) {
@@ -86,10 +109,24 @@ function drawSlabs(r: SecretRun, l: Rule<'cat'>, see: See, T: number) {
     const rest = r.phien[i];
     const ready = rest <= 0 && r.tat <= 0;
     const c = ready ? '#ffd873' : '#9a8a68';
-    gfx.ell(0, ready ? '#8a6a2a' : '#4a4030', x, y, 25, 18, 0.35);
-    gfx.ring(0, c, x, y, 25, 18, 2.5, ready ? 0.75 + 0.2 * Math.sin(T * 3) : 0.4);
+    if (net.bat()) {
+      net.tran(x, y, 26, 0.4, {
+        el: c,
+        alpha: ready ? 0.76 + 0.18 * Math.sin(T * 3) : 0.38,
+        kieu: ready ? 0.7 : 0.28,
+        det: 0.68,
+      });
+      if (ready) {
+        net.denLua(KieuDenLua.MAN_CONG, x, y - 14, 0, 22, 18, i, 0.78, 0.6, c, 0.52);
+      }
+    } else {
+      gfx.ell(0, ready ? '#8a6a2a' : '#4a4030', x, y, 25, 18, 0.35);
+      gfx.ring(0, c, x, y, 25, 18, 2.5, ready ? 0.75 + 0.2 * Math.sin(T * 3) : 0.4);
+      if (ready) {
+        gfx.glow(x, y, 30, c, 0.3 + 0.1 * Math.sin(T * 3));
+      }
+    }
     if (ready) {
-      gfx.glow(x, y, 30, c, 0.3 + 0.1 * Math.sin(T * 3));
       gfx.light(x, y - 4, 60, c, 1.4);
       return;
     }
@@ -236,7 +273,7 @@ const AIR: Record<SecretRule['k'], { t: string; n: number; vx: number; vy: numbe
 };
 
 function drawAir(k: SecretRule['k'], T: number) {
-  if (reducedMotion) {
+  if (reducedMotion || net.bat()) {
     return;
   }
   const A = AIR[k];

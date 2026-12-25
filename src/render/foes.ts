@@ -1,9 +1,12 @@
 // Vẽ quái, boss và dấu trạng thái trên đầu.
 import type { Foe, SpriteOptions } from '../types';
+import { reducedMotion } from '../core/env';
 import { foeSpriteInfo } from '../core/foes';
 import { game } from '../core/state';
 import { currentRegion } from '../core/world';
 import { ELEMENTS } from '../data/elements';
+import { net } from './net';
+import { veKhiTheQuaiNet } from './net/nhip';
 import { drawMirror } from './thap';
 import { REGIONS } from '../data/regions';
 import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from './view';
@@ -65,13 +68,23 @@ export function drawFoe(e: Foe) {
   if (f == 'jiangshi' && i == 1) {
     z = 5;
   }
-  // Chui lên từ tuyết/đất trong 0,8 giây: dịch nhẹ từ dưới lên kèm vòng bụi băng
+  // Chui lên từ tuyết/đất trong 0,8 giây: dịch nhẹ từ dưới lên kèm vòng khói đất nét cao
   if (born < 1) {
     z -= (1 - born) * 14;
-    gfx.ell(0, '#c8e4f0', e.x, e.y + 2, (e.r + 6) * (0.6 + 0.5 * born), (e.r + 4) * 0.48, 0.35 * (1 - born));
+    if (net.bat()) {
+      const smokeCol = R.pk === 'snow' ? '#d4ecfa' : R.pk === 'ember' ? '#c89268' : '#b8b2a2';
+      net.khoi(e.x, e.y + 2, (e.r + 12) * (0.65 + 0.65 * born), born, { el: smokeCol, alpha: 0.58 * (1 - born) });
+      net.song(e.x, e.y + 2, (e.r + 16) * (0.55 + 0.65 * born), born, { el: smokeCol, alpha: 0.45 * (1 - born) });
+    } else {
+      gfx.ell(0, '#c8e4f0', e.x, e.y + 2, (e.r + 6) * (0.6 + 0.5 * born), (e.r + 4) * 0.48, 0.35 * (1 - born));
+    }
   } else if (e.waitChase && !st) {
     // Con chờ ngoài nhóm 8 nhún gầm gừ
     z += Math.abs(Math.sin(e.ph * 6)) * 2.5;
+  }
+  // Khí thế mờ thở nhẹ dưới chân trùm và tinh anh (không giống vòng đỏ báo đòn)
+  if (born >= 0.9 && (B0 || info.elite) && net.bat() && !e.dead) {
+    veKhiTheQuaiNet(e, e.bong ? 'loi' : R.el, B0, T, reducedMotion);
   }
   // trùm nhảy lên cao: bóng ở lại dưới đất, nhỏ dần
   z += e.cao ?? 0;

@@ -5,6 +5,7 @@ import { game } from '../core/state';
 import { knRun, type DaTroi, type DomSang, type KnRun } from '../core/ky-ngo-lich';
 import { KN_SAO, KN_THU, KY_NGO, type KnId } from '../data/ky-ngo';
 import type { Point } from '../types';
+import { KieuDenLua, net } from './net';
 import { DEPTH_TOP, drawSprite, gfx } from './view';
 
 type See = (o: Point, m?: number) => boolean;
@@ -13,6 +14,11 @@ type See = (o: Point, m?: number) => boolean;
 function drawMote(m: DomSang, T: number, c: string) {
   const up = clamp(m.t / 0.5, 0, 1);
   const bob = 12 + Math.sin(T * 2.6 + m.x) * 3;
+  if (net.bat()) {
+    net.denLua(KieuDenLua.COT_DO, m.x, m.y - 16 * up, 0, 12 * up, 22 * up, m.x * 0.05, 0.85, 0, c, 0.82 * up);
+    net.denLua(KieuDenLua.DEN, m.x, m.y, bob, 14 * up, 14 * up, m.x * 0.07, 1.05, 0.8, c, 0.9 * up);
+    return;
+  }
   gfx.ell(0, c, m.x, m.y, 11 * up, 6 * up, 0.28);
   drawSprite('px', m.x, m.y - 22, { sx: 0.7, sy: 13 * up, t: c, a: 0.22, add: 1, d: DEPTH_TOP + 60 });
   drawSprite('glow', m.x, m.y, { s: 0.2 * up, t: c, a: 0.85, add: 1, z: bob, d: DEPTH_TOP + 61 });
@@ -70,11 +76,15 @@ const DRAW: Record<KnId, (r: KnRun, see: See, T: number) => void> = {
     }
     const c = KY_NGO.thu.c;
     const pulse = 0.55 + 0.25 * Math.sin(T * 2.4);
-    gfx.ring(0, c, r.x, r.y, KN_THU.tam, KN_THU.tam * 0.72, 2, pulse);
-    // mười hai vạch chạy quanh vòng cho dễ thấy mép
-    for (let i = 0; i < 12; i++) {
-      const a = (i * TAU) / 12 + T * 0.25;
-      gfx.ell(0, c, r.x + Math.cos(a) * KN_THU.tam, r.y + Math.sin(a) * KN_THU.tam * 0.72, 5, 3, 0.7);
+    if (net.bat()) {
+      net.tran(r.x, r.y, KN_THU.tam, 0.42, { el: c, alpha: 0.72 * pulse, kieu: 0.55, det: 0.72 });
+    } else {
+      gfx.ring(0, c, r.x, r.y, KN_THU.tam, KN_THU.tam * 0.72, 2, pulse);
+      // mười hai vạch chạy quanh vòng cho dễ thấy mép
+      for (let i = 0; i < 12; i++) {
+        const a = (i * TAU) / 12 + T * 0.25;
+        gfx.ell(0, c, r.x + Math.cos(a) * KN_THU.tam, r.y + Math.sin(a) * KN_THU.tam * 0.72, 5, 3, 0.7);
+      }
     }
     drawSprite('p/vbanner', r.x, r.y, { lit: 1, t: '#ffb8a0' });
   },
@@ -90,8 +100,12 @@ const DRAW: Record<KnId, (r: KnRun, see: See, T: number) => void> = {
     }
     const c = KY_NGO.vuong.c;
     const w = e.r + 16 + 3 * Math.sin(T * 3);
-    gfx.ell(0, c, e.x, e.y, w, w * 0.6, 0.2);
-    gfx.ring(0, c, e.x, e.y, w, w * 0.6, 2, 0.75);
+    if (net.bat()) {
+      net.tran(e.x, e.y, w, 0.44, { el: c, alpha: 0.62, kieu: 0.75, det: 0.64 });
+    } else {
+      gfx.ell(0, c, e.x, e.y, w, w * 0.6, 0.2);
+      gfx.ring(0, c, e.x, e.y, w, w * 0.6, 2, 0.75);
+    }
     gfx.light(e.x, e.y - 20, 110, c, 1);
   },
 };

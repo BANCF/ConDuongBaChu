@@ -14,14 +14,14 @@ import {
 import { ELEMENTS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { DROP_MAGNET_R } from '../data/tu-vi';
-import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+import { DEPTH_TOP, drawSprite, gfx, net } from '../render/view';
 import type { ElementId } from '../types';
 import { playSound } from './audio';
 import { addFx, addSparks, floatText } from './effects';
 import { emit } from './events';
 import { chuLinhThach, tachLinhThach } from './gia';
 import { TAU, dist, rand } from './math';
-import { gradeColor, phamOf } from './pham-cap';
+import { capOf, gradeColor, phamOf } from './pham-cap';
 import { prog, type FoeClass, type GearItem } from './progress';
 import { build, game } from './state';
 import { pushNews } from './tin';
@@ -39,6 +39,8 @@ export interface DropLook {
   l?: number;
   /** cột sáng cho món quý */
   beam?: boolean;
+  /** phẩm cấp đồ rơi 0..4 (trắng, lục, lam, tím, cam) cho cột sáng nét cao */
+  pham?: number;
   /** hút từ xa hơn */
   r?: number;
   onPick: () => void;
@@ -53,6 +55,7 @@ export function dropThing(o: DropLook) {
   let oy = o.y;
   let pulled = false;
   const R = o.r ?? DROP_MAGNET_R;
+  const pham = o.pham ?? (o.beam ? 3 : 1);
   addFx({
     l: o.l ?? 120,
     lay: 0,
@@ -68,6 +71,7 @@ export function dropThing(o: DropLook) {
         oy += (p.y - 10 - oy) * k;
         if (d < 14) {
           o.onPick();
+          net.nhatDo(p.x, p.y, o.c, pham);
           this.t = this.l;
         }
         return;
@@ -79,20 +83,24 @@ export function dropThing(o: DropLook) {
     },
     draw() {
       const bob = Math.sin(this.t * 3.4) * 2.2;
-      gfx.glow(ox, oy - 7 + bob, o.ic ? 20 : 14, o.c, 0.75);
-      if (o.beam) {
-        // cột sáng mảnh đứng trên món quý để thấy từ xa
-        drawSprite('px', ox, oy - 26, {
-          sx: 1.1,
-          sy: 26,
-          t: o.c,
-          a: 0.32 + 0.1 * Math.sin(this.t * 5),
-          add: 1,
-          d: DEPTH_TOP + 207,
-        });
-        drawSprite('px', ox, oy - 26, { sx: 0.4, sy: 26, t: '#ffffff', a: 0.4, add: 1, d: DEPTH_TOP + 208 });
+      if (net.bat()) {
+        net.doRoi(ox, oy, bob, o.c, pham, this.t, pulled, game.p.x, game.p.y, !!o.ic);
+      } else {
+        gfx.glow(ox, oy - 7 + bob, o.ic ? 20 : 14, o.c, 0.75);
+        if (o.beam) {
+          // cột sáng mảnh đứng trên món quý để thấy từ xa
+          drawSprite('px', ox, oy - 26, {
+            sx: 1.1,
+            sy: 26,
+            t: o.c,
+            a: 0.32 + 0.1 * Math.sin(this.t * 5),
+            add: 1,
+            d: DEPTH_TOP + 207,
+          });
+          drawSprite('px', ox, oy - 26, { sx: 0.4, sy: 26, t: '#ffffff', a: 0.4, add: 1, d: DEPTH_TOP + 208 });
+        }
+        drawSprite('glow', ox, oy - 7 + bob, { s: o.ic ? 0.2 : 0.12, t: o.c, a: 0.92, add: 1, d: DEPTH_TOP + 209 });
       }
-      drawSprite('glow', ox, oy - 7 + bob, { s: o.ic ? 0.2 : 0.12, t: o.c, a: 0.92, add: 1, d: DEPTH_TOP + 209 });
       if (o.ic) {
         drawSprite(o.ic, ox, oy - 8 + bob, { s: o.s ?? 0.5, d: DEPTH_TOP + 210 });
       }
@@ -109,8 +117,10 @@ const cheer = (s: string, c: string, up = 58) => {
 };
 
 export function dropGear(x: number, y: number, i: GearItem) {
-  const c = gradeColor(i.g);
+  const topTier = phamOf(i.g) === 3 && capOf(i.g) >= 2;
+  const c = topTier ? '#ffa448' : gradeColor(i.g);
   const d = gearDef(i);
+  const ph = topTier ? 4 : phamOf(i.g);
   dropThing({
     x,
     y,
@@ -118,7 +128,8 @@ export function dropGear(x: number, y: number, i: GearItem) {
     ic: d.ic,
     s: 0.52,
     l: 240,
-    beam: phamOf(i.g) >= 2,
+    beam: ph >= 2,
+    pham: ph,
     onPick() {
       if (addGear(i)) {
         gearNews(i);
@@ -136,13 +147,15 @@ export function addCoin(n: number) {
 
 export function dropCoin(x: number, y: number, n: number) {
   // viên nằm trên đất mang màu phẩm cao nhất trong số rơi ra
-  const top = LINH_THACH.pham[tachLinhThach(n)[0][1]];
+  const ph = tachLinhThach(n)[0][1];
+  const top = LINH_THACH.pham[ph];
   dropThing({
     x,
     y,
     c: top.c,
     ic: top.ic,
     s: n >= 20 ? 0.4 : 0.26,
+    pham: Math.min(4, ph),
     r: DROP_MAGNET_R * 1.6,
     onPick() {
       addCoin(n);
@@ -170,6 +183,7 @@ export function dropMat(x: number, y: number, el: ElementId | null, n = 1) {
     c,
     ic: el ? TINH_THACH.ic : YEU_COT.ic,
     s: 0.42,
+    pham: el ? 2 : 1,
     onPick() {
       if (el) {
         addTinhThach(el, n);
@@ -198,6 +212,7 @@ function dropJunk(x: number, y: number, id: string, ph: number) {
     c,
     ic: d.ic,
     s: 0.44,
+    pham: Math.min(4, ph),
     onPick() {
       addJunk(id, ph);
       cheer(d.n, c, 50);

@@ -1,6 +1,7 @@
 // Nhân WebGL2 của lớp hiệu ứng chiêu thức nét cao: quản lý canvas #hd, nạp lười ảnh, vẽ theo lô và bloom.
 import { assetUrl } from '../../assets';
 import { BloomPipeline, linkProgram } from './bloom';
+import { KieuDenLua, LopKhongKhi, type CauHinhKhongKhi } from './khong-khi';
 import { INST_FLOATS, KieuPhanTu, PART_FLOATS, SO_KIEU_PHAN_TU } from './loai';
 import type { MauBaTang } from './mau';
 import { SHADER_PHAN_TU } from './shader-chieu';
@@ -38,6 +39,8 @@ export interface ThongKeNet {
   qualityScale: number;
   cpuMs: number;
   cpuAvgMs: number;
+  kkCpuMs: number;
+  kkBat: boolean;
   tongPhanTu: number;
   soHat: number;
   anhSanSang: boolean;
@@ -48,6 +51,7 @@ export class HeNetWebGL {
   canvas: HTMLCanvasElement | null = null;
   private gl: WebGL2RenderingContext | null = null;
   private bloom: BloomPipeline | null = null;
+  private kk: LopKhongKhi | null = null;
   private progs: (BatchProg | null)[] = Array(SO_KIEU_PHAN_TU).fill(null);
   private hatProg: WebGLProgram | null = null;
   private uHatScreen: WebGLUniformLocation | null = null;
@@ -87,6 +91,8 @@ export class HeNetWebGL {
   private visible = false;
   private lastCpuMs = 0;
   private avgCpuMs = 0;
+  private kkCpuAvgMs = 0;
+  private kkCo = false;
   private lastItems = 0;
   private lastNow = 0;
   private cssW = 1280;
@@ -178,6 +184,7 @@ export class HeNetWebGL {
 
   private setupGl(gl: WebGL2RenderingContext): void {
     this.bloom = new BloomPipeline(gl);
+    this.kk = new LopKhongKhi(gl);
     for (let i = 0; i < SO_KIEU_PHAN_TU; i++) {
       const prog = linkProgram(gl, VS_INSTANCED, SHADER_PHAN_TU[i as KieuPhanTu]);
       this.progs[i] = {
@@ -331,6 +338,37 @@ export class HeNetWebGL {
 
   xoaDanhSach(): void {
     this.counts.fill(0);
+    this.kk?.xoaKhung();
+  }
+
+  khongKhiCfg(): CauHinhKhongKhi | null {
+    return this.kk ? this.kk.cfg : null;
+  }
+
+  napMatNaNuoc(key: string, mask: Uint8Array | undefined, worldPxW: number, worldPxH: number): void {
+    this.kk?.napMatNaNuoc(key, mask, worldPxW, worldPxH);
+  }
+
+  themDenLua(
+    kind: KieuDenLua,
+    wx: number,
+    wy: number,
+    z: number,
+    rw: number,
+    rh: number,
+    phase: number,
+    intensity: number,
+    extra: number,
+    r: number,
+    g: number,
+    b: number,
+    alpha: number,
+    vp: KhungNhin,
+  ): void {
+    if (!this.dangChay() || !this.kk) {
+      return;
+    }
+    this.kk.themDenLua(kind, wx, wy, z, rw, rh, phase, intensity, extra, r, g, b, alpha, vp);
   }
 
   /** Nộp một phần tử vào lô tương ứng (không tạo rác bộ nhớ) */
@@ -426,9 +464,11 @@ export class HeNetWebGL {
     this.toi += (this.toiDich - this.toi) * (1 - Math.exp(-dt * (this.toiDich > this.toi ? 13 : 5)));
     this.toiDich = 0;
 
+    const coKk = !!this.kk?.coNoiDung();
+    this.kkCo = coKk;
     const totalAll = totalItems + this.hat.addCount + this.hat.solidCount;
     this.lastItems = totalItems;
-    if (totalAll === 0 && this.toi < 0.01) {
+    if (totalAll === 0 && !coKk && this.toi < 0.01) {
       this.toi = 0;
       this.anCanvas();
       this.lastCpuMs = performance.now() - t0;
@@ -439,7 +479,11 @@ export class HeNetWebGL {
     const gl = this.gl;
     const motion = reducedMotion ? 0 : 1;
 
-    // 1. Vẽ lớp đè premultiplied (khói, bụi, tối nền tâm nổ lớn, hạt đá bụi) vào solidFbo
+    // 0. Lượt nền không khí nửa độ phân giải (nước, dung nham, biển mây, sương, bóng mây, tia nắng)
+    const tk0 = performance.now();
+    const hasHalf = coKk && this.kk ? this.kk.chuanBiNen(this.bloom.width, this.bloom.height, vp, timeSec, motion) : false;
+
+    // 1. Vẽ lớp đè premultiplied (không khí đè + khói, bụi, tối nền tâm nổ lớn, hạt đá bụi) vào solidFbo
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.bloom.solid.fbo);
     gl.viewport(0, 0, this.bloom.width, this.bloom.height);
     gl.clearColor(0, 0, 0, 0);
@@ -447,6 +491,9 @@ export class HeNetWebGL {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
+    if (coKk && this.kk) {
+      this.kk.veVaoSolid(hasHalf, vp, timeSec, motion);
+    }
     this.drawBatch(KieuPhanTu.KHOI, vp, timeSec, motion);
     this.drawBatch(KieuPhanTu.HINH, vp, timeSec, motion, 0);
     if (this.hat.solidCount > 0) {
@@ -459,6 +506,12 @@ export class HeNetWebGL {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.blendFunc(gl.ONE, gl.ONE);
+
+    if (coKk && this.kk) {
+      this.kk.veVaoHdr(hasHalf, vp, timeSec, motion);
+    }
+    const kkMs = coKk ? performance.now() - tk0 : 0;
+    this.kkCpuAvgMs = this.kkCpuAvgMs === 0 ? kkMs : this.kkCpuAvgMs * 0.9 + kkMs * 0.1;
 
     // Thứ tự vẽ: trận pháp -> sóng -> cột -> nổ -> chém -> tia -> cầu -> sét -> hư ảnh ANH -> hạt phát sáng
     this.drawBatch(KieuPhanTu.TRAN, vp, timeSec, motion);
@@ -542,6 +595,8 @@ export class HeNetWebGL {
       qualityScale: this.scaler.scale,
       cpuMs: Math.round(this.lastCpuMs * 100) / 100,
       cpuAvgMs: Math.round(this.avgCpuMs * 100) / 100,
+      kkCpuMs: Math.round(this.kkCpuAvgMs * 1000) / 1000,
+      kkBat: this.kkCo,
       tongPhanTu: this.lastItems,
       soHat: this.hat.conSong(),
       anhSanSang: this.sheetReady,

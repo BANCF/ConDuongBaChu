@@ -1,5 +1,6 @@
 // Giao diện tức thời của lớp hiệu ứng chiêu thức nét cao (WebGL2) cho view.ts, fx.ts, vfx.ts, shots.ts và skills.
 import { HeNetWebGL, type ThongKeNet } from './he';
+import { KieuDenLua, KieuHatTroi, guiDenLua, napLopHatTroi, veDoRoiGoi, type CauHinhKhongKhi } from './khong-khi';
 import { BienTheHe, HAT_CUA_HE, HU_ANH_CUA_HE, KieuPhanTu, LoaiHat, OAnh, VFX_MAP, bienTheTuHe } from './loai';
 import { BINH_LE, binhCuaKhung, oBinh, tenBinh, thuCuaKhung } from './binh';
 import { hashPos, layMau, phaMau, type MauBaTang } from './mau';
@@ -8,12 +9,15 @@ import type { KhungNhin } from './toa-do';
 import { worldLenToPx, worldToScreenPx } from './toa-do';
 import type { ElementId } from '../../types';
 
-export { BienTheHe, HU_ANH_CUA_HE, KieuPhanTu, LoaiHat, OAnh, VFX_MAP, bienTheTuHe };
+export { BienTheHe, HU_ANH_CUA_HE, KieuDenLua, KieuHatTroi, KieuPhanTu, LoaiHat, OAnh, VFX_MAP, bienTheTuHe };
+export { conGio, gocLacCay, gocRungCo } from './gio';
 export { BANG_MAU_HE, layMau, netRand, netRange } from './mau';
 export { BoDieuChinhChatLuong, tinhCoDem, worldLenToPx, worldToScreenPx, type KhungNhin } from './toa-do';
 export { laGpuPhanMem, type ThongKeNet } from './he';
+export type { CauHinhKhongKhi } from './khong-khi';
 
 const he = new HeNetWebGL();
+const putDenLua = he.themDenLua.bind(he);
 
 let curVp: KhungNhin = {
   padX: 192,
@@ -74,53 +78,97 @@ export const net = {
     syncEnabled();
     return ok;
   },
-
-  napAnh(): void {
-    he.napAnhLuoi();
-  },
-
-  bat(): boolean {
-    return !forceDisabled && !liteMode && he.dangChay();
-  },
-
-  coAnh(): boolean {
-    return he.coAnh();
-  },
-
+  napAnh: (): void => he.napAnhLuoi(),
+  bat: (): boolean => !forceDisabled && !liteMode && he.dangChay(),
+  coAnh: (): boolean => he.coAnh(),
   datGon(v: boolean): void {
     liteMode = v;
     syncEnabled();
   },
-
   datTatThuCong(v: boolean): void {
     forceDisabled = v;
     syncEnabled();
   },
-
   datMo(v: number): void {
     curMo = v;
   },
-
-  doiCo(cssW: number, cssH: number, dpr: number): void {
-    he.doiCo(cssW, cssH, dpr);
-  },
-
-  /** Cập nhật thông số camera đầu khung (gọi từ beginFrame / drawFrame) */
+  doiCo: (cssW: number, cssH: number, dpr: number): void => he.doiCo(cssW, cssH, dpr),
   capNhatKhungNhin(vp: KhungNhin): void {
     curVp = vp;
   },
-
   ketKhung(vp: KhungNhin, timeSec: number, reducedMotion: boolean): void {
     curVp = vp;
     he.ketKhung(vp, timeSec, reducedMotion);
   },
-
-  mauVuaVe(kieu: KieuPhanTu): number[] {
-    return he.mauVuaVe(kieu);
+  mauVuaVe: (kieu: KieuPhanTu): number[] => he.mauVuaVe(kieu),
+  thongKe: (): ThongKeNet => he.thongKe(),
+  napMatNaNuoc: (key: string, mask: Uint8Array | undefined, worldPxW: number, worldPxH: number): void =>
+    he.napMatNaNuoc(key, mask, worldPxW, worldPxH),
+  khongKhi(): CauHinhKhongKhi | null {
+    return this.bat() ? he.khongKhiCfg() : null;
+  },
+  themHatTroi(
+    mode: KieuHatTroi,
+    count: number,
+    strength: number,
+    alpha: number,
+    c1: string | number,
+    c2: string | number,
+    additive: boolean,
+  ): void {
+    napLopHatTroi(this.khongKhi(), mode, count, strength, alpha, c1, c2, additive);
+  },
+  denLua(
+    kind: KieuDenLua,
+    wx: number,
+    wy: number,
+    z: number,
+    rw: number,
+    rh: number,
+    phase: number,
+    intensity: number,
+    extra: number,
+    col: string | number,
+    alpha: number,
+  ): void {
+    if (this.bat()) {
+      guiDenLua(putDenLua, kind, wx, wy, z, rw, rh, phase, intensity, extra, col, alpha * curMo, curVp);
+    }
+  },
+  doRoi(
+    x: number,
+    y: number,
+    bob: number,
+    c: string,
+    pham: number,
+    t: number,
+    pulled: boolean,
+    px: number,
+    py: number,
+    hasIcon: boolean,
+  ): void {
+    if (this.bat()) {
+      veDoRoiGoi(this, x, y, bob, c, pham, t, pulled, px, py, hasIcon);
+    }
   },
 
-  thongKe(): ThongKeNet {
-    return he.thongKe();
+  /** Đốm sáng vọt lên khi nhặt đồ thành công */
+  nhatDo(px: number, py: number, c: string, pham = 1): void {
+    if (!this.bat()) return;
+    const p = Math.max(0, Math.min(4, pham));
+    this.hat({
+      x: px,
+      y: py - 12,
+      el: c,
+      loai: LoaiHat.DOM,
+      soLuong: 6 + p * 3,
+      tocDo: 68 + p * 14,
+      co: 3.2 + p * 0.35,
+      doi: 0.42,
+      bayLen: 54,
+      trongLuc: -20,
+      alpha: 0.9,
+    });
   },
 
   /** Vệt chém trăng khuyết sắc nét kèm 2-3 vệt kiếm khí lệch pha */

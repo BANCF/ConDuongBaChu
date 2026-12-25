@@ -370,9 +370,10 @@ void main() {
   float rawAng = mod(atan(vUv.y, vUv.x) + TAU, TAU);
   float arcMask = reveal > 0.99 ? 1.0 : smoothstep(reveal * TAU + 0.15, reveal * TAU - 0.08, rawAng);
 
-  // Hai lớp xoay ngược chiều nhau
-  vec2 p1 = rot2(t * 0.45 + vSeed * TAU) * vUv;
-  vec2 p2 = rot2(-t * 0.35 + vSeed * TAU) * vUv;
+  // Hai lớp xoay ngược chiều nhau (vP1 điều chỉnh tốc độ: 0.35 cổng khóa, 1.0 chuẩn, >1 khi tích lực)
+  float spd = max(0.25, vP1);
+  vec2 p1 = rot2(t * 0.45 * spd + vSeed * TAU) * vUv;
+  vec2 p2 = rot2(-t * 0.35 * spd + vSeed * TAU) * vUv;
 
   // Vòng tròn đồng tâm sắc nét
   float cOut = exp(-abs(r - 0.92) * 58.0);
