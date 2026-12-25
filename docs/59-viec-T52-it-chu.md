@@ -8,8 +8,8 @@ Trước T52: sáu nút góc trên có chữ, chín ô chiêu có tên bên dư�
 
 | Chỗ | Trước | Giờ | Rê chuột vào thì hiện |
 | --- | --- | --- | --- |
-| Khung ô vuông | Nút, ô chiêu, trạng thái, công pháp, kỳ ngộ, nút Nói đều nằm trong ô có viền và nền | Bỏ hết, chỉ còn hình. Quanh hình có quầng tối mỏng để trên tuyết hay cát vẫn rõ | Hình sáng lên |
-| Chiêu đang hồi | Tấm tối hình vuông rút dần | Bóng tối phủ đúng theo hình của chiêu rồi rút dần, có số giây | |
+| Khung ô vuông | Nút, ô chiêu, trạng thái, công pháp, kỳ ngộ, nút Nói đều nằm trong ô có viền và nền | Bỏ hết, chỉ còn hình. Quanh hình có quầng tối mỏng để trên tuyết hay cát vẫn rõ *(đổi ở T53: trả lại khung viền đồng cho các ô chiêu `#pad`, xem [60](60-viec-T53-khung-chieu.md))* | Hình sáng lên |
+| Chiêu đang hồi | Tấm tối hình vuông rút dần | Bóng tối phủ đúng theo hình của chiêu rồi rút dần, có số giây *(đổi ở T53: bóng tối phủ lòng ô, chừa viền khung rồi rút dần, xem [60](60-viec-T53-khung-chieu.md))* | |
 | Hàng nút góc trên | Hình và chữ | Chỉ hình, to hơn (44 điểm) | Tên và phím, ví dụ "Túi đồ B" |
 | Thanh chiêu | Tên dưới từng ô | Chỉ hình và phím, thanh thấp đi 32 điểm nên thấy thêm đất | Tên hiện ngay; nán lại nửa giây thì mở bảng chiêu như cũ |
 | Khí ấn | "Phi kiếm" và sáu chấm | Hình và sáu chấm | Tên và tác dụng |
@@ -35,7 +35,7 @@ Giữ chữ ở: tên và cảnh giới của mình, số trên thanh sinh lực
 2. `src/ui/chi-dan-hud.ts`: dòng chỉ dẫn tách khỏi `tho-ren.ts`, thêm phần thu gọn. Đổi mỗi con số thì vẫn là câu cũ, không bật ra lại.
 3. `src/ui/hinh-nho.ts`: bảy hình nhỏ chấm từng điểm trong mã (mặt trời, trăng, tuyết, mưa, gió cát, người, lời nói). Hình trong atlas thu xuống 15 điểm thì nát. Không thêm file hình.
 4. Chữ bị bỏ khỏi màn vẫn nằm trong trang bằng lớp `.an-mat` nên trình đọc màn hình đọc được đủ.
-5. `bareIcon()` trong `src/ui/icons.ts`: vẽ hình không khung từ atlas, đo phần nhìn thấy rồi phóng cho vừa ô nên chiêu nào cũng to đều; hình món đồ chỉ phóng số lần nguyên nên điểm ảnh không méo. Khung đồng cũ của `makeIcon()` chỉ còn dùng trong các bảng mở ra (thợ rèn, chọn thử).
+5. `bareIcon()` trong `src/ui/icons.ts`: vẽ hình không khung từ atlas, đo phần nhìn thấy rồi phóng cho vừa ô nên chiêu nào cũng to đều; hình món đồ chỉ phóng số lần nguyên nên điểm ảnh không méo. Khung đồng cũ của `makeIcon()` dùng cho các bảng mở ra (thợ rèn, chọn thử) và *(đổi ở T53)* trả lại cho các ô chiêu `#pad`.
 6. `src/styles/it-chu.css`: nhãn, trạng thái, ngọn đèn. Các khối neo trên thanh chiêu (nút nói chuyện, nút tự đi, thẻ mặc nhanh, thẻ tháp, bảng câu nói) hạ xuống 32 điểm theo thanh.
 
 ## 3. Luật từ giờ
@@ -45,7 +45,7 @@ Ghi ở [03](03-chuan-giao-dien.md): thứ gì thêm vào màn chơi thì là h�
 ## 4. Nghiệm thu
 
 - [x] `hinh/it-chu`: hàng nút và thanh chiêu không còn chữ, nút từ 44 điểm; rê chuột thì hiện đúng tên và phím, không ra ngoài màn, không che nút; giữ ngón tay hiện tên mà không mở; đổi phím thì nhãn đổi; chỉ dẫn thu lại sau 7 giây và mở lại được. Bốn cỡ màn.
-- [x] `hinh/it-chu`: nút, ô chiêu, trạng thái không còn viền, không còn nền, bốn góc hình trong suốt. Bốn cỡ màn.
+- [x] `hinh/it-chu`: nút, ô chiêu, trạng thái không còn viền, không còn nền, bốn góc hình trong suốt. Bốn cỡ màn *(đổi ở T53: tách riêng kiểm khung viền đồng cho ô chiêu)*.
 - [x] `quy-chuan/giao-dien`: nút trên màn chơi phải có `data-nhan` và `aria-label`, không có `title`.
 - [x] `hinh/ten-noi`: cả bầy cùng loại chỉ một con mang tên.
 - [x] Các bài hình cũ của màn chơi xanh, không sửa số đo nào.

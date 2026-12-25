@@ -70,3 +70,4 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 25/12/2026 | Claude Opus 5.6 | T50: chân dung cho 66 nhân vật, mã vẽ, chỗ hiện, bài kiểm | chờ thầy Bằng |
 | 25/12/2026 | Claude Opus 5.6 | T51: làm lại năm yêu hình và hình 20 chiêu yêu thân, bộ dựng khối, bài kiểm | chờ thầy Bằng |
 | 25/12/2026 | Claude Opus 5.6 | T52: màn chơi ít chữ, bỏ khung ô vuông (`src/ui/nhan-nut.ts`, `hinh-nho.ts`, `chi-dan-hud.ts`, `icons.ts`, `src/styles/it-chu.css`), luật mới ở `docs/03`, bài kiểm `hinh/it-chu`. Bảy hình nhỏ (mặt trời, trăng, tuyết, mưa, gió cát, người, lời nói) do AI chấm trong mã | chờ thầy Bằng |
+| 25/12/2026 | Antigravity (Gemini) làm, Claude Opus 5.6 kiểm | T53: trả lại khung cho ô chiêu (`src/ui/hud.ts`, `icons.ts`, `src/styles/main.css`), bài kiểm `hinh/it-chu` | chờ thầy Bằng |

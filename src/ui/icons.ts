@@ -55,7 +55,7 @@ export function makeIcon(f: string, el?: ElementId | null, sc0 = 1, rot = 0, rep
   if (!IMAGES.atlas) {
     return '';
   }
-  const K = [f, el, sc0, rot].join();
+  const K = [f, el, sc0, rot, rep].join();
   if (iconCache[K]) {
     return iconCache[K];
   }
@@ -219,12 +219,9 @@ export function bareIcon(side: number, f: string, el?: ElementId | null, sc0 = 1
   return (iconCache[key] = c.toDataURL());
 }
 
-/** Cỡ ô chiêu ở máy tính */
-export const O_CHIEU = 66;
-
 export const skillIcon = (k: string, el?: ElementId | null) => {
   const [f, s, r, n] = artOf(k);
-  return bareIcon(O_CHIEU, f, el, s, r, n || 1);
+  return makeIcon(f, el, s, r, n || 1);
 };
 
 export function cropArt(w, h, f) {

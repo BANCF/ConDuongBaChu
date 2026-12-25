@@ -52,6 +52,13 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T50 | Chân dung riêng cho 65 nhân vật có tên, hiện ở khung thoại, cửa hàng, trang Nhiệm vụ (Claude tự đề ra 25/12/2026) | T07, T49 | [56](56-viec-T50-chan-dung.md) | Chờ duyệt |
 | T51 | Làm lại hình yêu tộc lúc hóa hình và chiêu yêu thân: năm yêu thú dựng khối đủ ba hướng, hư ảnh có khối, vệt vuốt sắc (thầy giao 25/12/2026) | T19, T48 | [57](57-viec-T51-yeu-hinh.md) | Chờ duyệt |
 | T52 | Màn chơi ít chữ: nút, chiêu, trạng thái, thời tiết chỉ có hình, không khung ô, rê chuột mới hiện tên và phím; nhiệm vụ một dòng, chỉ dẫn tự thu gọn (thầy giao 25/12/2026) | T30, T50 | [59](59-viec-T52-it-chu.md) | Chờ duyệt |
+| T53 | Trả lại khung cho ô chiêu. Thầy giao 25/12/2026: "khung viền của các kĩ năng k được bỏ". Thanh chiêu trên máy tính và điện thoại có khung như trước T52, hàng nút góc trên vẫn chỉ có hình (Anti làm, Claude kiểm) | T52 | [60](60-viec-T53-khung-chieu.md) | Chờ duyệt |
+| T54 | Thua là thua: bỏ quen đòn. Thầy giao 25/12/2026: "k được làm quái yếu đi, thua là thua". Trùm giữ nguyên sinh lực và công dù người chơi gục bao nhiêu lần. Bỏ luôn quen sét của Thiên Kiếp vì cùng kiểu | T44 | Claude đang viết | Đang làm |
+| T55 | Quái và trùm mạnh lên, chênh cảnh giới thấy rõ, lên bậc thì sinh lực và linh lực gốc tăng, hồi linh lực vừa phải (thầy giao 25/12/2026) | T54 | Claude đang viết | Đang làm |
+| T56 | Trang bị, vũ khí, vũ kỹ, công pháp đủ các cấp, càng nhiều càng riêng; sức mạnh và linh lực tiêu hao hợp với cấp (thầy giao 25/12/2026) | T55 | chưa viết gói | Chưa làm |
+| T57 | Vòng quay may mắn: khoảng hai tuần một kỳ, mỗi kỳ một tới hai món hiếm và mạnh (thầy giao 25/12/2026) | T56 | chưa viết gói | Chưa làm |
+| T58 | Săn dị thuộc tính theo truyện: chỗ săn, sự kiện, luyện hóa để bổ trợ và nâng chiêu, bán được (thầy giao 25/12/2026) | T55 | chưa viết gói | Chưa làm |
+| T59 | Thú cưỡi, linh thú hiếm bán giá cao, tiền quý: món nào cũng có hai đường, nạp hoặc cày lâu (thầy giao 25/12/2026) | T57 | chưa viết gói | Chưa làm |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |

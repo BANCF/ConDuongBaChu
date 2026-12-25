@@ -73,7 +73,7 @@ for (const s of SCREENS) {
       expect(errors).toEqual([]);
     });
 
-    test('hình đứng một mình: không viền ô, không nền, bốn góc trong suốt', async ({ page }) => {
+    test('hình đứng một mình: hàng nút và trạng thái không viền ô, không nền, bốn góc trong suốt', async ({ page }) => {
       const errors = await openWorld(page, hero());
       await page.evaluate(() =>
         Object.assign((window as any).T.game.p, { shieldT: 9, shieldHp: 90, rage: 8.5, steel: 6, link: 3, linkT: 9 }),
@@ -82,10 +82,8 @@ for (const s of SCREENS) {
       const [soHinh, loi] = await page.evaluate(() => {
         const ra: string[] = [];
         let n = 0;
-        const o = '#top .mn, #bMap, #pad .sk, #pad .ic, #pad kbd, #ob, #buffs i, #than span, #kyNgo, #goal, #bThien, #bNoi';
-        for (const e of document.querySelectorAll<HTMLElement>(
-          `${o}, ${o.replace(/#pad kbd, /, '').replace(/,|$/g, ' img$&')}`,
-        )) {
+        const o = '#top .mn, #bMap, #ob, #buffs i, #than span, #kyNgo, #goal, #bThien, #bNoi';
+        for (const e of document.querySelectorAll<HTMLElement>(`${o}, ${o.replace(/,|$/g, ' img$&')}`)) {
           const r = e.getBoundingClientRect();
           if (!r.width) continue;
           const c = getComputedStyle(e);
@@ -110,7 +108,51 @@ for (const s of SCREENS) {
         return [n, ra] as const;
       });
       expect(loi).toEqual([]);
-      expect(soHinh).toBeGreaterThan(s.portrait ? 12 : 18);
+      expect(soHinh).toBeGreaterThan(s.portrait ? 7 : 11);
+      expect(errors).toEqual([]);
+    });
+
+    test('ô chiêu có khung (T53): bốn góc đục, có viền đồng, nét điểm ảnh', async ({ page }) => {
+      const errors = await openWorld(page, hero());
+      await playFor(page, 300);
+      const [soO, loi] = await page.evaluate(() => {
+        const ra: string[] = [];
+        let n = 0;
+        const dong = ([r, g, b, a]: Uint8ClampedArray) => a >= 240 && r > g && g > b && r >= 100 && r - b >= 40;
+        for (const e of document.querySelectorAll<HTMLImageElement>('#pad .ic img')) {
+          const r = e.getBoundingClientRect();
+          if (!r.width) continue;
+          n++;
+          const id = e.closest('.sk')!.id;
+          if (getComputedStyle(e).imageRendering != 'pixelated') ra.push(`${id} không nét điểm ảnh`);
+          const k = document.createElement('canvas');
+          [k.width, k.height] = [e.naturalWidth, e.naturalHeight];
+          if (!k.width || !k.height) {
+            ra.push(`${id} hình rỗng`);
+            continue;
+          }
+          const g = k.getContext('2d')!;
+          g.drawImage(e, 0, 0);
+          const m = Math.max(2, Math.round(k.width * 0.05));
+          const goc = [
+            [m, m],
+            [k.width - 1 - m, m],
+            [m, k.height - 1 - m],
+            [k.width - 1 - m, k.height - 1 - m],
+          ];
+          if (goc.some(([x, y]) => g.getImageData(x, y, 1, 1).data[3] < 240)) ra.push(`${id} góc trong suốt`);
+          if (goc.some(([x, y]) => !dong(g.getImageData(x, y, 1, 1).data))) ra.push(`${id} góc không phải viền đồng`);
+          const canh = [
+            [Math.floor(k.width / 2), m],
+            [m, Math.floor(k.height / 2)],
+            [k.width - 1 - m, Math.floor(k.height / 2)],
+          ];
+          if (canh.some(([x, y]) => !dong(g.getImageData(x, y, 1, 1).data))) ra.push(`${id} thiếu viền đồng`);
+        }
+        return [n, ra] as const;
+      });
+      expect(loi).toEqual([]);
+      expect(soO).toBeGreaterThanOrEqual(8);
       expect(errors).toEqual([]);
     });
 
