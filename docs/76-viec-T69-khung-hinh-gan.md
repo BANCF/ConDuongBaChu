@@ -11,10 +11,10 @@
 ## 2. Góc trái màn chơi
 
 1. **Đài sen thiền** treo ngay dưới vòng chân dung, không còn đè lên hàng ngọc.
-2. **Ngọc liên hoàn** cắt cạnh, viền vàng, nằm trên dải lụa tối. Viên vừa sáng thì lóe một nhịp; đủ sáu viên thì cả dải cùng thở sáng.
-3. **Công pháp đang vận, trạng thái** nằm trong ô sơn mài viền vàng cùng kiểu với ô chiêu; số giây có nền tối.
+2. **Ngọc liên hoàn** cắt cạnh, viền vàng. Viên vừa sáng thì lóe một nhịp; đủ sáu viên thì cả dải cùng thở sáng.
+3. **Công pháp đang vận, trạng thái** to hơn một chút, số giây có nền tối. Vẫn là hình đứng một mình, không khung không nền, theo lời thầy ở T52.
 4. **Dòng chỉ dẫn và việc đang theo** có dải nền tối, đọc được trên cỏ, tuyết và lửa.
-5. Điện thoại dọc: nút gập menu trước là hình tòa tháp, nay là đĩa sơn mài ba vạch.
+5. Điện thoại dọc: nút gập menu trước là hình tòa tháp, nay là ba vạch vàng.
 
 ## 3. Không đứng hình
 
@@ -35,6 +35,7 @@
 ## 5. Bài kiểm
 
 - `luat/khung-hinh`: cỡ nhân vật theo màn hình, ba mức vẫn đúng thứ tự, máy cũ không đổi, nhịp hỏng thì nhịp sau vẫn chạy.
+- `hinh/ban-do`, `hinh/it-chu`: mức Vừa ở 1920 x 1080 là 2,5 khi vẽ nét thật; phần "không nền" của ngọn đèn chỉ dẫn chỉ xét lúc đã thu gọn, vì lúc đang hiện câu chữ thì có dải tối.
 - `hinh/net-that`: cho mất rồi trả lại ngữ cảnh đồ họa, nền và lớp hiệu ứng phải hiện lại.
 
 ## 6. Nghiệm thu cho thầy
