@@ -1,6 +1,9 @@
 // Vẽ khung cuốn sách bằng điểm ảnh (T31, docs/37): gỗ bịt đồng, biển son, trang giấy cũ, tranh núi mực, kệ gỗ, hình món đồ.
 import { heroShot } from '../render/than-nhan-vat';
 import { ATLAS, IMAGES } from '../assets';
+import { on } from '../core/events';
+import { coNet, hinhNet } from './hinh-net';
+import { canhDem } from './canh-dem';
 
 type G = CanvasRenderingContext2D;
 
@@ -177,52 +180,6 @@ const shelf = () =>
     R(g, '#8f6239', 22, 3, 6, 1);
   });
 
-/** Tranh núi mực: vầng trăng, hai lớp núi, bệ đá tròn */
-export const mountain = (w: number, h: number) =>
-  paint(w, h, (g) => {
-    const rnd = seeded(11);
-    const cx = w / 2;
-    const cy = h * 0.42;
-    const r = h * 0.36;
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const d = Math.hypot(x - cx, y - cy);
-        if (d < r && ((x + y) % 2 || d < r - 3)) {
-          R(g, d < r * 0.96 ? '#ead9b2' : '#c9a970', x, y);
-        }
-      }
-    }
-    const layer = (base: number, amp: number, c: string, c2: string, k: number) => {
-      for (let x = 0; x < w; x++) {
-        const e = Math.min(1, Math.min(x, w - 1 - x) / 26);
-        const t =
-          base -
-          amp *
-            (Math.abs(Math.sin(x * 0.045 * k + k)) * 0.7 +
-              Math.abs(Math.sin(x * 0.11 * k + 2)) * 0.25 +
-              Math.sin(x * 0.5) * 0.03) *
-            e;
-        for (let y = Math.floor(t); y < h - 6; y++) {
-          const f = (y - t) / (h - t);
-          if (rnd() < e * 1.3 && f < 0.5 + rnd() * 0.5) {
-            R(g, f < 0.12 ? c2 : c, x, y);
-          }
-        }
-      }
-    };
-    layer(h * 0.68, h * 0.34, '#bda880', '#a68f68', 1);
-    layer(h * 0.8, h * 0.26, '#9d8a68', '#7f6c50', 1.5);
-    for (let y = -9; y <= 9; y++) {
-      for (let x = -44; x <= 44; x++) {
-        const d = Math.hypot(x / 44, y / 9);
-        if (d <= 1) {
-          const c = d > 0.93 ? '#2b1f1d' : d > 0.8 ? '#c9964c' : d > 0.74 ? '#2b1f1d' : (x + y) % 2 ? '#6c4a35' : '#75523b';
-          R(g, c, Math.floor(cx + x), h - 12 + y);
-        }
-      }
-    }
-  });
-
 let ready = false;
 let mountUrl = '';
 
@@ -239,11 +196,12 @@ export function installBookArt() {
   s.setProperty('--giay', U(paper()));
   s.setProperty('--chi', U(ruled()));
   s.setProperty('--ke', U(shelf()));
-  mountUrl = mountain(170, 160).toDataURL();
+  mountUrl = canhDem(680, 640, true).toDataURL('image/webp', 0.9);
 }
 export const mountainUrl = () => mountUrl;
 
 const cache: Record<string, string> = {};
+on('hinhNet', () => Object.keys(cache).forEach((k) => delete cache[k]));
 
 /** Cắt một khung trong atlas thành ảnh đúng cỡ gốc; tone thì nhuộm theo màu hệ */
 export function cutIcon(f: string, tone?: string): string {
@@ -252,6 +210,10 @@ export function cutIcon(f: string, tone?: string): string {
     return heroShot(f).url;
   }
   const key = f + (tone ?? '');
+  const nc = coNet(key) ? key : f;
+  if (coNet(nc)) {
+    return hinhNet(nc);
+  }
   if (cache[key]) {
     return cache[key];
   }
@@ -279,5 +241,10 @@ export const iconSize = (f: string): [number, number] => {
     return [s.w, s.h];
   }
   const a = ATLAS[f];
+  if (a && coNet(f)) {
+    // hình nét cao nằm trong ô vuông
+    const o = Math.max(a[2], a[3]);
+    return [o, o];
+  }
   return a ? [a[2], a[3]] : [28, 28];
 };

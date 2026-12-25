@@ -24,9 +24,10 @@ import { HEAVY_ICON, WEAPON_ICON } from '../data/icons';
 import { REGIONS } from '../data/regions';
 import { SKILLS } from '../data/skills';
 import { HEAVY_TEXT, SEAL_INFO, WEAPONS } from '../data/weapons';
-import type { WeaponId } from '../types';
+import type { BeastId, ElementId, WeaponId } from '../types';
+import { heroBeast } from '../core/ngoai-hinh';
 import { keyLabel } from '../core/tuy-chon';
-import { bareIcon, makeIcon, skillIcon } from './icons';
+import { bareIcon, oChieu, oSkill } from './icons';
 import { skillTip } from './sach-mon';
 import { catNhan } from './nhan-nut';
 import { hideTip, showTip, tipKey } from './sach-tip';
@@ -36,32 +37,51 @@ import { minimapOn } from './minimap';
 
 export let padButtons: any = [];
 
+/** Hình đòn thường lúc hóa hình, theo bản thể */
+const BEAST_HIT: Record<BeastId, string> = { ho_ly: 'ho', ho: 'ho', xa: 'ran', ung: 'ung', quy: 'quy' };
+
 export function buildPads() {
   const p = game.p;
   const f = p.form > 0;
   const ks = castSlots();
   const w = heldWeapon();
   const w2 = spareWeapon();
+  const goc = rootAt(0);
   const L: any[] = [
     [
       'atk',
       keyLabel('KeyJ'),
       f
-        ? makeIcon(beastKit().doc ? 'y/ran/1' : 'i/claw', build.root[0], beastKit().doc ? 0 : 1, beastKit().doc ? -0.6 : 0)
-        : makeIcon(WEAPON_ICON[w == 'tay' ? 'quyen' : w], w == 'tay' ? null : build.root[0]),
+        ? oChieu(
+            'k/don_' + BEAST_HIT[heroBeast()],
+            beastKit().doc ? 'y/ran/1' : 'i/claw',
+            build.root[0],
+            beastKit().doc ? 0 : 1,
+            beastKit().doc ? -0.6 : 0,
+          )
+        : oChieu('k/atk_' + (w == 'tay' ? 'quyen' : w), WEAPON_ICON[w == 'tay' ? 'quyen' : w], w == 'tay' ? null : goc),
       f ? beastKit().don : w == 'tay' ? 'Tay không' : WEAPONS[w].t,
+      goc,
     ],
     ...(f || w == 'tay'
       ? []
-      : [['hv', keyLabel('KeyK'), makeIcon(HEAVY_ICON[w][0], rootAt(1), HEAVY_ICON[w][1], HEAVY_ICON[w][2]), HEAVY_TEXT[w][0]]]),
-    ...ks.map((k, i) => ['s' + i, keyLabel('Digit' + (i + 1)), skillIcon(k, skillElement(k)), SKILLS[k].n]),
-    ['dash', keyLabel('Space'), makeIcon('i/boot', 'phong'), 'Lướt né'],
-    ...(w2 ? [['swap', keyLabel('KeyQ'), makeIcon(WEAPON_ICON[w2], null), 'Đổi: ' + WEAPONS[w2].t]] : []),
-    ['pot', keyLabel('KeyH'), makeIcon('i/potion', 'moc'), 'Hồi sinh lực'],
+      : [
+          [
+            'hv',
+            keyLabel('KeyK'),
+            oChieu('k/hv_' + w, HEAVY_ICON[w][0], rootAt(1), HEAVY_ICON[w][1], HEAVY_ICON[w][2]),
+            HEAVY_TEXT[w][0],
+            rootAt(1),
+          ],
+        ]),
+    ...ks.map((k, i) => ['s' + i, keyLabel('Digit' + (i + 1)), oSkill(k, skillElement(k)), SKILLS[k].n, skillElement(k)]),
+    ['dash', keyLabel('Space'), oChieu('k/dash', 'i/boot', 'phong'), 'Lướt né', 'phong'],
+    ...(w2 ? [['swap', keyLabel('KeyQ'), oChieu('k/atk_' + w2, WEAPON_ICON[w2], null), 'Đổi: ' + WEAPONS[w2].t, null]] : []),
+    ['pot', keyLabel('KeyH'), oChieu('k/pot', 'i/potion', 'moc'), 'Hồi sinh lực', 'moc'],
   ];
   $('#pad').innerHTML = L.map(
-    ([id, k, h, n]) =>
-      `<button class="sk" id="${id}" aria-label="${n}" data-nhan="${n}"><kbd>${k}</kbd><div class="ic"><img src="${h}" alt=""><s></s><q></q>${id == 'atk' && !f ? `<u>${COMBOS[w].map(() => '<i></i>').join('')}</u>` : ''}${id[0] == 's' && id != 'swap' ? '<b class="lk" hidden></b>' : ''}</div></button>`,
+    ([id, k, h, n, el]) =>
+      `<button class="sk" id="${id}" aria-label="${n}" data-nhan="${n}"${el ? ` style="--c:${ELEMENTS[el as ElementId].c}"` : ''}><kbd>${k}</kbd><div class="ic"><img src="${h}" alt=""><s></s><q></q>${id == 'atk' && !f ? `<u>${COMBOS[w].map(() => '<i></i>').join('')}</u>` : ''}${id[0] == 's' && id != 'swap' ? '<b class="lk" hidden></b>' : ''}</div></button>`,
   ).join('');
   padButtons = L.map(([id]) => ({
     id,
@@ -214,8 +234,17 @@ export function drawHud() {
     } else if (q.id == 'swap') {
       no = p.form > 0;
     }
-    // bóng tối phủ lòng ô (chừa viền khung), rút dần từ trên xuống
-    q.s.style.transform = `scaleY(${clamp(t / m, 0, 1)})`;
+    // bóng tối phủ lòng ô, quét theo vòng như kim đồng hồ; hồi xong thì ô lóe lên một nhịp (T65)
+    const h = Math.round(clamp(t / m, 0, 1) * 200) / 200;
+    if (q.h !== h) {
+      if (q.h > 0 && !h && m > 0.8) {
+        q.el.classList.remove('xong');
+        void q.el.offsetWidth;
+        q.el.classList.add('xong');
+      }
+      q.h = h;
+      q.s.style.setProperty('--h', String(h));
+    }
     setText(
       q.q,
       t > 0.05 && q.id != 'dash' && q.id != 'hv'

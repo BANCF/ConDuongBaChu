@@ -48,6 +48,10 @@ export interface MapDotRecord {
   color: string;
   radius: number;
   inView: boolean;
+  /** cổng: tên khu bên kia, và chỗ vẽ mũi tên ở mép vòng khi cổng nằm ngoài tầm nhìn */
+  ten?: string;
+  px?: number;
+  py?: number;
 }
 
 export interface MapTransform {
@@ -62,6 +66,8 @@ export interface DrawDotsOptions {
   dotScale?: number;
   /** Có vẽ mũi tên chỉ cổng ngoài tầm nhìn không (chỉ bản đồ nhỏ) */
   edgeGates?: boolean;
+  /** Bản đồ hình tròn: mũi tên cổng nằm trên vòng, không kèm chữ (tên hiện khi rê chuột) */
+  tron?: boolean;
   /** Hàm lấy tên khu đích để ghi cạnh mũi tên cổng ngoài tầm nhìn */
   getZoneName?: (zoneId: string) => string;
   extraMarkers?: MinimapMarker[];
@@ -365,6 +371,30 @@ function drawEdgeGatePointer(
   ctx.restore();
 }
 
+/** Mũi tên cổng nằm trên vòng bản đồ tròn, chỉ ra ngoài */
+function ringGatePointer(ctx: CanvasRenderingContext2D, gx: number, gy: number, d: number, color: string) {
+  const a = Math.atan2(gy - d / 2, gx - d / 2);
+  const r = d / 2 - 9;
+  const [x, y] = [d / 2 + Math.cos(a) * r, d / 2 + Math.sin(a) * r];
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(a);
+  ctx.beginPath();
+  ctx.moveTo(6.5, 0);
+  ctx.lineTo(-4.5, 5.5);
+  ctx.lineTo(-2, 0);
+  ctx.lineTo(-4.5, -5.5);
+  ctx.closePath();
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = MAP_COLORS.ink;
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+  return { x, y };
+}
+
 /** Vẽ tất cả các chấm (dân làng, quái, người chơi khác, nhân vật có tên, nhiệm vụ, cổng, người chơi) theo đúng bảng docs/30. */
 export function drawMapDots(
   ctx: CanvasRenderingContext2D,
@@ -379,16 +409,25 @@ export function drawMapDots(
   const gateSpot = (gate: Zone['gates'][number]) => {
     const mx = tr.toX(gate.x);
     const my = tr.toY(gate.y);
-    const inside = mx >= 6 && mx <= tr.cw - 6 && my >= 6 && my <= tr.ch - 6;
+    const inside = opts.tron
+      ? Math.hypot(mx - tr.cw / 2, my - tr.ch / 2) <= tr.cw / 2 - 8
+      : mx >= 6 && mx <= tr.cw - 6 && my >= 6 && my <= tr.ch - 6;
     return { mx, my, inside, col: gateDeny(gate) !== null ? MAP_COLORS.gateLocked : MAP_COLORS.gate };
   };
-  // Cổng ngoài tầm nhìn bản đồ nhỏ: mũi tên ở mép kèm tên khu. Vẽ trước để chữ không che chấm người.
+  const zoneName = (id: string) => opts.getZoneName?.(id) ?? id;
+  const spots = new Map<string, { x: number; y: number }>();
+  // Cổng ngoài tầm nhìn bản đồ nhỏ: mũi tên ở mép. Vẽ trước để không che chấm người.
   if (opts.edgeGates) {
     const taken: LabelBox[] = [{ x: tr.cw / 2 - 7, y: tr.ch / 2, w: 14, h: 12 }];
     for (const gate of zone.gates) {
       const { mx, my, col, inside } = gateSpot(gate);
-      if (!inside) {
-        drawEdgeGatePointer(ctx, mx, my, tr.cw, tr.ch, col, opts.getZoneName?.(gate.to) ?? gate.to, taken, opts.fontsOut);
+      if (inside) {
+        continue;
+      }
+      if (opts.tron) {
+        spots.set(gate.id, ringGatePointer(ctx, mx, my, tr.cw, col));
+      } else {
+        drawEdgeGatePointer(ctx, mx, my, tr.cw, tr.ch, col, zoneName(gate.to), taken, opts.fontsOut);
       }
     }
   }
@@ -479,7 +518,21 @@ export function drawMapDots(
     if (inside) {
       drawGateDiamond(ctx, mx, my, half, col);
     }
-    records.push({ kind: 'gate', id: gate.id, x: gate.x, y: gate.y, mx, my, color: col, radius: half, inView: inside });
+    const q = spots.get(gate.id);
+    records.push({
+      kind: 'gate',
+      id: gate.id,
+      x: gate.x,
+      y: gate.y,
+      mx,
+      my,
+      color: col,
+      radius: half,
+      inView: inside,
+      ten: zoneName(gate.to),
+      px: q?.x,
+      py: q?.y,
+    });
   }
 
   // Cột gió (T49): vòng trắng ở chỗ bước vào, nét đứt cong tới chỗ sẽ đáp

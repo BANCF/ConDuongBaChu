@@ -112,42 +112,33 @@ for (const s of SCREENS) {
       expect(errors).toEqual([]);
     });
 
-    test('ô chiêu có khung (T53): bốn góc đục, có viền đồng, nét điểm ảnh', async ({ page }) => {
+    test('ô chiêu có khung vẽ (T65): tranh khung nạp được, tranh chiêu nằm gọn trong lòng khung', async ({ page }) => {
       const errors = await openWorld(page, hero());
       await playFor(page, 300);
-      const [soO, loi] = await page.evaluate(() => {
+      const [soO, loi] = await page.evaluate(async () => {
         const ra: string[] = [];
         let n = 0;
-        const dong = ([r, g, b, a]: Uint8ClampedArray) => a >= 240 && r > g && g > b && r >= 100 && r - b >= 40;
+        const khung = new Set<string>();
         for (const e of document.querySelectorAll<HTMLImageElement>('#pad .ic img')) {
           const r = e.getBoundingClientRect();
           if (!r.width) continue;
           n++;
+          const o = e.closest<HTMLElement>('.ic')!;
           const id = e.closest('.sk')!.id;
-          if (getComputedStyle(e).imageRendering != 'pixelated') ra.push(`${id} không nét điểm ảnh`);
-          const k = document.createElement('canvas');
-          [k.width, k.height] = [e.naturalWidth, e.naturalHeight];
-          if (!k.width || !k.height) {
-            ra.push(`${id} hình rỗng`);
-            continue;
-          }
-          const g = k.getContext('2d')!;
-          g.drawImage(e, 0, 0);
-          const m = Math.max(2, Math.round(k.width * 0.05));
-          const goc = [
-            [m, m],
-            [k.width - 1 - m, m],
-            [m, k.height - 1 - m],
-            [k.width - 1 - m, k.height - 1 - m],
-          ];
-          if (goc.some(([x, y]) => g.getImageData(x, y, 1, 1).data[3] < 240)) ra.push(`${id} góc trong suốt`);
-          if (goc.some(([x, y]) => !dong(g.getImageData(x, y, 1, 1).data))) ra.push(`${id} góc không phải viền đồng`);
-          const canh = [
-            [Math.floor(k.width / 2), m],
-            [m, Math.floor(k.height / 2)],
-            [k.width - 1 - m, Math.floor(k.height / 2)],
-          ];
-          if (canh.some(([x, y]) => !dong(g.getImageData(x, y, 1, 1).data))) ra.push(`${id} thiếu viền đồng`);
+          const q = o.getBoundingClientRect();
+          khung.add(/url\("?([^")]+)/.exec(getComputedStyle(o).backgroundImage)?.[1] ?? '');
+          if (!e.naturalWidth) ra.push(`${id} hình rỗng`);
+          const le = [r.left - q.left, r.top - q.top, q.right - r.right, q.bottom - r.bottom];
+          if (le.some((v) => v < q.width * 0.1 || v > q.width * 0.18)) ra.push(`${id} tranh lệch lòng khung`);
+          // tranh nét cao thì phóng mịn, hình trong atlas thì giữ điểm ảnh
+          const min = /#(net|vuong)$/.test(e.src);
+          if ((getComputedStyle(e).imageRendering == 'pixelated') == min) ra.push(`${id} sai kiểu phóng`);
+        }
+        for (const k of khung) {
+          const i = new Image();
+          i.src = k;
+          await i.decode().catch(() => ra.push(`không nạp được khung ${k}`));
+          if (i.naturalWidth < 150) ra.push('khung nhỏ quá');
         }
         return [n, ra] as const;
       });

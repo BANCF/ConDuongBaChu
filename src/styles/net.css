@@ -1,0 +1,572 @@
+/* Màn chơi nét cao (T65, docs/71): vòng chân dung, thanh máu có khung vẽ, ô chiêu sơn mài góc vàng, bản đồ nhỏ tròn, thanh máu trùm.
+   Khung là tranh trong public/assets/hinh/khung/, src/ui/hinh-net.ts đặt vào biến --k-<tên>. File này nạp sau cùng. */
+@import './sach-net.css';
+@import './man-net.css';
+
+img[src$='#net'],
+img[src$='#vuong'] {
+  image-rendering: auto;
+}
+
+/* ---- góc trái trên: chân dung và ba thanh ---- */
+#bars {
+  --le: 110px;
+  --vong: 106px;
+  width: min(380px, 60vw);
+  padding-left: var(--le);
+}
+#ob,
+#than,
+#buffs,
+#inf,
+#soDao,
+#viec,
+#goal {
+  margin-left: calc(3px - var(--le));
+}
+#bWho {
+  position: relative;
+  margin: 0 0 9px;
+  padding: 0;
+  gap: 0 8px;
+  min-height: 26px;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+#bWho b {
+  font-size: 16px;
+  color: #fff6de;
+  text-shadow:
+    0 0 3px #000,
+    0 1px 2px #000,
+    0 0 6px #0009;
+}
+#bWho span {
+  color: #ffd98a;
+  text-shadow:
+    0 0 3px #000,
+    0 1px 2px #000;
+}
+#bWho:hover b {
+  text-decoration: none;
+  color: #ffe08a;
+}
+#whoMat {
+  position: absolute;
+  left: calc(var(--le) * -1);
+  top: 0;
+  width: var(--vong);
+  height: var(--vong);
+  filter: drop-shadow(0 3px 5px #0009);
+}
+#whoMat::before {
+  content: '';
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #6f8fb8, #33405f 46%, #14121f 88%);
+}
+#whoMat img {
+  position: absolute;
+  inset: 15%;
+  width: 70%;
+  height: 70%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+#whoMat::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--k-vong-mat) 0 0 / 100% 100% no-repeat;
+}
+#bWho:hover #whoMat::after {
+  filter: brightness(1.2);
+}
+
+#bars .bar {
+  /* khung vẽ 580x90, lòng nằm ở 27..499 ngang, 25..65 dọc */
+  --h: 16px;
+  --t: calc(var(--h) / 40);
+  height: var(--h);
+  margin: 0 calc(var(--t) * 81 + 2px) calc(var(--t) * 25 + 11px) calc(var(--t) * 27);
+  overflow: visible;
+  background: linear-gradient(#07050b, #1c1420);
+  box-shadow: none;
+}
+#bars .bar::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: calc(var(--t) * -25) calc(var(--t) * -81) calc(var(--t) * -25) calc(var(--t) * -27);
+  border: solid transparent;
+  border-width: calc(var(--t) * 25) calc(var(--t) * 81) calc(var(--t) * 25) calc(var(--t) * 27);
+  border-image: var(--k-thanh) 25 81 25 27 stretch;
+  filter: drop-shadow(0 2px 2px #0008);
+  pointer-events: none;
+}
+#bars .bar i {
+  box-shadow: none;
+}
+#bars .bar u {
+  z-index: 2;
+  padding: 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: var(--h);
+  text-shadow:
+    0 0 2px #000,
+    0 0 3px #000,
+    0 1px 2px #000;
+}
+#bars #hp i {
+  background: linear-gradient(#ffc2a8, #ff6a45 16%, #e22a1c 48%, #a50f12 80%, #d23322);
+}
+#bars #mp {
+  --h: 14px;
+}
+#bars #mp i {
+  background: linear-gradient(#c9efff, #58bcff 16%, #1f7be0 48%, #0c3f9c 80%, #2a7fdc);
+}
+#bars #xp {
+  --h: 13px;
+  margin-bottom: 14px;
+}
+#bars #xp i {
+  background: linear-gradient(#fff6c4, #ffd555 18%, #d98f12 52%, #8f5608 82%, #d29a2c);
+}
+#bars #sh {
+  /* khiên: vệt vàng nằm dọc đáy lòng thanh máu */
+  position: absolute;
+  left: calc(var(--le) + 11px);
+  right: 35px;
+  top: 46px;
+  height: 5px;
+  margin: 0;
+  background: none;
+}
+#bars #sh::after {
+  content: none;
+}
+#bars #sh i {
+  background: linear-gradient(#fffbe0, #ffd45e);
+  box-shadow: 0 0 6px #ffe08a;
+}
+/* nút thiền: huy hiệu hoa sen cài ở mép dưới vòng chân dung */
+#bThien {
+  left: -50px;
+  top: 6px;
+  transform: none;
+}
+#ob {
+  margin-top: 6px;
+}
+
+/* ---- hàng nút menu ---- */
+#top .mn img,
+#bMap img {
+  filter: drop-shadow(0 2px 3px #000a);
+  transition: transform 0.12s ease-out;
+}
+#top .mn:hover img,
+#bMap:hover img {
+  transform: translateY(-2px) scale(1.08);
+}
+
+/* ---- nhãn rê chuột ---- */
+#nhan {
+  background: linear-gradient(#2c2233f5, #150e1cf5);
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 1px #c9964c,
+    inset 0 0 12px #0007,
+    0 0 0 1px #0a0710,
+    0 5px 14px #000a;
+}
+#nhan kbd {
+  color: #c9ab78;
+  background: none;
+  box-shadow: inset 0 0 0 1px #6b5436;
+  border-radius: 3px;
+}
+
+/* ---- ô chiêu ---- */
+.sk {
+  width: 74px;
+}
+.ic {
+  width: 72px;
+  height: 72px;
+  overflow: visible;
+  background: var(--k-o) 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 4px #000a);
+}
+.ic img {
+  position: absolute;
+  left: 13.5%;
+  top: 13.5%;
+  width: 73%;
+  height: 73%;
+}
+.ic::after {
+  /* ánh theo màu hệ ở lòng ô, phủ trên tranh */
+  content: '';
+  position: absolute;
+  inset: 13.5%;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c, #c9964c) 55%, #0000),
+    inset 0 0 10px color-mix(in srgb, var(--c, #c9964c) 45%, #0000),
+    inset 0 -10px 12px -6px #000a;
+}
+.ic s {
+  --h: 0;
+  inset: 13.5%;
+  transform: none;
+  background: conic-gradient(#0000 calc((1 - var(--h)) * 360deg), #07050ccc 0);
+}
+.ic q {
+  z-index: 1;
+}
+.ic u {
+  z-index: 1;
+  bottom: 16%;
+}
+.ic u i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1a1016;
+}
+.ic u i.on {
+  background: #ffe6a0;
+  box-shadow: 0 0 5px #ffd36a;
+}
+.sk kbd {
+  z-index: 2;
+  left: 13px;
+  top: 11px;
+  padding: 0;
+  line-height: 1;
+  color: #fff0cb;
+  background: none;
+  box-shadow: none;
+  opacity: 0.86;
+  text-shadow:
+    0 0 2px #000,
+    0 0 2px #000,
+    0 0 3px #000,
+    0 1px 2px #000;
+}
+.sk:not(.no):not(.lock):hover .ic {
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--c, #ffd36a) 80%, #fff));
+}
+.sk:active .ic {
+  transform: scale(0.95);
+}
+.sk.xong .ic::before {
+  /* vừa hồi xong: vòng sáng nở ra */
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 10%;
+  border: 2px solid #fff6d0;
+  box-shadow:
+    0 0 14px var(--c, #ffd36a),
+    inset 0 0 14px var(--c, #ffd36a);
+  animation: o-xong 0.45s ease-out forwards;
+}
+@keyframes o-xong {
+  from {
+    opacity: 1;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+.dem .ic q {
+  inset: 17%;
+}
+.touch .ic {
+  width: 58px;
+  height: 58px;
+}
+.touch .sk {
+  width: 58px;
+}
+.touch #atk,
+.touch #atk .ic {
+  width: 92px;
+  height: 92px;
+}
+
+/* ---- bản đồ nhỏ tròn: vòng đồng 557, lòng 449 ---- */
+#minimap {
+  right: max(8px, env(safe-area-inset-right, 0px));
+}
+#minimapBox {
+  --d: 204px;
+  --v: calc(var(--d) * 1.25);
+  --bien: calc(var(--v) * 0.15);
+  position: relative;
+  display: block;
+  width: var(--v);
+  height: calc(var(--v) + var(--bien) * 0.62 + 22px);
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+#minimapCv {
+  position: absolute;
+  left: calc((var(--v) - var(--d)) / 2);
+  top: calc((var(--v) - var(--d)) / 2);
+  border-radius: 50%;
+}
+#minimapBox::before {
+  /* lòng vòng tối dần ra mép cho hình có chiều sâu */
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: calc((var(--v) - var(--d)) / 2);
+  top: calc((var(--v) - var(--d)) / 2);
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  box-shadow: inset 0 0 14px 5px #000b;
+  pointer-events: none;
+}
+#minimapBox::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  width: var(--v);
+  height: var(--v);
+  background: var(--k-vong-ban-do) 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 5px #0009);
+  pointer-events: none;
+}
+#minimapName {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: calc(var(--v) - var(--bien) * 0.62);
+  transform: translateX(-50%);
+  width: calc(var(--v) * 0.92);
+  height: calc(var(--bien) + 2px);
+  padding: calc(var(--bien) * 0.14) 30px 0;
+  border: 0;
+  display: grid;
+  place-items: center;
+  grid-auto-flow: column;
+  justify-content: center;
+  line-height: 1;
+  color: #ffe6b0;
+  background: var(--k-bien-den) 0 0 / 100% 100% no-repeat;
+  text-shadow: 0 1px 2px #000;
+}
+#minimapFoot {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  height: 20px;
+  border: 0;
+  background: none;
+  text-shadow:
+    0 0 3px #000,
+    0 0 3px #000,
+    0 1px 2px #000;
+}
+#minimapCoord {
+  color: #f6ead0;
+}
+#minimap.compact #minimapBox {
+  display: block;
+  height: var(--v);
+}
+#minimap.compact #minimapMeta {
+  display: contents;
+}
+#minimap.compact #minimapName {
+  /* điện thoại ngang: tên khu đã hiện giữa màn lúc vào, ở đây nhường chỗ cho cụm nút chiêu */
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#minimap.compact #minimapFoot {
+  display: none;
+}
+
+/* ---- thanh máu trùm: tranh 969x176, lòng 150..819 ngang, 86..127 dọc ---- */
+#game {
+  /* bề ngang, bề cao thanh máu trùm và chỗ nó bắt đầu; tên khu dựa vào đây để nằm ngay dưới */
+  --bw: min(560px, 86vw);
+  --bc: calc(var(--bw) * 176 / 969 + 26px);
+  --bt: 62px;
+}
+#boss {
+  --w: var(--bw);
+  --t: calc(var(--w) / 969);
+  top: calc(env(safe-area-inset-top, 0px) + var(--bt));
+  width: var(--w);
+  height: var(--bc);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+#boss[hidden] {
+  display: none;
+}
+#boss b {
+  font-size: 17px;
+  color: #ffe2b0;
+  text-shadow:
+    0 0 4px #000,
+    0 0 6px #7a1208,
+    0 1px 2px #000;
+}
+#boss .bar {
+  position: absolute;
+  left: calc(var(--t) * 146);
+  top: calc(var(--t) * 84);
+  width: calc(var(--t) * 677);
+  height: calc(var(--t) * 45);
+  margin: 0;
+  overflow: visible;
+  background: #0b070d;
+  box-shadow: none;
+}
+#boss .bar::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--t) * -146);
+  top: calc(var(--t) * -84);
+  width: var(--w);
+  height: calc(var(--t) * 176);
+  background: var(--k-trum) 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 4px 6px #000a);
+  pointer-events: none;
+}
+#boss i {
+  background: linear-gradient(#ffd09a, #ff6d2e 18%, #cf1f10 52%, #7d0a0c 84%, #b8261a);
+  box-shadow: none;
+}
+
+/* ---- tên khu hiện giữa màn ---- */
+#mid {
+  font:
+    700 38px/1.15 Charm,
+    'Be Vietnam Pro',
+    serif;
+  color: #ffe9b4;
+  text-shadow:
+    0 0 6px #000,
+    0 2px 3px #000,
+    0 0 22px #ffb84a66;
+}
+#game:has(#boss:not([hidden])) #mid {
+  top: calc(env(safe-area-inset-top, 0px) + var(--bt) + var(--bc) + 4px);
+}
+#mid small {
+  font:
+    600 15px/1.5 'Be Vietnam Pro',
+    sans-serif;
+  color: #f4ead6;
+}
+#mid:not(:empty)::after {
+  content: '';
+  display: block;
+  width: min(420px, 70vw);
+  height: 30px;
+  margin: 2px auto 0;
+  background: var(--k-chi-sen) center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px #000a);
+}
+
+/* ---- màn vừa và nhỏ ---- */
+@media (max-width: 1050px) {
+  .sk {
+    width: 68px;
+  }
+  .ic {
+    width: 66px;
+    height: 66px;
+  }
+}
+@media (max-width: 760px), (max-height: 560px) {
+  #bars {
+    --le: 76px;
+    --vong: 74px;
+    width: min(270px, 66vw);
+  }
+  #bWho b {
+    font-size: 14px;
+  }
+  #bWho {
+    margin-bottom: 7px;
+  }
+  .touch #bWho {
+    min-height: 26px;
+  }
+  #bars .bar {
+    --h: 14px;
+    margin-bottom: 17px;
+  }
+  #bars #mp {
+    --h: 13px;
+  }
+  #bars #sh {
+    top: 42px;
+    right: 31px;
+  }
+  #mid {
+    font-size: 26px;
+  }
+  #mid small {
+    font-size: 13px;
+  }
+  #game {
+    --bw: min(430px, 80vw);
+  }
+}
+@media (max-width: 760px) {
+  #game {
+    --bt: 112px;
+  }
+}
+/* điện thoại ngang: khoảng giữa cột trái và bản đồ nhỏ hẹp và thấp */
+@media (max-height: 560px) and (orientation: landscape) {
+  #game {
+    --bw: min(330px, 40vw);
+    --bt: 54px;
+  }
+  #mid:not(:empty)::after {
+    height: 18px;
+    margin-top: 0;
+  }
+}
+/* điện thoại dọc: dưới cột thanh máu và hàng trạng thái */
+@media (max-width: 600px) and (orientation: portrait) {
+  #game:has(#boss:not([hidden])) #mid {
+    top: max(calc(env(safe-area-inset-top, 0px) + var(--bt) + var(--bc) + 4px), var(--duoi, 0px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk.xong .ic::before {
+    animation: none;
+    opacity: 0;
+  }
+}

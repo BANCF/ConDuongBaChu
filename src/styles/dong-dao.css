@@ -46,7 +46,7 @@
 #bNoi:focus-visible,
 #noiNhanh button:focus-visible,
 #theDao button:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid #624f32;
   outline-offset: 2px;
 }
 #noiNhanh {
@@ -57,7 +57,7 @@
   padding: 8px 10px 10px;
   color: #f4efff;
   background: #1a1530f2;
-  box-shadow: inset 0 0 0 1px #6a5a9a;
+  box-shadow: inset 0 0 0 1px #624f32;
   transform: translateX(-50%);
 }
 #noiNhanh p {
@@ -103,13 +103,13 @@ body.touch #noiNhanh kbd {
   max-height: 92vh;
   overflow: auto;
   padding: 14px 16px;
-  color: #2b1a10;
+  color: #ddccad;
   text-shadow: none;
-  background: #ead9b0;
+  background: #231d27;
   box-shadow:
-    inset 0 0 0 2px #8a5a30,
-    inset 0 0 0 4px #ead9b0,
-    inset 0 0 0 5px #b58a58,
+    inset 0 0 0 2px #624f32,
+    inset 0 0 0 4px #624f32,
+    inset 0 0 0 5px #624f32,
     0 10px 30px #000a;
   transform: translate(-50%, -50%);
 }
@@ -131,7 +131,7 @@ body.touch #noiNhanh kbd {
   margin: 0;
   font-family: var(--serif, Georgia, serif);
   font-size: 21px;
-  color: #7a1f14;
+  color: #ffa998;
 }
 .dd-hieu {
   display: inline-block;
@@ -148,13 +148,13 @@ body.touch #noiNhanh kbd {
   display: flex;
   gap: 8px;
   padding: 3px 0;
-  border-bottom: 1px dashed #b58a5880;
+  border-bottom: 1px dashed #624f3280;
 }
 #theDao dt {
   flex: none;
   width: 78px;
   font-size: 13px;
-  color: #6b4a2c;
+  color: #c1b193;
 }
 #theDao dd {
   margin: 0;
@@ -167,7 +167,7 @@ body.touch #noiNhanh kbd {
   line-height: 1.45;
 }
 .dd-mac b {
-  color: #7a1f14;
+  color: #ffa998;
 }
 .dd-nut {
   display: flex;
@@ -180,8 +180,8 @@ body.touch #noiNhanh kbd {
   padding: 0 14px;
   font-size: 14px;
   font-weight: 700;
-  color: #2b1a10;
-  background: #d2b67e;
+  color: #ddccad;
+  background: #1f1a23;
 }
 #theDao button.chinh {
   color: #fff4d2;

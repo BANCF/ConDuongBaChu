@@ -181,7 +181,7 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
   await page.setViewportSize({ width: 1920, height: 1080 });
   const errors = await openBangThienWorld(page);
 
-  // Mặc định mức vừa: zoom = 2, cỡ bản đồ nhỏ 236x190
+  // Mặc định mức vừa: zoom = 2, cỡ bản đồ nhỏ tròn 204
   const initInfo = await page.evaluate(() => (window as any).T.info());
   expect(initInfo.zoomLevel).toBe('vua');
   expect(initInfo.zoom).toBe(2);
@@ -190,7 +190,7 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
     const cv = document.querySelector('#minimapCv') as HTMLCanvasElement;
     return [cv.width, cv.height];
   });
-  expect(miniSize).toEqual([236, 190]);
+  expect(miniSize).toEqual([204, 204]);
   await expect(page.locator('#minimapName')).toHaveText('Tuyết Khê Thôn');
   await expect(page.locator('#minimapHint')).toHaveText('M: bản đồ lớn');
   await expectNoBgEdgeExposed(page, '1920 bt_thon vua');
@@ -324,12 +324,12 @@ test('1280x800: chấm bản đồ nhỏ/lớn đúng vị trí < 3px (kèm NPC/
   await playFor(page, 120);
   expect((await expectNoBgEdgeExposed(page, '1280 bt_thon vua')).zoom).toBe(2);
 
-  // Cỡ bản đồ nhỏ ở 1280x800 là 190x150
+  // Cỡ bản đồ nhỏ ở 1280x800 là tròn 168
   const miniSize = await page.evaluate(() => {
     const cv = document.querySelector('#minimapCv') as HTMLCanvasElement;
     return [cv.width, cv.height];
   });
-  expect(miniSize).toEqual([190, 150]);
+  expect(miniSize).toEqual([168, 168]);
 
   // Dùng sẵn npcs & folk thật của bt_thon (đợt 2), chỉ thêm markers nhiệm vụ và người chơi khác giả để kiểm đủ chấm và cột bên
   await page.evaluate(() => {
@@ -337,7 +337,12 @@ test('1280x800: chấm bản đồ nhỏ/lớn đúng vị trí < 3px (kèm NPC/
     const z = T.world.zone;
     const han = z.npcs.find((n: any) => n.id === 'hanbatung');
     T.game.markers = [{ x: han ? han.x : 608, y: han ? han.y : 468, kind: 'quest', label: 'bt1' }];
-    T.game.others = [{ id: 'ban_1', name: 'Đạo hữu A', x: 580, y: 540 }];
+    // vài người đứng rải rác: trên bản đồ lớn, nhãn tên đất có thể nằm trùm lên một người
+    T.game.others = [
+      { id: 'ban_1', name: 'Đạo hữu A', x: 580, y: 540 },
+      { id: 'ban_2', name: 'Đạo hữu B', x: 700, y: 640 },
+      { id: 'ban_3', name: 'Đạo hữu C', x: 560, y: 700 },
+    ];
     // Đặt người chơi ở trung tâm thôn để thấy các chấm gần + cổng đông ngoài tầm nhìn
     T.game.p.x = 640;
     T.game.p.y = 555;
@@ -398,7 +403,7 @@ test('1280x800: chấm bản đồ nhỏ/lớn đúng vị trí < 3px (kèm NPC/
   const bigNpc = bigDots.dots.find((d: any) => d.kind === 'npc' && d.id === 'hanbatung');
   const bigFolk =
     bigDots.dots.find((d: any) => d.kind === 'folk' && !coveredByLabel(d)) ?? bigDots.dots.find((d: any) => d.kind === 'folk');
-  const bigOther = bigDots.dots.find((d: any) => d.kind === 'other');
+  const bigOther = bigDots.dots.find((d: any) => d.kind === 'other' && !coveredByLabel(d));
   const bigPlayer = bigDots.dots.find((d: any) => d.kind === 'player');
   await expectCanvasColorNear(page, '#bigMapCv', bigGate.mx, bigGate.my, '#78ecff', 3, 'bigmap gate');
   await expectCanvasColorNear(page, '#bigMapCv', bigFoe.mx, bigFoe.my, '#ff5a4a', 3, 'bigmap foe');
@@ -517,7 +522,7 @@ test('1280x800: chấm bản đồ nhỏ/lớn đúng vị trí < 3px (kèm NPC/
   expect(errors).toEqual([]);
 });
 
-test.describe('dien-thoai-ngang 844x390: bản đồ nhỏ 120x80, chạm mở bản đồ lớn, chụp ảnh', () => {
+test.describe('dien-thoai-ngang 844x390: bản đồ nhỏ tròn 84, chạm mở bản đồ lớn, chụp ảnh', () => {
   test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
 
   test('chạm bản đồ nhỏ không bị #hit/#stick nuốt, mở/đóng bản đồ lớn, không đè chữ 4 khu', async ({ page }, info) => {
@@ -529,7 +534,7 @@ test.describe('dien-thoai-ngang 844x390: bản đồ nhỏ 120x80, chạm mở b
       const cv = document.querySelector('#minimapCv') as HTMLCanvasElement;
       return [cv.width, cv.height];
     });
-    expect(miniSize).toEqual([120, 80]);
+    expect(miniSize).toEqual([84, 84]);
     await expectNoBgEdgeExposed(page, '844x390 bt_thon');
 
     // Chạm thật vào bản đồ nhỏ -> mở bản đồ lớn
@@ -589,12 +594,12 @@ test.describe('dien-thoai-doc 390x844 dpr 3: khung hình mức xa ở Bạch H�
     await page.locator('#bMap').tap();
     await expect(page.locator('#minimapBox')).toBeVisible();
     await expect(page.locator('#minimapHint')).toHaveText('Chạm: bản đồ lớn');
-    // Bản đồ nhỏ phải nhân devicePixelRatio (tối đa 2) trên màn dpr 3, cỡ CSS giữ nguyên 190x150
+    // Bản đồ nhỏ phải nhân devicePixelRatio (tối đa 2) trên màn dpr 3, cỡ CSS giữ nguyên tròn 168
     const miniHiDpi = await page.evaluate(() => {
       const cv = document.querySelector('#minimapCv') as HTMLCanvasElement;
       return { w: cv.width, h: cv.height, cw: cv.clientWidth, ch: cv.clientHeight };
     });
-    expect(miniHiDpi).toEqual({ w: 380, h: 300, cw: 190, ch: 150 });
+    expect(miniHiDpi).toEqual({ w: 336, h: 336, cw: 168, ch: 168 });
     const dung = await page.evaluate(() => [(window as any).T.game.p.x, (window as any).T.game.p.y]);
     await page.locator('#minimapBox').tap();
     await expect(page.locator('#bigMap')).toBeVisible();

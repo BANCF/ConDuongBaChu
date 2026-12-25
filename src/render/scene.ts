@@ -3,6 +3,7 @@ import * as Phaser from 'phaser';
 import { ATLAS, IMAGES, VFX_FRAMES } from '../assets';
 import { emit } from '../core/events';
 import { build } from '../core/state';
+import { chinhSac, dungBong } from './sac-canh';
 import {
   DEPTH_TOP,
   ensureGroundTexture,
@@ -35,6 +36,7 @@ export function createScene() {
   };
   addFrames('a', IMAGES.atlas, ATLAS);
   addFrames('v', IMAGES.vfx, VFX_FRAMES);
+  dungBong(scene.textures);
   const initBg = build.reg;
   ensureGroundTexture(initBg, IMAGES[initBg], false);
   setGround(
@@ -89,7 +91,8 @@ export function createScene() {
         blurRadius: 3,
         blendAmount: 0.5,
       });
-      c.filters.external.addVignette(0.5, 0.5, 1, 0.2);
+      chinhSac(c);
+      c.filters.external.addVignette(0.5, 0.5, 1, 0.12);
     } catch (e) {
       console.warn(e);
     }

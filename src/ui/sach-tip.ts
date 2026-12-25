@@ -28,8 +28,9 @@ function place(tip: HTMLElement[], at: HTMLElement) {
   const w = tip[0].offsetWidth;
   let list = tip;
   const room = (n: number) => n * (w + G);
-  // không đủ chỗ cho cả hai bảng thì chỉ giữ bảng của món đang xem
-  if (list.length > 1 && r.right + G + room(2) > W && r.left - G - room(2) < 0 && r.left - room(1) < 0 && W - r.right < room(1)) {
+  // hai bảng cùng một bên, hoặc kẹp hai bên món; không được cách nào thì chỉ giữ bảng của món đang xem
+  const kep = r.right + G + w <= W && r.left - G - w >= 0;
+  if (list.length > 1 && r.right + G + room(2) > W && r.left - G - room(2) < 0 && !kep) {
     list.slice(1).forEach((t) => t.remove());
     list = [list[0]];
   }
@@ -43,11 +44,7 @@ function place(tip: HTMLElement[], at: HTMLElement) {
     } else if (left) {
       x = r.left - G - w - i * (w + G);
     } else if (list.length > 1) {
-      // hai bảng kẹp hai bên món
       x = i ? r.left - G - w : r.right + G;
-      if (r.right + G + w > W) {
-        x = i ? r.left - G - w - (w + G) : r.left - G - w;
-      }
     } else {
       x = r.right + G + w <= W ? r.right + G : r.left - G - w >= 0 ? r.left - G - w : (W - w) / 2;
     }

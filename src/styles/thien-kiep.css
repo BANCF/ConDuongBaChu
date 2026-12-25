@@ -30,7 +30,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: #d8c196 var(--giay) 0 0 / 100% 200%;
+  background: #201b25 var(--giay) 0 0 / 100% 200%;
 }
 #kiepHop > * {
   position: relative;
@@ -42,7 +42,7 @@
     700 38px/1.1 Charm,
     'Be Vietnam Pro',
     serif;
-  color: #7d2114;
+  color: #ffcb74;
 }
 #kiepPhu {
   margin: 2px 0 14px;
@@ -71,12 +71,12 @@
   justify-items: center;
   border-radius: 50%;
   background:
-    radial-gradient(closest-side, #ecdcb4 0 66%, #6b4a2c 66.5% 69%, transparent 69.5%),
+    radial-gradient(closest-side, #231e28 0 66%, #6b4a2c 66.5% 69%, transparent 69.5%),
     repeating-conic-gradient(#3b2116 0 1.2deg, transparent 1.2deg 36deg),
-    conic-gradient(#b3301c 0 var(--goc), #a78a5c var(--goc) 360deg);
+    conic-gradient(#b3301c 0 var(--goc), #1a151e var(--goc) 360deg);
   box-shadow:
     0 0 0 3px #3b2116,
-    0 0 0 6px #b98d4c,
+    0 0 0 6px #624f32,
     0 0 0 8px #3b2116;
 }
 .k-an b {
@@ -84,7 +84,7 @@
     700 58px/1 Charm,
     'Be Vietnam Pro',
     serif;
-  color: #7d2114;
+  color: #ffcb74;
 }
 .k-an span {
   max-width: 116px;
@@ -102,12 +102,12 @@
 }
 #kiepNoi dt {
   font-weight: 800;
-  color: #7d2114;
+  color: #ffcb74;
 }
 #kiepNoi dd {
   margin: 0 0 1px;
   padding-bottom: 8px;
-  border-bottom: 1px dashed #a58a5e;
+  border-bottom: 1px dashed #624f32;
 }
 #kiepNoi dd:last-child {
   border-bottom: 0;
@@ -118,7 +118,7 @@
   padding: 8px 12px;
   background: rgba(125, 33, 20, 0.1);
   box-shadow: inset 4px 0 0 #7d2114;
-  color: #3a1a12;
+  color: #d9c8aa;
 }
 .k-bang table {
   width: 100%;
@@ -129,7 +129,7 @@
   padding: 9px 8px;
   text-align: right;
   font-variant-numeric: tabular-nums;
-  border-bottom: 1px dashed #a58a5e;
+  border-bottom: 1px dashed #624f32;
 }
 .k-bang thead th {
   font-size: 14px;
@@ -143,11 +143,11 @@
 .k-bang .k-moi {
   font-size: 22px;
   font-weight: 800;
-  color: #7d2114;
+  color: #ffcb74;
 }
 .k-bang .k-tang {
   font-weight: 800;
-  color: #2f5a1c;
+  color: #a9d798;
 }
 #kiepNut {
   display: flex;
