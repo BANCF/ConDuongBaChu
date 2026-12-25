@@ -17,6 +17,13 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-25, T61 (Nhân vật thử mở sẵn mọi thứ), Claude, Chờ duyệt
+- Thầy giao: một nhân vật cố định, mở hết mọi thứ để thầy thử game cho dễ.
+- Đã làm: dòng "Nhân vật thử" ở màn mở đầu và màn chọn nhân vật, chỉ khi mở game bằng `localhost`. Trong game có nút Thử (F2): đổi cảnh giới, mức đồ, vũ khí, xuất thân, đại đạo, linh căn, tới khu bất kỳ, không mất máu, hồi đầy. Cách dùng ở `docs/68`.
+- Bản lưu riêng (khóa `thu.`), không chạm ba ô lưu, không lên tài khoản. Bản công khai không tải phần này.
+- File chính: `src/dev/nhan-vat-thu.ts`, `bang-thu.ts`, `kho-thu.ts`, `may-nha.ts`, `src/styles/thu.css`, `src/main.ts`.
+- Lỗi tự bắt được khi kiểm: đổi nhân vật xong thì nút Thử mất; đã sửa và có bài kiểm giữ.
+
 ## 2026-12-25, T60 (Chữ và ô không đè nhau trên điện thoại), Anti làm, Claude kiểm, Chờ duyệt
 - Ba chỗ hỏng Claude thấy khi kiểm T52, T53, hai chỗ làm bài kiểm trên GitHub đỏ vì máy đó chữ rộng hơn.
 - Đã làm: điện thoại ngang, tên khu nằm dưới hàng nút, gọn giữa cột trái và bản đồ nhỏ, dài thì xuống dòng, nhường chỗ cho thanh máu trùm và dòng bí cảnh. Bản đồ Thế giới tranh thấp thì tên nhỏ lại (không dưới 13px), cất dòng chữ phụ, nơi đang đứng tô vàng có dấu ▾. Điện thoại dọc, bảng tin lên trên ô chiêu, bên phải cần điều khiển.

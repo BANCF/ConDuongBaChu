@@ -72,3 +72,4 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 25/12/2026 | Claude Opus 5.6 | T52: màn chơi ít chữ, bỏ khung ô vuông (`src/ui/nhan-nut.ts`, `hinh-nho.ts`, `chi-dan-hud.ts`, `icons.ts`, `src/styles/it-chu.css`), luật mới ở `docs/03`, bài kiểm `hinh/it-chu`. Bảy hình nhỏ (mặt trời, trăng, tuyết, mưa, gió cát, người, lời nói) do AI chấm trong mã | chờ thầy Bằng |
 | 25/12/2026 | Antigravity (Gemini) làm, Claude Opus 5.6 kiểm | T53: trả lại khung cho ô chiêu (`src/ui/hud.ts`, `icons.ts`, `src/styles/main.css`), bài kiểm `hinh/it-chu` | chờ thầy Bằng |
 | 25/12/2026 | Antigravity (Gemini) làm, Claude Opus 5.6 kiểm | T60: tên khu, bản đồ Thế giới, bảng tin không đè nhau trên điện thoại (`src/styles/`), bài kiểm `hinh/nhiem-vu`, `hinh/hiem-dia` | chờ thầy Bằng |
+| 25/12/2026 | Claude Opus 5.6 | T61: nhân vật thử mở sẵn mọi thứ, chỉ có trên máy thầy (`src/dev/`), bài kiểm `luat/nhan-vat-thu`, `hinh/nhan-vat-thu` | chờ thầy Bằng |
