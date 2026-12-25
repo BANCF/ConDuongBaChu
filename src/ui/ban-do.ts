@@ -359,6 +359,7 @@ function syncSidePanel(zone: Zone): void {
       closeBtn.textContent = txt;
     }
   }
+  ($('#mapGio') as HTMLElement).hidden = !zone.gio;
   if (!npcListEl) {
     return;
   }

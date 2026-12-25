@@ -120,10 +120,16 @@ describe('bản đồ các đại lục mới', () => {
           expect(back, `${z.id}.${g.id}`).toMatchObject({ to: z.id, at: g.id });
           // Vấn Kiếp Đài (T03) là khu riêng ngoài bảng khu của đại lục
           if (getZone(g.to)!.instance) continue;
-          // cổng sang vùng đất khác: chỉ có đường vào Hiểm Địa Tứ Lục, cần Kim Đan
+          // cổng sang vùng đất khác: đường vào Hiểm Địa Tứ Lục cần Kim Đan, đường lên Thượng Không Phù Châu cần Nguyên Anh (T49)
           if (ZONES[g.to].region !== c.region) {
-            expect([ZONES[g.to].region, c.region], `${z.id}.${g.id}`).toContain('giua');
-            expect(g.need, `${z.id}.${g.id}`).toEqual(c.region === 'giua' ? undefined : { realm: [3, 1] });
+            const den = ZONES[g.to].region;
+            const can =
+              den === 'troi' ? { realm: [4, 1] } : den === 'giua' && c.region !== 'troi' ? { realm: [3, 1] } : undefined;
+            expect(
+              [den, c.region].some((r) => r === 'giua' || r === 'troi'),
+              `${z.id}.${g.id}`,
+            ).toBe(true);
+            expect(g.need, `${z.id}.${g.id}`).toEqual(can);
             continue;
           }
           if (!seen.has(g.to)) {

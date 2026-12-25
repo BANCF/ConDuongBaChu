@@ -21,6 +21,7 @@ import { buildMap, world } from '../../../src/core/world';
 import { FOES } from '../../../src/data/foes';
 import { BANG_THIEN_SECRET_ZONES, BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from '../../../src/data/the-gioi/bang-thien/khu';
 import { HIEM_DIA_ZONES } from '../../../src/data/the-gioi/hiem-dia/khu';
+import { PHU_CHAU_ZONES } from '../../../src/data/the-gioi/phu-chau/khu';
 import { KIEP_ZONES } from '../../../src/data/the-gioi/van-kiep';
 import { PAD_X, PAD_Y, UNIT, toPxX, toPxY, worldPxH, worldPxW } from '../../../src/render/view';
 import { THAP_ZONES } from '../../../src/data/the-gioi/van-tam';
@@ -37,6 +38,7 @@ const ZONES: Record<string, Zone> = {
   ...BANG_THIEN_SECRET_ZONES,
   ...KIEP_ZONES,
   ...HIEM_DIA_ZONES,
+  ...PHU_CHAU_ZONES,
   ...THAP_ZONES,
 };
 const ZONE_LIST = BANG_THIEN_ZONE_IDS.map((id) => ZONES[id]);
@@ -100,9 +102,9 @@ describe('thế giới Băng Thiên', () => {
     const queue = ['bt_thon'];
     while (queue.length) {
       const id = queue.shift()!;
-      // đường sang Hiểm Địa Tứ Lục thì sang luôn đại lục khác, không đi tiếp
+      // đường sang Hiểm Địa Tứ Lục, lên Thượng Không Phù Châu thì sang luôn đại lục khác, không đi tiếp
       for (const g of ZONES[id].gates) {
-        if (HIEM_DIA_ZONES[g.to]) continue;
+        if (HIEM_DIA_ZONES[g.to] || PHU_CHAU_ZONES[g.to]) continue;
         if (!visited.has(g.to)) {
           visited.add(g.to);
           queue.push(g.to);

@@ -7,11 +7,20 @@ import { chuLinhThach } from '../core/gia';
 import { prog } from '../core/progress';
 import { build, game } from '../core/state';
 import { isCross, nearTran, tranKnown, travelCost, travelDeny, travelTo } from '../core/truyen-tong';
-import { wildName } from '../core/giang-ho';
+import { SKY_REALM, wildName } from '../core/giang-ho';
 import { firstLine, walkDeny, walkToZone } from '../core/tu-di';
 import { currentRegion, getZone, world, zonesOfLand } from '../core/world';
 import { REGIONS } from '../data/regions';
-import { HIEM_DIA, LAND_ART, LAND_CORNER, LAND_SPOTS, LAND_ZOOM, WORLD_ART, WORLD_SPOTS } from '../data/the-gioi/ban-do';
+import {
+  HIEM_DIA,
+  LAND_ART,
+  LAND_CORNER,
+  LAND_SPOTS,
+  LAND_ZOOM,
+  PHU_CHAU,
+  WORLD_ART,
+  WORLD_SPOTS,
+} from '../data/the-gioi/ban-do';
 import { LANDS } from '../data/the-gioi/dai-luc';
 import { TEN_DAT } from '../data/the-luc';
 import { NPCS, type NpcJob } from '../data/the-gioi/nguoi';
@@ -119,6 +128,7 @@ function detail(id: ZoneId): string {
   ];
   if (jobs.length) rows.push(['Có', jobs.map((v) => JOBS[v]).join(', ')]);
   if (traps.length) rows.push(['Coi chừng', traps.join(', ')]);
+  if (z.gio) rows.push(['Lối tắt', `${z.gio.length} cột gió, bước vào là bay sang đảo bên kia`]);
   if (z.mong) rows.push(['Linh khí', 'Mỏng: thiền và hồi linh lực chậm một nửa, yêu thú cho nhiều tu vi hơn']);
   if (z.fog) rows.push(['Tầm nhìn', 'Sương dày, chỉ thấy quanh mình']);
   if (z.tran)
@@ -165,9 +175,12 @@ export function renderWorldMap(force = false): void {
     const [n, now] = wildName();
     const inWild = getZone(here)!.region === 'giua';
     const wild = `<button type="button" class="tg-ten hoang${inWild ? ' day' : ''}" data-luc="giua" style="${pct(HIEM_DIA, WORLD_ART)}">${n}<em>${inWild ? 'Bạn đang ở đây' : now || 'Bấm để xem gần'}</em></button>`;
+    const inSky = getZone(here)!.region === 'troi';
+    const skyNow = inSky ? 'Bạn đang ở đây' : prog.realm < SKY_REALM ? 'Nguyên Anh mới lên được' : 'Bấm để xem gần';
+    const sky = `<button type="button" class="tg-ten may${inSky ? ' day' : ''}" data-luc="troi" style="${pct(PHU_CHAU, WORLD_ART)}">${REGIONS.troi.dl.replace(' Phù', '<br>Phù')}<em>${skyNow}</em></button>`;
     const marks = TEN_DAT.map((d) => `<span class="tg-dat" style="${pct(d.at, WORLD_ART)}">${d.n}</span>`);
-    art.innerHTML = `<img src="${assetUrl('hinh/the-gioi.webp')}" alt="">${marks.join('')}${names.join('')}${wild}`;
-    info.innerHTML = `<h3>Việt Long Tinh</h3><p class="tg-luc">Bốn đại lục quanh Hiểm Địa Tứ Lục</p>${landRows()}`;
+    art.innerHTML = `<img src="${assetUrl('hinh/the-gioi.webp')}" alt="">${marks.join('')}${names.join('')}${wild}${sky}`;
+    info.innerHTML = `<h3>Việt Long Tinh</h3><p class="tg-luc">Bốn đại lục quanh Hiểm Địa Tứ Lục, trên cao là Thượng Không Phù Châu</p>${landRows()}`;
     return;
   }
   const c = LANDS.find((q) => q.region === land)!;

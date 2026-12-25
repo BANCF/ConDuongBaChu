@@ -216,6 +216,25 @@ for x, y in ((236 * K, 118 * K), (672 * K, 440 * K), (660 * K, 158 * K), (226 * 
     for i in range(8):
         cham(x, y - 8 + i, "#f0e2c0", max(1, i // 2 + 1))
     cham(x - 7, y + 3, "#bfe0d8", 14)
+# Thượng Không Phù Châu (T49): chòm mây có ba đảo nhỏ, đổ bóng xuống biển
+if K == 1:
+    mx, my = 760, 112
+    for lop, (dx, dy, mau) in enumerate(((6, 26, None), (0, 0, "#8fb4cc"), (0, -4, "#bcd8e6"), (0, -8, "#e8f3f8"))):
+        v = np.full((H, W), 9.0)
+        for ox, oy, rx, ry in ((0, 6, 62, 17), (-52, 12, 34, 11), (54, 10, 36, 12), (-22, -4, 32, 14), (24, -6, 36, 15), (-80, 18, 18, 6), (84, 17, 20, 6)):
+            v = np.minimum(v, np.hypot((xx - mx - ox - dx) / rx, (yy - my - oy - dy) / ry))
+        m = v + (N2 - 0.5) * 0.7 + (N3 - 0.5) * 0.5 < (1 if lop < 2 else 0.86 if lop == 2 else 0.66)
+        a[m] = a[m] * 0.72 if mau is None else hx(mau)
+    for ox, oy, rx, cao, dat_, da_ in ((-40, -14, 19, 20, "#7fae5c", "#6d5a54"), (4, -26, 23, 26, "#d9ddc6", "#8d9bab"), (46, -16, 18, 22, "#5a5a86", "#2c2c44")):
+        for i in range(cao):
+            w = rx * (1 - i / cao) ** 0.7 * (0.9 + 0.2 * rs.rand())
+            for s in range(-int(w), int(w) + 1):
+                cham(mx + ox + s, my + oy + i, da_ if s % 5 else "#1e1e2c")
+        for s in range(-rx, rx + 1):
+            h = int(5 * math.sqrt(max(0, 1 - (s / rx) ** 2)))
+            for i in range(-h, h):
+                cham(mx + ox + s, my + oy + i, dat_)
+            cham(mx + ox + s, my + oy + h, "#2b2430")
 cx, cy = 100 * K, 470 * K
 for i in range(8):
     q, L = i * math.pi / 4, 20 if i % 2 == 0 else 11

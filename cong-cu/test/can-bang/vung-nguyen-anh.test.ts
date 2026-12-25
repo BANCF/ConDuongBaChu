@@ -1,0 +1,50 @@
+// Đo Thượng Không Phù Châu của T49 (docs/54): người Nguyên Anh cày được bao nhiêu, mất máu ra sao, chúa vùng trụ bao lâu.
+import { afterAll, describe, expect, it } from 'vitest';
+import { defaultProgress, setProgress } from '../../../src/core/progress';
+import { SKY } from '../../../src/data/the-gioi/dai-luc';
+import type { RegionId } from '../../../src/types';
+import { fight } from '../danh-thu';
+
+/** khu, tiểu cảnh giới người vào */
+const KHU = [
+  [SKY.far[0], 1],
+  [SKY.far[1], 2],
+  [SKY.far[2], 3],
+  [SKY.hiem, 4],
+] as const;
+const REG: RegionId = 'tuyet';
+
+describe('Thượng Không Phù Châu (T49)', () => {
+  afterAll(() => setProgress(defaultProgress()));
+
+  it('người Nguyên Anh cày được 15 tới 90 con mỗi phút, khu hiểm 10 trở lên', () => {
+    const rows = KHU.flatMap(([id, st]) =>
+      (['kiem', 'truong'] as const).map((w) => {
+        const r = fight(REG, id, 4, st, w, 45, false, false, true);
+        return { id, w, con: +r.kills.toFixed(0), mat: +r.lost.toFixed(3) };
+      }),
+    );
+    console.table(rows);
+    for (const [id] of KHU) {
+      const best = Math.max(...rows.filter((r) => r.id === id).map((r) => r.con));
+      expect(best, id).toBeGreaterThanOrEqual(id === SKY.hiem ? 10 : 15);
+      expect(best, id).toBeLessThanOrEqual(90);
+    }
+  }, 240000);
+
+  it('chúa vùng trụ được 20 giây tới 2 phút rưỡi trước người cùng cảnh giới, đứng yên 25 giây thì gục', () => {
+    const rows = KHU.flatMap(([id, st]) =>
+      (['kiem', 'truong'] as const).map((w) => {
+        const r = fight(REG, id, 4, st, w, 170, true);
+        const s = fight(REG, id, 4, st, w, 25, true, true);
+        return { id, w, giay: +r.t.toFixed(0), matMau: +r.total.toFixed(1), dungYen25s: +s.total.toFixed(1) };
+      }),
+    );
+    console.table(rows);
+    for (const r of rows) {
+      expect(r.giay, JSON.stringify(r)).toBeGreaterThan(20);
+      expect(r.giay, JSON.stringify(r)).toBeLessThan(150);
+      expect(r.dungYen25s, `đứng yên trước chúa vùng thì phải gục ${JSON.stringify(r)}`).toBeGreaterThan(1);
+    }
+  }, 240000);
+});

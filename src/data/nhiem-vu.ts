@@ -1,10 +1,11 @@
-// Bảng nhiệm vụ của bốn đại lục và Hiểm Địa Tứ Lục, món nhiệm vụ, người nói không đứng trong khu (docs/26). Chỉ dữ liệu.
+// Bảng nhiệm vụ của bốn đại lục, Hiểm Địa Tứ Lục và Thượng Không Phù Châu, món nhiệm vụ, người nói không đứng trong khu (docs/26). Chỉ dữ liệu.
 import type { Feat, Quest, QuestItem, QuestPlaces } from '../types';
 import { BANG_THIEN_PLACES, BANG_THIEN_QUESTS } from './the-gioi/bang-thien/nhiem-vu';
 import { HAI_CHAU_PLACES, HAI_CHAU_QUESTS } from './the-gioi/hai-chau/nhiem-vu';
 import { BANG_THIEN_PLACES_2, BANG_THIEN_QUESTS_2 } from './the-gioi/chuong-hai/bang-thien';
 import { HAI_CHAU_PLACES_2, HAI_CHAU_QUESTS_2 } from './the-gioi/chuong-hai/hai-chau';
 import { HIEM_DIA_PLACES, HIEM_DIA_QUESTS } from './the-gioi/chuong-hai/hiem-dia';
+import { PHU_CHAU_PLACES, PHU_CHAU_QUESTS } from './the-gioi/chuong-hai/phu-chau';
 import { HOANG_SA_PLACES_2, HOANG_SA_QUESTS_2 } from './the-gioi/chuong-hai/hoang-sa';
 import { U_NGUYEN_PLACES_2, U_NGUYEN_QUESTS_2 } from './the-gioi/chuong-hai/u-nguyen';
 import { HE_THONG_QUESTS } from './the-gioi/he-thong';
@@ -21,6 +22,7 @@ export const QUEST_LIST: Quest[] = [
   ...HAI_CHAU_QUESTS,
   ...HAI_CHAU_QUESTS_2,
   ...HIEM_DIA_QUESTS,
+  ...PHU_CHAU_QUESTS,
   ...HE_THONG_QUESTS,
 ];
 
@@ -35,6 +37,7 @@ export const QUEST_PLACES: QuestPlaces = {
   ...HAI_CHAU_PLACES,
   ...HAI_CHAU_PLACES_2,
   ...HIEM_DIA_PLACES,
+  ...PHU_CHAU_PLACES,
 };
 
 /** Người nói không phải nhân vật đứng trong khu. art bỏ trống thì khung thoại không có mặt. */
@@ -74,6 +77,11 @@ export const QUEST_ITEMS: Record<string, QuestItem> = {
   goi_giac: { n: 'gói mặn mùi biển', c: '#9fd0e8', ic: 'i/dan', s: 0.85 },
   mat_sat: { n: 'thỏi mật sắt', c: '#ffc36a', ic: 'i/trophies3', s: 0.65 },
   trang_trang: { n: 'trang giấy trắng', c: '#f4f0e4', ic: 'i/scroll', s: 0.65 },
+  khung_tre: { n: 'khung diều tre', c: '#e8d08a', ic: 'p/shoots', s: 0.8 },
+  long_loi: { n: 'chùm lông chim sét', c: '#c8b8ff', ic: 'i/feather', s: 0.75 },
+  mang_sua: { n: 'tấm màng sứa', c: '#bfe8ff', ic: 'i/pearl', s: 0.65 },
+  kien_muoi: { n: 'kiện muối', c: '#8fb4ff', ic: 'p/vbasket', s: 0.95 },
+  da_tu: { n: 'viên đá từ', c: '#b0a4e0', ic: 'i/salt', s: 0.7 },
 };
 
 export const FEAT_TEXT: Record<Feat, string> = {

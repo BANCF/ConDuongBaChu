@@ -1,6 +1,7 @@
-// Vẽ địa hình sống của khu (T24): bọt vũng độc, cát lún xoáy, lốc cát, và vòng sáng Truyền Tống Trận. Nền tĩnh đã vẽ sẵn trong ảnh khu.
-import type { Point, TerrainTrap } from '../types';
+// Vẽ địa hình sống của khu (T24): bọt vũng độc, cát lún xoáy, lốc cát, cột gió (T49), và vòng sáng Truyền Tống Trận. Nền tĩnh đã vẽ sẵn trong ảnh khu.
+import type { Point, TerrainTrap, WindColumn } from '../types';
 import { TRAP_FLAT, trapPos } from '../core/bay';
+import { GIO_CAO, GIO_FLAT, GIO_R, gioCao } from '../core/cot-gio';
 import { prog } from '../core/progress';
 import { game } from '../core/state';
 import { TRAN_R, nearTran } from '../core/truyen-tong';
@@ -135,6 +136,66 @@ function drawFlame(b: TerrainTrap, T: number, still: boolean): void {
   }
 }
 
+/** Cột gió: vòng xoáy dưới chân, từng dải gió trắng cuộn lên cao, mũi tên nhỏ chỉ hướng sẽ bay tới */
+function drawWind(g: WindColumn, T: number, still: boolean): void {
+  const { x, y } = g;
+  const a = Math.atan2(g.toi[1] - y, g.toi[0] - x);
+  const R = GIO_R;
+  gfx.ell(0, '#dff4ff', x, y, R, R * GIO_FLAT, 0.16);
+  for (let i = 0; i < 3; i++) {
+    const k = still ? (i + 1) / 3 : 1 - ((T * 0.7 + i / 3) % 1);
+    gfx.ring(0, '#ffffff', x, y, R * k, R * GIO_FLAT * k, 1.5, 0.5 * (1 - Math.abs(k - 0.6)));
+  }
+  gfx.light(x, y - 26, 74, '#cfeaff', world.zone?.amb !== undefined ? 0.8 : 0.3);
+  // sáu dải gió xoắn quanh cột: đầu dải to và trắng, đuôi nhỏ dần rồi tan, càng lên cao càng thắt lại
+  for (let j = 0; j < 6; j++) {
+    const h0 = still ? 0.35 + j * 0.1 : (T * 0.55 + j / 6) % 1.25;
+    const q0 = j * 2.3 + (still ? 0 : T * 5.6);
+    for (let i = 0; i < 16; i++) {
+      const h = h0 - i * 0.016;
+      if (h < 0 || h > 1) {
+        continue;
+      }
+      const q = q0 - i * 0.17;
+      const w = R * (0.96 - 0.42 * h);
+      drawSprite('px', x + Math.cos(q) * w, y + Math.sin(q) * w * 0.44, {
+        z: h * 92,
+        s: 2 - i * 0.1,
+        a: (0.8 - i * 0.045) * Math.min(1, h * 6) * Math.min(1, (1 - h) * 3),
+        t: j % 2 ? '#ffffff' : '#c4e8ff',
+      });
+    }
+  }
+  // ba mũi tên chạy dần ra xa theo hướng bay
+  for (let i = 0; i < 3; i++) {
+    const k = still ? i / 3 : (T * 0.8 + i / 3) % 1;
+    const d = R + 5 + k * 22;
+    const [mx, my] = [x + Math.cos(a) * d, y + Math.sin(a) * d * 0.86];
+    for (const s of [-1, 1]) {
+      const b = a + s * 2.5;
+      gfx.line(0, '#ffffff', mx, my, mx + Math.cos(b) * 7, my + Math.sin(b) * 7 * 0.86, 2, 0.75 * Math.sin(k * Math.PI));
+    }
+  }
+}
+
+/** Đang bay: gió cuốn quanh chân người, vẽ theo độ cao lúc này */
+function drawFlight(T: number): void {
+  const p = game.p;
+  const z = gioCao() * GIO_CAO;
+  for (let i = 0; i < 22; i++) {
+    const h = i / 22;
+    const q = T * 9 + i * 0.8;
+    const w = 15 - h * 7;
+    drawSprite('px', p.x + Math.cos(q) * w, p.y + Math.sin(q) * w * 0.4, {
+      z: z * (0.25 + 0.75 * h),
+      s: 0.8 + h * 0.7,
+      a: 0.25 + 0.5 * h,
+      t: i % 3 ? '#cfeaff' : '#ffffff',
+      add: 1,
+    });
+  }
+}
+
 /** Vòng trận: khắc phù mờ khi chưa mở, sáng xanh và xoay chậm khi đã nhớ */
 function drawTran(at: Point, on: boolean, T: number, still: boolean): void {
   const c = on ? '#7ae3ff' : '#c8d2d8';
@@ -209,6 +270,10 @@ export function drawTerrain(see: See, T: number, still: boolean): void {
     else if (b.k === 'loc') drawWhirl(b, T, still);
     else drawFlame(b, T, still);
   }
+  for (const g of z.gio ?? []) {
+    if (see(g, 120)) drawWind(g, T, still);
+  }
+  if (game.gio) drawFlight(T);
   if (z.tran && see(z.tran, 120)) {
     drawTran(z.tran, prog.tran.includes(z.id), T, still);
   }

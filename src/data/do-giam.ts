@@ -3,6 +3,7 @@
 
 import { NOTES_HAU_KY } from './do-giam-hau-ky';
 import { NOTES_KIM_DAN } from './do-giam-kim-dan';
+import { NOTES_NGUYEN_ANH } from './do-giam-nguyen-anh';
 
 /** Hạ đủ chừng này con thì mở dòng tập tính, dòng cách đánh, dòng chuyện kể */
 export const BOOK_STEPS = [10, 50, 200] as const;
@@ -343,4 +344,5 @@ export const BEAST_NOTES: Record<string, readonly [string, string, string]> = {
   ],
   ...NOTES_HAU_KY,
   ...NOTES_KIM_DAN,
+  ...NOTES_NGUYEN_ANH,
 };

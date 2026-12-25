@@ -45,6 +45,7 @@ BK = {
     "luoi": 10, "day_gai": 17, "suon": 13, "dau_kinh": 0, "quan_tai": 14, "quan_tai_mo": 14, "cot_ngoc": 12, "cot_ngoc_gay": 11, "trai_ngoc": 11, "truyen_tong": 0, "bia_rong": 12, "long_cot": 0, "loi_thach": 12,
     "nam_to": 15, "nam_to_nho": 9, "thap_bang": 18, "thap_bang_nho": 13, "hai_dang": 26, "so_rong": 36, "tru_kim_o": 24, "tru_loi": 9, "cot_bang": 9, "bui_tuyet": 4,
     "cong_trang": 26, "van_tam_thap": 30, "to_nhen": 16, "ken_to": 8, "moc_duong": 9, "khe_troi": 0, "bi_ngan": 0, "bi_ngan_cum": 0, "luu_ly": 18, "luu_ly_lam": 16, "luu_ly_nho": 13, "tuong_vua": 36, "cot_rong": 13, "cot_rong_gay": 13,
+    "thuyen_may": 30, "coi_gio": 30, "cot_dieu": 9, "den_gio": 10, "cot_trang": 9, "cot_trang_gay": 9, "cong_ngoc": 0, "manh_ngoc": 9, "manh_ngoc_nho": 5, "sao_roi": 16, "sao_roi_nho": 8, "lua": 0, "lua_hai": 0, "bu_nhin": 5, "to_nga": 0, "da_sao": 9,
 }
 NHA = {
     "thall", "tsmith", "tteahouse", "tinn", "tbarn", "tstable", "ttavern", "tdabao", "tstage", "tmill", "tcell", "tfort",
@@ -470,7 +471,9 @@ class Khu:
             return
         dx, dy = s.xx[y0:y1, x0:x1] - cx, (s.yy[y0:y1, x0:x1] - cy) * 1.2
         g = amp * np.exp(-(dx * dx + dy * dy) / (2 * sig * sig))[..., None]
-        s.a[y0:y1, x0:x1] = np.minimum(228, s.a[y0:y1, x0:x1] * (1 + g * 0.9) + g * hx(mau) * 0.62)
+        cu = s.a[y0:y1, x0:x1]
+        # chỗ vốn đã trắng hơn 228 (mây, tuyết) thì để nguyên, kẻo hiện ra một ô vuông xám quanh đèn
+        s.a[y0:y1, x0:x1] = np.maximum(np.minimum(228, cu * (1 + g * 0.9) + g * hx(mau) * 0.62), np.minimum(cu, 255))
 
     def bong_cay(s, la=None, dam=0.30):
         """Bóng tán cây và lá rụng dưới gốc."""
@@ -684,6 +687,12 @@ class Khu:
                     and (not s.safe or math.hypot(i * O_CELL - s.safe[0], j * O_CELL - s.safe[1]) - p["r"] >= s.safe[2] + 2)
                 ]
                 loi.append(f"bãi {p['id']} không tới được bằng lối rộng 40, gần nhất có thể đặt: {min(ung)[1:] if ung else 'không có'}")
+        for g in getattr(s, "gio", []):
+            for x, y in ((g["x"], g["y"]), g["toi"]):
+                if not toi(rong, x, y, 1):
+                    loi.append(f"cột gió ({x},{y}) không nằm trên đất đi tới được")
+            if any(math.hypot(q["x"] - x, q["y"] - y) < 90 for q in s.gates for x, y in ((g["x"], g["y"]), g["toi"])):
+                loi.append(f"cột gió ({g['x']},{g['y']}) quá gần cổng")
         for p in s.npcs + s.places:
             if not toi(hep, p["x"], p["y"], 8):
                 loi.append(f"{p['id']} không tới được")
@@ -762,6 +771,8 @@ class Khu:
         o.append("duong: [" + ", ".join(j(d) for d in dg) + "],")
         o.append("pickups: [],")
         o.append("spots: [" + ", ".join(obj(d) for d in s.spots) + "],")
+        if getattr(s, "gio", None):
+            o.append("gio: [" + ", ".join(obj(d) for d in s.gio) + "],")
         if s.bay:
             o.append("bay: [" + ",\n".join(obj(d) for d in s.bay) + "],")
         if s.noi:
@@ -823,6 +834,8 @@ class Khu:
         for g in s.gates:
             X, Y = s.px(g["x"], g["y"])
             d.ellipse([X - 54, Y - 37, X + 54, Y + 37], outline=(122, 227, 255), width=3)
+        for g in getattr(s, "gio", []):
+            d.line([s.px(g["x"], g["y"]), s.px(*g["toi"])], fill=(255, 80, 80), width=3)
         for b in s.bay:
             X, Y = s.px(b["x"], b["y"])
             q = b["r"] * UNIT
@@ -875,7 +888,7 @@ def _nguoi(id):
     return _AT["ng"].get(id, "n/0")
 
 
-NHOM = {"bt": ["khu_mo_rong", "khu_buoc_hai"], "un": ["khu_u_nguyen", "khu_mo_rong", "khu_buoc_hai"], "hs": ["khu_hoang_sa", "khu_mo_rong", "khu_buoc_hai"], "hc": ["khu_hai_chau", "khu_mo_rong", "khu_buoc_hai"], "bc": ["khu_bi_canh"], "tl": ["khu_hiem_dia"]}
+NHOM = {"bt": ["khu_mo_rong", "khu_buoc_hai"], "un": ["khu_u_nguyen", "khu_mo_rong", "khu_buoc_hai"], "hs": ["khu_hoang_sa", "khu_mo_rong", "khu_buoc_hai"], "hc": ["khu_hai_chau", "khu_mo_rong", "khu_buoc_hai"], "bc": ["khu_bi_canh"], "tl": ["khu_hiem_dia"], "pc": ["khu_phu_chau"]}
 
 
 def main(args):

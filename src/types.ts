@@ -8,10 +8,10 @@ export * from './types-luu';
 export * from './types-khu';
 export * from './types-nv';
 
-/** Bốn đại lục, và 'giua' là Hiểm Địa Tứ Lục ở chính giữa: không ai sinh ra ở đó (T35 bước 3) */
-export type RegionId = 'tuyet' | 'truc' | 'viem' | 'dao' | 'giua';
+/** Bốn đại lục, 'giua' là Hiểm Địa Tứ Lục ở chính giữa (T35 bước 3), 'troi' là Thượng Không Phù Châu trên mây (T49): hai nơi sau không ai sinh ra ở đó */
+export type RegionId = 'tuyet' | 'truc' | 'viem' | 'dao' | 'giua' | 'troi';
 /** Đại lục chọn được làm quê */
-export type HomeRegion = Exclude<RegionId, 'giua'>;
+export type HomeRegion = Exclude<RegionId, 'giua' | 'troi'>;
 export type OriginId = 'tien' | 'ma' | 'yeu';
 export type PathId = 'linh' | 'the' | 'hon';
 export type ElementId = 'kim' | 'moc' | 'thuy' | 'hoa' | 'tho' | 'bang' | 'phong' | 'loi';
@@ -540,6 +540,10 @@ export interface GameState {
   trap?: { k: TerrainTrap['k']; t: number } | null;
   trapTold?: Partial<Record<TerrainTrap['k'], boolean>>;
   bayTam?: (TerrainTrap & { het: number })[];
+  /** đang bay theo cột gió: từ đâu tới đâu, bay được bao lâu; vừa đáp thì phải ra khỏi vòng gió mới bay tiếp; đã nhắc chưa (T49) */
+  gio?: { x0: number; y0: number; x1: number; y1: number; t: number; d: number } | null;
+  gioKhoa?: boolean;
+  gioTold?: boolean;
   /** ải của Vấn Tâm Tháp đang bày: tầm nhìn trong sương, sàn băng (T43) */
   suong?: number;
   truot?: boolean;

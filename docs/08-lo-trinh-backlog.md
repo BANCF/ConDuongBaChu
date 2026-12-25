@@ -48,6 +48,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T46 | Trang bị Huyền cấp cho Kim Đan, Nguyên Anh: 32 món, 21 nội tại, hình mặc trên người (Claude tự đề ra 25/12/2026) | T45 | [51](51-viec-T46-trang-bi-huyen-cap.md) | Chờ duyệt |
 | T47 | Binh khí và vũ kỹ trấn phái cho 22 tông môn, gia tộc: mỗi nơi một bộ riêng, đổi bằng công, dùng cùng bộ thì mạnh thêm (Claude tự đề ra 25/12/2026) | T46, T39 | [52](52-viec-T47-tran-phai.md) | Chờ duyệt |
 | T48 | Mở Ưng tộc và Quy tộc cho Yêu tu: hai yêu hình, tám chiêu, đòn thường và nét riêng (Claude tự đề ra 25/12/2026) | T19, T47 | [53](53-viec-T48-ung-quy.md) | Chờ duyệt |
+| T49 | Thượng Không Phù Châu: năm khu đảo nổi cho Nguyên Anh, 16 yêu thú, bốn chúa vùng, cột gió, chương bốn (Claude tự đề ra 25/12/2026, theo lời thầy "thế giới phải hoành tráng") | T35, T47 | [54](54-viec-T49-phu-chau.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |

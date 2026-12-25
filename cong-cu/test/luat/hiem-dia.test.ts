@@ -114,10 +114,12 @@ describe('dòng chỉ dẫn nói săn ở đâu', () => {
     expect(say(3, 1, 'bt_thon')).toBe('Vạn Ti Khô Lâm');
     expect(say(3, 1, 'tl_lam')).toBeNull();
     expect(say(3, 3, 'tl_tram')).toBe('Xích Chướng Đại Trạch');
-    expect(say(4, 1, 'bt_thon')).toBe('Phùng Thiên Đài');
-    // chưa có đất cho Nguyên Anh Viên mãn trở lên, nói thật cho người chơi biết
-    expect(say(4, 4, 'bt_thon')).toBe('het');
-    expect(say(4, 4, 'tl_dai')).toBe('het');
+    // từ Nguyên Anh thì lên Thượng Không Phù Châu (T49)
+    expect(say(4, 1, 'bt_thon')).toBe('Phi Bộc Phù Điền');
+    expect(say(4, 4, 'tl_dai')).toBe('Đoạn Tinh Nhai');
+    // chưa có đất cho Hóa Thần Viên mãn trở lên, nói thật cho người chơi biết
+    expect(say(5, 4, 'bt_thon')).toBe('het');
+    expect(say(5, 4, 'pc_nhai')).toBe('het');
     expect(say(6, 2, 'bt_thon')).toBe('het');
   });
 });

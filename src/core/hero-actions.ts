@@ -17,7 +17,7 @@ import { firePowers } from '../skills/than-thong';
 
 export const dodgeRoll = () => {
   const p = game.p;
-  if (p.dodgeT > 0 || p.dash || game.over || game.talk) {
+  if (p.dodgeT > 0 || p.dash || game.over || game.talk || game.gio) {
     return;
   }
   const m = moveInput();

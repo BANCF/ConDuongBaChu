@@ -18,6 +18,7 @@ import { TAU, angleTo, clamp, rand } from './math';
 import { passiveSpeed } from './noi-tai';
 import { stepPacks } from './packs';
 import { terrainSpeed } from './bay';
+import { stepGio, stepGioNhac } from './cot-gio';
 import { stepSecret } from './bi-canh';
 import { stepThap } from './thap';
 import { stepKyNgo } from './ky-ngo';
@@ -105,8 +106,9 @@ export function stepGame(dt: number) {
   }
   stepThien(dt);
   const fading = !!game.travel?.fade && (game.travel.fade.phase === 'out' || !!game.travel.loading);
+  const bay = stepGio(dt);
   const m =
-    game.over || fading || game.talk
+    game.over || fading || game.talk || bay
       ? {
           x: 0,
           y: 0,
@@ -125,7 +127,9 @@ export function stepGame(dt: number) {
     formMul('spd') *
     (p.castT > 0 ? 0.55 : 1) *
     (p.charging ? 0.5 : 1);
-  if (p.dash) {
+  if (bay) {
+    p.moving = false;
+  } else if (p.dash) {
     const nx = p.x + Math.cos(p.dash.a) * p.dash.v * dt;
     const ny = p.y + Math.sin(p.dash.a) * p.dash.v * dt;
     walkTo(p, nx, ny);
@@ -175,7 +179,9 @@ export function stepGame(dt: number) {
       });
     }
   }
-  settle(p, 7);
+  if (!bay) {
+    settle(p, 7);
+  }
   if (!autoAim && mouse.on && game.mode != 'menu') {
     const w = toWorld(mouse.x, mouse.y);
     p.aim = Math.atan2(w.y - p.y + BODY_Y, w.x - p.x);
@@ -189,7 +195,7 @@ export function stepGame(dt: number) {
   }
   if (game.mode == 'menu') {
     stepDemo(dt);
-  } else if (!game.over && !fading && !game.talk) {
+  } else if (!game.over && !fading && !game.talk && !bay) {
     p.heavy = keys.KeyK || mouse.r || heldPads.hv;
     if (keys.KeyJ || mouse.down || heldPads.atk || p.buf > 0) {
       heroAttack();
@@ -426,6 +432,7 @@ export function stepGame(dt: number) {
     }
   } else if (game.mode == 'world') {
     stepPacks(dt);
+    stepGioNhac();
     stepSecret(dt);
     stepThap(dt);
     stepKyNgo(dt);

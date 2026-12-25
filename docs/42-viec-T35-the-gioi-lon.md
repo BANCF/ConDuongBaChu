@@ -82,5 +82,5 @@ Bấm M, chọn Thế giới: mở thẳng tranh gần của đại lục đang 
 
 ## Còn lại
 
-- Khu cho Nguyên Anh trở lên: chưa làm.
+- Khu cho Nguyên Anh: làm ở T49 ([54](54-viec-T49-phu-chau.md)). Khu cho Hóa Thần trở lên: chưa làm.
 - **Trần dung lượng của cả `public/assets` nâng từ 35 lên 40 MB, chờ thầy duyệt.** Năm nền mới thêm khoảng 4 MB, tổng thành khoảng 36,7 MB. Đã thử giảm số màu nhưng đá bị lệch màu thấy rõ, nên không làm. Người chơi chỉ tải khu đang đứng và khu kề bên; trần lúc mở game (5 MB), trần mỗi nền (1,2 MB) giữ nguyên.

@@ -1,8 +1,8 @@
 // Săn ở đâu thì hợp sức (T35 bước 3, T44): dùng cho dòng chỉ dẫn, cho mũi tên của việc "đạt cảnh giới" và nút Đi săn sau khi gục.
 import { QUAI } from '../data/quai';
-import { MIDDLE } from '../data/the-gioi/dai-luc';
+import { MIDDLE, SKY } from '../data/the-gioi/dai-luc';
 import type { Pack, Zone, ZoneId } from '../types';
-import { WILD_REALM, wildClosed } from './giang-ho';
+import { SKY_REALM, WILD_REALM, wildClosed } from './giang-ho';
 import { diffRow, kyIndex, prog } from './progress';
 import { continentOf, getZone, landRegion, world, zonesOfLand } from './world';
 
@@ -24,7 +24,8 @@ export function huntSpot(): ZoneId | 'het' | null {
     return null;
   }
   const wild = prog.realm >= WILD_REALM && !wildClosed();
-  const ids = [...zonesOfLand(continentOf(landRegion())), ...(wild ? zonesOfLand(MIDDLE) : [])];
+  const sky = prog.realm >= SKY_REALM;
+  const ids = [...zonesOfLand(continentOf(landRegion())), ...(wild ? zonesOfLand(MIDDLE) : []), ...(sky ? zonesOfLand(SKY) : [])];
   let best = Infinity;
   let noi = '';
   for (const id of ids) {

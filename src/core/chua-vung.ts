@@ -1,4 +1,4 @@
-// Chúa vùng (T35, docs/42): mỗi đại lục hai con, bốn khu Hiểm Địa Tứ Lục mỗi khu một con. Đòn nào cũng hiện vùng đỏ trước rồi mới tính trúng, như linh thú (docs/40).
+// Chúa vùng (T35, docs/42): mỗi đại lục hai con, bốn khu Hiểm Địa Tứ Lục và bốn khu Thượng Không Phù Châu mỗi khu một con. Đòn nào cũng hiện vùng đỏ trước rồi mới tính trúng, như linh thú (docs/40).
 // Trình tự và số đo ở src/data/chua-vung.ts.
 import { boomFx, burstFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
 import { LORDS, LORD_HIT, type LordKit, type LordMove } from '../data/chua-vung';
@@ -13,6 +13,7 @@ import { LEASH_R } from './packs';
 import { build, game } from './state';
 import { warnStrike } from './vung-do';
 import { settle, walkTo } from './world';
+import { gfx } from '../render/view';
 
 const rage = (e: Foe) => e.hp < e.max * 0.5;
 
@@ -319,7 +320,83 @@ const DO: Record<LordMove, (e: Foe, k: LordKit) => void> = {
       ),
     );
   },
+
+  giat(e, k) {
+    const q = LORD_HIT.giat;
+    const n = q.so + (rage(e) ? 2 : 0);
+    busy(e, (n - 1) * q.nhip + q.warn + 0.4);
+    const a = angleTo(e, game.p);
+    const { x, y } = e;
+    const [ca, sa] = [Math.cos(a), Math.sin(a)];
+    // khe đầu tiên ngay trước mặt người chơi hoặc lệch một bên, rồi đổi bên từng dải
+    const ben = (e.n ?? 0) % 2 ? 1 : -1;
+    for (let i = 0; i < n; i++) {
+      soon(e, i * q.nhip, () => {
+        const xa = q.dau + i * q.cach;
+        const lech = (i % 2 ? -1 : 1) * ben * q.lech * (i ? 1 : 0);
+        const [mx, my] = [x + ca * xa, y + sa * xa];
+        for (const s of [-1, 1]) {
+          // mỗi dải là hai nửa, bắt đầu từ mép khe rồi kéo ra ngoài
+          const ox = mx - sa * (lech + s * (q.khe + 12));
+          const oy = my + ca * (lech + s * (q.khe + 12));
+          const b = a + (s * Math.PI) / 2;
+          const len = q.dai - s * lech;
+          warnStrike(e, { kind: 'line', x: ox, y: oy, r: q.half, a: b, len, halfW: q.half }, q.warn, q.dmg, () => {
+            for (let u = 10; u < len; u += 40) {
+              burstFx(ox + Math.cos(b) * u, oy + Math.sin(b) * u - 6, 15, k.el);
+            }
+            addSparks(ox + (Math.cos(b) * len) / 2, oy + (Math.sin(b) * len) / 2, k.c, 6, 150);
+            if (s > 0) {
+              e.strikeT = 0.3;
+              shakeScreen(4);
+              playSound('slash', 1.1 + i * 0.06, 0.4);
+            }
+          });
+        }
+      });
+    }
+  },
+
+  sao(e, k) {
+    const q = LORD_HIT.sao;
+    const n = q.so + (rage(e) ? 2 : 0);
+    busy(e, (n - 1) * q.nhip + q.warn + 0.5);
+    const p = game.p;
+    // đang chạy thì đuổi theo hướng chạy, đứng yên thì rơi dọc theo hướng chúa vùng nhìn
+    const a = p.moving ? p.ma : angleTo(e, p);
+    const { x, y } = p;
+    playSound('magic_cast', 1.3, 0.4);
+    for (let i = 0; i < n; i++) {
+      soon(e, i * q.nhip, () => {
+        const X = x + Math.cos(a) * q.cach * i;
+        const Y = y + Math.sin(a) * q.cach * i * 0.85;
+        warnStrike(e, { kind: 'circle', x: X, y: Y, r: q.r }, q.warn, q.dmg, () => {
+          starFall(X, Y, k.c);
+          burstFx(X, Y - 8, 26, k.el);
+          addSparks(X, Y - 4, k.c, 6, 110, { up: 60 });
+          playSound('magic_hit', 1.1 + i * 0.05, 0.3);
+          if (!(i % 3)) {
+            shakeScreen(4);
+          }
+        });
+      });
+    }
+  },
 };
+
+/** Vệt sao vừa rơi xuống: một vạch sáng chéo từ trên trời, tắt nhanh */
+function starFall(x: number, y: number, c: string): void {
+  addFx({
+    l: 0.32,
+    draw() {
+      const u = 1 - this.t / 0.32;
+      const d = 26 + 90 * u;
+      gfx.line(1, c, x + d * 0.42, y - d, x, y - 4, 7 * u, 0.5 * u);
+      gfx.line(1, '#ffffff', x + d * 0.42, y - d, x, y - 4, 2.5 * u, 0.95 * u);
+      gfx.glow(x, y - 6, 26 * u + 6, c, 0.7 * u);
+    },
+  });
+}
 
 /** Một nhịp của chúa vùng khi đang giao chiến: đi tới, chọn đòn kế tiếp, còn nửa máu thì nhanh hơn */
 export function stepLordOfZone(e: Foe, dt: number) {

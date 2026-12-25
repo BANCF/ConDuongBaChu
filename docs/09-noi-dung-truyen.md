@@ -146,6 +146,25 @@ Quái, đều Tự đặt:
 - Xích Chướng Đại Trạch: Xích Lân Xà Yêu, Chướng Khí Cô Yêu, Trạch Để Ngô Công.
 - Phùng Thiên Đài: Phùng Đài Thạch Vệ, Khích Trung Du Ảnh, Đài Hạ Hổ Vệ.
 
+### Các khu của chương bốn (T49)
+
+**Thượng Không Phù Châu** là vùng tự đặt, truyện không nhắc tới: đảo trôi trên biển mây phía trên Việt Long Tinh, dân sống bằng nghề thả diều kéo đảo. Mọi tên bên trong đều Tự đặt, đã dò không trùng tên nào trong truyện:
+
+| Khu | Cảnh giới | Trông ra sao | Chúa vùng |
+| --- | --- | --- | --- |
+| Vân Hải Độ | An toàn | Bến gỗ ở mép mây, thuyền mây, cối gió, diều buộc khắp phố | Không |
+| Phi Bộc Phù Điền | Nguyên Anh Sơ kỳ | Ruộng bậc thang trên năm đảo, thác đổ khỏi mép đảo thành mây | Bách Vĩ Diên Vương |
+| Trụy Tinh Cổ Điện | Nguyên Anh Trung kỳ | Cung điện ngọc trắng vỡ làm nhiều mảnh | Thủ Điện Ngọc Tướng |
+| Lôi Trì Vân Uyên | Nguyên Anh Hậu kỳ | Đảo đá đen giữa mây giông, hồ sét | Cửu Khúc Lôi Man |
+| Đoạn Tinh Nhai | Nguyên Anh Viên mãn, khu hiểm | Rìa đảo cao nhất, trời đêm, bụi sao | Tinh Dực Nga Mẫu |
+
+- Phi Bộc Phù Điền: Vân Giác Linh Dương, Đoạn Tuyến Phong Diên, Vân Điền Đường Lang.
+- Trụy Tinh Cổ Điện: Bạch Ngọc Khôi Lỗi, Vân Thủy Mẫu, Lạc Điện Cổ Kính.
+- Lôi Trì Vân Uyên: Lôi Vũ Điểu, Lôi Trì Điện Xà, Lôi Bộc Thạch Nhân.
+- Đoạn Tinh Nhai: Tinh Trần Dạ Nga, Tinh Vẫn Thạch Vệ, Tinh Nhai Ảnh Khách.
+
+Tám người ở Vân Hải Độ, đều Tự đặt: Vệ Trường Không (trưởng bến kéo đảo), Tề Lão Cửu (chưởng quầy Đa Bảo Các), Ôn Lão Đầu (thợ rèn), Tống Tri Vân (giữ Tàng Kinh Các), Cát Bà Bà (bện dây diều), Hà Tiểu Vân (cô bé thả diều), Đỗ Thiên Lý (lái thuyền mây), Mạc Quy Nhân (người thắp đèn gió ngày trước).
+
 Tên nhà ở bốn thành lớn, đều Tự đặt. Thành nào cũng có Lò rèn, Tàng Kinh Các, Đa Bảo Các, Nhà trọ, Quán trà. Riêng từng thành: Hàn Nguyệt Thành có Phủ thành chủ, Tửu lầu, Sân khấu, Hàn Nguyệt Miếu, Chuồng ngựa, Vọng Tuyết Tháp, Kho lương; Dạ Lan Thành có Phủ thành chủ, Dạ Lan Tửu Lầu, Sân khấu đèn, Miếu Trường Minh, Chuồng ngựa, Tháp Đèn, Cối xay nước; Kim Ô Thành có Kim Ô Điện, Tửu lầu, Sân đấu vật, Thái Dương Miếu, Chuồng lạc đà, Vọng Nhật Tháp, Đình ốc đảo; Trấn Hải Thành có Phủ thành chủ, Vọng Hải Lâu, Sân khấu, Hải Thần Miếu, Chuồng ngựa, Vọng Triều Tháp, Cối xay nước.
 
 Đan dược bán ở Đa Bảo Các từ việc [T34](38-viec-T32-kinh-te.md), đều Tự đặt: Hồi Xuân Đan, Thanh Linh Đan, Tật Phong Đan, Bạo Linh Đan, Thạch Phu Đan, Tụ Linh Đan.
@@ -358,6 +377,21 @@ Mỗi đại lục 6 nhiệm vụ, làm lần lượt. Tu vi thưởng: 60, 120,
 
 **Không động tới truyện:** đường khâu chỉ giữ "đủ lâu"; khách áo tím nói chuyện về sau có người của về sau. Tới Luyện Hư Trung kỳ, vùng này vẫn thành Huyết Hoàng Địa như truyện, đường vào đóng tới Độ Kiếp Sơ kỳ. Lời thoại không nhắc tên Lạc Nam hay Huyết Hoàng Địa. Khách áo tím để lộ tấm thẻ gỗ còn một chữ "Cơ", người đọc truyện sẽ đoán ra Thiên Cơ Điện; game không nói thẳng.
 
+### Chương bốn, từ Nguyên Anh, ở Thượng Không Phù Châu (T49)
+
+Đều Tự đặt. Sáu việc nối nhau sau `tl6`, tu vi thưởng 2.100, 2.400, 2.700, 3.000, 3.300, 3.800. Khâu khe trời xong thì gió hết lùa vào, đảo mất gió nâng nên hạ dần: việc tốt người chơi làm ở chương ba có cái giá của nó, và chương này là đi trả.
+
+| Mã | Tên | Giao, trả | Phải làm | Chuyện gì xảy ra |
+| --- | --- | --- | --- | --- |
+| `tk1` | Đảo đang chìm | Vệ Trường Không | Xem cột neo, hỏi Cát Bà Bà | Gió đứng đúng từ hôm người chơi khâu trời |
+| `tk2` | Diều rơi thành yêu | Hà Tiểu Vân, trả Cát Bà Bà | Lấy 10 khung diều tre, hạ Bách Vĩ Diên Vương | Diều dán lại xong thì hiền, chỉ còn thiếu gió |
+| `tk3` | Bản đồ gió | Tống Tri Vân | Hạ Thủ Điện Ngọc Tướng, đọc đồ gió trên sàn điện | Gió đi theo bốn ngọn đèn; lâu nay nó lùa qua khe nên ai cũng quên đèn |
+| `tk4` | Lửa mồi | Mạc Quy Nhân | Lấy 8 chùm lông chim sét, hạ Cửu Khúc Lôi Man | Lấy được lửa mồi ở hồ sét |
+| `tk5` | Bốn ngọn đèn gió | Mạc Quy Nhân, trả Vệ Trường Không | Thắp đèn ở bốn khu | Ngọn thứ tư bị che: bướm sao làm tổ trên đường khâu, trời võng xuống |
+| `tk6` | Theo đèn mà đi | Vệ Trường Không | Lên Nguyên Anh Hậu kỳ, hạ Tinh Dực Nga Mẫu, tới dưới tổ | Đàn bướm theo đèn ra khơi mây, đường khâu căng lại, gió về |
+
+**Không động tới truyện:** vùng này không có trong truyện nên không dính tới thế lực nào. Hiểm Địa Tứ Lục bị chiếm thì trên này vẫn yên, vẫn lên được bằng bậc đá ở Cửu Tiêu Tuyết Đỉnh.
+
 ### Nhiệm vụ phụ và Hệ Thống giao
 
 - **Phụ:** mỗi đại lục 3 việc, mỗi việc 140 tu vi, đều Tự đặt:
@@ -384,6 +418,14 @@ Mỗi đại lục 6 nhiệm vụ, làm lần lượt. Tu vi thưởng: 60, 120,
 | `tlp1` | Ba cột mốc đổ | Tiết Cửu | Dựng lại ba cột mốc ở rừng khô, đường đá, đầm đỏ |
 | `tlp2` | Bánh ăn với mật | Đoạn lão nhị | Lấy 8 thỏi mật sắt từ Thiết Dực Độc Phong |
 | `tlp3` | Sách không chữ | Khổng Vô Tự | Lấy 8 trang giấy trắng từ Cốt Dực Phi Yêu |
+
+Ở Thượng Không Phù Châu có ba việc phụ từ Nguyên Anh, mỗi việc 1.200 tới 1.300 tu vi, đều Tự đặt:
+
+| Mã | Tên | Giao | Phải làm |
+| --- | --- | --- | --- |
+| `tkp1` | Thuyền thiếu buồm | Đỗ Thiên Lý | Lấy 8 tấm màng sứa từ Vân Thủy Mẫu |
+| `tkp2` | Đơn hàng đi lạc | Tề Lão Cửu | Nhặt 4 kiện muối ở Phù Điền, hạ 10 Vân Giác Linh Dương |
+| `tkp3` | Đe trên mây | Ôn Lão Đầu | Lấy 8 viên đá từ của Lôi Bộc Thạch Nhân |
 
 - **Hệ Thống giao**, chung cho cả bốn đại lục, mỗi việc 70 tu vi và 1 điểm Hệ Thống:
 

@@ -1,0 +1,241 @@
+// Thượng Không Phù Châu: Vân Hải Độ, bến mây của người kéo đảo, diều buộc khắp phố.
+// File do cong-cu/hinh/khu_moi.py ghi ra, đừng sửa tay: sửa mô tả ở cong-cu/hinh rồi chạy lại (docs/40).
+import type { Zone } from '../../../types';
+
+export const PC_DO: Zone = {
+  id: 'pc_do',
+  name: 'Vân Hải Độ',
+  region: 'troi',
+  vien: ['ginkgo', 'boulder', 'pine_nho', 'maple'],
+  deco: ['daisy', 'gravel', 'fern', 'iris'],
+  tran: { x: 716, y: 598 },
+  w: 1200,
+  h: 960,
+  safe: { x: 600, y: 480, r: 470 },
+  bridges: [
+    { x0: 240, x1: 372, y: 520, r: 26 },
+    { x0: 866, x1: 972, y: 440, r: 26 },
+    { x0: 595, x1: 645, y: 237, r: 51 },
+    { x0: 575, x1: 625, y: 739, r: 67 },
+  ],
+  spawn: { x: 190, y: 520 },
+  gates: [
+    { id: 'tay', x: 85, y: 520, to: 'tl_tram', at: 'may' },
+    { id: 'bac', x: 620, y: 108, to: 'bt_dinh', at: 'troi' },
+    { id: 'dong', x: 1115, y: 430, to: 'pc_ruong', at: 'tay', need: { realm: [4, 1] } },
+  ],
+  npcs: [
+    { id: 'vetruongkhong', name: 'Vệ Trường Không', role: 'Trưởng bến kéo đảo', x: 660, y: 456 },
+    { id: 'telaocuu', name: 'Tề Lão Cửu', role: 'Chưởng quầy Đa Bảo Các', x: 836, y: 570 },
+    { id: 'onlaodau', name: 'Ôn Lão Đầu', role: 'Thợ rèn', x: 480, y: 388 },
+    { id: 'tongtrivan', name: 'Tống Tri Vân', role: 'Giữ Tàng Kinh Các', x: 742, y: 388 },
+    { id: 'catbaba', name: 'Cát Bà Bà', role: 'Bện dây diều', x: 548, y: 520 },
+    { id: 'hatieuvan', name: 'Hà Tiểu Vân', role: 'Thả diều', x: 600, y: 834 },
+    { id: 'dothienly', name: 'Đỗ Thiên Lý', role: 'Lái thuyền mây', x: 176, y: 486 },
+    { id: 'macquynhan', name: 'Mạc Quy Nhân', role: 'Từng thắp đèn gió', x: 1106, y: 356 },
+  ],
+  folk: [
+    {
+      art: 'n/13',
+      kind: 'dan',
+      path: [
+        [1060, 410],
+        [1060, 470],
+      ],
+      wait: [2, 4],
+    },
+    {
+      art: 'n/13',
+      kind: 'dan',
+      path: [
+        [590, 150],
+        [660, 150],
+      ],
+      wait: [2, 4],
+    },
+    {
+      art: 'n/7',
+      kind: 'dan',
+      path: [
+        [160, 550],
+        [220, 540],
+        [150, 566],
+      ],
+      wait: [2, 4],
+    },
+    {
+      art: 'n/10',
+      kind: 'dan',
+      path: [
+        [440, 560],
+        [520, 540],
+        [460, 600],
+      ],
+      wait: [2, 4],
+    },
+    {
+      art: 'n/2',
+      kind: 'dan',
+      path: [
+        [700, 440],
+        [800, 440],
+        [740, 470],
+      ],
+      wait: [2, 4],
+    },
+    {
+      art: 'n/8',
+      kind: 'tre',
+      path: [
+        [560, 600],
+        [640, 610],
+        [600, 560],
+      ],
+      wait: [0.3, 0.8],
+    },
+    {
+      art: 'n/9',
+      kind: 'tre',
+      path: [
+        [640, 850],
+        [560, 840],
+        [620, 890],
+      ],
+      wait: [0.3, 0.8],
+    },
+    {
+      art: 'n/3',
+      kind: 'dan',
+      path: [
+        [460, 420],
+        [440, 480],
+      ],
+      wait: [2, 4],
+    },
+    {
+      art: 'n/15',
+      kind: 'dan',
+      path: [
+        [790, 490],
+        [760, 540],
+      ],
+      wait: [2, 4],
+    },
+    {
+      art: 'n/12',
+      kind: 'dan',
+      path: [
+        [612, 330],
+        [612, 400],
+      ],
+      wait: [2, 4],
+    },
+    {
+      art: 'n/5',
+      kind: 'dan',
+      path: [
+        [470, 900],
+        [450, 880],
+      ],
+      wait: [5, 9],
+    },
+    {
+      art: 'n/11',
+      kind: 'dan',
+      path: [
+        [90, 500],
+        [60, 540],
+      ],
+      wait: [2, 4],
+    },
+    {
+      art: 's/18',
+      kind: 'thu',
+      path: [
+        [500, 900],
+        [470, 830],
+      ],
+      wait: [2, 5],
+    },
+    {
+      art: 's/18',
+      kind: 'thu',
+      path: [
+        [760, 880],
+        [740, 840],
+      ],
+      wait: [2, 5],
+    },
+    { art: 's/3', kind: 'thu', path: [[580, 440]], wait: [2, 5], shy: 90 },
+    { art: 's/1', kind: 'thu', path: [[1030, 340]], wait: [2, 5], shy: 110 },
+    { art: 's/1', kind: 'thu', path: [[540, 150]], wait: [2, 5], shy: 110 },
+    {
+      art: 's/17',
+      kind: 'thu',
+      path: [
+        [420, 660],
+        [450, 650],
+      ],
+      wait: [2, 5],
+      shy: 90,
+    },
+    { art: 's/7', kind: 'thu', path: [[850, 480]], wait: [2, 5], shy: 90 },
+  ],
+  places: [
+    { name: 'Quán trọ Gác Mây', x: 426, y: 604 },
+    { name: 'Lò rèn', x: 480, y: 344 },
+    { name: 'Đa Bảo Các', x: 836, y: 526 },
+    { name: 'Tàng Kinh Các', x: 742, y: 344 },
+    { name: 'Miếu Gió', x: 620, y: 412 },
+    { name: 'Bến thuyền mây', x: 176, y: 430 },
+    { name: 'Cối gió', x: 600, y: 880 },
+  ],
+  packs: [],
+  duong: [
+    [27, 0, 520, 130, 520, 250, 520, 372, 520, 620, 494],
+    [27, 620, 494, 760, 462, 872, 440, 980, 440, 1200, 430],
+    [24, 620, 124, 620, 290, 620, 494],
+    [24, 620, 494, 600, 680, 600, 850],
+    [19, 430, 520, 440, 400, 620, 330, 790, 390, 790, 460],
+    [19, 450, 520, 480, 620, 600, 640, 760, 600, 800, 470],
+    [80, 584, 494, 656, 494],
+    [46, 570, 124, 670, 124],
+    [56, 102, 520, 158, 520],
+  ],
+  pickups: [],
+  spots: [
+    { id: 'tran', x: 716, y: 598, r: 40 },
+    { id: 'linh_tuyen', x: 620, y: 446, r: 56 },
+  ],
+  // prettier-ignore
+  noi: [
+    { f: 'p/dao_nho', x: 342, y: 20, fx: true }, { f: 'p/dao_nho', x: 74, y: 76 }, { f: 'p/dao_nho', x: 1178, y: 257 }, { f: 'p/dao_nho', x: 1108, y: 863, fx: true },
+    { f: 'p/dao_nho', x: 926, y: 223, fx: true }, { f: 'p/may_troi_hai', x: 350, y: 316 }, { f: 'p/may_troi', x: 344, y: 614 }, { f: 'p/may_troi_hai', x: 1022, y: 702, fx: true },
+    { f: 'p/may_troi_hai', x: 1182, y: -28 }, { f: 'p/may_troi', x: 181, y: 35 }, { f: 'p/may_troi', x: 794, y: 704, fx: true }, { f: 'p/may_troi', x: 724, y: -34, fx: true },
+    { f: 'p/may_troi', x: 168, y: 811 },
+],
+  // prettier-ignore
+  props: [
+    { f: 'p/pine_nho', x: 480, y: 84, r: 8 }, { f: 'p/ttower', x: 560, y: 86, r: 28 }, { f: 'p/tlookout', x: 690, y: 90, r: 16, fx: true }, { f: 'p/vsign', x: 668, y: 92, r: 5 },
+    { f: 'p/ginkgo', x: 770, y: 96, r: 11, fx: true }, { f: 'p/cot_dieu', x: 750, y: 126, r: 9, fx: true }, { f: 'p/cot_dieu', x: 490, y: 130, r: 9 }, { f: 'p/vbasket', x: 793, y: 159, r: 4, fx: true },
+    { f: 'p/pine_nho', x: 736, y: 167, r: 8 }, { f: 'p/lamp', x: 574, y: 180, r: 7, light: true }, { f: 'p/lamp', x: 666, y: 182, r: 7, fx: true }, { f: 'p/thut', x: 560, y: 296, r: 26 },
+    { f: 'p/ginkgo', x: 660, y: 300, r: 11 }, { f: 'p/ginkgo', x: 705, y: 312, r: 11, fx: true }, { f: 'p/cot_dieu', x: 1060, y: 330, r: 9, fx: true }, { f: 'p/den_gio', x: 1150, y: 340, r: 10 },
+    { f: 'p/tsmith', x: 480, y: 344, r: 30, fx: true }, { f: 'p/tlibrary', x: 742, y: 344, r: 32 }, { f: 'p/berry', x: 807, y: 352, r: 4 }, { f: 'p/maple', x: 1000, y: 360, r: 10, fx: true },
+    { f: 'p/vrack', x: 440, y: 372, r: 8 }, { f: 'p/ginkgo', x: 400, y: 380, r: 11, fx: true }, { f: 'p/vsign', x: 1066, y: 384, r: 5 }, { f: 'p/thut', x: 850, y: 388, r: 26 },
+    { f: 'p/shrine', x: 620, y: 412, r: 13 }, { f: 'p/cot_dieu', x: 540, y: 420, r: 9, fx: true }, { f: 'p/cot_dieu', x: 700, y: 420, r: 9 }, { f: 'p/thuyen_may', x: 176, y: 430, r: 30 },
+    { f: 'p/vboard', x: 712, y: 430, r: 8, fx: true }, { f: 'p/pine_nho', x: 60, y: 440, r: 8 }, { f: 'p/vbanner', x: 560, y: 440, r: 4 }, { f: 'p/vbasket', x: 124, y: 452, r: 4 },
+    { f: 'p/thut_nau', x: 412, y: 452, r: 26, fx: true }, { f: 'p/vbarrel', x: 96, y: 456, r: 5 }, { f: 'p/vhay', x: 470, y: 460, r: 8, fx: true }, { f: 'p/vbarrel', x: 110, y: 462, r: 5, fx: true },
+    { f: 'p/vchest', x: 60, y: 470, r: 6, fx: true }, { f: 'p/vsign', x: 130, y: 470, r: 5 }, { f: 'p/vcart', x: 230, y: 470, r: 9, fx: true }, { f: 'p/vlantern', x: 536, y: 474, r: 4, light: true },
+    { f: 'p/lamp', x: 210, y: 480, r: 7, light: true }, { f: 'p/lamp', x: 1050, y: 480, r: 7, light: true }, { f: 'p/ginkgo', x: 1160, y: 480, r: 11 }, { f: 'p/vlantern', x: 704, y: 520, r: 4, light: true },
+    { f: 'p/cot_dieu', x: 1010, y: 520, r: 9 }, { f: 'p/den_gio', x: 1140, y: 520, r: 10, fx: true }, { f: 'p/tdabao', x: 836, y: 526, r: 32, fx: true }, { f: 'p/vbanner', x: 690, y: 540, r: 4, fx: true },
+    { f: 'p/vbasket', x: 790, y: 540, r: 4, fx: true }, { f: 'p/vbasket', x: 1064, y: 540, r: 4 }, { f: 'p/vwell', x: 520, y: 560, r: 10 }, { f: 'p/vlantern', x: 560, y: 560, r: 4, light: true },
+    { f: 'p/lamp', x: 210, y: 564, r: 7, fx: true }, { f: 'p/vtable', x: 396, y: 566, r: 7 }, { f: 'p/vbarrel', x: 870, y: 566, r: 5 }, { f: 'p/cairn', x: 670, y: 572, r: 5 },
+    { f: 'p/cairn', x: 762, y: 572, r: 5, fx: true }, { f: 'p/vlantern', x: 640, y: 580, r: 4, light: true }, { f: 'p/pine_nho', x: 230, y: 590, r: 8, fx: true }, { f: 'p/cot_dieu', x: 60, y: 600, r: 9, fx: true },
+    { f: 'p/berry', x: 134, y: 602, r: 4, fx: true }, { f: 'p/tinn', x: 426, y: 604, r: 32 }, { f: 'p/maple', x: 822, y: 604, r: 10, fx: true }, { f: 'p/cairn', x: 670, y: 630, r: 5 },
+    { f: 'p/cairn', x: 762, y: 630, r: 5, fx: true }, { f: 'p/vbench', x: 640, y: 640, r: 6 }, { f: 'p/vwine', x: 452, y: 642, r: 4, fx: true }, { f: 'p/tteahouse', x: 512, y: 656, r: 30, fx: true },
+    { f: 'p/thut_nau', x: 688, y: 676, r: 26, fx: true }, { f: 'p/vtable', x: 560, y: 680, r: 7, fx: true }, { f: 'p/lamp', x: 556, y: 814, r: 7, fx: true }, { f: 'p/lamp', x: 646, y: 814, r: 7, light: true },
+    { f: 'p/ginkgo', x: 420, y: 820, r: 11 }, { f: 'p/cairn', x: 692, y: 826, r: 7 }, { f: 'p/cot_dieu', x: 780, y: 850, r: 9 }, { f: 'p/cot_dieu', x: 440, y: 868, r: 9, fx: true },
+    { f: 'p/coi_gio', x: 520, y: 878, r: 30, fx: true }, { f: 'p/berry', x: 801, y: 884, r: 4 }, { f: 'p/coi_gio', x: 706, y: 890, r: 30 }, { f: 'p/maple', x: 640, y: 904, r: 10, fx: true },
+    { f: 'p/berry', x: 581, y: 907, r: 4, fx: true }, { f: 'p/vbasket', x: 747, y: 907, r: 4 },
+],
+};

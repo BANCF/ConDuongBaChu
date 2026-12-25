@@ -5,6 +5,7 @@ import { HAI_CHAU_SECRET_ZONES, HAI_CHAU_ZONES } from './hai-chau/khu';
 import { HIEM_DIA_ZONES } from './hiem-dia/khu';
 import { HOANG_SA_SECRET_ZONES, HOANG_SA_ZONES } from './hoang-sa/khu';
 import { U_NGUYEN_SECRET_ZONES, U_NGUYEN_ZONES } from './u-nguyen/khu';
+import { PHU_CHAU_ZONES } from './phu-chau/khu';
 import { KIEP_ZONES } from './van-kiep';
 import { THAP_ZONES } from './van-tam';
 
@@ -18,7 +19,7 @@ export interface Land {
   side: { id: ZoneId; from: ZoneId }[];
   /** thành lớn, đi từ khu 1 (T35, docs/42) */
   city?: ZoneId;
-  /** các khu cảnh giới cao, theo thứ tự đi: Trúc Cơ sau thành lớn, Kim Đan ở Hiểm Địa Tứ Lục */
+  /** các khu cảnh giới cao, theo thứ tự đi: Trúc Cơ sau thành lớn, Kim Đan ở Hiểm Địa Tứ Lục, Nguyên Anh ở Thượng Không Phù Châu */
   far: ZoneId[];
   /** khu hiểm ít người tới (T35 bước 2) */
   hiem: ZoneId;
@@ -41,6 +42,7 @@ export const ZONES: Record<ZoneId, Zone> = {
   ...HOANG_SA_ZONES,
   ...HAI_CHAU_ZONES,
   ...HIEM_DIA_ZONES,
+  ...PHU_CHAU_ZONES,
 };
 
 /** Bí cảnh, Vấn Kiếp Đài và Vấn Tâm Tháp: khu riêng, không lưu vị trí bên trong */
@@ -112,5 +114,16 @@ export const MIDDLE: Land = {
   wake: 'Tỉnh lại ở trạm nghỉ',
 };
 
+/** Thượng Không Phù Châu: đảo nổi trên biển mây, lên bằng thuyền mây ở trạm nghỉ hoặc bậc đá trên đỉnh Cửu Tiêu (T49, docs/54) */
+export const SKY: Land = {
+  region: 'troi',
+  home: 'pc_do',
+  main: ['pc_do'],
+  side: [],
+  far: ['pc_ruong', 'pc_dien', 'pc_loi'],
+  hiem: 'pc_nhai',
+  wake: 'Tỉnh lại ở bến mây',
+};
+
 /** Mọi vùng đất có khu đi lại được */
-export const LANDS: Land[] = [...CONTINENTS, MIDDLE];
+export const LANDS: Land[] = [...CONTINENTS, MIDDLE, SKY];

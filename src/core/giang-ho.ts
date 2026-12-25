@@ -26,6 +26,8 @@ export const factionLater = (f: TheLuc, ky = kyNow()): string[] => (f.doi ?? [])
 export const wildClosed = (ky = kyNow()): boolean => ky >= 21 && ky < 29;
 /** Từ Kim Đan mới vào được */
 export const WILD_REALM = 3;
+/** Từ Nguyên Anh mới lên được Thượng Không Phù Châu (T49) */
+export const SKY_REALM = 4;
 export const WILD_CLOSED = 'Huyết Linh Tông đang chiếm Hiểm Địa Tứ Lục, mọi đường vào đều bị chặn.';
 
 /** Vùng giữa bốn đại lục đang ra sao, theo diễn biến truyện */

@@ -1,4 +1,4 @@
-// Trời của bốn đại lục và Hiểm Địa Tứ Lục (T26, docs/33 mục 6): một ngày dài mấy phút, màu đêm, màu sớm chiều, thời tiết từng nơi hay gặp.
+// Trời của bốn đại lục, Hiểm Địa Tứ Lục và Thượng Không Phù Châu (T26, docs/33 mục 6): một ngày dài mấy phút, màu đêm, màu sớm chiều, thời tiết từng nơi hay gặp.
 // Chỉ là cảnh: không số nào ở đây dính tới luật đánh.
 import type { RegionId } from '../types';
 
@@ -32,6 +32,7 @@ export const NIGHT: Record<RegionId, number> = {
   viem: 0x7a70a4,
   dao: 0x5c7cac,
   giua: 0x74789c,
+  troi: 0x7a86c4,
 };
 
 /** Nắng sớm và nắng chiều */
@@ -72,6 +73,12 @@ export const WEATHER: Record<RegionId, Weather[]> = {
     { k: 'cat', s: 0.4, n: 'gió bụi', w: 26 },
     { k: 'mua', s: 0.5, n: 'mưa rào', w: 24 },
     { k: 'tuyet', s: 0.4, n: 'mưa tuyết', w: 16 },
+  ],
+  // trên mây nên ít khi có gì che nắng, chỉ thỉnh thoảng mây mưa kéo ngang
+  troi: [
+    { k: 'quang', s: 0, n: 'trời quang', w: 66 },
+    { k: 'mua', s: 0.4, n: 'mưa mây', w: 22 },
+    { k: 'mua', s: 1, n: 'mưa giông', w: 12 },
   ],
 };
 

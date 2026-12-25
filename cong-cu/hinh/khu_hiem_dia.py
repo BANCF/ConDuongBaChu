@@ -98,6 +98,8 @@ def tl_tram():
     k.rai([("fir_nho", 3), ("fir", 2), ("bui_tuyet", 3), ("boulder", 1)], 18, 40, 10, lambda x, y: y < 210); k.rai([("bamboo", 3), ("bamboo_nho", 3), ("mushroom", 2), ("boulder_reu", 1), ("pine_nho", 1)], 22, 40, 10, lambda x, y: x < 230 and 220 < y < 800)
     k.rai([("xuong_rong", 3), ("boulder_cat", 2), ("cairn_cat", 2), ("bones", 1)], 20, 42, 10, lambda x, y: x > 980 and 200 < y < 780); k.rai([("dua", 3), ("san_ho", 2), ("vbasket", 1), ("luoi", 0.5)], 14, 44, 10, lambda x, y: y > 780)
     k.rai([("boulder", 2), ("cairn", 1.4), ("stump", 1.4), ("log", 1), ("berry", 1.4), ("vbarrel", 0.8), ("snag", 0.8), ("pine_nho", 1)], 46, 56, 12, lambda x, y: 230 < x < 980 and 210 < y < 780)
+    # thuyền mây lên Thượng Không Phù Châu (T49): thêm sau khi rải để cảnh cũ không xê dịch
+    k.them_loi([(880, 330), (950, 235), (1010, 150)], 42, 1.1); k.mo_cho(1010, 150, 88); k.cong("may", 1010, 150, "pc_do", "tay", need=dict(realm=[4, 1])); k.dat("thuyen_may", 1098, 150, 30); k.dat("cot_dieu", 946, 122); k.dat("vsign", 956, 170); k.dat("lamp", 1064, 196, light=True)
     k.lop_nen(1.4, 0.11); k.manh(["#7c7a52", "#8b895c"], 0.60, "n2", dam=0.55); bon_mien(k); k.ve_duong(); ve_tran(k); k.co(2600, 1400); k.bong_cay(None, 0.28); quang_den(k, 0.22); quang_lua(k, 0.2); k.vien_toi(0.25)
     return k
 

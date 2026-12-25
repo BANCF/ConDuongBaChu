@@ -2,6 +2,7 @@
 import type { QuaiSpec } from '../types';
 import { QUAI_HAU_KY } from './quai-hau-ky';
 import { QUAI_KIM_DAN } from './quai-kim-dan';
+import { QUAI_NGUYEN_ANH } from './quai-nguyen-anh';
 import { QUAI_TRUC_CO } from './quai-truc-co';
 
 export const QUAI: Record<string, QuaiSpec> = {
@@ -607,6 +608,7 @@ export const QUAI: Record<string, QuaiSpec> = {
   ...QUAI_TRUC_CO,
   ...QUAI_HAU_KY,
   ...QUAI_KIM_DAN,
+  ...QUAI_NGUYEN_ANH,
   // Vấn Tâm Tháp (T43): vẽ bằng chính hình người chơi (render/thap.ts), khung mượn ở đây chỉ để phòng xa
   tam_anh: {
     name: 'Tâm Ảnh',

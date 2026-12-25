@@ -101,8 +101,8 @@ export function terrainSpeed(): number {
 
 export function stepTerrain(dt: number): void {
   const p = game.p;
-  // đang lướt né thì chân không chạm đất
-  const b = p.dash ? null : trapAt(p);
+  // đang lướt né hay bay theo cột gió thì chân không chạm đất
+  const b = p.dash || game.gio ? null : trapAt(p);
   if (!b) {
     game.trap = null;
     return;

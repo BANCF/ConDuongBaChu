@@ -7,6 +7,7 @@ import { build, game, running } from '../core/state';
 import { ELEMENTS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { beastFrame, heroFrame, heroPose } from './hero-pose';
+import { GIO_CAO, gioCao } from '../core/cot-gio';
 import { drawHalo } from './ngoai-trang';
 import { syncHero } from './than-nhan-vat';
 import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from './view';
@@ -17,7 +18,7 @@ export function drawHero(p: Hero) {
   drawSprite('sh', p.x, p.y, {
     d: 21,
     a: 0.45,
-    s: p.form > 0 ? 0.8 : 0.62,
+    s: (p.form > 0 ? 0.8 : 0.62) * (1 - 0.45 * gioCao()),
   });
   if (p.rage > 0) {
     drawSprite('glow', p.x, p.y, {
@@ -37,12 +38,17 @@ export function drawHero(p: Hero) {
   if (p.haste > 0) {
     gfx.ring(0, '#c4f2cc', p.x, p.y, 13 + Math.sin(T * 8) * 2, 7, 1, 0.6);
   }
-  const blink = p.invulnT > 0 && !p.dash && p.flash <= 0 && !game.over && game.mode != 'menu' && Math.floor(T * 20) % 2 ? 0.5 : 1;
-  const z = p.dash
-    ? 3
-    : p.swing && p.swing.jump
-      ? Math.sin(Math.min(1, (p.swing.t / p.swing.d) * 1.15) * Math.PI) * 20 * p.swing.jump
-      : 0;
+  const blink =
+    p.invulnT > 0 && !p.dash && !game.gio && p.flash <= 0 && !game.over && game.mode != 'menu' && Math.floor(T * 20) % 2
+      ? 0.5
+      : 1;
+  const z = game.gio
+    ? gioCao() * GIO_CAO
+    : p.dash
+      ? 3
+      : p.swing && p.swing.jump
+        ? Math.sin(Math.min(1, (p.swing.t / p.swing.d) * 1.15) * Math.PI) * 20 * p.swing.jump
+        : 0;
   if (p.form > 0) {
     const h = beastFrame(p);
     const c = ELEMENTS[rootAt(0)].c;

@@ -32,6 +32,10 @@ import {
 import { game } from '../../../src/core/state';
 import { world } from '../../../src/core/world';
 import { QUAI } from '../../../src/data/quai';
+import { QUAI_HAU_KY } from '../../../src/data/quai-hau-ky';
+import { QUAI_KIM_DAN } from '../../../src/data/quai-kim-dan';
+import { QUAI_NGUYEN_ANH } from '../../../src/data/quai-nguyen-anh';
+import { QUAI_TRUC_CO } from '../../../src/data/quai-truc-co';
 import { BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from '../../../src/data/the-gioi/bang-thien/khu';
 import { formatPackLabel } from '../../../src/ui/ban-do';
 import { ROOT, open, run } from '../san';
@@ -150,10 +154,30 @@ describe('T20 đợt 3: dữ liệu quái mới, hình trong atlas và hàm đ�
       'khe_anh',
       'ho_ve',
       'thach_tuong',
+      // Thượng Không Phù Châu (T49)
+      'van_duong',
+      'phong_dien',
+      'dien_lang',
+      'dien_vuong',
+      'khoi_ngoc',
+      'van_sua',
+      'dien_kinh',
+      'ngoc_tuong',
+      'loi_dieu',
+      'loi_xa',
+      'loi_nhan',
+      'loi_man',
+      'tinh_nga',
+      'tinh_ve',
+      'anh_khach',
+      'nga_mau',
       // Vấn Tâm Tháp (T43)
       'tam_anh',
     ];
     expect(Object.keys(QUAI).sort()).toEqual([...keys].sort());
+    // các bảng nhỏ trải chung vào QUAI: trùng mã thì con sau đè mất con trước mà không ai báo
+    const nho = [QUAI_TRUC_CO, QUAI_HAU_KY, QUAI_KIM_DAN, QUAI_NGUYEN_ANH].flatMap((b) => Object.keys(b));
+    expect(nho.filter((id, i) => nho.indexOf(id) !== i)).toEqual([]);
 
     for (const id of keys) {
       const q = QUAI[id];

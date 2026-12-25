@@ -10,7 +10,7 @@ import { addDan } from './dan-duoc';
 import { addSparks, floatText } from './effects';
 import { emit, on } from './events';
 import { foeQuestCountKey } from './foes';
-import { WILD_REALM, wildClosed } from './giang-ho';
+import { SKY_REALM, WILD_REALM, wildClosed } from './giang-ho';
 import { dist, rand } from './math';
 import { addLenh, gainExp, prog } from './progress';
 import { addCoin, addTinhThach, addYeuCot, dropThing } from './roi';
@@ -46,9 +46,13 @@ export const chapterDone = (r: RegionId = build.reg) =>
 /** Thợ rèn chỉ đưa vũ khí sau việc số 2, lúc Hệ Thống thức tỉnh (T15) */
 export const weaponOpen = () => isDone('*2');
 
-/** Việc của đại lục khác chỉ mở khi đã xong chương của đại lục mình */
+/** Việc của đại lục khác chỉ mở khi đã xong chương của đại lục mình; hai vùng hoang thì mở theo cảnh giới */
 const landOpen = (q: Quest) =>
-  q.vung == 'giua' ? prog.realm >= WILD_REALM && !wildClosed() : !q.vung || q.vung == build.reg || chapterDone();
+  q.vung == 'giua'
+    ? prog.realm >= WILD_REALM && !wildClosed()
+    : q.vung == 'troi'
+      ? prog.realm >= SKY_REALM
+      : !q.vung || q.vung == build.reg || chapterDone();
 
 export const canOffer = (q: Quest): boolean =>
   !isDone(q.id) && !isActive(q.id) && landOpen(q) && (q.sau ?? []).every(isDone) && (!q.sauMot || q.sauMot.some(isDone));

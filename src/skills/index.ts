@@ -96,7 +96,8 @@ export function castNow(k: string, T: Target) {
 /** Bấm ô chiêu thứ i: kiểm tra hồi chiêu, khí ấn, linh lực */
 export function castSlot(i: number) {
   const p = game.p;
-  if (game.over || p.dash) {
+  // đang lướt né hay bay theo cột gió thì chưa ra chiêu được
+  if (game.over || p.dash || game.gio) {
     return;
   }
   const k = castSlots()[i];

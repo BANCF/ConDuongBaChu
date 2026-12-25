@@ -48,6 +48,7 @@ Người chơi lên kỳ nào thì nghe tới chuyện của kỳ đó. Không c
 - **Tranh thế giới vẽ lại theo hướng của truyện**, Hiểm Địa Tứ Lục ở giữa, 12 tên đất của truyện. Từ Luyện Hư Trung kỳ tới Độ Kiếp Sơ kỳ, vùng giữa ghi "Nay là Huyết Hoàng Địa".
 - **Sửa chỗ lệch truyện:** Sơ phẩm thành Hạ phẩm; "vùng biển ở giữa" thành Hiểm Địa Tứ Lục; Thiên Kim Nhi là cháu chứ không phải con Thiên Vạn Bảo; Thiên Vạn Bảo ở Tuyết Khê Thôn là đi chơi trốn việc tổng bộ.
 - **Vào được Hiểm Địa Tứ Lục** từ Kim Đan (T35 bước 3, [42](42-viec-T35-the-gioi-lon.md)): vùng hoang, linh khí mỏng, nhiều hung thú đúng như truyện; đóng lại trong quãng truyện bị Huyết Linh Tông chiếm.
+- **Thượng Không Phù Châu** (T49, [54](54-viec-T49-phu-chau.md)) là vùng tự đặt, truyện không có. Đặt trên trời để không phải thêm đất vào bốn đại lục của truyện.
 - **Cấm đặt trùng tên** 42 nhân vật truyện khi tạo nhân vật (`src/data/ten-cam.ts`).
 
 ## Còn làm

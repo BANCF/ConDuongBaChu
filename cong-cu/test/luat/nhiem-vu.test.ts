@@ -37,6 +37,7 @@ import { getZone, world } from '../../../src/core/world';
 import { QUEST_ITEMS, QUEST_LIST, QUEST_PLACES } from '../../../src/data/nhiem-vu';
 import { CONTINENTS, ZONES } from '../../../src/data/the-gioi/dai-luc';
 import { NPCS } from '../../../src/data/the-gioi/nguoi';
+import { REGIONS } from '../../../src/data/regions';
 import { migrateSave } from '../../../src/save/migrate';
 import { createNewSave, validateSave } from '../../../src/save/schema';
 import type { RegionId } from '../../../src/types';
@@ -116,13 +117,13 @@ describe('bảng nhiệm vụ', () => {
     for (const [k, d] of Object.entries(QUEST_ITEMS)) if (d.ic) expect(ATLAS[d.ic], `${k} ${d.ic}`).toBeDefined();
   });
 
-  it('mọi người, món, chỗ tới, bãi quái của nhiệm vụ đều đi bộ tới được từ cổng', () => {
-    for (const [id, add] of Object.entries(QUEST_PLACES)) {
+  for (const [id, add] of Object.entries(QUEST_PLACES))
+    it(`${id}: mọi người, món, chỗ tới, bãi quái của nhiệm vụ đều đi bộ tới được từ cổng`, () => {
       const z = getZone(id)!;
       const f = join(ROOT, `public/assets/nen/${z.bg ?? id}.nuoc.bin`);
       expect(existsSync(f), f).toBe(true);
       WATER_MASK[z.bg ?? id] = new Uint8Array(readFileSync(f));
-      start(z.region == 'giua' ? 'tuyet' : z.region);
+      start(REGIONS[z.region].hoang ? 'tuyet' : z.region);
       enterZone(id, z.gates[0].id);
       const from = { x: game.p.x, y: game.p.y };
       const all = [...(add.npcs ?? []), ...(add.spots ?? []), ...(add.pickups ?? []), ...(add.packs ?? [])];
@@ -134,8 +135,7 @@ describe('bảng nhiệm vụ', () => {
         // nhặt trong tầm 22, đứng trong vòng chỗ tới, nói chuyện trong tầm 44
         expect(Math.hypot(end!.x - o.x, end!.y - o.y), name).toBeLessThan((add.pickups as any[])?.includes(o) ? 20 : 34);
       }
-    }
-  });
+    });
 });
 
 describe('nhận, làm, trả', () => {

@@ -27,7 +27,7 @@ import { build, game } from './state';
 import { kiepDeny } from './thien-kiep';
 import { keeperOf } from './vai-tro';
 import { currentRegion, getZone, world } from './world';
-import { CONTINENTS, ZONES } from '../data/the-gioi/dai-luc';
+import { CONTINENTS, LANDS, ZONES } from '../data/the-gioi/dai-luc';
 
 export interface Way extends Point {
   /** khu có mục tiêu; khác khu đang đứng thì x, y là cổng phải đi */
@@ -73,7 +73,7 @@ function find(spots: (z: Zone, here: boolean) => Point[]): Way | null {
     (z) =>
       !z.instance && z.region != world.zone?.region && !near.some((n) => n.id == z.id) && spots(getZone(z.id)!, false).length,
   );
-  const home = xa && CONTINENTS.find((c) => c.region == xa.region)?.home;
+  const home = xa && LANDS.find((c) => c.region == xa.region)?.home;
   const day = home && tranNear(near);
   return day ? { ...day, zone: xa.id, tran: prog.tran.includes(xa.id) ? xa.id : home } : null;
 }

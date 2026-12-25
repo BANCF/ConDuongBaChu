@@ -382,6 +382,9 @@ export function enterZone(zoneId: ZoneId, atGateId: string | null, subtitle = ''
     resetBachHoFight();
   }
   game.trap = null;
+  game.gio = null;
+  // hiện ra ngay trong vòng gió thì bước ra đã rồi mới bay
+  game.gioKhoa = true;
   game.bayTam = [];
   game.trieu = null;
   game.dangerZones = [];
@@ -460,7 +463,7 @@ export function respawnAtVillage(): void {
   // gục trong bí cảnh thì bị đẩy ra cạnh Bí Cảnh Môn (T28), ngoài ra tỉnh lại ở thôn
   const out = world.zone?.instance ? world.zone.gates[0] : undefined;
   // Hiểm Địa Tứ Lục đã bị chiếm thì không tỉnh lại ở trạm nữa mà về quê
-  const land = continentOf(wildClosed() ? landRegion() : currentRegion());
+  const land = continentOf(wildClosed() && currentRegion() == 'giua' ? landRegion() : currentRegion());
   const to = out ? out.to : land.home;
   const at = out ? out.at : null;
   const day = world.zone?.thap ? 'Tỉnh lại ngoài tháp' : 'Bị đẩy ra khỏi bí cảnh';

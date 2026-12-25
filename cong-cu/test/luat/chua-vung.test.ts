@@ -1,4 +1,4 @@
-// Chúa vùng (T35, docs/42): mỗi đại lục một con Trung kỳ, một con Hậu kỳ, Hiểm Địa Tứ Lục mỗi khu một con; đòn nào cũng báo trước, một phát không quá 35% sinh lực, nổi giận khi còn nửa máu, bỏ chạy thì đòn hẹn không rơi.
+// Chúa vùng (T35, docs/42): mỗi đại lục một con Trung kỳ, một con Hậu kỳ, Hiểm Địa Tứ Lục và Thượng Không Phù Châu mỗi khu một con; đòn nào cũng báo trước, một phát không quá 35% sinh lực, nổi giận khi còn nửa máu, bỏ chạy thì đòn hẹn không rơi.
 import { afterEach, describe, expect, it } from 'vitest';
 import { applyDamage } from '../../../src/core/damage';
 import { LEASH_R, enterZone } from '../../../src/core/packs';
@@ -9,7 +9,8 @@ import { TAM_ANH } from '../../../src/core/thap-tang';
 import { isPointInDangerZone } from '../../../src/core/vung-do';
 import { LORDS, LORD_HIT } from '../../../src/data/chua-vung';
 import { QUAI } from '../../../src/data/quai';
-import { CONTINENTS, MIDDLE, ZONES } from '../../../src/data/the-gioi/dai-luc';
+import { REGIONS } from '../../../src/data/regions';
+import { CONTINENTS, MIDDLE, SKY, ZONES } from '../../../src/data/the-gioi/dai-luc';
 import type { DangerZone } from '../../../src/types';
 import { open, run } from '../san';
 
@@ -36,7 +37,7 @@ function enterAnh() {
 function enter(id: string) {
   if (id === TAM_ANH) return enterAnh();
   const z = zoneOf(id);
-  open({ reg: z.region === 'giua' ? 'tuyet' : z.region }, 'world', 3);
+  open({ reg: REGIONS[z.region].hoang ? 'tuyet' : z.region }, 'world', 3);
   prog.realm = z.packs[0].realm;
   prog.stage = 3;
   enterZone(z.id, z.gates[0].id);
@@ -49,8 +50,8 @@ function enter(id: string) {
 }
 
 describe('chúa vùng', () => {
-  it('mỗi đại lục đúng hai con: khu Trúc Cơ thứ hai và khu cuối; bốn khu Hiểm Địa mỗi khu một con; đều là tinh anh, lối đánh khác nhau', () => {
-    const wild = [...MIDDLE.far, MIDDLE.hiem];
+  it('mỗi đại lục đúng hai con: khu Trúc Cơ thứ hai và khu cuối; bốn khu Hiểm Địa và bốn khu Phù Châu mỗi khu một con; đều là tinh anh, lối đánh khác nhau', () => {
+    const wild = [...MIDDLE.far, MIDDLE.hiem, ...SKY.far, SKY.hiem];
     expect(Object.keys(LORDS).filter((id) => id !== TAM_ANH)).toHaveLength(CONTINENTS.length * 2 + wild.length);
     for (const id of wild) {
       const l = ZONES[id].packs.filter((p) => p.loai && LORDS[p.loai]);

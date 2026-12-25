@@ -17,6 +17,17 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-25, T49 (Thượng Không Phù Châu), Claude, Chờ duyệt
+- Đã làm: vùng đất cho Nguyên Anh, năm khu đảo nổi trên biển mây, 16 yêu thú (12 loài thường, bốn chúa vùng), tám nhân vật, chương bốn sáu việc chính và ba việc phụ. Hai lối lên: thuyền mây ở Đoạn Lộ Dịch Trạm và bậc đá ở Cửu Tiêu Tuyết Đỉnh. Chi tiết, số đo ở `docs/54`, tên và chuyện ở `docs/09`.
+- Luật mới: **cột gió** (`src/core/cot-gio.ts`), bước vào thì bay sang đảo khác, đang bay không trúng đòn, không ra chiêu. Hai đòn mới của chúa vùng, `giat` và `sao`, đều báo trước ít nhất 0,9 giây.
+- File chính: `src/data/the-gioi/phu-chau/`, `src/data/the-gioi/chuong-hai/phu-chau.ts`, `src/data/quai-nguyen-anh.ts`, `do-giam-nguyen-anh.ts`, `chua-vung.ts`; hình bằng `cong-cu/hinh/khu_phu_chau.py`, `ve_phu_chau.py`, `ve_quai_troi.py`, `ve_the_gioi_troi.py`. Bản lưu không đổi số.
+- Sửa bài kiểm vì luật đổi: `luat/dai-luc` cho cổng lên Phù Châu cần Nguyên Anh; `luat/chua-vung` đếm thêm bốn chúa vùng; `luat/hiem-dia` trước ghi "chưa có đất cho Nguyên Anh Viên mãn", giờ có rồi nên dời câu đó sang Hóa Thần.
+- Kiểm: `kiem-tra` 994/994 xanh. `can-bang/vung-nguyen-anh` xanh, số ở `docs/54`. Bài hình liên quan xanh: `phu-chau`, `hiem-dia`, `dai-luc`, `the-gioi`, `giang-ho`, `ban-do`. **Chưa chạy trọn bộ** bài hình và cân bằng: thầy bảo để cuối phiên kiểm một lượt. Đã mở ảnh xem năm khu, cột gió, lúc bay, thẻ Thế giới ba cỡ màn.
+- Bài kiểm bắt được một lỗi trước khi gộp: mã `ngoc_ve` trùng với yêu thú cũ trong Cửu Khúc bí cảnh, đè mất con cũ. Đã đổi mã con mới thành `khoi_ngoc` và thêm bài kiểm canh trùng mã giữa các bảng quái.
+- Sửa thêm: mũi tên nhiệm vụ trỏ sang vùng hoang giờ cũng dẫn tới Truyền Tống Trận gần nhất, trước chỉ đúng với bốn đại lục.
+- `public/assets` đang 39,9 MB trên trần 40 MB.
+- Đề xuất, chờ thầy: vùng cho Hóa Thần nên là gì (gợi ý: dưới đáy biển mây, hoặc theo một nơi có trong truyện).
+
 ## 2026-12-25, T48 (Ưng tộc và Quy tộc), Claude, Chờ duyệt
 - Đã làm: hai bản thể còn ghi "Sắp có" của Yêu tu giờ chọn được. Mỗi bản thể một yêu hình, một đòn thường riêng, bốn chiêu. Ưng tộc thêm bạo kích, Quy tộc bị đánh thì dội lại. Chi tiết, số đo ở `docs/53`.
 - File chính: `src/data/yeu-than.ts`, `src/core/yeu-than.ts`, `src/combat/yeu-hinh.ts`, `src/skills/yeu-ung.ts`, `yeu-quy.ts`; hình bằng `cong-cu/hinh/ve_ung.py`, `ve_quy.py`, `ve_dai_yeu.py`. Tách `src/types-luu.ts` ra khỏi `types.ts` vì file đã quá 750 dòng. Bản lưu không đổi số.

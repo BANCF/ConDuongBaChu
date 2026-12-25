@@ -104,6 +104,8 @@ def bt_dinh():
     k.thu("s/7", (300, 500), (330, 520)); k.thu("s/8", (680, 240), shy=110); k.thu("s/8", (980, 780), shy=110); k.thu("s/2", (520, 480)); k.dan("n/13", (180, 530), (180, 590)); k.dan("n/7", (1130, 510), (1180, 500))
     k.tinh_nuoc(); k.tinh_duong(0.9)
     k.rai([("fir", 3), ("fir_nho", 5), ("pine_nho", 3), ("snag", 2), ("boulder", 3), ("bui_tuyet", 4), ("cairn", 1.4), ("icicle", 1.6), ("log", 0.6)], 120, 36, 9, nuoc=16)
+    # bậc đá lên Thượng Không Phù Châu (T49): thêm sau khi rải để cảnh cũ không xê dịch
+    k.them_loi([(150, 556), (118, 505), (110, 440)], 38, 0.9); k.mo_cho(110, 452, 76); k.cong("troi", 110, 452, "pc_do", "bac", need=dict(realm=[4, 1])); k.dat("steps", 110, 424, 0); k.dat("lamp", 60, 440, light=True); k.dat("lamp", 160, 440, light=True)
     k.lop_nen(1.4, 0.12); k.manh(["#f0f6f8", "#dfe9ef"], 0.58, "n2", dam=0.6); k.ve_duong(); tang_khong(k); ve_tran(k); k.co(1800, 1600); k.bong_cay(None, 0.26); quang_lua(k, 0.2)
     k.quang(770, 380, 110, "#bfe8ff", 0.26); k.vien_toi(0.18)
     return k

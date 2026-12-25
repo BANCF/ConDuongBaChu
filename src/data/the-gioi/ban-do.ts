@@ -55,6 +55,12 @@ export const WORLD_SPOTS: Record<ZoneId, [number, number]> = {
   tl_cot: [500, 246],
   tl_dam: [500, 304],
   tl_dai: [412, 304],
+  // Thượng Không Phù Châu ở trên mây nên có tranh riêng, nằm ngoài tranh lớn (cong-cu/hinh/ve_the_gioi_troi.py)
+  pc_do: [72, 730],
+  pc_ruong: [146, 684],
+  pc_dien: [230, 724],
+  pc_loi: [300, 672],
+  pc_nhai: [262, 626],
 };
 
 /** Chỗ đặt tên đại lục trên tranh lớn */
@@ -64,6 +70,9 @@ export const LAND_SPOTS: Record<HomeRegion, [number, number]> = {
   viem: [718, 276],
   dao: [452, 446],
 };
+
+/** Thượng Không Phù Châu: chòm mây góc trên bên phải tranh lớn (T49) */
+export const PHU_CHAU: [number, number] = [764, 146];
 
 /** Vùng hoang ở chính giữa, giáp cả bốn đại lục (T35 bước 3) */
 export const HIEM_DIA: [number, number] = [456, 274];
@@ -78,4 +87,5 @@ export const LAND_CORNER: Record<RegionId, [number, number]> = {
   viem: [540, 165], // khung đông
   dao: [270, 330], // khung nam
   giua: [276, 164], // khung giữa
+  troi: [0, 580], // tranh riêng trên mây
 };

@@ -51,7 +51,9 @@ import ve_hiem_dia
 import ve_huyen
 import ve_tran
 import ve_le
+import ve_phu_chau
 import ve_phuc
+import ve_quai_troi
 import ve_thap
 import ve_vat
 
@@ -123,10 +125,10 @@ for n, p in dict(
 for n in ("fox", "demon", "jiangshi"):
     strip("m/" + n, n + "_motion.png", 48, 48, 24, 44)
 strip("m/thach_su", "lion_motion.png", 48, 48, 24, 44)
-# Hiểm Địa Tứ Lục (T35 bước 3): nhện, ong, nấm độc; cốt binh, phi yêu, xà yêu, hổ vệ lấy hàng nhìn nghiêng của cast/
+# Hiểm Địa Tứ Lục (T35 bước 3): nhện, ong, nấm độc; cốt binh, phi yêu, xà yêu, hổ vệ và ảnh khách (T49) lấy hàng nhìn nghiêng của cast/
 for n, p in dict(nhen="wild/wildA0", nam_doc="wild/wildA1", ong="wild/wildB3").items():
     strip("m/" + n, p + ".png", 64, 64, 32, 60)
-for n, p in dict(cot_binh="bone", phi_yeu="bat", xa_yeu="viper", ho_ve="tiger").items():
+for n, p in dict(cot_binh="bone", phi_yeu="bat", xa_yeu="viper", ho_ve="tiger", anh_khach="shade").items():
     hang = cells(L(f"cast/{p}.png"), 64, 64)[1]
     for i, j in enumerate((0, 1, 3, 4, 5)):  # đứng, bước, lấy đà, ra đòn, trúng đòn
         add(f"m/{n}/{i}", hang[j], 32, 60)
@@ -435,6 +437,10 @@ for n, im, ax, ay in ve_buoc_hai.sprites():
 # T35 bước 3: tơ nhện, kén, cột mốc, khe trời
 for n, im, ax, ay in ve_hiem_dia.sprites():
     add(n, im, ax, ay)
+# Thượng Không Phù Châu (T49): quái và vật cảnh tự vẽ
+for m in (ve_quai_troi, ve_phu_chau):
+    for n, im, ax, ay in m.sprites():
+        add(n, im, ax, ay)
 # T43: Vấn Tâm Tháp ngoài phố, bia tâm trong tháp
 for n, im, ax, ay in ve_thap.sprites() + ve_phuc.sprites():
     add(n, im, ax, ay)

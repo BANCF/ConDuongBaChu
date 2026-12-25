@@ -99,7 +99,17 @@
   color: #f2c9a8;
   font-size: clamp(14px, 2.4cqw, 22px);
 }
-/* tranh nhỏ (điện thoại dọc): năm tên nằm sát nhau, cất dòng nhỏ; nơi đang đứng thì tô vàng và có dấu ▾ */
+/* đảo nổi trên mây (T49) */
+.tg-ten.may {
+  display: grid;
+  align-content: center;
+  margin: 0;
+  color: #eef8ff;
+  font-size: clamp(14px, 2.4cqw, 22px);
+  justify-items: center;
+  text-align: center;
+}
+/* tranh nhỏ (điện thoại dọc): sáu tên nằm sát nhau, cất dòng nhỏ; nơi đang đứng thì tô vàng và có dấu ▾ */
 @container (max-width: 520px) {
   .tg-ten em {
     display: none;
@@ -110,6 +120,7 @@
   .tg-ten.day::before {
     content: '▾ ';
   }
+  .tg-ten.may,
   .tg-ten.hoang {
     justify-items: center;
     width: 5.6em;
@@ -379,6 +390,15 @@
 }
 .tg-loi.day {
   color: #ffd84a;
+}
+.dot-gio {
+  width: 11px !important;
+  height: 11px !important;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow:
+    inset 0 0 0 2px #fff,
+    0 0 0 1px var(--ink);
 }
 .dot-tran {
   width: 10px !important;

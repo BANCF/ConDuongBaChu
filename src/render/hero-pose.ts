@@ -44,7 +44,7 @@ export function heroPose(p: Hero) {
     const q = Math.floor(T / SHOW_T + showAt + 4) % 4;
     return { r: [0, 1, 2, 1][q], fx: q == 3, i: 0 };
   }
-  const a = act || !p.moving ? p.aim : p.ma;
+  const a = !game.gio && (act || !p.moving) ? p.aim : p.ma;
   const c = Math.cos(a);
   const sp = p.swing && p.swing.spin && !(p.flash > 0);
   let r = Math.abs(c) > 0.4 ? 1 : Math.sin(a) > 0 ? 0 : 2;
@@ -66,7 +66,7 @@ export function heroPose(p: Hero) {
     i = f[Math.min(f.length - 1, Math.floor((p.swing.t / p.swing.d) * f.length))];
   } else if (p.charging) {
     i = heldWeapon() == 'kiem' || heldWeapon() == 'dao' ? 6 : 5;
-  } else if (p.dash) {
+  } else if (p.dash || game.gio) {
     i = 2;
   } else if (p.moving) {
     i = 1 + (Math.floor(T * 11) % 4);

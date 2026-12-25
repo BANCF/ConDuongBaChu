@@ -20,6 +20,7 @@ export const MAP_COLORS = {
   gate: '#78ecff',
   gateLocked: '#e2644e',
   tran: '#a8ecff',
+  gio: '#ffffff',
   quest: '#7dff8a',
   other: '#6fb4ff',
   safe: '#7dff8a',
@@ -479,6 +480,27 @@ export function drawMapDots(
       drawGateDiamond(ctx, mx, my, half, col);
     }
     records.push({ kind: 'gate', id: gate.id, x: gate.x, y: gate.y, mx, my, color: col, radius: half, inView: inside });
+  }
+
+  // Cột gió (T49): vòng trắng ở chỗ bước vào, nét đứt cong tới chỗ sẽ đáp
+  for (const g of zone.gio ?? []) {
+    const [x0, y0, x1, y1] = [tr.toX(g.x), tr.toY(g.y), tr.toX(g.toi[0]), tr.toY(g.toi[1])];
+    if (!inRect(x0, y0, 6) && !inRect(x1, y1, 6)) {
+      continue;
+    }
+    ctx.save();
+    ctx.strokeStyle = MAP_COLORS.gio;
+    ctx.lineWidth = 1.4 * ds;
+    ctx.setLineDash([3 * ds, 3 * ds]);
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 - Math.hypot(x1 - x0, y1 - y0) * 0.22, x1, y1);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(x0, y0, 3.4 * ds, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
   }
 
   // Truyền Tống Trận (T24): vòng xanh nhạt, rỗng ruột khi chưa kích hoạt

@@ -64,6 +64,11 @@ export interface TerrainTrap extends Point {
   di?: [number, number];
 }
 
+/** Cột gió: bước vào thì bay sang `toi` (T49, src/core/cot-gio.ts) */
+export interface WindColumn extends Point {
+  toi: [number, number];
+}
+
 /** Dữ liệu tĩnh của một khu trong thế giới (xem docs/23-the-gioi.md) */
 export interface Zone {
   id: ZoneId;
@@ -109,6 +114,8 @@ export interface Zone {
   duong?: number[][];
   /** địa hình nguy hiểm (T24, src/core/bay.ts): vũng độc, cát lún, lốc cát, vệt lửa */
   bay?: TerrainTrap[];
+  /** cột gió nâng người sang chỗ khác (T49) */
+  gio?: WindColumn[];
   /** hoa, lá, thuyền nổi trên mặt nước, không cản đường */
   noi?: { f: string; x: number; y: number; fx?: boolean }[];
   /** tâm Truyền Tống Trận (T24, src/core/truyen-tong.ts) */
