@@ -41,7 +41,8 @@ function dai(cols: string[]): Float32Array {
     m.length > 1 ? m : [tron(m[0], toi, 0.9), tron(m[0], toi, 0.62), tron(m[0], toi, 0.26), tron(m[0], [255, 255, 255], 0.12)];
   const t = new Float32Array(768);
   for (let i = 0; i < 256; i++) {
-    const u = Math.min(0.9999, i / 236) * (g.length - 1);
+    // nét viền và nếp gấp phải xuống hẳn màu tối, không thì áo sáng làm viền quanh mặt cũng sáng theo
+    const u = Math.min(0.9999, i / 236) ** 1.7 * (g.length - 1);
     const k = Math.floor(u);
     t.set(tron(g[k], g[k + 1], u - k), i * 3);
   }
@@ -67,9 +68,11 @@ function nhuom(d: Uint8ClampedArray, toc: Float32Array, ao: Float32Array, vien: 
     const y = Math.max(0, (g - nen) / 0.7);
     const z = Math.max(0, (b - nen) / 0.7);
     const mx = Math.max(x, y, z);
-    const w = kep((0.42 - Math.min(x, y, z) / Math.max(1, mx)) * 6);
+    const mn = Math.min(x, y, z) / Math.max(1, mx);
+    const t = x + y + z;
+    // bóng da, mí mắt, nét viền nâu sẫm quanh mặt cũng ngả đỏ: mã viền thật thì đỏ hẳn và sáng, còn lại để yên
+    const w = x === mx ? kep((0.2 - mn) * 8) * kep((t - 110) / 50) : kep((0.42 - mn) * 6);
     if (w > 0) {
-      const t = x + y + z;
       const k = Math.min(255, Math.round(t)) * 3;
       for (let j = 0; j < 3; j++) {
         const m = (toc[k + j] * y + ao[k + j] * z + vien[k + j] * x) / t;
