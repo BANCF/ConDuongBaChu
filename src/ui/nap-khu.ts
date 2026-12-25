@@ -5,6 +5,7 @@ import { GATE_FADE_T, refreshZoneMap } from '../core/packs';
 import { game } from '../core/state';
 import { currentRegion, getZone, world } from '../core/world';
 import { REGIONS } from '../data/regions';
+import { napNuoc, nuocXong } from '../render/nuoc';
 import { CHO_NEN_TOI_DA, hienTam, nenXong, preloadGroundTexture } from '../render/nen-khu';
 import { cam, resize, showRegion, toPxX, toPxY } from '../render/view';
 import { invalidateMinimap } from './minimap';
@@ -26,6 +27,7 @@ function syncZoneVisuals() {
 
 /** Nền đã tải xong thì dán lên, rồi giữ màn che thêm một nhịp cho tấm nền nét hẳn (quá lâu thì thôi, làm nốt lúc chơi) */
 function moMan(bgKey: string, id: string) {
+  napNuoc(bgKey);
   if (!nenXong(bgKey)) {
     cheMan(id);
   }
@@ -35,7 +37,7 @@ function moMan(bgKey: string, id: string) {
     if (!game || game.mode !== 'world' || world.zone?.id !== id) {
       return;
     }
-    if (!nenXong(bgKey) && performance.now() < het) {
+    if (!(nenXong(bgKey) && nuocXong(bgKey)) && performance.now() < het) {
       requestAnimationFrame(xem);
       return;
     }
