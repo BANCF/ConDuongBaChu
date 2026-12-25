@@ -18,6 +18,9 @@ import {
   type Outfit,
   type Pix,
 } from './ngoai-hinh';
+import { shownNt } from '../core/ngoai-trang';
+import { on } from '../core/events';
+import { anhDung, anhMat, mauNet } from './anh-net';
 import { crisp } from './got-net';
 import { NT_LUNG_MOI } from './nt-lop';
 import { quenNet } from './tam-net';
@@ -183,22 +186,30 @@ export interface Portrait {
 }
 
 const shots = new Map<string, Portrait>();
+on('hinhNet', () => shots.clear());
 
 function toUrl(p: Pix): Portrait {
   const c = document.createElement('canvas');
   c.width = p.w;
   c.height = p.h;
   c.getContext('2d')!.putImageData(toImage(p), 0, 0);
-  return { url: c.toDataURL(), w: p.w, h: p.h };
+  const net = mauNet(c, 0, 0, p.w, p.h, true);
+  return { url: net ? net.toDataURL() + '#net' : c.toDataURL(), w: p.w, h: p.h };
 }
 
 const NONE: Portrait = { url: '', w: 1, h: 1 };
 
 /** Ảnh đứng của một bộ ngoại hình, cắt sát người. hold: ô cầm; r: 0 nhìn xuống, 1 nhìn ngang, 2 nhìn lên */
-export function standing(o: Outfit, hold = 0, r = 0): Portrait {
-  const k = `${outfitKey(o)}|${hold}|${r}`;
+export function standing(o: Outfit, hold = 0, r = 0, coCanhNt = false): Portrait {
+  const k = `${outfitKey(o)}|${hold}|${r}|${coCanhNt ? shownNt('lung') : ''}`;
   let s = shots.get(k);
   if (!s) {
+    const ve = anhDung(o, hold, r, coCanhNt);
+    if (ve) {
+      s = { url: ve.c.toDataURL() + '#net', w: ve.w, h: ve.h };
+      shots.set(k, s);
+      return s;
+    }
     const mk = heroMaker();
     if (!mk) {
       return NONE;
@@ -255,6 +266,12 @@ export function bust(o: Outfit, w = 22, h = 24): Portrait {
   const k = `${outfitKey(o)}|mat|${w}|${h}`;
   let s = shots.get(k);
   if (!s) {
+    const ve = anhMat(o, w, h);
+    if (ve) {
+      s = { url: ve.toDataURL() + '#net', w, h };
+      shots.set(k, s);
+      return s;
+    }
     const mk = heroMaker();
     if (!mk) {
       return NONE;
@@ -275,5 +292,5 @@ export function bust(o: Outfit, w = 22, h = 24): Portrait {
 /** Ảnh của nhân vật đang chơi theo tên khung h/<ô cầm>/<hướng>/0 */
 export function heroShot(f: string): Portrait {
   const [, hold, r] = f.split('/');
-  return standing(heroOutfit(), +hold, +r);
+  return standing(heroOutfit(), +hold, +r, true);
 }

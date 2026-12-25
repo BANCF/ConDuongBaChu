@@ -39,6 +39,8 @@ export interface NtDang {
   /** vị trí đỉnh đầu (pixel gốc tương đối so với chân, chưa lật fx) */
   dauX: number;
   dauZ: number;
+  /** cỡ đồ đội đầu so với hình gốc: người vẽ tay đầu nhỏ hơn tấm ghép cũ */
+  dauK?: number;
   /** vị trí vai (pixel gốc tương đối so với chân) */
   vaiX: number;
   vaiZ: number;
@@ -163,7 +165,10 @@ export function lopNt(ids: NtIds, t: number, dang: NtDang): NtLenh[] {
   }
   // 4. Trên đầu
   if (ids.dau) {
-    addDau(push, ids.dau, T, dang, headX, headZ, flip);
+    const k = dang.dauK ?? 1;
+    const nho = (c: NtLenh) =>
+      push({ ...c, x: headX + (c.x - headX) * k, z: headZ + (c.z - headZ) * k, sx: c.sx * k, sy: c.sy * k });
+    addDau(k === 1 ? push : nho, ids.dau, T, dang, headX, headZ, flip);
   }
   // 5. Vết chân mẫu trong tủ
   if (ids.buoc && !dang.boBuoc) {

@@ -7,7 +7,7 @@ import { TAU, angleTo, clamp, dist } from './math';
 import { heldWeapon } from './rules';
 import { game } from './state';
 import { formMul } from './yeu-than';
-import { gLow, gfx, toPxX, toPxY } from '../render/view';
+import { veDuong, veQuat, veVanh, veVung } from '../render/bao-don';
 
 let nextDangerId = 1;
 
@@ -76,95 +76,29 @@ export function vuaDo(pt: Point): boolean {
   return [...(game.dangerZones ?? []), ...cu].some((z) => isPointInDangerZone(pt, z));
 }
 
-function arcPts(ox: number, oy: number, r: number, a0: number, a1: number, segs: number, rev = false): Point[] {
-  const out: Point[] = [];
-  for (let i = 0; i <= segs; i++) {
-    const idx = rev ? segs - i : i;
-    const ang = a0 + ((a1 - a0) * idx) / segs;
-    out.push({ x: ox + Math.cos(ang) * r, y: oy + Math.sin(ang) * r });
-  }
-  return out;
-}
-
 export function drawFanDanger(z: DangerZone, k: number): void {
-  const a = z.a ?? 0;
-  const arc = z.arc ?? 0.82;
-  const ox = toPxX(z.x);
-  const oy = toPxY(z.y);
-  const rad = z.r * 1.6;
-  const pts = [{ x: ox, y: oy }, ...arcPts(ox, oy, rad, a - arc, a + arc, 16)];
-  const fPts = [{ x: ox, y: oy }, ...arcPts(ox, oy, rad * k, a - arc, a + arc, 16)];
-  gLow.fillStyle(0xd8301c, 0.22 + 0.14 * k);
-  gLow.fillPoints(pts, true);
-  gLow.fillStyle(0xff5a3a, 0.38);
-  gLow.fillPoints(fPts, true);
-  gLow.lineStyle(2, 0xffb09a, 0.9);
-  gLow.strokePoints(pts, true);
+  veQuat(z.x, z.y, z.r, z.a ?? 0, z.arc ?? 0.82, k);
 }
 
 export function drawLineDanger(z: DangerZone, k: number): void {
-  const ang = z.a ?? 0;
-  const len = z.len ?? 240;
-  const hw = z.halfW ?? 34;
-  const ca = Math.cos(ang);
-  const sa = Math.sin(ang);
-  const nx = -sa * hw;
-  const ny = ca * hw;
-  const box = (l: number) => [
-    { x: toPxX(z.x + nx), y: toPxY(z.y + ny) },
-    { x: toPxX(z.x + ca * l + nx), y: toPxY(z.y + sa * l + ny) },
-    { x: toPxX(z.x + ca * l - nx), y: toPxY(z.y + sa * l - ny) },
-    { x: toPxX(z.x - nx), y: toPxY(z.y - ny) },
-  ];
-  const outer = box(len);
-  gLow.fillStyle(0xd8301c, 0.22 + 0.12 * k);
-  gLow.fillPoints(outer, true);
-  gLow.fillStyle(0xff5a3a, 0.42);
-  gLow.fillPoints(box(len * k), true);
-  gLow.lineStyle(2, 0xffb09a, 0.9);
-  gLow.strokePoints(outer, true);
+  veDuong(z.x, z.y, z.a ?? 0, z.len ?? 240, z.halfW ?? 34, k);
 }
 
 export function drawRingGapDanger(z: DangerZone, k: number): void {
-  const gapAng = z.a ?? 0;
-  const halfGap = z.arc ?? 0.56;
+  const g = z.a ?? 0;
+  const ho = z.arc ?? 0.56;
   const inner = z.innerR ?? 26;
-  const outer = z.r;
-  const ox = toPxX(z.x);
-  const oy = toPxY(z.y);
-  const a0 = gapAng + halfGap;
-  const a1 = gapAng + TAU - halfGap;
-  const ring = [...arcPts(ox, oy, outer * 1.6, a0, a1, 28), ...arcPts(ox, oy, inner * 1.6, a0, a1, 28, true)];
-  const curR = outer - (outer - inner) * k;
-  const wave = [...arcPts(ox, oy, outer * 1.6, a0, a1, 28), ...arcPts(ox, oy, curR * 1.6, a0, a1, 28, true)];
-  gLow.fillStyle(0xd8301c, 0.24 + 0.16 * k);
-  gLow.fillPoints(ring, true);
-  gfx.ell(0, '#d8301c', z.x, z.y, inner, inner, 0.26 + 0.16 * k);
-  gLow.fillStyle(0xff5a3a, 0.36);
-  gLow.fillPoints(wave, true);
-  gLow.lineStyle(2, 0xffb09a, 0.92);
-  gLow.strokePoints(ring, true);
+  veVanh(z.x, z.y, inner, z.r, k, { a0: g + ho, a1: g + TAU - ho, vao: true });
+  veVung(z.x, z.y, inner, k, 1);
 }
 
 export function drawCircleDanger(x: number, y: number, r: number, k: number): void {
-  gfx.ell(0, '#d8301c', x, y, r, r * 0.75, 0.2 + 0.14 * k);
-  gfx.ell(0, '#ff5a3a', x, y, r * k, r * 0.75 * k, 0.42);
-  gfx.ring(0, '#ffb09a', x, y, r, r * 0.75, 2, 0.92);
+  veVung(x, y, r, k);
 }
 
 /** Vành khăn: lõi trống là chỗ đứng được */
 function drawBandDanger(z: DangerZone, k: number): void {
-  const ox = toPxX(z.x);
-  const oy = toPxY(z.y);
-  const oval = (r: number, rev = false) =>
-    arcPts(0, 0, r * 1.6, 0, TAU, 40, rev).map((q) => ({ x: ox + q.x, y: oy + q.y * 0.75 }));
-  const inner = z.innerR ?? 0;
-  gLow.fillStyle(0xd8301c, 0.22 + 0.16 * k);
-  gLow.fillPoints([...oval(z.r), ...oval(inner, true)], true);
-  gLow.fillStyle(0xff5a3a, 0.36);
-  gLow.fillPoints([...oval(inner + (z.r - inner) * k), ...oval(inner, true)], true);
-  gfx.ring(0, '#ffb09a', z.x, z.y, z.r, z.r * 0.75, 2, 0.92);
-  gfx.ring(0, '#ffb09a', z.x, z.y, inner, inner * 0.75, 2, 0.92);
+  veVanh(z.x, z.y, z.innerR ?? 0, z.r, k, { det: 0.75 });
 }
 
 /** Vẽ một vùng đỏ theo loại, k từ 0 tới 1 là đã báo bao lâu */

@@ -2,7 +2,6 @@
 import { $ } from '../core/env';
 import { clamp } from '../core/math';
 import { game } from '../core/state';
-import { keyLabel } from '../core/tuy-chon';
 import { inSafeZone } from '../core/packs';
 import { getZone, world } from '../core/world';
 import type { MinimapMarker, Zone } from '../types';
@@ -257,7 +256,7 @@ export function drawMinimap(): void {
     }
   }
   const touch = document.body.classList.contains('touch');
-  const hintText = touch ? 'Chạm: bản đồ lớn' : `${keyLabel('KeyM')}: bản đồ lớn`;
+  const hintText = touch ? 'Chạm: bản đồ lớn' : 'Bấm: bản đồ lớn';
   if (hintEl && hintEl.textContent !== hintText) {
     hintEl.textContent = hintText;
   }

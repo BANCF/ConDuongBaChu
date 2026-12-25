@@ -1,5 +1,6 @@
 // Vẽ khung cuốn sách bằng điểm ảnh (T31, docs/37): gỗ bịt đồng, biển son, trang giấy cũ, tranh núi mực, kệ gỗ, hình món đồ.
 import { heroShot } from '../render/than-nhan-vat';
+import { K_ANH, mauNet } from '../render/anh-net';
 import { ATLAS, IMAGES } from '../assets';
 import { on } from '../core/events';
 import { coNet, hinhNet } from './hinh-net';
@@ -222,16 +223,19 @@ export function cutIcon(f: string, tone?: string): string {
     return '';
   }
   const [x, y, w, h] = a;
-  const c = paint(w, h, (g) => {
-    g.drawImage(IMAGES.atlas, x, y, w, h, 0, 0, w, h);
+  const net = mauNet(IMAGES.atlas, x, y, w, h);
+  const k = net ? K_ANH : 1;
+  const c = paint(w * k, h * k, (g) => {
+    const hinh = () => (net ? g.drawImage(net, 0, 0) : g.drawImage(IMAGES.atlas, x, y, w, h, 0, 0, w, h));
+    hinh();
     if (tone) {
       g.globalCompositeOperation = 'color';
-      R(g, tone, 0, 0, w, h);
+      R(g, tone, 0, 0, w * k, h * k);
       g.globalCompositeOperation = 'destination-in';
-      g.drawImage(IMAGES.atlas, x, y, w, h, 0, 0, w, h);
+      hinh();
     }
   });
-  return (cache[key] = c.toDataURL());
+  return (cache[key] = c.toDataURL() + (net ? '#net' : ''));
 }
 
 /** Cỡ gốc của khung, để phóng đúng số lần nguyên */

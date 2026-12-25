@@ -7,6 +7,7 @@ import { clamp } from '../core/math';
 import { build, game } from '../core/state';
 import { currentRegion, world } from '../core/world';
 import { REGIONS } from '../data/regions';
+import { CANH_CAO, CANH_O, NGUOI, NGUOI_CAO } from '../data/nguoi-net';
 import { heSoNet, lamNetDuoc, tenNet, themNen } from './tam-net';
 import { BienTheHe, HU_ANH_CUA_HE, LoaiHat, OAnh, net, type KhungNhin } from './net';
 import { tenBinh } from './net/binh';
@@ -40,6 +41,10 @@ let veNhe = typeof location !== 'undefined' && location.search.includes('venhe')
 
 /** Đang dùng tấm hình làm nét (render/tam-net.ts) thay hình điểm ảnh */
 let lamNet = false;
+export const dangNet = (): boolean => lamNet;
+
+/** Tấm vẽ tay cỡ lớn (render/nguoi-net.ts): thân N, cánh C, binh khí V; mỗi điểm ảnh của cảnh ứng với mấy điểm trong tranh */
+const VE_SAN: Record<string, number> = { N: NGUOI.cao / NGUOI_CAO, C: CANH_O / CANH_CAO, V: 3 };
 
 export let hasWebGL = false;
 
@@ -234,14 +239,16 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
             ? 'n'
             : c0 === 89
               ? 'Y' + f.slice(2, f.indexOf('/', 2))
-              : 'a'
-        : c0 === 104 && f.charCodeAt(2) === 47
-          ? 'n' + f[1]
+              : VE_SAN[f[0]]
+                ? f[0]
+                : 'a'
+        : f.charCodeAt(2) === 47 && (c0 === 104 || c0 === 78)
+          ? (c0 === 78 ? 'N' : 'n') + f[1]
           : f === 'sh'
             ? 'bong'
             : 'a';
-    s.hn = lamNet ? heSoNet(scene.textures, k, f) : 1;
-    const tk = s.hn > 1 ? tenNet(k) : k;
+    s.hn = VE_SAN[k[0]] ?? (lamNet ? heSoNet(scene.textures, k, f) : 1);
+    const tk = s.hn > 1 && !VE_SAN[k[0]] ? tenNet(k) : k;
     if (k === 'bong') {
       s.setTexture(k);
       s.tk = k;
@@ -658,8 +665,9 @@ export function resize() {
   }
   viewW = Math.ceil(w / zoom);
   viewH = Math.ceil(h / zoom);
-  doNet = veNhe || !hasWebGL ? 1 : zoom;
-  const moi = doNet > 1 && lamNetDuoc();
+  // card đồ họa giả lập thì vẽ cỡ cũ rồi phóng, đỡ tốn máy
+  const moi = !veNhe && hasWebGL && lamNetDuoc();
+  doNet = moi ? zoom : 1;
   if (moi !== lamNet) {
     lamNet = moi;
     doiNet();

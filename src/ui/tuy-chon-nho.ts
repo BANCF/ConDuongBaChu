@@ -5,6 +5,7 @@ import {
   ACTIONS,
   KHI_LEVELS,
   MAC_LEVELS,
+  NET_LEVELS,
   NGUOI_LEVELS,
   NUT_LEVELS,
   RUNG_LEVELS,
@@ -16,20 +17,42 @@ import {
   opts,
   resetKeys,
   type AuraLevel,
+  type NetLevel,
   type NguoiLevel,
   type SkyLevel,
   type WearLevel,
 } from '../core/tuy-chon';
+import { dangVeNhe, datVeNhe } from '../render/view';
 
 const KEY = 'lkk.tuyChon';
 
+/** Máy này đã đo thấy chậm: để Tự chọn thì vẽ nhẹ. Nhớ lại cho lần mở sau */
+const CHAM = 'lkk.mayCham';
+let cham = false;
+
+/** Ghi nhận máy này chậm: ai để Tự chọn thì chuyển sang vẽ nhẹ */
+export function nhanMayCham(): void {
+  cham = true;
+  try {
+    localStorage.setItem(CHAM, '1');
+  } catch {
+    // máy không ghi được thì chỉ nhẹ trong lần mở này
+  }
+  apply();
+}
+
 function apply() {
   document.body.style.setProperty('--nut', String(opts.nut));
+  const nhe = opts.net === 'nhe' || (opts.net === 'tu' && cham) || location.search.includes('venhe');
+  if (nhe !== dangVeNhe()) {
+    datVeNhe(nhe);
+  }
 }
 
 export function initOptions(): void {
   try {
     loadOptions(JSON.parse(localStorage.getItem(KEY) ?? 'null'));
+    cham = localStorage.getItem(CHAM) === '1';
   } catch {
     // không đọc được thì giữ mặc định
   }
@@ -72,7 +95,7 @@ export function looksHtml(): string {
     TROI_LEVELS,
     opts.troi,
     'Một ngày dài 24 phút, trời đổi theo từng đại lục',
-  )}${picks('mac', 'Đồ mặc hiện trên người', MAC_LEVELS, opts.mac, 'Tắt thì nhân vật giữ đúng màu áo đã chọn lúc tạo')}${picks(
+  )}${picks('net', 'Nét hình', NET_LEVELS, opts.net, 'Nét: vẽ đúng từng điểm màn hình. Nhẹ: đỡ tốn máy, hình thô hơn')}${picks('mac', 'Đồ mặc hiện trên người', MAC_LEVELS, opts.mac, 'Tắt thì nhân vật giữ đúng màu áo đã chọn lúc tạo')}${picks(
     'nguoi',
     'Người chơi khác',
     NGUOI_LEVELS,
@@ -102,6 +125,8 @@ export function wireLooks(box: HTMLElement): void {
         opts.troi = v as SkyLevel;
       } else if (tc == 'nguoi') {
         opts.nguoi = v as NguoiLevel;
+      } else if (tc == 'net') {
+        opts.net = v as NetLevel;
       } else if (tc == 'mac') {
         opts.mac = v as WearLevel;
       } else {

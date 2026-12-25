@@ -9,6 +9,8 @@ import { isMeditating } from '../core/thien';
 import { NT_AO_FX, NT_SANG } from '../data/ngoai-trang';
 import type { Hero } from '../types';
 import { weaponAway } from './hero-pose';
+import { CANH_NT, DANG_CU, NGUOI_CAO } from '../data/nguoi-net';
+import { coCanh, nguoiNet } from './nguoi-net';
 import { mixHex, ntBuildMs, ntSprite } from './nt-hinh';
 import { BUOC_HINH, boActive, lopNt, type NtDang, type NtIds } from './nt-lop';
 import './nt-ve-canh';
@@ -62,7 +64,12 @@ export function drawNt(p: Hero, z: number, h: { r: number; fx: boolean; i: numbe
   }
   const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
   const isOther = !!game.khung;
+  const net = nguoiNet();
   const ids = wornNow();
+  if (net && ids.lung && CANH_NT[ids.lung] && coCanh()) {
+    // cánh vẽ tay đã có render/ve-nguoi.ts lo
+    ids.lung = null;
+  }
   const T = reducedMotion ? 0 : game.t;
   let boLoe: number | undefined;
   if (!isOther) {
@@ -77,7 +84,7 @@ export function drawNt(p: Hero, z: number, h: { r: number; fx: boolean; i: numbe
     }
   }
 
-  const pos = headShoulderOf(h.r, h.i);
+  const pos = net ? { dauX: 0, dauZ: NGUOI_CAO - 5, vaiX: 0, vaiZ: 27 } : headShoulderOf(h.r, h.i);
   const med = thien || (!isOther && isMeditating());
   const trang: NtDang['trang'] = p.dash
     ? 'luot'
@@ -95,6 +102,7 @@ export function drawNt(p: Hero, z: number, h: { r: number; fx: boolean; i: numbe
     trang,
     dauX: pos.dauX,
     dauZ: pos.dauZ,
+    dauK: net ? 0.74 : 1,
     vaiX: pos.vaiX,
     vaiZ: pos.vaiZ,
     tinh: reducedMotion,
@@ -108,17 +116,19 @@ export function drawNt(p: Hero, z: number, h: { r: number; fx: boolean; i: numbe
   const pyDepth = 100 + toPxY(p.y);
   if (aoFx) {
     const ten = 'n' + (game.khung ? game.khung.slice(1) : '');
-    if (scene?.textures.exists('Yvg_' + ten)) {
+    if (net || scene?.textures.exists('Yvg_' + ten)) {
       const u = 0.5 + 0.5 * Math.sin((T * TAU) / 1.6);
       const col = mixHex(aoFx.vien[0], aoFx.vien[1], u);
       const alpha = 0.52 + 0.24 * u;
       const hold = weaponAway() || heldWeapon() === 'tay' ? 0 : game.p.weaponIdx + 1;
       const rF = h.i === 12 || h.i === 13 ? 0 : h.r;
-      drawSprite(`Y/vg_${ten}/${hold}/${rF}/${h.i}`, p.x, p.y, {
+      drawSprite(net ? `${net}/${rF}/${DANG_CU[h.i] ?? 0}` : `Y/vg_${ten}/${hold}/${rF}/${h.i}`, p.x, p.y, {
         fx: h.fx,
-        z,
+        z: net ? z - 1 : z,
+        s: net ? 1.05 : 1,
         t: col,
-        a: alpha,
+        fill: net ? col : undefined,
+        a: net ? alpha * 0.8 : alpha,
         add: 1,
         d: pyDepth - 0.6,
       });

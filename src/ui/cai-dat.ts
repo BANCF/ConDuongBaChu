@@ -4,7 +4,7 @@ import { setSoundOn, soundOn } from '../core/audio';
 import { $ } from '../core/env';
 import { autoAim, setAutoAim, setRunning } from '../core/state';
 import { autoRefine, setAutoRefine } from '../core/thien';
-import { keysHtml, looksHtml, stopBinding, wireKeys, wireLooks } from './tuy-chon-nho';
+import { keysHtml, looksHtml, nhanMayCham, stopBinding, wireKeys, wireLooks } from './tuy-chon-nho';
 import { getZoomLevel, getZoomOptions, setZoomLevel, type ZoomLevel } from '../render/view';
 import { openReport } from './ban-thu';
 
@@ -49,6 +49,15 @@ function loadFxMode() {
   }
 }
 loadFxMode();
+
+/** Đo thấy chậm lần thứ `lan` (0 là không chậm): lần đầu bớt hiệu ứng chiêu, vẫn chậm thì bỏ vẽ nét */
+export function giamTai(lan: number): void {
+  if (lan === 1 && !fxChosen()) {
+    setFxLite(true);
+  } else if (lan) {
+    nhanMayCham();
+  }
+}
 
 const fxLabel = () => (fxLite ? 'Gọn' : 'Đầy đủ');
 

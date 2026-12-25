@@ -8,6 +8,9 @@ export type WearLevel = 'du' | 'mu' | 'tat';
 /** người chơi khác trong khu (O07A): đủ, gọn là không dựng chiêu, tắt là không nối */
 export type NguoiLevel = 'du' | 'gon' | 'tat';
 
+/** nét hình (T66): tự chọn theo sức máy, luôn vẽ nét, luôn vẽ nhẹ */
+export type NetLevel = 'tu' | 'cao' | 'nhe';
+
 export interface Options {
   /** 0 tới 1 */
   am: number;
@@ -18,13 +21,24 @@ export interface Options {
   troi: SkyLevel;
   mac: WearLevel;
   nguoi: NguoiLevel;
+  net: NetLevel;
   /** hệ số cỡ cụm nút cảm ứng */
   nut: number;
   /** việc -> phím đang gán; chỉ ghi việc nào khác mặc định */
   phim: Record<string, string>;
 }
 
-export const DEFAULT_OPTIONS: Options = { am: 1, rung: 1, khi: 'gon', troi: 'day', mac: 'du', nguoi: 'du', nut: 1, phim: {} };
+export const DEFAULT_OPTIONS: Options = {
+  am: 1,
+  rung: 1,
+  khi: 'gon',
+  troi: 'day',
+  mac: 'du',
+  nguoi: 'du',
+  net: 'tu',
+  nut: 1,
+  phim: {},
+};
 
 export const opts: Options = { ...DEFAULT_OPTIONS, phim: {} };
 
@@ -52,6 +66,11 @@ export const NGUOI_LEVELS: [NguoiLevel, string][] = [
   ['du', 'Đủ'],
   ['gon', 'Gọn'],
   ['tat', 'Tắt'],
+];
+export const NET_LEVELS: [NetLevel, string][] = [
+  ['tu', 'Tự chọn'],
+  ['cao', 'Nét'],
+  ['nhe', 'Nhẹ'],
 ];
 export const NUT_LEVELS: [number, string][] = [
   [0.88, 'Nhỏ'],
@@ -171,6 +190,7 @@ export function loadOptions(raw: unknown): void {
   opts.troi = TROI_LEVELS.some(([k]) => k === o.troi) ? o.troi! : DEFAULT_OPTIONS.troi;
   opts.mac = MAC_LEVELS.some(([k]) => k === o.mac) ? o.mac! : DEFAULT_OPTIONS.mac;
   opts.nguoi = NGUOI_LEVELS.some(([k]) => k === o.nguoi) ? o.nguoi! : DEFAULT_OPTIONS.nguoi;
+  opts.net = NET_LEVELS.some(([k]) => k === o.net) ? o.net! : DEFAULT_OPTIONS.net;
   opts.phim = {};
   for (const [id, code] of Object.entries(o.phim ?? {})) {
     if (IDS.has(id) && typeof code == 'string' && canBind(code) && id !== code) {

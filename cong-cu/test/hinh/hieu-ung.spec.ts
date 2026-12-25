@@ -49,12 +49,12 @@ const cast = (page: Page, slot: number) =>
     T.castSlot(j);
   }, slot);
 
-/** Hình hiệu ứng (ảnh vfx.webp) đang hiện: tên hiệu ứng và màu tô góc trên */
+/** Hình hiệu ứng (ảnh vfx.webp, hoặc bản làm nét 'v@' ở chế độ nét thật) đang hiện: tên hiệu ứng và màu tô góc trên */
 const vfxShown = (page: Page) =>
   page.evaluate(() => {
     const out: [string, number][] = [];
     for (const o of (window as any).T.scene.children.list) {
-      if (o.visible && o.type === 'Image' && o.texture?.key === 'v') {
+      if (o.visible && o.type === 'Image' && /^v@?$/.test(o.texture?.key)) {
         out.push([String(o.frame.name).split('/')[1], o.tintTopLeft]);
       }
     }

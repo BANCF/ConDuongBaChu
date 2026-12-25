@@ -2,6 +2,7 @@
 import { IMAGES } from '../assets';
 import { STAGE_X, STAGE_Y } from '../core/constants';
 import { $ } from '../core/env';
+import { on } from '../core/events';
 import { spawnFoe } from '../core/foes';
 import { build, game, newGame, setRunning } from '../core/state';
 import { buildMap, world } from '../core/world';
@@ -84,6 +85,9 @@ export function renderMenu() {
       : '<li>Đơn linh căn không kích phản ứng. Thêm một linh căn nữa để ghép.</li>');
   setText($('#who'), `${BODIES[build.look.body].n}, ${ORIGINS[build.org].n}, ${build.path.map((p) => PATHS[p].n).join(' và ')}`);
 }
+
+// tranh nhân vật tải xong sau khi màn này đã dựng thì vẽ lại các ảnh nhỏ
+on('hinhNet', () => ($('#make') as HTMLElement | null)?.hidden === false && renderMenu());
 
 export function setMenuWriteError(hasError: boolean) {
   const el = $('#makeWarn');

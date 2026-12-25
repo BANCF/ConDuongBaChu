@@ -192,7 +192,7 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
   });
   expect(miniSize).toEqual([204, 204]);
   await expect(page.locator('#minimapName')).toHaveText('Tuyết Khê Thôn');
-  await expect(page.locator('#minimapHint')).toHaveText('M: bản đồ lớn');
+  await expect(page.locator('#minimapHint')).toHaveText('Bấm: bản đồ lớn');
   await expectNoBgEdgeExposed(page, '1920 bt_thon vua');
 
   // Chụp 4 khu ở mức vừa 1920x1080

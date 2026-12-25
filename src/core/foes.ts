@@ -21,6 +21,7 @@ import { FOES } from '../data/foes';
 import { BEASTS } from '../data/linh-thu';
 import { QUAI } from '../data/quai';
 import { REGIONS } from '../data/regions';
+import { veDuong, veVung } from '../render/bao-don';
 import { gfx } from '../render/view';
 
 /** Tra mã loại dùng khi đếm nhiệm vụ (vd: Sương Nha Lang Vương đếm là 'da' = Sương Nha Lang). */
@@ -438,9 +439,7 @@ export function stepFoe(e: Foe, dt: number) {
       l,
       draw() {
         const k = this.t / l;
-        gfx.ell(0, '#d8301c', x, y, r, r * 0.75, 0.2 + 0.12 * k);
-        gfx.ell(0, '#ff5a3a', x, y, r * k, r * 0.75 * k, 0.4);
-        gfx.ring(0, '#ffb09a', x, y, r, r * 0.75, 2, 0.9);
+        veVung(x, y, r, k);
       },
       end() {
         if (!e.dead) {
@@ -521,18 +520,7 @@ export function stepFoe(e: Foe, dt: number) {
             if (e.dead) {
               return;
             }
-            const L = (135 * this.t) / 0.8;
-            for (let i = 12; i < 135; i += 9) {
-              gfx.ell(
-                0,
-                i < L ? '#ff5a3a' : '#b8281a',
-                x + Math.cos(e.a) * i,
-                y + Math.sin(e.a) * i,
-                6.5,
-                4.4,
-                i < L ? 0.6 : 0.3,
-              );
-            }
+            veDuong(x, y, e.a, 138, 11, Math.min(1, this.t / 0.8), 12);
           },
         });
       }
@@ -649,18 +637,7 @@ export function stepFoe(e: Foe, dt: number) {
             lay: 0,
             l: 0.95,
             draw() {
-              const L = (240 * this.t) / 0.95;
-              for (let i = 20; i < 240; i += 10) {
-                gfx.ell(
-                  0,
-                  i < L ? '#ff5a3a' : '#b8281a',
-                  x + Math.cos(e.a) * i,
-                  y + Math.sin(e.a) * i,
-                  17,
-                  11,
-                  i < L ? 0.4 : 0.18,
-                );
-              }
+              veDuong(x, y, e.a, 246, 20, Math.min(1, this.t / 0.95), 20);
             },
           });
         }

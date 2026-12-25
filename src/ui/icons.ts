@@ -8,6 +8,8 @@ import { BEASTS } from '../data/ngoai-hinh';
 import { HU_TONE } from '../data/vfx';
 import { heroBeast } from '../core/ngoai-hinh';
 import { on } from '../core/events';
+import { K_ANH, mauNet, veKhung } from '../render/anh-net';
+import { lamNetDuoc } from '../render/lam-net';
 import { coNet, hinhNet, veNet } from './hinh-net';
 
 // icon cho giao diện, ghép từ chính hình trong game
@@ -28,10 +30,11 @@ const smooth = (g: CanvasRenderingContext2D, f: string, sc: number) => {
 };
 
 /** Cắt một khung ra khung vẽ riêng; hình xám thì nhuộm hai sắc theo linh căn, trùng cách nhuộm của combat/hu-anh.ts */
-function piece(f: string, el?: ElementId | null): [CanvasImageSource, number, number, number, number] {
+function piece(f: string, el?: ElementId | null): Mau {
   const [x, y, w, h] = ATLAS[f.replace('E', el || 'hoa')];
   if (!GREY.test(f)) {
-    return [IMAGES.atlas, x, y, w, h];
+    const net = mauNet(IMAGES.atlas, x, y, w, h);
+    return net ? [net, 0, 0, w, h, K_ANH] : [IMAGES.atlas, x, y, w, h, 1];
   }
   const nhuom = (mau: string, kieu: GlobalCompositeOperation) => {
     const c = document.createElement('canvas');
@@ -51,8 +54,21 @@ function piece(f: string, el?: ElementId | null): [CanvasImageSource, number, nu
   g.globalCompositeOperation = 'lighter';
   g.globalAlpha = 0.5;
   g.drawImage(nhuom(ruc, 'multiply').c, 0, 0);
-  return [c, 0, 0, w, h];
+  const net = mauNet(c, 0, 0, w, h);
+  return net ? [net, 0, 0, w, h, K_ANH] : [c, 0, 0, w, h, 1];
 }
+
+/** Mẩu hình: nguồn, góc cắt, cỡ theo điểm ảnh cũ, và nguồn to gấp mấy lần cỡ đó (bản làm nét) */
+type Mau = [CanvasImageSource, number, number, number, number, number];
+
+/** Đặt mẩu hình vào giữa gốc tọa độ */
+const datMau = (g: CanvasRenderingContext2D, [im, x, y, w, h, k]: Mau) => {
+  if (k > 1) {
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+  }
+  g.drawImage(im, x, y, w * k, h * k, -Math.round(w / 2), -Math.round(h / 2), w, h);
+};
 
 export function makeIcon(f: string, el?: ElementId | null, sc0 = 1, rot = 0, rep = 1) {
   if (!IMAGES.atlas) {
@@ -63,7 +79,7 @@ export function makeIcon(f: string, el?: ElementId | null, sc0 = 1, rot = 0, rep
     return iconCache[K];
   }
   const c = document.createElement('canvas');
-  const cao = coNet(f) && !rot && rep == 1 ? 3 : 1;
+  const cao = lamNetDuoc() || (coNet(f) && !rot && rep == 1) ? 3 : 1;
   c.width = c.height = 44 * cao;
   const g = c.getContext('2d');
   g.scale(cao, cao);
@@ -99,15 +115,15 @@ export function makeIcon(f: string, el?: ElementId | null, sc0 = 1, rot = 0, rep
   g.beginPath();
   g.rect(5, 5, 34, 34);
   g.clip();
-  const [im, x, y, w, h] = piece(f, el);
+  const mau = piece(f, el);
   const sc = fit(f, sc0, 34);
   smooth(g, f, sc);
-  for (let i = cao > 1 && veNet(g, f, 6, 6, 32) ? rep : 0; i < rep; i++) {
+  for (let i = coNet(f) && !rot && rep == 1 && veNet(g, f, 6, 6, 32) ? rep : 0; i < rep; i++) {
     g.save();
     g.translate(22 + (i - (rep - 1) / 2) * 9, 22 + (i - (rep - 1) / 2) * (rep > 1 ? -3 : 0));
     g.rotate(rot);
     g.scale(sc, sc);
-    g.drawImage(im, x, y, w, h, -Math.round(w / 2), -Math.round(h / 2), w, h);
+    datMau(g, mau);
     g.restore();
   }
   g.restore();
@@ -140,10 +156,12 @@ export function skillArt(k: string, el?: ElementId | null): string {
   if (iconCache[key] || !IMAGES.atlas) {
     return iconCache[key] ?? '';
   }
-  const [im, x, y, w, h] = piece(f, el);
+  const mau = piece(f, el);
   const c = document.createElement('canvas');
-  c.width = c.height = 40;
+  const cao = mau[5] > 1 ? 3 : 1;
+  c.width = c.height = 40 * cao;
   const g = c.getContext('2d')!;
+  g.scale(cao, cao);
   const sc = fit(f, sc0 * 1.1, 39);
   smooth(g, f, sc);
   for (let i = 0; i < rep; i++) {
@@ -152,27 +170,27 @@ export function skillArt(k: string, el?: ElementId | null): string {
     g.translate(20 + o * 10, 20 - o * (rep > 1 ? 3 : 0));
     g.rotate(rot);
     g.scale(sc, sc);
-    g.drawImage(im, x, y, w, h, -Math.round(w / 2), -Math.round(h / 2), w, h);
+    datMau(g, mau);
     g.restore();
   }
   return (iconCache[key] = c.toDataURL());
 }
 
 /** Hình đang đo hay đang vẽ đều xếp như nhau: `rep` con xòe quạt quanh gốc, đơn vị là điểm của ô 44 */
-function xep(g: CanvasRenderingContext2D, [im, x, y, w, h]: ReturnType<typeof piece>, sc: number, rot: number, rep: number) {
+function xep(g: CanvasRenderingContext2D, mau: Mau, sc: number, rot: number, rep: number) {
   for (let i = 0; i < rep; i++) {
     const o = i - (rep - 1) / 2;
     g.save();
     g.translate(o * 9, rep > 1 ? -o * 3 : 0);
     g.rotate(rot);
     g.scale(sc, sc);
-    g.drawImage(im, x, y, w, h, -Math.round(w / 2), -Math.round(h / 2), w, h);
+    datMau(g, mau);
     g.restore();
   }
 }
 
 /** Mép của phần nhìn thấy, đo trên khung nháp */
-function mep(p: ReturnType<typeof piece>, sc: number, rot: number, rep: number): [number, number, number, number] {
+function mep(p: Mau, sc: number, rot: number, rep: number): [number, number, number, number] {
   const K = 3;
   const N = 288;
   const c = document.createElement('canvas');
@@ -278,13 +296,15 @@ export function cropArt(w, h, f) {
     return '';
   }
   const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
+  const cao = lamNetDuoc() ? 3 : 1;
+  c.width = w * cao;
+  c.height = h * cao;
   const g = c.getContext('2d');
-  g.imageSmoothingEnabled = false;
+  g.scale(cao, cao);
+  g.imageSmoothingEnabled = cao > 1;
   f(g, (n, x, y, s = 1) => {
-    const [a, b, q, e, ax, ay] = ATLAS[n];
-    g.drawImage(IMAGES.atlas, a, b, q, e, Math.round(x - ax * s), Math.round(y - ay * s), q * s, e * s);
+    const [, , q, e, ax, ay] = ATLAS[n];
+    veKhung(g, n, Math.round(x - ax * s), Math.round(y - ay * s), q * s, e * s);
   });
   return c.toDataURL();
 }

@@ -11,6 +11,11 @@ import { FOOT_X, FOOT_Y } from '../render/ngoai-hinh';
 import { mixHex, ntSprite } from '../render/nt-hinh';
 import { lopNt, type NtDang, type NtIds, type NtLenh } from '../render/nt-lop';
 import { heroFrameCanvas } from '../render/than-nhan-vat';
+import { K_ANH, mauNet, veDung2d, veKhung } from '../render/anh-net';
+import { lamNetDuoc } from '../render/lam-net';
+import { thanNet } from '../render/nguoi-net';
+import { canhDem } from './canh-dem';
+import { CANH_NT, DANG_CU, NGUOI_CAO } from '../data/nguoi-net';
 
 const STAGE_W = 196;
 const STAGE_H = 164;
@@ -31,6 +36,22 @@ let nightBg: HTMLCanvasElement | null = null;
 
 function getNightBg(): HTMLCanvasElement {
   if (nightBg) {
+    return nightBg;
+  }
+  if (lamNetDuoc()) {
+    // máy vẽ nét: dùng chung cảnh đêm trăng có đài đá với trang Nhân vật, phủ tối bớt cho cánh và hào quang nổi
+    nightBg = canhDem(STAGE_W * 4, STAGE_H * 4, true);
+    const n = nightBg.getContext('2d')!;
+    n.setTransform(1, 0, 0, 1, 0, 0);
+    const goc = canhDem(STAGE_W * 4, STAGE_H * 4, true);
+    n.globalCompositeOperation = 'multiply';
+    const l = n.createLinearGradient(0, STAGE_H * 3, 0, STAGE_H * 3.5);
+    l.addColorStop(0, '#6f78bd');
+    l.addColorStop(1, '#ffffff');
+    n.fillStyle = l;
+    n.fillRect(0, 0, STAGE_W * 4, STAGE_H * 4);
+    n.globalCompositeOperation = 'destination-in';
+    n.drawImage(goc, 0, 0);
     return nightBg;
   }
   const c = document.createElement('canvas');
@@ -126,7 +147,7 @@ function drawCmd(g: CanvasRenderingContext2D, c: NtLenh, footX: number, footY: n
     if (!a || !IMAGES.atlas) {
       return;
     }
-    const [ax, ay, aw, ah, pivX, pivY] = a;
+    const [, , aw, ah, pivX, pivY] = a;
     g.save();
     g.globalAlpha = Math.max(0, Math.min(1, c.mo));
     g.globalCompositeOperation = c.sang ? 'lighter' : 'source-over';
@@ -135,7 +156,7 @@ function drawCmd(g: CanvasRenderingContext2D, c: NtLenh, footX: number, footY: n
       g.rotate(c.xoay);
     }
     g.scale((c.fx ? -1 : 1) * c.sx, c.sy);
-    g.drawImage(IMAGES.atlas, ax, ay, aw, ah, -pivX, -pivY, aw, ah);
+    veKhung(g, c.hinh, -pivX, -pivY, aw, ah);
     g.restore();
     return;
   }
@@ -151,11 +172,14 @@ function drawCmd(g: CanvasRenderingContext2D, c: NtLenh, footX: number, footY: n
     g.rotate(c.xoay);
   }
   g.scale((c.fx ? -1 : 1) * c.sx, c.sy);
+  const net = mauNet(sp.canvas, sp.sx, sp.sy, sp.w, sp.h);
+  const k = net ? K_ANH : 1;
+  const [im, x, y] = net ? [net, 0, 0] : [sp.canvas, sp.sx, sp.sy];
   if (c.mau) {
-    const t = tintedRect(sp.canvas, sp.sx, sp.sy, sp.w, sp.h, c.mau);
-    g.drawImage(t, 0, 0, sp.w, sp.h, -sp.px, -sp.py, sp.w, sp.h);
+    const t = tintedRect(im, x, y, sp.w * k, sp.h * k, c.mau);
+    g.drawImage(t, 0, 0, sp.w * k, sp.h * k, -sp.px, -sp.py, sp.w, sp.h);
   } else {
-    g.drawImage(sp.canvas, sp.sx, sp.sy, sp.w, sp.h, -sp.px, -sp.py, sp.w, sp.h);
+    g.drawImage(im, x, y, sp.w * k, sp.h * k, -sp.px, -sp.py, sp.w, sp.h);
   }
   g.restore();
 }
@@ -188,19 +212,31 @@ function paintScene(
     boLoe?: number;
   },
 ): void {
-  if (cv.width !== opts.w || cv.height !== opts.h) {
-    cv.width = opts.w;
-    cv.height = opts.h;
+  const K = lamNetDuoc() ? (opts.bg === 'stage' ? 4 : 3) : 1;
+  if (cv.width !== opts.w * K || cv.height !== opts.h * K) {
+    cv.width = opts.w * K;
+    cv.height = opts.h * K;
   }
   const g = cv.getContext('2d');
   if (!g) {
     return;
   }
-  g.imageSmoothingEnabled = false;
+  g.setTransform(K, 0, 0, K, 0, 0);
+  g.imageSmoothingEnabled = K > 1;
+  g.imageSmoothingQuality = 'high';
   g.globalCompositeOperation = 'source-over';
   g.globalAlpha = 1;
   if (opts.bg === 'stage') {
-    g.drawImage(getNightBg(), 0, 0);
+    g.fillStyle = '#17111d';
+    g.fillRect(0, 0, STAGE_W, STAGE_H);
+    g.drawImage(getNightBg(), 0, K > 1 ? -7 : 0, STAGE_W, STAGE_H);
+  } else if (K > 1) {
+    const l = g.createRadialGradient(opts.w / 2, opts.h * 0.5, 0, opts.w / 2, opts.h * 0.5, opts.w * 0.62);
+    l.addColorStop(0, '#434a7c');
+    l.addColorStop(0.55, '#262a50');
+    l.addColorStop(1, '#141327');
+    g.fillStyle = l;
+    g.fillRect(0, 0, opts.w, opts.h);
   } else {
     g.fillStyle = '#15192b';
     g.fillRect(0, 0, opts.w, opts.h);
@@ -215,20 +251,23 @@ function paintScene(
   const frameIdx = opts.chay && !reducedMotion ? 1 + (Math.floor(T * 10) % 4) : 0;
   const hold = opts.bg === 'stage' && heldWeapon() !== 'tay' ? game.p.weaponIdx + 1 : 0;
   const outfit = heroOutfit(dressOf(ids, opts.bare));
-  const fr = heroFrameCanvas(outfit, hold, r, frameIdx);
-  const pos = headShoulderOf(r, frameIdx);
+  // dáng có tranh vẽ tay thì dùng tranh, cánh vẽ tay; chưa có thì tấm ghép cũ
+  const tay = !!thanNet(outfit);
+  const fr = tay ? null : heroFrameCanvas(outfit, hold, r, frameIdx);
+  const pos = tay ? { dauX: 0, dauZ: NGUOI_CAO - 5, vaiX: 0, vaiZ: 27 } : headShoulderOf(r, frameIdx);
   const dang: NtDang = {
     r,
     fx,
     trang: opts.chay ? 'chay' : 'dung',
     dauX: pos.dauX,
     dauZ: pos.dauZ,
+    dauK: tay ? 0.74 : 1,
     vaiX: pos.vaiX,
     vaiZ: pos.vaiZ,
     tinh: reducedMotion,
     boLoe: opts.boLoe,
   };
-  const cmds = lopNt(ids, T, dang);
+  const cmds = lopNt(tay && ids.lung && CANH_NT[ids.lung] ? { ...ids, lung: null } : ids, T, dang);
 
   g.save();
   const cx = opts.w / 2;
@@ -270,6 +309,20 @@ function paintScene(
     g.restore();
   }
   // 5. Nhân vật
+  if (tay) {
+    g.save();
+    if (aoFx) {
+      g.shadowColor = mixHex(aoFx.vien[0], aoFx.vien[1], 0.5 + 0.5 * Math.sin((T * TAU) / 1.6));
+      g.shadowBlur = 9 * K;
+    }
+    g.translate(0, frameIdx ? -Math.abs(Math.sin(T * 10)) * 2 : 0);
+    veDung2d(g, outfit, hold, r, fx, {
+      canh: ids.lung,
+      dang: DANG_CU[frameIdx],
+      vo: Math.sin(T * (opts.chay ? 8.5 : 2.6)),
+    });
+    g.restore();
+  }
   if (fr) {
     g.save();
     if (fx) {
@@ -315,8 +368,9 @@ function paintCard(cv: HTMLCanvasElement, t: number): void {
   const d = NGOAI_TRANG[id];
   const ids: NtIds = { [d.o]: id };
   const dir = d.o === 'lung' ? 2 : 0;
-  const scale = d.o === 'dau' ? 1.55 : d.o === 'ao' ? 1.32 : d.o === 'buoc' ? 1.08 : 0.86;
-  const footY = d.o === 'dau' ? CARD_H + 14 : d.o === 'ao' ? CARD_H - 12 : d.o === 'buoc' ? CARD_H - 22 : CARD_H - 16;
+  const scale = (d.o === 'dau' ? 1.55 : d.o === 'ao' ? 1.32 : d.o === 'buoc' ? 1.08 : 0.86) * (lamNetDuoc() ? 1.26 : 1);
+  const footY =
+    d.o === 'dau' ? CARD_H + 14 : d.o === 'ao' ? CARD_H - (lamNetDuoc() ? 7 : 12) : d.o === 'buoc' ? CARD_H - 22 : CARD_H - 16;
   paintScene(cv, ids, t, {
     w: CARD_W,
     h: CARD_H,
@@ -355,14 +409,15 @@ function tick(): void {
   }
   const nowS = performance.now() / 1000;
   const boLoe = stageSpec.boLoeAt > 0 ? nowS - stageSpec.boLoeAt : undefined;
+  const net = lamNetDuoc();
   paintScene(stageCv, stageSpec.ids, nowS, {
     w: STAGE_W,
     h: STAGE_H,
-    footY: STAGE_H - 22,
+    footY: STAGE_H - (net ? 20 : 22),
     dir: stageSpec.dir,
     chay: stageSpec.chay,
     bg: 'stage',
-    scale: 1,
+    scale: net ? 1.45 : 1,
     boLoe,
   });
   // chỉ vẽ động thẻ đang trỏ chuột để nhẹ máy

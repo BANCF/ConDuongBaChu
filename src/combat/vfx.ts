@@ -283,19 +283,22 @@ export function screenFlash(c: string, a = 0.28) {
   });
 }
 
-/** Đếm khung để tự bật Gọn trên máy yếu: đo 8 giây đầu khi đang chơi */
-const meter = { t: 0, n: 0, done: false };
+/** Đếm khung để tự giảm tải trên máy yếu: đo 8 giây đầu khi đang chơi, chậm thì đo thêm 8 giây nữa sau khi đã giảm */
+const meter = { t: 0, n: 0, lan: 0, done: false };
 
-/** Trả về true nếu vừa đo xong và thấy chậm hơn 50 khung mỗi giây */
-export function meterFrame(dt: number): boolean {
+/** Vừa đo xong và thấy chậm hơn 50 khung mỗi giây thì trả về lần chậm thứ mấy (1, 2), không thì 0 */
+export function meterFrame(dt: number): number {
   if (meter.done || !game || game.mode === 'menu') {
-    return false;
+    return 0;
   }
   meter.t += dt;
   meter.n++;
   if (meter.t < 8) {
-    return false;
+    return 0;
   }
-  meter.done = true;
-  return meter.n / meter.t < 50;
+  const cham = meter.n / meter.t < 50;
+  meter.t = meter.n = 0;
+  meter.lan++;
+  meter.done = !cham || meter.lan > 1;
+  return cham ? meter.lan : 0;
 }

@@ -9,6 +9,7 @@ import { ELEMENTS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { TAP_VAT } from '../data/tap-vat';
 import { LANDS } from '../data/the-gioi/dai-luc';
+import { lamNetDuoc } from '../render/lam-net';
 import type { RegionId } from '../types';
 import type { BookPage } from './sach';
 import { art, bar, esc, rowsHtml } from './sach-mon';
@@ -21,9 +22,12 @@ const here = (): RegionId => land || currentRegion();
 const listOf = (r: RegionId) => beasts().filter((b) => b.region === r && BEAST_NOTES[b.id]);
 const short = (r: RegionId) => REGIONS[r].dl.replace(' Đại Lục', '').replace(' Tứ Lục', '');
 
-/** Hình phóng vừa khung cao chừng này, số nguyên lần để không nhòe */
+/** Hình phóng vừa khung cao chừng này: máy vẽ nét thì vừa khít, không thì số nguyên lần để không nhòe */
 function face(b: Beast, max: number, cls = ''): string {
   const [w, h] = iconSize(b.frame);
+  if (lamNetDuoc()) {
+    return art(b.frame, Math.min((max * 1.3) / w, (max * 1.15) / h), b.tint, cls);
+  }
   const k = Math.max(1, Math.floor(max / Math.max(w, h)));
   return art(b.frame, k * Math.max(w, h) > max ? max / Math.max(w, h) : k, b.tint, cls);
 }

@@ -12,7 +12,6 @@ import { getNpcLivePosition } from '../render/dan-lang';
 import type { Pack, Zone } from '../types';
 import { drawWalkPath, walkFromMap } from './tu-di-nut';
 import { walkToNpc } from '../core/tu-di';
-import { keyLabel } from '../core/tuy-chon';
 import { initWorldMap, renderWorldMap, resetWorldPick } from './ban-do-the-gioi';
 import { MAP_COLORS, MIN_MAP_FONT_PX, drawMapDots, getZoneMapSurface, type MapDotRecord } from './ban-do-nen';
 
@@ -351,13 +350,6 @@ function syncSidePanel(zone: Zone): void {
   const sub = `${REGIONS[zone.region].dl}${zone.safe ? ' · Vùng an toàn' : ''}`;
   if (subEl && subEl.textContent !== sub) {
     subEl.textContent = sub;
-  }
-  if (closeBtn) {
-    const touch = document.body.classList.contains('touch') || window.innerWidth <= 760;
-    const txt = touch ? 'Đóng' : `Đóng (${keyLabel('KeyM')} hoặc Esc)`;
-    if (closeBtn.textContent !== txt) {
-      closeBtn.textContent = txt;
-    }
   }
   ($('#mapGio') as HTMLElement).hidden = !zone.gio;
   if (!npcListEl) {

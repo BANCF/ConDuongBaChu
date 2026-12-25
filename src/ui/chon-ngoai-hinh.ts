@@ -15,6 +15,7 @@ import {
   type BeastDef,
   type BodyDef,
 } from '../data/ngoai-hinh';
+import { DA_TRANH, NGUOI_NET } from '../data/nguoi-net';
 import { hasHair } from '../render/ngoai-hinh';
 import { bust } from '../render/than-nhan-vat';
 import type { BeastId, BodyId, Look } from '../types';
@@ -36,6 +37,10 @@ export const faceOf = (look: Look): string => bust({ look, wear: [], hold: [{ ki
 
 /** Màu gốc của dáng để tô ô đầu tiên: lấy bậc giữa của dải */
 function baseColor(g: number): string {
+  const n = NGUOI_NET[build.look.body];
+  if (n) {
+    return g === PIXEL_GROUP.toc ? n.toc[3] : g === PIXEL_GROUP.ao ? n.ao[3] : DA_TRANH;
+  }
   const s = BODY_SHEET.dang[build.look.body].mau[g]?.[0] ?? '';
   const at = Math.floor(s.length / 12) * 6;
   return s ? '#' + s.slice(at, at + 6) : '#888888';

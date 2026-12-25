@@ -157,9 +157,14 @@ test.describe('ngoại hình trong game', () => {
       const T = (window as any).T;
       const next = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
       const count = () => Object.keys(T.scene.textures.list).length;
-      await next();
-      const from = count();
       const bodies = ['hiep_khach', 'vo_tang', 'anh_ve', 'cam_nu', 'tuyet_nu', 'liep_nu', 'nu_tuong', 'hiep_khach'];
+      // mặc thử mỗi dáng một lượt trước: tranh vẽ tay và bản làm nét chỉ nạp khi cần tới (T66), nạp xong mới đếm
+      for (const body of bodies) {
+        Object.assign(T.build.look, { body });
+        T.syncHero();
+        for (let i = 0; i < 20; i++) await next();
+      }
+      const from = count();
       const ms: number[] = [];
       for (let k = 0; k < 20; k++) {
         for (let i = 0; i < 8; i++) {

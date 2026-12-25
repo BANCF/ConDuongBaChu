@@ -221,21 +221,61 @@ export function drawText() {
   }
   for (const t of game.texts) {
     const k = clamp(t.t / 0.8, 0, 1);
+    const [lx, ly] = CHO_SO[(t.cho ??= choSo(t))];
+    // bung ra nhanh rồi chậm dần
+    const bung = 1 - (1 - clamp(t.t / 0.28, 0, 1)) ** 3;
     // bạo kích: phồng to lúc hiện rồi nảy lên một nhịp, viền dày màu nâu đỏ (T23)
     const pop = t.cr ? 1 + 0.7 * clamp(1 - t.t / 0.14, 0, 1) : t.t < 0.09 ? 1.35 : 1;
     const hop = t.cr ? Math.sin(clamp(t.t / 0.3, 0, 1) * Math.PI) * 9 : 0;
     const z = t.z * pop * (t.cr ? 1.15 : 1);
-    const x = (toPxX(t.x) - cam.sx) * zoom;
-    const y = (toPxY(t.y) - cam.sy - k * 22 - hop) * zoom;
+    const x = (toPxX(t.x) - cam.sx + lx * bung) * zoom;
+    const y = (toPxY(t.y) - cam.sy - k * 22 - hop + ly * bung) * zoom;
     textCtx.font = `800 ${Math.round(16 * dpr * z)}px "Be Vietnam Pro",system-ui,sans-serif`;
     textCtx.globalAlpha = 1 - k ** 3;
     textCtx.lineWidth = (t.cr ? 6.5 : 4.5) * dpr;
     textCtx.strokeStyle = t.cr ? '#3a0d02' : '#140f1e';
     textCtx.strokeText(t.s, x, y);
-    textCtx.fillStyle = t.c;
+    if (t.cr) {
+      const l = textCtx.createLinearGradient(0, y - 15 * dpr * z, 0, y);
+      l.addColorStop(0.1, '#fffbe0');
+      l.addColorStop(1, t.c);
+      textCtx.fillStyle = l;
+    } else {
+      textCtx.fillStyle = t.c;
+    }
     textCtx.fillText(t.s, x, y);
   }
   textCtx.globalAlpha = 1;
+}
+
+/** Số sát thương dồn một chỗ thì xòe ra như quạt, tính theo điểm ảnh của cảnh (T66) */
+const CHO_SO = [
+  [0, 0],
+  [-19, 3],
+  [19, 3],
+  [-11, -13],
+  [11, -13],
+  [-32, 11],
+  [32, 11],
+  [0, 13],
+  [-26, -9],
+  [26, -9],
+];
+
+/** Chỗ trống đầu tiên quanh điểm nổi của chữ này, bỏ qua chỗ đang có chữ còn mới */
+function choSo(t: { x: number; y: number }): number {
+  const ban = new Set<number>();
+  for (const o of game.texts) {
+    if (o !== t && o.cho !== undefined && o.t < 0.5 && Math.abs(o.x - t.x) < 24 && Math.abs(o.y - t.y) < 16) {
+      ban.add(o.cho);
+    }
+  }
+  for (let i = 0; i < CHO_SO.length; i++) {
+    if (!ban.has(i)) {
+      return i;
+    }
+  }
+  return game.texts.indexOf(t) % CHO_SO.length;
 }
 
 /** Những con quái mang tên ở khung trước */
