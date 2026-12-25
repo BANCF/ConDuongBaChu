@@ -453,7 +453,7 @@ function charge(e: Foe, x0: number, x1: number, lanes: number[]) {
       const p = game.p;
       if (!e.dead && !hit && Math.abs(p.x - x) < 52 && lanes.some((y) => Math.abs(p.y - y) < WHALE_HALF)) {
         hit = true;
-        hurtHero(capBossRawAt(e.at * 2.1));
+        hurtHero(capBossRawAt(e.at * 2.1, e.ap));
       }
       addSparks(x - dir * 40, lanes[0] - 10, '#bfe8f8', 2, 60);
     },

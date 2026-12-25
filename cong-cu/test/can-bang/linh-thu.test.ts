@@ -1,10 +1,11 @@
-// Đo sức ba linh thú T24 (docs/40) bằng đúng con bot của bài Bạch Hổ: bot không né thua gần hết, bot biết né trễ 0,25s thắng phần lớn.
+// Đo sức ba linh thú T24 (docs/40) bằng đúng con bot của bài Bạch Hổ: bot không né, tay trơn thua gần hết; bot biết né trễ 0,25s và có chuẩn bị thắng phần lớn (T55, docs/62).
 import { afterAll, describe, expect, it } from 'vitest';
 import { defaultProgress, setProgress } from '../../../src/core/progress';
 import { BEASTS } from '../../../src/data/linh-thu';
 import { QUAI } from '../../../src/data/quai';
 import type { ElementId, OriginId, PathId, WeaponId } from '../../../src/types';
 import { beastZone, fightBeast } from '../bot-linh-thu';
+import { samDo } from '../bo-do';
 import { WEAPONS_ALL } from '../san';
 
 const median = (nums: number[]) => {
@@ -16,7 +17,7 @@ const median = (nums: number[]) => {
 describe('cân bằng linh thú các đại lục', () => {
   afterAll(() => setProgress(defaultProgress()));
   for (const id of Object.keys(BEASTS))
-    it(`${QUAI[id].name}: bot không né thắng < 20%, bot biết né thắng 55–95%, trung vị 1,5–4,5 phút`, () => {
+    it(`${QUAI[id].name}: bot không né thắng < 20%, bot biết né và có chuẩn bị thắng 45–95%, trung vị 1,5–5 phút`, () => {
       const zone = beastZone(id);
       const orgs: OriginId[] = ['tien', 'ma', 'yeu'];
       const roots: ElementId[][] = [['hoa', 'loi'], ['bang', 'thuy'], ['kim', 'phong', 'tho'], ['moc']];
@@ -29,7 +30,7 @@ describe('cân bằng linh thú các đại lục', () => {
           const org = orgs[k % 3];
           const root = roots[k % 4];
           const a = fightBeast(zone, org, path, root, wp, 300 + k, false);
-          const b = fightBeast(zone, org, path, root, wp, 400 + k, true);
+          const b = fightBeast(zone, org, path, root, wp, 400 + k, true, { ky: 4, sam: samDo('chuanBi', w) });
           rows.push({
             w,
             path: path.join('+'),
@@ -50,9 +51,9 @@ describe('cân bằng linh thú các đại lục', () => {
         `${QUAI[id].name} (hp ${QUAI[id].hp}, at ${QUAI[id].at}): không né ${(no * 100).toFixed(0)}%, biết né ${((yes.length / rows.length) * 100).toFixed(0)}%, trung vị ${med}s`,
       );
       expect(no).toBeLessThan(0.2);
-      expect(yes.length / rows.length).toBeGreaterThanOrEqual(0.55);
+      expect(yes.length / rows.length).toBeGreaterThanOrEqual(0.45);
       expect(yes.length / rows.length).toBeLessThanOrEqual(0.95);
       expect(med).toBeGreaterThanOrEqual(90);
-      expect(med).toBeLessThanOrEqual(270);
+      expect(med).toBeLessThanOrEqual(300);
     });
 });

@@ -1,7 +1,7 @@
 // Chữ nổi, vẽ ở độ phân giải thật của màn hình để dễ đọc.
 import { $ } from '../core/env';
-import { foeDisplayName, headHeight } from '../core/foes';
-import { foeClass, foeTag } from '../core/loot';
+import { foeClass, foeDisplayName, headHeight } from '../core/foes';
+import { foeTag } from '../core/loot';
 import { clamp, dist } from '../core/math';
 import { GIO_CAO, gioCao } from '../core/cot-gio';
 import { dongDao, hieuCua } from '../core/dong-dao';

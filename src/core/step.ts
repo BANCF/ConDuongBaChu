@@ -21,9 +21,10 @@ import { stepSecret } from './bi-canh';
 import { stepThap } from './thap';
 import { stepKyNgo } from './ky-ngo';
 import { stepKiep } from './thien-kiep';
-import { autoAim, game } from './state';
+import { autoAim, game, napLinh } from './state';
 import { khiMul, settle, walkTo, world } from './world';
 import { formMul } from './yeu-than';
+import { HOI_LINH } from '../data/canh-gioi';
 import { WAVE_SUC, WAVES } from '../data/foes';
 import { beastFrame, heroFrame, heroPose } from '../render/hero-pose';
 import { drawSprite, gfx, toWorld } from '../render/view';
@@ -60,7 +61,10 @@ export function stepGame(dt: number) {
     p.shieldHp = 0;
   }
   const worldAggro = game.mode == 'world' && game.foes.some((e) => !e.dead && e.aggro);
-  p.mp = Math.min(100, p.mp + dt * (game.mode == 'fight' || worldAggro ? 11 : 26 * khiMul()) * (p.mpMul ?? 1));
+  // ngoài thế giới hồi theo phần của linh lực tối đa (T55); sân đấu cũ và sân tập giữ nhịp cũ để so vũ khí
+  const hoi =
+    game.mode == 'world' ? p.mpMax * (worldAggro ? HOI_LINH.danh : HOI_LINH.yen * khiMul()) : game.mode == 'fight' ? 11 : 26;
+  napLinh(dt * hoi * (p.mpMul ?? 1));
   if (game.mode != 'fight' && game.mode != 'world') {
     p.hp = Math.min(p.max, p.hp + dt * 4);
   }

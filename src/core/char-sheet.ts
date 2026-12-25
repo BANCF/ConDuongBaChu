@@ -202,7 +202,7 @@ export function charSheet(p: Hero, rec: SheetRecord): CharSheet {
       {
         title: 'Hồi phục',
         rows: [
-          ['Linh lực', `${Math.round(p.mp)} / 100`],
+          ['Linh lực', `${Math.round(p.mp)} / ${p.mpMax}`],
           ['Hút sinh lực', pct(p.lifesteal)],
         ],
       },

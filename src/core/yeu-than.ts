@@ -11,7 +11,7 @@ import { addSparks } from './effects';
 import { ELEMENTS } from '../data/elements';
 import { rand } from './math';
 import { heroBeast } from './ngoai-hinh';
-import { prog } from './progress';
+import { prog, uyAp } from './progress';
 import { build, game } from './state';
 
 export const beastKit = (): BeastKit => YEU_THAN[heroBeast()];
@@ -102,7 +102,7 @@ export function stepPoison(e: Foe, dt: number) {
   }
   if (d.tick >= 0.5) {
     d.tick -= 0.5;
-    applyDamage(e, game.p.atk * YEU_DOC.co * d.n, c);
+    applyDamage(e, game.p.atk * YEU_DOC.co * d.n * uyAp(e)[0], c);
   }
   if (d.t <= 0 || e.dead) {
     e.doc = undefined;

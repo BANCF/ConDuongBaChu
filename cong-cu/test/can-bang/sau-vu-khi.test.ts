@@ -1,5 +1,6 @@
 // Sáu vũ khí ngang sức (T45, docs/50): cùng một người né vụng, cầm món nào thì cơ hội qua linh thú cũng gần như nhau.
-// Bot biết đứng ngoài chờ vùng đỏ nổ xong, để ý được sáu phần mười vùng đỏ, Luyện Khí Viên mãn, không trang bị gì thêm.
+// Bot biết đứng ngoài chờ vùng đỏ nổ xong, để ý được sáu phần mười vùng đỏ, Luyện Khí Viên mãn, sắm đồ mức "chuẩn bị" (bo-do.ts).
+// Trước T55 đo tay trơn; trùm mạnh lên thì tay trơn món nào cũng gần 0%, không còn so được.
 // 36 trận một món thì riêng may rủi đã lệch được hơn 20 điểm, nên lệch quá CHAC là đánh thêm cho đủ rồi mới xét khung 30.
 import { afterAll, describe, expect, it } from 'vitest';
 import { defaultProgress, setProgress } from '../../../src/core/progress';
@@ -8,6 +9,7 @@ import type { ElementId, OriginId, PathId } from '../../../src/types';
 import { runBachHoTrial } from '../bot-bach-ho';
 import { beastZone, fightBeast } from '../bot-linh-thu';
 import type { KetQua } from '../bot-ne';
+import { samDo } from '../bo-do';
 import { WEAPONS_ALL } from '../san';
 
 const ORG: OriginId[] = ['tien', 'ma', 'yeu'];
@@ -22,7 +24,7 @@ const CHAC = 20;
 const danh = (id: string, i: number, k: number): KetQua => {
   const [org, path, can, w] = [ORG[k % 3], [PATH[Math.floor(k / 3) % 3]], CAN[k % 6], WEAPONS_ALL[i]];
   const so = 700 + k * 13 + i;
-  const loi = { ky: 4, y: 0.6, cho: true };
+  const loi = { ky: 4, y: 0.6, cho: true, sam: samDo('chuanBi', w) };
   return id == 'bach_ho'
     ? runBachHoTrial(org, path, can, [w], so, true, loi)
     : fightBeast(beastZone(id), org, path, can, [w], so, true, loi);
@@ -55,7 +57,7 @@ describe('sáu vũ khí', () => {
     for (const [i, s] of suc.entries()) expect(Math.abs(s - 100), `sức của ${WEAPONS_ALL[i]}`).toBeLessThanOrEqual(30);
     // vẫn là trận khó với người né vụng, mà không phải tường
     const chung = tong(thang) / WEAPONS_ALL.length;
-    expect(chung).toBeGreaterThan(10);
-    expect(chung).toBeLessThan(45);
+    expect(chung).toBeGreaterThan(20);
+    expect(chung).toBeLessThan(70);
   }, 900000);
 });

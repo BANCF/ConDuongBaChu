@@ -44,9 +44,10 @@ export function isPointInDangerZone(pt: Point, z: DangerZone): boolean {
 
 /** Kẹp công của một đòn trùm sao cho một phát không bao giờ lấy quá 35% sinh lực đầy của người chơi, kể cả khi món đang cầm
  *  chịu đòn nặng hơn (HO_THE, T45). Món chịu nhẹ hơn thì vẫn được nhẹ hơn mức trần. */
-export function capBossRawAt(raw: number): number {
+export function capBossRawAt(raw: number, ap = 1): number {
   const p = game.p;
-  const maxDmg = (p.max * 0.345) / Math.max(1, HO_THE[heldWeapon()]);
+  // trùm hơn bậc thì trần cũng cao hơn: hơn hai kỳ là một đòn mất sáu phần mười (T55)
+  const maxDmg = (p.max * 0.345 * Math.max(1, ap)) / Math.max(1, HO_THE[heldWeapon()]);
   const effDf = Math.max(1, p.df * formMul('df') * (p.steel > 0 ? 1.8 : 1));
   const maxRaw = (maxDmg + Math.sqrt(maxDmg * maxDmg + 4 * maxDmg * effDf)) / 2;
   return Math.min(raw, maxRaw);
@@ -195,7 +196,7 @@ export function warnStrike(
       removeDanger(dz.id);
       if (e.dead || (e.fightGen ?? 0) !== gen) return;
       onHit(dz);
-      if (dmgMul > 0 && isPointInDangerZone(game.p, dz)) hurtHero(capBossRawAt(e.at * dmgMul));
+      if (dmgMul > 0 && isPointInDangerZone(game.p, dz)) hurtHero(capBossRawAt(e.at * dmgMul, e.ap));
     },
   });
 }

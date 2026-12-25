@@ -81,7 +81,7 @@ function vanMoi(mode: GameMode, st: ReturnType<typeof heroStats>): GameState {
       charging: null,
       buf: 0,
       hp: st.max,
-      mp: 100,
+      mp: st.mpMax,
       shieldHp: 0,
       shieldT: 0,
       weaponIdx: 0,
@@ -104,6 +104,11 @@ function vanMoi(mode: GameMode, st: ReturnType<typeof heroStats>): GameState {
     },
   };
 }
+
+/** Nạp linh lực, không quá mức tối đa */
+export const napLinh = (v: number): void => {
+  game.p.mp = Math.min(game.p.mpMax, game.p.mp + v);
+};
 
 export function newGame(mode: GameMode) {
   const st = heroStats();

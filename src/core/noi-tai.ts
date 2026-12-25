@@ -8,7 +8,7 @@ import { addShield, healHero, hitFoe } from './damage';
 import { addSparks } from './effects';
 import { dist } from './math';
 import { NOI_TAI_HUYEN, damHuyen } from './noi-tai-huyen';
-import { game } from './state';
+import { game, napLinh } from './state';
 import { activeGear, gearDef, passiveAwake, passivePower } from './trang-bi';
 
 /** Giờ trong game mà nội tại chạy lại được, tầng Sát Ý, hạn của các buff ngắn. Reset theo ván. */
@@ -122,7 +122,7 @@ export function onKillPassive(e?: Foe) {
       if (id == 'hap_huyet') {
         healHero(p.max * v);
       } else if (id == 'tu_khi') {
-        p.mp = Math.min(100, p.mp + 100 * v);
+        napLinh(p.mpMax * v);
       } else if (id == 'sat_y') {
         s.satY = s.satYT > game.t ? Math.min(3, s.satY + 1) : 1;
         s.satYT = game.t + 5;
@@ -170,7 +170,7 @@ export function onUltPassive() {
   const p = game.p;
   run('hop', (id, v) => {
     if (id == 'hoi_nguyen') {
-      p.mp = Math.min(100, p.mp + 100 * v);
+      napLinh(p.mpMax * v);
     } else if (id == 'tran_hon') {
       addShield(p.max * v, 6);
     }

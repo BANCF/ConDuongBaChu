@@ -1,5 +1,6 @@
 // Bãi quái thế giới mở, bỏ cuộc, hồi bãi, vùng an toàn, qua cổng và tỉnh lại ở thôn (docs/23, docs/24).
 import type { Foe, Need, Pack, Point, Zone, ZoneGate, ZoneId, ZoneNpc } from '../types';
+import { HOI_MAU } from '../data/canh-gioi';
 import { REGIONS } from '../data/regions';
 import { MONG } from '../data/tu-vi';
 import { realmName } from './char-sheet';
@@ -448,7 +449,7 @@ export function enterZone(zoneId: ZoneId, atGateId: string | null, subtitle = ''
 export function respawnAtVillage(): void {
   const p = game.p;
   p.hp = p.max;
-  p.mp = 100;
+  p.mp = p.mpMax;
   p.shieldHp = 0;
   p.shieldT = 0;
   p.dead = 0;
@@ -681,9 +682,9 @@ export function stepPacks(dt: number): void {
     }
   }
 
-  // hồi sinh lực: vùng an toàn 15%/giây + đầy bình; ngoài trận 5 giây thì 4%/giây
+  // hồi sinh lực: vùng an toàn hồi nhanh và đầy bình; ngoài trận 5 giây thì hồi chậm (T55, data/canh-gioi.ts)
   if (playerSafe) {
-    p.hp = Math.min(p.max, p.hp + p.max * 0.15 * dt);
+    p.hp = Math.min(p.max, p.hp + p.max * HOI_MAU.anToan * dt);
     p.potions = Math.max(p.potions, potionCap());
     for (const o of game.shots) {
       if (o.foe && inSafeZone(o, z)) {
@@ -693,7 +694,7 @@ export function stepPacks(dt: number): void {
   } else {
     const anyAggro = game.foes.some((e) => !e.dead && e.aggro);
     if (!anyAggro && game.t - (game.lastCombatT ?? -99) >= 5) {
-      p.hp = Math.min(p.max, p.hp + p.max * 0.04 * dt);
+      p.hp = Math.min(p.max, p.hp + p.max * HOI_MAU.yen * dt);
     }
   }
 }

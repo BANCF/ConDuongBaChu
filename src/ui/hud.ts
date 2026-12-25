@@ -141,7 +141,7 @@ export function drawHud() {
   const p = game.p;
   const b = (id, v) => ($(id + ' i').style.transform = `scaleX(${clamp(v, 0, 1)})`);
   b('#hp', p.hp / p.max);
-  b('#mp', p.mp / 100);
+  b('#mp', p.mp / p.mpMax);
   b('#sh', p.shieldHp / (p.max * 0.6));
   const xpBar = $('#xp') as HTMLElement;
   xpBar.hidden = game.mode != 'world';
@@ -165,7 +165,7 @@ export function drawHud() {
     sb.style.setProperty('--mau', String(hp ?? 0));
   }
   setText($('#hp u'), Math.min(Math.round(p.max), Math.ceil(p.hp)) + ' / ' + Math.round(p.max));
-  setText($('#mp u'), Math.floor(p.mp) + ' / 100');
+  setText($('#mp u'), Math.floor(p.mp) + ' / ' + p.mpMax);
   const ks = castSlots();
   for (const q of padButtons) {
     let t = 0;

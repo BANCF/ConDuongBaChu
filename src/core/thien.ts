@@ -1,4 +1,5 @@
 // Ngồi thiền (phím V): hấp thu linh khí trong đan điền thành tu vi, luyện hóa món rơi vào ba mạch (docs/11).
+import { HOI_LINH, HOI_MAU } from '../data/canh-gioi';
 import { ELEMENTS } from '../data/elements';
 import { LINH_TUYEN_MUL, ORIGIN_RATE, REFINE_SEC, THIEN_FOE_R, THIEN_FULL_SEC, THIEN_HURT_SEC } from '../data/tu-vi';
 import { ringFx } from '../combat/fx';
@@ -13,8 +14,9 @@ import { TAU, dist, rand } from './math';
 import { secretBusy } from './bi-canh';
 import { absorbLinhKhi, canRefine, danDienCap, prog, refineOnce, waitingBreakthrough } from './progress';
 import { refreshHeroStats } from './rules';
-import { build, game } from './state';
+import { build, game, napLinh } from './state';
 import { kiepRunning } from './thien-kiep';
+import { pushNews } from './tin';
 import { khiMul, world } from './world';
 import { realmName } from './char-sheet';
 import { knThienMul } from './ky-ngo-lich';
@@ -186,9 +188,8 @@ export function stepThien(dt: number) {
   }
   st.t += dt;
   const p = game.p;
-  // hồi như trong vùng an toàn
-  p.hp = Math.min(p.max, p.hp + p.max * 0.15 * dt);
-  p.mp = Math.min(100, p.mp + 26 * khiMul() * dt);
+  p.hp = Math.min(p.max, p.hp + p.max * HOI_MAU.thien * dt);
+  napLinh(p.mpMax * HOI_LINH.thien * khiMul() * dt);
   if (!waitingBreakthrough()) {
     const before = prog.linhKhi;
     absorbLinhKhi(absorbRate() * dt);
@@ -272,12 +273,21 @@ export function levelUpFx() {
   if (!game) {
     return;
   }
-  refreshHeroStats(true);
   const p = game.p;
+  const cu = { max: p.max, mpMax: p.mpMax, atk: p.atk, df: p.df };
+  refreshHeroStats(true);
   const c = ELEMENTS[build.root[0]].c;
   ringFx(p.x, p.y, 70, c, 0.9, 0);
   ringFx(p.x, p.y, 46, '#ffffff', 0.6, 1);
   addSparks(p.x, p.y - 20, c, 40, 160, { up: 60 });
-  floatText(p.x, p.y - 74, realmName(build.path[0], prog.realm, prog.stage), '#f4d873', 1.6);
+  const ten = realmName(build.path[0], prog.realm, prog.stage);
+  floatText(p.x, p.y - 74, ten, '#f4d873', 1.6);
+  // qua Thiên Kiếp đã có bảng so trước và sau; lên kỳ thường thì nói ngay thân thể mạnh thêm chỗ nào (T55)
+  if (game.mode == 'world' && !game.kiep) {
+    const them = (k: keyof typeof cu) => Math.round(p[k] - cu[k]);
+    const sub = `Sinh lực +${them('max')} · Linh lực +${them('mpMax')} · Công +${them('atk')} · Thủ +${them('df')}`;
+    game.zoneBanner = { name: ten, sub, t: 3.4 };
+    pushNews(`${ten}: ${sub.toLowerCase().replaceAll(' · ', ', ')}`, '#f4d873', 'i/pagoda');
+  }
   playSound('level_up', 1, 0.7);
 }

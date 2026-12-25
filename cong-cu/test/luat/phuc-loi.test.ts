@@ -11,7 +11,7 @@ import { dist } from '../../../src/core/math';
 import { dressUp, outfitOf } from '../../../src/core/ngoai-hinh';
 import { buyNt, canBuyNt, hasNt, heroTitle, hideSlot, onSale, ownNt, shownNt, wearNt } from '../../../src/core/ngoai-trang';
 import { dayAt, dayDone, noteDay, syncDay } from '../../../src/core/nhat-khoa';
-import { foeClass } from '../../../src/core/loot';
+import { foeClass } from '../../../src/core/foes';
 import { enterZone } from '../../../src/core/packs';
 import {
   canCheckIn,

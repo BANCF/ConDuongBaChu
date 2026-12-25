@@ -45,8 +45,8 @@ export const DIRECT_SHARE = 0.4;
 /** Đan điền chứa bằng phần này của tu vi cần ở kỳ hiện tại */
 export const DAN_DIEN_SHARE = 0.25;
 
-/** Giây để luyện hóa đầy đan điền khi thiền */
-export const THIEN_FULL_SEC = 20;
+/** Giây để luyện hóa đầy đan điền khi thiền. Trước T55 là 20, thầy chê nhanh quá không giống truyện */
+export const THIEN_FULL_SEC = 40;
 /** Thiền trong vòng linh tuyền thì nhanh gấp */
 export const LINH_TUYEN_MUL = 2;
 /** Đất linh khí mỏng (Hiểm Địa Tứ Lục): yêu thú cho thêm tu vi; thiền, hồi linh lực ngoài lúc đánh còn một nửa */

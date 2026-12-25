@@ -1,8 +1,9 @@
-// Bot đánh Hàn Uyên Bạch Hổ, dùng chung cho bài đo cân bằng (T20), bài đo quen đòn (T44) và bài đo sáu vũ khí (T45). Lối đi đứng ở bot-ne.ts.
+// Bot đánh Hàn Uyên Bạch Hổ, dùng chung cho bài đo cân bằng (T20), bài đo người né vụng (T54) và bài đo sáu vũ khí (T45). Lối đi đứng ở bot-ne.ts.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { WATER_MASK } from '../../src/assets';
 import { BACH_HO_ARENA_CX, BACH_HO_ARENA_CY } from '../../src/core/bach-ho';
+import { spareHeal } from '../../src/core/dan-duoc';
 import { drinkPotion } from '../../src/core/hero-actions';
 import { enterZone } from '../../src/core/packs';
 import { defaultProgress, setProgress } from '../../src/core/progress';
@@ -30,11 +31,12 @@ export function runBachHoTrial(
   dodge: boolean,
   loi: LoiDanh = {},
 ): KetQua & { con: number } {
-  const { ky = 4, quen = 0 } = loi;
+  const { ky = 4, sam } = loi;
   let con = 1;
   ensureNhaiMask();
   // T02: Bạch Hổ ở bãi Luyện Khí Viên mãn, người chơi tới đây cũng ở Viên mãn (chưa tính tầng mạch)
-  setProgress({ ...defaultProgress(), stage: ky, quen: quen ? { bach_ho: quen } : {} });
+  setProgress({ ...defaultProgress(), stage: ky });
+  sam?.();
   open({ reg: 'tuyet', org, path, root, wp }, 'world', seed);
   enterZone('bt_nhai', null, '', { x: 550, y: 470 });
   const p = game.p;
@@ -53,8 +55,8 @@ export function runBachHoTrial(
       return { ...do_.ket(false, Math.round(i / 60)), con };
     }
     release();
-    // Uống bình khi sinh lực xuống thấp (luật game thật, giới hạn đúng số bình đang có)
-    if (p.hp < p.max * 0.52 && p.potions > 0 && p.potionT <= 0) drinkPotion();
+    // Uống bình khi sinh lực xuống thấp (luật game thật, giới hạn đúng số bình và Hồi Xuân Đan đang có)
+    if (p.hp < p.max * 0.52 && p.potions + spareHeal() > 0 && p.potionT <= 0) drinkPotion();
     const boss = game.foes.find((e) => !e.dead && e.loai === 'bach_ho');
     if (boss) con = boss.hp / boss.max;
     const wolf = game.foes.find((e) => !e.dead && e.summonedByBoss && e.born <= 0);

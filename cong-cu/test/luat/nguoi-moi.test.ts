@@ -1,11 +1,11 @@
-// Đỡ người mới (T44, docs/49): quen đòn, đồ hơn món đang mặc, lời khuyên sau khi gục, tên gợi ý, bản lưu 16.
+// Đỡ người mới (T44, docs/49): đồ hơn món đang mặc, lời khuyên sau khi gục, tên gợi ý, bản lưu 16. Thua là thua (T54, docs/61).
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { hurtHero, killFoe, smiteHero } from '../../../src/core/damage';
 import { betterGear } from '../../../src/core/do-hon';
 import { spawnFoe } from '../../../src/core/foes';
 import { chonMeo, keHa, lanGuc, xongGuc } from '../../../src/core/loi-khuyen';
-import { cloneProgress, defaultProgress, expNeed, prog, setProgress, type GearItem } from '../../../src/core/progress';
-import { quenKey, quenPhan, themQuen, xoaQuen } from '../../../src/core/quen-don';
+import { defaultProgress, expNeed, prog, setProgress, type GearItem } from '../../../src/core/progress';
+import { refreshHeroStats } from '../../../src/core/rules';
 import { build, game } from '../../../src/core/state';
 import { kiepHit, startKiep } from '../../../src/core/thien-kiep';
 import { equipGear, gearScore } from '../../../src/core/trang-bi';
@@ -16,15 +16,14 @@ import { enterZone } from '../../../src/core/packs';
 import { huntPacks } from '../../../src/core/san-o';
 import { firstLine, walkToHunt, walkToQuest } from '../../../src/core/tu-di';
 import { world } from '../../../src/core/world';
-import { GUC_MO, GUC_MO_LAI, GUC_THE, MEO_CHUNG, MEO_KIEP, QUEN, QUEN_KIEP } from '../../../src/data/loi-khuyen';
-import { QUAI } from '../../../src/data/quai';
+import { GUC_MO, GUC_MO_LAI, GUC_THE, MEO_CHUNG, MEO_KIEP } from '../../../src/data/loi-khuyen';
+import { KIEP_HIT, KIEP_NHE_TOI } from '../../../src/data/thien-kiep';
 import { CONTINENTS, ZONES } from '../../../src/data/the-gioi/dai-luc';
 import { TEN_GOI_Y } from '../../../src/data/ten-goi-y';
-import { KIEP_HIT, KIEP_QUEN } from '../../../src/data/thien-kiep';
 import { GEAR } from '../../../src/data/trang-bi';
-import { MIGRATORS } from '../../../src/save/migrate';
+import { MIGRATORS, migrateSave } from '../../../src/save/migrate';
 import { checkName, nameKey } from '../../../src/save/name';
-import { validateQuen } from '../../../src/save/quen';
+import { createNewSave } from '../../../src/save/schema';
 import type { Foe } from '../../../src/types';
 import { open, release, run } from '../san';
 
@@ -63,42 +62,36 @@ function guc(): void {
   hurtHero(1e6);
 }
 
-describe('quen đòn', () => {
-  it('gục trước chúa trùm thì lần tới nó yếu đi, tối đa bảy lần, hạ được thì đủ sức lại', () => {
+describe('thua là thua (T54)', () => {
+  it('gục trước chúa trùm bao nhiêu lần thì nó vẫn nguyên sinh lực và công', () => {
     const goc = canh('boss');
-    const [mau, cong] = [goc.max, goc.at];
-    for (let i = 1; i <= QUEN.toi + 2; i++) {
+    const [mau, cong, thu] = [goc.max, goc.at, goc.df];
+    for (let i = 1; i <= 12; i++) {
       canh('boss');
       guc();
-      const muc = Math.min(i, QUEN.toi);
-      expect(prog.quen.boss).toBe(muc);
-      expect(lanGuc()!.quen).toBeCloseTo(muc * QUEN.moi, 6);
+      expect(lanGuc()!.ten).toBeTruthy();
       const e = canh('boss');
-      expect(e.max).toBe(Math.round(mau * (1 - muc * QUEN.moi)));
-      expect(e.hp).toBe(e.max);
-      expect(e.at).toBe(Math.round(cong * (1 - muc * QUEN.moi)));
+      expect([e.max, e.hp, e.at, e.df], `sau ${i} lần gục`).toEqual([mau, mau, cong, thu]);
     }
-    killFoe(canh('boss'));
-    expect(prog.quen).toEqual({});
-    expect(canh('boss').max).toBe(mau);
   });
 
-  it('yếu đi có mức: trùm luôn còn ít nhất ba phần mười sức', () => {
-    expect(QUEN.moi * QUEN.toi).toBeLessThanOrEqual(0.7 + 1e-9);
+  it('chúa trùm thật ngoài đài cũng vậy, và gục xong thì sổ tiến độ không ghi gì về nó', () => {
+    enterZone('bt_nhai', null, 'thử');
+    const truoc = game.foes.find((f) => f.loai == 'bach_ho')!;
+    const [mau, cong] = [truoc.max, truoc.at];
+    for (let i = 0; i < 5; i++) {
+      canh('boss', 'bach_ho');
+      guc();
+    }
+    enterZone('bt_nhai', null, 'thử');
+    const sau = game.foes.find((f) => f.loai == 'bach_ho')!;
+    expect([sau.max, sau.at]).toEqual([mau, cong]);
+    expect(Object.keys(prog)).not.toContain('quen');
   });
 
-  it('quái thường và bóng trong tháp không tính, mỗi chúa trùm một sổ', () => {
-    const loai = Object.keys(QUAI).find((id) => QUAI[id].base == 'boss')!;
-    expect(quenKey(canh('da'))).toBeNull();
-    expect(quenKey({ k: 'boss', loai, bong: 1 } as unknown as Foe)).toBeNull();
-    themQuen(loai);
-    expect(quenPhan(loai)).toBeCloseTo(QUEN.moi, 6);
-    expect(quenPhan('boss')).toBe(0);
-    xoaQuen(quenKey({ k: 'boss', loai: undefined } as Foe));
-    expect(prog.quen[loai]).toBe(1);
-    canh('da');
-    guc();
-    expect(prog.quen).toEqual({ [loai]: 1 });
+  it('không lời nào hứa kẻ địch yếu đi', () => {
+    for (const c of [...GUC_MO, ...GUC_MO_LAI, ...MEO_CHUNG, ...MEO_KIEP])
+      expect(c, c).not.toMatch(/quen đòn|quen sét|yếu đi|nhẹ đi/i);
   });
 });
 
@@ -135,11 +128,10 @@ describe('đồ hơn món đang mặc', () => {
   });
 });
 
-describe('quen sét', () => {
+describe('Thiên Kiếp cũng không nương tay (T54), chỉ thân dày giáp cứng mới đỡ (T55)', () => {
   /** Lên đài, sét đang giáng */
-  const lenDai = () => {
-    setProgress({ ...defaultProgress(), stage: 4, quen: prog.quen });
-    prog.exp = expNeed();
+  const lenDai = (exp = expNeed()) => {
+    Object.assign(prog, { realm: 1, stage: 4, exp });
     prog.nv.done = [1, 2, 3, 4, 5, 6].map((i) => mainId(i, 'tuyet'));
     enterZone('vk_tuyet', 'ra');
     run(0.5);
@@ -152,33 +144,32 @@ describe('quen sét', () => {
     smiteHero(kiepHit());
   };
 
-  it('bị sét đánh bật thì lần sau mỗi tia nhẹ đi, có trần, và lời Hệ Thống nói chuyện sét', () => {
-    lenDai();
-    expect(kiepHit()).toBe(KIEP_HIT);
-    for (let i = 1; i <= QUEN.toi + 1; i++) {
-      lenDai();
+  it('bị sét đánh bật bao nhiêu lần thì mỗi tia vẫn nặng như cũ, lời khuyên xoay vòng mẹo né', () => {
+    lenDai(expNeed(1, 4));
+    const goc = kiepHit();
+    for (let i = 1; i <= 8; i++) {
+      lenDai(expNeed(1, 4));
       setDanh();
-      const nhe = Math.min(KIEP_QUEN[1], i * KIEP_QUEN[0]);
-      expect(prog.quen).toEqual({ [QUEN_KIEP]: Math.min(i, QUEN.toi) });
-      expect(kiepHit()).toBeCloseTo(KIEP_HIT * (1 - nhe), 6);
+      expect(kiepHit(), `sau ${i} lần`).toBe(goc);
       expect(lanGuc()!.ten).toBe('Thiên Kiếp');
-      expect(lanGuc()!.quen).toBeCloseTo(nhe, 6);
       expect(doc()[0]).toBe(MEO_KIEP[(i - 1) % MEO_KIEP.length]);
       run(2);
     }
   });
 
-  it('qua kiếp rồi thì hết quen, kiếp sau lại đủ sức; ngưng tụ trượt thì không tính', () => {
-    prog.quen = { [QUEN_KIEP]: 3, boss: 1 };
-    lenDai();
-    const r = game.kiep!;
-    for (let i = 0; i < 60 * 80 && r.phase != 'qua'; i++) {
-      game.p.hp = game.p.max;
-      run(1 / 60);
+  it('mặc giáp tốt thì mỗi tia mất phần sinh lực ít hơn, nhưng không bao giờ nhẹ quá trần', () => {
+    Object.assign(prog, { realm: 1, stage: 4 });
+    refreshHeroStats(true);
+    const tran = kiepHit();
+    for (const o of ['mu', 'ao', 'dai', 'giay'] as const) {
+      const b = Object.keys(GEAR).find((id) => GEAR[id].k == o && GEAR[id].cap == 0)!;
+      prog.gear.eq[o] = { b, g: 2, r: 5, af: [] };
     }
-    expect(r.phase).toBe('qua');
-    expect(prog.quen).toEqual({ boss: 1 });
-    expect(kiepHit()).toBe(KIEP_HIT);
+    refreshHeroStats(true);
+    expect(kiepHit()).toBeLessThan(tran * 0.9);
+    game.p.max *= 100;
+    game.p.df *= 100;
+    expect(kiepHit()).toBeCloseTo(KIEP_HIT * KIEP_NHE_TOI, 6);
   });
 });
 
@@ -223,7 +214,7 @@ describe('lời khuyên sau khi gục', () => {
   it('không ai ở gần thì không đổ oan cho ai', () => {
     raBai();
     guc();
-    expect(lanGuc()).toMatchObject({ ten: null, quen: 0 });
+    expect(lanGuc()).toMatchObject({ ten: null });
   });
 
   it('có đồ hơn trong túi thì nói trước tiên, kèm nút mặc', () => {
@@ -280,7 +271,7 @@ describe('lời khuyên sau khi gục', () => {
       }
       run(1 / 60);
     }
-    expect(lanGuc()?.quen).toBeCloseTo(QUEN.moi, 6);
+    expect(lanGuc()?.ten).toBe('Hàn Uyên Bạch Hổ');
     expect(doc().join(' | ')).toContain('Vòng đỏ');
   });
 
@@ -374,27 +365,18 @@ describe('tên gợi ý', () => {
 });
 
 describe('bản lưu 16', () => {
-  it('bản 15 lên 16 có sổ quen đòn trống, phần khác giữ nguyên', () => {
+  it('bản 15 lên 16 giữ nguyên mọi phần', () => {
     const cu = { version: 15, name: 'Tô Khê', progress: { coin: 7 } };
-    expect(MIGRATORS[15](cu)).toEqual({ version: 16, name: 'Tô Khê', progress: { coin: 7, quen: {} } });
+    expect(MIGRATORS[15](cu)).toEqual({ version: 16, name: 'Tô Khê', progress: { coin: 7 } });
   });
 
-  it('loài lạ thì bỏ, quá trần thì hạ về trần, số sai thì báo lỗi', () => {
-    const loai = Object.keys(QUAI)[0];
-    expect(validateQuen(undefined)).toEqual({ ok: true, value: {} });
-    expect(validateQuen({ boss: 99, [loai]: 2, [QUEN_KIEP]: 3, la_hoac: 3, toString: 1 })).toEqual({
-      ok: true,
-      value: { boss: QUEN.toi, [loai]: 2, [QUEN_KIEP]: 3 },
-    });
-    for (const xau of [5, null, { boss: -1 }, { boss: 1.5 }, { boss: '2' }]) {
-      expect(validateQuen(xau).ok, JSON.stringify(xau)).toBe(false);
-    }
-  });
-
-  it('chép tiến độ thì sổ quen đòn không dính nhau', () => {
-    prog.quen = { boss: 2 };
-    const b = cloneProgress(prog);
-    b.quen.boss = 5;
-    expect(prog.quen.boss).toBe(2);
+  it('bản lưu cũ còn sổ quen đòn thì vẫn mở được, sổ đó bị bỏ qua', () => {
+    const luu = JSON.parse(JSON.stringify(createNewSave(1000)));
+    luu.progress.quen = { boss: 5, thien_kiep: 3 };
+    luu.progress.coin = 77;
+    const r = migrateSave(luu);
+    if (r.status != 'ok') throw new Error(JSON.stringify(r).slice(0, 200));
+    expect(r.save.progress.coin).toBe(77);
+    expect(Object.keys(r.save.progress)).not.toContain('quen');
   });
 });

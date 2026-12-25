@@ -89,7 +89,7 @@ export function stepBeast(e: Foe, dt: number): void {
   if (e.st !== 'go') {
     if (e.t <= 0) {
       e.st = 'go';
-      e.t = [1, 0.85, 0.7][phase - 1];
+      e.t = [1, 0.85, 0.7][phase - 1] * (e.nhip ?? 1);
     }
   } else if (e.invulnT <= 0) {
     if (d > 74) {

@@ -175,7 +175,7 @@ test('việc ở đại lục khác: G dẫn tới Truyền Tống Trận, mở 
 
 test('bị Thiên Kiếp đánh bật: Hệ Thống bày cách né sét, lần sau bảng ngưng tụ ghi sét nhẹ đi', async ({ page }, info) => {
   const s = hero([]) as any;
-  Object.assign(s.progress, { stage: 4, quen: {} });
+  Object.assign(s.progress, { stage: 4 });
   s.progress.nv = { active: {}, done: ['bt1', 'bt2', 'bt3', 'bt4', 'bt5', 'bt6'], theo: [], diem: 0 };
   s.world = { zone: 'bt_thon', x: 640, y: 560 };
   const errors = await openWorld(page, s);

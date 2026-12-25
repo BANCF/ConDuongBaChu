@@ -167,6 +167,8 @@ export interface Hero extends Point {
   hp: number;
   max: number;
   mp: number;
+  /** linh lực tối đa, theo cảnh giới (T55) */
+  mpMax: number;
   shieldHp: number;
   shieldT: number;
   atk: number;
@@ -283,6 +285,13 @@ export interface Foe extends Point {
   /** cảnh giới và kỳ của quái, tính tu vi và rơi đồ (docs/11) */
   realm?: number;
   stage?: number;
+  /** uy áp đang nhân sẵn trong `at` (T55); đã báo cho người chơi là bị áp chế chưa */
+  ap?: number;
+  apBao?: boolean;
+  /** giờ nghỉ giữa hai đòn, 1 là như bảng gốc */
+  nhip?: number;
+  /** tới giờ này thì đòn nhẹ mới làm nó khựng lại được */
+  liT?: number;
   /** quái của bí cảnh (T28): không rơi lẻ, Thủ Vệ có giờ đập sàn và giờ đứng yên */
   secret?: boolean;
   slamT?: number;

@@ -1,5 +1,5 @@
 // Gục rồi thì Hệ Thống nói vì sao và làm gì tiếp (T44, docs/49): đọc tình trạng lúc gục, chọn hai mẹo đúng chỗ nhất.
-import { GUC_MO, GUC_MO_LAI, GUC_MO_TRONG, GUC_THE, MEO_CHUNG, MEO_KIEP, QUEN_KIEP } from '../data/loi-khuyen';
+import { GUC_MO, GUC_MO_LAI, GUC_MO_TRONG, GUC_THE, MEO_CHUNG, MEO_KIEP } from '../data/loi-khuyen';
 import type { Foe } from '../types';
 import { chuaDung, chuaVan } from './chi-dan';
 import { betterGear } from './do-hon';
@@ -8,12 +8,10 @@ import { foeDisplayName } from './foes';
 import { killInfoOf } from './loot';
 import { dist } from './math';
 import { kyDiff, prog } from './progress';
-import { quenKey, quenPhan, themQuen } from './quen-don';
 import { canEnhance } from './ren';
 import { huntZone } from './san-o';
 import { game } from './state';
 import { thapRun } from './thap';
-import { quenSet } from './thien-kiep';
 import { gearDef, gearLabel } from './trang-bi';
 import { keyLabel } from './tuy-chon';
 import { keeperOf } from './vai-tro';
@@ -34,8 +32,6 @@ export interface LanGuc {
   ten: string | null;
   mo: string;
   meo: Meo[];
-  /** chúa trùm sẽ yếu đi bấy nhiêu phần ở lần tới */
-  quen: number;
 }
 
 /** Trúng đòn gần đây: có đang đứng trong vòng đỏ không */
@@ -143,10 +139,10 @@ on('guc', () => {
     return;
   }
   if (game.kiep) {
-    // phần quen sét do core/thien-kiep.ts ghi, lúc này đã ghi xong
-    const lan = (dem.get(QUEN_KIEP) ?? 0) + 1;
-    dem.set(QUEN_KIEP, lan);
-    guc = { ten: 'Thiên Kiếp', mo: moDau('Thiên Kiếp', lan), meo: meoKiep(), quen: quenSet() };
+    const ten = 'Thiên Kiếp';
+    const lan = (dem.get(ten) ?? 0) + 1;
+    dem.set(ten, lan);
+    guc = { ten, mo: moDau(ten, lan), meo: meoKiep() };
     trung = [];
     emit('nhanh');
     return;
@@ -154,19 +150,14 @@ on('guc', () => {
   const e = keHa();
   const tang = thapRun()?.tang;
   const ten = tang ? `tầng ${tang}` : e ? foeDisplayName(e) : null;
-  const k = e && quenKey(e);
   const lan = ten ? (dem.get(ten) ?? 0) + 1 : 1;
   if (ten) {
     dem.set(ten, lan);
-  }
-  if (k) {
-    themQuen(k);
   }
   guc = {
     ten,
     mo: ten ? moDau(ten, lan) : GUC_MO_TRONG,
     meo: chonMeo(e),
-    quen: quenPhan(k),
   };
   vuaNoi = new Set(guc.meo.map((m) => m.id));
   trung = [];

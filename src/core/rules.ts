@@ -2,8 +2,9 @@
 import type { HeldId, PathId, WeaponId } from '../types';
 import { build, game } from './state';
 import { ORIGINS, PATH_SHARE } from '../data/builds';
+import { THAN_TRAN } from '../data/canh-gioi';
 import { COOLDOWN_CAP, MACH_STEP } from '../data/tu-vi';
-import { prog, realmFactor } from './progress';
+import { linhLucMax, prog, realmFactor } from './progress';
 import { artBonus } from './cong-phap';
 import { gearBonus } from './trang-bi';
 import { danBonus } from './dan-duoc';
@@ -47,7 +48,7 @@ export function heroStats(goc = false) {
   }
   return {
     max:
-      200 *
+      THAN_TRAN.max *
       rf *
       (1 -
         0.1 * h('linh') +
@@ -56,8 +57,10 @@ export function heroStats(goc = false) {
         (o == 'ma' ? -0.08 : o == 'yeu' ? 0.02 : 0) +
         MACH_STEP.the.max * m.the +
         a.max),
-    atk: 20 * rf * (1 + 0.18 * h('linh') - 0.04 * h('the') + (o == 'ma' ? 0.1 : 0) + MACH_STEP.linh.atk * m.linh + a.atk),
-    df: 10 * rf * (1 + 0.35 * h('the') + MACH_STEP.the.df * m.the + a.df),
+    mpMax: linhLucMax(prog.realm, prog.stage),
+    atk:
+      THAN_TRAN.atk * rf * (1 + 0.18 * h('linh') - 0.04 * h('the') + (o == 'ma' ? 0.1 : 0) + MACH_STEP.linh.atk * m.linh + a.atk),
+    df: THAN_TRAN.df * rf * (1 + 0.35 * h('the') + MACH_STEP.the.df * m.the + a.df),
     crit: 0.1 + 0.15 * h('hon') + MACH_STEP.hon.crit * m.hon + a.crit,
     cooldownCut: Math.min(COOLDOWN_CAP, 0.2 * h('hon') + MACH_STEP.hon.cooldownCut * m.hon + a.cd),
     pen: 0.3 * h('hon') + MACH_STEP.hon.pen * m.hon + a.pen,
@@ -73,7 +76,7 @@ export function heroStats(goc = false) {
   };
 }
 
-/** Lên kỳ hoặc luyện thêm tầng: đặt lại chỉ số, giữ tỉ lệ sinh lực đang có */
+/** Lên kỳ hoặc luyện thêm tầng: đặt lại chỉ số, giữ tỉ lệ sinh lực đang có. `full` thì đầy cả sinh lực lẫn linh lực */
 export function refreshHeroStats(full = false) {
   if (!game) {
     return;
@@ -82,6 +85,7 @@ export function refreshHeroStats(full = false) {
   const ratio = p.max > 0 ? p.hp / p.max : 1;
   Object.assign(p, heroStats());
   p.hp = full ? p.max : Math.max(1, ratio * p.max);
+  p.mp = full ? p.mpMax : Math.min(p.mp, p.mpMax);
 }
 
 /** Vũ kỹ ai cầm vũ khí gì cũng dùng được có mã 'chung_…' (T33) */

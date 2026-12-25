@@ -17,12 +17,14 @@ import { onFoeKilled } from './loot';
 import { noteDodge, noteFeat, noteHurt } from './nhiem-vu';
 import { onCrit, onHurtPassive, passiveDmg } from './noi-tai';
 import { chiuHuyen } from './noi-tai-huyen';
+import { uyAp } from './progress';
 import { inSafeZone, notifyFoeDied, promoteChaserOnHit, respawnAtVillage } from './packs';
 import { heldWeapon } from './rules';
 import { masteryHitMul, skillDmgMul } from './vu-ky';
-import { build, game } from './state';
+import { build, game, napLinh } from './state';
 import { currentRegion, world } from './world';
 import { beastCrit, dodgeCd, formMul, phanDon } from './yeu-than';
+import { LI_DON } from '../data/canh-gioi';
 import { ELEMENTS, REACTIONS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { WEAK_BONUS } from '../data/bi-canh-moi';
@@ -107,7 +109,7 @@ export function killFoe(e: Foe) {
   const c = b ? ELEMENTS[R.el].c : '#ffd9a0';
   if (e.bong) {
     shadowGone(e, L);
-    game.p.mp = Math.min(100, game.p.mp + 6);
+    napLinh(6);
     playSound('break_pot', 0.7, 0.3);
     return;
   }
@@ -127,12 +129,32 @@ export function killFoe(e: Foe) {
   });
   burstFx(x, y - BODY_Y, b ? 46 : 18, b ? R.el : 'kim');
   addSparks(x, y - BODY_Y, c, b ? 70 : 14, b ? 230 : 120);
-  game.p.mp = Math.min(100, game.p.mp + 6);
+  napLinh(6);
   playSound(b ? 'boss_roar' : 'break_pot', b ? 0.8 : 1.2, b ? 0.7 : 0.35);
   if (b) {
     shakeScreen(12);
     game.stop = 0.2;
   }
+}
+
+/** Lì đòn (T55): đang vung tay thì đòn nhẹ không ngắt được, và không bị đòn nhẹ làm khựng liên miên. Chiêu nặng vẫn ngắt */
+function liDon(e: Foe, stun: number): boolean {
+  if (game.mode != 'world' || e.k == 'boss' || e.k == 'coc' || stun >= LI_DON.ngat) {
+    return false;
+  }
+  if (e.st != 'go' || (e.liT ?? 0) > game.t) {
+    return true;
+  }
+  e.liT = game.t + stun + LI_DON.nghi;
+  return false;
+}
+
+/** Phần lực hất quái còn chịu (T55): đang vung tay thì trụ vững, kẻ hơn bậc thì khó xô */
+function lucHat(e: Foe, stun: number): number {
+  if (game.mode != 'world') {
+    return 1;
+  }
+  return (e.st != 'go' && stun < LI_DON.ngat ? LI_DON.hat : 1) * Math.min(1, uyAp(e)[0]);
 }
 
 /** Đòn trúng: công thức sát thương, chí mạng, trạng thái, phản ứng */
@@ -169,6 +191,15 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
     d *= 1 + p.elMul[el]!;
   }
   d *= passiveDmg(e);
+  // cảnh giới ép nhau: kẻ hơn bậc thì đòn mình như gãi ngứa (T55)
+  if (e.k != 'coc') {
+    const ap = uyAp(e)[0];
+    d *= ap;
+    if (ap < 0.7 && !e.apBao) {
+      e.apBao = true;
+      floatText(e.x, e.y - headHeight(e) - 22, 'Cảnh giới áp chế', '#ff9a4a', 1.4);
+    }
+  }
   if (heldWeapon() == 'quyen') {
     d *= 1 + 0.03 * sealCount('quyen');
   }
@@ -226,11 +257,12 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
     p.hp = Math.min(p.max, p.hp + d * ls);
   }
   const heavy = e.k == 'boss' || e.k == 'coc';
-  if (o.knockback && !heavy && o.a !== undefined) {
-    e.vx += Math.cos(o.a) * o.knockback;
-    e.vy += Math.sin(o.a) * o.knockback;
+  const hat = heavy ? 0 : lucHat(e, o.stun ?? 0);
+  if (o.knockback && o.a !== undefined) {
+    e.vx += Math.cos(o.a) * o.knockback * hat;
+    e.vy += Math.sin(o.a) * o.knockback * hat;
   }
-  if (o.stun) {
+  if (o.stun && !liDon(e, o.stun)) {
     e.stun = Math.max(e.stun, o.stun * (e.k == 'boss' ? 0.35 : 1));
   }
   if (cr) {
@@ -251,18 +283,18 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   if (el == 'bang') {
     e.slow = Math.max(e.slow, 1.8);
   }
-  if (el == 'phong' && !heavy && o.a !== undefined) {
-    e.vx += Math.cos(o.a) * 60;
-    e.vy += Math.sin(o.a) * 60;
+  if (el == 'phong' && o.a !== undefined) {
+    e.vx += Math.cos(o.a) * 60 * hat;
+    e.vy += Math.sin(o.a) * 60 * hat;
   }
   if (el == 'moc') {
-    p.hp = Math.min(p.max, p.hp + 1.2);
+    p.hp = Math.min(p.max, p.hp + p.max * 0.006);
   }
   if (el == 'thuy') {
-    p.mp = Math.min(100, p.mp + 1);
+    napLinh(1);
   }
   if (el == 'tho') {
-    p.shieldHp = Math.min(p.shieldHp + 1.2, p.max * 0.6);
+    p.shieldHp = Math.min(p.shieldHp + p.max * 0.006, p.max * 0.6);
     p.shieldT = Math.max(p.shieldT, 3);
   }
   if (e.mark && e.mark.el != el && e.reactT <= 0) {

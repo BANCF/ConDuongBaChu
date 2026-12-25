@@ -427,7 +427,7 @@ export function stepLordOfZone(e: Foe, dt: number) {
   if (e.st == 'win') {
     if (e.t <= 0) {
       e.st = 'go';
-      e.t = k.every * (rage(e) ? 0.75 : 1);
+      e.t = k.every * (rage(e) ? 0.75 : 1) * (e.nhip ?? 1);
     }
   } else {
     if (d > 62) {

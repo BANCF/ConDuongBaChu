@@ -18,10 +18,10 @@ export interface KetQua {
   gay: number;
 }
 
-/** ky: kỳ của người chơi; quen: số lần đã gục trước nó; y: để ý được mấy phần vùng đỏ (1 là thấy hết); cho: lối biết chờ */
+/** ky: kỳ của người chơi; sam: sắm sửa trước trận (đồ, đan), gọi lúc sổ nhân vật vừa mở; y: để ý được mấy phần vùng đỏ (1 là thấy hết); cho: lối biết chờ */
 export interface LoiDanh {
   ky?: number;
-  quen?: number;
+  sam?: () => void;
   y?: number;
   cho?: boolean;
 }

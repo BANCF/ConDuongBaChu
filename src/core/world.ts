@@ -494,8 +494,22 @@ function buildZoneMap(zone: Zone) {
       r: rr,
       ...o,
     });
-  const far = (X: number, Y: number, d: number) =>
-    world.props.every((p) => Math.hypot(toPxX(p.x) - X, (toPxY(p.y) - Y) * 1.3) > d);
+  // so bình phương và tính sẵn khoảng chừa một lần: sinh cây thử hàng nghìn chỗ, chậm là lúc qua cổng bị khựng
+  const far = (X: number, Y: number, d: number) => {
+    for (const p of world.props) {
+      const dx = toPxX(p.x) - X;
+      const dy = (toPxY(p.y) - Y) * 1.3;
+      if (dx * dx + dy * dy <= d * d) {
+        return false;
+      }
+    }
+    return true;
+  };
+  const chua = zone.props.map((pr) => {
+    const base = baseSprite(pr.f);
+    const k = HOUSE_SPRITES.has(base) ? 86 : STALL_SPRITES.has(base) ? 56 : Math.max(40, pr.r + 34);
+    return [pr.x, pr.y, k * k];
+  });
   const wet = (X: number, Y: number) => isW(X, Y) || isW(X - 20, Y) || isW(X + 20, Y) || isW(X, Y - 12) || isW(X, Y + 10);
   const blocked = (lx: number, ly: number): boolean => {
     // chừa đường chính đông-tây và bắc-nam của khu
@@ -562,10 +576,10 @@ function buildZoneMap(zone: Zone) {
         }
       }
     }
-    for (const pr of zone.props) {
-      const base = baseSprite(pr.f);
-      const clearance = HOUSE_SPRITES.has(base) ? 86 : STALL_SPRITES.has(base) ? 56 : Math.max(40, pr.r + 34);
-      if (Math.hypot(lx - pr.x, ly - pr.y) < clearance) {
+    for (const c of chua) {
+      const dx = lx - c[0];
+      const dy = ly - c[1];
+      if (dx * dx + dy * dy < c[2]) {
         return true;
       }
     }

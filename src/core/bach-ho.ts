@@ -7,7 +7,8 @@ import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
 import { TAU, angleTo, clamp, dist, rand } from './math';
 import { game } from './state';
 import { collide, mapObstacles, walkTo, world } from './world';
-import { FOES } from '../data/foes';
+import { SOI_TRIEU } from '../data/canh-gioi';
+import { spawnFoe } from './foes';
 import {
   capBossRawAt,
   drawCircleDanger,
@@ -170,7 +171,6 @@ function triggerPhaseShift(e: Foe, nextPhase: number): void {
 function summonTwoWolves(e: Foe): void {
   e.summonedWolves = true;
   const p = game.p;
-  const f = FOES.da;
   const baseA = angleTo(e, p);
   for (const side of [-1, 1]) {
     let sx = BACH_HO_ARENA_CX + Math.cos(baseA + side * 1.45) * 140;
@@ -181,33 +181,14 @@ function summonTwoWolves(e: Foe): void {
     }
     sx = clamp(sx, BACH_HO_ARENA_CX - 180, BACH_HO_ARENA_CX + 180);
     sy = clamp(sy, BACH_HO_ARENA_CY - 160, BACH_HO_ARENA_CY + 160);
-    const hp = Math.round(f.hp * 0.85);
-    game.foes.push({
-      k: 'da',
-      x: sx,
-      y: sy,
-      vx: 0,
-      vy: 0,
-      hp,
-      max: hp,
-      at: Math.round(f.at * 0.85),
-      df: f.df,
-      r: f.r,
-      sp: f.sp,
+    // sói theo cảnh giới của trùm, nhỏ con hơn sói đầu đàn ngoài bãi (T55)
+    const w = spawnFoe('da', sx, sy, undefined, [e.realm ?? 1, e.stage ?? 1]);
+    w.max = w.hp = Math.round(w.max * SOI_TRIEU.hp);
+    w.at *= SOI_TRIEU.at;
+    Object.assign(w, {
       t: 1.2,
-      st: 'go',
-      flash: 0,
-      mark: null,
-      burn: 0,
-      slow: 0,
-      stun: 0,
-      frozen: 0,
-      sunder: 0,
-      strikeT: 0,
-      ph: rand(9),
       born: 0.8,
       bornDur: 0.8,
-      reactT: 0,
       home: { x: BACH_HO_ARENA_CX, y: BACH_HO_ARENA_CY },
       packR: 220,
       aggro: true,
@@ -281,7 +262,7 @@ function castClawSweep(e: Foe, gen: number): void {
       addSparks(e.x + Math.cos(ang) * 44, e.y + Math.sin(ang) * 38, '#b2eef6', 16, 150);
       shakeScreen(6);
       playSound('slash', 0.7, 0.55);
-      if (isPointInDangerZone(p, dz)) hurtHero(capBossRawAt(e.at * 1.0));
+      if (isPointInDangerZone(p, dz)) hurtHero(capBossRawAt(e.at * 1.0, e.ap));
     },
   });
 }
@@ -336,7 +317,7 @@ function castIceRingGap(e: Foe, gen: number): void {
       addSparks(cx, cy, '#b2eef6', 24, 170, { up: 70, g: 240 });
       shakeScreen(8);
       playSound('freeze', 0.85, 0.6);
-      if (isPointInDangerZone(p, dz)) hurtHero(capBossRawAt(e.at * 1.05));
+      if (isPointInDangerZone(p, dz)) hurtHero(capBossRawAt(e.at * 1.05, e.ap));
     },
   });
 }
@@ -362,7 +343,7 @@ function castCircleStrike(e: Foe, gen: number, x: number, y: number, rad: number
       addSparks(x, y, '#b2eef6', 20, 165, { up: 65, g: 260 });
       shakeScreen(7);
       playSound('explosion', 0.84, 0.48);
-      if (isPointInDangerZone(p, dz)) hurtHero(capBossRawAt(e.at * atMul));
+      if (isPointInDangerZone(p, dz)) hurtHero(capBossRawAt(e.at * atMul, e.ap));
     },
   });
 }
@@ -423,7 +404,7 @@ function castBulletVolley(e: Foe, gen: number, phase: number): void {
       const n = phase === 1 ? 14 : phase === 2 ? 18 : 20;
       const waves = phase >= 2 ? 2 : 1;
       const spd = phase === 3 ? 108 : 96;
-      const dmg = capBossRawAt(e.at * 0.68);
+      const dmg = capBossRawAt(e.at * 0.68, e.ap);
       e.strikeT = 0.5;
       for (let j = 0; j < waves; j++) {
         later(j * 0.42, () => {
@@ -502,7 +483,7 @@ export function stepBachHo(e: Foe, dt: number): void {
   e.ph += dt * s;
   const go = (q: number, v: number) => walkTo(e, e.x + Math.cos(q) * v * s * dt, e.y + Math.sin(q) * v * s * dt);
   const phase = e.phase;
-  const restT = phase === 1 ? 1.0 : phase === 2 ? 0.85 : 0.7;
+  const restT = (phase === 1 ? 1.0 : phase === 2 ? 0.85 : 0.7) * (e.nhip ?? 1);
   const gen = e.fightGen ?? 0;
 
   if (e.st === 'go') {
@@ -562,7 +543,7 @@ export function stepBachHo(e: Foe, dt: number): void {
     }
     if (!e.hit && d < BACH_HO_CHARGE_HALF_W) {
       e.hit = 1;
-      hurtHero(capBossRawAt(e.at * 1.1));
+      hurtHero(capBossRawAt(e.at * 1.1, e.ap));
     }
     if (e.t <= 0) {
       e.chargeLeft = Math.max(0, (e.chargeLeft ?? 1) - 1);

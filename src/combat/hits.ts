@@ -6,7 +6,7 @@ import { shakeScreen } from '../core/effects';
 import { reducedMotion } from '../core/env';
 import { TAU, angleDiff, angleTo, dist } from '../core/math';
 import { heldWeapon } from '../core/rules';
-import { game } from '../core/state';
+import { game, napLinh } from '../core/state';
 
 export function foxStrike(dir: number, rg: number, arc: number, co: number, el: ElementId, o: HitOptions = {}) {
   const p = game.p;
@@ -93,7 +93,7 @@ export function onHitFeel(h: Foe[], o: HitOptions) {
   if (!h.length) {
     return;
   }
-  p.mp = Math.min(100, p.mp + 1.2);
+  napLinh(1.2);
   if (o.stop) {
     game.stop = Math.max(game.stop, reducedMotion ? 0 : o.stop + (o.loi ? 0.03 : 0));
   }

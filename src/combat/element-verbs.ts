@@ -9,7 +9,7 @@ import { addShield, healHero, hitArea, hitFoe, takeStacks } from '../core/damage
 import { addFx, addShot, addSparks, floatText, later, shakeScreen } from '../core/effects';
 import { headHeight, nearestFoe } from '../core/foes';
 import { TAU, angleTo, clamp, dist, rand } from '../core/math';
-import { game } from '../core/state';
+import { game, napLinh } from '../core/state';
 import { ELEMENTS } from '../data/elements';
 import { DEPTH_TOP, drawSprite, gfx, toPxY } from '../render/view';
 
@@ -605,7 +605,7 @@ export function elementVerb(el: ElementId, q: VerbShape, h: Foe[]) {
       });
     }
   } else if (el == 'thuy') {
-    p.mp = Math.min(100, p.mp + 3 + live.length);
+    napLinh(3 + live.length);
     if (q.t == 'line') {
       later(0.12, () => whirlpool(ends.x, ends.y, 30 * (q.sm ? 0.75 : 1), 1.2 * (q.sm ? 0.7 : 1), 0.13 * m));
     } else if (q.t == 'ring') {

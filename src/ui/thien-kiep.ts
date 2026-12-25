@@ -4,7 +4,6 @@ import { $ } from '../core/env';
 import { on } from '../core/events';
 import { enterZone } from '../core/packs';
 import { expNeed, prog } from '../core/progress';
-import { quenCua } from '../core/quen-don';
 import { build, game, running, setRunning } from '../core/state';
 import {
   atKiep,
@@ -17,11 +16,9 @@ import {
   kiepWaveSec,
   kiepWaves,
   nextRealmName,
-  quenSet,
 } from '../core/thien-kiep';
 import { homeName } from '../core/vai-tro';
 import { world } from '../core/world';
-import { QUEN_KIEP } from '../data/loi-khuyen';
 import { KIEP_FAIL_BONUS, KIEP_RATE_MAX } from '../data/thien-kiep';
 import type { HeroStatLine, KiepRun } from '../types';
 import { installBookArt } from './sach-ve';
@@ -87,16 +84,13 @@ export function openCondense() {
   if (build.root.includes('loi')) {
     notes.push('Linh căn Lôi quen với sét: mỗi tia đánh nhẹ hơn một phần năm.');
   }
-  const quen = quenSet();
-  if (quen) {
-    notes.push(`Thân thể đã quen sét sau ${quenCua(QUEN_KIEP)} lần bị đánh bật: mỗi tia nhẹ đi ${pct(quen)}.`);
-  }
   show(
     `Đột phá ${nextRealmName()}`,
     `${here()} lên ${here(prog.realm + 1, 1)}`,
     `${seal(kiepRate(), bonus ? `có thêm ${pct(bonus)} nhờ ${prog.failStreak} lần trước` : 'tỷ lệ ngưng tụ')}<div>${rows([
       ['Ngưng tụ thành', `Thiên Kiếp giáng ${n} đợt sét, chừng ${sec >= 90 ? `${Math.round(sec / 60)} phút` : `${sec} giây`}`],
       ['Trúng một tia', `Mất ${pct(kiepHit())} sinh lực. Vòng đỏ dưới đất báo trước, bước ra là tránh được`],
+      ['Muốn chịu được', 'Sinh lực dày, thủ cao thì mỗi tia nhẹ đi. Mang đủ bình và Hồi Xuân Đan'],
       ['Trượt hoặc gục', `Mất ${vn(kiepLoss())} tu vi, lần sau tỷ lệ ${pct(next)}. Đồ và linh thạch giữ nguyên`],
     ])}${notes.map((t) => `<p class="k-nhac">${t}</p>`).join('')}</div>`,
     [
@@ -131,6 +125,7 @@ function showFail(r: KiepRun) {
 
 const STATS: [keyof HeroStatLine, string][] = [
   ['max', 'Sinh lực'],
+  ['mpMax', 'Linh lực'],
   ['atk', 'Công'],
   ['df', 'Thủ'],
 ];

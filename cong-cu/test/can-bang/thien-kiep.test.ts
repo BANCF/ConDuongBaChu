@@ -1,5 +1,5 @@
 // Đo Thiên Kiếp đầu tiên (T03, docs/12): đứng yên thì gần như chết chắc, biết bước ra khỏi vòng đỏ thì gần như luôn qua.
-// Bot chỉ thấy vòng đỏ sau 0,25 giây như mắt người, chỉ đi bộ, không lướt, không uống bình.
+// Bot chỉ thấy vòng đỏ sau 0,25 giây như mắt người, chỉ đi bộ, không lướt; chỉ ca "chuẩn bị" mới uống bình.
 import { readFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { WATER_MASK } from '../../../src/assets';
@@ -10,7 +10,9 @@ import { defaultProgress, expNeed, prog, setProgress } from '../../../src/core/p
 import { game } from '../../../src/core/state';
 import { kiepWaveSec, kiepWaves, startKiep } from '../../../src/core/thien-kiep';
 import { isPointInDangerZone } from '../../../src/core/vung-do';
-import { QUEN_KIEP } from '../../../src/data/loi-khuyen';
+import { drinkPotion } from '../../../src/core/hero-actions';
+import { spareHeal } from '../../../src/core/dan-duoc';
+import { TEN_MUC, samDo, type MucDo } from '../bo-do';
 import { KIEP_DAI, KIEP_INTRO } from '../../../src/data/thien-kiep';
 import type { ElementId, OriginId, Point } from '../../../src/types';
 import { ROOT, open, release, run } from '../san';
@@ -73,8 +75,9 @@ function vong() {
   if (y) keys[y > 0 ? 'KeyS' : 'KeyW'] = 1;
 }
 
-function tryOnce(seed: number, move: boolean | 'vong', org: OriginId, root: ElementId, quen = 0) {
-  setProgress({ ...defaultProgress(), stage: 4, quen: quen ? { [QUEN_KIEP]: quen } : {} });
+function tryOnce(seed: number, move: boolean | 'vong', org: OriginId, root: ElementId, muc: MucDo = 'tron') {
+  setProgress({ ...defaultProgress(), stage: 4 });
+  samDo(muc, 'kiem')();
   open({ reg: 'tuyet', org, path: ['linh'], root: [root], wp: ['kiem'] }, 'world', seed);
   prog.exp = expNeed();
   prog.nv.done = [1, 2, 3, 4, 5, 6].map((i) => mainId(i));
@@ -88,6 +91,8 @@ function tryOnce(seed: number, move: boolean | 'vong', org: OriginId, root: Elem
   const r = game.kiep!;
   const max = (KIEP_INTRO + kiepWaveSec(kiepWaves()) * kiepWaves() + 1) * 60;
   for (let i = 0; i < max && r.phase != 'qua' && r.phase != 'guc'; i++) {
+    const p = game.p;
+    if (muc != 'tron' && p.hp < p.max * 0.45 && p.potions + spareHeal() > 0) drinkPotion();
     if (move == 'vong') vong();
     else if (move) dodge();
     run(1 / 60);
@@ -97,8 +102,15 @@ function tryOnce(seed: number, move: boolean | 'vong', org: OriginId, root: Elem
 }
 
 const rows: string[] = [];
-const measure = (name: string, n: number, move: boolean | 'vong', org: OriginId = 'tien', root: ElementId = 'hoa', quen = 0) => {
-  const all = Array.from({ length: n }, (_, i) => tryOnce(1000 + i, move, org, root, quen));
+const measure = (
+  name: string,
+  n: number,
+  move: boolean | 'vong',
+  org: OriginId = 'tien',
+  root: ElementId = 'hoa',
+  muc: MucDo = 'tron',
+) => {
+  const all = Array.from({ length: n }, (_, i) => tryOnce(1000 + i, move, org, root, muc));
   const win = all.filter((q) => q.win).length / n;
   const hits = all.reduce((s, q) => s + q.hits, 0) / n;
   const sec = all.reduce((s, q) => s + q.sec, 0) / n;
@@ -132,14 +144,17 @@ describe('Thiên Kiếp lên Trúc Cơ', () => {
   it('mẹo "cứ bước đều quanh đài" là thật: không cần nhìn vòng đỏ cũng hơn hẳn đứng yên', () => {
     expect(measure('Bước đều quanh đài', 60, 'vong')).toBeGreaterThan(0.3);
   }, 60000);
-  // người chơi máy né vụng từng trượt mười sáu lần liền ở đây: quen sét là để không ai kẹt mãi dưới chân đài
-  it('người né vụng: lần đầu gần như chắc trượt, gục nhiều lần rồi thì qua được', () => {
+  // thua là thua (T54): né vụng thì phải nhờ thân dày, giáp cứng và bình thuốc, sét không bao giờ tự nhẹ đi (T55)
+  it('người né vụng: tay trơn thì trượt, chuẩn bị kỹ thì qua được', () => {
     NHO = 0.4;
-    const w = [0, 2, 3, 4, 5, 6].map((q) => measure(`Để ý bốn phần mười vòng đỏ, đã gục ${q} lần`, 40, true, 'tien', 'hoa', q));
+    const w = (['tron', 'thuong', 'chuanBi', 'cayKy'] as const).map((m) =>
+      measure(`Để ý bốn phần mười vòng đỏ, ${TEN_MUC[m]}`, 40, true, 'tien', 'hoa', m),
+    );
     NHO = 0.65;
-    for (const q of [0, 2, 3, 4]) measure(`Để ý hai phần ba vòng đỏ, đã gục ${q} lần`, 40, true, 'tien', 'hoa', q);
+    for (const m of ['tron', 'chuanBi'] as const) measure(`Để ý hai phần ba vòng đỏ, ${TEN_MUC[m]}`, 40, true, 'tien', 'hoa', m);
     NHO = 1;
-    expect(w[0]).toBeLessThan(0.35);
-    expect(w[5]).toBeGreaterThan(0.85);
+    expect(w[0]).toBeLessThan(0.3);
+    expect(w[2]).toBeGreaterThan(w[0] + 0.25);
+    expect(w[3]).toBeGreaterThan(0.7);
   }, 120000);
 });

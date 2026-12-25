@@ -7,13 +7,14 @@ import { keepBeastInArena, stepBeast } from './linh-thu';
 import { keepBachHoInArena, stepBachHo } from './bach-ho';
 import { applyDamage, hurtHero } from './damage';
 import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
+import { on } from './events';
 import { TAU, angleTo, dist, rand } from './math';
 import { keepOutOfSanctuaries } from './packs';
-import { prog, realmFactor } from './progress';
-import { theoQuen } from './quen-don';
+import { prog, realmFactor, uyAp } from './progress';
 import { game } from './state';
 import { currentRegion, settle, walkTo } from './world';
 import { stepPoison } from './yeu-than';
+import { SUC_QUAI } from '../data/canh-gioi';
 import { LORDS } from '../data/chua-vung';
 import { ELEMENTS } from '../data/elements';
 import { FOES } from '../data/foes';
@@ -86,6 +87,17 @@ export function foeSpriteInfo(e: { k: FoeKind; loai?: string }, regionId: Region
   };
 }
 
+export const foeClass = (e: { k: FoeKind; loai?: string }): 'thuong' | 'tinhAnh' | 'trum' =>
+  e.k == 'boss' ? 'trum' : e.loai && QUAI[e.loai]?.elite ? 'tinhAnh' : 'thuong';
+
+/** Nhân uy áp cảnh giới vào công của quái (T55); người lên kỳ thì tính lại cho cả bầy đang sống */
+function theoUyAp(e: Foe): void {
+  const ap = uyAp(e)[1];
+  e.at = (e.at / (e.ap ?? 1)) * ap;
+  e.ap = ap;
+}
+on('levelup', () => game?.foes.forEach((e) => e.k != 'coc' && theoUyAp(e)));
+
 /** rs: cảnh giới và kỳ của quái; bỏ trống thì theo người chơi (chế độ đánh đợt cũ) */
 export function spawnFoe(k: FoeKind, x: number, y: number, loai?: string, rs?: [number, number]): Foe {
   const spec = loai ? QUAI[loai] : undefined;
@@ -94,8 +106,12 @@ export function spawnFoe(k: FoeKind, x: number, y: number, loai?: string, rs?: [
   const [realm, stage] = rs ?? [prog.realm, prog.stage];
   // cọc gỗ không theo cảnh giới
   const rf = baseK == 'coc' ? 1 : realmFactor(realm, stage);
-  const maxHp = Math.round((spec ? (spec.hp ?? Math.round(f.hp * spec.hpMul)) : f.hp) * rf);
-  const atk = Math.round((spec ? (spec.at ?? Math.round(f.at * spec.atMul)) : f.at) * rf);
+  // ngoài thế giới thì quái khỏe hơn bảng gốc (T55); sân đấu cũ giữ bảng gốc để so vũ khí
+  const suc = SUC_QUAI[foeClass({ k: baseK, loai })];
+  const [sHp, sAt, nhip] =
+    game.mode == 'world' && baseK != 'coc' ? suc[Math.min(suc.length, (realm - 1) * 4 + stage) - 1] : [1, 1, 1];
+  const maxHp = Math.round((spec ? (spec.hp ?? Math.round(f.hp * spec.hpMul)) : f.hp) * rf * sHp);
+  const atk = Math.round((spec ? (spec.at ?? Math.round(f.at * spec.atMul)) : f.at) * rf * sAt);
   const sp = spec ? f.sp * spec.spMul : f.sp;
   const rad = spec ? spec.r : f.r;
   const e: Foe = {
@@ -125,6 +141,7 @@ export function spawnFoe(k: FoeKind, x: number, y: number, loai?: string, rs?: [
     ph: rand(9),
     born: baseK == 'coc' ? 0 : 0.6,
     reactT: 0,
+    nhip,
   };
   if (loai && spec) {
     e.loai = loai;
@@ -133,8 +150,8 @@ export function spawnFoe(k: FoeKind, x: number, y: number, loai?: string, rs?: [
       e.fightGen = 0;
     }
   }
-  if (baseK == 'boss') {
-    theoQuen(e);
+  if (baseK != 'coc') {
+    theoUyAp(e);
   }
   game.foes.push(e);
   return e;
@@ -208,7 +225,7 @@ export function stepFoe(e: Foe, dt: number) {
     }
     if (e.burnTick > 0.5) {
       e.burnTick = 0;
-      applyDamage(e, p.atk * 0.12, '#ff9a5e');
+      applyDamage(e, p.atk * 0.12 * uyAp(e)[0], '#ff9a5e');
       if (e.dead) {
         return;
       }
@@ -399,6 +416,7 @@ export function stepFoe(e: Foe, dt: number) {
     return;
   }
   const s = e.slow > 0 ? 0.5 : 1;
+  const nghi = e.nhip ?? 1;
   const d = dist(e, p);
   const a = angleTo(e, p);
   e.t -= dt * s;
@@ -442,7 +460,7 @@ export function stepFoe(e: Foe, dt: number) {
     } else if (e.st == 'win') {
       if (e.t <= 0) {
         e.st = 'go';
-        e.t = 1;
+        e.t = nghi;
         e.strikeT = 0.25;
         e.vx += Math.cos(e.a) * 150;
         e.vy += Math.sin(e.a) * 150;
@@ -467,7 +485,7 @@ export function stepFoe(e: Foe, dt: number) {
       }
     } else if (e.t <= 0) {
       e.st = 'go';
-      e.t = 2.4;
+      e.t = 2.4 * nghi;
       e.strikeT = 0.3;
       for (let i = -1; i < 2; i++) {
         game.shots.push({
@@ -537,7 +555,7 @@ export function stepFoe(e: Foe, dt: number) {
       }
       if (e.t <= 0) {
         e.st = 'go';
-        e.t = 2.6;
+        e.t = 2.6 * nghi;
       }
     }
   } else if (e.k == 'boss') {

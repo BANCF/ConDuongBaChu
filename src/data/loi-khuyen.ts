@@ -1,11 +1,5 @@
-// Lời Hệ Thống sau khi người chơi gục, và mức "quen đòn" (T44, docs/49). Chỉ dữ liệu.
+// Lời Hệ Thống sau khi người chơi gục (T44, docs/49). Chỉ dữ liệu. Thua không làm kẻ địch yếu đi (T54, docs/61).
 // {ten} là kẻ vừa hạ người chơi, {lan} là số lần đã gục trước nó trong lần mở game này.
-
-/** Gục trước một chúa trùm thì lần sau nó yếu đi bấy nhiêu, cộng dồn tới mức này; hạ được nó thì hết */
-export const QUEN = { moi: 0.1, toi: 7 } as const;
-
-/** Mã ghi sổ quen đòn của Thiên Kiếp: trúng sét nhiều thì thân thể quen sét, qua kiếp rồi thì hết */
-export const QUEN_KIEP = 'kiep';
 
 /** Câu mở đầu lần gục thứ nhất và thứ hai trước cùng một kẻ */
 export const GUC_MO = [
@@ -27,7 +21,8 @@ export const MEO_CHUNG = [
   'Đợi nó ra đòn xong hãy vào. Lúc nó thở là lúc của mình.',
   'Đánh trọn chuỗi đòn thường thì đòn kết mạnh hơn hẳn.',
   'Hai linh căn khác nhau chạm cùng một con thì gây phản ứng, đau hơn đánh chay.',
-  'Ngồi thiền luyện hóa linh khí trước khi đi, tu vi lên thì sinh lực cũng lên.',
+  'Ngồi thiền luyện hóa linh khí trước khi đi, lên một kỳ thì sinh lực, linh lực, công, thủ đều lên.',
+  'Kẻ hơn mình một kỳ đã khó, hơn hai kỳ thì đòn của mình chỉ còn sáu phần. Lên kỳ rồi hãy quay lại.',
 ];
 
 /** Gục giữa Thiên Kiếp thì nói mẹo né sét, mỗi lần đổi một câu */
@@ -35,6 +30,7 @@ export const MEO_KIEP = [
   'Sét nhắm vào chỗ ký chủ đang đứng. Cứ bước đều quanh đài, nó sẽ luôn đánh vào chỗ cũ.',
   'Vòng sét vây quanh bao giờ cũng chừa một lối. Thấy vòng thì chui ra lối đó ngay, đừng đợi.',
   'Tia to cuối đợt báo trước lâu gấp rưỡi. Chạy hẳn ra ngoài, đừng đứng mé vòng.',
+  'Sét nặng như nhau với mọi người. Thân dày, giáp cứng thì mất phần nhỏ hơn: mặc đồ tốt, mang đủ bình rồi hãy lên.',
 ];
 
 /** Thẻ hiện tối đa bấy nhiêu giây rồi tự cất; mỗi lần nhiều nhất bấy nhiêu mẹo */

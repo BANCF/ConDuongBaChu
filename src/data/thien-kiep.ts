@@ -29,9 +29,9 @@ export const KIEP_INTRO = 2.6;
 /** Vòng đỏ báo trước, bán kính một tia, phần sinh lực đầy bị mất khi trúng */
 export const KIEP_WARN = 0.9;
 export const KIEP_R = 30;
-export const KIEP_HIT = 0.2;
-/** Quen sét (T44): mỗi lần bị đánh bật thì lần sau mỗi tia nhẹ đi bấy nhiêu phần, tối đa tới mức sau; qua kiếp là hết */
-export const KIEP_QUEN: [number, number] = [0.15, 0.9];
+export const KIEP_HIT = 0.25;
+/** Sinh lực dày, thủ cao thì mỗi tia nhẹ đi, nhưng còn ít nhất bấy nhiêu phần (T55) */
+export const KIEP_NHE_TOI = 0.35;
 /** Tia chính cuối đợt: to hơn, báo lâu hơn */
 export const KIEP_BIG_R = 62;
 export const KIEP_BIG_WARN = 1.5;

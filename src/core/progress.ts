@@ -1,4 +1,5 @@
 // Tu vi, cảnh giới, linh khí trong đan điền, món rơi và tầng ba mạch (docs/11). Chỉ luật, không vẽ.
+import { CANH, LINH_LUC, UY_AP } from '../data/canh-gioi';
 import {
   DAN_DIEN_SHARE,
   DIFF_TABLE,
@@ -176,8 +177,6 @@ export interface Progress {
   nt: TuNgoaiTrang;
   /** Vấn Tâm Tháp (T43) */
   thap: SoThap;
-  /** Quen đòn (T44): đã gục trước chúa trùm nào mấy lần */
-  quen: Record<string, number>;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -213,7 +212,6 @@ export function defaultProgress(): Progress {
     pl: phucLoiMoi(),
     nt: tuMoi(),
     thap: thapMoi(),
-    quen: {},
   };
 }
 
@@ -243,7 +241,6 @@ export function cloneProgress(p: Progress): Progress {
     pl: chepPhucLoi(p.pl ?? phucLoiMoi()),
     nt: chepTu(p.nt ?? tuMoi()),
     thap: chepThap(p.thap ?? thapMoi()),
-    quen: { ...p.quen },
   };
 }
 
@@ -264,8 +261,17 @@ export function setProgress(p: Progress) {
 /** Kỳ đánh số liền: Luyện Khí Sơ kỳ là 0, Độ Kiếp Viên mãn là 31 */
 export const kyIndex = (realm: number, stage: number) => (realm - 1) * 4 + (stage - 1);
 
-/** Hệ số chỉ số của người và quái */
-export const realmFactor = (realm: number, stage: number) => 2.2 ** (realm - 1) * (1 + 0.18 * (stage - 1));
+/** Hệ số chỉ số của người và quái (T55, data/canh-gioi.ts) */
+export const realmFactor = (realm: number, stage: number) => CANH.dai ** (realm - 1) * (1 + CANH.ky * (stage - 1));
+
+/** Linh lực tối đa ở một cảnh giới */
+export const linhLucMax = (realm: number, stage: number) => LINH_LUC.goc + LINH_LUC.dai * (realm - 1) + LINH_LUC.ky * (stage - 1);
+
+/** Uy áp của một con quái với người đang chơi: [đòn mình lên nó, đòn nó lên mình] */
+export function uyAp(e: { realm?: number; stage?: number }): [number, number] {
+  const d = kyIndex(e.realm ?? prog.realm, e.stage ?? prog.stage) - kyIndex(prog.realm, prog.stage);
+  return UY_AP[Math.max(-4, Math.min(4, d))];
+}
 
 export const expNeed = (realm = prog.realm, stage = prog.stage) => EXP_NEED[realm - 1][stage - 1];
 

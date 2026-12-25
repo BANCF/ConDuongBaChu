@@ -1,7 +1,8 @@
-// Bot đánh ba linh thú T24, dùng chung cho bài đo sức (T24), bài đo quen đòn (T44) và bài đo sáu vũ khí (T45). Lối đi đứng ở bot-ne.ts.
+// Bot đánh ba linh thú T24, dùng chung cho bài đo sức (T24), bài đo người né vụng (T54) và bài đo sáu vũ khí (T45). Lối đi đứng ở bot-ne.ts.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { WATER_MASK } from '../../src/assets';
+import { spareHeal } from '../../src/core/dan-duoc';
 import { drinkPotion } from '../../src/core/hero-actions';
 import { beastArena } from '../../src/core/linh-thu';
 import { enterZone } from '../../src/core/packs';
@@ -35,10 +36,10 @@ export function fightBeast(
   dodge: boolean,
   loi: LoiDanh = {},
 ): KetQua {
-  const { ky = 4, quen = 0 } = loi;
-  const loai = zone.packs.find((p) => p.loai && BEASTS[p.loai])!.loai!;
+  const { ky = 4, sam } = loi;
   // linh thú ở bãi Luyện Khí Viên mãn, người chơi tới đây cũng ở Viên mãn (chưa tính tầng mạch, trang bị)
-  setProgress({ ...defaultProgress(), stage: ky, quen: quen ? { [loai]: quen } : {} });
+  setProgress({ ...defaultProgress(), stage: ky });
+  sam?.();
   open({ reg: zone.region, org, path, root, wp }, 'world', seed);
   enterZone(zone.id, null, '', { x: beastSpot(zone).x, y: beastSpot(zone).y + 55 });
   const p = game.p;
@@ -57,8 +58,8 @@ export function fightBeast(
       return do_.ket(false, Math.round(i / 60));
     }
     release();
-    // Uống bình khi sinh lực xuống thấp (luật game thật, giới hạn đúng số bình đang có)
-    if (p.hp < p.max * 0.52 && p.potions > 0 && p.potionT <= 0) drinkPotion();
+    // Uống bình khi sinh lực xuống thấp (luật game thật, giới hạn đúng số bình và Hồi Xuân Đan đang có)
+    if (p.hp < p.max * 0.52 && p.potions + spareHeal() > 0 && p.potionT <= 0) drinkPotion();
     const boss = game.foes.find((e) => !e.dead && e.loai && BEASTS[e.loai]);
     const wolf = game.foes.find((e) => !e.dead && e.summonedByBoss && e.born <= 0);
     const san = beastArena();

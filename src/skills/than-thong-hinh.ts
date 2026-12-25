@@ -9,7 +9,7 @@ import { addFx, addShot, addSparks, later, shakeScreen } from '../core/effects';
 import { nearestFoe } from '../core/foes';
 import { TAU, angleTo, clamp, dist, rand } from '../core/math';
 import { rootAt } from '../core/rules';
-import { game } from '../core/state';
+import { game, napLinh } from '../core/state';
 import { ELEMENTS } from '../data/elements';
 import { heroFrame, heroPose } from '../render/hero-pose';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
@@ -66,7 +66,7 @@ export const POWER_RUN: Record<string, (v: number, q: PowerCtx) => boolean | voi
   dan_khi(v, q) {
     for (let i = 0; i < 3; i++) {
       mote(q.x, q.y - BODY_Y, '#a9e4ff', i, () => {
-        game.p.mp = Math.min(100, game.p.mp + (100 * v) / 3);
+        napLinh((game.p.mpMax * v) / 3);
         addSparks(game.p.x, game.p.y - BODY_Y, '#a9e4ff', 4, 50, { up: 20 });
         if (i == 2) {
           ringFx(game.p.x, game.p.y, 20, '#a9e4ff', 0.3);
@@ -235,7 +235,7 @@ export const POWER_RUN: Record<string, (v: number, q: PowerCtx) => boolean | voi
   thuy_nguyet(v) {
     const p = game.p;
     const c = color('thuy');
-    p.mp = Math.min(100, p.mp + 6);
+    napLinh(6);
     addFx({
       l: 0.9,
       draw() {

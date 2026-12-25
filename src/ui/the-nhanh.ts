@@ -37,9 +37,7 @@ const theDo = (d: DoHon): string => {
 const NUT: Record<NutGuc, string> = { mac: 'Mặc ngay', ren: 'Tới lò rèn', san: 'Đi săn' };
 
 const theGuc = (q: LanGuc, touch: boolean): string =>
-  `<div class="tn-guc"><p><b>Hệ Thống:</b> ${esc(q.mo)}</p><ul>${q.meo.map((m) => `<li>${esc(m.chu(touch))}</li>`).join('')}</ul>${
-    q.quen ? `<p class="tn-quen">Quen đòn: lần tới ${esc(q.ten!)} yếu đi ${Math.round(q.quen * 100)}%.</p>` : ''
-  }<div class="tn-nut">${q.meo.map((m) => (m.nut ? `<button type="button" data-n="${m.nut}" class="tn-chinh">${NUT[m.nut]}</button>` : '')).join('')}<button type="button" data-n="ro">Đã rõ</button></div></div>`;
+  `<div class="tn-guc"><p><b>Hệ Thống:</b> ${esc(q.mo)}</p><ul>${q.meo.map((m) => `<li>${esc(m.chu(touch))}</li>`).join('')}</ul><div class="tn-nut">${q.meo.map((m) => (m.nut ? `<button type="button" data-n="${m.nut}" class="tn-chinh">${NUT[m.nut]}</button>` : '')).join('')}<button type="button" data-n="ro">Đã rõ</button></div></div>`;
 
 const ranh = (): boolean => !isBookOpen() && !isSmithOpen() && !isBigMapOpen() && !game.talk && !game.over;
 

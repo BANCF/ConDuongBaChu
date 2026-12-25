@@ -13,8 +13,8 @@ import {
   KIEP_LOI_DAN,
   KIEP_LOSS,
   KIEP_MA_WAVES,
+  KIEP_NHE_TOI,
   KIEP_ORDER,
-  KIEP_QUEN,
   KIEP_R,
   KIEP_RATE_MAX,
   KIEP_REST,
@@ -27,7 +27,7 @@ import {
   KIEP_WAVE_MIN,
   type KiepVolley,
 } from '../data/thien-kiep';
-import { QUEN_KIEP } from '../data/loi-khuyen';
+import { THAN_TRAN } from '../data/canh-gioi';
 import { REALM_NAMES } from '../data/realms';
 import type { DangerZone, HeroStatLine, KiepRun, Point } from '../types';
 import { boltFx, boomFx, pillarFx, ringFx } from '../combat/fx';
@@ -39,8 +39,7 @@ import { weaponAscend } from './ban-menh';
 import { emit, on } from './events';
 import { TAU, clamp, dist, rand } from './math';
 import { chapterDone, mainId, questOf } from './nhiem-vu';
-import { MAX_REALM, danDienCap, expNeed, prog, waitingBreakthrough } from './progress';
-import { quenCua, themQuen, xoaQuen } from './quen-don';
+import { MAX_REALM, danDienCap, expNeed, prog, realmFactor, waitingBreakthrough } from './progress';
 import { heroStats } from './rules';
 import { build, game } from './state';
 import { pushNews } from './tin';
@@ -76,11 +75,17 @@ export const kiepWaves = (): number => (KIEP[prog.realm - 1]?.[1] ?? 0) + (build
 /** Một đợt dài bấy nhiêu giây, kể cả lúc nghỉ */
 export const kiepWaveSec = (waves: number): number => Math.max(KIEP_WAVE_MIN, KIEP_SEC / waves);
 
-/** Đã bị đánh bật mấy lần thì thân thể quen sét: phần nhẹ đi của mỗi tia (T44) */
-export const quenSet = (): number => Math.min(KIEP_QUEN[1], quenCua(QUEN_KIEP) * KIEP_QUEN[0]);
-
-/** Phần sinh lực đầy mất khi trúng một tia */
-export const kiepHit = (): number => KIEP_HIT * (build.root.includes('loi') ? KIEP_LOI : 1) * (1 - quenSet());
+/**
+ * Phần sinh lực đầy mất khi trúng một tia. Sét nặng như nhau với mọi người cùng cảnh giới, nên thân dày giáp cứng thì
+ * phần mất đi nhỏ hơn: mặc đồ tốt, luyện mạch, tu Thể đều đỡ được (T55).
+ */
+export function kiepHit(): number {
+  const rf = realmFactor(prog.realm, prog.stage);
+  const { max, df } = heroStats();
+  const than = (THAN_TRAN.max * rf) / max;
+  const giap = (2 * THAN_TRAN.df * rf) / (THAN_TRAN.df * rf + df);
+  return KIEP_HIT * clamp(than * giap, KIEP_NHE_TOI, 1) * (build.root.includes('loi') ? KIEP_LOI : 1);
+}
 
 /** Tu vi mất khi trượt */
 export const kiepLoss = (): number => Math.round(expNeed() * KIEP_LOSS);
@@ -222,7 +227,7 @@ const VOLLEY: Record<KiepVolley, () => void> = {
 
 const statLine = (): HeroStatLine => {
   const s = heroStats();
-  return { max: s.max, atk: s.atk, df: s.df };
+  return { max: s.max, mpMax: s.mpMax, atk: s.atk, df: s.df };
 };
 
 const newRun = (): KiepRun => {
@@ -268,7 +273,7 @@ export function startKiep() {
     emit('loadout');
   }
   p.hp = p.max;
-  p.mp = 100;
+  p.mp = p.mpMax;
   game.zoneBanner = { name: `Thiên Kiếp ${nextRealmName()}`, sub: `${r.waves} đợt sét. Bước ra khỏi vòng đỏ`, t: KIEP_INTRO };
   ringFx(p.x, p.y, 120, '#cfe4ff', 0.7, 0);
   addSparks(p.x, p.y - 12, '#cfe4ff', 34, 190, { up: 70 });
@@ -316,13 +321,12 @@ function passKiep(r: KiepRun) {
   prog.stage = 1;
   prog.exp = 0;
   prog.failStreak = 0;
-  xoaQuen(QUEN_KIEP);
   prog.linhKhi = Math.min(prog.linhKhi, danDienCap());
   weaponAscend();
   emit('levelup');
   emit('progress');
   r.sau = statLine();
-  p.mp = 100;
+  p.mp = p.mpMax;
   r.flashT = r.t;
   r.flash = 1;
   for (let i = 0; i < 3; i++) {
@@ -435,7 +439,6 @@ on('guc', () => {
   r.phase = 'guc';
   r.mat = kiepLoss();
   loseKiep();
-  themQuen(QUEN_KIEP);
   pushNews(`Thiên Kiếp đánh bật: mất ${r.mat} tu vi, lần sau ngưng tụ ${Math.round(kiepRate() * 100)}%`, '#ff9a8a');
 });
 

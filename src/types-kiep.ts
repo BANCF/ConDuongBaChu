@@ -1,9 +1,10 @@
 // Kiểu dữ liệu của trận Thiên Kiếp đang diễn ra (T03). Dùng qua types.ts.
 import type { KiepVolley } from './data/thien-kiep';
 
-/** Ba chỉ số so trước và sau khi đột phá */
+/** Chỉ số so trước và sau khi đột phá */
 export interface HeroStatLine {
   max: number;
+  mpMax: number;
   atk: number;
   df: number;
 }

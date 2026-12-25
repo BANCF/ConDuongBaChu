@@ -3,13 +3,13 @@ import { growWeapon } from './ban-menh';
 import { noteBeastKill } from './do-giam';
 import { keyLabel } from './tuy-chon';
 import { ELEMENTS } from '../data/elements';
-import { QUAI } from '../data/quai';
 import { REGIONS } from '../data/regions';
 import { realmName } from './char-sheet';
 import { LENH_ELITE_RATE, SECRETS } from '../data/bi-canh';
 import { ITEM_COLORS, ITEM_NAMES, KILL_KIND } from '../data/tu-vi';
 import type { ElementId, Foe } from '../types';
 import { addFx, addSparks, floatText } from './effects';
+import { foeClass } from './foes';
 import { emit } from './events';
 import { rand } from './math';
 import { noteKill } from './nhiem-vu';
@@ -33,7 +33,6 @@ import {
 import { dropScroll, rollArtDrop } from './bi-kip';
 import { dropLoot, dropMat, dropThing } from './roi';
 import { countForStock } from './quay-quy';
-import { quenKey, xoaQuen } from './quen-don';
 import { heldWeapon } from './rules';
 import { build, game } from './state';
 import { pushNews } from './tin';
@@ -46,8 +45,6 @@ import { noteDay } from './nhat-khoa';
 
 /** Đã báo "đan điền đầy" cho lần đầy này chưa */
 let fullNoticed = false;
-
-export const foeClass = (e: Foe): FoeClass => (e.k == 'boss' ? 'trum' : e.loai && QUAI[e.loai]?.elite ? 'tinhAnh' : 'thuong');
 
 export function killInfoOf(e: Foe): KillInfo {
   return { realm: e.realm ?? prog.realm, stage: e.stage ?? prog.stage, cls: foeClass(e), scale: e.scale };
@@ -69,7 +66,6 @@ export function onFoeKilled(e: Foe) {
   onKillPassive(e);
   firePowers('ha', { e, x: e.x, y: e.y });
   countForStock();
-  xoaQuen(quenKey(e));
   noteDay('ha');
   const k = killInfoOf(e);
   if (k.cls != 'thuong') {
