@@ -29,6 +29,7 @@ import { syncThap } from '../core/thap';
 import { demPhuc, phucDef } from '../core/thap-phuc';
 import { tangOf } from '../core/thap-tang';
 import { walkDeny, walkToGate } from '../core/tu-di';
+import { syncVq, vqBaoKy } from '../core/vong-quay';
 import { continentOf, landRegion, world } from '../core/world';
 import { KN_NGOC, KN_QUA, KY_NGO } from '../data/ky-ngo';
 import { LE_DOI, LE_MOC } from '../data/le-hoi';
@@ -47,6 +48,7 @@ import { QUAI } from '../data/quai';
 import { AI, THAP_DINH, THAP_MOC, THAP_NT, THAP_QUA } from '../data/van-tam-thap';
 import { art, bar, esc, vnd } from './sach-mon';
 import { closeBook, openBook, type BookPage } from './sach';
+import { vqAct, vqHtml, vqResetUi, vqSpinning, vqSub, vqTip, vqUiSig } from './vong-quay';
 
 let muc: PlMuc = 'dd';
 
@@ -72,6 +74,7 @@ const ngocNow = () => `<span class="q-ngoc">${art(DUYEN_NGOC.ic, 1)}<b>${vnd(pro
 
 const MUC: [PlMuc, string, string, () => string][] = [
   ['dd', 'Điểm danh', 'i/scroll', () => (canCheckIn() ? 'Hôm nay chưa điểm danh' : `Đã ${checkCount()} lần trong tháng`)],
+  ['vq', 'Vòng quay', 'i/bagua', vqSub],
   ['khoa', 'Nhật khóa', 'i/jade', () => `${dayPoints()} điểm hôm nay`],
   [
     'kn',
@@ -243,6 +246,7 @@ function towerHtml(): string {
 
 const RIGHT: Record<PlMuc, () => string> = {
   dd: checkInHtml,
+  vq: vqHtml,
   khoa: dayHtml,
   kn: eventHtml,
   le: feastHtml,
@@ -254,18 +258,38 @@ export const giftPage: BookPage = {
   tab: 'Phúc lợi',
   title: 'Phúc lợi',
   key: 'N',
-  // có đồng hồ đếm ngược nên mỗi giây vẽ lại một lần
-  sig: () => [muc, Math.floor(now() / 1000), prog.pl, prog.thap, prog.nt.co.length, prog.realm, prog.stage, world.zone?.id],
+  // có đồng hồ đếm ngược nên mỗi giây vẽ lại một lần; riêng khi kim vòng quay đang xoay thì giữ yên khung
+  sig: () =>
+    vqSpinning()
+      ? ['vq-quay']
+      : [
+          muc,
+          Math.floor(now() / 1000),
+          prog.pl,
+          prog.vq,
+          vqUiSig(),
+          prog.thap,
+          prog.nt.co.length,
+          prog.realm,
+          prog.stage,
+          world.zone?.id,
+        ],
   left,
   right: () => RIGHT[muc](),
-  tip: () => null,
+  tip: (k) => vqTip(k),
   act(name, arg) {
     if (name == 'muc') {
+      vqResetUi();
       muc = arg as PlMuc;
+      if (muc == 'vq') {
+        syncVq();
+      }
       // điện thoại dọc xếp hai trang chồng nhau: chọn mục xong thì đưa phần nội dung vào tầm mắt
       if (matchMedia('(max-width: 860px) and (orientation: portrait)').matches) {
         requestAnimationFrame(() => $('#sachPhai').scrollIntoView({ block: 'start', behavior: 'smooth' }));
       }
+    } else if (name.startsWith('vq-')) {
+      vqAct(name);
     } else if (name == 'diem') {
       checkIn();
     } else if (name == 'ruong') {
@@ -294,7 +318,10 @@ export const giftPage: BookPage = {
   open() {
     syncDay();
     syncThap();
+    syncVq();
+    vqBaoKy();
+    vqResetUi();
     // mở đúng chỗ đang có quà; không có thì vào kỳ ngộ nếu đang mở
-    muc = (['dd', 'khoa', 'ky', 'le'] as PlMuc[]).find(plWaiting) ?? (isOpen(luotList(1)[0]) ? 'kn' : 'dd');
+    muc = (['dd', 'vq', 'khoa', 'ky', 'le'] as PlMuc[]).find(plWaiting) ?? (isOpen(luotList(1)[0]) ? 'kn' : 'dd');
   },
 };

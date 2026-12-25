@@ -42,3 +42,12 @@ export interface TuNgoaiTrang {
   mac: Record<string, string>;
   an: string[];
 }
+
+/** Vòng quay cơ duyên (T57, docs/64): hạt cố định của nhân vật, số kỳ đang ghi (-1 nếu chưa mở), ô đã trúng (0..5), lượt miễn phí (0..3), kỳ đã báo tin */
+export interface SoVongQuay {
+  hat: number;
+  ky: number;
+  o: number[];
+  mien: number;
+  bao: number;
+}

@@ -360,7 +360,7 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
   });
 
   it('bản lưu version 1 nâng lên version hiện tại: đứng ở Tuyết Khê Thôn, chưa có tên, không mất vũ khí hay số trận', () => {
-    expect(SAVE_VERSION).toBe(16);
+    expect(SAVE_VERSION).toBe(17);
     const v1 = {
       version: 1,
       createdAt: 1700000000000,

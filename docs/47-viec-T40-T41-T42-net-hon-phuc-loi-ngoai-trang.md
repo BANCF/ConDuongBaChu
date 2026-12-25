@@ -30,6 +30,7 @@ Nút hộp quà ở hàng nút góc phải, hoặc phím N, mở trang **Phúc l
 | Mục | Cách chạy |
 | --- | --- |
 | Điểm danh | 28 ô mỗi tháng, tính theo số lần, nghỉ một hôm không mất gì. Rương cộng thêm ở lần 7, 14, 21, 28. Nhân vật mới còn có quà bảy ngày đầu, nhận cùng lúc điểm danh |
+| Vòng quay | Đĩa sáu ô đổi kỳ mỗi 14 ngày (2 món hiếm, 4 ô quà thường); trúng ô nào mất ô đó, giá lượt sau gấp đôi, tặng 1 lượt miễn phí mỗi kỳ (để dành tối đa 3), xem [64](64-viec-T57-vong-quay.md) |
 | Nhật khóa | 11 việc trong ngày, việc nào cũng là thứ vốn đang chơi (hạ quái, ngồi thiền, qua bí cảnh, trả việc tông môn, rèn, uống đan). Đủ 30, 60, 100 điểm thì mở rương. Tổng các việc là 135 điểm nên bỏ vài việc vẫn đủ |
 | Kỳ ngộ | Lịch bốn sự kiện theo giờ, có đồng hồ đếm và nút Đi tới |
 | Lễ hội | Lễ đang mở: mốc quà, quầy đổi, ngày còn lại; không có lễ thì ghi lễ sắp tới |

@@ -7,7 +7,7 @@ import { ARTS } from '../data/cong-phap';
 import { SKILLS } from '../data/skills';
 import { CONTINENTS, ZONES } from '../data/the-gioi/dai-luc';
 import { WEAPONS } from '../data/weapons';
-import { chepPhucLoi, chepTu, phucLoiMoi, tuMoi } from '../core/so-phuc-loi';
+import { chepPhucLoi, chepTu, chepVq, gieoHatVq, phucLoiMoi, tuMoi, vqMoi } from '../core/so-phuc-loi';
 import { chepThap, thapMoi } from '../core/so-thap';
 import type {
   BeastId,
@@ -20,6 +20,7 @@ import type {
   PhucLoi,
   RegionId,
   SoThap,
+  SoVongQuay,
   TuNgoaiTrang,
   WeaponId,
   ZoneId,
@@ -30,11 +31,12 @@ import { cloneQuests, createQuests, validateQuests, type SaveQuests } from './nh
 import { cloneSaveMon, createMon, validateMon, type SaveMon } from './tong-mon';
 import { validatePhucLoi, validateTu } from './phuc-loi';
 import { validateThap } from './thap';
+import { validateVq } from './vong-quay';
 import { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult } from './kiem';
 
 export { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult };
 
-export const SAVE_VERSION = 16 as const;
+export const SAVE_VERSION = 17 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
@@ -67,6 +69,8 @@ export interface SaveProgress extends SaveTrove {
   nt: TuNgoaiTrang;
   /** Từ bản 15 (T43): mốc trong tuần và phúc đang giữ */
   thap: SoThap;
+  /** Từ bản 17 (T57): vòng quay cơ duyên */
+  vq: SoVongQuay;
 }
 
 export interface SaveArts {
@@ -100,6 +104,7 @@ export function createDefaultProgress(): SaveProgress {
     pl: phucLoiMoi(),
     nt: tuMoi(),
     thap: thapMoi(),
+    vq: vqMoi(),
   };
 }
 
@@ -130,6 +135,7 @@ export function cloneProgressSave(p: SaveProgress): SaveProgress {
     pl: chepPhucLoi(p.pl),
     nt: chepTu(p.nt),
     thap: chepThap(p.thap),
+    vq: chepVq(p.vq),
   };
 }
 
@@ -221,6 +227,8 @@ export function cloneSave(s: SaveFile): SaveFile {
 }
 
 export function createNewSave(now = Date.now(), initialBuild?: Build, name = ''): SaveFile {
+  const progress = createDefaultProgress();
+  progress.vq = vqMoi(gieoHatVq(now, name));
   return {
     version: SAVE_VERSION,
     createdAt: now,
@@ -228,7 +236,7 @@ export function createNewSave(now = Date.now(), initialBuild?: Build, name = '')
     playSeconds: 0,
     name,
     build: initialBuild ? cloneBuild(initialBuild) : createDefaultBuild(),
-    progress: createDefaultProgress(),
+    progress,
     stats: {
       wins: 0,
       losses: 0,
@@ -493,6 +501,10 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
   if ('error' in thap) {
     return thap;
   }
+  const vq = validateVq(raw.vq);
+  if ('error' in vq) {
+    return vq;
+  }
   return {
     ok: true,
     value: {
@@ -504,6 +516,7 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
       pl: pl.value,
       nt: nt.value,
       thap: thap.value,
+      vq: vq.value,
       realm,
       stage,
       exp,

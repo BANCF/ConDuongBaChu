@@ -33,6 +33,7 @@ import { addCoin, addTinhThach, addYeuCot } from './roi';
 import { build, game } from './state';
 import { pushNews } from './tin';
 import { addGear, dropPool, gearNews, makeGear } from './trang-bi';
+import { vqBaoKy, vqWaiting } from './vong-quay';
 import { landRegion } from './world';
 
 export const GOLD = '#ffd98a';
@@ -207,12 +208,14 @@ export function takeKyGift(): boolean {
 
 // ===== Chấm đỏ =====
 
-export type PlMuc = 'dd' | 'khoa' | 'kn' | 'le' | 'ky' | 'thap';
+export type PlMuc = 'dd' | 'vq' | 'khoa' | 'kn' | 'le' | 'ky' | 'thap';
 /** Mục nào đang có quà chờ lấy */
 export function plWaiting(m: PlMuc): boolean {
   switch (m) {
     case 'dd':
       return canCheckIn() || DIEM_DANH_RUONG.some((_, i) => monthChest(i) == 'mo');
+    case 'vq':
+      return vqWaiting();
     case 'khoa':
       return NHAT_KHOA_RUONG.some((_, i) => dayChest(i) == 'mo');
     case 'ky':
@@ -224,4 +227,10 @@ export function plWaiting(m: PlMuc): boolean {
       return false;
   }
 }
-export const plAny = (): boolean => game?.mode == 'world' && (['dd', 'khoa', 'ky', 'le'] as PlMuc[]).some(plWaiting);
+export const plAny = (): boolean => {
+  if (game?.mode != 'world') {
+    return false;
+  }
+  vqBaoKy();
+  return (['dd', 'vq', 'khoa', 'ky', 'le'] as PlMuc[]).some(plWaiting);
+};

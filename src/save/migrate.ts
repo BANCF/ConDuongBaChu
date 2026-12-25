@@ -5,7 +5,7 @@ import type { OriginId } from '../types';
 import { createTrove, starterTrove } from './hanh-trang';
 import { createQuests } from './nhiem-vu';
 import { createMon } from './tong-mon';
-import { phucLoiMoi, tuMoi } from '../core/so-phuc-loi';
+import { gieoHatVq, phucLoiMoi, tuMoi, vqMoi } from '../core/so-phuc-loi';
 import { thapMoi } from '../core/so-thap';
 import { SAVE_VERSION, createDefaultProgress, createDefaultWorld, isRecord, validateSave, type SaveFile } from './schema';
 
@@ -128,6 +128,15 @@ export const MIGRATORS: Record<number, Migrator> = {
   // Quen đòn từ bản 16 (T44). Nhân vật cũ chưa ghi lần gục nào.
   // bản 16 từng có sổ quen đòn (T44), T54 bỏ: còn trong bản lưu cũ thì không đọc tới
   15: (data) => ({ ...data, version: 16 }),
+  // Vòng quay cơ duyên từ bản 17 (T57). Nhân vật cũ gieo hạt mới từ thời điểm tạo và đạo hiệu, các ô và lượt trống.
+  16: (data) => {
+    const hat = gieoHatVq(typeof data.createdAt == 'number' ? data.createdAt : 0, typeof data.name == 'string' ? data.name : '');
+    return {
+      ...data,
+      version: 17,
+      progress: isRecord(data.progress) ? { ...data.progress, vq: vqMoi(hat) } : data.progress,
+    };
+  },
 };
 
 export function migrateSave(

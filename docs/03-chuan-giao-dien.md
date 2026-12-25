@@ -42,7 +42,7 @@ Màu riêng của cuốn sách ([T31](37-viec-T31-sach-trang-bi.md)), khai ở �
 - ✔ Chừa phần tai thỏ và thanh vuốt bằng `env(safe-area-inset-*)`.
 - Trong trận, vùng giữa màn hình để trống. Thông tin nằm ở mép.
 - ✔ **Màn chơi ít chữ** (thầy chốt 25/12/2026, [59](59-viec-T52-it-chu.md), [60](60-viec-T53-khung-chieu.md)): hàng nút góc trên, nút bản đồ, khí ấn, trạng thái, công pháp, kỳ ngộ, thời tiết chỉ có hình, không khung ô vuông, không nền (vẽ bằng `bareIcon()`). Riêng các ô chiêu trong thanh chiêu `#pad` **giữ khung viền đồng** (`makeIcon()`), không ghi chữ tên chiêu bên dưới. Tên và phím nằm trong nhãn rê chuột, màn chạm thì giữ ngón tay. Thêm nút mới thì ghi `data-nhan`, `data-nhan-phim`, `aria-label`, không dùng `title`. Chỉ để chữ khi là con số, là việc phải làm ngay, hoặc là tin hiện vài giây rồi mất.
-- ✔ Cuốn sách (Nhân vật, Hành trang, Vũ kỹ, Công pháp, Lò rèn, Tàng Kinh Các) nằm giữa màn nên bị đánh thì tự đóng, trên mọi máy.
+- ✔ Cuốn sách (Nhân vật, Hành trang, Vũ kỹ, Công pháp, Phúc lợi gồm cả Vòng quay cơ duyên, Lò rèn, Tàng Kinh Các) nằm giữa màn nên bị đánh thì tự đóng, trên mọi máy.
 - ✔ Bảng thuộc tính của món đồ, chiêu, công pháp mở ngay cạnh món đang chỉ, không che món đó, không để ở đáy bảng.
 - ✔ Ô đồ to theo màn, không nhỏ hơn 44 điểm ảnh.
 - Góc vuông, viền mảnh, không bo tròn, không kính mờ, không chuyển màu tím.

@@ -19,9 +19,20 @@ import {
   REFINE_ITEMS_PER_REALM,
   ROOT_RATE,
 } from '../data/tu-vi';
-import { chepPhucLoi, chepTu, phucLoiMoi, tuMoi } from './so-phuc-loi';
+import { chepPhucLoi, chepTu, chepVq, phucLoiMoi, tuMoi, vqMoi } from './so-phuc-loi';
 import { chepThap, thapMoi } from './so-thap';
-import type { ElementId, PathId, PhucLoi, QuestLog, RegionId, SoThap, TuNgoaiTrang, WeaponId, ZoneId } from '../types';
+import type {
+  ElementId,
+  PathId,
+  PhucLoi,
+  QuestLog,
+  RegionId,
+  SoThap,
+  SoVongQuay,
+  TuNgoaiTrang,
+  WeaponId,
+  ZoneId,
+} from '../types';
 import { REGIONS } from '../data/regions';
 import type { GearSlot, GearStat } from '../data/trang-bi';
 import type { ViecLoai } from '../data/tong-mon';
@@ -177,6 +188,8 @@ export interface Progress {
   nt: TuNgoaiTrang;
   /** Vấn Tâm Tháp (T43) */
   thap: SoThap;
+  /** Vòng quay cơ duyên (T57) */
+  vq: SoVongQuay;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -212,6 +225,7 @@ export function defaultProgress(): Progress {
     pl: phucLoiMoi(),
     nt: tuMoi(),
     thap: thapMoi(),
+    vq: vqMoi(),
   };
 }
 
@@ -241,6 +255,7 @@ export function cloneProgress(p: Progress): Progress {
     pl: chepPhucLoi(p.pl ?? phucLoiMoi()),
     nt: chepTu(p.nt ?? tuMoi()),
     thap: chepThap(p.thap ?? thapMoi()),
+    vq: chepVq(p.vq ?? vqMoi()),
   };
 }
 
