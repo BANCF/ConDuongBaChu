@@ -1,4 +1,5 @@
-// Vũ khí, tên đòn kết và trọng kích theo linh căn, mô tả khí ấn.
+// Vũ khí, tên đòn kết và trọng kích theo linh căn, mô tả khí ấn, và hai số cân sức giữa các vũ khí (T45).
+import type { HeldId } from '../types';
 
 export const WEAPONS = {
   kiem: {
@@ -32,6 +33,15 @@ export const WEAPONS = {
     d: '3 nhịp: linh cầu, song cầu, dộng trượng nổ vùng. Địch áp sát thì quét trượng',
   },
 };
+
+/** Hộ thể (T45): đánh gần đứng sát trùm nên chịu đòn chỉ còn chừng này. Quyền đã có khiên từ nhịp phát kình; cung, trượng đứng xa. */
+export const HO_THE: Record<HeldId, number> = { tay: 1, kiem: 0.7, dao: 0.78, thuong: 0.65, quyen: 1, cung: 1, truong: 1 };
+
+/** Nhịp phát kình của quyền trúng đích thì được khiên bằng chừng này của sinh lực đầy */
+export const KHIEN_KINH = { phan: 0.025 };
+
+/** Tinh ấn của cung: quái có dấu nhận thêm chừng này, mỗi dấu chồng lên cùng con đó thêm một chút (T45, trước là 6% mỗi dấu, nhân dồn tới 42%) */
+export const TINH_AN = { dau: 0.06, chong: 0.01 };
 
 export const WEAPON_TITLE = {
   kiem: 'Kiếm Ảnh',

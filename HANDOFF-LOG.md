@@ -17,6 +17,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-25, T45, Cân sáu vũ khí, Claude, Đang làm (tạm dừng, thầy lên trường)
+- Đã làm: tìm ra vì sao kiếm, đao, thương thua thiệt trước linh thú (tinh ấn của cung nhân dồn tới 42%; đánh gần ăn đòn nhiều hơn; máy đo cũ nhào vào vùng đỏ). Gộp hai máy đo vào `cong-cu/test/bot-ne.ts`, thêm lối biết chờ. Số đo và cách làm tiếp ở `docs/50`.
+- Số đã đổi trong `src/data/weapons.ts`: tinh ấn cũ +6% mỗi dấu nhân dồn, mới dấu đầu +6%, dấu chồng +1%; hộ thể kiếm 0,70, đao 0,78, thương 0,65 (trước đều là 1).
+- Kiểm: `can-bang` 50 đạt, **4 đỏ** (Bạch Hổ, Băng Tinh Quật, Kiếm Trủng, sân đấu: máy đứng yên thắng nhiều hơn khung). Chưa chạy bài trình duyệt. **Chưa được gộp main.**
+- Còn dở: dò bộ số giữ nguyên tổng độ khó; bài đo cố định cho sáu vũ khí; ghi mức chịu đòn cho người chơi thấy; sửa lời tinh ấn.
+
 ## 2026-12-25, T44, Đỡ người mới, Claude, Chờ duyệt
 - Đã làm: cho máy chơi thử từ màn tạo nhân vật như một người mới né vụng, rồi sửa những chỗ nó mắc lại. Thẻ mặc nhanh khi túi có món hơn; gục thì Hệ Thống nói vì sao và làm gì tiếp, kèm nút làm ngay; gục trước chúa trùm thì lần sau nó yếu đi 10%, tối đa 70%; bị Thiên Kiếp đánh bật thì mỗi tia nhẹ đi 15%, tối đa 90%; việc "Đạt cảnh giới" có mũi tên; nút Gợi ý đạo hiệu (120 tên). Chi tiết và số đo ở `docs/49`.
 - Theo truyện: mọi thứ Tự đặt, 120 tên đã dò không có trong truyện, không trùng người trong game.

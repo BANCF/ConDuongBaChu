@@ -11,6 +11,7 @@ import { nearestFoe, pickTarget } from '../core/foes';
 import { clamp } from '../core/math';
 import { build, game } from '../core/state';
 import { ELEMENTS } from '../data/elements';
+import { KHIEN_KINH } from '../data/weapons';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 
 export const COMBO_MOVES = {
@@ -361,7 +362,7 @@ export const COMBO_MOVES = {
         }
         fistFX(a, el, 30, 1);
         if (h.length) {
-          addShield(p.max * 0.025, 3);
+          addShield(p.max * KHIEN_KINH.phan, 3);
         }
         playSound('hit_heavy', 1.1, 0.4);
         elementVerb(

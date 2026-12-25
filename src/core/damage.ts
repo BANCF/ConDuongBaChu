@@ -26,6 +26,7 @@ import { ELEMENTS, REACTIONS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { WEAK_BONUS } from '../data/bi-canh-moi';
 import { HIT_VFX_GAP } from '../data/vfx';
+import { HO_THE, TINH_AN } from '../data/weapons';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import { firePowers } from '../skills/than-thong';
 
@@ -170,10 +171,9 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   if (heldWeapon() == 'quyen') {
     d *= 1 + 0.03 * sealCount('quyen');
   }
-  for (const q of game.seals) {
-    if (q.e === e) {
-      d *= 1.06;
-    }
+  const dau = game.seals.filter((q) => q.e === e).length;
+  if (dau) {
+    d *= 1 + TINH_AN.dau + TINH_AN.chong * (dau - 1);
   }
   applyDamage(e, d, cr ? '#ffe07a' : el ? ELEMENTS[el].c : '#fff', !!cr);
   const c = el ? ELEMENTS[el].c : '#fff';
@@ -431,7 +431,7 @@ function canBeHurt(): boolean {
 export function hurtHero(d: number) {
   if (canBeHurt()) {
     const p = game.p;
-    takeHit((d * d) / (d + p.df * formMul('df') * (p.steel > 0 ? 1.8 : 1)));
+    takeHit(((d * d) / (d + p.df * formMul('df') * (p.steel > 0 ? 1.8 : 1))) * HO_THE[heldWeapon()]);
   }
 }
 
