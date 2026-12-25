@@ -10,7 +10,7 @@ import { addShield, hitArea, hitFoe } from '../core/damage';
 import { addFx, addShot, later, shakeScreen } from '../core/effects';
 import { TAU, angleTo, clamp, dist, rand } from '../core/math';
 import { game } from '../core/state';
-import { DEPTH_TOP, UNIT, drawSprite, gfx, toPxY } from '../render/view';
+import { DEPTH_TOP, HU_ANH_CUA_HE, OAnh, UNIT, drawSprite, gfx, net, toPxY } from '../render/view';
 import { AS_SKILL, fallFx, foesIn, purePathBonus, rootsBurst } from './shared';
 
 /** Kiếm Liên nở thêm bấy nhiêu quanh người; T32 hạ từ 78 vì kiếm cày quái nhanh hơn hẳn vũ khí khác (docs/38) */
@@ -79,6 +79,20 @@ export const KIEM_SKILLS: Record<string, SkillCast> = {
         const u = this.t / L;
         const q = Math.sin(u * Math.PI);
         const R = 18 + LOTUS_R * q;
+        if (net.bat()) {
+          net.tran(p.x, p.y, R, u, { el, alpha: 0.8 * q });
+          net.chem(p.x, p.y - 8, R * 0.96, u * 9, (u * 3) % 1, { el, cung: 4.8, day: 0.9, alpha: 0.88 * q });
+          net.chem(p.x, p.y - 8, R * 0.72, -u * 6, (u * 3 + 0.5) % 1, { el, cung: 4.2, lat: -1, day: 0.75, alpha: 0.72 * q });
+          for (let i = 0; i < n; i++) {
+            const z = u * 9 + (i * TAU) / n;
+            const fx = p.x + Math.cos(z) * R;
+            const fy = p.y - 10 + Math.sin(z) * R * 0.7;
+            drawSprite('fly', fx, fy, { r: z + 0.55, s: 1.35, d: DEPTH_TOP + 7 });
+            net.tia(fx - Math.cos(z + 0.55) * 18, fy - Math.sin(z + 0.55) * 18, 24, 8, z + 0.55, 0.25, { el, alpha: 0.85 * q });
+          }
+          gfx.light(p.x, p.y, R * 1.8, c, 1.2 * q);
+          return;
+        }
         for (let i = 0; i < n; i++) {
           const z = u * 9 + (i * TAU) / n;
           for (let j = 2; j >= 0; j--) {
@@ -171,6 +185,16 @@ export const KIEM_SKILLS: Record<string, SkillCast> = {
         const X = this.x ?? x0;
         const Y = this.y ?? y0;
         const L = Math.hypot(X - x0, Y - y0);
+        if (net.bat()) {
+          net.tia(x0, y0 - BODY_Y, L + 54, 28 * k + 8, a, 1 - k, { el, day: 1.35 });
+          net.chem(X, Y - BODY_Y, 44, a, clamp(this.t / 0.38, 0, 1), { el, cung: 2.2, alpha: k });
+          if (this.t < 0.34) {
+            drawSprite('flyB', X + Math.cos(a) * 16, Y - BODY_Y + Math.sin(a) * 16, { r: a, s: 0.8, a: 0.95, d: DEPTH_TOP + 8 });
+            net.anh(OAnh.CHEM_VANG, X, Y - BODY_Y, 42, this.t / 0.34, { el, rot: a, alpha: 0.72, nhuom: 0.4 });
+          }
+          gfx.light(X, Y, 100, c, 1.5 * k);
+          return;
+        }
         drawSprite('th/' + el, x0, y0 - BODY_Y, {
           r: a,
           sx: ((L + 44) * UNIT) / 96,
@@ -342,6 +366,16 @@ export const KIEM_SKILLS: Record<string, SkillCast> = {
       l: 1.05,
       draw() {
         const k = Math.min(1, this.t / 0.9);
+        if (net.bat()) {
+          // Lớp 1 tụ lực: trận pháp bát quái SDF mở dần + tối nhẹ nền quanh điểm rơi cự kiếm
+          net.toiNen(x, y, 92, this.t / 1.05, 0.32 * k);
+          net.tran(x, y, 78 * (0.45 + 0.55 * k), this.t / 1.05, { el, alpha: 0.95 });
+          net.anh(OAnh.BAT_QUAI, x, y, 82 * k, this.t / 1.05, { el, det: 0.7, alpha: 0.68, nhuom: 0.45 });
+          if (this.t < 0.55) {
+            net.song(x, y, 82 * (1 - this.t / 0.55), this.t / 0.55, { el, alpha: 0.7 });
+          }
+          return;
+        }
         gfx.ell(0, '#140f1e', x, y, 64 * k, 44 * k, 0.35 * k);
         drawSprite('ciB', x, y, {
           s: 1.05 * k,
@@ -396,10 +430,14 @@ export const KIEM_SKILLS: Record<string, SkillCast> = {
           game.stop = 0.1;
           playSound('explosion', 0.6, 0.8);
           playSound('slash', 0.5, 0.6);
+          if (net.bat()) {
+            net.hat({ x, y: y - 16, el, soLuong: 32, tocDo: 210, co: 5.2, doi: 0.68, bayLen: 120 });
+          }
           addFx({
-            l: 0.9,
+            l: 0.95,
             draw() {
-              const k = clamp((0.9 - this.t) * 3, 0, 1);
+              const u = this.t / 0.95;
+              const k = clamp((0.95 - this.t) * 3, 0, 1);
               drawSprite('flyB', x, y, {
                 r: Math.PI / 2,
                 s: 1.3,
@@ -407,6 +445,17 @@ export const KIEM_SKILLS: Record<string, SkillCast> = {
                 a: k,
                 d: 102 + toPxY(y),
               });
+              if (net.bat()) {
+                // Lớp 2 bùng nổ + Lớp 3 dư âm 0,5+ giây: nền tối tôn hư ảnh, cột kiếm quang gọn, hư ảnh lớn bay trên tâm nổ
+                net.toiNen(x, y - 24, 108, u, 0.42);
+                net.cot(x, y + 4, 42, 165, u, { el, alpha: 0.72, manh: 0.95 });
+                net.anh(HU_ANH_CUA_HE[el], x, y - 54, 96, u, { el, alpha: 0.98, nhuom: 0.14, sang: 0.65 });
+                if (u < 0.65) {
+                  net.song(x, y, 118, u / 0.65, { el, alpha: 0.78, manh: 1.0 });
+                }
+                net.tran(x, y, 82, u, { el, alpha: 0.48 * k });
+                return;
+              }
               gfx.glow(x, y - 30, 70, c, 0.6 * k);
             },
           });

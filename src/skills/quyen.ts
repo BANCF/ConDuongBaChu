@@ -13,7 +13,7 @@ import { angleDiff, angleTo, clamp, dist, rand } from '../core/math';
 import { build, game } from '../core/state';
 import { currentRegion } from '../core/world';
 import { REGIONS } from '../data/regions';
-import { DEPTH_TOP, drawSprite, gfx, stripAt, toPxY } from '../render/view';
+import { DEPTH_TOP, HU_ANH_CUA_HE, OAnh, drawSprite, gfx, net, stripAt, toPxY } from '../render/view';
 import { foesIn, purePathBonus, rootsBurst } from './shared';
 
 export const QUYEN_SKILLS: Record<string, SkillCast> = {
@@ -45,6 +45,12 @@ export const QUYEN_SKILLS: Record<string, SkillCast> = {
           l: 0.16,
           draw() {
             const k = this.t / 0.16;
+            if (net.bat()) {
+              net.no(x, y, 18, k, { el, manh: 1.1 });
+              net.song(x, y, 22, k, { el, rot: a, det: 0.55, alpha: 0.8 });
+              gfx.light(x, y, 46, c, 1 - k);
+              return;
+            }
             stripAt('bu', el, x, y, this.t + 0.07, 16, {
               r: a,
               s: 0.6,
@@ -171,6 +177,11 @@ export const QUYEN_SKILLS: Record<string, SkillCast> = {
       l: 0.9,
       draw() {
         const k = this.t / 0.9;
+        if (net.bat()) {
+          net.tran(p.x, p.y, 64, k, { el: 'kim', el2: el, alpha: 0.92 });
+          net.anh(OAnh.BAT_QUAI, p.x, p.y, 68, k, { el: 'kim', det: 0.7, alpha: 0.68, nhuom: 0.2 });
+          net.cot(p.x, p.y + 2, 42, 94, k, { el: 'kim', el2: el, alpha: 0.8 });
+        }
         drawSprite('i/bell', p.x, p.y - 20 - (1 - k) * 4, {
           s: 2.4 + k * 0.4,
           a: 0.75 * (1 - k),
@@ -327,6 +338,16 @@ export const QUYEN_SKILLS: Record<string, SkillCast> = {
         l: 0.2,
         draw() {
           const k = 1 - (this.t / 0.2) ** 2;
+          if (net.bat()) {
+            net.tran(X, Y, r * (1.1 - k * 0.4), this.t / 0.2, { el, alpha: 0.8 });
+            net.anh(OAnh.CHUONG_VANG, X, Y - k * 130 - 12, Math.max(24, r * 0.9), 0.3, {
+              el,
+              alpha: 0.95,
+              nhuom: end ? 0.25 : 0.42,
+            });
+            net.tia(X, Y - k * 130 - 60, 74, r * 0.6, Math.PI / 2, 0.25, { el, alpha: 0.85 });
+            return;
+          }
           gfx.ell(0, '#140f1e', X, Y, r * (1 - k * 0.5), r * 0.7 * (1 - k * 0.5), 0.35);
           drawSprite('bu/' + el + '/1', X, Y - k * 130 - 10, {
             r: Math.PI / 2,
@@ -349,6 +370,19 @@ export const QUYEN_SKILLS: Record<string, SkillCast> = {
           if (end) {
             game.stop = 0.1;
             ringFx(X, Y, 100, c, 0.6, 0);
+            if (net.bat()) {
+              net.hat({ x: X, y: Y - 12, el, soLuong: 32, tocDo: 220, co: 5.2, doi: 0.68, bayLen: 110 });
+              addFx({
+                l: 0.85,
+                draw() {
+                  const u = this.t / 0.85;
+                  net.toiNen(X, Y - 24, 112, u, 0.44);
+                  net.anh(OAnh.CHUONG_VANG, X, Y - 44, 102, u, { el, alpha: 0.98, nhuom: 0.14, sang: 0.65 });
+                  net.cot(X, Y + 4, 44, 145, u, { el, alpha: 0.62, manh: 0.9 });
+                  net.song(X, Y, 112, u, { el, alpha: 0.78, manh: 1.0 });
+                },
+              });
+            }
             rootsBurst(X, Y, 50, 'quyen', h);
           }
         },

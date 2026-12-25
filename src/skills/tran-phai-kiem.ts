@@ -11,7 +11,7 @@ import { addFx, addSparks, later, shakeScreen } from '../core/effects';
 import { nearestFoe } from '../core/foes';
 import { TAU, clamp, dist, rand } from '../core/math';
 import { game } from '../core/state';
-import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+import { DEPTH_TOP, HU_ANH_CUA_HE, OAnh, drawSprite, gfx, net as hdNet } from '../render/view';
 import { AS_SKILL, foesIn } from './shared';
 import { bongBinh, cung, danhMoi, env, may, net, trongDai, type XY } from './tran-phai-chung';
 
@@ -77,6 +77,10 @@ export const TRAN_PHAI_KIEM: Record<string, SkillCast> = {
           const k = clamp((0.7 - this.t) * 4, 0, 1);
           gfx.line(1, c, x, y, x, y - 130 * u, 20 * k, 0.4 * k);
           gfx.line(1, '#ffffff', x, y, x, y - 130 * u, 6 * k, 0.7 * k);
+          if (hdNet.bat()) {
+            hdNet.cot(x, y + 4, 54, 175 * u, this.t / 0.7, { el, manh: 1.4, toiNen: 0.34 });
+            hdNet.anh(OAnh.CHEM_VANG, x, y - 55, 76, this.t / 0.7, { el, rot: -Math.PI / 2, alpha: 0.85, nhuom: 0.38 });
+          }
           bongBinh('sword_van', x, y - 20 - 46 * u, -Math.PI / 2, 3.3, k);
           gfx.light(x, y - 30, 150, c, k);
         },
@@ -148,6 +152,13 @@ export const TRAN_PHAI_KIEM: Record<string, SkillCast> = {
           draw() {
             const u = clamp(this.t / 0.1, 0, 1);
             const k = clamp((0.5 - this.t) * 4, 0, 1);
+            if (hdNet.bat()) {
+              hdNet.anh(OAnh.RONG_SET, x, y - 28, 76, this.t / 0.5, { el, alpha: 0.88, nhuom: 0.25 });
+              hdNet.chem(x, y - 10, 82, a + 0.75, this.t / 0.5, { el: 'bang', cung: 2.3, day: 1.3 });
+              hdNet.chem(x, y - 10, 82, a - 0.75, this.t / 0.5, { el: 'loi', cung: 2.3, lat: -1, day: 1.3 });
+              gfx.light(x, y, 150, c, 1.2 * k);
+              return;
+            }
             for (const s of [1, -1]) {
               const z = a + s * 0.75;
               const q = (d: number): XY => [x + Math.cos(z) * d, y - 10 + Math.sin(z) * d];
@@ -224,6 +235,10 @@ export const TRAN_PHAI_KIEM: Record<string, SkillCast> = {
             gfx.line(1, c, ...q(8, 0), ...q(d, 0), 34 * k, 0.28 * k);
             gfx.line(1, c, ...q(8, 0), ...q(d, 0), 17 * k, 0.5 * k);
             gfx.line(1, '#ffffff', ...q(8, 0), ...q(d, 0), 5 * k, 0.9 * k);
+            if (hdNet.bat()) {
+              hdNet.tia(x0, y0 - 12, d, 42 * k + 10, a, 1 - k, { el, day: 1.45 });
+              hdNet.anh(OAnh.CHEM_VANG, ...q(d * 0.6, 0), 74, 1 - k, { el, rot: a, alpha: 0.85, nhuom: 0.3 });
+            }
             for (const s of [-1, 1]) {
               gfx.line(1, c, ...q(d - 80 * u, s * 30), ...q(d + 8, s * 7), 3, 0.7 * k);
               gfx.line(0, c, ...q(10, s * 25), ...q(d - 14, s * 25), 2, 0.55 * k);
@@ -273,6 +288,10 @@ export const TRAN_PHAI_KIEM: Record<string, SkillCast> = {
         gfx.ell(0, '#07060f', x, y, 86 * k, 58 * k, 0.55 * k);
         gfx.ell(0, '#07060f', x, y, 66 * k, 44 * k, 0.4 * k);
         gfx.ring(0, c, x, y, 86 * k, 58 * k, 1.6, 0.6 * k);
+        if (hdNet.bat()) {
+          hdNet.toiNen(x, y, 96 * k, this.t / L, 0.42 * k);
+          hdNet.tran(x, y, 86 * k, this.t / L, { el: 'tim', el2: el, alpha: 0.85 * k });
+        }
         for (let i = 0; i < 9; i++) {
           const z = i * 0.7 + this.t * 1.4;
           gfx.ell(1, '#0d0a1c', x + Math.cos(z) * 80 * k, y - 6 + Math.sin(z) * 52 * k, 20, 9, 0.35 * k);
@@ -377,6 +396,22 @@ export const TRAN_PHAI_KIEM: Record<string, SkillCast> = {
           draw() {
             const u = clamp(this.t / 0.16, 0, 1);
             const k = clamp((0.52 - this.t) * 4, 0, 1);
+            if (hdNet.bat()) {
+              hdNet.chem(x0, y0 - 8, R * 1.05, a, this.t / 0.52, { el, cung: NUA * 2.2, lat: f, day: 1.2 + w * 0.15 });
+              if (w == 2) {
+                hdNet.anh(HU_ANH_CUA_HE[el], x0 + Math.cos(a) * R * 0.55, y0 - 20 + Math.sin(a) * R * 0.55, 78, this.t / 0.52, {
+                  el,
+                  alpha: 0.78,
+                  nhuom: 0.35,
+                });
+              }
+              const z = a - f * NUA + f * NUA * 2 * u;
+              if (u < 1) {
+                bongBinh('dao_thu', x0 + Math.cos(z) * (R - 26), y0 - 8 + Math.sin(z) * (R - 26) * 0.8, z, 2.3 + w * 0.35);
+              }
+              gfx.light(x0 + Math.cos(a) * R * 0.6, y0 + Math.sin(a) * R * 0.6, 120, c, 0.9 * k);
+              return;
+            }
             // bốn vệt vuốt song song, vệt ngoài dài nhất
             for (let j = 0; j < 4; j++) {
               const r = R - 6 - j * (13 + w * 2);

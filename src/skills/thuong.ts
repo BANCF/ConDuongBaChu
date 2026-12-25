@@ -12,7 +12,7 @@ import { nearestFoe } from '../core/foes';
 import { TAU, angleTo, clamp, dist, rand } from '../core/math';
 import { game } from '../core/state';
 import { heroFrame, heroPose } from '../render/hero-pose';
-import { DEPTH_TOP, UNIT, drawSprite, gLow, gfx, hexToInt, toPxX, toPxY } from '../render/view';
+import { DEPTH_TOP, HU_ANH_CUA_HE, OAnh, UNIT, drawSprite, gLow, gfx, hexToInt, net, toPxX, toPxY } from '../render/view';
 import { bindFoe, fallFx, foesIn, purePathBonus, rootsBurst } from './shared';
 
 export const THUONG_SKILLS: Record<string, SkillCast> = {
@@ -125,6 +125,11 @@ export const THUONG_SKILLS: Record<string, SkillCast> = {
         );
         P.forEach((o, i) => {
           const q = P[(i + 1) % P.length];
+          if (net.bat()) {
+            net.set(o.x, o.y - 12, q.x, q.y - 12, 0.2, { el, alpha: 0.9 * k, day: 0.95 });
+            gfx.light((o.x + q.x) / 2, (o.y + q.y) / 2, 56, c, 0.8 * k);
+            return;
+          }
           for (let w = 0; w < 2; w++) {
             let X = o.x;
             let Y = o.y - 12;
@@ -321,6 +326,12 @@ export const THUONG_SKILLS: Record<string, SkillCast> = {
       l: 1.15,
       draw() {
         const k = Math.min(1, this.t);
+        if (net.bat()) {
+          net.toiNen(x, y, 88, this.t / 1.15, 0.32 * k);
+          net.tran(x, y, 76 * (0.45 + 0.55 * k), this.t / 1.15, { el, alpha: 0.92 });
+          net.anh(OAnh.BAT_QUAI, x, y, 78 * k, this.t / 1.15, { el, det: 0.7, alpha: 0.65, nhuom: 0.45 });
+          return;
+        }
         drawSprite('ciB', x, y, {
           s: k,
           a: 0.7 * k,
@@ -350,13 +361,17 @@ export const THUONG_SKILLS: Record<string, SkillCast> = {
           });
           gfx.glow(X, Y - 14 - h / UNIT, 20, c, 0.5);
           if (k > 0) {
-            drawSprite('th/' + el, X - Math.cos(z) * 50, Y - BODY_Y - Math.sin(z) * 50, {
-              r: z,
-              sx: 0.8,
-              sy: 1,
-              a: 0.7,
-              d: DEPTH_TOP + 7,
-            });
+            if (net.bat()) {
+              net.tia(X - Math.cos(z) * 58, Y - BODY_Y - Math.sin(z) * 58, 64, 15, z, 0.25, { el, alpha: 0.9 });
+            } else {
+              drawSprite('th/' + el, X - Math.cos(z) * 50, Y - BODY_Y - Math.sin(z) * 50, {
+                r: z,
+                sx: 0.8,
+                sy: 1,
+                a: 0.7,
+                d: DEPTH_TOP + 7,
+              });
+            }
           }
         },
       });
@@ -390,10 +405,14 @@ export const THUONG_SKILLS: Record<string, SkillCast> = {
           shakeScreen(14);
           game.stop = 0.1;
           playSound('explosion', 0.6, 0.8);
+          if (net.bat()) {
+            net.hat({ x, y: y - 16, el, soLuong: 30, tocDo: 205, co: 5, doi: 0.65, bayLen: 110 });
+          }
           addFx({
-            l: 0.9,
+            l: 0.95,
             draw() {
-              const k = clamp((0.9 - this.t) * 3, 0, 1);
+              const u = this.t / 0.95;
+              const k = clamp((0.95 - this.t) * 3, 0, 1);
               drawSprite('sprB', x, y, {
                 r: Math.PI / 2,
                 s: 0.9,
@@ -401,6 +420,16 @@ export const THUONG_SKILLS: Record<string, SkillCast> = {
                 a: k,
                 d: 102 + toPxY(y),
               });
+              if (net.bat()) {
+                net.toiNen(x, y - 22, 106, u, 0.42);
+                net.cot(x, y + 4, 42, 160, u, { el, alpha: 0.72, manh: 0.95 });
+                net.anh(HU_ANH_CUA_HE[el], x, y - 48, 96, u, { el, alpha: 0.98, nhuom: 0.15, sang: 0.6 });
+                if (u < 0.65) {
+                  net.song(x, y, 114, u / 0.65, { el, alpha: 0.78, manh: 1.0 });
+                }
+                net.tran(x, y, 78, u, { el, alpha: 0.45 * k });
+                return;
+              }
               gfx.glow(x, y - 30, 64, c, 0.6 * k);
             },
           });

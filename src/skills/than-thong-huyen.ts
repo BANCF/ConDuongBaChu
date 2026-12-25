@@ -9,7 +9,7 @@ import { addFx, addSparks, later, shakeScreen } from '../core/effects';
 import { nearestFoe } from '../core/foes';
 import { TAU, angleTo, clamp, dist, rand } from '../core/math';
 import { game } from '../core/state';
-import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+import { DEPTH_TOP, OAnh, drawSprite, gfx, net } from '../render/view';
 import { foesIn, threadFx } from './shared';
 import { aim, area, color, env, hurt, near, shot, type PowerCtx } from './than-thong-chung';
 
@@ -351,6 +351,10 @@ export const HUYEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
             d: DEPTH_TOP + 9,
           });
           gfx.glow(px, py, 30, c, 0.5 * k);
+          if (net.bat()) {
+            net.anh(OAnh.PHUONG, to.x, to.y - 46 * u, 74, this.t / L, { el: 'hoa', alpha: 0.9, nhuom: 0.15 });
+            net.cot(to.x, to.y + 2, 42, 138 * u, this.t / L, { el: 'hoa', manh: 1.35, toiNen: 0.3 });
+          }
           gfx.light(to.x, to.y - 30, 130, c, 0.8 * k);
         },
       });
@@ -547,6 +551,10 @@ export const HUYEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
       l: 0.8,
       draw() {
         const k = env(this.t, 0.8, 9, 5);
+        if (net.bat()) {
+          net.tran(e.x, e.y, 62 * k, this.t / 0.8, { el: 'loi', alpha: 0.88 * k });
+          net.anh(OAnh.RONG_SET, e.x, e.y - 36, 78, this.t / 0.8, { el: 'loi', alpha: 0.85 * k, nhuom: 0.25 });
+        }
         gfx.ring(0, c, e.x, e.y, 56 * k, 38 * k, 2, 0.7 * k);
         gfx.ring(0, '#ffffff', e.x, e.y, 40 * k, 27 * k, 1, 0.5 * k);
         gfx.light(e.x, e.y, 80, c, 0.2 * k);
@@ -599,6 +607,14 @@ export const HUYEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
       const x = x0 + Math.cos(q.a) * 190;
       const y = y0 + Math.sin(q.a) * 190;
       playVfx('loc', x, y, { el: 'phong', s: 1.6, l: 0.7, v: 1.4, d: GROUND_D + 4 });
+      if (net.bat()) {
+        addFx({
+          l: 0.75,
+          draw() {
+            net.anh(OAnh.LOC_LA, x, y - 28, 72, this.t / 0.75, { el: 'phong', alpha: 0.88, nhuom: 0.25 });
+          },
+        });
+      }
       addSparks(x, y - 20, '#eafff6', 20, 150, { up: 60, l: 1.6 });
     });
     shakeScreen(5);

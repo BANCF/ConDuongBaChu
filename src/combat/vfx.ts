@@ -8,7 +8,7 @@ import { reducedMotion } from '../core/env';
 import { clamp } from '../core/math';
 import { game } from '../core/state';
 import { VFX_TONE } from '../data/vfx';
-import { DEPTH_TOP, PAD_X, PAD_Y, UNIT, cam, drawSprite, gfx, toPxY, viewH, viewW } from '../render/view';
+import { DEPTH_TOP, OAnh, PAD_X, PAD_Y, UNIT, cam, drawSprite, gfx, net, toPxY, viewH, viewW } from '../render/view';
 
 /** Thứ tự vẽ cho hình nằm sát nền: trên đất, dưới người và quái */
 export const GROUND_D = 14;
@@ -18,6 +18,7 @@ export let fxLite = false;
 
 export function setFxLite(v: boolean) {
   fxLite = v;
+  net.datGon(v);
 }
 
 /** Tông riêng không theo linh căn: trang = chớp sáng, bui = bụi đất, khoi = khói */
@@ -129,6 +130,8 @@ export function playVfx(name: string, x: number, y: number, o: VfxOpts = {}) {
     ov: o.mul ? 0 : 1,
   };
   makeRoom();
+  let didHat = false;
+  const seed = ((Math.round(x * 7) * 31 + Math.round(y * 11) * 17) & 1023) / 1024;
   return addFx({
     l,
     vfx: o.phu ? 2 : 1,
@@ -136,11 +139,46 @@ export function playVfx(name: string, x: number, y: number, o: VfxOpts = {}) {
       const px = o.at ? o.at.x : x;
       const py = o.at ? o.at.y + (o.dy || 0) : y;
       const fade = A[2] ? clamp((l - this.t) * 5, 0, 1) * clamp(this.t * 8, 0, 1) : 1;
+      const k = 1 - this.t / l;
+      if (net.bat()) {
+        const age = A[2] ? ((this.t * v) / Math.max(0.12, vfxTime(name))) % 1 : clamp(this.t / Math.max(0.01, l), 0, 1);
+        const rad = o.rad ?? (A[3] * (o.s ?? 1)) / UNIT;
+        const ok = net.veVfx(name, px, py, rad, age, {
+          el: o.el ?? hi,
+          el2: hi !== lo ? lo : undefined,
+          alpha: (o.a ?? 1) * fade,
+          rot: o.r || 0,
+          z: o.z || 0,
+          sx: o.sx,
+          sy: o.sy,
+          fx: !!o.fx,
+          fy: !!o.fy,
+          seed,
+        });
+        if (ok) {
+          if (!didHat && !o.phu && rad >= 16) {
+            didHat = true;
+            net.hat({
+              x: px,
+              y: py,
+              el: o.el ?? hi,
+              soLuong: Math.min(12, Math.max(4, Math.round(rad * 0.2))),
+              tocDo: 70 + rad * 1.6,
+              co: Math.max(3, rad * 0.12),
+              doi: 0.36,
+              alpha: (o.a ?? 1) * 0.85,
+            });
+          }
+          if (o.light) {
+            gfx.light(px, py, o.light, hi, k * fade);
+          }
+          return;
+        }
+      }
       S.a = (o.a ?? 1) * fade;
       S.d = o.d ?? 101 + toPxY(py);
       const i = vfxIndex(name, this.t, v)!;
       drawSprite('v/' + name + '/' + (o.doi ? o.doi(i) : i), px, py, S);
-      const k = 1 - this.t / l;
       if (o.glow && !fxLite) {
         gfx.glow(px, py, o.glow, hi, 0.4 * k * fade, o.z || 0);
       }
@@ -153,6 +191,26 @@ export function playVfx(name: string, x: number, y: number, o: VfxOpts = {}) {
 
 /** Vòng phù văn dưới chân lúc vận công; hai linh căn thì thêm vòng trong màu linh căn sau */
 export function castCircle(p: Point, el: ElementId, el2?: ElementId, big = false) {
+  if (net.bat() && !fxLite) {
+    const l = big ? 0.52 : 0.38;
+    const rad = big ? 36 : 24;
+    addFx({
+      l,
+      lay: 0,
+      vfx: 2,
+      draw() {
+        const age = clamp(this.t / l, 0, 1);
+        net.tran(p.x, p.y + 2, rad, age, { el, alpha: big ? 0.65 : 0.48 });
+        if (el2 && el2 !== el) {
+          net.tran(p.x, p.y + 2, rad * 0.6, age, { el: el2, alpha: big ? 0.55 : 0.4, seed: 0.37 });
+        }
+        if (big) {
+          gfx.light(p.x, p.y, 65, toneOf(el), 0.8 * (1 - age));
+        }
+      },
+    });
+    return;
+  }
   const s = big ? 1.25 : 0.85;
   // nét vòng mảnh nên tô kiểu nhân: nét sáng ra đúng màu linh căn, không ngả trắng
   playVfx('phu_van', p.x, p.y + 2, {
@@ -189,15 +247,21 @@ export function screenFlash(c: string, a = 0.28) {
     return;
   }
   addFx({
-    l: 0.1,
+    l: 0.12,
     draw() {
       const cx = (cam.sx + viewW / 2 - PAD_X) / UNIT;
       const cy = (cam.sy + viewH / 2 - PAD_Y) / UNIT;
+      const k = this.t / 0.12;
+      if (net.bat()) {
+        // Sóng sáng mở nhẹ từ tâm màn hình, tránh trắng xóa toàn cảnh
+        net.song(cx, cy, Math.max(viewW, viewH) * 0.42, k, { el: c, det: viewH / Math.max(1, viewW), alpha: a * 0.75 });
+        return;
+      }
       drawSprite('px', cx, cy, {
         sx: viewW / 4 + 2,
         sy: viewH / 4 + 2,
         t: c,
-        a: a * (1 - this.t / 0.1),
+        a: a * (1 - k),
         add: 1,
         d: DEPTH_TOP + 400,
       });

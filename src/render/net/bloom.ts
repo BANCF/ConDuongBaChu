@@ -1,0 +1,328 @@
+// Khung đệm HDR RGBA16F, lọc hào quang Dual-Kawase 5 tầng và tone mapping mềm giữ màu bão hòa.
+import { VS_FULLSCREEN } from './shader-chung';
+
+const FS_DOWN = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uTex;
+uniform vec2 uTexel;
+uniform float uFirst;
+out vec4 fragColor;
+
+vec3 softThresh(vec3 c) {
+  float br = max(c.r, max(c.g, c.b));
+  float thresh = 0.88;
+  float knee = 0.28;
+  float rq = clamp(br - thresh + knee, 0.0, 2.0 * knee);
+  rq = (rq * rq) / (4.0 * knee + 1e-5);
+  float w = max(rq, br - thresh) / max(br, 1e-5);
+  return c * w;
+}
+
+void main() {
+  vec2 o = uTexel * 1.15;
+  vec3 sum = texture(uTex, vUv).rgb * 4.0;
+  sum += texture(uTex, vUv + vec2(-o.x, -o.y)).rgb;
+  sum += texture(uTex, vUv + vec2(o.x, -o.y)).rgb;
+  sum += texture(uTex, vUv + vec2(-o.x, o.y)).rgb;
+  sum += texture(uTex, vUv + vec2(o.x, o.y)).rgb;
+  vec3 c = sum * 0.125;
+  if (uFirst > 0.5) {
+    c = softThresh(c);
+  }
+  fragColor = vec4(c, 1.0);
+}
+`;
+
+const FS_UP = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uTex;
+uniform vec2 uTexel;
+uniform float uWeight;
+out vec4 fragColor;
+
+void main() {
+  vec2 o = uTexel * 1.25;
+  vec3 sum = vec3(0.0);
+  sum += texture(uTex, vUv + vec2(-o.x * 2.0, 0.0)).rgb;
+  sum += texture(uTex, vUv + vec2(o.x * 2.0, 0.0)).rgb;
+  sum += texture(uTex, vUv + vec2(0.0, -o.y * 2.0)).rgb;
+  sum += texture(uTex, vUv + vec2(0.0, o.y * 2.0)).rgb;
+  sum += texture(uTex, vUv + vec2(-o.x, -o.y)).rgb * 2.0;
+  sum += texture(uTex, vUv + vec2(o.x, -o.y)).rgb * 2.0;
+  sum += texture(uTex, vUv + vec2(-o.x, o.y)).rgb * 2.0;
+  sum += texture(uTex, vUv + vec2(o.x, o.y)).rgb * 2.0;
+  fragColor = vec4((sum / 12.0) * uWeight, 1.0);
+}
+`;
+
+const FS_COMPOSITE = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uHdr;
+uniform sampler2D uBloom;
+uniform sampler2D uSolid;
+uniform float uBloomStrength;
+out vec4 fragColor;
+
+// Tone mapping mềm bảo toàn sắc độ: giữ lửa cam-đỏ, băng lam, sét tím, chỉ ngả trắng ở lõi cực chói
+vec3 softToneMap(vec3 hdr) {
+  float peak = max(hdr.r, max(hdr.g, hdr.b));
+  if (peak < 1e-5) return vec3(0.0);
+  // Nén mềm dạng Reinhard không làm bệt màu: tối đa tiệm cận 1.0 nhưng vẫn giữ độ sâu màu
+  float mapped = peak / (1.0 + peak * 0.92);
+  vec3 col = hdr * (mapped / peak);
+  // Tăng nhẹ tương phản ở vùng giữa để nét chiêu sắc và rực màu
+  col = pow(clamp(col, 0.0, 1.0), vec3(1.06));
+  // Chỉ phần lõi cực cao (> 3.2) mới pha nhẹ sắc trắng ấm để giữ điểm nhấn
+  float whiteMix = smoothstep(3.0, 8.5, peak) * 0.22;
+  col = mix(col, vec3(mapped), whiteMix);
+  return clamp(col, 0.0, 1.0);
+}
+
+void main() {
+  vec3 hdr = texture(uHdr, vUv).rgb;
+  vec3 bloom = texture(uBloom, vUv).rgb;
+  vec4 solid = texture(uSolid, vUv);
+
+  vec3 totalHdr = hdr + bloom * uBloomStrength;
+  vec3 emit = softToneMap(totalHdr);
+
+  // Độ che phủ vừa phải: giữ hiệu ứng nổi sắc trên nền sáng mà vẫn trong trẻo, nhìn thấy quái bên dưới
+  float peak = max(emit.r, max(emit.g, emit.b));
+  float emitA = clamp(peak * 0.72, 0.0, 0.86);
+
+  vec3 outRgb = solid.rgb * (1.0 - emitA * 0.5) + emit;
+  float outA = clamp(solid.a + emitA * (1.0 - solid.a), 0.0, 1.0);
+
+  fragColor = vec4(clamp(outRgb, 0.0, 1.0), outA);
+}
+`;
+
+interface Target {
+  fbo: WebGLFramebuffer;
+  tex: WebGLTexture;
+  w: number;
+  h: number;
+}
+
+function makeShader(gl: WebGL2RenderingContext, type: number, src: string): WebGLShader {
+  const s = gl.createShader(type);
+  if (!s) {
+    throw new Error('Không tạo được shader');
+  }
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    const info = gl.getShaderInfoLog(s) || '';
+    gl.deleteShader(s);
+    throw new Error('Lỗi biên dịch shader: ' + info);
+  }
+  return s;
+}
+
+export function linkProgram(gl: WebGL2RenderingContext, vsSrc: string, fsSrc: string): WebGLProgram {
+  const vs = makeShader(gl, gl.VERTEX_SHADER, vsSrc);
+  const fs = makeShader(gl, gl.FRAGMENT_SHADER, fsSrc);
+  const prog = gl.createProgram();
+  if (!prog) {
+    throw new Error('Không tạo được program');
+  }
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    const info = gl.getProgramInfoLog(prog) || '';
+    gl.deleteProgram(prog);
+    throw new Error('Lỗi nối shader program: ' + info);
+  }
+  return prog;
+}
+
+/** Hệ thống khung đệm HDR + Dual-filter Bloom 5 tầng */
+export class BloomPipeline {
+  private gl: WebGL2RenderingContext;
+  private isFloat = false;
+  private hdrFormat = 0;
+  private hdrType = 0;
+  private downProg: WebGLProgram;
+  private upProg: WebGLProgram;
+  private compProg: WebGLProgram;
+  private uDownTexel: WebGLUniformLocation | null;
+  private uDownFirst: WebGLUniformLocation | null;
+  private uUpTexel: WebGLUniformLocation | null;
+  private uUpWeight: WebGLUniformLocation | null;
+  private uCompHdr: WebGLUniformLocation | null;
+  private uCompBloom: WebGLUniformLocation | null;
+  private uCompSolid: WebGLUniformLocation | null;
+  private uCompStrength: WebGLUniformLocation | null;
+  private emptyVao: WebGLVertexArrayObject | null;
+
+  hdr: Target | null = null;
+  solid: Target | null = null;
+  mips: Target[] = [];
+  width = 0;
+  height = 0;
+
+  constructor(gl: WebGL2RenderingContext) {
+    this.gl = gl;
+    // Kiểm tra EXT_color_buffer_float hoặc EXT_color_buffer_half_float; không có thì dùng RGBA8
+    const extF = gl.getExtension('EXT_color_buffer_float');
+    const extHF = extF ? null : gl.getExtension('EXT_color_buffer_half_float');
+    gl.getExtension('OES_texture_float_linear');
+    this.isFloat = !!(extF || extHF);
+    this.hdrFormat = this.isFloat ? gl.RGBA16F : gl.RGBA8;
+    this.hdrType = this.isFloat ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
+
+    this.downProg = linkProgram(gl, VS_FULLSCREEN, FS_DOWN);
+    this.upProg = linkProgram(gl, VS_FULLSCREEN, FS_UP);
+    this.compProg = linkProgram(gl, VS_FULLSCREEN, FS_COMPOSITE);
+    this.uDownTexel = gl.getUniformLocation(this.downProg, 'uTexel');
+    this.uDownFirst = gl.getUniformLocation(this.downProg, 'uFirst');
+    this.uUpTexel = gl.getUniformLocation(this.upProg, 'uTexel');
+    this.uUpWeight = gl.getUniformLocation(this.upProg, 'uWeight');
+    this.uCompHdr = gl.getUniformLocation(this.compProg, 'uHdr');
+    this.uCompBloom = gl.getUniformLocation(this.compProg, 'uBloom');
+    this.uCompSolid = gl.getUniformLocation(this.compProg, 'uSolid');
+    this.uCompStrength = gl.getUniformLocation(this.compProg, 'uBloomStrength');
+    this.emptyVao = gl.createVertexArray();
+  }
+
+  private createTarget(w: number, h: number, internalFmt: number, type: number): Target {
+    const gl = this.gl;
+    const tex = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internalFmt, w, h, 0, gl.RGBA, type, null);
+
+    const fbo = gl.createFramebuffer()!;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    return { fbo, tex, w, h };
+  }
+
+  private freeTarget(t: Target | null): void {
+    if (!t) {
+      return;
+    }
+    this.gl.deleteFramebuffer(t.fbo);
+    this.gl.deleteTexture(t.tex);
+  }
+
+  resize(w: number, h: number): void {
+    if (w === this.width && h === this.height && this.hdr) {
+      return;
+    }
+    this.freeTarget(this.hdr);
+    this.freeTarget(this.solid);
+    for (const m of this.mips) {
+      this.freeTarget(m);
+    }
+    this.mips = [];
+    this.width = w;
+    this.height = h;
+
+    const gl = this.gl;
+    this.hdr = this.createTarget(w, h, this.hdrFormat, this.hdrType);
+    // Nếu driver từ chối RGBA16F ở framebuffer, tự lùi về RGBA8
+    if (this.isFloat && gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      this.freeTarget(this.hdr);
+      this.isFloat = false;
+      this.hdrFormat = gl.RGBA8;
+      this.hdrType = gl.UNSIGNED_BYTE;
+      this.hdr = this.createTarget(w, h, this.hdrFormat, this.hdrType);
+    }
+    this.solid = this.createTarget(w, h, gl.RGBA8, gl.UNSIGNED_BYTE);
+
+    let mw = w;
+    let mh = h;
+    for (let i = 0; i < 5; i++) {
+      mw = Math.max(2, mw >> 1);
+      mh = Math.max(2, mh >> 1);
+      this.mips.push(this.createTarget(mw, mh, this.hdrFormat, this.hdrType));
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  /** Chạy lọc bloom 5 tầng rồi tổng hợp ra canvas chính */
+  finish(bloomStrength = 0.38): void {
+    const gl = this.gl;
+    if (!this.hdr || !this.solid || this.mips.length < 4) {
+      return;
+    }
+    gl.bindVertexArray(this.emptyVao);
+    gl.disable(gl.BLEND);
+
+    // 1. Thu nhỏ 5 tầng (Dual-Kawase Downsample)
+    gl.useProgram(this.downProg);
+    gl.activeTexture(gl.TEXTURE0);
+    let src = this.hdr;
+    for (let i = 0; i < this.mips.length; i++) {
+      const dst = this.mips[i];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fbo);
+      gl.viewport(0, 0, dst.w, dst.h);
+      gl.bindTexture(gl.TEXTURE_2D, src.tex);
+      gl.uniform2f(this.uDownTexel, 1 / src.w, 1 / src.h);
+      gl.uniform1f(this.uDownFirst, i === 0 ? 1 : 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      src = dst;
+    }
+
+    // 2. Phóng dần cộng dồn (Dual-Kawase Upsample)
+    gl.useProgram(this.upProg);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    for (let i = this.mips.length - 1; i > 0; i--) {
+      const low = this.mips[i];
+      const hi = this.mips[i - 1];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, hi.fbo);
+      gl.viewport(0, 0, hi.w, hi.h);
+      gl.bindTexture(gl.TEXTURE_2D, low.tex);
+      gl.uniform2f(this.uUpTexel, 1 / low.w, 1 / low.h);
+      gl.uniform1f(this.uUpWeight, 0.62);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    // 3. Tổng hợp + Tone Mapping mềm ra màn hình mặc định
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, this.width, this.height);
+    gl.disable(gl.BLEND);
+    gl.useProgram(this.compProg);
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.hdr.tex);
+    gl.uniform1i(this.uCompHdr, 0);
+
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.mips[0].tex);
+    gl.uniform1i(this.uCompBloom, 1);
+
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.solid.tex);
+    gl.uniform1i(this.uCompSolid, 2);
+
+    gl.uniform1f(this.uCompStrength, bloomStrength);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  dispose(): void {
+    this.freeTarget(this.hdr);
+    this.freeTarget(this.solid);
+    for (const m of this.mips) {
+      this.freeTarget(m);
+    }
+    this.mips = [];
+    this.gl.deleteProgram(this.downProg);
+    this.gl.deleteProgram(this.upProg);
+    this.gl.deleteProgram(this.compProg);
+    if (this.emptyVao) {
+      this.gl.deleteVertexArray(this.emptyVao);
+    }
+  }
+}

@@ -9,7 +9,7 @@ import { addFx, addShot, later, shakeScreen } from '../core/effects';
 import { nearestFoe } from '../core/foes';
 import { TAU, angleTo, clamp, rand } from '../core/math';
 import { game } from '../core/state';
-import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+import { DEPTH_TOP, HU_ANH_CUA_HE, OAnh, drawSprite, gfx, net } from '../render/view';
 import { bindFoe, foesIn, meteorFx, purePathBonus, rootsBurst } from './shared';
 
 export const TRUONG_SKILLS: Record<string, SkillCast> = {
@@ -131,6 +131,12 @@ export const TRUONG_SKILLS: Record<string, SkillCast> = {
       },
       draw() {
         const k = Math.min(1, this.t * 4) * clamp((4 - this.t) * 3, 0, 1);
+        if (net.bat()) {
+          net.tran(p.x, p.y, 50, (this.t * 0.4) % 1, { el, alpha: 0.88 * k });
+          net.anh(OAnh.BAT_QUAI, p.x, p.y, 52, 0.35, { el, det: 0.7, alpha: 0.42 * k, nhuom: 0.45 });
+          gfx.light(p.x, p.y, 100, c, 0.8 * k);
+          return;
+        }
         drawSprite('ci/2', p.x, p.y, {
           s: 1.55,
           a: 0.55 * k,
@@ -187,6 +193,19 @@ export const TRUONG_SKILLS: Record<string, SkillCast> = {
       draw() {
         const t = this.t;
         const k = Math.min(1, t * 5) * clamp((1.7 - t) * 3, 0, 1);
+        if (net.bat()) {
+          net.toiNen(x, y, 74 * k, 0.3, 0.42 * k);
+          net.tran(x, y, 64 * k, t / 1.7, { el, alpha: 0.95 * k });
+          for (let i = 0; i < 3; i++) {
+            const u = 1 - ((t * 1.1 + i / 3) % 1);
+            net.song(x, y, 92 * u, 1 - u, { el, alpha: 0.65 * k });
+          }
+          for (const o of l) {
+            net.doanTia(o.x, o.y - 12, x, y - 12, 4, { el, alpha: 0.72 * k });
+          }
+          gfx.light(x, y, 130, c, 1.1 * k);
+          return;
+        }
         gfx.ell(0, '#140f1e', x, y, 52 * k, 36 * k, 0.65);
         drawSprite('ci/1', x, y, {
           s: 1.8 * k,
@@ -272,6 +291,17 @@ export const TRUONG_SKILLS: Record<string, SkillCast> = {
         const L = 1.4 + n * 0.2;
         const t = this.t;
         const k = Math.min(1, t * 3) * clamp((L - t) * 3, 0, 1);
+        if (net.bat()) {
+          net.toiNen(x, y, 112, t / L, 0.36 * k);
+          net.tran(x, y, 92 * (0.7 + 0.3 * k), t / L, { el, alpha: 0.95 * k });
+          net.anh(OAnh.BAT_QUAI, x, y, 96 * k, t / L, { el, det: 0.7, alpha: 0.78 * k, nhuom: 0.42 });
+          l.forEach((o) => {
+            net.doanTia(o.x, o.y, x, y, 5, { el, alpha: 0.65 * k });
+            net.cot(o.x, o.y, 18, 150, (t * 0.9) % 1, { el, alpha: 0.68 * k });
+          });
+          gfx.light(x, y, 170, c, 1.2 * k);
+          return;
+        }
         drawSprite('ciB', x, y, {
           s: 1.5 * (0.8 + 0.2 * k),
           a: 0.7 * k,
@@ -314,6 +344,19 @@ export const TRUONG_SKILLS: Record<string, SkillCast> = {
         game.stop = 0.09;
         shakeScreen(13);
         ringFx(x, y, 108, c, 0.6, 0);
+        if (net.bat()) {
+          net.hat({ x, y: y - 16, el, soLuong: 32, tocDo: 220, co: 5.2, doi: 0.7, bayLen: 120 });
+          addFx({
+            l: 0.85,
+            draw() {
+              const u = this.t / 0.85;
+              net.toiNen(x, y - 24, 112, u, 0.42);
+              net.cot(x, y + 4, 44, 165, u, { el, alpha: 0.7, manh: 0.95 });
+              net.anh(HU_ANH_CUA_HE[el], x, y - 52, 98, u, { el, alpha: 0.98, nhuom: 0.14, sang: 0.65 });
+              net.song(x, y, 118, u, { el, alpha: 0.78, manh: 1.0 });
+            },
+          });
+        }
         rootsBurst(x, y, 54, 'truong', foesIn(x, y, 60));
       });
     });

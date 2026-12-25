@@ -12,7 +12,7 @@ import { addFx, addSparks, later, shakeScreen } from '../core/effects';
 import { nearestFoe } from '../core/foes';
 import { TAU, angleTo, clamp, dist } from '../core/math';
 import { game } from '../core/state';
-import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+import { DEPTH_TOP, HU_ANH_CUA_HE, OAnh, drawSprite, gfx, net as hdNet } from '../render/view';
 import { AS_SKILL, foesIn } from './shared';
 import { bongBinh, cung, danhMoi, env, net, trongDai, type XY } from './tran-phai-chung';
 
@@ -93,6 +93,16 @@ export const TRAN_PHAI_CAN: Record<string, SkillCast> = {
             });
             if (i == 8) {
               boomFx(X, Y, 42, el);
+              if (hdNet.bat()) {
+                addFx({
+                  l: 0.72,
+                  draw() {
+                    const u = this.t / 0.72;
+                    hdNet.anh(OAnh.PHUONG, X, Y - 32, 78, u, { el, alpha: 0.9, nhuom: 0.2 });
+                    hdNet.cot(X, Y + 4, 48, 155, u, { el, manh: 1.35, toiNen: 0.32 });
+                  },
+                });
+              }
               hitArea(X, Y, 48, 1.3 + 0.1 * n, el, { sk: 1, stun: 0.3 });
               elementVerb(el, { t: 'pt', x: X, y: Y, a, w: 'thuong', sm: 1 }, foesIn(X, Y, 46));
               addSeal('thuong', X, Y, { a });
@@ -242,6 +252,18 @@ export const TRAN_PHAI_CAN: Record<string, SkillCast> = {
           }
         } else {
           const u = clamp((this.t - NHAP) / 0.18, 0, 1);
+          if (hdNet.bat()) {
+            hdNet.cot(x, y + 4, 46 + 24 * u, 165, clamp((this.t - NHAP) / (L - NHAP), 0, 1), {
+              el: 'thuy',
+              manh: 1.4,
+              toiNen: 0.32,
+            });
+            hdNet.anh(OAnh.RONG_SET, x, y - 54, 82, clamp((this.t - NHAP) / (L - NHAP), 0, 1), {
+              el: 'thuy',
+              alpha: 0.82,
+              nhuom: 0.4,
+            });
+          }
           voi(x, y, 100 + 50 * u, 24 + 26 * u, this.t, k);
           bongBinh('spear_trieu', x, y - 60 - 60 * u, -Math.PI / 2, 2.6, k * u);
         }
@@ -551,6 +573,16 @@ export const TRAN_PHAI_CAN: Record<string, SkillCast> = {
     });
     later(LEN_T, () => {
       boomFx(x, y, 60, el);
+      if (hdNet.bat()) {
+        addFx({
+          l: 0.8,
+          draw() {
+            const u = this.t / 0.8;
+            hdNet.anh(HU_ANH_CUA_HE[el], x, y - 34, 88, u, { el, alpha: 0.92, nhuom: 0.25 });
+            hdNet.cot(x, y + 4, 58, 175, u, { el, manh: 1.4, toiNen: 0.36 });
+          },
+        });
+      }
       playVfx('song_chan', x, y, { el, rad: 84, v: 1.2, d: GROUND_D + 2 });
       ringFx(x, y, 92, '#ffffff', 0.45, 0);
       for (let i = 0; i < 8; i++) {

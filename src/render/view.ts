@@ -2,11 +2,14 @@
 // Mọi hàm vẽ nhận tọa độ logic, tự đổi sang điểm ảnh.
 import type { ElementId, SpriteOptions } from '../types';
 import { IMAGES, evictZoneImage } from '../assets';
-import { $, isNarrow } from '../core/env';
+import { $, isNarrow, reducedMotion } from '../core/env';
 import { build, game } from '../core/state';
 import { currentRegion, world } from '../core/world';
 import { REGIONS } from '../data/regions';
+import { BienTheHe, HU_ANH_CUA_HE, LoaiHat, OAnh, net, type KhungNhin } from './net';
 import { textCanvas } from './text';
+
+export { BienTheHe, HU_ANH_CUA_HE, LoaiHat, OAnh, net };
 
 export const UNIT = 1.6;
 
@@ -73,6 +76,31 @@ export const TINT_OVERLAY = 5;
 /** Phaser.TintModes.SCREEN: làm sáng mà giữ chi tiết hình (chớp trúng đòn của quái) */
 export const TINT_SCREEN = 4;
 
+/** Khung nhìn động đọc thẳng từ biến camera và tỉ lệ hiện tại để khớp từng điểm ảnh */
+const netVp: KhungNhin = {
+  padX: PAD_X,
+  padY: PAD_Y,
+  unit: UNIT,
+  get camX() {
+    return cam.sx ?? 0;
+  },
+  get camY() {
+    return cam.sy ?? 0;
+  },
+  get zoom() {
+    return zoom;
+  },
+  get dpr() {
+    return dpr;
+  },
+  get screenW() {
+    return textCanvas?.width || Math.round((typeof innerWidth === 'number' ? innerWidth : 1280) * dpr);
+  },
+  get screenH() {
+    return textCanvas?.height || Math.round((typeof innerHeight === 'number' ? innerHeight : 720) * dpr);
+  },
+};
+
 export const beginFrame = () => {
   spriteCount = lightCount = 0;
   gLow.clear();
@@ -80,6 +108,7 @@ export const beginFrame = () => {
   gRays.clear();
   gFog?.clear();
   fogImg?.setVisible(false);
+  net.capNhatKhungNhin(netVp);
 };
 
 export const endFrame = () => {
@@ -90,6 +119,13 @@ export const endFrame = () => {
   }
   for (let i = lightCount; i < lightPool.length; i++) {
     lightPool[i].setVisible(false);
+  }
+  if (net.bat()) {
+    if (game && game.mode !== 'menu' && !net.coAnh()) {
+      net.napAnh();
+    }
+    const nowSec = typeof performance !== 'undefined' ? performance.now() / 1000 : 0;
+    net.ketKhung(netVp, nowSec, reducedMotion);
   }
 };
 
@@ -165,6 +201,19 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
 let mo = 1;
 export function setMo(v: number): void {
   mo = v;
+  net.datMo(v);
+}
+
+/** Màu tối (mực, bóng, cọc gỗ...) giữ nguyên ở Phaser Graphics, không cộng sáng ở lớp nét cao */
+function laMauToi(c: string): boolean {
+  if (!c.startsWith('#') || c.length < 7) {
+    return false;
+  }
+  const n = hexToInt(c);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return r * 0.3 + g * 0.59 + b * 0.11 < 72;
 }
 
 export const layerOf = (lay: number) => (lay ? gTop : gLow);
@@ -172,6 +221,10 @@ export const layerOf = (lay: number) => (lay ? gTop : gLow);
 export const gfx = {
   I: drawSprite,
   line(lay: number, c: string, x0: number, y0: number, x1: number, y1: number, w = 2, a = 1) {
+    if (lay === 1 && net.bat() && !laMauToi(c)) {
+      net.doanTia(x0, y0, x1, y1, w, { el: c, alpha: Math.min(1, a * 0.92), age: 0.28 });
+      return;
+    }
     const g = layerOf(lay);
     g.lineStyle(w, hexToInt(c), a * mo);
     g.lineBetween(toPxX(x0), toPxY(y0), toPxX(x1), toPxY(y1));
@@ -182,11 +235,30 @@ export const gfx = {
     g.fillEllipse(toPxX(x), toPxY(y), rx * 2 * UNIT, ry * 2 * UNIT, 28);
   },
   ring(lay: number, c: string, x: number, y: number, rx: number, ry: number, w = 2, a = 1) {
+    if (lay === 1 && net.bat() && !laMauToi(c)) {
+      net.song(x, y, Math.max(4, rx), 0.36, {
+        el: c,
+        det: ry / Math.max(1, rx),
+        alpha: Math.min(1, a * 0.9),
+        manh: Math.min(1.4, 0.55 + w * 0.24),
+      });
+      return;
+    }
     const g = layerOf(lay);
     g.lineStyle(w, hexToInt(c), a * mo);
     g.strokeEllipse(toPxX(x), toPxY(y), rx * 2 * UNIT, ry * 2 * UNIT, 36);
   },
   glow(x: number, y: number, r: number, c: string | number, a = 0.5, z = 0) {
+    // Quầng sáng chiêu thức (truyền mã hex dạng string) vẽ trên lớp nét cao để mượt mà; đèn cảnh vật (number) giữ ở Phaser
+    if (net.bat() && typeof c === 'string' && a > 0.02) {
+      net.no(x, y, Math.max(8, r * 0.85), 0.34, {
+        el: c,
+        alpha: Math.min(0.65, a * 0.55),
+        z,
+        manh: 0.72,
+      });
+      return;
+    }
     drawSprite('glow', x, y, {
       s: (r * UNIT) / 64,
       t: c,
@@ -453,6 +525,7 @@ export function resize() {
   c.style.height = (viewH * zoom) / d + 'px';
   textCanvas.width = w;
   textCanvas.height = h;
+  net.doiCo(innerWidth, innerHeight, d);
 }
 
 export const stageMid = () => {

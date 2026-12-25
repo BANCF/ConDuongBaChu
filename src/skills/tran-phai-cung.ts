@@ -11,7 +11,7 @@ import { addFx, addSparks, later, shakeScreen } from '../core/effects';
 import { nearestFoe } from '../core/foes';
 import { TAU, angleTo, clamp, dist } from '../core/math';
 import { game } from '../core/state';
-import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+import { DEPTH_TOP, OAnh, drawSprite, gfx, net as hdNet } from '../render/view';
 import { AS_SKILL, foesIn } from './shared';
 import { cung, env, net, type XY } from './tran-phai-chung';
 
@@ -47,6 +47,10 @@ export const TRAN_PHAI_CUNG: Record<string, SkillCast> = {
         const k = env(this.t, L, 5, 4);
         gfx.ell(0, c, x, y, R * k, R * 0.68 * k, 0.14 * k);
         gfx.ring(0, '#ffd6e6', x, y, R * k, R * 0.68 * k, 1.8, 0.6 * k);
+        if (hdNet.bat()) {
+          hdNet.tran(x, y, R * k, this.t / L, { el: 'hong', el2: el, alpha: 0.72 * k });
+          hdNet.anh(OAnh.LOC_LA, x, y - 24, R * 0.92, (this.t * 0.8) % 1, { el: 'hong', alpha: 0.65 * k, nhuom: 0.45 });
+        }
         // ba tầng gió xoáy, tầng trên hẹp hơn
         for (let j = 0; j < 3; j++) {
           const r = R * (1 - j * 0.17);
@@ -155,6 +159,10 @@ export const TRAN_PHAI_CUNG: Record<string, SkillCast> = {
         ];
         const co = Math.min(8, this.t / 0.055);
         gfx.ell(0, '#0b1030', x, y, r * 1.02, r * 0.7, 0.35 * k);
+        if (hdNet.bat()) {
+          hdNet.tran(x, y, r * 1.04, this.t / L, { el, alpha: 0.92 * k });
+          hdNet.anh(OAnh.BAT_QUAI, x, y, r * 1.06, this.t / L, { el, det: 0.7, alpha: 0.65 * k, nhuom: 0.45 });
+        }
         for (let i = 0; i < 8; i++) {
           if (i > co) {
             break;

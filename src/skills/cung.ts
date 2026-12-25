@@ -12,7 +12,7 @@ import { addFx, later, shakeScreen } from '../core/effects';
 import { headHeight, nearestFoe } from '../core/foes';
 import { TAU, angleTo, clamp, dist, rand } from '../core/math';
 import { game } from '../core/state';
-import { DEPTH_TOP, UNIT, drawSprite, gfx } from '../render/view';
+import { DEPTH_TOP, HU_ANH_CUA_HE, UNIT, drawSprite, gfx, net } from '../render/view';
 import { AS_SKILL, foesIn, purePathBonus, rootsBurst } from './shared';
 
 export const CUNG_SKILLS: Record<string, SkillCast> = {
@@ -49,6 +49,10 @@ export const CUNG_SKILLS: Record<string, SkillCast> = {
         l: 0.15,
         draw() {
           const k = 1 - this.t / 0.15;
+          if (net.bat()) {
+            net.tia(X + k * 30 + 18, Y - k * 130 - 72, 62, 10, 1.8, 0.25, { el, alpha: 0.92 });
+            return;
+          }
           drawSprite('ar/' + el, X + k * 30, Y - k * 130, {
             r: 1.8,
             d: DEPTH_TOP + 7,
@@ -86,6 +90,11 @@ export const CUNG_SKILLS: Record<string, SkillCast> = {
       l: 1.4,
       draw() {
         const k = Math.min(1, this.t * 4) * clamp((1.4 - this.t) * 4, 0, 1);
+        if (net.bat()) {
+          net.tran(x, y, 52 * (0.65 + 0.35 * k), this.t / 1.4, { el, alpha: 0.85 * k });
+          gfx.light(x, y, 80, c, 0.7 * k);
+          return;
+        }
         gfx.ell(0, c, x, y, 48 * k, 35 * k, 0.14);
         gfx.ring(0, c, x, y, 48 * k, 35 * k, 2, 0.8 * k);
         drawSprite('ci/1', x, y, {
@@ -307,6 +316,14 @@ export const CUNG_SKILLS: Record<string, SkillCast> = {
         const k = this.t / 0.5;
         const X = p.x + Math.cos(a) * 18;
         const Y = p.y - BODY_Y + Math.sin(a) * 16;
+        if (net.bat()) {
+          // Lớp 1 tụ lực: trận pháp + mũi tên quang tụ sáng + vòng co vào tâm
+          net.tran(p.x, p.y, 52 * (1.2 - 0.35 * k), k, { el, alpha: 0.88 });
+          net.song(X, Y, 54 * (1 - k * 0.78), k, { el, det: 1, alpha: 0.85 });
+          net.tia(X - Math.cos(a) * 18, Y - Math.sin(a) * 18, 42 + 28 * k, 14 + 10 * k, a, 0.25, { el, alpha: 0.95 });
+          gfx.light(X, Y, 90, c, 1.4 * k);
+          return;
+        }
         gfx.glow(X, Y, 20 + 50 * k, c, 0.7 * k);
         drawSprite('ar/' + el, X, Y, {
           r: a,
@@ -352,6 +369,11 @@ export const CUNG_SKILLS: Record<string, SkillCast> = {
             draw() {
               const k = 1 - this.t / 0.4;
               const u = Math.min(1, this.t / 0.09);
+              if (net.bat()) {
+                net.tia(A.x, A.y - BODY_Y, d * u + 24, 24 * k + 6, z, 1 - k, { el, day: 1.25 });
+                gfx.light(A.x + (C.x - A.x) * u, A.y + (C.y - A.y) * u, 90, c, 1.4 * k);
+                return;
+              }
               drawSprite('th/' + el, A.x, A.y - BODY_Y, {
                 r: z,
                 sx: ((d * u + 20) * UNIT) / 96,
@@ -396,21 +418,41 @@ export const CUNG_SKILLS: Record<string, SkillCast> = {
           knockback: 190,
         });
         boomFx(x, y, 68, el);
-        for (let i = 0; i < 8; i++) {
-          const z = (i * TAU) / 8;
+        if (net.bat()) {
+          net.hat({ x, y: y - 12, el, soLuong: 30, tocDo: 220, co: 5, doi: 0.65, bayLen: 100 });
           addFx({
-            l: 0.4,
+            l: 0.85,
             draw() {
-              const k = this.t / 0.4;
-              drawSprite('th/' + el, x + Math.cos(z) * k * 40, y - 10 + Math.sin(z) * k * 30, {
-                r: z,
-                sx: 0.7,
-                sy: 0.9 * (1 - k),
-                a: 1 - k,
-                d: DEPTH_TOP + 6,
-              });
+              const u = this.t / 0.85;
+              net.toiNen(x, y - 22, 108, u, 0.42);
+              net.anh(HU_ANH_CUA_HE[el], x, y - 48, 96, u, { el, alpha: 0.96, nhuom: 0.16, sang: 0.65 });
+              net.song(x, y, 114, u, { el, alpha: 0.78, manh: 1.0 });
+              for (let i = 0; i < 8; i++) {
+                const z = (i * TAU) / 8;
+                net.tia(x + Math.cos(z) * u * 36, y - 10 + Math.sin(z) * u * 26, 62, 13 * (1 - u * 0.5), z, u, {
+                  el,
+                  alpha: 0.78,
+                });
+              }
             },
           });
+        } else {
+          for (let i = 0; i < 8; i++) {
+            const z = (i * TAU) / 8;
+            addFx({
+              l: 0.4,
+              draw() {
+                const k = this.t / 0.4;
+                drawSprite('th/' + el, x + Math.cos(z) * k * 40, y - 10 + Math.sin(z) * k * 30, {
+                  r: z,
+                  sx: 0.7,
+                  sy: 0.9 * (1 - k),
+                  a: 1 - k,
+                  d: DEPTH_TOP + 6,
+                });
+              },
+            });
+          }
         }
         shakeScreen(13);
         game.stop = 0.1;

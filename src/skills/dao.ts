@@ -10,7 +10,7 @@ import { addShield, hitArea, hitFoe } from '../core/damage';
 import { addFx, addSparks, later, shakeScreen } from '../core/effects';
 import { TAU, clamp, dist, rand } from '../core/math';
 import { game } from '../core/state';
-import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+import { DEPTH_TOP, HU_ANH_CUA_HE, OAnh, drawSprite, gfx, net } from '../render/view';
 import { bindFoe, foesIn, purePathBonus, rootsBurst } from './shared';
 
 export const DAO_SKILLS: Record<string, SkillCast> = {
@@ -159,6 +159,13 @@ export const DAO_SKILLS: Record<string, SkillCast> = {
       },
       draw() {
         const q = this.t * 18;
+        if (net.bat()) {
+          net.chem(p.x, p.y - BODY_Y, 54, q, (this.t * 2.5) % 1, { el, cung: 4.9, day: 1.15 });
+          net.song(p.x, p.y, 52, (this.t * 2.2) % 1, { el, alpha: 0.72 });
+          drawSprite('daoh', p.x + Math.cos(q) * 27, p.y - BODY_Y + Math.sin(q) * 19, { r: q, s: 1.25, d: DEPTH_TOP + 7 });
+          gfx.light(p.x, p.y, 110, c, 1);
+          return;
+        }
         for (let i = 0; i < 4; i++) {
           const z = q - i * 0.5;
           drawSprite('sl/' + el + '/2', p.x + Math.cos(z) * 25, p.y - BODY_Y + Math.sin(z) * 18, {
@@ -303,6 +310,29 @@ export const DAO_SKILLS: Record<string, SkillCast> = {
         const f = Math.min(1, t * 4) * clamp((1.15 - t) * 4, 0, 1);
         const X = x0 + Math.cos(z) * 70;
         const Y = y0 - BODY_Y + Math.sin(z) * 70;
+        if (net.bat()) {
+          // Tụ lực (0..0.55s): vòng khí co gom lực quanh cự đao + tia sét/khí cuộn dọc thân đao
+          if (t < 0.55) {
+            const u = t / 0.55;
+            net.toiNen(x0, y0, 88, u, 0.28 * u);
+            net.song(x0, y0, 68 * (1 - u * 0.65), u, { el, alpha: 0.65 });
+            net.set(x0, y0 - BODY_Y, X, Y, u, { el, alpha: 0.85, day: 0.85 });
+          } else {
+            // Bổ chém cự đao trăng khuyết sắc nét
+            const ku = clamp((t - 0.55) / 0.48, 0, 1);
+            net.chem(x0, y0 - BODY_Y, 124, a, ku, { el, cung: 2.8, lat: s, day: 1.2 });
+            net.anh(OAnh.CHEM_VANG, x0 + Math.cos(a) * 44, y0 - BODY_Y + Math.sin(a) * 44, 92, ku, {
+              el,
+              rot: a,
+              alpha: 0.85,
+              nhuom: 0.32,
+              sang: 0.5,
+            });
+          }
+          drawSprite('daohB', X, Y, { r: z, s: 1.12, fy: s < 0, a: 0.95 * f, d: DEPTH_TOP + 8 });
+          gfx.light(X, Y, 160, c, 1.3 * f);
+          return;
+        }
         for (let j = k > 0 && k < 1 ? 4 : 0; j >= 0; j--) {
           const w = z - s * j * 0.22;
           drawSprite('daohB', x0 + Math.cos(w) * 70, y0 - BODY_Y + Math.sin(w) * 70, {
@@ -346,6 +376,20 @@ export const DAO_SKILLS: Record<string, SkillCast> = {
         w: 2.6,
         l: 0.4,
       });
+      if (net.bat()) {
+        const mx = x0 + Math.cos(a) * L * 0.5;
+        const my = y0 + Math.sin(a) * L * 0.5;
+        net.hat({ x: mx, y: my, el, soLuong: 28, tocDo: 200, co: 5, doi: 0.65, bayLen: 100 });
+        addFx({
+          l: 0.75,
+          draw() {
+            const u = this.t / 0.75;
+            net.toiNen(mx, my - 18, 108, u, 0.42);
+            net.tia(x0, y0 - BODY_Y, L + 24, 34 * (1 - u * 0.45), a, u, { el, alpha: 0.8, day: 1.1 });
+            net.anh(HU_ANH_CUA_HE[el], mx, my - 44, 94, u, { el, alpha: 0.96, nhuom: 0.16, sang: 0.65 });
+          },
+        });
+      }
       for (let i = 1; i <= 9; i++) {
         later(i * 0.02, () => {
           const q = (i * L) / 9;

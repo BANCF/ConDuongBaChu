@@ -9,7 +9,7 @@ import { TAU, clamp, rand } from '../core/math';
 import { game } from '../core/state';
 import { ELEMENTS } from '../data/elements';
 import { VFX_BURST, VFX_PILLAR, VFX_SPIKE } from '../data/vfx';
-import { DEPTH_TOP, UNIT, drawSprite, gfx, stripAt, toPxY } from '../render/view';
+import { DEPTH_TOP, LoaiHat, UNIT, drawSprite, gfx, net, stripAt, toPxY } from '../render/view';
 
 export const ringFx = (x: number, y: number, r: number, c: string, l = 0.35, lay = 1) =>
   addFx({
@@ -17,6 +17,10 @@ export const ringFx = (x: number, y: number, r: number, c: string, l = 0.35, lay
     lay,
     draw() {
       const k = this.t / l;
+      if (net.bat()) {
+        net.song(x, y, Math.max(8, r), k, { el: c, det: 0.7, alpha: 0.95, manh: r >= 48 ? 1.2 : 0.95 });
+        return;
+      }
       const q = r * (1 - (1 - k) ** 3);
       gfx.ring(lay, c, x, y, q, q * 0.7, 3 * (1 - k) + 1, 1 - k);
       if (k < 0.6) {
@@ -27,6 +31,38 @@ export const ringFx = (x: number, y: number, r: number, c: string, l = 0.35, lay
 
 export const burstFx = (x: number, y: number, r: number, el: ElementId, sc = 1) => {
   const c = ELEMENTS[el].c;
+  if (net.bat()) {
+    const rad = Math.max(12, r * 1.18 * sc);
+    let didHat = false;
+    addFx({
+      l: 0.42,
+      draw() {
+        const k = this.t / 0.42;
+        if (!didHat) {
+          didHat = true;
+          net.hat({
+            x,
+            y,
+            el,
+            soLuong: Math.min(22, Math.max(6, Math.round(rad * 0.32))),
+            tocDo: 75 + rad * 2.2,
+            co: Math.max(3.2, rad * 0.13),
+            doi: 0.42,
+            bayLen: 45,
+          });
+        }
+        if (rad >= 26) {
+          net.khoi(x, y + rad * 0.18, rad * 0.78, k, { el: el === 'tho' ? 'bui' : 'khoi', alpha: 0.38 });
+        }
+        net.no(x, y, rad, k, { el, alpha: 0.88, manh: rad >= 38 ? 1.05 : 0.92, toiNen: rad >= 34 ? 0.34 : 0 });
+        if (k < 0.78) {
+          net.song(x, y + rad * 0.15, rad * 1.05, k / 0.78, { el, alpha: 0.62 });
+        }
+        gfx.light(x, y, r * 2.6, c, 0.95 * (1 - k));
+      },
+    });
+    return;
+  }
   const [n, k0, dy] = VFX_BURST[el];
   // lõi: nổ PVFX theo linh căn; mọc từ đất thì hạ xuống. Lật theo vị trí cho đỡ lặp, không dùng
   // rand() để hình không làm lệch chuỗi số ngẫu nhiên của luật đánh
@@ -65,6 +101,35 @@ export const boomFx = (x: number, y: number, r: number, el: ElementId) => {
 export const spikeFx = (x: number, y: number, el: ElementId, s = 1, hold = 0.25) => {
   const fx = rand() < 0.5;
   const l = 0.45 + hold;
+  if (net.bat()) {
+    let didHat = false;
+    addFx({
+      l,
+      lay: 1,
+      draw() {
+        const k = this.t / l;
+        if (!didHat) {
+          didHat = true;
+          net.hat({
+            x,
+            y,
+            el,
+            soLuong: Math.round(6 + 5 * s),
+            tocDo: 70 * s,
+            co: 3.4 * s,
+            doi: 0.38,
+            bayLen: 55,
+          });
+        }
+        net.cot(x, y, 22 * s, 46 * s, k, { el, manh: 1.15, seed: fx ? 0.21 : 0.77 });
+        if (k < 0.5) {
+          net.song(x, y, 22 * s, k * 2, { el, alpha: 0.68 });
+        }
+        gfx.light(x, y - 8, 34 * s, ELEMENTS[el].c, 0.7 * (1 - k));
+      },
+    });
+    return;
+  }
   const V = VFX_SPIKE[el];
   if (V) {
     const v = clamp(vfxTime(V[0]) / l, 0.6, 3);
@@ -90,6 +155,35 @@ export const spikeFx = (x: number, y: number, el: ElementId, s = 1, hold = 0.25)
 };
 
 export const pillarFx = (x: number, y: number, el: ElementId, s = 1) => {
+  if (net.bat()) {
+    const l = 0.56;
+    let didHat = false;
+    addFx({
+      l,
+      draw() {
+        const k = this.t / l;
+        if (!didHat) {
+          didHat = true;
+          net.hat({
+            x,
+            y,
+            el,
+            soLuong: Math.min(20, Math.round(12 * s)),
+            tocDo: 110 * s,
+            co: 3.8 * s,
+            doi: 0.45,
+            bayLen: 95,
+          });
+        }
+        net.cot(x, y + 3, 34 * s, 118 * s, k, { el, alpha: 0.88, manh: 1.05, toiNen: 0.32 });
+        if (k < 0.75) {
+          net.song(x, y + 2, 44 * s, k / 0.75, { el, alpha: 0.68 });
+        }
+        gfx.light(x, y, 90 * s, ELEMENTS[el].c, 1.3 * (1 - k));
+      },
+    });
+    return;
+  }
   const V = VFX_PILLAR[el];
   if (V && playVfx(V[0], x, y + 3, { el, s: s * V[1], v: vfxTime(V[0]) / 0.55, glow: 26 * s, light: 90 * s })) {
     return;
@@ -123,17 +217,29 @@ export const boltFx = (a: Point, b: Point, c: string, z = BODY_Y) => {
       a.y - z + ((b.y - a.y) * i) / n + (i % n ? rand(-7, 7) : 0),
     ]);
   }
+  let didHat = false;
   addFx({
-    l: 0.24,
+    l: 0.26,
     draw() {
-      const k = 1 - this.t / 0.24;
+      const k = this.t / 0.26;
+      if (net.bat()) {
+        if (!didHat) {
+          didHat = true;
+          net.hat({ x: b.x, y: b.y - z, el: c, loai: LoaiHat.SET_CON, soLuong: 8, tocDo: 110, co: 4.5, doi: 0.26 });
+        }
+        net.set(a.x, a.y - z, b.x, b.y - z, k, { el: c, day: 1.15 });
+        net.no(b.x, b.y - z, 18, k, { el: c, alpha: 0.85, manh: 1.1 });
+        gfx.light((a.x + b.x) / 2, (a.y + b.y) / 2, 70, c, 1.4 * (1 - k));
+        return;
+      }
+      const inv = 1 - k;
       for (let i = 0; i < n; i++) {
-        gfx.line(1, c, ...q[i], ...q[i + 1], 4, k * 0.8);
+        gfx.line(1, c, ...q[i], ...q[i + 1], 4, inv * 0.8);
       }
       for (let i = 0; i < n; i++) {
-        gfx.line(1, '#ffffff', ...q[i], ...q[i + 1], 1.5, k);
+        gfx.line(1, '#ffffff', ...q[i], ...q[i + 1], 1.5, inv);
       }
-      gfx.light((a.x + b.x) / 2, (a.y + b.y) / 2, 70, c, 1.4 * k);
+      gfx.light((a.x + b.x) / 2, (a.y + b.y) / 2, 70, c, 1.4 * inv);
     },
   });
 };
@@ -142,6 +248,34 @@ export const boltFx = (a: Point, b: Point, c: string, z = BODY_Y) => {
 export const slashFx = (a: number, rg: number, f: number, el: ElementId, s = 1) => {
   const p = game.p;
   const c = ELEMENTS[el].c;
+  if (net.bat()) {
+    let didHat = false;
+    addFx({
+      l: 0.26,
+      draw() {
+        const k = this.t / 0.26;
+        const x = p.x + Math.cos(a) * rg * 0.22;
+        const y = p.y - BODY_Y + Math.sin(a) * rg * 0.22;
+        if (!didHat) {
+          didHat = true;
+          net.hat({
+            x: p.x + Math.cos(a) * rg * 0.65,
+            y: p.y - BODY_Y + Math.sin(a) * rg * 0.65,
+            el,
+            soLuong: Math.min(14, Math.round(7 * s)),
+            tocDo: 120 * s,
+            co: 3.4 * s,
+            doi: 0.28,
+            goc: a + f * 0.35,
+            xoe: 0.75,
+          });
+        }
+        net.chem(x, y, Math.max(24, rg * 0.96 * s), a, k, { el, cung: 2.55, lat: f, day: 0.95 + (s - 1) * 0.3 });
+        gfx.light(p.x + Math.cos(a) * rg * 0.48, p.y - BODY_Y + Math.sin(a) * rg * 0.48, rg * 1.6, c, 1.1 * (1 - k));
+      },
+    });
+    return;
+  }
   // vệt sáng PVFX bám theo người, xoay theo hướng chém
   const at = {
     get x() {
@@ -171,12 +305,27 @@ export const slashFx = (a: number, rg: number, f: number, el: ElementId, s = 1) 
 };
 
 export const clawFx = (a: number, f: number, c: string, p: Point = game.p, o = 20) => {
+  let didHat = false;
   addFx({
-    l: 0.2,
+    l: 0.22,
     draw() {
-      const k = this.t / 0.2;
+      const k = this.t / 0.22;
       const x = p.x + Math.cos(a) * o;
       const y = p.y - BODY_Y + Math.sin(a) * o;
+      if (net.bat()) {
+        if (!didHat) {
+          didHat = true;
+          net.hat({ x, y, el: c, soLuong: 7, tocDo: 100, co: 3, doi: 0.24, goc: a, xoe: 0.6 });
+        }
+        const q = a + (Math.PI / 2) * f;
+        for (let i = -1; i <= 1; i++) {
+          const sx = x + Math.cos(a) * i * 6 - Math.cos(q) * 14;
+          const sy = y + Math.sin(a) * i * 6 - Math.sin(q) * 14;
+          net.tia(sx, sy, 32 * Math.min(1, k * 2.4), 7, q, k, { el: c, day: i === 0 ? 1.05 : 0.8 });
+        }
+        gfx.light(x, y, 40, c, 0.9 * (1 - k));
+        return;
+      }
       const q = a + (Math.PI / 2) * f;
       for (let i = -1; i < 2; i++) {
         const X = x + Math.cos(a) * i * 6;
@@ -208,6 +357,24 @@ export const clawFx = (a: number, f: number, c: string, p: Point = game.p, o = 2
 export const spinFX = (rg: number, el: ElementId, l = 0.34, s = 1) => {
   const p = game.p;
   const c = ELEMENTS[el].c;
+  if (net.bat()) {
+    let didHat = false;
+    addFx({
+      l,
+      draw() {
+        const k = this.t / l;
+        if (!didHat) {
+          didHat = true;
+          net.hat({ x: p.x, y: p.y - BODY_Y, el, soLuong: 14, tocDo: 120, co: 3.5, doi: 0.36 });
+        }
+        const rot = k * TAU * 1.15;
+        net.chem(p.x, p.y - BODY_Y * 0.7, rg * 1.08 * s, rot, k, { el, cung: 4.9, day: 1.05 });
+        net.song(p.x, p.y - 4, rg * 1.05 * s, k, { el, alpha: 0.85 });
+        gfx.light(p.x, p.y - 8, rg * 2, c, 1.2 * (1 - k));
+      },
+    });
+    return;
+  }
   playVfx('chem_xoay', p.x, p.y, {
     el,
     at: p,
@@ -244,6 +411,36 @@ export const thrustFX = (a: number, rg: number, el: ElementId, o: any = {}) => {
   const l = o.l || 0.2;
   const x0 = p.x - Math.sin(a) * side;
   const y0 = heroBodyY() + Math.cos(a) * side;
+  if (net.bat()) {
+    let didHat = false;
+    addFx({
+      l,
+      draw() {
+        const k = this.t / l;
+        const w = (o.w || 1) * 18;
+        if (!didHat) {
+          didHat = true;
+          net.hat({
+            x: x0 + Math.cos(a) * rg * 0.45,
+            y: y0 + Math.sin(a) * rg * 0.45,
+            el,
+            soLuong: 9,
+            tocDo: 150,
+            co: 3.4,
+            doi: 0.28,
+            goc: a,
+            xoe: 0.35,
+          });
+        }
+        net.tia(x0 + Math.cos(a) * (4 + k * 14), y0 + Math.sin(a) * (4 + k * 14), rg * (0.9 + 0.25 * k), w, a, k, {
+          el,
+          day: 1.05,
+        });
+        gfx.light(x0 + Math.cos(a) * rg * 0.6, y0 + Math.sin(a) * rg * 0.6, rg, c, (1 - k) * (o.sang ?? 1));
+      },
+    });
+    return;
+  }
   playVfx('dam', x0 + Math.cos(a) * 6, y0 + Math.sin(a) * 6, {
     el,
     r: a,
@@ -274,6 +471,25 @@ export const thrustFX = (a: number, rg: number, el: ElementId, o: any = {}) => {
 export const fistFX = (a: number, el: ElementId, r = 20, s = 0.55, side = 0) => {
   const p = game.p;
   const c = ELEMENTS[el].c;
+  if (net.bat()) {
+    let didHat = false;
+    addFx({
+      l: 0.2,
+      draw() {
+        const k = this.t / 0.2;
+        const x = p.x + Math.cos(a) * (r + k * 10) - Math.sin(a) * side;
+        const y = heroBodyY() + Math.sin(a) * (r + k * 10) + Math.cos(a) * side;
+        if (!didHat) {
+          didHat = true;
+          net.hat({ x, y, el, soLuong: 8, tocDo: 130, co: 3.2, doi: 0.26, goc: a, xoe: 0.55 });
+        }
+        net.no(x, y, Math.max(14, r * 1.15 * s), k, { el, manh: 1.15 });
+        net.song(x, y, Math.max(16, r * 1.35 * s), k, { el, rot: a, det: 0.55, alpha: 0.85 });
+        gfx.light(x, y, 40, c, 1 - k);
+      },
+    });
+    return;
+  }
   playVfx('chuong', p.x + Math.cos(a) * r - Math.sin(a) * side, heroBodyY() + Math.sin(a) * r + Math.cos(a) * side, {
     el,
     r: a,
@@ -301,7 +517,30 @@ export const fistFX = (a: number, el: ElementId, r = 20, s = 0.55, side = 0) => 
 };
 
 export const dustFx = (x: number, y: number, n = 8) => {
-  playVfx('bui', x, y + 2, { el: 'bui', s: 0.35 + n * 0.035, v: 1.6, a: 0.65, phu: true });
+  if (net.bat()) {
+    net.hat({
+      x,
+      y: y + 2,
+      el: 'bui',
+      loai: LoaiHat.BUI_DA,
+      soLuong: Math.min(14, Math.max(4, n)),
+      tocDo: 75,
+      co: 4.2,
+      doi: 0.4,
+      bayLen: 38,
+      trongLuc: 200,
+      alpha: 0.6,
+    });
+    addFx({
+      l: 0.36,
+      lay: 0,
+      draw() {
+        net.khoi(x, y + 2, 12 + n * 1.4, this.t / 0.36, { el: 'bui', alpha: 0.45 });
+      },
+    });
+  } else {
+    playVfx('bui', x, y + 2, { el: 'bui', s: 0.35 + n * 0.035, v: 1.6, a: 0.65, phu: true });
+  }
   addSparks(x, y, '#b8a284', n, 120, {
     up: 50,
     g: 260,

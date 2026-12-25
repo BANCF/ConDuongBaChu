@@ -9,6 +9,7 @@ import {
   ground,
   hasWebGL,
   lightPool,
+  net,
   scene,
   setActiveGroundKey,
   setGLow,
@@ -93,6 +94,7 @@ export function createScene() {
     } catch (e) {
       console.warn(e);
     }
+    net.khoiTao();
   }
   emit('ready');
 }

@@ -10,7 +10,7 @@ import { addFx, addSparks, later, shakeScreen } from '../core/effects';
 import { nearestFoe } from '../core/foes';
 import { TAU, angleTo, clamp, rand } from '../core/math';
 import { game } from '../core/state';
-import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+import { DEPTH_TOP, OAnh, drawSprite, gfx, net as hdNet } from '../render/view';
 import { AS_SKILL, fallFx, foesIn } from './shared';
 import { bongBinh, danhMoi, env, net, type XY } from './tran-phai-chung';
 
@@ -39,6 +39,10 @@ export const TRAN_PHAI_TRUONG: Record<string, SkillCast> = {
         }
         gfx.ell(0, '#000000', x, y, 44 * u, 27 * u, 0.4 * u * k);
         gfx.ring(0, c, x, y, 56 * u, 38 * u, 2.4, 0.8 * k);
+        if (hdNet.bat()) {
+          hdNet.tran(x, y, 60 * u, this.t / L, { el: 'kim', el2: el, alpha: 0.9 * k });
+          hdNet.anh(OAnh.BAT_QUAI, x, y, 64 * u, this.t / L, { el: 'kim', det: 0.7, alpha: 0.62 * k, nhuom: 0.2 });
+        }
         // vạt sáng kinh văn chảy quanh thân chuông
         drawSprite('i/bell', x, y - 26, { s: 5.2, r: lac, z: h, a: 0.96 * k, d: DEPTH_TOP + 5 });
         drawSprite('i/bell', x, y - 26, {
@@ -275,6 +279,16 @@ export const TRAN_PHAI_TRUONG: Record<string, SkillCast> = {
     later(NO, () => {
       boomFx(x, y, 58, el);
       pillarFx(x, y, el, 1.6);
+      if (hdNet.bat()) {
+        addFx({
+          l: 0.82,
+          draw() {
+            const u = this.t / 0.82;
+            hdNet.anh(OAnh.PHUONG, x, y - 36, 92, u, { el: 'hoa', alpha: 0.94, nhuom: 0.14 });
+            hdNet.tran(x, y, 82, u, { el: 'hoa', alpha: 0.7 });
+          },
+        });
+      }
       ringFx(x, y, 88, '#fff0c0', 0.45, 0);
       playVfx('song_chan', x, y, { el, rad: 76, v: 1.2, d: GROUND_D + 2 });
       hitArea(x, y, R + 6, 2 + 0.14 * n, el, { sk: 1, stun: 0.5 });
@@ -348,6 +362,15 @@ export const TRAN_PHAI_TRUONG: Record<string, SkillCast> = {
     later(BAT, () => {
       boomFx(x, y, 56, el);
       pillarFx(x, y - 20, el, 1.6);
+      if (hdNet.bat()) {
+        addFx({
+          l: 0.75,
+          draw() {
+            const u = this.t / 0.75;
+            hdNet.anh(OAnh.PHUONG, x, y - 42, 82, u, { el, alpha: 0.85, nhuom: 0.22 });
+          },
+        });
+      }
       ringFx(x, y, 84, '#fff0c0', 0.42, 0);
       hitArea(x, y, 62, 1.65 + 0.11 * n, el, { sk: 1, stun: 0.4 });
       elementVerb(el, { t: 'ring', x, y, a, r: 42, w: 'truong', sm: 1 }, foesIn(x, y, 60));

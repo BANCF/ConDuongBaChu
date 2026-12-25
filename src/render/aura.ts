@@ -7,7 +7,7 @@ import { build, game } from '../core/state';
 import { opts } from '../core/tuy-chon';
 import { AURA_STYLE, DRAGON_COUNT } from '../data/aura';
 import { ELEMENTS } from '../data/elements';
-import { DEPTH_TOP, UNIT, drawSprite, gfx, toPxY } from './view';
+import { DEPTH_TOP, UNIT, drawSprite, gfx, net, toPxY } from './view';
 
 /** Số đốt của mỗi con khi có 1, 2, 3 rồng: đông thì ngắn lại để không chồng lên nhau */
 const JOINTS = [0, 24, 23, 15];
@@ -125,6 +125,10 @@ function drawBits(el: ElementId, spots: Spot[], a0: number) {
       const j = (k * 7 + m * 11) % (spots.length - 6);
       const a = spots[j];
       const b = spots[j + 4];
+      if (net.bat()) {
+        net.set(a.x, a.y, b.x, b.y, 0.2, { el: 'loi', alpha: 0.72 * a0, day: 0.65 });
+        continue;
+      }
       const mx = (a.x + b.x) / 2 + ((k * 13) % 11) - 5;
       const my = (a.y + b.y) / 2 - 7 - (k % 4);
       gfx.line(1, c, a.x, a.y, mx, my, 2, 0.6 * a0);

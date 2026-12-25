@@ -12,7 +12,7 @@ import { rootAt } from '../core/rules';
 import { game, napLinh } from '../core/state';
 import { ELEMENTS } from '../data/elements';
 import { heroFrame, heroPose } from '../render/hero-pose';
-import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+import { DEPTH_TOP, OAnh, drawSprite, gfx, net } from '../render/view';
 import { fallFx, foesIn, threadFx } from './shared';
 import { area, color, drawSlash, hurt, shot, type PowerCtx } from './than-thong-chung';
 import { HUYEN_POWER } from './than-thong-huyen';
@@ -414,6 +414,16 @@ export const POWER_RUN: Record<string, (v: number, q: PowerCtx) => boolean | voi
     burstFx(p.x, p.y - BODY_Y, 40, 'bang');
     playVfx('vong_bang', p.x, p.y, { el: 'bang', rad: 76, v: 1, d: GROUND_D + 3, light: 120 });
     ringFx(p.x, p.y, 78, color('bang'), 0.5);
+    if (net.bat()) {
+      addFx({
+        l: 0.82,
+        draw() {
+          const u = this.t / 0.82;
+          net.anh(OAnh.BANG_NO, p.x, p.y - 12, 88, u, { el: 'bang', alpha: 0.92, nhuom: 0.15 });
+          net.tran(p.x, p.y, 82, u, { el: 'bang', alpha: 0.82 });
+        },
+      });
+    }
     addSparks(p.x, p.y - BODY_Y, '#e4fbff', 26, 220);
     for (const e of foesIn(p.x, p.y, 78)) {
       hurt(e, v, 'bang', { a: angleTo(p, e) });
@@ -522,6 +532,16 @@ export const POWER_RUN: Record<string, (v: number, q: PowerCtx) => boolean | voi
       later(0.09 * i, () => {
         pillarFx(o.x, o.y, 'loi', 1.35);
         ringFx(o.x, o.y, 34, color('loi'), 0.35, 0);
+        if (i === 0 && net.bat()) {
+          addFx({
+            l: 0.78,
+            draw() {
+              const u = this.t / 0.78;
+              net.anh(OAnh.SET_TIM, o.x, o.y - 44, 84, u, { el: 'loi', alpha: 0.9, nhuom: 0.15 });
+              net.anh(OAnh.RONG_SET, o.x, o.y - 52, 74, u, { el: 'loi', alpha: 0.75, nhuom: 0.25 });
+            },
+          });
+        }
         area(o.x, o.y, 27, v, 'loi', { stun: 0.25 });
         shakeScreen(5);
         playSound('magic_hit', 1 + i * 0.12, 0.4);
@@ -643,6 +663,12 @@ function emberFall(x: number, y: number, v: number) {
       const X = x + k * 70;
       const Y = y - k * 170;
       const r = Math.atan2(170, -70);
+      if (net.bat()) {
+        net.anh(OAnh.THIEN_THACH, X, Y, 30, 0.3, { el: 'hoa', rot: r - 0.8, alpha: 0.92, nhuom: 0.12 });
+        net.cau(X, Y, 16, r, { el: 'hoa', duoi: 2.8, age: 0.25 });
+        net.tran(x, y, 22 * (1.1 - k * 0.4), 1 - k, { el: 'hoa', alpha: 0.75 });
+        return;
+      }
       drawSprite('bu/hoa/1', X + 7, Y - 15, { r, s: 0.7, a: 0.5, d: DEPTH_TOP + 6 });
       drawSprite('bu/hoa/1', X, Y, { r, s: 0.95, d: DEPTH_TOP + 7 });
       gfx.glow(X, Y, 24, '#ff8a3c', 0.6);

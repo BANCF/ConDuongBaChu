@@ -1,0 +1,519 @@
+// Giao diện tức thời của lớp hiệu ứng chiêu thức nét cao (WebGL2) cho view.ts, fx.ts, vfx.ts, shots.ts và skills.
+import { HeNetWebGL, type ThongKeNet } from './he';
+import { BienTheHe, HAT_CUA_HE, HU_ANH_CUA_HE, KieuPhanTu, LoaiHat, OAnh, VFX_MAP, bienTheTuHe } from './loai';
+import { hashPos, layMau, phaMau } from './mau';
+import type { ThamSoHat } from './shader-hat';
+import type { KhungNhin } from './toa-do';
+import { worldLenToPx, worldToScreenPx } from './toa-do';
+import type { ElementId } from '../../types';
+
+export { BienTheHe, HU_ANH_CUA_HE, KieuPhanTu, LoaiHat, OAnh, VFX_MAP, bienTheTuHe };
+export { BANG_MAU_HE, layMau, netRand, netRange } from './mau';
+export { BoDieuChinhChatLuong, tinhCoDem, worldLenToPx, worldToScreenPx, type KhungNhin } from './toa-do';
+export { laGpuPhanMem, type ThongKeNet } from './he';
+
+const he = new HeNetWebGL();
+
+let curVp: KhungNhin = {
+  padX: 192,
+  padY: 176,
+  unit: 1.6,
+  camX: 0,
+  camY: 0,
+  zoom: 2,
+  dpr: 1,
+  screenW: 1280,
+  screenH: 720,
+};
+
+let curMo = 1;
+let forceDisabled = false;
+let liteMode = false;
+
+function syncEnabled(): void {
+  if (forceDisabled) {
+    he.datBat(false, 'tat_thu_cong');
+  } else if (liteMode) {
+    he.datBat(false, 'che_do_gon');
+  } else {
+    he.datBat(true);
+  }
+}
+
+export interface ThamSoChung {
+  el?: string;
+  el2?: string;
+  age?: number;
+  alpha?: number;
+  rot?: number;
+  z?: number;
+  seed?: number;
+  bienThe?: BienTheHe;
+}
+
+function chonMau(el?: string, el2?: string) {
+  const m1 = layMau(el);
+  if (!el2 || el2 === el) {
+    return m1;
+  }
+  return phaMau(m1, layMau(el2), 0.45);
+}
+
+/** Giao diện tức thời để các hàm draw() nộp phần tử nét cao trong khung hình */
+export const net = {
+  khoiTao(): boolean {
+    const ok = he.khoiTao();
+    syncEnabled();
+    return ok;
+  },
+
+  napAnh(): void {
+    he.napAnhLuoi();
+  },
+
+  bat(): boolean {
+    return !forceDisabled && !liteMode && he.dangChay();
+  },
+
+  coAnh(): boolean {
+    return he.coAnh();
+  },
+
+  datGon(v: boolean): void {
+    liteMode = v;
+    syncEnabled();
+  },
+
+  datTatThuCong(v: boolean): void {
+    forceDisabled = v;
+    syncEnabled();
+  },
+
+  datMo(v: number): void {
+    curMo = v;
+  },
+
+  doiCo(cssW: number, cssH: number, dpr: number): void {
+    he.doiCo(cssW, cssH, dpr);
+  },
+
+  /** Cập nhật thông số camera đầu khung (gọi từ beginFrame / drawFrame) */
+  capNhatKhungNhin(vp: KhungNhin): void {
+    curVp = vp;
+  },
+
+  ketKhung(vp: KhungNhin, timeSec: number, reducedMotion: boolean): void {
+    curVp = vp;
+    he.ketKhung(vp, timeSec, reducedMotion);
+  },
+
+  thongKe(): ThongKeNet {
+    return he.thongKe();
+  },
+
+  /** Vệt chém trăng khuyết sắc nét kèm 2-3 vệt kiếm khí lệch pha */
+  chem(
+    x: number,
+    y: number,
+    r: number,
+    rot: number,
+    age: number,
+    o: ThamSoChung & { cung?: number; lat?: number; day?: number } = {},
+  ): void {
+    if (!this.bat()) {
+      return;
+    }
+    const pt = worldToScreenPx(x, y, o.z ?? 0, curVp);
+    const rr = worldLenToPx(r, curVp);
+    const mau = chonMau(o.el, o.el2);
+    const flip = (o.lat ?? 1) < 0 ? -1 : 1;
+    const day = o.day ?? 1;
+    he.themPhanTu(
+      KieuPhanTu.CHEM,
+      pt.x,
+      pt.y,
+      rr,
+      rr,
+      rot,
+      age,
+      (o.alpha ?? 1) * curMo,
+      o.seed ?? hashPos(x, y),
+      mau,
+      o.bienThe ?? bienTheTuHe(o.el),
+      o.cung ?? 2.6,
+      flip * day,
+    );
+  },
+
+  /** Vòng sóng xung kích elip trên mặt đất (tỉ lệ 0.7) */
+  song(x: number, y: number, r: number, age: number, o: ThamSoChung & { det?: number; manh?: number } = {}): void {
+    if (!this.bat()) {
+      return;
+    }
+    const pt = worldToScreenPx(x, y, o.z ?? 0, curVp);
+    const rx = worldLenToPx(r, curVp);
+    const ry = rx * (o.det ?? 0.7);
+    const mau = chonMau(o.el, o.el2);
+    he.themPhanTu(
+      KieuPhanTu.SONG,
+      pt.x,
+      pt.y,
+      rx,
+      ry,
+      o.rot ?? 0,
+      age,
+      (o.alpha ?? 1) * curMo,
+      o.seed ?? hashPos(x, y),
+      mau,
+      o.bienThe ?? bienTheTuHe(o.el),
+      o.det ?? 0.7,
+      o.manh ?? 1.0,
+    );
+  },
+
+  /** Cầu nổ đa hệ (lửa, nước, băng, gió, đất, lôi, kim, mộc) */
+  no(x: number, y: number, r: number, age: number, o: ThamSoChung & { manh?: number; toiNen?: number } = {}): void {
+    if (!this.bat()) {
+      return;
+    }
+    const pt = worldToScreenPx(x, y, o.z ?? 0, curVp);
+    const rr = worldLenToPx(r, curVp);
+    const mau = chonMau(o.el, o.el2);
+    if (o.toiNen && o.toiNen > 0) {
+      he.themPhanTu(
+        KieuPhanTu.KHOI,
+        pt.x,
+        pt.y,
+        rr * 1.35,
+        rr * 1.1,
+        0,
+        age,
+        o.toiNen * curMo,
+        o.seed ?? hashPos(x, y),
+        mau,
+        9,
+        0,
+        0,
+      );
+    }
+    he.themPhanTu(
+      KieuPhanTu.NO,
+      pt.x,
+      pt.y,
+      rr,
+      rr,
+      o.rot ?? 0,
+      age,
+      (o.alpha ?? 1) * curMo,
+      o.seed ?? hashPos(x, y),
+      mau,
+      o.bienThe ?? bienTheTuHe(o.el),
+      1,
+      o.manh ?? 1.15,
+    );
+  },
+
+  /** Cột sáng, cột lửa, cột băng, gai mọc từ mặt đất (x, y là chân cột trên đất) */
+  cot(
+    x: number,
+    y: number,
+    rong: number,
+    cao: number,
+    age: number,
+    o: ThamSoChung & { manh?: number; toiNen?: number } = {},
+  ): void {
+    if (!this.bat()) {
+      return;
+    }
+    const wPx = worldLenToPx(rong, curVp);
+    const hPx = worldLenToPx(cao, curVp);
+    const base = worldToScreenPx(x, y, o.z ?? 0, curVp);
+    // Chân cột nằm ở vUv.y = +0.82 trong shader -> đẩy tâm quad lên 0.82 * halfH
+    const cy = base.y - hPx * 0.41;
+    const mau = chonMau(o.el, o.el2);
+    if (o.toiNen && o.toiNen > 0) {
+      he.themPhanTu(KieuPhanTu.KHOI, base.x, base.y, wPx * 1.25, wPx * 0.85, 0, age, o.toiNen * curMo, 0, mau, 9, 0, 0);
+    }
+    he.themPhanTu(
+      KieuPhanTu.COT,
+      base.x,
+      cy,
+      wPx * 0.62,
+      hPx * 0.5,
+      o.rot ?? 0,
+      age,
+      (o.alpha ?? 1) * curMo,
+      o.seed ?? hashPos(x, y),
+      mau,
+      o.bienThe ?? bienTheTuHe(o.el),
+      cao / Math.max(1, rong),
+      o.manh ?? 1.15,
+    );
+  },
+
+  /** Tia sét nhiều nhánh gãy khúc từ (x0, y0) tới (x1, y1), đổi hình mỗi 40 ms */
+  set(x0: number, y0: number, x1: number, y1: number, age: number, o: ThamSoChung & { day?: number } = {}): void {
+    if (!this.bat()) {
+      return;
+    }
+    const p0 = worldToScreenPx(x0, y0, o.z ?? 0, curVp);
+    const p1 = worldToScreenPx(x1, y1, o.z ?? 0, curVp);
+    const dx = p1.x - p0.x;
+    const dy = p1.y - p0.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 2) {
+      return;
+    }
+    const rot = Math.atan2(dy, dx);
+    const halfW = len * 0.52;
+    const halfH = Math.max(18 * curVp.dpr, Math.min(len * 0.42, worldLenToPx(24, curVp) * (o.day ?? 1)));
+    const mau = chonMau(o.el ?? 'loi', o.el2);
+    he.themPhanTu(
+      KieuPhanTu.SET,
+      (p0.x + p1.x) * 0.5,
+      (p0.y + p1.y) * 0.5,
+      halfW,
+      halfH,
+      rot,
+      age,
+      (o.alpha ?? 1) * curMo,
+      o.seed ?? hashPos(x0 + x1, y0 + y1),
+      mau,
+      BienTheHe.LOI,
+      len,
+      o.day ?? 1,
+    );
+  },
+
+  /** Đường kiếm khí hoặc tia thương dài từ (x0, y0) hướng rot, chiều dài dai, bề rộng rong */
+  tia(x0: number, y0: number, dai: number, rong: number, rot: number, age: number, o: ThamSoChung & { day?: number } = {}): void {
+    if (!this.bat()) {
+      return;
+    }
+    const cx = x0 + Math.cos(rot) * dai * 0.5;
+    const cy = y0 + Math.sin(rot) * dai * 0.5;
+    const pt = worldToScreenPx(cx, cy, o.z ?? 0, curVp);
+    const halfW = worldLenToPx(dai * 0.54, curVp);
+    const halfH = worldLenToPx(rong * 0.65, curVp);
+    const mau = chonMau(o.el, o.el2);
+    he.themPhanTu(
+      KieuPhanTu.TIA,
+      pt.x,
+      pt.y,
+      halfW,
+      halfH,
+      rot,
+      age,
+      (o.alpha ?? 1) * curMo,
+      o.seed ?? hashPos(x0, y0),
+      mau,
+      o.bienThe ?? bienTheTuHe(o.el),
+      1,
+      o.day ?? 1,
+    );
+  },
+
+  /** Tia nối thẳng hai điểm (x0, y0) -> (x1, y1) (dùng thay thế nét gfx.line lớp trên) */
+  doanTia(x0: number, y0: number, x1: number, y1: number, rong: number, o: ThamSoChung = {}): void {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const dai = Math.hypot(dx, dy);
+    if (dai < 1) {
+      return;
+    }
+    this.tia(x0, y0, dai, Math.max(4, rong * 2.4), Math.atan2(dy, dx), o.age ?? 0.25, o);
+  },
+
+  /** Trận pháp SDF trên mặt đất (vòng lồng nhau, bát quái, sao đa giác, chữ triện) */
+  tran(x: number, y: number, r: number, age: number, o: ThamSoChung & { det?: number; kieu?: number } = {}): void {
+    if (!this.bat()) {
+      return;
+    }
+    const pt = worldToScreenPx(x, y, o.z ?? 0, curVp);
+    const rx = worldLenToPx(r, curVp);
+    const ry = rx * (o.det ?? 0.7);
+    const mau = chonMau(o.el, o.el2);
+    he.themPhanTu(
+      KieuPhanTu.TRAN,
+      pt.x,
+      pt.y,
+      rx,
+      ry,
+      o.rot ?? 0,
+      age,
+      (o.alpha ?? 0.92) * curMo,
+      o.seed ?? hashPos(x, y),
+      mau,
+      o.bienThe ?? bienTheTuHe(o.el),
+      o.kieu ?? 1,
+      o.det ?? 0.7,
+    );
+  },
+
+  /** Cầu năng lượng bay (đạn) có lõi sáng, vỏ cuộn và đuôi dài theo hướng bay */
+  cau(x: number, y: number, r: number, rot: number, o: ThamSoChung & { duoi?: number } = {}): void {
+    if (!this.bat()) {
+      return;
+    }
+    const pt = worldToScreenPx(x, y, o.z ?? 0, curVp);
+    const rr = worldLenToPx(r, curVp);
+    const tail = o.duoi ?? 2.3;
+    // Dời tâm quad lùi lại một chút để đầu cầu (x=+0.42 trong shader) nằm đúng vị trí (x, y)
+    const shift = rr * tail * 0.42;
+    const cx = pt.x - Math.cos(rot) * shift;
+    const cy = pt.y - Math.sin(rot) * shift;
+    const mau = chonMau(o.el, o.el2);
+    he.themPhanTu(
+      KieuPhanTu.CAU,
+      cx,
+      cy,
+      rr * tail,
+      rr * 1.25,
+      rot,
+      o.age ?? 0.3,
+      (o.alpha ?? 1) * curMo,
+      o.seed ?? hashPos(x, y),
+      mau,
+      o.bienThe ?? bienTheTuHe(o.el),
+      tail,
+      1,
+    );
+  },
+
+  /** Khói mềm, bụi (vẽ đè premultiplied alpha) */
+  khoi(x: number, y: number, r: number, age: number, o: ThamSoChung = {}): void {
+    if (!this.bat()) {
+      return;
+    }
+    const pt = worldToScreenPx(x, y, o.z ?? 0, curVp);
+    const rr = worldLenToPx(r, curVp);
+    const mau = chonMau(o.el ?? 'khoi', o.el2);
+    he.themPhanTu(
+      KieuPhanTu.KHOI,
+      pt.x,
+      pt.y,
+      rr,
+      rr * 0.82,
+      o.rot ?? 0,
+      age,
+      (o.alpha ?? 0.55) * curMo,
+      o.seed ?? hashPos(x, y),
+      mau,
+      o.bienThe ?? bienTheTuHe(o.el),
+      1,
+      1,
+    );
+  },
+
+  /** Làm tối nhẹ vùng nền quanh tâm nổ lớn để chiêu nổi rực */
+  toiNen(x: number, y: number, r: number, age: number, alpha = 0.34): void {
+    if (!this.bat()) {
+      return;
+    }
+    const pt = worldToScreenPx(x, y, 0, curVp);
+    const rr = worldLenToPx(r, curVp);
+    he.themPhanTu(KieuPhanTu.KHOI, pt.x, pt.y, rr, rr * 0.78, 0, age, alpha * curMo, 0, layMau('khoi'), 9, 0, 0);
+  },
+
+  /** Vẽ hư ảnh từ tấm hieu-ung.webp (3x3 ô), tự nạp lười nếu chưa tải */
+  anh(
+    oAnh: OAnh,
+    x: number,
+    y: number,
+    r: number,
+    age: number,
+    o: ThamSoChung & { nhuom?: number; sang?: number; det?: number } = {},
+  ): void {
+    if (!this.bat()) {
+      return;
+    }
+    if (!he.coAnh()) {
+      he.napAnhLuoi();
+      return;
+    }
+    const pt = worldToScreenPx(x, y, o.z ?? 0, curVp);
+    const rx = worldLenToPx(r, curVp);
+    const ry = rx * (o.det ?? 1);
+    const mau = chonMau(o.el, o.el2);
+    he.themPhanTu(
+      KieuPhanTu.ANH,
+      pt.x,
+      pt.y,
+      rx,
+      ry,
+      o.rot ?? 0,
+      age,
+      (o.alpha ?? 0.95) * curMo,
+      o.seed ?? hashPos(x, y),
+      mau,
+      oAnh,
+      o.nhuom ?? 0.25,
+      o.sang ?? 0.85,
+    );
+  },
+
+  /** Bắn hạt nét cao (tối đa 3000 hạt) */
+  hat(o: ThamSoHat): void {
+    if (!this.bat()) {
+      return;
+    }
+    const loai = o.loai ?? (o.el && o.el in HAT_CUA_HE ? HAT_CUA_HE[o.el as ElementId] : LoaiHat.DOM);
+    he.hat.sinh({ ...o, loai }, curMo);
+  },
+
+  /** Vẽ một mục theo bảng ánh xạ VFX_MAP (dùng trong combat/vfx.ts) */
+  veVfx(
+    name: string,
+    x: number,
+    y: number,
+    rad: number,
+    age: number,
+    o: ThamSoChung & { sx?: number; sy?: number; fx?: boolean; fy?: boolean; seed?: number } = {},
+  ): boolean {
+    if (!this.bat()) {
+      return false;
+    }
+    const m = VFX_MAP[name];
+    if (!m) {
+      return false;
+    }
+    const r = Math.max(8, rad * (m.co ?? 1));
+    const bt = m.bienThe ?? bienTheTuHe(o.el);
+    const baseOpts: ThamSoChung = {
+      el: o.el,
+      el2: o.el2,
+      alpha: o.alpha,
+      rot: o.rot,
+      z: o.z,
+      seed: o.seed,
+      bienThe: bt,
+    };
+    if (m.kieu === KieuPhanTu.CHEM) {
+      this.chem(x, y, r, o.rot ?? 0, age, { ...baseOpts, cung: m.p1, lat: o.fy ? -1 : 1, day: m.p2 });
+    } else if (m.kieu === KieuPhanTu.SONG) {
+      this.song(x, y, r, age, { ...baseOpts, det: m.p1 ?? 0.7, manh: m.p2 ?? 1 });
+    } else if (m.kieu === KieuPhanTu.NO) {
+      this.no(x, y, r, age, { ...baseOpts, manh: m.p2 ?? 1.15, toiNen: m.toiNen });
+      if (m.song && age < 0.75) {
+        this.song(x, y + r * 0.2, r * m.song, age / 0.75, { ...baseOpts, alpha: (o.alpha ?? 1) * 0.7 });
+      }
+    } else if (m.kieu === KieuPhanTu.COT) {
+      const cao = r * (m.p1 ?? 2.4);
+      this.cot(x, y, r * 1.15, cao, age, { ...baseOpts, manh: m.p2 ?? 1.15, toiNen: m.toiNen });
+      if (m.song && age < 0.7) {
+        this.song(x, y, r * m.song * 1.25, age / 0.7, { ...baseOpts, alpha: (o.alpha ?? 1) * 0.75 });
+      }
+    } else if (m.kieu === KieuPhanTu.TIA) {
+      const dai = r * 2.2 * (o.sx ?? 1);
+      const rong = Math.max(10, r * 0.65 * (o.sy ?? 1));
+      this.tia(x, y, dai, rong, o.rot ?? 0, age, { ...baseOpts, day: m.p2 ?? 1 });
+    } else if (m.kieu === KieuPhanTu.TRAN) {
+      this.tran(x, y, r, age, { ...baseOpts, kieu: m.p1 ?? 1, det: m.p2 ?? 0.7 });
+    } else if (m.kieu === KieuPhanTu.KHOI) {
+      this.khoi(x, y, r, age, { ...baseOpts, alpha: (o.alpha ?? 0.55) * 0.85 });
+    } else {
+      this.no(x, y, r, age, baseOpts);
+    }
+    return true;
+  },
+};
