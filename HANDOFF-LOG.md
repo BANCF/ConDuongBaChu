@@ -17,6 +17,14 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T57 (Vòng quay cơ duyên), Antigravity làm, Claude kiểm, Chờ duyệt
+- Thầy giao: vòng quay may mắn chừng hai tuần một kỳ, mỗi kỳ một hai món hiếm.
+- Đã làm: sáu kỳ, mỗi kỳ 14 ngày, sáu ô, trúng ô nào mất ô đó nên quay hết sáu lượt chắc chắn đủ sáu món. Mỗi kỳ có lượt miễn phí, lượt sau tốn Duyên Ngọc tăng dần. Tỷ lệ từng ô ghi thẳng trên vòng. Nằm ở sách Phúc lợi, mục Vòng quay. Chi tiết ở `docs/64`.
+- Bản lưu lên số 17 (thêm `vq`), bản cũ tự đổi.
+- Món hiếm đang tạm dùng đồ Huyền cấp Cực phẩm; T56 sẽ thay bằng món hiếm riêng.
+- Claude tự chạy lại: luật và quy chuẩn 1019/1019, hình 53 bài đều đạt.
+- File chính: `src/data/vong-quay.ts`, `src/core/vong-quay.ts`, `src/save/vong-quay.ts`, `src/ui/vong-quay.ts`.
+
 ## 2026-12-25, T54 (Thua là thua), Claude, Chờ duyệt
 - Thầy giao: bỏ "quen đòn", "quen sét". Nay thua thì trùm và Thiên Kiếp vẫn nguyên sức, Hệ Thống chỉ mách chỗ còn thiếu trên người. Bản lưu cũ còn sổ quen đòn vẫn mở được. Chi tiết ở `docs/61`.
 - File chính: `src/data/loi-khuyen.ts`, `src/core/loi-khuyen.ts`, `src/core/thien-kiep.ts`, bài `luat/nguoi-moi`, `can-bang/trum-chuan-bi`.

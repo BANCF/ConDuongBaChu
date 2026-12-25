@@ -52,5 +52,5 @@ Thẻ tên và chữ: tiếng Việt có dấu, không gạch dài, không quá 
 
 ## 5. Nghiệm thu
 
-- [ ] Các bài trên xanh, cùng `phuc-loi`, `trai-nghiem`, `hanh-trang`, `it-chu`.
-- [ ] Đã mở ảnh ra xem ba cỡ màn, trước và sau khi quay.
+- [x] Các bài trên xanh, cùng `phuc-loi`, `trai-nghiem`, `hanh-trang`, `it-chu`.
+- [x] Đã mở ảnh ra xem ba cỡ màn, trước và sau khi quay.

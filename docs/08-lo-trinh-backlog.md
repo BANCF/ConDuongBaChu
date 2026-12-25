@@ -56,7 +56,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T54 | Thua là thua: bỏ quen đòn. Thầy giao 25/12/2026: "k được làm quái yếu đi, thua là thua". Trùm giữ nguyên sinh lực và công dù người chơi gục bao nhiêu lần. Bỏ luôn quen sét của Thiên Kiếp vì cùng kiểu | T44 | [61](61-viec-T54-thua-la-thua.md) | Chờ duyệt |
 | T55 | Quái và trùm mạnh lên, chênh cảnh giới thấy rõ, lên bậc thì sinh lực và linh lực gốc tăng, hồi linh lực vừa phải (thầy giao 25/12/2026) | T54 | [62](62-viec-T55-canh-gioi.md) | Chờ duyệt |
 | T56 | Trang bị, vũ khí, vũ kỹ, công pháp đủ các cấp, càng nhiều càng riêng; sức mạnh và linh lực tiêu hao hợp với cấp (thầy giao 25/12/2026) | T55 | chưa viết gói | Chưa làm |
-| T57 | Vòng quay may mắn: khoảng hai tuần một kỳ, mỗi kỳ một tới hai món hiếm và mạnh (thầy giao 25/12/2026) | T56 | chưa viết gói | Chưa làm |
+| T57 | Vòng quay may mắn: khoảng hai tuần một kỳ, mỗi kỳ một tới hai món hiếm và mạnh (thầy giao 25/12/2026) | T55 | [64](64-viec-T57-vong-quay.md) | Chờ duyệt |
 | T58 | Săn dị thuộc tính theo truyện: chỗ săn, sự kiện, luyện hóa để bổ trợ và nâng chiêu, bán được (thầy giao 25/12/2026) | T55 | chưa viết gói | Chưa làm |
 | T59 | Thú cưỡi, linh thú hiếm bán giá cao, tiền quý: món nào cũng có hai đường, nạp hoặc cày lâu (thầy giao 25/12/2026) | T57 | chưa viết gói | Chưa làm |
 | T60 | Chữ và ô không đè nhau trên điện thoại: tên khu, bản đồ Thế giới, bảng tin che ô lướt né (Claude thấy khi kiểm 25/12/2026, Anti làm) | T53 | [67](67-viec-T60-dien-thoai.md) | Chờ duyệt |
