@@ -17,6 +17,17 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T67 (không khí cảnh vật), Antigravity làm, Claude giao và kiểm, Chờ duyệt
+- Đã làm: nước gợn sáng có bọt bờ, sương hai lớp, bóng mây, tia nắng, tuyết, lá, tàn lửa, đom đóm ba tầng tính trên card đồ họa; đèn lồng, lửa trại, khói bếp, cổng khu, đồ rơi, lên cấp phát sáng. Chi tiết ở docs/73.
+- Máy không có card đồ họa hoặc bật Gọn thì về đường vẽ cũ.
+- Còn: mép cầu gỗ ở Vọng Triều Ngư Thôn có chút bọt nước.
+
+## 2026-12-26, T68 (mặt đất có chất, vào khu không khựng), Claude, Chờ duyệt
+- Đã làm: bảy loại vân đất tự phủ theo màu gốc của tấm nền; làm nét nền từng dải; giải mã ảnh ngoài luồng chính; dịch chương trình card đồ họa song song từ lúc mở trang. Khung khựng dài nhất khi qua khu từ 340 tới 1.770 ms còn 54 tới 82 ms. Số đo và nguyên nhân ở docs/74.
+- Sửa lỗi có từ T01: đứng gần hai cổng thì khu kề bên bị nạp lại mỗi khung (`src/core/packs.ts`).
+- Lưu ý cho Anti: quản lý tấm nền đã chuyển từ `render/view.ts` sang `render/nen-khu.ts`. Chương trình WebGL2 mới thì lấy qua `linkProgram` của `render/net/dich-som.ts` và thêm vào danh sách dịch sẵn trong `he.ts`.
+- Vẽ nền khu mới thì chạy lại `cong-cu/hinh/xuat_chat_dat.py`, bài kiểm `luat/chat-dat` sẽ nhắc.
+
 ## 2026-12-26, T66 đợt 1 (màn chơi nét thật), Claude, Chờ duyệt
 - Thầy giao: nhân vật, cảnh, món đồ sắc nét như Bát Hoang Lục. Gói việc ở docs/72.
 - Đã làm: game vẽ đúng từng điểm màn hình thay cho phóng to hình nhỏ; mọi hình điểm ảnh được card đồ họa làm nét một lần lúc nạp; dáng Hiệp khách có tranh vẽ tay ba hướng, năm tư thế, đổi được màu tóc, áo, viền; tay cầm đúng món đang đeo; chín đôi cánh vẽ tay; phòng thử đồ có cảnh đêm trăng.

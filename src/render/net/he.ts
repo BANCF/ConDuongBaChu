@@ -1,7 +1,8 @@
 // Nhân WebGL2 của lớp hiệu ứng chiêu thức nét cao: quản lý canvas #hd, nạp lười ảnh, vẽ theo lô và bloom.
 import { assetUrl } from '../../assets';
-import { BloomPipeline, linkProgram } from './bloom';
-import { KieuDenLua, LopKhongKhi, type CauHinhKhongKhi } from './khong-khi';
+import { BloomPipeline, MA_BLOOM } from './bloom';
+import { dichSan, linkProgram, type CapMa } from './dich-som';
+import { KieuDenLua, LopKhongKhi, MA_KHONG_KHI, type CauHinhKhongKhi } from './khong-khi';
 import { INST_FLOATS, KieuPhanTu, PART_FLOATS, SO_KIEU_PHAN_TU } from './loai';
 import type { MauBaTang } from './mau';
 import { SHADER_PHAN_TU } from './shader-chieu';
@@ -50,6 +51,7 @@ export interface ThongKeNet {
 export class HeNetWebGL {
   canvas: HTMLCanvasElement | null = null;
   private gl: WebGL2RenderingContext | null = null;
+  private glSom: WebGL2RenderingContext | null = null;
   private bloom: BloomPipeline | null = null;
   private kk: LopKhongKhi | null = null;
   private progs: (BatchProg | null)[] = Array(SO_KIEU_PHAN_TU).fill(null);
@@ -99,15 +101,15 @@ export class HeNetWebGL {
   private cssH = 720;
   private curDpr = 1;
 
-  /** Khởi tạo canvas #hd chèn ngay sau #cv và dựng chương trình WebGL2 */
-  khoiTao(): boolean {
-    if (this.ready || typeof document === 'undefined') {
-      return this.ready;
+  /** Mở canvas #hd ngay sau #cv và lấy ngữ cảnh WebGL2; trống là máy không dùng được */
+  private moNguCanh(): WebGL2RenderingContext | null {
+    if (this.glSom || typeof document === 'undefined') {
+      return this.glSom;
     }
     const cv = document.getElementById('cv');
     if (!cv) {
       this.disableReason = 'khong_co_cv';
-      return false;
+      return null;
     }
     const exist = document.getElementById('hd');
     const canvas = exist instanceof HTMLCanvasElement ? exist : document.createElement('canvas');
@@ -137,7 +139,7 @@ export class HeNetWebGL {
     });
     if (!gl) {
       this.disableReason = 'khong_co_webgl2';
-      return false;
+      return null;
     }
 
     // Kiểm tra GPU phần mềm
@@ -146,8 +148,30 @@ export class HeNetWebGL {
       const ren = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
       if (laGpuPhanMem(ren)) {
         this.disableReason = 'gpu_phan_mem:' + ren;
-        return false;
+        return null;
       }
+    }
+    return (this.glSom = gl);
+  }
+
+  /** Gọi lúc vừa mở trang: giao card đồ họa dịch mọi chương trình trong khi hình còn đang tải */
+  moSom(): void {
+    const gl = this.moNguCanh();
+    if (gl) {
+      const chieu: CapMa[] = Array.from({ length: SO_KIEU_PHAN_TU }, (_, i) => [VS_INSTANCED, SHADER_PHAN_TU[i as KieuPhanTu]]);
+      dichSan(gl, [...MA_BLOOM, ...MA_KHONG_KHI, ...chieu, [VS_HAT, FS_HAT]]);
+    }
+  }
+
+  /** Dựng chương trình WebGL2 và sẵn sàng vẽ */
+  khoiTao(): boolean {
+    if (this.ready) {
+      return true;
+    }
+    const gl = this.moNguCanh();
+    const canvas = this.canvas;
+    if (!gl || !canvas) {
+      return false;
     }
 
     try {

@@ -1,9 +1,17 @@
 // Quản lý lượt vẽ không khí T67 trong WebGL2: nửa độ phân giải cho nước/sương/nắng, hạt trời GPU 3 tầng và đèn/lửa/cột đồ rơi.
-import { linkProgram } from './bloom';
+import { linkProgram, type CapMa } from './dich-som';
 import { FS_COPY_HALF, FS_DEN_LUA, FS_HAT_TROI, FS_NEN_KK, VS_DEN_LUA, VS_FULL_KK, VS_HAT_TROI } from './khong-khi-shader';
 import { layMau } from './mau';
 import type { KhungNhin } from './toa-do';
 import { worldLenToPx, worldToScreenPx } from './toa-do';
+
+/** Mã của bốn chương trình, để giao dịch sẵn từ lúc mở trang */
+export const MA_KHONG_KHI: readonly CapMa[] = [
+  [VS_FULL_KK, FS_NEN_KK],
+  [VS_HAT_TROI, FS_HAT_TROI],
+  [VS_DEN_LUA, FS_DEN_LUA],
+  [VS_FULL_KK, FS_COPY_HALF],
+];
 
 export const MAX_DEN_LUA = 220;
 const DEN_FLOATS = 12;

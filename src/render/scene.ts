@@ -3,17 +3,16 @@ import * as Phaser from 'phaser';
 import { ATLAS, IMAGES, VFX_FRAMES } from '../assets';
 import { emit } from '../core/events';
 import { build } from '../core/state';
-import { lamNetDuoc } from './lam-net';
+import { lamNetDuoc, moLamNetSom } from './lam-net';
+import { ensureGroundTexture, setActiveGroundKey } from './nen-khu';
 import { chinhSac, dungBong } from './sac-canh';
 import {
   DEPTH_TOP,
-  ensureGroundTexture,
   ground,
   hasWebGL,
   lightPool,
   net,
   scene,
-  setActiveGroundKey,
   setGLow,
   setFog,
   setGRays,
@@ -22,6 +21,12 @@ import {
   setHasWebGL,
   setScene,
 } from './view';
+
+/** Vừa mở trang: giao card đồ họa dịch sẵn mọi chương trình, song song với lúc tải hình (T68) */
+export function moSom(): void {
+  net.moSom();
+  moLamNetSom();
+}
 
 export function createScene() {
   setScene(this);

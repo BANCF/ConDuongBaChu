@@ -1,14 +1,15 @@
 // Lớp vẽ cơ bản trên Phaser: vẽ ở độ phân giải thấp rồi phóng số nguyên lần.
 // Mọi hàm vẽ nhận tọa độ logic, tự đổi sang điểm ảnh.
 import type { ElementId, SpriteOptions } from '../types';
-import { IMAGES, evictZoneImage } from '../assets';
+import { IMAGES } from '../assets';
 import { $, isNarrow, reducedMotion } from '../core/env';
 import { clamp } from '../core/math';
 import { build, game } from '../core/state';
 import { currentRegion, world } from '../core/world';
 import { REGIONS } from '../data/regions';
 import { CANH_CAO, CANH_O, NGUOI, NGUOI_CAO } from '../data/nguoi-net';
-import { heSoNet, lamNetDuoc, tenNet, themNen } from './tam-net';
+import { boNen, ensureGroundTexture } from './nen-khu';
+import { heSoNet, lamNetDuoc, tenNet } from './tam-net';
 import { BienTheHe, HU_ANH_CUA_HE, LoaiHat, OAnh, net, type KhungNhin } from './net';
 import { tenBinh } from './net/binh';
 import { textCanvas } from './text';
@@ -386,79 +387,6 @@ export const gfx = {
 export const stripAt = (n: string, el: ElementId, x: number, y: number, t: number, fps: number, o?: SpriteOptions) =>
   drawSprite(`${n}/${el}/${Math.min(4, Math.floor(t * fps))}`, x, y, o);
 
-const MAX_GROUND_TEXTURES = 2;
-/** Tấm nền khu to gấp mấy lần bản gốc (bản làm nét) */
-const nenTo: Record<string, number> = {};
-const loadedGroundKeys: string[] = [];
-let activeGroundKey = '';
-
-export const getLoadedGroundKeys = (): string[] => [...loadedGroundKeys];
-
-export function setActiveGroundKey(key: string): void {
-  activeGroundKey = key;
-  const idx = loadedGroundKeys.indexOf(key);
-  if (idx >= 0) {
-    loadedGroundKeys.splice(idx, 1);
-  }
-  loadedGroundKeys.push(key);
-}
-
-function evictGroundUntil(maxCount: number, protectedKey: string): void {
-  while (loadedGroundKeys.length > maxCount) {
-    const idx = loadedGroundKeys.findIndex((k) => k !== protectedKey && k !== activeGroundKey);
-    const dropIdx = idx >= 0 ? idx : loadedGroundKeys.findIndex((k) => k !== protectedKey);
-    if (dropIdx < 0) {
-      break;
-    }
-    const old = loadedGroundKeys.splice(dropIdx, 1)[0];
-    if (scene?.textures.exists('g_' + old)) {
-      scene.textures.remove('g_' + old);
-    }
-    evictZoneImage(old);
-  }
-}
-
-/** Bảo đảm texture nền 'g_<key>' có trong Phaser và giữ tối đa 2 nền khu trong bộ nhớ hình. */
-export function ensureGroundTexture(key: string, img?: HTMLImageElement, makeCurrent = false): boolean {
-  if (!scene) {
-    return false;
-  }
-  const texKey = 'g_' + key;
-  const exists = scene.textures.exists(texKey);
-  if (!exists) {
-    const src = img ?? IMAGES[key];
-    if (!src) {
-      return false;
-    }
-    // Gỡ bớt texture cũ (không đang gắn trên ground) trước khi thêm để không bao giờ vượt quá 2 nền
-    evictGroundUntil(MAX_GROUND_TEXTURES - 1, activeGroundKey || key);
-    nenTo[key] = (lamNet && themNen(scene.textures, texKey, src)) || 1;
-    if (nenTo[key] === 1) {
-      scene.textures.addImage(texKey, src);
-    }
-    loadedGroundKeys.push(key);
-  } else {
-    const idx = loadedGroundKeys.indexOf(key);
-    if (idx >= 0) {
-      loadedGroundKeys.splice(idx, 1);
-    }
-    loadedGroundKeys.push(key);
-  }
-  if (makeCurrent && ground) {
-    ground
-      .setTexture(texKey)
-      .setOrigin(0)
-      .setScale(1 / (nenTo[key] ?? 1));
-    activeGroundKey = key;
-    evictGroundUntil(MAX_GROUND_TEXTURES, key);
-  }
-  return true;
-}
-
-export function preloadGroundTexture(key: string, img?: HTMLImageElement): boolean {
-  return ensureGroundTexture(key, img, false);
-}
-
 const nenSang: Record<string, number> = {};
 /** Độ sáng nền 0..1 của vùng đất: trung bình ảnh nền nhân ánh trời, để lớp chiêu biết đang đứng trên tuyết hay trong hang */
 function doNen(key: string, amb: number): number {
@@ -636,10 +564,7 @@ function doiNet(): void {
   for (const s of spritePool) {
     s.fr = '';
   }
-  for (const k of loadedGroundKeys.splice(0)) {
-    scene.textures.remove('g_' + k);
-  }
-  activeGroundKey = '';
+  boNen();
   showRegion();
 }
 

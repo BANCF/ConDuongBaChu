@@ -73,6 +73,7 @@ function chonMau(el?: string, el2?: string) {
 
 /** Giao diện tức thời để các hàm draw() nộp phần tử nét cao trong khung hình */
 export const net = {
+  moSom: (): void => he.moSom(),
   khoiTao(): boolean {
     const ok = he.khoiTao();
     syncEnabled();

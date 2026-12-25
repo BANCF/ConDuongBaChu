@@ -518,11 +518,19 @@ export function stepPacks(dt: number): void {
     }
   }
   // nạp trước khu kề bên khi lại gần cổng dưới 300 đơn vị
+  // chỉ lấy cổng gần nhất: hai cổng cùng gần mà lấy cả hai thì mỗi khung lại đổi, nạp mãi không thôi
+  let gan: ZoneGate | null = null;
+  let gd = PREFETCH_R;
   for (const g of z.gates) {
-    if (dist(p, g) < PREFETCH_R && game.prefetchZone !== g.to) {
-      game.prefetchZone = g.to;
-      emit('prefetch');
+    const d = dist(p, g);
+    if (d < gd) {
+      gd = d;
+      gan = g;
     }
+  }
+  if (gan && game.prefetchZone !== gan.to) {
+    game.prefetchZone = gan.to;
+    emit('prefetch');
   }
   // mở khóa cổng vừa bước ra khi người chơi rời khỏi vòng cổng
   if (tr.lockGateId) {

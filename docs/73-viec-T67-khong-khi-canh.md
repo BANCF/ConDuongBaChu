@@ -1,5 +1,7 @@
 # T67: Lớp không khí cảnh vật sống động và ánh sáng WebGL2
 
+**Trạng thái: chờ thầy duyệt (26/12/2026).** Antigravity làm, Claude giao việc và kiểm.
+
 ## Mục tiêu
 Nâng chiều sâu cảnh vật và ánh sáng cho Linh Khư Ký mà vẫn giữ độ nét của hình điểm ảnh đã làm nét (T66), giữ rõ quái và vòng đỏ báo đòn, không cháy trắng trên tuyết và giữ tốc độ cao (144+ khung/giây ở 1920x1080 trên GPU rời).
 
@@ -28,3 +30,8 @@ Lớp không khí dùng chung canvas `#hd` và ngữ cảnh WebGL2 của lớp h
 - Khi bật chế độ Gọn (`fxLite`), không có WebGL2 hoặc gặp GPU phần mềm, lớp không khí tắt hẳn cùng `#hd` và mọi nơi tự động rơi về đường vẽ cũ.
 - Khi bật `reducedMotion`: tắt hạt trời, tắt rung cây cỏ, giữ tia nắng và lửa đứng yên dịu.
 - Cấu hình không khí và bộ đệm instance tái sử dụng tĩnh, không cấp phát object mới mỗi khung và không gọi `rand()` của luật đánh.
+
+## Claude kiểm
+- Đọc hết phần thay đổi, xem 14 cảnh ở 1920 x 1080 (làng, rừng, tuyết, sa mạc, hang, biển mây, đêm, bão): không che quái và vòng báo đòn, tuyết không cháy trắng.
+- Số khung hình đo trên máy thầy: Hàn Uyên Tuyết Nguyên lúc bão tuyết 166,7 xuống 163,9; Vọng Triều Ngư Thôn lúc mưa bão giữ 166,7.
+- Còn một lỗi nhỏ: mép cầu gỗ ở Vọng Triều Ngư Thôn có chút bọt nước.

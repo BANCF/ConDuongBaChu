@@ -71,6 +71,15 @@ async function smallBg(bgKey: string, width: number): Promise<void> {
   }
 }
 
+/** Tấm nền giải mã sẵn ngoài luồng chính để đưa lên card đồ họa cho nhanh; dùng xong phải close(). Máy không làm được thì trống */
+export async function bitNen(bgKey: string): Promise<ImageBitmap | null> {
+  try {
+    return await createImageBitmap(new Blob([await bytes(`nen/${bgKey}.webp`)]));
+  } catch {
+    return null;
+  }
+}
+
 /** Giải phóng ảnh HTMLImageElement của khu không còn giữ trong bộ nhớ hình. */
 export function evictZoneImage(bgKey: string): void {
   if (!REGION_SET.has(bgKey)) {
@@ -170,6 +179,12 @@ export async function loadAssets(onPart: (part: number) => void = () => undefine
   jobs.push(
     taiHinh('hinh/chan-dung.webp')
       .then((i) => (IMAGES.chanDung = i))
+      .catch(() => undefined),
+  );
+  // vân mặt đất (T68): thiếu thì nền trơn như cũ
+  jobs.push(
+    taiHinh('hinh/chat-dat.webp')
+      .then((i) => (IMAGES.chatDat = i))
       .catch(() => undefined),
   );
   for (const r of REGION_IDS) {

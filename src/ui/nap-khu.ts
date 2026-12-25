@@ -5,7 +5,8 @@ import { GATE_FADE_T, refreshZoneMap } from '../core/packs';
 import { game } from '../core/state';
 import { currentRegion, getZone, world } from '../core/world';
 import { REGIONS } from '../data/regions';
-import { cam, preloadGroundTexture, resize, showRegion, toPxX, toPxY } from '../render/view';
+import { CHO_NEN_TOI_DA, hienTam, nenXong, preloadGroundTexture } from '../render/nen-khu';
+import { cam, resize, showRegion, toPxX, toPxY } from '../render/view';
 import { invalidateMinimap } from './minimap';
 
 function syncZoneVisuals() {
@@ -23,6 +24,37 @@ function syncZoneVisuals() {
   cam.y = toPxY(game.p.y);
 }
 
+/** Nền đã tải xong thì dán lên, rồi giữ màn che thêm một nhịp cho tấm nền nét hẳn (quá lâu thì thôi, làm nốt lúc chơi) */
+function moMan(bgKey: string, id: string) {
+  if (!nenXong(bgKey)) {
+    cheMan(id);
+  }
+  syncZoneVisuals();
+  const het = performance.now() + CHO_NEN_TOI_DA;
+  const xem = () => {
+    if (!game || game.mode !== 'world' || world.zone?.id !== id) {
+      return;
+    }
+    if (!nenXong(bgKey) && performance.now() < het) {
+      requestAnimationFrame(xem);
+      return;
+    }
+    hienTam(bgKey);
+    if (game.travel) {
+      game.travel.loading = false;
+    }
+  };
+  xem();
+}
+
+function cheMan(id: string) {
+  const tr = (game.travel ??= { gateId: null, standT: 0, lockGateId: null });
+  tr.loading = true;
+  if (!tr.fade) {
+    tr.fade = { phase: 'in', t: 0, d: GATE_FADE_T, to: id, at: null };
+  }
+}
+
 /** Vừa sang khu: nền có sẵn thì hiện ngay, chưa có thì che màn trong lúc tải */
 export function showZone() {
   if (!game || game.mode !== 'world' || !world.zone) {
@@ -32,27 +64,17 @@ export function showZone() {
   const z = world.zone;
   const bgKey = z.bg ?? z.id;
   if (IMAGES[bgKey] && WATER_MASK[bgKey]) {
-    if (game.travel) {
-      game.travel.loading = false;
-    }
-    syncZoneVisuals();
+    moMan(bgKey, z.id);
     return;
   }
-  const tr = (game.travel ??= { gateId: null, standT: 0, lockGateId: null });
-  tr.loading = true;
-  if (!tr.fade) {
-    tr.fade = { phase: 'in', t: 0, d: GATE_FADE_T, to: z.id, at: null };
-  }
+  cheMan(z.id);
   void loadZoneAssets(bgKey)
     .then(() => {
       if (!game || game.mode !== 'world' || world.zone?.id !== z.id) {
         return;
       }
       refreshZoneMap(z);
-      syncZoneVisuals();
-      if (game.travel) {
-        game.travel.loading = false;
-      }
+      moMan(bgKey, z.id);
     })
     .catch((err) => {
       console.error(err);
