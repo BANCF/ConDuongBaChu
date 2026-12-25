@@ -1,5 +1,5 @@
 // Chương trình fragment shader cho 11 loại phần tử chiêu thức nét cao (CHEM, SONG, NO, COT, SET, TIA, TRAN, CAU, KHOI, ANH, HINH).
-import { KieuPhanTu } from './loai';
+import { HANG_ANH, KieuPhanTu } from './loai';
 import { FS_COMMON } from './shader-chung';
 import { FS_HINH } from './shader-hinh';
 
@@ -508,14 +508,14 @@ void main() {
   vec2 q = p + vec2(sway, sway * 0.7);
   if (abs(q.x) > 0.98 || abs(q.y) > 0.98) discard;
 
-  // Lấy đúng ô trong lưới 3x3 (0..8)
-  float cell = clamp(floor(vVar + 0.5), 0.0, 8.0);
+  // Lấy đúng ô trong lưới ba cột
+  float cell = floor(vVar + 0.5);
   float cx = mod(cell, 3.0);
   float cy = floor(cell / 3.0);
   vec2 localUv = q * 0.5 + 0.5;
   // Lề an toàn tránh rò sang ô kề
   vec2 inset = mix(vec2(0.015), vec2(0.985), localUv);
-  vec2 uv = (vec2(cx, cy) + inset) / 3.0;
+  vec2 uv = (vec2(cx, cy) + inset) / vec2(3.0, ${HANG_ANH}.0);
 
   vec3 tex = texture(uSheet, uv).rgb;
   // Khử nền đen dư; càng ra rìa càng khử mạnh để ánh mờ quanh hình không lộ ra ô vuông, nét sáng vẫn còn

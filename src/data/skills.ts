@@ -1,6 +1,7 @@
 // Tên, hồi chiêu, linh lực và mô tả của mọi chiêu.
 // Mã chiêu: <vũ khí>_k khởi, _linh/_the/_hon nối, _h hợp. Có trường g là vũ kỹ học từ sách: <vũ khí>_<tên>, hoặc chung_<tên>.
 import type { SkillInfo } from '../types';
+import { SKILLS_CAO } from './skills-cao';
 import { SKILLS_TRAN } from './tran-phai';
 
 export const SKILLS: Record<string, SkillInfo> = {
@@ -301,7 +302,7 @@ export const SKILLS: Record<string, SkillInfo> = {
   kiem_ha: {
     n: 'Hoành Giang Kiếm Khí',
     cd: 8,
-    mp: 28,
+    mp: 42,
     g: 4,
     vung: 'tuyet',
     d: 'Kiếm khí nằm ngang như dòng sông, ba lớp nối nhau tràn tới, lớp cuối đẩy bật quái.',
@@ -309,7 +310,7 @@ export const SKILLS: Record<string, SkillInfo> = {
   kiem_lac: {
     n: 'Thiên Hà Kiếm Lạc',
     cd: 10,
-    mp: 36,
+    mp: 52,
     g: 5,
     vung: 'dao',
     d: 'Dải ngân hà vắt ngang trời, kiếm từ đó đổ xuống thành dòng rồi nổ ở giữa bầy.',
@@ -317,7 +318,7 @@ export const SKILLS: Record<string, SkillInfo> = {
   dao_son: {
     n: 'Phần Sơn Đoạn Nhạc',
     cd: 8.5,
-    mp: 30,
+    mp: 44,
     g: 4,
     vung: 'viem',
     d: 'Bóng đao khổng lồ chém xuống, đất nứt thành rãnh dài rồi rãnh nổ thêm lần nữa.',
@@ -325,7 +326,7 @@ export const SKILLS: Record<string, SkillInfo> = {
   dao_luan: {
     n: 'Huyết Nguyệt Luân Vũ',
     cd: 9.5,
-    mp: 34,
+    mp: 48,
     g: 5,
     vung: 'truc',
     d: 'Ba vầng đao luân quay quanh người, nở ra rồi khép lại, trúng quái thì hút sinh lực.',
@@ -333,7 +334,7 @@ export const SKILLS: Record<string, SkillInfo> = {
   thuong_loi: {
     n: 'Kinh Lôi Cửu Thiểm',
     cd: 8.5,
-    mp: 30,
+    mp: 44,
     g: 4,
     vung: 'dao',
     d: 'Mũi thương hóa chớp đâm chín lần, mỗi lần một con, kết bằng một tiếng nổ lớn.',
@@ -341,7 +342,7 @@ export const SKILLS: Record<string, SkillInfo> = {
   thuong_tru: {
     n: 'Thiên Trụ Phá Vân Thương',
     cd: 10,
-    mp: 36,
+    mp: 52,
     g: 5,
     vung: 'viem',
     d: 'Ném thương lên trời, tám ngọn thương cắm thành vòng rồi trụ thương khổng lồ rơi vào giữa.',
@@ -349,7 +350,7 @@ export const SKILLS: Record<string, SkillInfo> = {
   quyen_ho: {
     n: 'Hổ Khiếu Sơn Hà',
     cd: 8.5,
-    mp: 30,
+    mp: 44,
     g: 4,
     vung: 'tuyet',
     d: 'Bóng hổ hiện ra gầm ba tiếng, sóng âm quét trước mặt làm quái choáng và văng lùi.',
@@ -357,7 +358,7 @@ export const SKILLS: Record<string, SkillInfo> = {
   quyen_bang: {
     n: 'Toái Tinh Băng Quyền',
     cd: 9.5,
-    mp: 34,
+    mp: 48,
     g: 5,
     vung: 'truc',
     d: 'Sáu quyền đục sáu hố trên đất, quyền cuối làm mọi hố cùng nổ.',
@@ -365,7 +366,7 @@ export const SKILLS: Record<string, SkillInfo> = {
   cung_nhat: {
     n: 'Phù Tang Nhật Tiễn',
     cd: 8.5,
-    mp: 30,
+    mp: 44,
     g: 4,
     vung: 'viem',
     d: 'Mũi tên cõng vầng dương cày thẳng qua bầy quái rồi chìm xuống nổ ở cuối đường.',
@@ -373,7 +374,7 @@ export const SKILLS: Record<string, SkillInfo> = {
   cung_tinh: {
     n: 'Mãn Thiên Tinh Vũ',
     cd: 10,
-    mp: 36,
+    mp: 52,
     g: 5,
     vung: 'truc',
     d: 'Chòm sao hiện trên trời, tên sao rơi kín một vùng rồi một cột sáng đánh xuống.',
@@ -381,7 +382,7 @@ export const SKILLS: Record<string, SkillInfo> = {
   truong_hai: {
     n: 'Thương Hải Cuồng Lan',
     cd: 8.5,
-    mp: 30,
+    mp: 44,
     g: 4,
     vung: 'dao',
     d: 'Ba lớp sóng lớn dâng lên trước mặt rồi đổ xuống, lớp sau cao hơn lớp trước.',
@@ -389,7 +390,7 @@ export const SKILLS: Record<string, SkillInfo> = {
   truong_ky: {
     n: 'Tinh La Kỳ Bàn',
     cd: 10,
-    mp: 38,
+    mp: 54,
     g: 5,
     vung: 'tuyet',
     d: 'Bàn cờ hiện dưới đất, quân đen quân trắng rơi thành thế rồi cả bàn cùng nổ.',
@@ -533,6 +534,8 @@ export const SKILLS: Record<string, SkillInfo> = {
     mp: 34,
     d: 'Cự quy đội núi trồi lên dưới chân mục tiêu, rồi giậm hai lần rung chuyển cả vùng.',
   },
+  // Địa, Thiên, Linh cấp (T56)
+  ...SKILLS_CAO,
   // trấn phái (T47): chỉ đổi bằng công ở đúng nơi đó
   ...SKILLS_TRAN,
 };

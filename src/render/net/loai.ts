@@ -31,7 +31,7 @@ export const enum BienTheHe {
   MOC = 8,
 }
 
-/** Mã ô 3x3 trong tấm public/assets/hinh/hieu-ung.webp */
+/** Mã ô trong tấm public/assets/hinh/hieu-ung.webp: ba cột, mỗi tờ vẽ ba hàng xếp chồng (cong-cu/hinh/dong_hieu_ung.py) */
 export const enum OAnh {
   CHEM_VANG = 0,
   PHUONG = 1,
@@ -42,7 +42,49 @@ export const enum OAnh {
   CHUONG_VANG = 6,
   SET_TIM = 7,
   THIEN_THACH = 8,
+  BACH_HO = 9,
+  KIM_THAN = 10,
+  MA_THAN = 11,
+  CHUONG_AP = 12,
+  SEN = 13,
+  RONG_NUOC = 14,
+  HUYEN_QUY = 15,
+  QUY_THU = 16,
+  KY_LAN = 17,
+  TRANG = 18,
+  NHAT = 19,
+  TINH_VAN = 20,
+  HO_DEN = 21,
+  SONG_THAN = 22,
+  NUI = 23,
+  KIEM_LUAN = 24,
+  KIEM_KHI = 25,
+  DUNG_NHAM = 26,
 }
+
+/** Tấm hư ảnh đang có mấy hàng */
+export const HANG_ANH = 3;
+/** Ô chưa có tranh thì mượn ô gần giống */
+export const ANH_THAY: Record<number, OAnh> = {
+  [OAnh.BACH_HO]: OAnh.CHEM_VANG,
+  [OAnh.KIM_THAN]: OAnh.CHUONG_VANG,
+  [OAnh.MA_THAN]: OAnh.SET_TIM,
+  [OAnh.CHUONG_AP]: OAnh.CHUONG_VANG,
+  [OAnh.SEN]: OAnh.BANG_NO,
+  [OAnh.RONG_NUOC]: OAnh.RONG_SET,
+  [OAnh.HUYEN_QUY]: OAnh.BAT_QUAI,
+  [OAnh.QUY_THU]: OAnh.SET_TIM,
+  [OAnh.KY_LAN]: OAnh.PHUONG,
+  [OAnh.TRANG]: OAnh.BANG_NO,
+  [OAnh.NHAT]: OAnh.PHUONG,
+  [OAnh.TINH_VAN]: OAnh.BAT_QUAI,
+  [OAnh.HO_DEN]: OAnh.BAT_QUAI,
+  [OAnh.SONG_THAN]: OAnh.BANG_NO,
+  [OAnh.NUI]: OAnh.THIEN_THACH,
+  [OAnh.KIEM_LUAN]: OAnh.BAT_QUAI,
+  [OAnh.KIEM_KHI]: OAnh.CHEM_VANG,
+  [OAnh.DUNG_NHAM]: OAnh.THIEN_THACH,
+};
 
 /** Mã loại hạt trong hệ hạt 3000 phần tử */
 export const enum LoaiHat {

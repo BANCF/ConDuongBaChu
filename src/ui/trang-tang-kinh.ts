@@ -11,10 +11,12 @@ import { isCommon } from '../core/rules';
 import { playSound } from '../core/audio';
 import { ARTS, MASTERY_TIERS } from '../data/cong-phap';
 import { ELEMENTS } from '../data/elements';
+import { CAP } from '../data/pham-cap';
+import { REALM_NAMES } from '../data/realms';
 import { REGIONS } from '../data/regions';
 import { SKILLS } from '../data/skills';
 import { keeperOf } from '../core/vai-tro';
-import { TRAI_DAO_MUL, type GearStat } from '../data/trang-bi';
+import { SACH_REALM, TRAI_DAO_MUL, type GearStat } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
 import type { RegionId, WeaponId } from '../types';
 import type { BookPage } from './sach';
@@ -37,8 +39,25 @@ import { purse } from './trang-nhan-vat';
 
 let tab: 'art' | 'book' = 'art';
 let picked = '';
+/** Cấp đang xem trên kệ; -1 là tự theo cảnh giới (T56) */
+let capXem = -1;
 
-const shelfNow = (): ShopItem[] => (tab == 'art' ? artShelf() : bookShelf());
+const keDu = (): ShopItem[] => (tab == 'art' ? artShelf() : bookShelf());
+/** Những cấp có sách trên kệ */
+const capCo = (l: ShopItem[]) => [...new Set(l.map((i) => capOf(gOf(i))))].sort((a, b) => a - b);
+const capNay = (l: ShopItem[]): number => {
+  const co = capCo(l);
+  if (co.includes(capXem)) {
+    return capXem;
+  }
+  // mặc định mở cấp cao nhất đã chép được
+  return co.filter((c) => prog.realm >= SACH_REALM[c]).pop() ?? co[0] ?? 0;
+};
+const shelfNow = (): ShopItem[] => {
+  const l = keDu();
+  const c = capNay(l);
+  return l.filter((i) => capOf(gOf(i)) == c);
+};
 const cur = (): ShopItem | undefined => {
   const l = shelfNow();
   const open = l.filter((q) => !q.owned && q.price !== null);
@@ -89,7 +108,7 @@ function left(): string {
       : i.xa
         ? `Bán ở ${landName(i.xa)}`
         : i.cao
-          ? 'Cần tới Trúc Cơ'
+          ? `Cần tới ${REALM_NAMES.linh[i.cao - 1]}`
           : prog.coin < i.price
             ? `Còn thiếu ${tien(i.price - prog.coin)}`
             : `Chép với ${tien(i.price, coinOf(g))}`;
@@ -103,9 +122,17 @@ function left(): string {
 function right(): string {
   const list = shelfNow();
   const now = cur();
+  const du = keDu();
+  const cap = capNay(du);
   const t = (id: string, n: string) =>
     `<button type="button" data-do="ke" data-arg="${id}" class="${tab == id ? 'on' : ''}" aria-pressed="${tab == id}">${n}</button>`;
-  return `<h3>Kệ sách</h3><div class="s-loc">${t('art', 'Công pháp')}${t('book', 'Vũ kỹ')}</div><div class="s-ke ${tab == 'art' ? 'b4' : 'b3'} s-cuon" data-cuon="ketk">${shelfRows(
+  const caps = `<div class="s-loc" role="group" aria-label="Cấp của sách">${capCo(du)
+    .map(
+      (c) =>
+        `<button type="button" data-do="cap" data-arg="${c}" class="${cap == c ? 'on' : ''}" aria-pressed="${cap == c}">${CAP[c].n.replace(' cấp', '')}</button>`,
+    )
+    .join('')}</div>`;
+  return `<h3>Kệ sách</h3><div class="s-loc">${t('art', 'Công pháp')}${t('book', 'Vũ kỹ')}</div>${caps}<div class="s-ke ${tab == 'art' ? 'b4' : 'b3'} s-cuon" data-cuon="ketk${tab}${cap}">${shelfRows(
     list.map((i) =>
       bookOn({
         cover: coverOf(i),
@@ -131,7 +158,7 @@ function right(): string {
 export const libraryPage: BookPage = {
   tab: 'Kệ sách',
   title: 'Tàng Kinh Các',
-  sig: () => [tab, picked, prog.coin, prog.arts.known, prog.books, build.wp, prog.realm, world.zone?.id],
+  sig: () => [tab, capXem, picked, prog.coin, prog.arts.known, prog.books, build.wp, prog.realm, world.zone?.id],
   left,
   right,
   tip(k) {
@@ -147,6 +174,9 @@ export const libraryPage: BookPage = {
   act(name, arg) {
     if (name == 'ke') {
       tab = arg as 'art';
+      picked = '';
+    } else if (name == 'cap') {
+      capXem = Number(arg);
       picked = '';
     } else if (name == 'chep') {
       const i = shelfNow().find((q) => q.id == arg);

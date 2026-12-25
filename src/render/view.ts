@@ -14,7 +14,7 @@ import { BienTheHe, HU_ANH_CUA_HE, LoaiHat, OAnh, net, type KhungNhin } from './
 import { tenBinh } from './net/binh';
 import { textCanvas } from './text';
 
-export { BienTheHe, HU_ANH_CUA_HE, LoaiHat, OAnh, net };
+export { BienTheHe, HU_ANH_CUA_HE, LoaiHat, OAnh, net, tenBinh };
 
 export const UNIT = 1.6;
 
@@ -314,6 +314,9 @@ function laMauToi(c: string): boolean {
 
 export const layerOf = (lay: number) => (lay ? gTop : gLow);
 
+/** Số đoạn thẳng ghép nên một vòng tròn bán kính r */
+const doanTron = (r: number) => Math.min(84, 26 + Math.round(r * 0.6));
+
 export const gfx = {
   I: drawSprite,
   line(lay: number, c: string, x0: number, y0: number, x1: number, y1: number, w = 2, a = 1) {
@@ -333,7 +336,8 @@ export const gfx = {
     }
     const g = layerOf(lay);
     g.fillStyle(hexToInt(c), a * mo);
-    g.fillEllipse(toPxX(x), toPxY(y), rx * 2 * UNIT, ry * 2 * UNIT, 28);
+    // mảng lớn thì chia nhỏ hơn, không thì mép thành đa giác khi phóng 2,5 lần (T56)
+    g.fillEllipse(toPxX(x), toPxY(y), rx * 2 * UNIT, ry * 2 * UNIT, doanTron(rx));
   },
   ring(lay: number, c: string, x: number, y: number, rx: number, ry: number, w = 2, a = 1) {
     if (lay === 1 && net.bat() && !laMauToi(c)) {
@@ -347,7 +351,7 @@ export const gfx = {
     }
     const g = layerOf(lay);
     g.lineStyle(w, hexToInt(c), a * mo);
-    g.strokeEllipse(toPxX(x), toPxY(y), rx * 2 * UNIT, ry * 2 * UNIT, 36);
+    g.strokeEllipse(toPxX(x), toPxY(y), rx * 2 * UNIT, ry * 2 * UNIT, doanTron(rx));
   },
   glow(x: number, y: number, r: number, c: string | number, a = 0.5, z = 0) {
     // Quầng sáng chiêu thức (truyền mã hex dạng string) vẽ trên lớp nét cao để mượt mà; đèn cảnh vật (number) giữ ở Phaser

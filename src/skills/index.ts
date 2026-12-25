@@ -21,8 +21,12 @@ import { SEAL_INFO } from '../data/weapons';
 import { CUNG_SKILLS } from './cung';
 import { DAO_SKILLS } from './dao';
 import { SACH_CAN } from './sach-can';
+import { SACH_DIA } from './sach-dia';
+import { SACH_DIA_XA } from './sach-dia-xa';
 import { SACH_HUYEN_CAN } from './sach-huyen-can';
 import { SACH_HUYEN_XA } from './sach-huyen-xa';
+import { SACH_LINH } from './sach-linh';
+import { SACH_THIEN } from './sach-thien';
 import { SACH_XA } from './sach-xa';
 import { firePowers } from './than-thong';
 import { TRAN_PHAI_CAN } from './tran-phai-can';
@@ -53,6 +57,10 @@ export const SKILL_CAST = {
   ...SACH_XA,
   ...SACH_HUYEN_CAN,
   ...SACH_HUYEN_XA,
+  ...SACH_DIA,
+  ...SACH_DIA_XA,
+  ...SACH_THIEN,
+  ...SACH_LINH,
   ...TRAN_PHAI_KIEM,
   ...TRAN_PHAI_CAN,
   ...TRAN_PHAI_CUNG,
@@ -91,6 +99,10 @@ export function castNow(k: string, T: Target) {
     SKILL_CAST[k](el, ELEMENTS[el].c, p.aim, T);
   } finally {
     setSkillCtx(was);
+  }
+  // chiêu tự đặt thế vung thì bỏ thế bắt quyết chung
+  if ((SKILLS[k].g ?? 0) >= 8 && p.swing?.t === 0) {
+    p.castT = 0;
   }
   game.casts = (game.casts || 0) + 1;
 }

@@ -329,7 +329,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   cung_bh: {
     n: 'Lạc Hoa Phi Vũ',
     cd: 9.5,
-    mp: 34,
+    mp: 48,
     g: 5,
     mon: 'bach_hoa',
     d: 'Mũi tên bung thành bão hoa xoáy quanh bầy quái, rồi cả trận kết một đóa lớn và nở bung.',
@@ -337,7 +337,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   kiem_tv: {
     n: 'Vân Hải Tàng Kiếm',
     cd: 9.5,
-    mp: 34,
+    mp: 48,
     g: 5,
     mon: 'thanh_van',
     d: 'Biển mây tràn ra dưới chân quái, kiếm giấu trong mây đâm ngược lên, cuối cùng là một thanh lớn.',
@@ -345,7 +345,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   kiem_lg: {
     n: 'Băng Lôi Song Kiếm',
     cd: 9,
-    mp: 32,
+    mp: 46,
     g: 5,
     mon: 'lac_gia',
     d: 'Hai thanh kiếm xoắn lấy nhau bay xuyên bầy quái, tới cuối đường thì chém chéo một nhát.',
@@ -353,7 +353,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   thuong_dg: {
     n: 'Hỏa Vũ Liên Thương',
     cd: 9.5,
-    mp: 34,
+    mp: 48,
     g: 5,
     mon: 'diem_gia',
     d: 'Chín ngọn thương lửa xòe sau lưng như đuôi công, lần lượt bay đi tìm quái rồi nổ.',
@@ -361,7 +361,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   thuong_bh: {
     n: 'Thiết Kỵ Xung Trận',
     cd: 10,
-    mp: 36,
+    mp: 52,
     g: 5,
     mon: 'bang_huyen',
     d: 'Ba hàng thiết kỵ hiện ra sau lưng, phi thẳng qua trận địa, hàng cuối hất quái choáng váng.',
@@ -369,7 +369,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   truong_pa: {
     n: 'Phục Ma Kim Chung',
     cd: 10,
-    mp: 36,
+    mp: 52,
     g: 5,
     mon: 'pham_an',
     d: 'Chuông vàng úp xuống bầy quái rồi ngân ba tiếng, tiếng sau xa hơn. Người niệm được khiên.',
@@ -377,7 +377,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   quyen_ht: {
     n: 'Mị Hồ Loạn Vũ',
     cd: 9,
-    mp: 32,
+    mp: 46,
     g: 5,
     mon: 'ho_toc',
     d: 'Năm bóng hồ ly thay nhau lao qua, vết vuốt nối thành sao năm cánh rồi hồ hỏa chụm vào giữa.',
@@ -385,7 +385,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   quyen_gt: {
     n: 'Giao Long Phá Hải',
     cd: 10,
-    mp: 36,
+    mp: 52,
     g: 5,
     mon: 'giao_toc',
     d: 'Giao long phá đất vọt lên giữa bầy quái, lượn một vòng trên không rồi bổ xuống.',
@@ -393,7 +393,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   dao_ty: {
     n: 'Thú Vương Liệt Trảm',
     cd: 9,
-    mp: 32,
+    mp: 46,
     g: 5,
     mon: 'thien_yeu',
     d: 'Ba cú vuốt của thú vương quét trước mặt, cú sau rộng hơn cú trước, rồi gầm một tiếng.',
@@ -401,7 +401,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   truong_qt: {
     n: 'Huyền Quy Phản Hải',
     cd: 10,
-    mp: 36,
+    mp: 52,
     g: 5,
     mon: 'quy_toc',
     d: 'Mai rùa dựng quanh người thành khiên, đẩy quái áp sát, rồi lật ba lớp sóng tròn ra ngoài.',
@@ -409,7 +409,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   truong_dt: {
     n: 'Minh Hỏa Đăng Trận',
     cd: 9.5,
-    mp: 34,
+    mp: 48,
     g: 5,
     mon: 'hoa_minh',
     d: 'Bảy ngọn đèn thắp lần lượt quanh bầy quái, đủ bảy đèn thì lửa đổ cả về giữa.',
@@ -417,7 +417,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   quyen_dd: {
     n: 'Địa Long Phiên Thân',
     cd: 9.5,
-    mp: 34,
+    mp: 48,
     g: 5,
     mon: 'dai_dia',
     d: 'Địa long trở mình dưới chân, sống đất cuộn ba vòng rộng dần rồi gai đá dựng lên.',
@@ -425,7 +425,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   truong_dc: {
     n: 'Đan Đỉnh Phần Hỏa',
     cd: 10,
-    mp: 36,
+    mp: 52,
     g: 5,
     mon: 'dan_coc',
     d: 'Đỉnh lớn chụp xuống nung cả bầy, nắp bật thì đan nổ tung ra, một viên bay về hồi sinh lực.',
@@ -433,7 +433,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   kiem_hh: {
     n: 'Hạo Nhiên Nhất Kiếm',
     cd: 9,
-    mp: 32,
+    mp: 46,
     g: 5,
     mon: 'huyen_hoang',
     d: 'Dồn chính khí vào một nhát, mũi kiếm lớn đẩy thẳng một đường, khí còn vang thêm ba nhịp.',
@@ -441,7 +441,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   thuong_hc: {
     n: 'Hải Triều Long Quyển',
     cd: 10,
-    mp: 36,
+    mp: 52,
     g: 5,
     mon: 'hai_cung',
     d: 'Ba vòi rồng nước quay quanh, hút quái vào giữa rồi nhập làm một và vỡ tung.',
@@ -449,7 +449,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   dao_hh: {
     n: 'Hồng Triều Liên Trảm',
     cd: 9,
-    mp: 32,
+    mp: 46,
     g: 5,
     mon: 'hai_hong',
     d: 'Năm nhát nối nhau, mỗi nhát thả một ngọn triều chạy thẳng, ngọn cuối cao và xa nhất.',
@@ -457,7 +457,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   truong_bl: {
     n: 'Bút Tẩu Long Xà',
     cd: 9.5,
-    mp: 34,
+    mp: 48,
     g: 5,
     mon: 'bach_linh',
     d: 'Bút lớn viết một nét thảo lên mặt đất, quái giẫm mực thì chậm, mực khô thì cả nét bừng nổ.',
@@ -465,7 +465,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   cung_tc: {
     n: 'Thiên La Tinh Võng',
     cd: 10,
-    mp: 36,
+    mp: 52,
     g: 5,
     mon: 'thien_co',
     d: 'Tám ngôi sao đóng cọc quanh bầy quái, lưới sao thít dần vào giữa rồi cột sáng đánh xuống.',
@@ -473,7 +473,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   kiem_bd: {
     n: 'Ám Dạ Thập Sát',
     cd: 9.5,
-    mp: 34,
+    mp: 48,
     g: 5,
     mon: 'bong_dem',
     d: 'Trời quanh quái tối lại, mười nhát chém tới từ mười phía, rồi mọi vết cùng bung ra.',
@@ -481,7 +481,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   dao_hm: {
     n: 'Ma Khẩu Thôn Thiên',
     cd: 10,
-    mp: 36,
+    mp: 52,
     g: 5,
     mon: 'hac_ma',
     d: 'Miệng ma há dưới chân bầy quái, hút tất cả vào rồi ngậm lại ba lần, mỗi lần hút sinh lực.',
@@ -489,7 +489,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   cung_ts: {
     n: 'Thất Sát Truy Hồn',
     cd: 9,
-    mp: 32,
+    mp: 46,
     g: 5,
     mon: 'that_sat',
     d: 'Bảy mũi nỏ tự đuổi theo quái, càng trúng một con càng đau, quái gần gục thì đau thêm.',
@@ -497,7 +497,7 @@ export const SKILLS_TRAN: Record<string, SkillInfo> = {
   thuong_hl: {
     n: 'Huyết Hà Đảo Quyển',
     cd: 9.5,
-    mp: 34,
+    mp: 48,
     g: 5,
     mon: 'huyet_linh',
     d: 'Sông máu chảy ngược về phía người, cuốn quái theo và hút sinh lực, rồi một thương xuyên hết.',

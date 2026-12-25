@@ -5,6 +5,9 @@ import { activeArts, equipArt, powerValue, unequipArt } from '../../../src/core/
 import { pickPoolArt } from '../../../src/core/bi-kip';
 import { artShelf, bookShelf, buy } from '../../../src/core/cua-hang';
 import { giaSach } from '../../../src/core/gia';
+import { capOf } from '../../../src/core/pham-cap';
+import { LINH_LUC } from '../../../src/data/canh-gioi';
+import { SACH_REALM } from '../../../src/data/trang-bi';
 import { hurtHero } from '../../../src/core/damage';
 import { dodgeRoll } from '../../../src/core/hero-actions';
 import { guideText } from '../../../src/core/chi-dan';
@@ -229,13 +232,16 @@ describe('thần thông của công pháp', () => {
 });
 
 describe('vũ kỹ học từ sách', () => {
-  it('mỗi vũ khí có Trung phẩm, Thượng phẩm Hoàng cấp, hai quyển Huyền cấp, thêm loại dùng chung', () => {
+  it('mỗi vũ khí có hai quyển Hoàng, hai quyển Huyền, hai quyển Địa, một quyển Thiên, một quyển Linh, thêm loại dùng chung (T56)', () => {
     for (const w of WEAPONS_ALL)
       expect(
-        BAN.filter((k) => k.startsWith(w + '_')).map((k) => SKILLS[k].g),
+        BAN.filter((k) => k.startsWith(w + '_')).map((k) => capOf(SKILLS[k].g!)),
         w,
-      ).toEqual([1, 2, 4, 5]);
-    expect(BOOKS.filter(isCommon).length).toBeGreaterThanOrEqual(4);
+      ).toEqual([0, 0, 1, 1, 2, 2, 3, 4]);
+    // loại dùng chung có đủ Hoàng, Thiên, Linh cấp
+    const chung = BOOKS.filter(isCommon).map((k) => capOf(SKILLS[k].g!));
+    expect(chung.filter((c) => !c).length).toBeGreaterThanOrEqual(4);
+    expect(chung).toEqual(expect.arrayContaining([3, 4]));
   });
 
   for (const w of WEAPONS_ALL)
@@ -312,8 +318,8 @@ describe('vũ kỹ học từ sách', () => {
 });
 
 describe('sách Huyền cấp (T36)', () => {
-  const HUYEN_ARTS = Object.keys(ARTS).filter((id) => ARTS[id].g >= 4);
-  const HUYEN_BOOKS = BAN.filter((k) => SKILLS[k].g! >= 4);
+  const HUYEN_ARTS = Object.keys(ARTS).filter((id) => capOf(ARTS[id].g) == 1);
+  const HUYEN_BOOKS = BAN.filter((k) => capOf(SKILLS[k].g!) == 1);
 
   it('mỗi đại lục giữ riêng ba công pháp, ba vũ kỹ; vũ khí nào cũng có hai quyển', () => {
     for (const v of ['tuyet', 'truc', 'viem', 'dao']) {
@@ -328,7 +334,7 @@ describe('sách Huyền cấp (T36)', () => {
     prog.coin = 1e6;
     const art = (id: string) => artShelf().find((i) => i.id == id)!;
     expect(art('cuu_han').xa).toBeUndefined();
-    expect(art('cuu_han').cao).toBe(true);
+    expect(art('cuu_han').cao).toBe(2);
     expect(buy(art('cuu_han'))).toBe(false);
     prog.realm = 2;
     expect(art('viem_long').xa).toBe('viem');
@@ -347,6 +353,25 @@ describe('sách Huyền cấp (T36)', () => {
   it('quyển kém nhất của Huyền cấp vẫn đắt hơn Thượng phẩm Hoàng cấp', () => {
     expect(giaSach(4)).toBeGreaterThan(giaSach(2));
     for (let g = 4; g < 7; g++) expect(giaSach(g + 1)).toBeGreaterThan(giaSach(g));
+  });
+
+  it('cấp càng cao càng tốn linh lực, càng đắt, càng cần cảnh giới cao (T56)', () => {
+    const cap = (c: number) => Object.keys(SKILLS).filter((k) => SKILLS[k].g !== undefined && capOf(SKILLS[k].g!) == c);
+    for (let c = 1; c < 5; c++) {
+      const duoi = Math.max(...cap(c - 1).map((k) => SKILLS[k].mp));
+      expect(Math.min(...cap(c).map((k) => SKILLS[k].mp)), `cấp ${c}`).toBeGreaterThan(duoi);
+      expect(giaSach(c * 4)).toBeGreaterThan(giaSach(c * 4 - 3));
+      expect(SACH_REALM[c]).toBeGreaterThan(SACH_REALM[c - 1]);
+      // người vừa đủ cảnh giới chép sách thì linh lực đầy đủ cho ít nhất hai chiêu mạnh nhất của cấp đó
+      const day = LINH_LUC.goc + LINH_LUC.dai * (SACH_REALM[c] - 1);
+      expect(day / Math.max(...cap(c).map((k) => SKILLS[k].mp)), `cấp ${c}`).toBeGreaterThanOrEqual(1.8);
+    }
+  });
+
+  it('mỗi đại lục bán riêng ba vũ kỹ Địa cấp; Thiên, Linh cấp bán khắp nơi (T56)', () => {
+    const dia = BAN.filter((k) => capOf(SKILLS[k].g!) == 2);
+    for (const v of ['tuyet', 'truc', 'viem', 'dao']) expect(dia.filter((k) => SKILLS[k].vung == v).length, v).toBe(3);
+    for (const k of BAN.filter((q) => capOf(SKILLS[q].g!) > 2)) expect(SKILLS[k].vung, k).toBeUndefined();
   });
 
   it('không rơi ngẫu nhiên từ tinh anh và rương', () => {

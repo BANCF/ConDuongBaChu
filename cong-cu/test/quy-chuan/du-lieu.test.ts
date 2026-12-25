@@ -1,4 +1,7 @@
 // Quy chuẩn tên gọi, chữ và số liệu: docs/02-chuan-my-thuat.md, docs/04-he-chieu-thuc.md, docs/05-can-bang.md
+import { capOf } from '../../../src/core/pham-cap';
+import { LINH_LUC } from '../../../src/data/canh-gioi';
+import { SACH_REALM } from '../../../src/data/trang-bi';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ATLAS, SOUND_IDS } from '../../../src/assets';
@@ -79,12 +82,15 @@ describe('tên và chữ', () => {
 });
 
 describe('số liệu trong khung cho phép', () => {
-  it('khởi 4 đến 7 giây, nối 5 đến 10, hợp 12 đến 20; linh lực không quá 50', () => {
+  // T56 đợt 2 (docs/77): linh lực tối đa lớn dần theo cảnh giới nên trần cũng theo đó, thầy dặn chiêu càng về sau càng tốn
+  it('khởi 4 đến 7 giây, nối 5 đến 10, hợp 12 đến 20; linh lực không quá 50, sách cấp cao không quá 55% thanh linh lực lúc chép được', () => {
     const range: Record<string, [number, number]> = { k: [4, 7], h: [12, 20], linh: [5, 10], the: [5, 10], hon: [5, 10] };
     for (const [k, s] of skill) {
       const r = range[k.split('_')[1]];
       if (r) expect(s.cd >= r[0] && s.cd <= r[1], k).toBe(true);
-      expect(s.mp, k).toBeLessThanOrEqual(50);
+      const cap = capOf(s.g ?? 0);
+      const day = LINH_LUC.goc + LINH_LUC.dai * (SACH_REALM[cap] - 1);
+      expect(s.mp, k).toBeLessThanOrEqual(cap ? day * 0.55 : 50);
     }
   });
 

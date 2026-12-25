@@ -22,14 +22,14 @@ export interface ShopItem {
   owned: boolean;
   /** chỉ bán ở đại lục khác */
   xa?: RegionId;
-  /** chưa đủ cảnh giới để chép */
-  cao?: boolean;
+  /** chưa đủ cảnh giới để chép: cần tới bậc này */
+  cao?: number;
 }
 
 /** Quyển này kệ ở đây có bán không, người này đã chép được chưa (T36) */
 const limits = (vung: RegionId | undefined, g: number): Pick<ShopItem, 'xa' | 'cao'> => ({
   xa: vung && vung != landRegion() ? vung : undefined,
-  cao: capOf(g) > 0 && prog.realm < SACH_REALM ? true : undefined,
+  cao: prog.realm < SACH_REALM[capOf(g)] ? SACH_REALM[capOf(g)] : undefined,
 });
 /** Sách của đại lục này trước, sách đại lục khác cuối kệ */
 const byShelf = (a: ShopItem, b: ShopItem) => Number(!!a.xa) - Number(!!b.xa);
