@@ -8,6 +8,7 @@ import { build, game, running } from '../core/state';
 import { currentRegion, world } from '../core/world';
 import { REGIONS } from '../data/regions';
 import type { SpriteOptions } from '../types';
+import { moBong } from './bong-do';
 import { drawAura } from './aura';
 import { drawSpirit } from './ban-menh';
 import { drawSecret } from './bi-canh';
@@ -206,6 +207,7 @@ export function drawFrame() {
   const nen = !darkZone && r.pk !== 'leaf' ? 0.55 : 1;
   const menu = game.mode == 'menu';
   beginFrame();
+  moBong(scene, sky.sky?.h ?? 9.5, nd, sky.sky?.k ?? 0, darkZone);
   let tx = toPxX(p.x);
   let ty = toPxY(p.y) - 18;
   let sx = viewW / 2;

@@ -647,6 +647,8 @@ export interface SpriteOptions {
   add?: any;
   /** chịu ánh sáng động */
   lit?: any;
+  /** Vẽ kèm bóng đổ dù đã tự đặt độ sâu (render/bong-do.ts) */
+  bong?: 0 | 1;
   /** màu nửa dưới: có thì tô chuyển từ t (trên) sang t2 (dưới) */
   t2?: string | number;
   /** tô kiểu overlay cho hình xám ở vfx.webp: xám giữa ra đúng màu t, tối thì đậm, sáng thì ngả trắng */

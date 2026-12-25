@@ -269,6 +269,7 @@ export function veNguoi(ten: string, p: Hero, h: Dang, z: number, a: number, can
     sy: t.sy,
     z: z + t.z,
     lit: 1,
+    bong: 1,
   };
   if (canh) {
     veCanh(p, h, z + t.z, canh);
@@ -288,6 +289,7 @@ export function veNguoi(ten: string, p: Hero, h: Dang, z: number, a: number, can
     drawSprite(`${ten}/${h.r}/${t.i}`, x - Math.cos(p.ma) * 9, y - Math.sin(p.ma) * 9, {
       ...o,
       lit: 0,
+      bong: 0,
       a: a * 0.35,
       add: 1,
       t: ELEMENTS[rootAt(0)].c,

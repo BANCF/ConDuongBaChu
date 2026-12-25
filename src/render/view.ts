@@ -9,6 +9,7 @@ import { currentRegion, world } from '../core/world';
 import { REGIONS } from '../data/regions';
 import { CANH_CAO, CANH_O, NGUOI, NGUOI_CAO } from '../data/nguoi-net';
 import { boNen, ensureGroundTexture } from './nen-khu';
+import { doBong, dongBong } from './bong-do';
 import { heSoVe, tamVe } from './khung-ve';
 import { heSoNet, lamNetDuoc, quenHet, tenNet } from './tam-net';
 import { BienTheHe, HU_ANH_CUA_HE, LoaiHat, OAnh, net, type KhungNhin } from './net';
@@ -131,6 +132,7 @@ export const beginFrame = () => {
 };
 
 export const endFrame = () => {
+  dongBong();
   for (let i = spriteCount; i < spritePool.length; i++) {
     if (spritePool[i].visible) {
       spritePool[i].setVisible(false);
@@ -288,6 +290,10 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
   if (s.lt !== l) {
     s.setLighting(l);
     s.lt = l;
+  }
+  // vật đứng trên đất (sâu theo chân, ăn đèn) thì in bóng xuống nền
+  if (l && (o.d === undefined || o.bong)) {
+    doBong(s, X, Y, o);
   }
   if (!s.visible) {
     s.setVisible(true);
