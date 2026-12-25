@@ -1,4 +1,5 @@
-// Tám vũ kỹ Thiên cấp: mỗi vũ khí một quyển, hai quyển dùng chung (T56 đợt 2, docs/77).
+// Tám vũ kỹ Thiên cấp: mỗi vũ khí một quyển, hai quyển dùng chung (T56 đợt 2, T74).
+// Căn trọn hình lớn (kiếm luân, vầng trăng, kim thân) trong khung 1920x1080 lẫn 1366x768, nhịp lấy đà bung nhanh tan chậm.
 import type { ElementId, Foe, SkillCast, WeaponId } from '../types';
 import { burstFx, slashFx } from '../combat/fx';
 import { ranhDat } from '../combat/hu-anh';
@@ -10,10 +11,10 @@ import { addFx, later, shakeScreen } from '../core/effects';
 import { TAU, clamp, dist } from '../core/math';
 import { heldWeapon } from '../core/rules';
 import { game } from '../core/state';
-import { ELEMENTS } from '../data/elements';
 import { OAnh, gfx, net } from '../render/view';
 import {
   bay,
+  dauDat,
   giang,
   hien,
   ketHe,
@@ -21,9 +22,11 @@ import {
   muot,
   noLon,
   phapTuong,
+  quaDa,
   raiDeu,
   tuoi,
   veAnh,
+  veAnhDac,
   veBinh,
   veThu,
   veTran,
@@ -39,29 +42,36 @@ const tay = (): WeaponId => {
 };
 
 export const SACH_THIEN: Record<string, SkillCast> = {
-  // kiếm luân quay trên trời, kiếm trút xuống theo hình xoắn ốc, rồi cả vòng nhập thành một cự kiếm
+  // kiếm luân quay trọn trong khung trời trút mưa kiếm, rồi cả vòng gom lại thành cự kiếm cắm xuống
   kiem_luan(el, c, a, T) {
     ensureSeals('kiem', 2, T);
     const n = sealCount('kiem');
     const { x, y } = T;
     const L = 2;
-    const CAO = 118;
+    const CAO = 64;
     playSound('portal', 0.8, 0.6);
-    haSangCanh(L + 0.6);
+    haSangCanh(2.15);
     addFx({
       l: L,
       draw() {
         const t = this.t;
-        const k = hien(t, L, 0.3, 0.24);
-        const thu = 1 - muot(clamp((t - L + 0.32) / 0.32, 0, 1)) * 0.75;
-        veAnh(OAnh.KIEM_LUAN, el, x, y - CAO, 92 * thu * (0.6 + 0.4 * k), k, { rot: t * 1.7, det: 0.5, nhuom: 0.2, sang: 1.2 });
+        const k = hien(t, L, 0.25, 0.24);
+        const pop = quaDa(clamp(t / 0.3, 0, 1));
+        const thu = 1 - muot(clamp((t - L + 0.34) / 0.34, 0, 1)) * 0.72;
+        veAnhDac(OAnh.KIEM_LUAN, el, x, y - CAO, 64 * thu * pop, k, {
+          rot: t * 1.7,
+          det: 0.56,
+          nhuom: 0.08,
+          sang: 1.28,
+          nen: 0.54,
+        });
         for (let i = 0; i < 10; i++) {
           const z = (i * TAU) / 10 + t * 2.6;
-          const r = 74 * thu;
-          veBinh('kiem', el, x + Math.cos(z) * r, y - CAO + Math.sin(z) * r * 0.5, z, 36, 0.9 * k, 1);
+          const r = 56 * thu * Math.min(1.06, pop);
+          veBinh('kiem', el, x + Math.cos(z) * r, y - CAO + Math.sin(z) * r * 0.52, z, 32, 0.92 * k, 1.15);
         }
-        veTran(x, y, 74, el, k, t, 2);
-        gfx.light(x, y - CAO, 190, c, 0.9 * k);
+        veTran(x, y, 72, el, k, t, 2, 0.56);
+        gfx.light(x, y - CAO, 185, c, 0.88 * k);
       },
     });
     later(0.3, () =>
@@ -72,8 +82,8 @@ export const SACH_THIEN: Record<string, SkillCast> = {
         25,
         0.46,
         el,
-        { t: 0.2, h: CAO, no: 16 },
-        (X, Y, k) => veBinh('kiem', el, X, Y - 10, Math.PI / 2, 38, k),
+        { t: 0.2, h: CAO + 18, no: 16 },
+        (X, Y, k) => veBinh('kiem', el, X, Y - 10, Math.PI / 2, 36, k, 1.2),
       ),
     );
     later(L, () =>
@@ -82,17 +92,27 @@ export const SACH_THIEN: Record<string, SkillCast> = {
         y,
         82,
         el,
-        { t: 0.36, h: 190 },
-        (X, Y, k, u) => veBinh('kiem', el, X, Y - 72, Math.PI / 2, 165 + 20 * u, k, 1.8),
+        { t: 0.36, h: 112, tran: false },
+        (X, Y, k, u) => {
+          veBinh('kiem', el, X, Y - 56, Math.PI / 2, 158 + 20 * u, k, 1.9);
+          veAnh(OAnh.KIEM_KHI, el, X, Y - 24, 62, 0.82 * k, { rot: Math.PI / 2, nhuom: 0.14, sang: 1.25 });
+        },
         () => {
-          noLon(x, y, 82, el, 5 + 0.2 * n, { stun: 0.6, cot: 230, rung: 15, khung: 0.09 });
+          noLon(x, y, 82, el, 5 + 0.2 * n, {
+            stun: 0.6,
+            cot: 220,
+            rung: 15,
+            khung: 0.09,
+            anh: OAnh.KIEM_KHI,
+            nhuomAnh: 0.12,
+          });
           ketHe(el, 'kiem', x, y, a, 60);
           addSeal('kiem', x, y);
-          // cự kiếm còn cắm lại một nhịp
           addFx({
-            l: 0.8,
+            l: 0.9,
             draw() {
-              veBinh('kiem', el, x, y - 66, Math.PI / 2, 185, clamp((0.8 - this.t) * 3, 0, 1), 1.4);
+              const fade = clamp((0.9 - this.t) / 0.42, 0, 1);
+              veBinh('kiem', el, x, y - 54, Math.PI / 2, 174, fade, 1.45);
             },
           });
         },
@@ -100,7 +120,7 @@ export const SACH_THIEN: Record<string, SkillCast> = {
     );
   },
 
-  // trời đất lặng đi một nhịp, một đường chém mảnh vắt qua cả màn hình, rồi đường ấy nổ tung
+  // trời đất lặng đi nén khí một nhịp, một đường đao kiếm khí vắt ngang trời rồi dọc vết chém nổ tung dung nham
   dao_khai(el, c, a, T) {
     ensureSeals('dao', 1, T);
     const p = game.p;
@@ -109,15 +129,19 @@ export const SACH_THIEN: Record<string, SkillCast> = {
     const x0 = T.x - Math.cos(a) * LEN * 0.5;
     const y0 = T.y - Math.sin(a) * LEN * 0.5;
     p.swing = { t: 0, d: 0.55, a, fr: [5, 5, 5, 8] };
-    haSangCanh(1.5, 1.7);
+    haSangCanh(1.6, 1.65);
     playSound('magic_cast', 0.4, 0.5);
     addFx({
       l: 0.42,
       draw() {
         const u = this.t / 0.42;
-        net.tia(x0, y0 - 8, LEN * muot(u), 5, a, 0.3, { el: 'trang', alpha: 0.75 });
-        gfx.line(1, '#ffffff', x0, y0 - 8, x0 + Math.cos(a) * LEN * muot(u), y0 - 8 + Math.sin(a) * LEN * muot(u), 1.4, 0.8);
-        gfx.light(p.x, p.y, 90 * u, c, u);
+        if (net.bat()) {
+          net.toiNen(T.x, T.y - 8, 165, u, 0.48 * Math.min(1, u * 2.5));
+          net.tia(x0, y0 - 8, LEN * muot(u), 7, a, 0.3, { el: 'trang', alpha: 0.85 });
+          veAnh(OAnh.HO_DEN, el, T.x, T.y - 10, 56 * (1 - u * 0.65), 0.72 * u, { rot: -this.t * 4, nhuom: 0.2 });
+        }
+        gfx.line(1, '#ffffff', x0, y0 - 8, x0 + Math.cos(a) * LEN * muot(u), y0 - 8 + Math.sin(a) * LEN * muot(u), 1.6, 0.85);
+        gfx.light(p.x, p.y, 100 * u, c, u);
       },
     });
     later(0.42, () => {
@@ -130,16 +154,26 @@ export const SACH_THIEN: Record<string, SkillCast> = {
         hitFoe(e, 4.6 + 0.2 * n, el, { sk: 1, a: a + Math.PI / 2, stun: 0.7, crit: 1, lifesteal: 0.04 });
       }
       addFx({
-        l: 0.5,
+        l: 0.54,
         draw() {
-          const u = this.t / 0.5;
-          net.tia(x0, y0 - 8, LEN, 64 * (1 - u * 0.6), a, 0.2 + u * 0.8, { el, day: 2.4 });
-          net.tia(x0, y0 - 8, LEN, 20 * (1 - u), a, 0.2 + u * 0.7, { el: 'trang', day: 1.4 });
-          veAnh(OAnh.KIEM_KHI, el, T.x, T.y - 10, 90, 1 - u, { rot: a, nhuom: 0.35, tuoi: 0.3 + u * 0.6 });
-          gfx.line(1, '#ffffff', x0, y0 - 8, x0 + Math.cos(a) * LEN, y0 - 8 + Math.sin(a) * LEN, 7 * (1 - u), 0.9 * (1 - u));
+          const u = this.t / 0.54;
+          const k = clamp((0.54 - this.t) / 0.32, 0, 1);
+          if (net.bat()) {
+            net.toiNen(T.x, T.y - 8, 160, u, 0.4 * k);
+            net.tia(x0, y0 - 8, LEN, 68 * (1 - u * 0.55), a, 0.2 + u * 0.8, { el, day: 2.4 });
+            net.tia(x0, y0 - 8, LEN, 22 * k, a, 0.2 + u * 0.7, { el: 'trang', day: 1.5 });
+          }
+          veAnhDac(OAnh.KIEM_KHI, el, T.x, T.y - 10, 108 * quaDa(clamp(u * 4, 0, 1)), k, {
+            rot: a,
+            nhuom: 0.14,
+            sang: 1.32,
+            nen: 0.42,
+            tuoi: 0.28 + u * 0.65,
+          });
+          gfx.line(1, '#ffffff', x0, y0 - 8, x0 + Math.cos(a) * LEN, y0 - 8 + Math.sin(a) * LEN, 7 * k, 0.9 * k);
         },
       });
-      ranhDat(T.x - Math.cos(a) * 60, T.y - Math.sin(a) * 60, a, el, 1.4, 1.7);
+      ranhDat(T.x - Math.cos(a) * 70, T.y - Math.sin(a) * 70, a, el, 1.5, 1.8);
     });
     later(0.92, () => {
       for (let i = 0; i < 7; i++) {
@@ -148,11 +182,25 @@ export const SACH_THIEN: Record<string, SkillCast> = {
         const Y = y0 + Math.sin(a) * d;
         later(Math.abs(i - 3) * 0.05, () => {
           if (i == 3) {
-            noLon(X, Y, 60, el, 3.2 + 0.14 * n, { rung: 12, cot: 160, hut: 0.03 });
+            noLon(X, Y, 60, el, 3.2 + 0.14 * n, {
+              rung: 12,
+              cot: 175,
+              hut: 0.03,
+              anh: OAnh.DUNG_NHAM,
+              nhuomAnh: el === 'hoa' ? 0.08 : 0.32,
+              dat: 'chay',
+            });
             ketHe(el, 'dao', X, Y, a);
             addSeal('dao', X, Y, { a });
           } else {
-            noLon(X, Y, 40, el, 1.6, { rung: 6, khung: 0.02, cot: 90, nut: false });
+            noLon(X, Y, 40, el, 1.6, {
+              rung: 6,
+              khung: 0.02,
+              cot: 95,
+              nut: false,
+              anh: i % 2 == 0 ? OAnh.DUNG_NHAM : undefined,
+              nhuomAnh: el === 'hoa' ? 0.1 : 0.35,
+            });
           }
         });
       }
@@ -165,7 +213,7 @@ export const SACH_THIEN: Record<string, SkillCast> = {
     const p = game.p;
     const n = sealCount('thuong');
     const LEN = 270;
-    phapTuong(OAnh.NHAT, el, 1.1, 62, 48, 0.12);
+    phapTuong(OAnh.NHAT, el, 1.1, 60, 48, 0.06, 0.52);
     later(0.62, () => {
       p.swing = { t: 0, d: 0.45, a, fr: [5, 6, 7, 7] };
       const x0 = p.x;
@@ -173,6 +221,7 @@ export const SACH_THIEN: Record<string, SkillCast> = {
       playSound('swing', 0.42, 0.8);
       screenFlash(c, 0.2);
       shakeScreen(10);
+      ranhDat(x0 + Math.cos(a) * 20, y0 + 8 + Math.sin(a) * 20, a, el, 1.35, 1.6);
       bay(
         0.34,
         (u) => [x0 + Math.cos(a) * LEN * u, y0 + Math.sin(a) * LEN * u, a],
@@ -181,9 +230,12 @@ export const SACH_THIEN: Record<string, SkillCast> = {
         el,
         { stun: 0.5, knock: 30 },
         (X, Y, r, k) => {
-          net.tia(x0, y0, Math.hypot(X - x0, Y - y0) + 50, 74, r, 0.28, { el, day: 2.2, alpha: k });
-          net.tia(x0, y0, Math.hypot(X - x0, Y - y0) + 40, 26, r, 0.28, { el: 'trang', day: 1.4, alpha: 0.8 * k });
-          veBinh('thuong', el, X, Y, r, 150, 1, 1.9);
+          if (net.bat()) {
+            net.tia(x0, y0, Math.hypot(X - x0, Y - y0) + 50, 74, r, 0.28, { el, day: 2.2, alpha: k });
+            net.tia(x0, y0, Math.hypot(X - x0, Y - y0) + 40, 26, r, 0.28, { el: 'trang', day: 1.4, alpha: 0.85 * k });
+          }
+          veAnh(OAnh.KIEM_KHI, el, X, Y, 70, 0.86 * k, { rot: r, nhuom: 0.14, sang: 1.28 });
+          veBinh('thuong', el, X, Y, r, 152, 1, 1.9);
         },
       );
       for (let i = 0; i < 3; i++) {
@@ -196,11 +248,24 @@ export const SACH_THIEN: Record<string, SkillCast> = {
             l: cho,
             draw() {
               const u = this.t / cho;
-              veAnh(OAnh.NHAT, el, X, Y - 16 - 6 * u, 20 + 24 * u, 0.95, { rot: this.t * 1.5, nhuom: 0.12, sang: 1 + u });
-              gfx.light(X, Y, 120, c, u);
+              const pop = quaDa(clamp(this.t / 0.18, 0, 1));
+              veAnhDac(OAnh.NHAT, el, X, Y - 16 - 5 * u, (26 + 22 * u) * pop, 0.98, {
+                rot: this.t * 1.5,
+                nhuom: 0.06,
+                sang: 1.2 + u * 0.3,
+                nen: 0.44,
+              });
+              gfx.light(X, Y, 130, c, 0.8 + 0.3 * u);
             },
             end() {
-              noLon(X, Y, 52, el, 2 + 0.08 * n, { stun: 0.25, rung: 8, cot: 110 });
+              noLon(X, Y, 52, el, 2 + 0.08 * n, {
+                stun: 0.25,
+                rung: 8,
+                cot: 120,
+                anh: OAnh.DUNG_NHAM,
+                nhuomAnh: 0.1,
+                dat: 'chay',
+              });
               if (i == 1) {
                 ketHe(el, 'thuong', X, Y, a);
                 addSeal('thuong', X, Y);
@@ -212,13 +277,13 @@ export const SACH_THIEN: Record<string, SkillCast> = {
     });
   },
 
-  // kim thân nhiều tay hiện sau lưng, quyền ấn mưa xuống, kết bằng hai bàn tay khổng lồ
+  // kim thân nhiều tay hiện trọn khung sau lưng, quyền ấn mưa xuống, kết bằng hai bàn tay khổng lồ khép lại
   quyen_kim(el, c, a, T) {
     ensureSeals('quyen', 2, T);
     const p = game.p;
     const n = sealCount('quyen');
     const { x, y } = T;
-    phapTuong(OAnh.KIM_THAN, el, 2.5, 84, 70, 0.12);
+    phapTuong(OAnh.KIM_THAN, el, 2.2, 74, 54, 0.06, 0.5);
     addShield(p.max * 0.12, 5);
     for (let i = 0; i < 5; i++) {
       later(0.4 + i * 0.27, () => (p.swing = { t: 0, d: 0.24, a, fr: [6, 7, 7, 8] }));
@@ -231,11 +296,11 @@ export const SACH_THIEN: Record<string, SkillCast> = {
         30,
         0.72 + 0.025 * n,
         el,
-        { t: 0.2, h: 150, no: 26, tieng: 'explosion', nghieng: Math.cos(a) * 0.5 },
+        { t: 0.2, h: 122, no: 26, tieng: 'explosion', nghieng: Math.cos(a) * 0.5 },
         (X, Y, k) => {
-          veBinh('quyen', el, X, Y - 8, Math.PI / 2 - Math.cos(a) * 0.45, 46, k, 1.4);
+          veBinh('quyen', el, X, Y - 8, Math.PI / 2 - Math.cos(a) * 0.45, 48, k, 1.5);
           if (net.bat()) {
-            net.cau(X, Y - 8, 18, Math.PI / 2 - Math.cos(a) * 0.45, { el, alpha: 0.7 * k, duoi: 3 });
+            net.cau(X, Y - 8, 18, Math.PI / 2 - Math.cos(a) * 0.45, { el, alpha: 0.72 * k, duoi: 3 });
           }
         },
       ),
@@ -246,19 +311,27 @@ export const SACH_THIEN: Record<string, SkillCast> = {
         y,
         80,
         el,
-        { t: 0.4, h: 220 },
+        { t: 0.4, h: 108, tran: false },
         (X, Y, k, u) => {
+          const pop = quaDa(clamp(u * 3, 0, 1));
           for (const s of [-1, 1]) {
-            veAnh(OAnh.CHUONG_AP, el, X + s * (54 - 26 * u), Y - 40, 62, k, {
+            veAnhDac(OAnh.CHUONG_AP, el, X + s * (52 - 28 * u), Y - 30, 62 * pop, k, {
               lat: s < 0,
               rot: s * 0.16,
-              nhuom: 0.14,
+              nhuom: 0.08,
               sang: 1.3,
+              nen: 0.48,
             });
           }
         },
         () => {
-          noLon(x, y, 80, el, 4.6 + 0.2 * n, { stun: 0.8, rung: 15, khung: 0.09, cot: 170 });
+          noLon(x, y, 80, el, 4.6 + 0.2 * n, {
+            stun: 0.8,
+            rung: 15,
+            khung: 0.09,
+            cot: 175,
+            dat: 'an',
+          });
           ketHe(el, 'quyen', x, y, a, 58);
           addSeal('quyen', x, y);
         },
@@ -266,27 +339,30 @@ export const SACH_THIEN: Record<string, SkillCast> = {
     );
   },
 
-  // trăng tròn mọc trên đầu bầy quái, tên ánh trăng rơi không dứt, sau cùng cả vầng trăng hạ xuống
+  // vầng trăng tròn hiện trọn trong khung trên đầu bầy quái, tên ánh trăng trút xuống rồi cả vầng trăng hạ xuống
   cung_trang(el, c, a, T) {
     ensureSeals('cung', 2, T);
     const n = sealCount('cung');
     const { x, y } = T;
     const L = 2.2;
-    const CAO = 128;
+    const CAO = 58;
     playSound('portal', 1.3, 0.5);
-    haSangCanh(L + 0.5);
+    haSangCanh(2.15);
     addFx({
       l: L,
       draw() {
-        const k = hien(this.t, L, 0.4, 0.05);
-        const moc = muot(clamp(this.t / 0.5, 0, 1));
-        veAnh(OAnh.TRANG, el, x, y - CAO + 40 * (1 - moc), 64, k, { nhuom: 0.14, sang: 1.15 });
-        for (let i = 0; i < 5; i++) {
-          const s = (i - 2) * 26;
-          net.tia(x + s * 0.4, y - CAO + 30, CAO, 22, Math.PI / 2 - s * 0.004, 0.3, { el, alpha: 0.24 * k });
+        const k = hien(this.t, L, 0.32, 0.08);
+        const moc = quaDa(clamp(this.t / 0.42, 0, 1));
+        const my = y - CAO + 18 * (1 - Math.min(1, moc));
+        veAnhDac(OAnh.TRANG, el, x, my, 46 * moc, k, { nhuom: 0.06, sang: 1.24, nen: 0.58 });
+        if (net.bat()) {
+          for (let i = 0; i < 5; i++) {
+            const s = (i - 2) * 22;
+            net.tia(x + s * 0.35, my + 24, CAO + 8, 18, Math.PI / 2 - s * 0.004, 0.3, { el, alpha: 0.24 * k });
+          }
         }
-        veTran(x, y, 78, el, k, this.t, 2, 0.7);
-        gfx.light(x, y - 40, 240, c, 0.8 * k);
+        veTran(x, y, 74, el, k, this.t, 2, 0.55);
+        gfx.light(x, y - 34, 220, c, 0.82 * k);
       },
     });
     later(0.45, () =>
@@ -297,10 +373,12 @@ export const SACH_THIEN: Record<string, SkillCast> = {
         24,
         0.5,
         el,
-        { t: 0.18, h: CAO, no: 15 },
+        { t: 0.18, h: CAO + 22, no: 16 },
         (X, Y, k) => {
-          net.tia(X, Y - 46, 52, 10, Math.PI / 2, 0.25, { el, day: 1.4, alpha: k });
-          gfx.line(1, '#ffffff', X, Y - 26, X, Y - 4, 2.2, 0.9 * k);
+          if (net.bat()) {
+            net.tia(X, Y - 42, 48, 11, Math.PI / 2, 0.25, { el, day: 1.4, alpha: k });
+          }
+          gfx.line(1, '#ffffff', X, Y - 24, X, Y - 4, 2.2, 0.9 * k);
         },
       ),
     );
@@ -310,10 +388,18 @@ export const SACH_THIEN: Record<string, SkillCast> = {
         y,
         84,
         el,
-        { t: 0.42, h: CAO, tran: false },
-        (X, Y, k, u) => veAnh(OAnh.TRANG, el, X, Y - 14 * (1 - u), 64 + 22 * u, 1, { nhuom: 0.14, sang: 1.3 }),
+        { t: 0.42, h: CAO + 8, tran: false },
+        (X, Y, k, u) =>
+          veAnhDac(OAnh.TRANG, el, X, Y - 10 * (1 - u), 48 + 20 * u, 1, { nhuom: 0.06, sang: 1.32, nen: 0.56 }),
         () => {
-          noLon(x, y, 84, el, 4.6 + 0.2 * n, { stun: 0.6, rung: 14, khung: 0.08, anh: OAnh.TRANG });
+          noLon(x, y, 84, el, 4.6 + 0.2 * n, {
+            stun: 0.6,
+            rung: 14,
+            khung: 0.08,
+            anh: OAnh.TRANG,
+            nhuomAnh: 0.06,
+            dat: 'bang',
+          });
           ketHe(el, 'cung', x, y, a, 60);
           addSeal('cung', x, y);
         },
@@ -327,34 +413,33 @@ export const SACH_THIEN: Record<string, SkillCast> = {
     const n = sealCount('truong');
     const { x, y } = T;
     playSound('portal', 0.45, 0.7);
-    haSangCanh(2.6, 1.5);
+    haSangCanh(2.15, 1.45);
     vung(
       x,
       y,
       74,
-      2.3,
+      2.2,
       9,
       0.52 + 0.025 * n,
       el,
       { keo: true },
       (X, Y, k, t) => {
-        const co = 62 * muot(clamp(t / 0.6, 0, 1)) * (t > 2.05 ? Math.max(0.15, 1 - (t - 2.05) * 4) : 1);
+        const pop = quaDa(clamp(t / 0.45, 0, 1));
+        const co = 64 * pop * (t > 1.96 ? Math.max(0.14, 1 - (t - 1.96) * 4.2) : 1);
         if (net.bat()) {
-          net.toiNen(X, Y, 130, 0.35, 0.6 * k);
-          for (let i = 0; i < 3; i++) {
-            const v = 1 - ((t * 0.9 + i / 3) % 1);
+          net.toiNen(X, Y, 134, 0.35, 0.62 * k);
+          for (let i = 0; i < 2; i++) {
+            const v = 1 - ((t * 0.95 + i * 0.5) % 1);
             net.song(X, Y, 40 + 95 * v, 0.35, { el, alpha: 0.5 * k * (1 - v) });
           }
-          net.chem(X, Y, co * 1.35, -t * 5, 0.32, { el, cung: 4.4, alpha: 0.7 * k });
-          net.chem(X, Y, co * 1.1, -t * 7 + 2, 0.32, { el: 'trang', cung: 3, alpha: 0.45 * k });
+          net.chem(X, Y, co * 1.32, -t * 5, 0.32, { el, cung: 4.4, alpha: 0.72 * k });
         }
-        gfx.ell(1, '#05030a', X, Y - 6, co * 0.42, co * 0.38, 0.95 * k);
-        veAnh(OAnh.HO_DEN, el, X, Y - 6, co * 1.25, k, { rot: -t * 2.2, nhuom: 0.25, sang: 1.2 });
-        // mảnh vụn bị hút vào
+        gfx.ell(1, '#05030a', X, Y - 6, co * 0.4, co * 0.36, 0.96 * k);
+        veAnh(OAnh.HO_DEN, el, X, Y - 6, co * 1.25, k, { rot: -t * 2.3, nhuom: 0.16, sang: 1.28 });
         for (let i = 0; i < 14; i++) {
           const v = (t * 1.1 + i * 0.37) % 1;
           const z = i * 2.4 - t * 3;
-          const r = 120 * (1 - v);
+          const r = 118 * (1 - v);
           gfx.line(
             1,
             c,
@@ -369,20 +454,29 @@ export const SACH_THIEN: Record<string, SkillCast> = {
       },
       () => {
         screenFlash(c, 0.24);
-        noLon(x, y, 88, el, 4.7 + 0.2 * n, { stun: 0.6, knock: 120, rung: 15, khung: 0.1, cot: 120, tieng: 0.6 });
+        noLon(x, y, 88, el, 4.7 + 0.2 * n, {
+          stun: 0.6,
+          knock: 120,
+          rung: 15,
+          khung: 0.1,
+          cot: 130,
+          tieng: 0.6,
+          anh: OAnh.HO_DEN,
+          nhuomAnh: 0.14,
+        });
         ketHe(el, 'truong', x, y, a, 62);
         addSeal('truong', x, y);
       },
     );
   },
 
-  // năm con rồng năm hệ trồi lên quanh trận, xoắn vào giữa rồi cùng ngoạm
+  // năm con rồng ngũ hành sắc nét trồi lên quanh trận bát quái, xoắn vào giữa rồi cùng ngoạm
   chung_ngulong(el, c, a, T) {
     const { x, y } = T;
     const HE: ElementId[] = ['kim', 'moc', 'thuy', 'hoa', 'tho'];
     const L = 1.7;
     playSound('portal', 0.6, 0.6);
-    haSangCanh(L + 0.6);
+    haSangCanh(2.1);
     HE.forEach((he, i) => {
       const goc = (i * TAU) / 5 - Math.PI / 2;
       const cho = (u: number): [number, number, number] => {
@@ -397,30 +491,39 @@ export const SACH_THIEN: Record<string, SkillCast> = {
         l: 0.5,
         draw() {
           const [X, Y] = cho(0);
-          net.cot(X, Y + 4, 34, 120, this.t / 0.5, { el: he, manh: 1.3 });
-          net.song(X, Y, 34, this.t / 0.5, { el: he });
+          if (net.bat()) {
+            net.cot(X, Y + 4, 34, 118, this.t / 0.5, { el: he, manh: 1.3 });
+            net.song(X, Y, 34, this.t / 0.5, { el: he });
+          }
         },
       });
       bay(L, cho, 30, 0.72, he, { toiDa: 3, nhip: 0.36, keo: true }, (X, Y, r, k, t) => {
         const u = t / L;
         if (net.bat()) {
-          for (let j = 8; j > 0; j--) {
-            const v = u - j * 0.02;
+          for (let j = 7; j > 0; j--) {
+            const v = u - j * 0.022;
             if (v > 0) {
               const [bx, by, br] = cho(v);
-              net.cau(bx, by - 10, 13 - j, br, { el: he, alpha: (0.9 - j * 0.08) * k, duoi: 1.8, seed: j * 0.1 });
+              net.cau(bx, by - 10, 14 - j, br, { el: he, alpha: (0.92 - j * 0.09) * k, duoi: 1.8, seed: j * 0.1 });
             }
           }
         }
-        veThu(OAnh.RONG_SET, he, X, Y - 14, 34, r, k, 0.6);
+        const anhRong = he === 'thuy' ? OAnh.RONG_NUOC : OAnh.RONG_SET;
+        veThu(anhRong, he, X, Y - 14, 48, r, k, he === 'thuy' ? 0.1 : 0.48, 0.44);
       });
     });
     addFx({
       lay: 0,
       l: L,
       draw() {
-        veTran(x, y, 98, el, hien(this.t, L), this.t, 3);
-        veAnh(OAnh.BAT_QUAI, el, x, y, 74, 0.55 * hien(this.t, L), { det: 0.66, rot: this.t, nhuom: 0.4 });
+        const k = hien(this.t, L, 0.22, 0.28);
+        veAnhDac(OAnh.BAT_QUAI, el, x, y, 78 * quaDa(clamp(this.t / 0.32, 0, 1)), 0.78 * k, {
+          det: 0.66,
+          rot: this.t,
+          nhuom: 0.12,
+          sang: 1.2,
+          nen: 0.5,
+        });
       },
     });
     later(L, () => {
@@ -431,26 +534,27 @@ export const SACH_THIEN: Record<string, SkillCast> = {
             addFx({
               l: 0.6,
               draw() {
-                net.cot(X, Y, 40, 170, this.t / 0.6, { el: he, manh: 1.4 });
+                net.cot(X, Y, 40, 168, this.t / 0.6, { el: he, manh: 1.4 });
               },
             });
           }
           burstFx(X, Y, 26, he, 1.2);
         });
       });
-      noLon(x, y, 84, el, 4.4, { stun: 0.7, rung: 15, khung: 0.09 });
+      noLon(x, y, 84, el, 4.4, { stun: 0.7, rung: 15, khung: 0.09, anh: OAnh.BAT_QUAI, nhuomAnh: 0.12 });
       ketHe(el, tay(), x, y, a, 60);
     });
   },
 
-  // ba lớp sóng thần dựng cao trước mặt rồi đổ ập, quái bị cuốn dạt về cuối bờ
+  // ba lớp sóng thần dựng cao trước mặt rồi đổ ập, cuốn quái dạt về cuối bờ kèm vũng nước lan
   chung_hai(el, c, a, T) {
     const p = game.p;
     const x0 = p.x;
     const y0 = p.y;
     const LEN = clamp(dist(p, T) + 80, 170, 250);
     playSound('swing', 0.4, 0.7);
-    haSangCanh(1.8);
+    haSangCanh(1.85);
+    dauDat(T.x, T.y, 76, el, 'nuoc', 2.0);
     for (let w = 0; w < 3; w++) {
       const da = new Set<Foe>();
       const HALF = 50 + w * 14;
@@ -470,7 +574,7 @@ export const SACH_THIEN: Record<string, SkillCast> = {
           draw() {
             const t = this.t;
             const d = 20 + LEN * muot(clamp(t / 0.7, 0, 1));
-            const k = hien(t, L, 0.12, 0.2);
+            const k = hien(t, L, 0.12, 0.24);
             const X = x0 + Math.cos(a) * d;
             const Y = y0 + Math.sin(a) * d;
             for (let i = -2; i <= 2; i++) {
@@ -478,28 +582,32 @@ export const SACH_THIEN: Record<string, SkillCast> = {
               const bx = X - Math.sin(a) * s;
               const by = Y + Math.cos(a) * s;
               if (net.bat()) {
-                net.cot(bx, by + 6, 44, 60 + w * 14 - Math.abs(i) * 9, 0.32, {
+                net.cot(bx, by + 6, 42, 58 + w * 14 - Math.abs(i) * 9, 0.32, {
                   el,
                   bienThe: 2,
-                  alpha: 0.85 * k,
+                  alpha: 0.82 * k,
                   seed: (i + 3) * 0.13,
                 });
               } else {
                 gfx.glow(bx, by - 12, 26, c, 0.6 * k);
               }
             }
-            veAnh(OAnh.SONG_THAN, el, X, Y - 26 - w * 5, 62 + w * 14, k, {
+            veAnhDac(OAnh.SONG_THAN, el, X, Y - 24 - w * 5, (64 + w * 14) * quaDa(clamp(t / 0.18, 0, 1)), k, {
               lat: Math.cos(a) < 0,
-              nhuom: 0.25,
+              nhuom: 0.12,
+              sang: 1.24,
+              nen: 0.42,
               seed: 0.2 + w * 0.2,
             });
-            net.song(X, Y, HALF * 1.3, 0.35, { el, alpha: 0.6 * k });
+            if (net.bat()) {
+              net.song(X, Y, HALF * 1.25, 0.35, { el, alpha: 0.55 * k });
+            }
           },
           end() {
             const X = x0 + Math.cos(a) * LEN;
             const Y = y0 + Math.sin(a) * LEN;
             if (w == 2) {
-              noLon(X, Y, 74, el, 2.6, { rung: 12, cot: 120 });
+              noLon(X, Y, 74, el, 2.6, { rung: 12, cot: 125, dat: 'nuoc', anh: OAnh.SONG_THAN, nhuomAnh: 0.12 });
               ketHe(el, tay(), T.x, T.y, a, 56);
             } else {
               burstFx(X, Y, 40, el, 1.3);
@@ -510,9 +618,15 @@ export const SACH_THIEN: Record<string, SkillCast> = {
       });
     }
     addFx({
-      l: 0.4,
+      l: 0.52,
       draw() {
-        veAnh(OAnh.RONG_NUOC, el, p.x, p.y - 40, 46, tuoi(this.t, 0.4) < 0.4 ? 0.8 : 0.4, { lat: Math.cos(a) >= 0, nhuom: 0.3 });
+        const k = hien(this.t, 0.52, 0.1, 0.22);
+        veAnhDac(OAnh.RONG_NUOC, el, p.x, p.y - 38, 52 * quaDa(clamp(this.t / 0.16, 0, 1)), 0.84 * k, {
+          lat: Math.cos(a) >= 0,
+          nhuom: 0.08,
+          sang: 1.24,
+          nen: 0.42,
+        });
       },
     });
   },
