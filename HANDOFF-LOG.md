@@ -17,6 +17,11 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T70 (yêu thú và trùm có hồn), Antigravity làm, Claude giao và kiểm, Chờ duyệt
+- Đã làm: quái và trùm thở, nhún, lấy đà, giật lùi, để bóng mờ khi lao; bốn kiểu hiện ra theo vùng, xác tan thành linh khí; thanh máu, dấu nguyên tố, thanh trùm nét cao; dân làng và dấu nhiệm vụ cử động mềm. Claude làm trơn mạnh hơn cho hình trùm và quái (`src/render/tam-net.ts`). Chi tiết ở docs/75.
+- Kiểm: luật và quy chuẩn 1166 bài xanh; 83 bài hình (`quai-dong`, `hieu-ung`, `bi-canh`, `dai-luc`, `it-chu`, `man-hinh`, `van-tam-thap`, `thien-kiep`) xanh, 2 bài bỏ qua.
+- Còn lại: 30 con cùng lúc ở 1080p đo được 75 khung hình mỗi giây (trước 103), lúc đo máy đang chạy việc khác nên cần đo lại; hình gốc của quái còn ít điểm ảnh, T72 vẽ lại.
+
 ## 2026-12-26, T56 đợt 1 (trang bị Địa, Thiên, Linh cấp), Antigravity làm, Claude giao và kiểm, Chờ duyệt
 - Đã làm: 96 món mới (48 vũ khí, đồ mặc, pháp bảo mỗi cấp 32), mỗi món một nội tại riêng chạy theo khuôn ở `src/core/noi-tai-cap.ts`; Đa Bảo Các có thẻ chọn cấp; quầy quý thêm một món trấn quầy cao hơn một cấp; đồ vượt cảnh giới chỉ phát huy một phần. Chi tiết ở docs/63.
 - Kiểm: luật 1153 bài xanh; cân bằng `huyen-cap`, `cay-quai`, `ban-menh`, `thap` xanh, không đổi số; bộ hình 4 phần xanh sau khi gộp T69 (sửa bài `ban-do` theo mức phóng nửa bậc).

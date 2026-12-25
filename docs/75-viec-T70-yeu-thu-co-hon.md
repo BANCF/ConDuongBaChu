@@ -38,3 +38,7 @@ Nâng cấp hoàn toàn cảm giác sống động và phản hồi chiến đ�
 - Chế độ Gọn (`fxLite`) hoặc không có WebGL2: giữ đầy đủ chuyển động co giãn, nhún, lấy đà, giật lùi, thanh máu nét cao và bỏ các phần gọi `net`.
 - Giảm chuyển động (`reducedMotion`): tắt run, giật lùi, bóng mờ, nảy dấu nhiệm vụ và chuyển động dân làng.
 - Không cấp phát object mỗi khung, không gọi `rand()`.
+
+## Claude thêm khi kiểm
+
+- Hình trùm ở tấm nét cao trước đây không được làm trơn nên lộ ô vuông. Nay mức làm trơn theo cỡ hình: trùm 1, quái và yêu thân 0,8, cây đá nhà 0,66, người và biểu tượng giữ nét chấm (`mucTron` trong `src/render/tam-net.ts`).
