@@ -146,11 +146,12 @@ test.describe('lò rèn và Tàng Kinh Các trên máy tính', () => {
     expect(await T(page, '[T.prog.coin, T.prog.gear.bag[0].b, T.build.wp]')).toEqual([12440, 'tuyet_linh_thuong', ['kiem']]);
     await page.screenshot({ path: info.outputPath('mua-vu-khi.png') });
     await page.locator('[data-do="quay"][data-arg="quy"]').click();
-    await expect(page.locator('.s-luoi [data-tip^="quy:"]')).toHaveCount(12);
+    // 12 món đúng cấp + 1 món trấn quầy cấp trên (T56, docs/63 mục 3)
+    await expect(page.locator('.s-luoi [data-tip^="quy:"]')).toHaveCount(13);
     await page.screenshot({ path: info.outputPath('hang-quy.png') });
     await page.locator('[data-tip="quy:0"]').click();
     await page.locator('[data-do="muamon"]').click();
-    await expect(page.locator('.s-luoi [data-tip^="quy:"]')).toHaveCount(11);
+    await expect(page.locator('.s-luoi [data-tip^="quy:"]')).toHaveCount(12);
     await page.locator('[data-do="quay"][data-arg="dan"]').click();
     await page.locator('[data-tip="hang:dn:bao_linh"]').click();
     await page.locator('[data-do="mua"][data-arg="1"]').click();

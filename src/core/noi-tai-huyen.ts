@@ -492,8 +492,15 @@ export function damHuyen(e: Foe, on: Map<string, number>): number {
   return kinh && kinh.t > game.t ? k + kinh.v : k;
 }
 
-/** Đòn phải chịu còn chừng này khi giáp vàng đang bật (Kim Giáp Hộ) */
+/** Đòn phải chịu còn chừng này khi Kim Giáp Hộ hoặc khuôn giảm đòn cấp cao đang bật (lấy mức cao nhất) */
 export const chiuHuyen = (): number => {
   const s = lay();
-  return s.giapT > game.t ? 1 - s.giapV : 1;
+  let best = s.giapT > game.t ? s.giapV : 0;
+  for (let i = 0; i < s.giamCap.length; i++) {
+    const g = s.giamCap[i];
+    if (g.t > game.t && g.v > best) {
+      best = g.v;
+    }
+  }
+  return Math.max(0, 1 - best);
 };

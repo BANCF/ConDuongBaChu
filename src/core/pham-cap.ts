@@ -1,5 +1,5 @@
 // Đọc bậc g của thang phẩm cấp: tên, màu, cấp, tiểu phẩm, phần tác dụng khi đồ thấp cấp hơn cảnh giới (T31).
-import { CAP, CAP_BEHIND, PHAM } from '../data/pham-cap';
+import { CAP, CAP_BEHIND, CAP_OVER, PHAM } from '../data/pham-cap';
 
 export const MAX_GRADE = CAP.length * PHAM.length - 1;
 
@@ -16,5 +16,12 @@ export function capForRealm(realm: number): number {
   return i < 0 ? CAP.length - 1 : i;
 }
 
-/** Phần tác dụng còn lại khi cầm đồ thấp cấp hơn cảnh giới */
-export const capFit = (g: number, realm: number) => CAP_BEHIND ** Math.max(0, capForRealm(realm) - capOf(g));
+/** Phần tác dụng khi cầm đồ lệch cấp: thấp cấp giảm một nửa mỗi cấp; vượt cấp phát huy theo sức cấp mình + 8% mỗi cấp vượt (docs/63) */
+export function capFit(g: number, realm: number): number {
+  const c = capOf(g);
+  const me = capForRealm(realm);
+  if (c <= me) {
+    return CAP_BEHIND ** (me - c);
+  }
+  return Math.min(1, (CAP[me].suc / CAP[c].suc) * (1 + CAP_OVER * (c - me)));
+}

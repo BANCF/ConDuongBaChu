@@ -17,13 +17,14 @@ import {
   type Ware,
 } from '../core/da-bao';
 import { banTrangBi, muaTrangBi } from '../core/gia';
-import { gradeColor, gradeName } from '../core/pham-cap';
+import { capFit, capForRealm, capOf, gradeColor, gradeName } from '../core/pham-cap';
 import { lenhCount, lenhName, prog, type GearItem } from '../core/progress';
-import { buyLenh, buyPlain, buyRare, lenhOnSale, plainStock, rareStock } from '../core/quay-quy';
+import { buyLenh, buyPlain, buyRare, isTranQuay, lenhOnSale, plainStock, rarePrice, rareStock } from '../core/quay-quy';
 import { build } from '../core/state';
-import { gearDef, gearLabel, gearScore, slotsFor } from '../core/trang-bi';
+import { gearCapAt, gearDef, gearLabel, gearScore, slotsFor } from '../core/trang-bi';
 import { keeperOf } from '../core/vai-tro';
-import { GEAR_BAG_CAP } from '../data/trang-bi';
+import { CAP } from '../data/pham-cap';
+import { GEAR, GEAR_BAG_CAP } from '../data/trang-bi';
 import type { BookPage } from './sach';
 import { chanDung } from './chan-dung';
 import { cell, esc, gearRows, gearTip, thingTip, tien, vnd } from './sach-mon';
@@ -46,21 +47,30 @@ const SHELVES: [Shelf, string][] = [
 ];
 let tab: Tab = 'ban';
 let shelf: Shelf = 'vk';
+/** Cấp đang xem trên quầy vũ khí / trang bị; mở sách thì trỏ về cấp hợp cảnh giới */
+let capTab: number | null = null;
+const activeCap = () => capTab ?? gearCapAt(prog.realm);
 /** món đang xem: "tui:3" trang bị trong túi, "hang:tv:nanh.0" hàng xếp chồng, "lai:2" món vừa bán,
  * "so:han_nha_dao" món Hạ phẩm trên quầy, "quy:4" món ở quầy quý, "lenh:" Bí cảnh lệnh */
 let picked = '';
 
 const wareAt = (k: string): Ware | null => (k.startsWith('hang:') ? wareOf(k.slice(5)) : null);
 const gearAtKey = (k: string): GearItem | undefined => (k.startsWith('tui:') ? prog.gear.bag[+k.slice(4)] : undefined);
-const plainAt = (k: string) =>
-  k.startsWith('so:') ? [...plainStock(true), ...plainStock(false)].find((i) => i.b == k.slice(3)) : undefined;
+const plainAt = (k: string): GearItem | undefined => {
+  if (!k.startsWith('so:')) {
+    return undefined;
+  }
+  const b = k.slice(3);
+  const d = GEAR[b];
+  return d && !d.dau && !d.mon ? { b, g: d.cap * 4, r: 0, af: [] } : undefined;
+};
 /** Món trang bị trên quầy, thường hoặc quý */
 const saleGear = (k: string): GearItem | undefined => plainAt(k) ?? (k.startsWith('quy:') ? rareStock()[+k.slice(4)] : undefined);
 
 /** Mã các món đang bày ở quầy đang mở */
 function shelfKeys(): string[] {
   if (shelf == 'vk' || shelf == 'tb') {
-    return plainStock(shelf == 'vk').map((i) => 'so:' + i.b);
+    return plainStock(shelf == 'vk', activeCap()).map((i) => 'so:' + i.b);
   }
   if (shelf == 'quy') {
     return [...rareStock().map((_, n) => 'quy:' + n), ...(lenhOnSale() ? ['lenh:'] : [])];
@@ -123,17 +133,23 @@ function sellBox(k: string): string {
   }</div>`;
 }
 
-/** Mua trang bị: nút ghi luôn lý do khi chưa mua được */
+/** Mua trang bị: nút ghi luôn lý do khi chưa mua được; món trấn quầy dùng giá chung gấp rưỡi */
 function gearSaleBox(k: string, i: GearItem): string {
-  const price = muaTrangBi(i);
+  const tran = k.startsWith('quy:') && isTranQuay(i);
+  const price = k.startsWith('quy:') ? rarePrice(i) : muaTrangBi(i);
   const full = prog.gear.bag.length >= GEAR_BAG_CAP;
   const use = slotsFor(i).length > 0;
+  const over = capOf(i.g) > capForRealm(prog.realm);
   const note = !use
     ? 'Ngươi chưa dùng được món này. Ô vũ khí phụ mở ở Luyện Khí Hậu kỳ.'
     : gearDef(i).k == 'vuKhi' && slotsFor(i)[0] == 'wp2'
-      ? 'Món này lắp vào ô vũ khí phụ, đổi qua lại bằng phím Q.'
+      ? 'Món này lắp vào ô vũ khí phụ.'
       : '';
-  return `${gearBox(i, price)}${note ? `<p class="s-ghi trai">${note}</p>` : ''}<div class="s-day giua">${btn(
+  const overLine = over
+    ? `<p class="s-ghi trai"><span class="dn">Vượt cảnh giới: hiện phát huy ${Math.round(capFit(i.g, prog.realm) * 100)}%</span></p>`
+    : '';
+  const tranLine = tran ? '<p class="s-ghi trai"><b>Món trấn quầy:</b> cao hơn cảnh giới một cấp, giá gấp rưỡi.</p>' : '';
+  return `${gearBox(i, price)}${tranLine}${overLine}${note ? `<p class="s-ghi trai">${note}</p>` : ''}<div class="s-day giua">${btn(
     'muamon',
     k,
     full ? 'Túi trang bị đã đầy' : prog.coin < price ? 'Thiếu linh thạch' : 'Mua món này',
@@ -244,12 +260,20 @@ function right(): string {
       dan: 'Số trên ô là số ngươi đang có',
       nl: 'Số trên ô là số ngươi đang có',
     }[shelf];
+    const curCap = activeCap();
+    const capTabs =
+      shelf == 'vk' || shelf == 'tb'
+        ? `<div class="s-loc" role="group" aria-label="Cấp trang bị">${CAP.map(
+            (c, idx) =>
+              `<button type="button" data-do="cap" data-arg="${idx}" class="${curCap == idx ? 'on' : ''}" aria-pressed="${curCap == idx}" style="min-height:44px;font-size:13px">${c.n.replace(' cấp', '')}</button>`,
+          ).join('')}</div>`
+        : '';
     return `<h3>Hàng trong các</h3><div class="s-loc">${SHELVES.map(
       ([id, n]) =>
         `<button type="button" data-do="quay" data-arg="${id}" class="${shelf == id ? 'on' : ''}" aria-pressed="${shelf == id}">${n}</button>`,
     ).join(
       '',
-    )}</div><div class="s-luoi s-cuon" data-cuon="hang${shelf}">${grid(cells, 24)}</div><div class="s-day">${purse()}<span class="s-gian"></span><span>${foot}</span></div>`;
+    )}</div>${capTabs}<div class="s-luoi s-cuon" data-cuon="hang${shelf}${curCap}">${grid(cells, 24)}</div><div class="s-day">${purse()}<span class="s-gian"></span><span>${foot}</span></div>`;
   }
   if (tab == 'lai') {
     return `<h3>Món vừa bán</h3><div class="s-luoi s-cuon" data-cuon="hang">${grid(
@@ -291,6 +315,7 @@ export const tradePage: BookPage = {
   sig: () => [
     tab,
     shelf,
+    capTab,
     picked,
     prog.quay,
     prog.dan,
@@ -344,6 +369,9 @@ export const tradePage: BookPage = {
     } else if (name == 'quay') {
       shelf = arg as Shelf;
       picked = '';
+    } else if (name == 'cap') {
+      capTab = +arg;
+      picked = '';
     } else if (name == 'muamon') {
       ring(arg.startsWith('so:') ? buyPlain(arg.slice(3)) : buyRare(+arg.slice(4)));
     } else if (name == 'mualenh') {
@@ -354,6 +382,7 @@ export const tradePage: BookPage = {
   },
   open() {
     tab = 'ban';
+    capTab = gearCapAt(prog.realm);
     picked = '';
   },
 };

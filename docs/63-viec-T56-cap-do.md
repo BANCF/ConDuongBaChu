@@ -53,3 +53,19 @@ Ba đợt: (1) trang bị, (2) vũ kỹ và công pháp, (3) kỳ trân cho vòn
 ## 4. Hình
 
 Tranh nét cao vẽ theo tờ (h1 tới h6), `cong-cu/hinh/dong_vat.py` đóng vào `vat.webp`, `ve_cap.py` thu thành hình ô đồ điểm ảnh cho atlas. Món chưa có tranh tạm mượn hình Huyền cấp đổi màu.
+
+## 5. Bài kiểm
+
+- **Bài kiểm luật mới (`cong-cu/test/luat/cap-cao.test.ts`):** kiểm đủ 32 món mỗi cấp (Địa, Thiên, Linh), mỗi loại vũ khí 2 món, mọi món đều mạnh hơn món cấp dưới cùng ô và cùng chỉ số chính; cả 96 nội tại kích đúng khuôn, có nét vẽ trên màn và giữ đúng giây nghỉ; chưa có mục tiêu thì không tính giây nghỉ; khuôn hút không kéo trùm nhưng vẫn gây nổ lên trùm; công thức `capFit` vượt cấp và hệ số dòng phụ từ Địa cấp trở lên; mua đồ Hạ phẩm mọi cấp, món trấn quầy giá gấp rưỡi và cấp cao nhất không có món trấn quầy.
+- **Bài kiểm hình mới (`cong-cu/test/hinh/cap-cao.spec.ts`):** chụp Đa Bảo Các ở ba cỡ màn (1280x800, 1280x720, 844x390) với hàng thẻ cấp Địa, Thiên, Linh (nút cao ít nhất 44px, chữ từ 13px, hiện dòng vượt cảnh giới, kiểm bố cục sạch) và chụp 12 nội tại tiêu biểu đang chạy.
+- **Cập nhật bài kiểm cũ theo luật mới ở mục 1 và 3:**
+  - `cong-cu/test/luat/huyen-cap.test.ts`: `gearCapAt` cho cảnh giới `[1, 2, 3, 4, 5, 8]` đổi từ `[0, 0, 1, 1, 1, 1]` sang `[0, 0, 1, 1, 2, 4]` vì nay đã có Địa, Thiên, Linh cấp; kiểm quầy quý ở Luyện Khí và Kim Đan cho phép đúng 1 món trấn quầy cấp trên.
+  - `cong-cu/test/luat/quay-quy.test.ts`: quầy quý có `QUAY.mon + 1` món ở các cấp dưới Linh cấp (gồm 1 món trấn quầy cấp trên, giá tính theo `rarePrice`).
+  - `cong-cu/test/luat/trang-bi.test.ts`: `capFit(4, 1)` đổi từ `1` sang `(1 / 1,3) * 1,08` theo công thức đồ vượt cảnh giới ở mục 1.
+  - `cong-cu/test/hinh/lo-ren.spec.ts`: số ô quầy quý ở Luyện Khí đổi từ 12/11 sang 13/12 do có thêm 1 món trấn quầy cấp trên.
+
+## 6. Còn lại
+
+- Đợt 2: vũ kỹ và công pháp Địa, Thiên, Linh cấp.
+- Đợt 3: kỳ trân Địa, Thiên, Linh cấp cho vòng quay.
+- Thay dần các hình ô đồ và hình mặc tạm mượn từ Huyền cấp bằng tranh riêng khi có đủ tờ vẽ.

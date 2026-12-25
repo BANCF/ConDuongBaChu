@@ -120,8 +120,8 @@ describe('món Huyền cấp', () => {
 });
 
 describe('rơi và bán theo cảnh giới', () => {
-  it('Luyện Khí, Trúc Cơ gặp đồ Hoàng cấp; từ Kim Đan gặp đồ Huyền cấp; cảnh giới chưa có đồ riêng thì vẫn nhận Huyền cấp', () => {
-    expect([1, 2, 3, 4, 5, 8].map(gearCapAt)).toEqual([0, 0, 1, 1, 1, 1]);
+  it('Luyện Khí, Trúc Cơ gặp đồ Hoàng cấp; Kim Đan, Nguyên Anh gặp Huyền cấp; Hóa Thần, Luyện Hư gặp Địa cấp; Đại Thừa gặp Linh cấp', () => {
+    expect([1, 2, 3, 4, 5, 8].map(gearCapAt)).toEqual([0, 0, 1, 1, 2, 4]);
     open({ wp: ['kiem'] }, 'world', 3);
     for (const realm of [1, 2, 3, 4, 6]) {
       const cap = gearCapAt(realm);
@@ -144,12 +144,16 @@ describe('rơi và bán theo cảnh giới', () => {
     expect(plainStock(true).every((i) => GEAR[i.b].cap == 0)).toBe(true);
     const gia = muaTrangBi(plainStock(true)[0]);
     const cu = rareStock();
-    expect(cu.every((i) => capOf(i.g) == 0)).toBe(true);
+    // Quầy quý gồm hàng đúng cấp và thêm một món trấn quầy cao hơn một cấp (docs/63 mục 3)
+    expect(cu.filter((i) => capOf(i.g) == 0).length).toBeGreaterThan(0);
+    expect(cu.filter((i) => capOf(i.g) == 1)).toHaveLength(1);
     expect(rareStock(), 'chưa lên thì hàng để nguyên').toBe(cu);
     Object.assign(prog, { realm: 3, stage: 1 });
     expect(new Set(plainStock(true).map((i) => GEAR[i.b].w))).toEqual(new Set(WEAPONS_ALL));
     expect([...plainStock(true), ...plainStock(false)].every((i) => capOf(i.g) == 1)).toBe(true);
-    expect(rareStock().every((i) => capOf(i.g) == 1)).toBe(true);
+    const moi = rareStock();
+    expect(moi.filter((i) => capOf(i.g) == 1).length).toBeGreaterThan(0);
+    expect(moi.filter((i) => capOf(i.g) == 2)).toHaveLength(1);
     expect(muaTrangBi(plainStock(true)[0])).toBe(gia * 4);
   });
 
