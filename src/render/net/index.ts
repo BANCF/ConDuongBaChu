@@ -1,16 +1,7 @@
 // Giao diện tức thời của lớp hiệu ứng chiêu thức nét cao (WebGL2) cho view.ts, fx.ts, vfx.ts, shots.ts và skills.
 import { HeNetWebGL, type ThongKeNet } from './he';
 import { KieuDenLua, KieuHatTroi, guiDenLua, napLopHatTroi, veDoRoiGoi, type CauHinhKhongKhi } from './khong-khi';
-import {
-  BienTheHe,
-  HAT_CUA_HE,
-  HU_ANH_CUA_HE,
-  KieuPhanTu,
-  LoaiHat,
-  OAnh,
-  VFX_MAP,
-  bienTheTuHe,
-} from './loai';
+import { BienTheHe, HAT_CUA_HE, HU_ANH_CUA_HE, KieuPhanTu, LoaiHat, OAnh, VFX_MAP, bienTheTuHe } from './loai';
 import { BINH_LE, binhCuaKhung, oBinh, tenBinh, thuCuaKhung } from './binh';
 import { hashPos, layMau, phaMau, type MauBaTang } from './mau';
 import type { ThamSoHat } from './shader-hat';
