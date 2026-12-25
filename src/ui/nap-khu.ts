@@ -1,12 +1,14 @@
 // Nạp nền khu khi qua cổng: tải ảnh, che màn trong lúc chờ, tải trước khu kế bên.
 import { IMAGES, WATER_MASK, loadZoneAssets } from '../assets';
 import { $ } from '../core/env';
+import { foeSpriteInfo } from '../core/foes';
 import { GATE_FADE_T, refreshZoneMap } from '../core/packs';
 import { game } from '../core/state';
 import { currentRegion, getZone, world } from '../core/world';
 import { REGIONS } from '../data/regions';
 import { CHO_NEN_TOI_DA, hienTam, nenXong, preloadGroundTexture } from '../render/nen-khu';
-import { cam, resize, showRegion, toPxX, toPxY } from '../render/view';
+import { napVe, veXong } from '../render/khung-ve';
+import { cam, dangNet, resize, scene, showRegion, toPxX, toPxY } from '../render/view';
 import { invalidateMinimap } from './minimap';
 
 function syncZoneVisuals() {
@@ -24,9 +26,32 @@ function syncZoneVisuals() {
   cam.y = toPxY(game.p.y);
 }
 
+/** Nạp sẵn hình vẽ lại của mọi vật, người, quái có mặt trong khu (T72) */
+function napVeKhu() {
+  if (!dangNet()) {
+    return;
+  }
+  const ds = new Set<string>();
+  for (const l of [world.props, world.deco, world.water]) {
+    for (const q of l) {
+      ds.add(q.f);
+    }
+  }
+  if (world.zone?.npcs?.length) {
+    ds.add('n/0');
+  }
+  for (const e of game.foes) {
+    const i = foeSpriteInfo(e);
+    ds.add(`${i.prefix}${i.sprite}/0`);
+  }
+  napVe(scene.textures, ds);
+}
+
 /** Nền đã tải xong thì dán lên, rồi giữ màn che thêm một nhịp cho tấm nền nét hẳn (quá lâu thì thôi, làm nốt lúc chơi) */
 function moMan(bgKey: string, id: string) {
-  if (!nenXong(bgKey)) {
+  napVeKhu();
+  const xong = () => nenXong(bgKey) && veXong();
+  if (!xong()) {
     cheMan(id);
   }
   syncZoneVisuals();
@@ -35,7 +60,7 @@ function moMan(bgKey: string, id: string) {
     if (!game || game.mode !== 'world' || world.zone?.id !== id) {
       return;
     }
-    if (!nenXong(bgKey) && performance.now() < het) {
+    if (!xong() && performance.now() < het) {
       requestAnimationFrame(xem);
       return;
     }
