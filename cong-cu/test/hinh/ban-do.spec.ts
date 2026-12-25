@@ -181,11 +181,12 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
   await page.setViewportSize({ width: 1920, height: 1080 });
   const errors = await openBangThienWorld(page);
 
-  // Mặc định mức vừa: zoom = 2, cỡ bản đồ nhỏ tròn 204
+  // Mặc định mức vừa: vẽ nét thật thì phóng 2,5 (T69, docs/76), máy vẽ điểm ảnh thì 2; cỡ bản đồ nhỏ tròn 204
+  const vua = (await page.evaluate(() => document.body.classList.contains('lam-net'))) ? 2.5 : 2;
   const initInfo = await page.evaluate(() => (window as any).T.info());
   expect(initInfo.zoomLevel).toBe('vua');
-  expect(initInfo.zoom).toBe(2);
-  expect(initInfo.zoomOptions.map((o: any) => o.zoom)).toEqual([3, 2, 1]);
+  expect(initInfo.zoom).toBe(vua);
+  expect(initInfo.zoomOptions.map((o: any) => o.zoom)).toEqual([3, vua, 1]);
   const miniSize = await page.evaluate(() => {
     const cv = document.querySelector('#minimapCv') as HTMLCanvasElement;
     return [cv.width, cv.height];
@@ -208,7 +209,7 @@ test('1920x1080: ba mức khung hình, nhớ sau tải lại, Bạch Hổ Nhai m
   await page.mouse.move(sideBox!.x + sideBox!.width / 2, sideBox!.y + sideBox!.height / 2);
   await page.mouse.wheel(0, 240);
   await playFor(page, 100);
-  expect(await page.evaluate(() => (window as any).T.info().zoom)).toBe(2);
+  expect(await page.evaluate(() => (window as any).T.info().zoom)).toBe(vua);
   await page.keyboard.press('KeyM');
   await expect(page.locator('#bigMap')).toBeHidden();
 

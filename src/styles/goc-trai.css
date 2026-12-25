@@ -1,28 +1,11 @@
 /* Cụm góc trái (T69, docs/76): đài sen, ngọc liên hoàn, công pháp đang chạy, trạng thái và dòng chỉ dẫn.
-   Mọi hình đều nằm trong ô sơn mài viền vàng; chữ luôn có nền tối để đọc được trên cỏ, tuyết và lửa. */
-#game {
-  --vien-vang: linear-gradient(#fbe3a0, #b9853a 45%, #6d4a1c 75%, #d9a955);
-  --son-mai: radial-gradient(circle at 50% 28%, #3b3350, #1b1628 62%, #0c0914);
-}
-
-/* điện thoại dọc: nút gập các nút menu, đĩa sơn mài ba vạch vàng */
-#bMenu img {
-  display: none;
-}
-#bMenu::before {
-  content: '';
-  box-sizing: border-box;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  background:
-    linear-gradient(#ffe9b0, #d9a955) center 13px / 18px 3px no-repeat padding-box,
-    linear-gradient(#ffe9b0, #d9a955) center 19px / 18px 3px no-repeat padding-box,
-    linear-gradient(#ffe9b0, #d9a955) center 25px / 18px 3px no-repeat padding-box,
-    var(--son-mai) padding-box,
-    var(--vien-vang) border-box;
-  box-shadow: 0 2px 5px #000a;
+   Theo lời thầy ở T52: hình đứng một mình, không khung, không nền; chỉ dòng chữ mới có dải tối để đọc được trên cỏ, tuyết và lửa. */
+#bThien img,
+#ob img,
+#than img,
+#buffs img,
+#goal img {
+  filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 3px #0009);
 }
 
 /* đài sen: treo ngay dưới vòng chân dung như mặt ngọc */
@@ -30,56 +13,26 @@
   left: calc(var(--le) * -1 + (var(--vong) - 46px) / 2);
   top: 9px;
   z-index: 2;
-  border-radius: 50%;
-}
-#bThien::before {
-  content: '';
-  position: absolute;
-  inset: 4px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  background:
-    var(--son-mai) padding-box,
-    var(--vien-vang) border-box;
-  box-shadow: 0 2px 5px #000a;
 }
 #bThien img {
-  position: relative;
   transition: transform 0.14s ease-out;
 }
 #bThien:hover img {
-  transform: scale(1.1);
-}
-#bThien[aria-pressed='true']::before {
-  box-shadow:
-    0 0 0 1px #ffe6a0,
-    0 0 14px #ffd36acc;
+  transform: scale(1.12);
 }
 
-/* ngọc liên hoàn: sáu viên ngọc cắt cạnh trên một dải lụa tối, bắt đầu từ mép phải vòng chân dung */
+/* ngọc liên hoàn: sáu viên ngọc cắt cạnh, bắt đầu từ mép phải vòng chân dung */
 #ob {
-  margin: 5px 0 9px -2px;
-  padding: 0 14px 0 0;
+  margin: 4px 0 9px 0;
   gap: 5px;
   height: 32px;
-  background: linear-gradient(90deg, #140f1ee6, #140f1ecc 70%, #140f1e00);
-  border-radius: 16px 0 0 16px;
 }
 #ob img {
-  box-sizing: border-box;
   width: 34px;
   height: 34px;
-  margin: -1px 5px -1px -1px;
-  padding: 3px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  background:
-    var(--son-mai) padding-box,
-    var(--vien-vang) border-box;
-  box-shadow: 0 1px 4px #000a;
+  margin-right: 3px;
 }
 #ob i {
-  position: relative;
   width: 12px;
   height: 12px;
   margin: 0 3px;
@@ -87,7 +40,7 @@
   background: linear-gradient(135deg, #3a3248, #120d1c 60%);
   box-shadow:
     0 0 0 1.5px #a87b42,
-    0 1px 3px 1px #000b;
+    0 1px 4px 2px #000b;
 }
 #ob i.m {
   margin-right: 12px;
@@ -118,62 +71,45 @@
   }
 }
 
-/* công pháp đang vận và trạng thái: ô vuông bo góc, cùng một kiểu với ô chiêu */
+/* công pháp đang vận và trạng thái */
 #than {
-  gap: 8px;
+  gap: 9px;
   margin-top: 0;
   margin-bottom: 7px;
 }
-#than span,
-#buffs i {
-  box-sizing: border-box;
-  width: 38px;
-  height: 38px;
-  padding: 3px;
-  border-radius: 8px;
-  border: 2px solid transparent;
-  background:
-    var(--son-mai) padding-box,
-    var(--vien-vang) border-box;
-  box-shadow: 0 2px 5px #0009;
-}
 #than span {
-  box-shadow:
-    inset 0 0 8px color-mix(in srgb, var(--c), transparent 45%),
-    0 2px 5px #0009;
+  width: 30px;
+  height: 38px;
 }
 #than img {
-  filter: drop-shadow(0 1px 1px #000);
-}
-#than i {
-  inset: 0;
-  border-radius: 6px;
+  filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 4px var(--c));
 }
 #than b,
 #buffs b {
   right: -4px;
-  bottom: -5px;
+  bottom: -4px;
   padding: 0 3px;
   min-width: 15px;
   box-sizing: border-box;
   text-align: center;
   border-radius: 6px;
-  background: #0c0914e0;
+  background: #0c0914d9;
 }
 #than b:empty,
 #buffs b:empty {
   display: none;
 }
 #buffs {
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 9px;
+  margin-bottom: 11px;
 }
+#buffs i,
 #buffs img {
-  width: 100%;
-  height: 100%;
+  width: 34px;
+  height: 34px;
 }
 
-/* dòng chỉ dẫn và việc đang theo: dải lụa tối, mép trái ánh vàng, mờ dần về phải */
+/* dòng chỉ dẫn và việc đang theo: dải tối, mép trái ánh vàng, mờ dần về phải */
 #goal:not(.gon) {
   width: fit-content;
   max-width: 340px;
@@ -183,22 +119,6 @@
   border-left: 3px solid #e0a94e;
   border-radius: 4px 0 0 4px;
   text-shadow: 0 1px 2px #000;
-}
-#goal.gon {
-  width: 38px;
-  height: 38px;
-  box-sizing: border-box;
-  align-items: center;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  background:
-    var(--son-mai) padding-box,
-    var(--vien-vang) border-box;
-  box-shadow: 0 2px 5px #0009;
-}
-#goal.gon img {
-  width: 20px;
-  height: 25px;
 }
 #viec > div {
   border-radius: 4px 0 0 4px;
@@ -214,12 +134,11 @@
   #ob {
     height: 26px;
     gap: 2px;
-    margin: 4px 0 6px -2px;
+    margin: 4px 0 6px 0;
   }
   #ob img {
     width: 28px;
     height: 28px;
-    margin-right: 3px;
   }
   #ob i {
     width: 10px;
@@ -228,11 +147,6 @@
   }
   #ob i.m {
     margin-right: 7px;
-  }
-  #than span,
-  #buffs i {
-    width: 34px;
-    height: 34px;
   }
   #goal:not(.gon) {
     max-width: 270px;
