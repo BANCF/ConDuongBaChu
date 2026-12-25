@@ -1,10 +1,12 @@
 // Ngoại trang rực rỡ (T63, docs/69): dữ liệu 37 món mới, trọn bộ, hàm thuần lopNt, ngân sách lệnh, trận pháp không đè vòng đỏ, giảm chuyển động, viền sáng.
 import { describe, expect, it } from 'vitest';
+import { ATLAS } from '../../../src/assets';
 import { ownNt, wearNt } from '../../../src/core/ngoai-trang';
 import { defaultProgress, setProgress } from '../../../src/core/progress';
 import { heroStats } from '../../../src/core/rules';
 import { NGOAI_TRANG, NT_AO_FX, NT_BO, NT_PHAM, NT_SANG } from '../../../src/data/ngoai-trang';
 import { PHAM } from '../../../src/data/pham-cap';
+import { makeBuf, rotSquash } from '../../../src/render/nt-hinh';
 import { boActive, lopNt, type NtDang } from '../../../src/render/nt-lop';
 import { newPix } from '../../../src/render/ngoai-hinh';
 import { makeRimPix } from '../../../src/render/than-nhan-vat';
@@ -159,5 +161,45 @@ describe('ngoại trang T63', () => {
     }
     expect(JSON.stringify(heroStats())).toBe(before);
     release();
+  });
+
+  it('trận pháp dưới đất và đài sen không xoay elip (xoay luôn bằng 0); rồng Song Long dùng khung atlas ro/... có thật', () => {
+    const flatHao = [
+      'hao_bat_quai',
+      'hao_tinh_ha',
+      'hao_loi_vong',
+      'hao_tuyet_vu',
+      'hao_lua_xanh',
+      'hao_vong_sao',
+      'hao_dai_sen',
+      'hao_hong_lien',
+    ];
+    for (const id of flatHao) {
+      for (const t of [0, 0.7, 1.4, 2.1]) {
+        const cmds = lopNt({ hao: id }, t, baseDang());
+        for (const c of cmds) {
+          if (c.sau === 'dat' || c.hinh.startsWith('fs_')) {
+            expect(c.xoay, `${id} t=${t} ${c.hinh}`).toBe(0);
+          }
+        }
+      }
+    }
+    // Song Long dùng hình atlas ro/kim/... và ro/thuy/...
+    const slHero = lopNt({ hao: 'hao_song_long' }, 1.2, baseDang());
+    const slOther = lopNt({ hao: 'hao_song_long' }, 1.2, baseDang({ gon: true }));
+    expect(slHero.length).toBeGreaterThanOrEqual(32);
+    expect(slHero.length).toBeLessThanOrEqual(60);
+    expect(slOther.length).toBeGreaterThanOrEqual(16);
+    expect(slOther.length).toBeLessThanOrEqual(24);
+    for (const c of slHero) {
+      expect(c.hinh.startsWith('ro/'), c.hinh).toBe(true);
+      expect(ATLAS[c.hinh], c.hinh).toBeTruthy();
+    }
+    // rotSquash ép chiều cao còn đúng một nửa
+    const src = makeBuf(40, 40, 20, 20);
+    src.d[20 * 40 + 20] = 0xffffffff;
+    const sq = rotSquash(src, 0.8, 0.5);
+    expect([sq.w, sq.h, sq.px, sq.py]).toEqual([40, 20, 20, 10]);
+    expect(sq.d[10 * 40 + 20]).toBe(0xffffffff);
   });
 });

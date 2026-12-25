@@ -5,7 +5,7 @@ import { foeTag } from '../core/loot';
 import { clamp, dist } from '../core/math';
 import { GIO_CAO, gioCao } from '../core/cot-gio';
 import { dongDao, hieuCua } from '../core/dong-dao';
-import { heroTitle } from '../core/ngoai-trang';
+import { heroTitle, shownNt } from '../core/ngoai-trang';
 import { npcHere } from '../core/packs';
 import { game, heroName, trongVan } from '../core/state';
 import { getZone, world } from '../core/world';
@@ -104,8 +104,12 @@ function drawLoi(chu: string, wx: number, wy: number, a: number) {
   taken.push({ x: l + w / 2, y, w, h });
 }
 
-/** Tên nhấc thêm bao nhiêu so với lúc đứng thường: đang bay theo cột gió, hoặc đang ở yêu hình cao hơn người */
-const nhac = () => (gioCao() * GIO_CAO) / UNIT + beastTall();
+/** Tên nhấc thêm bao nhiêu so với lúc đứng thường: bay theo cột gió, yêu hình, hoặc đội đồ đầu / đeo hào quang trăng (T63) */
+const nhac = () => {
+  const hao = shownNt('hao');
+  const nt = game.p.form > 0 ? 0 : hao === 'hao_trang_long' || hao === 'hao_huyet_nguyet' ? 12 : shownNt('dau') ? 9 : 0;
+  return (gioCao() * GIO_CAO) / UNIT + beastTall() + nt;
+};
 
 /** Tên người chơi khác: xanh nhạt cho khác tên nhân vật phụ; đứng gần thì thêm danh hiệu */
 function drawDongDaoTen() {

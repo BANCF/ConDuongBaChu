@@ -1,4 +1,4 @@
-// Họa sĩ vẽ 5 đồ trên đầu mới, 11 vết chân và 12 loại đốm/cột sáng bằng điểm ảnh (T63, docs/69).
+// Họa sĩ vẽ 5 đồ trên đầu ôm sát đầu, 11 vết chân (gồm lửa 4 khung, hỏa ấn bẹp, kim liên nhìn chéo) và đốm bay (T63 vòng 2, docs/69).
 import {
   disc,
   drawCrystal,
@@ -18,258 +18,336 @@ import {
   shadedDisc,
   type NtBuf,
 } from './nt-hinh';
+import { drawFlame } from './nt-ve-hao';
 
-const pair = (key: string, buf: NtBuf, glowHex: string, rad = 2, str = 0.82): Record<string, NtBuf> => ({
+const pair = (key: string, buf: NtBuf, glowHex: string, rad = 2, str = 0.7): Record<string, NtBuf> => ({
   [key]: buf,
   [key + '_g']: makeGlow(buf, glowHex, rad, str),
 });
 
-// ===== 5 MÓN TRÊN ĐẦU MỚI (neo ở giữa đỉnh trán/tóc) =====
+// ===== 5 MÓN TRÊN ĐẦU MỚI (neo ở mép dưới vành/gốc để ôm khít lên tóc ngang trên trán) =====
 
-/** 1. Kim Long Quan: mão vàng hai sừng rồng cong vút, giữa đính ngọc đỏ sáng */
-function veLongQuan(): Record<string, NtBuf> {
+/** 1. Kim Long Quan: mão vàng gọn vừa bằng đầu, ôm ngang trên trán che bớt búi tóc, hai sừng rồng thanh thoát, dựng lười từng hướng */
+function veLongQuan(key: string): Record<string, NtBuf> {
+  const r = parseInt(key.charAt(7), 10) || 0;
   const gold = makeRamp(['#5c2e0c', '#a86418', '#eab43c', '#ffe47c', '#fff8ce'], 5);
   const gem = makeRamp(['#6c0814', '#d81e2c', '#ff6454', '#ffe0b8'], 4);
   const ink = '#2d1406';
-  const make = (r: number): NtBuf => {
-    const b = makeBuf(38, 30, 19, 25);
-    const cx = 19;
-    // thân mão vàng gọn vừa khít đỉnh búi tóc, không che trán mắt
-    const w = r === 1 ? 6 : 7;
-    fillPoly(
-      b,
-      [
-        [cx - w, 25],
-        [cx - w + 1, 18],
-        [cx, 15],
-        [cx + w - 1, 18],
-        [cx + w, 25],
-      ],
-      gold[2],
-    );
-    seg(b, cx - w + 1, 19, cx + w - 1, 19, gold[4], 1.2);
-    seg(b, cx - w, 23, cx + w, 23, gold[1], 1.4);
-    const sx = r === 1 ? [cx - 3, cx + 2] : [cx - 5, cx + 5];
-    drawRibbon(b, sx[0], 19, sx[0] - 7, 11, sx[0] - 10, 3, (u) => 2.0 * (1 - u * 0.65), gold, 0.7);
-    drawRibbon(b, sx[0] - 4, 13, sx[0] - 1, 8, sx[0] + 1, 6, (u) => 1.2 * (1 - u * 0.6), gold, 0.75);
-    drawRibbon(b, sx[1], 19, sx[1] + 7, 11, sx[1] + 10, 3, (u) => 2.0 * (1 - u * 0.65), gold, 0.7);
-    drawRibbon(b, sx[1] + 4, 13, sx[1] + 1, 8, sx[1] - 1, 6, (u) => 1.2 * (1 - u * 0.6), gold, 0.75);
-    if (r !== 2) {
-      const gx = r === 1 ? cx + 4 : cx;
-      shadedDisc(b, gx, 20, 2.3, gem);
-      pset(b, gx - 1, 19, hexCol('#ffffff'));
-    }
-    outline(b, ink);
-    return b;
-  };
-  return {
-    ...pair('d_long_0', make(0), '#ffd04c', 2, 0.85),
-    ...pair('d_long_1', make(1), '#ffd04c', 2, 0.85),
-    ...pair('d_long_2', make(2), '#ffd04c', 2, 0.8),
-  };
+  const b = makeBuf(32, 26, 16, 23);
+  const cx = 16;
+  const w = r === 1 ? 4.5 : 5.5;
+  // thân mão nhỏ gọn ôm khít ngang trán
+  fillPoly(
+    b,
+    [
+      [cx - w, 23],
+      [cx - w + 0.5, 18],
+      [cx, 16],
+      [cx + w - 0.5, 18],
+      [cx + w, 23],
+    ],
+    gold[2],
+  );
+  seg(b, cx - w, 22, cx + w, 22, gold[1], 1.5);
+  seg(b, cx - w + 1, 18.5, cx + w - 1, 18.5, gold[4], 1.0);
+  // hai sừng rồng vàng cong vút cân đối gọn gàng
+  const sx = r === 1 ? [cx - 2.2, cx + 1.8] : [cx - 3.6, cx + 3.6];
+  drawRibbon(b, sx[0], 18.5, sx[0] - 5, 12.5, sx[0] - 6.5, 6.5, (u) => 1.45 * (1 - u * 0.65), gold, 0.7);
+  drawRibbon(b, sx[0] - 2.8, 13.5, sx[0] - 0.8, 10, sx[0] + 0.8, 8.5, (u) => 0.9 * (1 - u * 0.6), gold, 0.75);
+  drawRibbon(b, sx[1], 18.5, sx[1] + 5, 12.5, sx[1] + 6.5, 6.5, (u) => 1.45 * (1 - u * 0.65), gold, 0.7);
+  drawRibbon(b, sx[1] + 2.8, 13.5, sx[1] + 0.8, 10, sx[1] - 0.8, 8.5, (u) => 0.9 * (1 - u * 0.6), gold, 0.75);
+  if (r !== 2) {
+    const gx = r === 1 ? cx + 2.8 : cx;
+    shadedDisc(b, gx, 20, 1.7, gem);
+    pset(b, gx - 0.5, 19, hexCol('#ffffff'));
+  }
+  outline(b, ink);
+  return pair(`d_long_${r}`, b, '#ffd04c', 2, r === 2 ? 0.55 : 0.62);
 }
 
-/** 2. Phượng Vũ Trâm: trâm phượng vàng cánh xòe, lông đuôi lửa dài rủ xuống một bên */
-function vePhuongTram(): Record<string, NtBuf> {
+/** 2. Phượng Vũ Trâm: cài sát vào búi tóc, dựng lười từng hướng */
+function vePhuongTram(key: string): Record<string, NtBuf> {
+  const r = parseInt(key.charAt(9), 10) || 0;
   const gold = makeRamp(['#6e320e', '#c4781c', '#f5c248', '#fff4b0'], 4);
   const fire = makeRamp(['#6c0c14', '#cc2620', '#ff6e26', '#ffd652', '#fff6c8'], 5);
   const ink = '#32090c';
-  const make = (r: number): NtBuf => {
-    const b = makeBuf(48, 38, 24, 19);
-    const side = r === 1 ? -1 : 1;
-    // thân trâm phượng vàng cài chếch cao trên búi tóc, đuôi rủ lệch hẳn ra ngoài nên không bao giờ che mặt
-    seg(b, 17, 17, 30, 12, gold[2], 1.6);
-    fillPoly(
-      b,
-      [
-        [24, 14],
-        [18, 7],
-        [23, 10],
-        [28, 5],
-        [30, 11],
-      ],
-      gold[3],
-    );
-    disc(b, 25, 13, 2.0, fire[2]);
-    pset(b, 25, 12, fire[4]);
-    const rootX = 24 + side * 7;
-    drawFeather(b, rootX, 14, rootX + side * 9, 17, rootX + side * 14, 33, 2.6, fire, fire[4], 1);
-    drawFeather(b, rootX, 15, rootX + side * 6, 22, rootX + side * 8, 35, 2.2, fire, fire[4], 3);
-    drawFeather(b, rootX + side * 1, 13, rootX + side * 11, 13, rootX + side * 16, 23, 2.1, fire, fire[4], 5);
-    outline(b, ink);
-    return b;
-  };
-  return {
-    ...pair('d_phuong_0', make(0), '#ff7426', 2, 0.88),
-    ...pair('d_phuong_1', make(1), '#ff7426', 2, 0.88),
-    ...pair('d_phuong_2', make(2), '#ff7426', 2, 0.85),
-  };
+  const b = makeBuf(46, 38, 23, 18);
+  const side = r === 1 ? -1 : 1;
+  seg(b, 17, 17, 29, 13, gold[2], 1.5);
+  fillPoly(
+    b,
+    [
+      [23, 14],
+      [18, 8],
+      [22, 11],
+      [27, 6],
+      [29, 12],
+    ],
+    gold[3],
+  );
+  disc(b, 24, 13.5, 1.8, fire[2]);
+  pset(b, 24, 12.5, fire[4]);
+  const rootX = 23 + side * 6;
+  drawFeather(b, rootX, 14, rootX + side * 9, 18, rootX + side * 13, 33, 2.4, fire, fire[4], 1);
+  drawFeather(b, rootX, 15, rootX + side * 6, 22, rootX + side * 8, 34, 2.0, fire, fire[4], 3);
+  drawFeather(b, rootX + side * 1, 13, rootX + side * 10, 14, rootX + side * 15, 24, 1.9, fire, fire[4], 5);
+  outline(b, ink);
+  return pair(`d_phuong_${r}`, b, '#ff7426', 2, r === 2 ? 0.68 : 0.72);
 }
 
-/** 3. Linh Hồ Nhĩ: đôi tai cáo trắng mềm, lòng tai hồng phấn, có thêm bản vẫy tai */
-function veHoNhi(): Record<string, NtBuf> {
-  const fur = makeRamp(['#7a6882', '#b8acc4', '#e4deee', '#faf8ff', '#ffffff'], 5);
-  const pink = makeRamp(['#a84672', '#e47ea8', '#ffb8d4', '#ffe4ee'], 4);
-  const ink = '#322038';
-  const drawEar = (b: NtBuf, x: number, y: number, lean: number, showInner: boolean) => {
-    const tipX = x + lean;
-    const tipY = y - 13;
+/** 3. Linh Hồ Nhĩ (vòng 2.5): tai cáo tam giác mềm mại có khối lông, gốc ôm cong đỉnh đầu, mép lông trắng tua, lòng tai hồng đào 3 bậc, dựng lười từng hướng */
+function veHoNhi(key: string): Record<string, NtBuf> {
+  const baseKey = key.endsWith('_g') ? key.slice(0, -2) : key;
+  const r = parseInt(baseKey.charAt(5), 10) || 0;
+  const twitch = baseKey.endsWith('w') ? 2.2 : 0;
+  const fur = makeRamp(['#826e84', '#b8a8be', '#e0d6e6', '#f4eef8', '#ffffff'], 5);
+  const pink = makeRamp(['#9e4268', '#da78a0', '#ffadc8', '#ffe4ee'], 4);
+  const ink = '#462c48';
+  const drawFoxEar = (b: NtBuf, bx: number, by: number, lean: number, showInner: boolean, h = 11) => {
+    const outDir = lean < 0 ? -1 : 1;
+    const tipX = bx + lean;
+    const tipY = by - h;
+    // thân tai tam giác bo mềm ở gốc và má ngoài, vút nhọn tinh tế ở đỉnh
     fillPoly(
       b,
       [
-        [x - 4.5, y],
-        [x - 2.5 + lean * 0.3, y - 8],
+        [bx - outDir * 3.0, by],
+        [bx - outDir * 2.2 + lean * 0.25, by - h * 0.48],
         [tipX, tipY],
-        [x + 3.5 + lean * 0.4, y - 7],
-        [x + 4.5, y],
+        [bx + outDir * 3.8 + lean * 0.36, by - h * 0.42],
+        [bx + outDir * 3.6, by - 0.5],
       ],
       fur[3],
     );
-    // chóp tai phớt hồng đào nhẹ
-    disc(b, tipX, tipY + 1.5, 1.5, pink[2]);
+    // khối lông bóng mềm dọc mép ngoài và gốc tai (tạo độ phồng 3D thay vì phẳng như tấm bìa)
+    seg(b, bx + outDir * 3.1, by - 1, tipX, tipY + 1.5, fur[1], 1.4);
+    seg(b, bx - outDir * 2.4, by - 0.5, bx + outDir * 2.6, by - 0.5, fur[2], 1.2);
+    // hai chùm lông tua nhỏ chĩa ra ở rìa ngoài
+    pset(b, bx + outDir * 4.2 + lean * 0.2, by - 3.6, fur[4]);
+    pset(b, bx + outDir * 3.5 + lean * 0.35, by - 6.6, fur[4]);
     if (showInner) {
       fillPoly(
         b,
         [
-          [x - 2.2, y - 1],
-          [tipX, tipY + 3.5],
-          [x + 2.2, y - 1],
+          [bx - outDir * 1.4, by - 1.2],
+          [tipX - outDir * 0.8, tipY + 3.2],
+          [bx + outDir * 2.2, by - 1.2],
         ],
         pink[1],
       );
-      seg(b, x, y - 2, tipX, tipY + 5, pink[2], 1.2);
+      seg(b, bx + outDir * 0.2, by - 1.6, tipX - outDir * 0.8, tipY + 4.4, pink[0], 1.0);
+      seg(b, bx + outDir * 1.1, by - 1.5, tipX - outDir * 0.6, tipY + 5.2, pink[2], 1.0);
+      // lọn lông trắng tơi che nhẹ cửa tai
+      pset(b, bx - outDir * 0.9, by - 2.0, fur[4]);
+      pset(b, bx + outDir * 0.3, by - 1.4, fur[4]);
+      pset(b, bx - outDir * 1.4, by - 3.2, fur[3]);
     } else {
-      // mặt sau tai có bóng lông mềm
-      seg(b, x + 1, y - 2, tipX, tipY + 3, fur[1], 2);
+      // mặt sau tai có độ tròn khối màu kem-xám mềm + chóp phớt hồng nhạt
+      fillPoly(
+        b,
+        [
+          [bx - outDir * 1.8, by - 1],
+          [tipX, tipY + 2],
+          [bx + outDir * 2.5, by - 1],
+        ],
+        fur[2],
+      );
+      seg(b, bx, by - 1, tipX, tipY + 2, fur[3], 1.2);
     }
-    // lọn lông trắng che cửa tai
-    pset(b, x - 2, y - 1, fur[4]);
-    pset(b, x + 1, y - 2, fur[4]);
+    pset(b, tipX, tipY + 1, pink[2]);
   };
-  const make = (r: number, twitch: number): NtBuf => {
-    const b = makeBuf(36, 24, 18, 21);
-    if (r === 1) {
-      drawEar(b, 14, 19, -3, true);
-      drawEar(b, 20, 19, 2 + twitch, true);
-    } else {
-      drawEar(b, 12, 19, -5, r === 0);
-      drawEar(b, 24, 19, 5 + twitch, r === 0);
-    }
-    outline(b, ink);
-    return b;
-  };
-  return {
-    ...pair('d_ho_0', make(0, 0), '#ffcce0', 2, 0.55),
-    ...pair('d_ho_0w', make(0, 3.5), '#ffcce0', 2, 0.55),
-    ...pair('d_ho_1', make(1, 0), '#ffcce0', 2, 0.55),
-    ...pair('d_ho_1w', make(1, 3), '#ffcce0', 2, 0.55),
-    ...pair('d_ho_2', make(2, 0), '#ffcce0', 2, 0.52),
-  };
+  const b = makeBuf(36, 26, 18, 22);
+  if (r === 1) {
+    // nhìn ngang: hai tai xếp gần nhau hơn theo chiều sâu đầu
+    drawFoxEar(b, 15.5, 22, -2.4, true, 10);
+    drawFoxEar(b, 20.0, 22, 2.4 + twitch, true, 11);
+  } else {
+    drawFoxEar(b, 13.0, 22, -4.4, r === 0, 11);
+    drawFoxEar(b, 23.0, 22, 4.4 + twitch, r === 0, 11);
+  }
+  outline(b, ink);
+  return pair(baseKey, b, '#ffd0e4', 2, r === 2 ? 0.26 : 0.3);
 }
 
-/** 4. Ma Tôn Giác: cặp sừng cong đen nhánh đồ sộ, rãnh đỏ phát sáng dọc thân sừng */
-function veMaGiac(): Record<string, NtBuf> {
+/** 4. Ma Tôn Giác: cặp sừng cong đen rãnh đỏ mọc từ hai bên đầu, dựng lười từng hướng */
+function veMaGiac(key: string): Record<string, NtBuf> {
+  const r = parseInt(key.charAt(5), 10) || 0;
   const horn = makeRamp(['#120810', '#2b101c', '#4e1a28', '#782636'], 4);
   const vein = hexCol('#ff3842');
   const hot = hexCol('#ffaa8e');
   const ink = '#0d0408';
-  const make = (r: number): NtBuf => {
-    const b = makeBuf(44, 30, 22, 25);
-    const drawHorn = (sx: number, dir: number, sc: number) => {
-      drawRibbon(b, sx, 22, sx + dir * 13 * sc, 17, sx + dir * 14 * sc, 3, (u) => (3.6 - u * 2.5) * sc, horn, 0.35);
-      // rãnh đỏ phát sáng chạy dọc thân sừng
-      for (let i = 3; i < 16; i++) {
-        const u = i / 18;
-        const inv = 1 - u;
-        const px = inv * inv * sx + 2 * inv * u * (sx + dir * 13 * sc) + u * u * (sx + dir * 14 * sc);
-        const py = inv * inv * 22 + 2 * inv * u * 17 + u * u * 3;
-        pset(b, px, py, i % 3 === 0 ? hot : vein);
-      }
-    };
-    if (r === 1) {
-      drawHorn(18, -1, 0.85);
-      drawHorn(23, 1, 1);
-    } else {
-      drawHorn(15, -1, 1);
-      drawHorn(29, 1, 1);
+  const b = makeBuf(42, 28, 21, 23);
+  const drawHorn = (sx: number, dir: number, sc: number) => {
+    drawRibbon(b, sx, 22, sx + dir * 11 * sc, 17, sx + dir * 12 * sc, 5, (u) => (3.0 - u * 2.1) * sc, horn, 0.35);
+    for (let i = 3; i < 15; i++) {
+      const u = i / 17;
+      const inv = 1 - u;
+      const px = inv * inv * sx + 2 * inv * u * (sx + dir * 11 * sc) + u * u * (sx + dir * 12 * sc);
+      const py = inv * inv * 22 + 2 * inv * u * 17 + u * u * 5;
+      pset(b, px, py, i % 3 === 0 ? hot : vein);
     }
-    outline(b, ink);
-    return b;
   };
-  return {
-    ...pair('d_ma_0', make(0), '#ff2a3c', 2, 0.86),
-    ...pair('d_ma_1', make(1), '#ff2a3c', 2, 0.86),
-    ...pair('d_ma_2', make(2), '#ff2a3c', 2, 0.82),
-  };
+  if (r === 1) {
+    drawHorn(18, -1, 0.85);
+    drawHorn(22, 1, 1);
+  } else {
+    drawHorn(15, -1, 1);
+    drawHorn(27, 1, 1);
+  }
+  outline(b, ink);
+  return pair(`d_ma_${r}`, b, '#ff2a3c', 2, r === 2 ? 0.68 : 0.72);
 }
 
-/** 5. Băng Tinh Miện: vương miện năm mũi tinh thể băng trong suốt, ánh lạnh lấp lánh */
-function veBangQuan(): Record<string, NtBuf> {
+/** 5. Băng Tinh Miện: vương miện tinh thể băng gọn vừa đầu, ôm khít trên trán, dựng lười từng hướng */
+function veBangQuan(key: string): Record<string, NtBuf> {
+  const r = parseInt(key.charAt(7), 10) || 0;
   const pal = makeRamp(['#1c5488', '#449cd4', '#8ce4ff', '#dff8ff', '#ffffff'], 5);
   const ink = '#0d2846';
-  const make = (r: number): NtBuf => {
-    const b = makeBuf(36, 26, 18, 23);
-    const cx = 18;
-    const w = r === 1 ? 7 : 10;
-    // vành miện bạc-lam
-    seg(b, cx - w, 20, cx + w, 20, pal[1], 2.5);
-    seg(b, cx - w + 1, 19, cx + w - 1, 19, pal[3], 1.2);
-    // 5 mũi tinh thể băng tỏa lên
-    const spikes: [number, number, number, number][] =
-      r === 1
-        ? [
-            [cx - 4, 19, -1.85, 11],
-            [cx, 18, -Math.PI / 2, 15],
-            [cx + 4, 19, -1.28, 12],
-          ]
-        : [
-            [cx - 8, 19, -2.05, 10],
-            [cx - 4, 19, -1.78, 13],
-            [cx, 18, -Math.PI / 2, 16],
-            [cx + 4, 19, -1.36, 13],
-            [cx + 8, 19, -1.09, 10],
-          ];
-    for (const [x, y, ang, len] of spikes) {
-      drawCrystal(b, x, y, ang, len, 2.3, pal);
-    }
-    outline(b, ink);
-    return b;
-  };
-  return {
-    ...pair('d_bang_0', make(0), '#78e8ff', 2, 0.85),
-    ...pair('d_bang_1', make(1), '#78e8ff', 2, 0.85),
-    ...pair('d_bang_2', make(2), '#78e8ff', 2, 0.82),
-  };
+  const b = makeBuf(32, 24, 16, 21);
+  const cx = 16;
+  const w = r === 1 ? 5 : 6.5;
+  seg(b, cx - w, 21, cx + w, 21, pal[1], 2.2);
+  seg(b, cx - w + 1, 20, cx + w - 1, 20, pal[3], 1.1);
+  const spikes: [number, number, number, number][] =
+    r === 1
+      ? [
+          [cx - 3, 20, -1.85, 8.5],
+          [cx, 19.5, -Math.PI / 2, 11.5],
+          [cx + 3, 20, -1.28, 9],
+        ]
+      : [
+          [cx - 6, 20, -2.02, 7.5],
+          [cx - 3, 20, -1.75, 10],
+          [cx, 19.5, -Math.PI / 2, 12.5],
+          [cx + 3, 20, -1.39, 10],
+          [cx + 6, 20, -1.12, 7.5],
+        ];
+  for (const [x, y, ang, len] of spikes) {
+    drawCrystal(b, x, y, ang, len, 1.9, pal);
+  }
+  outline(b, ink);
+  return pair(`d_bang_${r}`, b, '#78e8ff', 2, r === 2 ? 0.64 : 0.68);
 }
 
-// ===== 11 VẾT CHÂN (5 mới + 6 cũ nâng cấp to gấp rưỡi, có lớp sáng) =====
+// ===== 11 VẾT CHÂN (Mục 3 & 11: Kim Liên dẹt nhìn chéo đủ cánh, Hỏa Ấn dấu lửa bẹp trên đất, Đốm Lửa 4 khung lửa thật) =====
+
+function drawSmallPetal(
+  buf: NtBuf,
+  x0: number,
+  y0: number,
+  cx: number,
+  cy: number,
+  x1: number,
+  y1: number,
+  w: number,
+  pal: readonly number[],
+): void {
+  const steps = 16;
+  const n = pal.length - 1;
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const inv = 1 - u;
+    const px = inv * inv * x0 + 2 * inv * u * cx + u * u * x1;
+    const py = inv * inv * y0 + 2 * inv * u * cy + u * u * y1;
+    const tx = 2 * inv * (cx - x0) + 2 * u * (x1 - cx);
+    const ty = 2 * inv * (cy - y0) + 2 * u * (y1 - cy);
+    const tl = Math.hypot(tx, ty) || 1;
+    const nx = -ty / tl;
+    const ny = tx / tl;
+    const hw = Math.max(0.5, w * Math.sin(Math.min(1, u * 0.94 + 0.06) * Math.PI));
+    const span = Math.ceil(hw);
+    for (let s = -span; s <= span; s++) {
+      const f = span > 0 ? Math.abs(s) / span : 0;
+      const shade = Math.max(0, Math.min(1, u * 0.5 + (1 - f) * 0.45));
+      pset(buf, px + nx * s, py + ny * s, pal[Math.min(n, Math.floor(shade * (n + 0.85)))]);
+    }
+  }
+}
 
 function veBuoc(key: string): Record<string, NtBuf> | null {
   if (key.startsWith('b_kim_lien')) {
-    const pal = makeRamp(['#784210', '#d49028', '#ffd862', '#fff6c4', '#ffffff'], 5);
-    const b = makeBuf(42, 26, 21, 13);
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4;
-      const dx = Math.cos(a);
-      const dy = Math.sin(a) * 0.56;
-      const nx = -Math.sin(a);
-      const ny = Math.cos(a) * 0.56;
-      fillPoly(
-        b,
-        [
-          [21 + dx * 4 + nx * 2.5, 13 + dy * 4 + ny * 2.5],
-          [21 + dx * 12 + nx * 4.2, 13 + dy * 12 + ny * 4.2],
-          [21 + dx * 18, 13 + dy * 18],
-          [21 + dx * 12 - nx * 4.2, 13 + dy * 12 - ny * 4.2],
-          [21 + dx * 4 - nx * 2.5, 13 + dy * 4 - ny * 2.5],
-        ],
-        i % 2 ? pal[2] : pal[3],
-      );
-      seg(b, 21 + dx * 5, 13 + dy * 5, 21 + dx * 16, 13 + dy * 16, pal[4], 1);
-    }
-    disc(b, 21, 13, 3.2, pal[4]);
+    // Mục 11: đóa sen vàng dẹt nhìn chéo, đủ cánh sau-ngang-trước tách rạch ròi từng cánh và nhụy sáng
+    const palBack = makeRamp(['#6e3a0c', '#bc781e', '#efb844', '#ffe896'], 4);
+    const palFront = makeRamp(['#7e4410', '#d48c26', '#ffd25c', '#fff6c4'], 4);
+    const b = makeBuf(46, 26, 23, 14);
+    const sep = hexCol('#623008');
+    // hàng cánh sau hơi dựng lên nhẹ
+    drawSmallPetal(b, 17, 13, 11, 8, 7, 6, 3.6, palBack);
+    drawSmallPetal(b, 29, 13, 35, 8, 39, 6, 3.6, palBack);
+    drawSmallPetal(b, 20, 12, 17, 7, 16, 4, 3.4, palBack);
+    drawSmallPetal(b, 26, 12, 29, 7, 30, 4, 3.4, palBack);
+    drawSmallPetal(b, 23, 12, 23, 6, 23, 3, 3.6, palFront);
+    // viền mảnh phân cách cánh sau-trước
+    seg(b, 12, 13, 34, 13, sep, 1);
+    // hai cánh ngang xòe rộng hai bên
+    drawSmallPetal(b, 16, 14, 9, 14, 3, 15, 3.8, palFront);
+    drawSmallPetal(b, 30, 14, 37, 14, 43, 15, 3.8, palFront);
+    // nhụy sen sáng giữa hoa
+    disc(b, 23, 14, 3.2, hexCol('#fff4b4'));
+    pset(b, 22, 13, hexCol('#ffffff'));
+    pset(b, 24, 13, hexCol('#ffffff'));
+    // hàng cánh trước xòe mềm về phía trước (kèm viền chia cánh)
+    drawSmallPetal(b, 18, 15, 13, 19, 9, 22, 3.8, palFront);
+    drawSmallPetal(b, 28, 15, 33, 19, 37, 22, 3.8, palFront);
+    seg(b, 19, 16, 17, 22, sep, 1);
+    seg(b, 27, 16, 29, 22, sep, 1);
+    drawSmallPetal(b, 23, 16, 23, 21, 23, 24, 4.0, palFront);
     outline(b, '#3e2006');
-    return pair('b_kim_lien', b, '#ffd454', 2, 0.88);
+    return pair('b_kim_lien', b, '#ffd454', 2, 0.54);
+  }
+  if (key.startsWith('b_hoa_an')) {
+    // Mục 11: dấu lửa cháy bẹp trên đất (các lưỡi lửa bất đối xứng + tàn than xung quanh)
+    const pal = makeRamp(['#48080c', '#a81e18', '#f05420', '#ffb83c', '#fff4b0'], 5);
+    const b = makeBuf(48, 26, 24, 13);
+    // lõi than cháy bẹp ở giữa
+    for (let y = -4; y <= 4; y++) {
+      for (let x = -9; x <= 9; x++) {
+        const d = Math.hypot(x / 9, y / 4);
+        if (d < 1) {
+          pset(b, 24 + x, 13 + y, pal[Math.min(4, Math.floor((1 - d) * 4.2))]);
+        }
+      }
+    }
+    // 7 lưỡi lửa bò lan bẹp không đều trên mặt đất (tỉ lệ 0,5)
+    const rays: [number, number, number, number][] = [
+      [0.08, 19, 2.3, 0.22],
+      [0.95, 14, 1.9, -0.2],
+      [1.82, 16, 2.0, 0.25],
+      [2.85, 20, 2.4, -0.18],
+      [3.75, 15, 1.9, 0.24],
+      [4.65, 17, 2.1, -0.22],
+      [5.45, 13, 1.7, 0.18],
+    ];
+    for (const [ang, len, wid, bend] of rays) {
+      const mx = 24 + Math.cos(ang + bend) * (len * 0.56);
+      const my = 13 + Math.sin(ang + bend) * (len * 0.56) * 0.5;
+      const ex = 24 + Math.cos(ang) * len;
+      const ey = 13 + Math.sin(ang) * len * 0.5;
+      drawRibbon(b, 24, 13, mx, my, ex, ey, (u) => wid * (1 - u * 0.85), pal, 0.25);
+    }
+    // đốm tàn lửa tách rời xung quanh
+    for (const [tx, ty] of [
+      [8, 9],
+      [39, 8],
+      [12, 20],
+      [36, 19],
+      [25, 4],
+    ]) {
+      pset(b, tx, ty, pal[3]);
+      pset(b, tx + 1, ty, pal[2]);
+    }
+    disc(b, 24, 13, 2.3, pal[4]);
+    outline(b, '#2a0508');
+    return pair('b_hoa_an', b, '#ff5c1c', 2, 0.68);
+  }
+  if (key.startsWith('b_dom_lua')) {
+    // Mục 3: Đốm Lửa dựng lười từng khung trong 4 khung ngọn lửa thật uốn chữ S
+    const pal = makeRamp(['#6c0e12', '#cc281c', '#ff7622', '#ffd852', '#fff9d6'], 5);
+    const m = key.match(/^b_dom_lua_(\d)/);
+    const f = m ? parseInt(m[1], 10) : 0;
+    const b = makeBuf(22, 28, 11, 23);
+    drawFlame(b, 11, 23, 17, 4.6, (f * Math.PI) / 2, pal, '#320608');
+    return pair(`b_dom_lua_${f}`, b, '#ff6a1c', 2, 0.72);
   }
   if (key.startsWith('b_loi_an')) {
     const b = makeBuf(42, 26, 21, 13);
@@ -289,7 +367,7 @@ function veBuoc(key: string): Record<string, NtBuf> | null {
       seg(b, 21, 13, mx, my, core, 1);
     }
     disc(b, 21, 13, 2.5, core);
-    return pair('b_loi_an', b, '#a874ff', 2, 0.9);
+    return pair('b_loi_an', b, '#a874ff', 2, 0.78);
   }
   if (key.startsWith('b_bang_hoa')) {
     const pal = makeRamp(['#1c588c', '#58baf0', '#b8f0ff', '#ffffff'], 4);
@@ -307,30 +385,7 @@ function veBuoc(key: string): Record<string, NtBuf> | null {
     }
     disc(b, 21, 13, 2.6, pal[3]);
     outline(b, '#103254');
-    return pair('b_bang_hoa', b, '#7ce8ff', 2, 0.86);
-  }
-  if (key.startsWith('b_hoa_an')) {
-    const pal = makeRamp(['#5c0c10', '#c8261c', '#ff6e24', '#ffd858', '#fff8ce'], 5);
-    const b = makeBuf(40, 26, 20, 14);
-    drawRing(b, 20, 15, 13, 2.2, pal[2], 0.55);
-    drawRing(b, 20, 15, 9, 1.5, pal[3], 0.55);
-    for (let i = 0; i < 5; i++) {
-      const x = 11 + i * 4.5;
-      drawRibbon(
-        b,
-        x,
-        16 + (i % 2) * 2,
-        x + (i - 2),
-        9,
-        x + (i - 2) * 0.5,
-        4 + (i % 2) * 3,
-        (u) => 2.5 * (1 - u * 0.75),
-        pal,
-        0.65,
-      );
-    }
-    outline(b, '#2e0608');
-    return pair('b_hoa_an', b, '#ff5e1e', 2, 0.9);
+    return pair('b_bang_hoa', b, '#7ce8ff', 2, 0.75);
   }
   if (key.startsWith('b_tinh_tran')) {
     const b = makeBuf(42, 24, 21, 12);
@@ -347,7 +402,7 @@ function veBuoc(key: string): Record<string, NtBuf> | null {
     for (let i = 0; i < 12; i++) {
       pset(b, 7 + i * 2.5, 12 + Math.sin(i * 2.1) * 5, pal[(i % 3) + 1]);
     }
-    return pair('b_tinh_tran', b, '#8aa8ff', 2, 0.9);
+    return pair('b_tinh_tran', b, '#8aa8ff', 2, 0.78);
   }
   if (key.startsWith('b_canh_dao')) {
     const pal = makeRamp(['#8f2854', '#da6496', '#ffa8cc', '#ffe8f2'], 4);
@@ -365,7 +420,7 @@ function veBuoc(key: string): Record<string, NtBuf> | null {
     );
     seg(b, 8, 9, 16, 7, pal[3], 1.5);
     outline(b, '#4c122a');
-    return pair('b_canh_dao', b, '#ff8ec0', 2, 0.76);
+    return pair('b_canh_dao', b, '#ff8ec0', 2, 0.66);
   }
   if (key.startsWith('b_vet_tuyet')) {
     const pal = makeRamp(['#4c8ab8', '#98dcff', '#e4f8ff', '#ffffff'], 4);
@@ -376,7 +431,7 @@ function veBuoc(key: string): Record<string, NtBuf> | null {
     }
     disc(b, 17, 11, 4, pal[3]);
     outline(b, '#224a6e');
-    return pair('b_vet_tuyet', b, '#92e4ff', 2, 0.78);
+    return pair('b_vet_tuyet', b, '#92e4ff', 2, 0.68);
   }
   if (key.startsWith('b_muc_loang')) {
     const pal = makeRamp(['#0e0c18', '#222036', '#46446a', '#98a0c8'], 4);
@@ -391,7 +446,7 @@ function veBuoc(key: string): Record<string, NtBuf> | null {
     }
     disc(b, 6, 8, 1.8, pal[1]);
     disc(b, 30, 14, 1.5, pal[1]);
-    return pair('b_muc_loang', b, '#7c88bc', 2, 0.65);
+    return pair('b_muc_loang', b, '#7c88bc', 2, 0.58);
   }
   if (key.startsWith('b_la_truc')) {
     const pal = makeRamp(['#1a5428', '#3c9644', '#86dc6c', '#dcffb4'], 4);
@@ -399,14 +454,7 @@ function veBuoc(key: string): Record<string, NtBuf> | null {
     drawRibbon(b, 3, 10, 12, 5, 21, 7, (u) => 3.4 * Math.sin(u * Math.PI), pal, 0.5);
     seg(b, 5, 9, 19, 7, pal[3], 1);
     outline(b, '#103018');
-    return pair('b_la_truc', b, '#78e068', 2, 0.72);
-  }
-  if (key.startsWith('b_dom_lua')) {
-    const pal = makeRamp(['#8a1a14', '#ea4c1c', '#ffaa34', '#fff6b8'], 4);
-    const b = makeBuf(22, 24, 11, 18);
-    drawRibbon(b, 11, 20, 9, 12, 12, 4, (u) => 4.2 * Math.sin((1 - u * 0.8) * Math.PI * 0.8), pal, 0.7);
-    outline(b, '#3e0a08');
-    return pair('b_dom_lua', b, '#ff6e20', 2, 0.9);
+    return pair('b_la_truc', b, '#78e068', 2, 0.64);
   }
   if (key.startsWith('b_vet_sen')) {
     const pal = makeRamp(['#3c1c6e', '#7c48c4', '#c292ff', '#f4e6ff'], 4);
@@ -431,7 +479,7 @@ function veBuoc(key: string): Record<string, NtBuf> | null {
     }
     disc(b, 19, 12, 2.8, pal[3]);
     outline(b, '#220c44');
-    return pair('b_vet_sen', b, '#b882ff', 2, 0.86);
+    return pair('b_vet_sen', b, '#b882ff', 2, 0.72);
   }
   return null;
 }
@@ -522,10 +570,9 @@ function veDom(key: string): NtBuf | null {
     return b;
   }
   if (key === 'p_cot') {
-    // Cột sáng nhạt bốc lên cho trọn bộ (trắng để nhuộm bằng mau)
     const b = makeBuf(36, 92, 18, 86);
     for (let y = 0; y < 92; y++) {
-      const v = 1 - y / 91; // 0 ở đáy, 1 ở đỉnh
+      const v = 1 - y / 91;
       const fadeY = Math.sin(Math.min(1, v * 1.15) * Math.PI) * (1 - v * 0.45);
       for (let x = 0; x < 36; x++) {
         const dx = Math.abs(x - 18) / 17;
@@ -542,7 +589,6 @@ function veDom(key: string): NtBuf | null {
     return b;
   }
   if (key === 'p_loe') {
-    // Quầng lóe 1 lần lúc vừa mặc đủ bộ
     const b = makeBuf(64, 64, 32, 32);
     for (let y = 0; y < 64; y++) {
       for (let x = 0; x < 64; x++) {
@@ -561,19 +607,19 @@ function veDom(key: string): NtBuf | null {
 
 registerNtDrawer((key) => {
   if (key.startsWith('d_long_')) {
-    return veLongQuan();
+    return veLongQuan(key);
   }
   if (key.startsWith('d_phuong_')) {
-    return vePhuongTram();
+    return vePhuongTram(key);
   }
   if (key.startsWith('d_ho_')) {
-    return veHoNhi();
+    return veHoNhi(key);
   }
   if (key.startsWith('d_ma_')) {
-    return veMaGiac();
+    return veMaGiac(key);
   }
   if (key.startsWith('d_bang_')) {
-    return veBangQuan();
+    return veBangQuan(key);
   }
   if (key.startsWith('b_')) {
     return veBuoc(key);

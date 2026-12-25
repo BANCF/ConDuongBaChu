@@ -249,7 +249,7 @@ function addLung(push: (c: NtLenh) => void, id: string, T: number, dang: NtDang,
     lung_hao_quang: ['c_hao_a', 'c_hao_b', 0.42, 0.92, 'p_nang', 3, '#ffd868'],
     lung_mong_diep: ['c_mdiep', null, 0.48, 1, 'p_sao', 4, '#b8a4ff'],
     lung_bang_tinh: ['c_bang_a', 'c_bang_b', 0.42, 1, 'p_tuyet', 3, '#8ce8ff'],
-    lung_canh_hac: ['c_hac_a', 'c_hac_b', 0.36, 1, 'p_long', 3, '#c8eeff'],
+    lung_canh_hac: ['c_hac_a', 'c_hac_b', 0.18, 1, 'p_long', 3, '#c8eeff'],
     lung_canh_diep: ['c_bdiep', null, 0.4, 0.94, 'p_tuyet', 3, '#7ce4ff'],
   };
   if (id === 'lung_loi_dinh') {
@@ -271,29 +271,33 @@ function addLung(push: (c: NtLenh) => void, id: string, T: number, dang: NtDang,
   if (id === 'lung_cuu_vi') {
     const behind = dang.r !== 2;
     const side = dang.r === 1;
-    const baseZ = Math.max(10, shZ - 14);
+    const isBackView = dang.r === 2;
+    // Mọc từ phần thắt lưng / hông thấp để khi nhìn sau không che mất đầu và vai nhân vật
+    const baseZ = isBackView ? 9 : Math.max(9, shZ - 14);
     const runTilt = dang.trang === 'chay' ? -0.22 * flip : 0;
     const spread = dang.trang === 'danh' || dang.trang === 'luot' ? 1.12 : 1;
-    // vẽ 4 đuôi tầng sau (hồng đậm hơn) trước, rồi 5 đuôi tầng trước (trắng sáng) để tách rõ từng đuôi cáo
-    const order = [1, 3, 5, 7, 0, 2, 4, 6, 8];
+    // Đuôi giữa (i = 4) ở sau cùng (vẽ đầu tiên), hai bên xòe ra như quạt cao hơn đầu, uốn lệch nhịp
+    const order = [4, 3, 5, 2, 6, 1, 7, 0, 8];
     for (const i of order) {
       const rank = i - 4;
-      const isBack = i % 2 === 1;
-      const ang0 = (side ? -0.42 * flip + rank * 0.18 : rank * 0.34 * spread) + runTilt;
-      const sway = Math.sin(T * 2.5 + i * 0.78) * (dang.trang === 'chay' ? 0.18 : 0.1);
-      const lenSc = (isBack ? 1.15 : 1.04) - Math.abs(rank) * 0.032;
+      const isBack = i === 4 || Math.abs(rank) === 2;
+      const ang0 = (side ? -0.45 * flip + rank * 0.16 : rank * (isBackView ? 0.34 : 0.27) * spread) + runTilt;
+      const sway = Math.sin(T * 2.4 + i * 0.76) * (dang.trang === 'chay' ? 0.16 : 0.09);
+      const lenSc =
+        (isBackView ? 0.88 - Math.abs(rank) * 0.02 : i === 4 ? 1.06 : 1.0 - Math.abs(rank) * 0.03) *
+        (dang.trang === 'danh' ? 1.05 : 1);
       const hinh = isBack ? 'c_cuuvi_1' : 'c_cuuvi_0';
-      const x = shX + (side ? -flip * 5 : rank * 2.2);
-      const z = baseZ + (isBack ? 3 : 0);
+      const x = shX + (side ? -flip * 5 : rank * (isBackView ? 2.4 : 1.8));
+      const z = baseZ + (4 - Math.abs(rank)) * 1.1;
       push({
         hinh,
         x,
         y: -2,
         z,
-        sx: 0.96,
+        sx: 0.9,
         sy: lenSc,
         xoay: ang0 + sway,
-        mo: side && isBack ? 0.82 : 0.98,
+        mo: side && isBack ? 0.85 : 0.98,
         sang: false,
         sau: behind,
         fx: rank < 0,
@@ -304,10 +308,10 @@ function addLung(push: (c: NtLenh) => void, id: string, T: number, dang: NtDang,
           x,
           y: -2,
           z,
-          sx: 1,
+          sx: 0.92,
           sy: lenSc,
           xoay: ang0 + sway,
-          mo: 0.38,
+          mo: 0.1,
           sang: true,
           sau: behind,
           fx: rank < 0,
@@ -511,11 +515,12 @@ function addDau(
   flip: number,
 ): void {
   const fx = dang.r === 1 && flip < 0;
-  const z = headZ - 1;
+  // Mục 9: headZ là đỉnh búi tóc; hạ xuống 8-9px để vành mão ôm tóc ngang trên trán, che bớt búi tóc
+  const z = headZ - 9;
   const NEW_HEAD: Record<string, [string, number, number]> = {
-    dau_long_quan: ['d_long_', 1, 0.36 + 0.14 * Math.sin(T * 3.2)],
-    dau_ma_giac: ['d_ma_', 1, 0.42 + 0.16 * Math.sin(T * 3.6)],
-    dau_bang_quan: ['d_bang_', 1, 0.42 + 0.14 * Math.sin(T * 3)],
+    dau_long_quan: ['d_long_', -2, 0.28 + 0.1 * Math.sin(T * 3.2)],
+    dau_ma_giac: ['d_ma_', 0, 0.36 + 0.14 * Math.sin(T * 3.6)],
+    dau_bang_quan: ['d_bang_', 0, 0.36 + 0.12 * Math.sin(T * 3)],
   };
   const nh = NEW_HEAD[id];
   if (nh) {
@@ -526,20 +531,20 @@ function addDau(
   }
   if (id === 'dau_phuong_tram') {
     const k = `d_phuong_${dang.r}`;
-    const sway = Math.sin(T * 2.4) * 0.05;
-    push({ hinh: k, x: headX, y: 1, z: z + 1, sx: 1, sy: 1, xoay: sway, mo: 1, sang: false, sau: false, fx });
-    push({ hinh: k + '_g', x: headX, y: 1, z: z + 1, sx: 1, sy: 1, xoay: sway, mo: 0.62, sang: true, sau: false, fx });
+    const sway = Math.sin(T * 2.4) * 0.04;
+    push({ hinh: k, x: headX, y: 1, z: headZ - 6, sx: 1, sy: 1, xoay: sway, mo: 1, sang: false, sau: false, fx });
+    push({ hinh: k + '_g', x: headX, y: 1, z: headZ - 6, sx: 1, sy: 1, xoay: sway, mo: 0.42, sang: true, sau: false, fx });
     if (!dang.gon) {
       const u = (T * 0.9) % 1;
       push({
         hinh: 'p_lua',
         x: headX + (dang.r === 1 ? -flip * 10 : 12),
         y: 1,
-        z: z - 6 + u * 16,
-        sx: 0.65,
-        sy: 0.65,
+        z: headZ - 10 + u * 16,
+        sx: 0.62,
+        sy: 0.62,
         xoay: 0,
-        mo: Math.sin(u * Math.PI) * 0.8,
+        mo: Math.sin(u * Math.PI) * 0.78,
         sang: true,
         sau: false,
       });
@@ -549,8 +554,8 @@ function addDau(
   if (id === 'dau_ho_nhi') {
     const twitch = T % 3.2 > 2.9 && dang.r !== 2 ? 'w' : '';
     const k = `d_ho_${dang.r}${twitch}`;
-    push({ hinh: k, x: headX, y: 1, z: z + 1, sx: 1, sy: 1, xoay: 0, mo: 1, sang: false, sau: false, fx });
-    push({ hinh: k + '_g', x: headX, y: 1, z: z + 1, sx: 1, sy: 1, xoay: 0, mo: 0.35, sang: true, sau: false, fx });
+    push({ hinh: k, x: headX, y: 1, z: headZ - 7, sx: 1, sy: 1, xoay: 0, mo: 1, sang: false, sau: false, fx });
+    push({ hinh: k + '_g', x: headX, y: 1, z: headZ - 7, sx: 1, sy: 1, xoay: 0, mo: 0.25, sang: true, sau: false, fx });
     return;
   }
   // Bốn món đầu cũ: thêm ánh lấp lánh nhẹ
@@ -655,17 +660,18 @@ export const BUOC_HINH: Record<string, string> = {
   buoc_vet_tuyet: 'b_vet_tuyet',
   buoc_muc_loang: 'b_muc_loang',
   buoc_la_truc: 'b_la_truc',
-  buoc_dom_lua: 'b_dom_lua',
+  buoc_dom_lua: 'b_dom_lua_0',
   buoc_vet_sen: 'b_vet_sen',
 };
 
 function addBuocMau(push: (c: NtLenh) => void, id: string, T: number, dang: NtDang, flip: number): void {
-  const h = BUOC_HINH[id];
-  if (!h) {
+  const baseH = BUOC_HINH[id];
+  if (!baseH) {
     return;
   }
   const n = dang.gon ? 2 : 3;
   for (let i = 0; i < n; i++) {
+    const h = id === 'buoc_dom_lua' ? `b_dom_lua_${Math.floor(T * 10 + i) % 4}` : baseH;
     const u = dang.trang === 'chay' ? (T * 1.15 + i / n) % 1 : i / n;
     const dist = 10 + u * 36;
     const dx = dang.r === 1 ? -flip * dist : (i - 1) * 16;
@@ -673,6 +679,6 @@ function addBuocMau(push: (c: NtLenh) => void, id: string, T: number, dang: NtDa
     const mo = Math.max(0.18, (1 - u * 0.78) * 0.54);
     const sc = 0.85 + Math.min(1, u * 3) * 0.2;
     push({ hinh: h, x: dx, y: dy, z: 0, sx: sc, sy: sc, xoay: 0, mo, sang: false, sau: 'dat' });
-    push({ hinh: h + '_g', x: dx, y: dy, z: 0, sx: sc, sy: sc, xoay: 0, mo: mo * 0.9, sang: true, sau: 'dat' });
+    push({ hinh: h + '_g', x: dx, y: dy, z: 0, sx: sc, sy: sc, xoay: 0, mo: mo * 0.8, sang: true, sau: 'dat' });
   }
 }

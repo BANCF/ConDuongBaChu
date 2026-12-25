@@ -1,4 +1,5 @@
 // Vẽ sân khấu và thẻ xem trước trong tủ ngoại trang bằng Canvas 2D dùng chung lopNt và ntSprite với game (T63, docs/69).
+import { ATLAS, IMAGES } from '../assets';
 import { reducedMotion } from '../core/env';
 import { TAU } from '../core/math';
 import { heroOutfit, type NtWorn } from '../core/ngoai-hinh';
@@ -99,26 +100,45 @@ function getNightBg(): HTMLCanvasElement {
 
 /** Đệm tạm dùng để nhuộm màu sprite khi lệnh vẽ có trường mau */
 let tintCv: HTMLCanvasElement | null = null;
-function tinted(src: HTMLCanvasElement, hex: string): HTMLCanvasElement {
+function tintedRect(src: HTMLCanvasElement, sx: number, sy: number, w: number, h: number, hex: string): HTMLCanvasElement {
   if (!tintCv) {
     tintCv = document.createElement('canvas');
   }
-  if (tintCv.width < src.width || tintCv.height < src.height) {
-    tintCv.width = Math.max(tintCv.width, src.width);
-    tintCv.height = Math.max(tintCv.height, src.height);
+  if (tintCv.width < w || tintCv.height < h) {
+    tintCv.width = Math.max(tintCv.width, w);
+    tintCv.height = Math.max(tintCv.height, h);
   }
   const g = tintCv.getContext('2d')!;
   g.globalCompositeOperation = 'source-over';
-  g.clearRect(0, 0, src.width, src.height);
-  g.drawImage(src, 0, 0);
+  g.clearRect(0, 0, w, h);
+  g.drawImage(src, sx, sy, w, h, 0, 0, w, h);
   g.globalCompositeOperation = 'source-atop';
   g.fillStyle = hex;
-  g.fillRect(0, 0, src.width, src.height);
+  g.fillRect(0, 0, w, h);
   g.globalCompositeOperation = 'source-over';
   return tintCv;
 }
 
 function drawCmd(g: CanvasRenderingContext2D, c: NtLenh, footX: number, footY: number): void {
+  // Hỗ trợ hình thuộc atlas (ví dụ ro/kim/dau0 cho Song Long) giống cách giao diện cắt biểu tượng
+  if (c.hinh.includes('/')) {
+    const a = ATLAS[c.hinh];
+    if (!a || !IMAGES.atlas) {
+      return;
+    }
+    const [ax, ay, aw, ah, pivX, pivY] = a;
+    g.save();
+    g.globalAlpha = Math.max(0, Math.min(1, c.mo));
+    g.globalCompositeOperation = c.sang ? 'lighter' : 'source-over';
+    g.translate(Math.round(footX + c.x), Math.round(footY + c.y - c.z));
+    if (c.xoay) {
+      g.rotate(c.xoay);
+    }
+    g.scale((c.fx ? -1 : 1) * c.sx, c.sy);
+    g.drawImage(IMAGES.atlas, ax, ay, aw, ah, -pivX, -pivY, aw, ah);
+    g.restore();
+    return;
+  }
   const sp = ntSprite(c.hinh);
   if (!sp) {
     return;
@@ -132,10 +152,10 @@ function drawCmd(g: CanvasRenderingContext2D, c: NtLenh, footX: number, footY: n
   }
   g.scale((c.fx ? -1 : 1) * c.sx, c.sy);
   if (c.mau) {
-    const t = tinted(sp.canvas, c.mau);
+    const t = tintedRect(sp.canvas, sp.sx, sp.sy, sp.w, sp.h, c.mau);
     g.drawImage(t, 0, 0, sp.w, sp.h, -sp.px, -sp.py, sp.w, sp.h);
   } else {
-    g.drawImage(sp.canvas, -sp.px, -sp.py);
+    g.drawImage(sp.canvas, sp.sx, sp.sy, sp.w, sp.h, -sp.px, -sp.py, sp.w, sp.h);
   }
   g.restore();
 }
@@ -239,7 +259,7 @@ function paintScene(
   if (fr && aoFx) {
     const u = 0.5 + 0.5 * Math.sin((T * TAU) / 1.6);
     const col = mixHex(aoFx.vien[0], aoFx.vien[1], u);
-    const rimT = tinted(fr.rim, col);
+    const rimT = tintedRect(fr.rim, 0, 0, fr.rim.width, fr.rim.height, col);
     g.save();
     g.globalCompositeOperation = 'lighter';
     g.globalAlpha = 0.58 + 0.24 * u;

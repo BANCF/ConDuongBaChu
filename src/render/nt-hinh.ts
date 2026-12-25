@@ -1,5 +1,8 @@
-// Hệ dựng hình pixel art ngoại trang bằng mã lúc cần (T63, docs/69): vẽ ra canvas đúng cỡ điểm ảnh nhân vật, dùng chung cho game (Phaser) và tủ đồ (Canvas 2D).
+// Hệ dựng hình pixel art ngoại trang bằng mã lúc cần (T63, docs/69): vẽ ra canvas đúng cỡ điểm ảnh nhân vật, hỗ trợ xoay-trước-ép-dẹt cho trận pháp, dùng chung cho game (Phaser) và tủ đồ (Canvas 2D).
+import { rotSquash } from './nt-ve-net';
 import { scene } from './view';
+
+export { drawCrystal, drawFeather, drawRibbon, drawStar4, drawSword, makeGlow, outline, rotSquash } from './nt-ve-net';
 
 /** Đệm điểm ảnh 32-bit RGBA (little-endian: R | G<<8 | B<<16 | A<<24) cùng điểm neo (px, py) */
 export interface NtBuf {
@@ -13,8 +16,11 @@ export interface NtBuf {
 /** Hình đã dựng thành canvas và đăng ký khung cho Phaser */
 export interface NtSprite {
   key: string;
+  texKey: string;
   frame: string;
   canvas: HTMLCanvasElement;
+  sx: number;
+  sy: number;
   w: number;
   h: number;
   px: number;
@@ -103,28 +109,6 @@ export function pset(buf: NtBuf, x: number, y: number, c: number): void {
   }
   const f = sa / oa;
   buf.d[idx] = rgba(Math.round(dr + (sr - dr) * f), Math.round(dg + (sg - dg) * f), Math.round(db + (sb - db) * f), oa);
-}
-
-/** Cộng sáng 1 điểm ảnh vào đệm (dùng cho ánh sáng lấp lánh bên trong hình) */
-export function padd(buf: NtBuf, x: number, y: number, r: number, g: number, b: number, a: number): void {
-  const ix = Math.round(x);
-  const iy = Math.round(y);
-  if (ix < 0 || ix >= buf.w || iy < 0 || iy >= buf.h || a <= 0) {
-    return;
-  }
-  const idx = iy * buf.w + ix;
-  const dst = buf.d[idx];
-  const da = (dst >>> 24) & 255;
-  const dr = dst & 255;
-  const dg = (dst >> 8) & 255;
-  const db = (dst >> 16) & 255;
-  const k = a / 255;
-  buf.d[idx] = rgba(
-    Math.min(255, Math.round(dr + r * k)),
-    Math.min(255, Math.round(dg + g * k)),
-    Math.min(255, Math.round(db + b * k)),
-    Math.min(255, Math.max(da, Math.round(a))),
-  );
 }
 
 /** Vẽ hình tròn đặc */
@@ -235,297 +219,164 @@ export function fillPoly(buf: NtBuf, pts: readonly [number, number][], c: number
   }
 }
 
-/** Một chiếc lông vũ cong (Bézier bậc 2): có bóng khối, khía rìa, chuyển sắc từ gốc tối tới đầu sáng, và sống lông sáng ở giữa */
-export function drawFeather(
-  buf: NtBuf,
-  x0: number,
-  y0: number,
-  cx: number,
-  cy: number,
-  x1: number,
-  y1: number,
-  maxW: number,
-  pal: readonly number[],
-  quillCol: number,
-  notchSeed = 0,
-): void {
-  const len = Math.hypot(cx - x0, cy - y0) + Math.hypot(x1 - cx, y1 - cy);
-  const steps = Math.max(16, Math.ceil(len * 1.8));
-  const n = pal.length - 1;
-  for (let i = 0; i <= steps; i++) {
-    const u = i / steps;
-    const inv = 1 - u;
-    const px = inv * inv * x0 + 2 * inv * u * cx + u * u * x1;
-    const py = inv * inv * y0 + 2 * inv * u * cy + u * u * y1;
-    // tiếp tuyến
-    const tx = 2 * inv * (cx - x0) + 2 * u * (x1 - cx);
-    const ty = 2 * inv * (cy - y0) + 2 * u * (y1 - cy);
-    const tl = Math.hypot(tx, ty) || 1;
-    const nx = -ty / tl;
-    const ny = tx / tl;
-    // thân lông phình ở đoạn 0.28..0.68 rồi vút nhọn ở đầu
-    const profile = Math.pow(Math.sin(Math.min(1, u * 0.96 + 0.04) * Math.PI), 0.65) * (1 - u * 0.22);
-    const hw = Math.max(0.8, maxW * profile);
-    // khía nhỏ dọc rìa lông cho giống lông thật
-    const notch = Math.sin(u * 26 + notchSeed) > 0.72 && u > 0.2 && u < 0.88 ? 0.68 : 1;
-    const span = Math.ceil(hw * notch);
-    for (let s = -span; s <= span; s++) {
-      const f = span > 0 ? s / span : 0; // -1..1 ngang mặt lông
-      const edge = 1 - Math.abs(f); // 0 ở rìa, 1 ở sống giữa
-      // ánh sáng từ trên trái
-      const lightSide = nx * f * -0.35 + ny * f * -0.45;
-      const shade = Math.max(0, Math.min(1, u * 0.56 + edge * 0.34 + lightSide * 0.25 + 0.08));
-      const idx = Math.min(n, Math.max(0, Math.floor(shade * (n + 0.95))));
-      pset(buf, px + nx * s, py + ny * s, pal[idx]);
-    }
-  }
-  // sống lông sáng sắc nét chạy dọc giữa lông tới 84% chiều dài
-  const qSteps = Math.floor(steps * 0.84);
-  for (let i = 2; i <= qSteps; i++) {
-    const u = i / steps;
-    const inv = 1 - u;
-    const px = inv * inv * x0 + 2 * inv * u * cx + u * u * x1;
-    const py = inv * inv * y0 + 2 * inv * u * cy + u * u * y1;
-    pset(buf, px, py, quillCol);
-  }
-}
-
-/** Dải cong uốn có bề rộng biến thiên (dùng cho đuôi cáo, thân rồng, sừng, tia lửa) */
-export function drawRibbon(
-  buf: NtBuf,
-  x0: number,
-  y0: number,
-  cx: number,
-  cy: number,
-  x1: number,
-  y1: number,
-  wFn: (u: number) => number,
-  pal: readonly number[],
-  brightTip = 0.45,
-): void {
-  const len = Math.hypot(cx - x0, cy - y0) + Math.hypot(x1 - cx, y1 - cy);
-  const steps = Math.max(18, Math.ceil(len * 2));
-  const n = pal.length - 1;
-  for (let i = 0; i <= steps; i++) {
-    const u = i / steps;
-    const inv = 1 - u;
-    const px = inv * inv * x0 + 2 * inv * u * cx + u * u * x1;
-    const py = inv * inv * y0 + 2 * inv * u * cy + u * u * y1;
-    const tx = 2 * inv * (cx - x0) + 2 * u * (x1 - cx);
-    const ty = 2 * inv * (cy - y0) + 2 * u * (y1 - cy);
-    const tl = Math.hypot(tx, ty) || 1;
-    const nx = -ty / tl;
-    const ny = tx / tl;
-    const hw = Math.max(0.6, wFn(u));
-    const span = Math.ceil(hw);
-    for (let s = -span; s <= span; s++) {
-      const f = span > 0 ? s / span : 0;
-      const core = Math.sqrt(Math.max(0, 1 - f * f));
-      const lit = Math.max(0, Math.min(1, u * brightTip + core * 0.48 + (-nx * f * 0.25 - ny * f * 0.35) * 0.32));
-      pset(buf, px + nx * s, py + ny * s, pal[Math.min(n, Math.floor(lit * (n + 0.95)))]);
-    }
-  }
-}
-
-/** Vẽ một thanh phi kiếm pixel art sắc nét theo góc ang, gốc ở chuôi (x0, y0) */
-export function drawSword(
-  buf: NtBuf,
-  x0: number,
-  y0: number,
-  ang: number,
-  len: number,
-  wid: number,
-  bladePal: readonly number[],
-  hiltPal: readonly number[],
-): void {
-  const dx = Math.cos(ang);
-  const dy = Math.sin(ang);
-  const nx = -dy;
-  const ny = dx;
-  const n = bladePal.length - 1;
-  // chuôi kiếm
-  seg(buf, x0 - dx * 4.5, y0 - dy * 4.5, x0, y0, hiltPal[1], 1.6);
-  disc(buf, x0 - dx * 5, y0 - dy * 5, 1.3, hiltPal[hiltPal.length - 1]);
-  // hộ thủ chữ V
-  seg(buf, x0 + nx * (wid * 1.45), y0 + ny * (wid * 1.45), x0 + dx * 1.5, y0 + dy * 1.5, hiltPal[2], 1.5);
-  seg(buf, x0 - nx * (wid * 1.45), y0 - ny * (wid * 1.45), x0 + dx * 1.5, y0 + dy * 1.5, hiltPal[1], 1.5);
-  // lưỡi kiếm 2 mặt vát sáng/tối
-  const steps = Math.max(12, Math.ceil(len * 2));
-  for (let i = 1; i <= steps; i++) {
-    const u = i / steps;
-    const taper = u > 0.78 ? (1 - u) / 0.22 : 1 - u * 0.18;
-    const hw = Math.max(0.4, wid * taper);
-    const px = x0 + dx * (u * len);
-    const py = y0 + dy * (u * len);
-    const span = Math.ceil(hw);
-    for (let s = -span; s <= span; s++) {
-      const side = s === 0 ? 1 : s < 0 ? 0.72 + u * 0.25 : 0.25 + u * 0.35;
-      const idx = Math.min(n, Math.max(0, Math.floor(side * n)));
-      pset(buf, px + nx * s, py + ny * s, bladePal[idx]);
-    }
-    // sống kiếm sáng chói
-    if (u < 0.92) {
-      pset(buf, px, py, bladePal[n]);
-    }
-  }
-}
-
-/** Vẽ một phiến pha lê/tinh thể góc cạnh có mặt vát sáng-tối rõ rệt */
-export function drawCrystal(
-  buf: NtBuf,
-  x0: number,
-  y0: number,
-  ang: number,
-  len: number,
-  wid: number,
-  pal: readonly number[],
-): void {
-  const dx = Math.cos(ang);
-  const dy = Math.sin(ang);
-  const nx = -dy;
-  const ny = dx;
-  const n = pal.length - 1;
-  const mid = 0.62;
-  const baseL: [number, number] = [x0 + nx * (wid * 0.5), y0 + ny * (wid * 0.5)];
-  const baseR: [number, number] = [x0 - nx * (wid * 0.5), y0 - ny * (wid * 0.5)];
-  const midL: [number, number] = [x0 + dx * (len * mid) + nx * wid, y0 + dy * (len * mid) + ny * wid];
-  const midR: [number, number] = [x0 + dx * (len * mid) - nx * wid, y0 + dy * (len * mid) - ny * wid];
-  const spine: [number, number] = [x0 + dx * (len * 0.55), y0 + dy * (len * 0.55)];
-  const tip: [number, number] = [x0 + dx * len, y0 + dy * len];
-  // 4 mặt vát sáng tối khác nhau tạo cảm giác pha lê đa diện
-  fillPoly(buf, [baseL, midL, spine, [x0, y0]], pal[Math.min(n, Math.floor(n * 0.78))]);
-  fillPoly(buf, [midL, tip, spine], pal[n]);
-  fillPoly(buf, [[x0, y0], spine, midR, baseR], pal[Math.max(0, Math.floor(n * 0.22))]);
-  fillPoly(buf, [spine, tip, midR], pal[Math.floor(n * 0.48)]);
-  // sống phản quang sáng nhất
-  seg(buf, x0 + dx * 2, y0 + dy * 2, tip[0], tip[1], pal[n], 1);
-  seg(buf, midL[0], midL[1], tip[0], tip[1], pal[n], 1);
-}
-
-/** Vẽ ngôi sao 4 cánh lấp lánh sắc nét */
-export function drawStar4(buf: NtBuf, cx: number, cy: number, r: number, coreCol: number, edgeCol: number): void {
-  for (let i = -r; i <= r; i++) {
-    const k = 1 - Math.abs(i) / (r + 1);
-    const c = k > 0.55 ? coreCol : edgeCol;
-    pset(buf, cx + i, cy, c);
-    pset(buf, cx, cy + i, c);
-  }
-  const d = Math.max(1, Math.floor(r * 0.38));
-  for (let i = -d; i <= d; i++) {
-    pset(buf, cx + i, cy + i, edgeCol);
-    pset(buf, cx + i, cy - i, edgeCol);
-  }
-  pset(buf, cx, cy, coreCol);
-}
-
-/** Bọc viền tối 1 điểm ảnh sắc nét quanh toàn bộ phần đục của đệm */
-export function outline(buf: NtBuf, inkHex: string, minAlpha = 140): void {
-  const { w, h, d } = buf;
-  const ink = hexCol(inkHex, 255);
-  const edges: number[] = [];
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      if (((d[i] >>> 24) & 255) >= minAlpha) {
-        continue;
-      }
-      const near =
-        (x > 0 && ((d[i - 1] >>> 24) & 255) >= minAlpha) ||
-        (x < w - 1 && ((d[i + 1] >>> 24) & 255) >= minAlpha) ||
-        (y > 0 && ((d[i - w] >>> 24) & 255) >= minAlpha) ||
-        (y < h - 1 && ((d[i + w] >>> 24) & 255) >= minAlpha);
-      if (near) {
-        edges.push(i);
-      }
-    }
-  }
-  for (const i of edges) {
-    d[i] = ink;
-  }
-}
-
-/** Tạo bản nở mờ phát sáng từ chính hình gốc, giữ màu rực chứ không trắng cháy */
-export function makeGlow(src: NtBuf, tintHex: string, rad = 3, strength = 0.78): NtBuf {
-  const { w, h, d } = src;
-  const [tr, tg, tb] = hexRgb(tintHex);
-  const r0 = new Float32Array(w * h);
-  const g0 = new Float32Array(w * h);
-  const b0 = new Float32Array(w * h);
-  const a0 = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) {
-    const c = d[i];
-    const sa = ((c >>> 24) & 255) / 255;
-    if (sa <= 0) {
-      continue;
-    }
-    const sr = c & 255;
-    const sg = (c >> 8) & 255;
-    const sb = (c >> 16) & 255;
-    // chỉ phần sáng và rìa màu mới phát quang mạnh, giữ màu gốc đậm để không cháy trắng dưới bloom
-    const lum = (0.299 * sr + 0.587 * sg + 0.114 * sb) / 255;
-    const wgt = sa * Math.max(0, (lum - 0.16) / 0.84);
-    r0[i] = (sr * 0.28 + tr * 0.72) * wgt;
-    g0[i] = (sg * 0.28 + tg * 0.72) * wgt;
-    b0[i] = (sb * 0.28 + tb * 0.72) * wgt;
-    a0[i] = wgt;
-  }
-  const blur = (inp: Float32Array): Float32Array => {
-    const tmp = new Float32Array(w * h);
-    const out = new Float32Array(w * h);
-    const span = rad * 2 + 1;
-    for (let y = 0; y < h; y++) {
-      const row = y * w;
-      let s = 0;
-      for (let x = -rad; x <= rad; x++) {
-        s += inp[row + Math.max(0, Math.min(w - 1, x))];
-      }
-      for (let x = 0; x < w; x++) {
-        tmp[row + x] = s / span;
-        s += inp[row + Math.min(w - 1, x + rad + 1)] - inp[row + Math.max(0, x - rad)];
-      }
-    }
-    for (let x = 0; x < w; x++) {
-      let s = 0;
-      for (let y = -rad; y <= rad; y++) {
-        s += tmp[Math.max(0, Math.min(h - 1, y)) * w + x];
-      }
-      for (let y = 0; y < h; y++) {
-        out[y * w + x] = s / span;
-        s += tmp[Math.min(h - 1, y + rad + 1) * w + x] - tmp[Math.max(0, y - rad) * w + x];
-      }
-    }
-    return out;
-  };
-  const br = blur(blur(r0));
-  const bg = blur(blur(g0));
-  const bb = blur(blur(b0));
-  const ba = blur(blur(a0));
-  const out = makeBuf(w, h, src.px, src.py);
-  for (let i = 0; i < w * h; i++) {
-    const a = ba[i];
-    if (a < 0.025) {
-      continue;
-    }
-    const inv = 1 / Math.max(0.06, a);
-    const al = Math.min(220, Math.round(a * 230 * strength));
-    out.d[i] = rgba(
-      Math.min(205, Math.round(br[i] * inv)),
-      Math.min(205, Math.round(bg[i] * inv)),
-      Math.min(205, Math.round(bb[i] * inv)),
-      al,
-    );
-  }
-  return out;
-}
-
-// ===== Kho dựng hình theo yêu cầu (lazy) dùng chung cho Phaser và Canvas 2D =====
+// ===== Kho dựng hình lười (sprite đơn + dải xoay-ép-dẹt cho trận pháp) =====
 
 type Drawer = (key: string) => NtBuf | Record<string, NtBuf> | null;
 const drawers: Drawer[] = [];
 const cache = new Map<string, NtSprite>();
+/** Thời gian dựng lần đầu của từng món (ms), để kiểm tra không vượt 12 ms */
+export const ntBuildMs: Record<string, number> = {};
 
 export function registerNtDrawer(fn: Drawer): void {
   drawers.push(fn);
+}
+
+interface FlatSpinEntry {
+  id: string;
+  frames: number;
+  period: number;
+  sy: number;
+  build: () => { base: NtBuf; glow?: NtBuf };
+  base?: NtBuf;
+  glow?: NtBuf;
+  cols?: number;
+  fw?: number;
+  fh?: number;
+  fpx?: number;
+  fpy?: number;
+  baseCv?: HTMLCanvasElement;
+  glowCv?: HTMLCanvasElement;
+  bakedBase?: Uint8Array;
+  bakedGlow?: Uint8Array;
+}
+
+const flatRegistry = new Map<string, FlatSpinEntry>();
+
+/** Đăng ký một tấm tròn xoay trước rồi ép dẹt (bước góc <= 3 độ, đối xứng sym lần, dựng lười từng khung vào 1 canvas chung) */
+export function registerFlatSpin(
+  id: string,
+  sym: number,
+  build: () => { base: NtBuf; glow?: NtBuf },
+  stepDeg = 3,
+  sy = 0.5,
+): void {
+  const period = (Math.PI * 2) / sym;
+  const frames = Math.max(1, Math.round(360 / sym / stepDeg));
+  flatRegistry.set(id, { id, frames, period, sy, build });
+}
+
+function ensureFlatInit(e: FlatSpinEntry): void {
+  if (e.base) {
+    return;
+  }
+  const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+  const res = e.build();
+  e.base = res.base;
+  e.glow = res.glow;
+  e.fw = res.base.w;
+  e.fh = Math.max(2, Math.ceil(res.base.h * e.sy));
+  e.fpx = res.base.px;
+  e.fpy = Math.round(res.base.py * e.sy);
+  e.cols = Math.min(e.frames, Math.max(1, Math.floor(2048 / e.fw)));
+  const rows = Math.ceil(e.frames / e.cols);
+  const makeSheet = () => {
+    const c = document.createElement('canvas');
+    c.width = e.cols! * e.fw!;
+    c.height = rows * e.fh!;
+    return c;
+  };
+  e.baseCv = makeSheet();
+  e.bakedBase = new Uint8Array(e.frames);
+  if (e.glow) {
+    e.glowCv = makeSheet();
+    e.bakedGlow = new Uint8Array(e.frames);
+  }
+  if (t0) {
+    ntBuildMs[`fs_${e.id}`] = +(performance.now() - t0).toFixed(3);
+  }
+}
+
+function syncFlatTex(
+  texKey: string,
+  cv: HTMLCanvasElement,
+  frame: string,
+  sx: number,
+  sy: number,
+  w: number,
+  h: number,
+  px: number,
+  py: number,
+  dirty: boolean,
+): void {
+  const T = scene?.textures;
+  if (!T) {
+    return;
+  }
+  const tex = T.exists(texKey) ? T.get(texKey) : T.addCanvas(texKey, cv);
+  if (!tex) {
+    return;
+  }
+  if (!tex.has(frame)) {
+    const f = tex.add(frame, 0, sx, sy, w, h);
+    if (f) {
+      f.customPivot = true;
+      f.pivotX = px / w;
+      f.pivotY = py / h;
+    }
+  }
+  if (dirty) {
+    tex.refresh();
+  }
+}
+
+function getFlatSprite(key: string): NtSprite | null {
+  const isGlow = key.endsWith('_g');
+  const core = isGlow ? key.slice(3, -2) : key.slice(3);
+  const sep = core.lastIndexOf('_');
+  if (sep <= 0) {
+    return null;
+  }
+  const id = core.slice(0, sep);
+  const idx = parseInt(core.slice(sep + 1), 10);
+  const e = flatRegistry.get(id);
+  if (!e || Number.isNaN(idx)) {
+    return null;
+  }
+  ensureFlatInit(e);
+  const f = ((idx % e.frames) + e.frames) % e.frames;
+  const src = isGlow ? e.glow : e.base;
+  const cv = isGlow ? e.glowCv : e.baseCv;
+  const baked = isGlow ? e.bakedGlow : e.bakedBase;
+  if (!src || !cv || !baked) {
+    return null;
+  }
+  const col = f % e.cols!;
+  const row = Math.floor(f / e.cols!);
+  const sx = col * e.fw!;
+  const sy = row * e.fh!;
+  const texSuffix = `nt_fs_${id}${isGlow ? '_g' : ''}`;
+  const texKey = `Y${texSuffix}`;
+  const frame = `Y/${texSuffix}/${f}`;
+  let dirty = false;
+  if (!baked[f]) {
+    const ang = (f / e.frames) * e.period;
+    const flat = rotSquash(src, ang, e.sy);
+    const img = new ImageData(
+      new Uint8ClampedArray(flat.d.buffer as ArrayBuffer, flat.d.byteOffset, flat.d.byteLength),
+      flat.w,
+      flat.h,
+    );
+    cv.getContext('2d')!.putImageData(img, sx, sy);
+    baked[f] = 1;
+    dirty = true;
+  }
+  syncFlatTex(texKey, cv, frame, sx, sy, e.fw!, e.fh!, e.fpx!, e.fpy!, dirty);
+  let sp = cache.get(key);
+  if (!sp) {
+    sp = { key, texKey, frame, canvas: cv, sx, sy, w: e.fw!, h: e.fh!, px: e.fpx!, py: e.fpy! };
+    cache.set(key, sp);
+  }
+  return sp;
 }
 
 function bufToSprite(key: string, buf: NtBuf): NtSprite {
@@ -535,8 +386,9 @@ function bufToSprite(key: string, buf: NtBuf): NtSprite {
   const g = c.getContext('2d')!;
   const img = new ImageData(new Uint8ClampedArray(buf.d.buffer as ArrayBuffer, buf.d.byteOffset, buf.d.byteLength), buf.w, buf.h);
   g.putImageData(img, 0, 0);
+  const texKey = `Ynt_${key}`;
   const frame = `Y/nt_${key}/0`;
-  const sp: NtSprite = { key, frame, canvas: c, w: buf.w, h: buf.h, px: buf.px, py: buf.py };
+  const sp: NtSprite = { key, texKey, frame, canvas: c, sx: 0, sy: 0, w: buf.w, h: buf.h, px: buf.px, py: buf.py };
   cache.set(key, sp);
   syncPhaserSprite(sp);
   return sp;
@@ -544,15 +396,14 @@ function bufToSprite(key: string, buf: NtBuf): NtSprite {
 
 function syncPhaserSprite(sp: NtSprite): void {
   const T = scene?.textures;
-  const texKey = `Ynt_${sp.key}`;
-  if (!T || T.exists(texKey)) {
+  if (!T || T.exists(sp.texKey)) {
     return;
   }
-  const tex = T.addCanvas(texKey, sp.canvas);
+  const tex = T.addCanvas(sp.texKey, sp.canvas);
   if (!tex) {
     return;
   }
-  const f = tex.add(sp.frame, 0, 0, 0, sp.w, sp.h);
+  const f = tex.add(sp.frame, 0, sp.sx, sp.sy, sp.w, sp.h);
   if (f) {
     f.customPivot = true;
     f.pivotX = sp.px / sp.w;
@@ -565,18 +416,26 @@ export function ntSprite(key: string): NtSprite | null {
   if (typeof document === 'undefined') {
     return null;
   }
+  if (key.startsWith('fs_')) {
+    return getFlatSprite(key);
+  }
   const hit = cache.get(key);
   if (hit) {
     syncPhaserSprite(hit);
     return hit;
   }
+  const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
   for (const fn of drawers) {
     const res = fn(key);
     if (!res) {
       continue;
     }
     if ('d' in res) {
-      return bufToSprite(key, res as NtBuf);
+      const sp = bufToSprite(key, res as NtBuf);
+      if (t0) {
+        ntBuildMs[key] = +(performance.now() - t0).toFixed(3);
+      }
+      return sp;
     }
     for (const [k, b] of Object.entries(res)) {
       if (!cache.has(k)) {
@@ -585,6 +444,9 @@ export function ntSprite(key: string): NtSprite | null {
     }
     const got = cache.get(key);
     if (got) {
+      if (t0) {
+        ntBuildMs[key] = +(performance.now() - t0).toFixed(3);
+      }
       return got;
     }
   }

@@ -9,9 +9,10 @@ import { isMeditating } from '../core/thien';
 import { NT_AO_FX, NT_SANG } from '../data/ngoai-trang';
 import type { Hero } from '../types';
 import { weaponAway } from './hero-pose';
-import { mixHex, ntSprite } from './nt-hinh';
+import { mixHex, ntBuildMs, ntSprite } from './nt-hinh';
 import { BUOC_HINH, boActive, lopNt, type NtDang, type NtIds } from './nt-lop';
 import './nt-ve-canh';
+import './nt-ve-canh2';
 import './nt-ve-hao';
 import './nt-ve-phu';
 import { DEPTH_TOP, UNIT, drawSprite, gfx, scene, toPxY } from './view';
@@ -40,8 +41,8 @@ export function headShoulderOf(r: number, i: number): { dauX: number; dauZ: numb
 let lastBoId: string | null = null;
 let boLoeStart = -99;
 
-/** Bộ đếm số lệnh và thời gian vẽ khung gần nhất để kiểm tự động */
-export const ntStats = { cmds: 0, ms: 0 };
+/** Bộ đếm số lệnh, thời gian vẽ khung gần nhất và thời gian dựng lần đầu từng hình */
+export const ntStats = { cmds: 0, ms: 0, buildMs: ntBuildMs };
 
 function wornNow(): NtIds {
   return {
@@ -131,12 +132,15 @@ export function drawNt(p: Hero, z: number, h: { r: number; fx: boolean; i: numbe
   }
   for (let i = 0; i < cmds.length; i++) {
     const c = cmds[i];
-    const sp = ntSprite(c.hinh);
-    if (!sp) {
+    // hỗ trợ hình thuộc atlas chung (ví dụ ro/kim/dau0 cho Song Long) lẫn hình dựng bằng mã nt-hinh
+    const frame = c.hinh.includes('/') ? c.hinh : ntSprite(c.hinh)?.frame;
+    if (!frame) {
       continue;
     }
-    const depth = c.sau === 'dat' ? (c.sang ? 8 : 7) : c.sau ? pyDepth - (c.sang ? 1.4 : 2.2) : pyDepth + (c.sang ? 2.4 : 1.6);
-    drawSprite(sp.frame, p.x + c.x / UNIT, p.y + c.y / UNIT, {
+    const baseDepth =
+      c.sau === 'dat' ? (c.sang ? 8 : 7) : c.sau ? pyDepth - (c.sang ? 1.4 : 2.2) : pyDepth + (c.sang ? 2.4 : 1.6);
+    const depth = baseDepth + i * 0.001;
+    drawSprite(frame, p.x + c.x / UNIT, p.y + c.y / UNIT, {
       z: c.sau === 'dat' ? 0 : z + c.z,
       sx: c.sx,
       sy: c.sy,
@@ -206,10 +210,11 @@ const STEP_SPARK: Record<string, string> = {
 };
 
 function drawOneStep(s: Step, u: number): void {
-  const h = BUOC_HINH[s.id];
-  if (!h) {
+  const baseH = BUOC_HINH[s.id];
+  if (!baseH) {
     return;
   }
+  const h = s.id === 'buoc_dom_lua' ? `b_dom_lua_${Math.floor(game.t * 10 + s.k * 7) % 4}` : baseH;
   const sp = ntSprite(h);
   const spG = ntSprite(h + '_g');
   const fly = s.id === 'buoc_canh_dao' || s.id === 'buoc_la_truc' || s.id === 'buoc_dom_lua';
