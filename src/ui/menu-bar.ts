@@ -8,7 +8,6 @@ import { togglePause } from './screens';
 
 /** Nút: [tranh nét cao, hình trong atlas để dùng khi chưa có tranh] */
 const ICONS: Record<string, [string, string]> = {
-  bMenu: ['i/pagoda', 'i/pagoda'],
   bChar: ['m/nhan_vat', 'i/mask'],
   bBag: ['m/tui', 'i/gourd'],
   bArts: ['m/tu_luyen', 'i/lotuslamp'],
@@ -25,8 +24,20 @@ export function closeMenuList() {
   $('#bMenu').setAttribute('aria-expanded', 'false');
 }
 
+/** Nút gập menu ở điện thoại dọc: ba vạch vàng viền tối */
+const BA_VACH =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><defs><linearGradient id="v" x2="0" y2="1"><stop stop-color="#fff0c0"/><stop offset="1" stop-color="#d09a40"/></linearGradient></defs>${[
+      11, 20, 29,
+    ]
+      .map((y) => `<rect x="8" y="${y}" width="28" height="5" rx="2.5" fill="url(#v)" stroke="#2a1608" stroke-width="1.6"/>`)
+      .join('')}</svg>`,
+  );
+
 /** Ghép biểu tượng từ atlas; gọi sau khi hình đã tải */
 export function paintMenuIcons() {
+  ($('#bMenu img') as HTMLImageElement).src = BA_VACH;
   for (const [id, [m, f]] of Object.entries(ICONS)) {
     const img = $('#' + id + ' img') as HTMLImageElement | null;
     const src = img ? hinhNet(m) || bareIcon(44, f) : '';

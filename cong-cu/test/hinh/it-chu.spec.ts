@@ -82,7 +82,7 @@ for (const s of SCREENS) {
       const [soHinh, loi] = await page.evaluate(() => {
         const ra: string[] = [];
         let n = 0;
-        const o = '#top .mn, #bMap, #ob, #buffs i, #than span, #kyNgo, #goal, #bThien, #bNoi';
+        const o = '#top .mn, #bMap, #ob, #buffs i, #than span, #kyNgo, #goal.gon, #bThien, #bNoi';
         for (const e of document.querySelectorAll<HTMLElement>(`${o}, ${o.replace(/,|$/g, ' img$&')}`)) {
           const r = e.getBoundingClientRect();
           if (!r.width) continue;
