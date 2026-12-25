@@ -261,14 +261,17 @@ export function drawHud() {
   const ok2 = ow + on;
   $('#ob').hidden = ow == 'tay';
   if (ow != 'tay' && padButtons.seals !== ok2) {
+    // viên vừa sáng thì lóe một nhịp; đủ sáu viên thì cả dải cùng thở
+    const cu = padButtons.seals?.startsWith(ow) ? +padButtons.seals.slice(ow.length) : on;
     padButtons.seals = ok2;
+    $('#ob').classList.toggle('du', on >= SEAL_MAX);
     Object.assign($('#ob').dataset, { nhan: SEAL_INFO[ow].n, phu: SEAL_INFO[ow].d });
     $('#ob').innerHTML =
       `<img src="${bareIcon(30, SEAL_INFO[ow].ic, rootAt(0), ow == 'thuong' ? 0.7 : ow == 'dao' ? 0.8 : 1, ow == 'kiem' || ow == 'thuong' || ow == 'dao' ? -0.8 : 0)}" alt="">${Array.from(
         {
           length: SEAL_MAX,
         },
-        (_, i) => `<i class="${i < on ? 'on' : ''}${i == 2 ? ' m' : ''}"></i>`,
+        (_, i) => `<i class="${i < on ? 'on' : ''}${i < on && i >= cu ? ' moi' : ''}${i == 2 ? ' m' : ''}"></i>`,
       ).join('')}`;
     $('#ob').style.setProperty('--c', ELEMENTS[rootAt(0)].c);
   }
