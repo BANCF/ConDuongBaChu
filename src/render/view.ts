@@ -9,7 +9,7 @@ import { currentRegion, world } from '../core/world';
 import { REGIONS } from '../data/regions';
 import { CANH_CAO, CANH_O, NGUOI, NGUOI_CAO } from '../data/nguoi-net';
 import { boNen, ensureGroundTexture } from './nen-khu';
-import { heSoNet, lamNetDuoc, tenNet } from './tam-net';
+import { heSoNet, lamNetDuoc, quenHet, tenNet } from './tam-net';
 import { BienTheHe, HU_ANH_CUA_HE, LoaiHat, OAnh, net, type KhungNhin } from './net';
 import { tenBinh } from './net/binh';
 import { textCanvas } from './text';
@@ -575,8 +575,9 @@ export function stepZoomLevel(delta: -1 | 1): boolean {
   return setZoomLevel(options[nextIdx].level);
 }
 
-/** Đổi giữa hình làm nét và hình điểm ảnh: bỏ nền đã nạp và cho mọi hình trong bể chọn lại tấm */
-function doiNet(): void {
+/** Đổi giữa hình làm nét và hình điểm ảnh, hoặc card đồ họa vừa khởi động lại: bỏ nền đã nạp và cho mọi hình trong bể chọn lại tấm */
+export function doiNet(): void {
+  quenHet();
   for (const s of spritePool) {
     s.fr = '';
   }

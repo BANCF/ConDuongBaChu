@@ -96,6 +96,9 @@ export function heSoNet(T: any, key: string, f: string): number {
 
 export const tenNet = (key: string): string => key + DUOI;
 
+/** Card đồ họa vừa khởi động lại (máy ngủ dậy, trình điều khiển sập): mọi tấm nét phải dựng lại */
+export const quenHet = (): void => heSo.clear();
+
 /** Tấm gốc vừa vẽ lại (đổi áo, đổi tóc): lần dùng tới sẽ làm nét lại */
 export function quenNet(key: string): void {
   heSo.delete(key);
