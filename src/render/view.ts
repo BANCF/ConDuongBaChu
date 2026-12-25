@@ -464,14 +464,29 @@ export function minZoomToFitBg(pixelW: number, pixelH: number, bgW: number, bgH:
   return m;
 }
 
+/**
+ * Mức Vừa khi vẽ nét thật (T69): hình không còn phải phóng số nguyên lần nên lấy nấc nửa, nhân vật cao chừng một phần tám màn hình
+ * ở mọi cỡ màn. Khung nhìn rộng ngang với laptop 1366 x 768 trước nay.
+ */
+export function zoomVuaNet(pixelW: number, pixelH: number, narrow: boolean): number {
+  return Math.round(((Math.min(pixelW, pixelH * 1.3) * 0.77) / (narrow ? 300 : 430)) * 2) / 2;
+}
+
 /** Tính danh sách mức khung hình khả dụng, tự nâng khi khung lớn hơn ảnh nền và gộp mức trùng số nguyên. */
-export function computeZoomOptions(pixelW: number, pixelH: number, narrow: boolean, bgW?: number, bgH?: number): ZoomOption[] {
+export function computeZoomOptions(
+  pixelW: number,
+  pixelH: number,
+  narrow: boolean,
+  bgW?: number,
+  bgH?: number,
+  net = false,
+): ZoomOption[] {
   const baseZ = calcBaseZoom(pixelW, pixelH, narrow);
   const minZ = bgW && bgH ? minZoomToFitBg(pixelW, pixelH, bgW, bgH) : 1;
   const byZoom = new Map<number, ZoomOption>();
   // Ưu tiên giữ nhãn Vừa (mặc định) khi hai mức cho cùng mức phóng số nguyên
   for (const level of ['vua', 'gan', 'xa'] as ZoomLevel[]) {
-    const z = Math.max(rawZoomForLevel(baseZ, level), minZ);
+    const z = Math.max(rawZoomForLevel(baseZ, level), minZ, net && level === 'vua' ? zoomVuaNet(pixelW, pixelH, narrow) : 0);
     if (!byZoom.has(z)) {
       byZoom.set(z, { level, label: ZOOM_LABELS[level], zoom: z });
     }
@@ -486,12 +501,13 @@ export function resolveZoom(
   preferred: ZoomLevel,
   bgW?: number,
   bgH?: number,
+  net = false,
 ): { zoom: number; activeLevel: ZoomLevel; options: ZoomOption[] } {
-  const options = computeZoomOptions(pixelW, pixelH, narrow, bgW, bgH);
+  const options = computeZoomOptions(pixelW, pixelH, narrow, bgW, bgH, net);
   const baseZ = calcBaseZoom(pixelW, pixelH, narrow);
   const minZ = bgW && bgH ? minZoomToFitBg(pixelW, pixelH, bgW, bgH) : 1;
   const targetZ = Math.max(rawZoomForLevel(baseZ, preferred), minZ);
-  const matched = options.find((o) => o.zoom === targetZ) ?? options[0];
+  const matched = options.find((o) => o.level === preferred) ?? options.find((o) => o.zoom === targetZ) ?? options[0];
   return { zoom: matched.zoom, activeLevel: matched.level, options };
 }
 
@@ -530,7 +546,7 @@ export function getZoomOptions(): ZoomOption[] {
   const d = Math.min(3, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1);
   const w = Math.round((typeof innerWidth === 'number' ? innerWidth : 1280) * d);
   const h = Math.round((typeof innerHeight === 'number' ? innerHeight : 800) * d);
-  return computeZoomOptions(w, h, isNarrow(), worldPxW(world.w), worldPxH(world.h));
+  return computeZoomOptions(w, h, isNarrow(), worldPxW(world.w), worldPxH(world.h), lamNet);
 }
 
 export function setZoomLevel(level: ZoomLevel): boolean {
@@ -576,6 +592,8 @@ export function resize() {
   const w = Math.round(innerWidth * d);
   const h = Math.round(innerHeight * d);
   const menu = !game || game.mode == 'menu';
+  // card đồ họa giả lập thì vẽ cỡ cũ rồi phóng, đỡ tốn máy
+  const moi = !veNhe && hasWebGL && lamNetDuoc();
   if (menu) {
     const r = $('#stage').getBoundingClientRect();
     const k =
@@ -584,14 +602,14 @@ export function resize() {
         : Math.min(w, h * 1.3) / (isNarrow() ? 300 : 430);
     zoom = Math.max(1, Math.round(k));
   } else {
-    const res = resolveZoom(w, h, isNarrow(), preferredZoomLevel, worldPxW(world.w), worldPxH(world.h));
+    const res = resolveZoom(w, h, isNarrow(), preferredZoomLevel, worldPxW(world.w), worldPxH(world.h), moi);
     zoom = res.zoom;
     activeZoomLevel = res.activeLevel;
   }
-  viewW = Math.ceil(w / zoom);
-  viewH = Math.ceil(h / zoom);
-  // card đồ họa giả lập thì vẽ cỡ cũ rồi phóng, đỡ tốn máy
-  const moi = !veNhe && hasWebGL && lamNetDuoc();
+  // nấc nửa thì lấy số chẵn cho canvas ra đúng số nguyên điểm
+  const chan = zoom % 1 ? 2 : 1;
+  viewW = Math.ceil(w / zoom / chan) * chan;
+  viewH = Math.ceil(h / zoom / chan) * chan;
   doNet = moi ? zoom : 1;
   if (moi !== lamNet) {
     lamNet = moi;

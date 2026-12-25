@@ -18,7 +18,7 @@ import { initText } from './render/text';
 import type { AuthPort, AuthState } from './net/auth';
 import { createAuth, syncKenh } from './net/mo-cong';
 import { tickKhu } from './net/noi-khu';
-import { watchErrors } from './net/report';
+import { chayAn, watchErrors } from './net/report';
 import { ganThu } from './dev/may-nha';
 import { checkName } from './save/name';
 import {
@@ -732,7 +732,7 @@ async function start() {
     scene: {
       create: createScene,
       update(_t: number, dt: number) {
-        onFrame(dt);
+        chayAn(() => onFrame(dt));
       },
     },
   } as any);
