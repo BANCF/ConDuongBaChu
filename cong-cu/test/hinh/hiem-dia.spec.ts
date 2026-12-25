@@ -134,6 +134,20 @@ for (const s of SCREENS)
           );
         });
       expect(await clashes()).toEqual([]);
+      // nút tên đại lục đủ vùng chạm 44x44 và chữ không nhỏ hơn 13px
+      const mapBad = await page.evaluate(() => {
+        const out: string[] = [];
+        for (const e of document.querySelectorAll<HTMLElement>('.tg-ten')) {
+          const r = e.getBoundingClientRect();
+          if (!r.width) continue;
+          if (r.width < 43.5 || r.height < 43.5) out.push(`nhỏ ${e.dataset.luc}`);
+          if (parseFloat(getComputedStyle(e).fontSize) < 13) out.push(`chữ bé ${e.dataset.luc}`);
+          if (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1)
+            out.push(`tràn ${e.dataset.luc}`);
+        }
+        return out;
+      });
+      expect(mapBad).toEqual([]);
       // máy thiếu phông của game thì chữ rộng hơn: vẫn không được chạm nhau
       await page.addStyleTag({ content: '.tg-dat, .tg-ten { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
       await playFor(page, 100);

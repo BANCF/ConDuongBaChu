@@ -17,6 +17,14 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-25, T60 (Chữ và ô không đè nhau trên điện thoại), Anti làm, Claude kiểm, Chờ duyệt
+- Ba chỗ hỏng Claude thấy khi kiểm T52, T53, hai chỗ làm bài kiểm trên GitHub đỏ vì máy đó chữ rộng hơn.
+- Đã làm: điện thoại ngang, tên khu nằm dưới hàng nút, gọn giữa cột trái và bản đồ nhỏ, dài thì xuống dòng, nhường chỗ cho thanh máu trùm và dòng bí cảnh. Bản đồ Thế giới tranh thấp thì tên nhỏ lại (không dưới 13px), cất dòng chữ phụ, nơi đang đứng tô vàng có dấu ▾. Điện thoại dọc, bảng tin lên trên ô chiêu, bên phải cần điều khiển.
+- Quy tắc đặt chỗ của `#mid` và `#news` gộp về `src/styles/main.css`, gỡ bản trùng ở `nhiem-vu.css`, `thap.css`. Máy tính không đổi. Gói việc: `docs/67`.
+- Bài kiểm thêm: `hinh/nhiem-vu` đo tên khu dài nhất và ba tin dài với phông rộng, có trùm và có bí cảnh; `hinh/hiem-dia` đo vùng chạm và cỡ chữ của tên đại lục. Không nới số đo nào.
+- Claude chạy lại: tsc, prettier sạch, luật và quy chuẩn 994/994, hình 124 đạt 2 bỏ qua (`nhiem-vu hiem-dia phu-chau dai-luc giang-ho man-hinh trai-nghiem nguoi-moi it-chu ten-noi van-tam-thap`). Đã mở bốn ảnh xem.
+- Còn để ý: phóng to nút chiêu hết cỡ trên điện thoại dọc thì ô chiêu cao hơn mức đã đo, bảng tin có thể sát ô trên cùng.
+
 ## 2026-12-25, T53 (Trả lại khung cho ô chiêu), Anti làm, Claude kiểm, Chờ duyệt
 - Thầy giao: "khung viền của các kĩ năng k được bỏ - m bỏ hết nhìn xấu". T52 bỏ khung ở mọi chỗ, thầy chỉ muốn bỏ ở hàng nút góc trên.
 - Đã làm: mọi ô trên thanh chiêu (đòn thường, chiêu nặng, bốn ô chiêu, lướt né, đổi vũ khí, bình máu) có lại khung viền đồng, nền tối ngả màu linh căn. Tên chiêu vẫn không nằm dưới ô, rê chuột hoặc giữ ngón tay mới hiện. Bóng hồi chiêu phủ lòng ô, chừa viền. Hàng nút góc trên, khí ấn, trạng thái, kỳ ngộ giữ như T52.
