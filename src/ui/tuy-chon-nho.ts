@@ -3,6 +3,7 @@ import { playSound } from '../core/audio';
 import { emit } from '../core/events';
 import {
   ACTIONS,
+  CHU_PHIM_LEVELS,
   KHI_LEVELS,
   MAC_LEVELS,
   NET_LEVELS,
@@ -17,6 +18,7 @@ import {
   opts,
   resetKeys,
   type AuraLevel,
+  type ChuPhimLevel,
   type NetLevel,
   type NguoiLevel,
   type SkyLevel,
@@ -114,6 +116,11 @@ export function wireLooks(box: HTMLElement): void {
     save();
     playSound('unlock', 1, 0.5);
   };
+  wirePicks(box);
+}
+
+/** Các hàng chọn một trong vài mức, dùng chung cho hai thẻ */
+function wirePicks(box: HTMLElement): void {
   box.querySelectorAll<HTMLButtonElement>('[data-tc]').forEach((b) => {
     b.onclick = () => {
       const { tc, v } = b.dataset;
@@ -129,6 +136,8 @@ export function wireLooks(box: HTMLElement): void {
         opts.net = v as NetLevel;
       } else if (tc == 'mac') {
         opts.mac = v as WearLevel;
+      } else if (tc == 'chuPhim') {
+        opts.chuPhim = v as ChuPhimLevel;
       } else {
         opts.khi = v as AuraLevel;
       }
@@ -139,7 +148,13 @@ export function wireLooks(box: HTMLElement): void {
 }
 
 export function keysHtml(): string {
-  return `<p class="phim-nhac" aria-live="polite">Bấm vào một phím rồi nhấn phím mới. Trùng phím thì hai việc đổi cho nhau.</p><dl id="keys">${ACTIONS.map(
+  return `${picks(
+    'chuPhim',
+    'Chữ phím trên ô chiêu',
+    CHU_PHIM_LEVELS,
+    opts.chuPhim,
+    'Tự chọn: chỉ in lúc mới nhập môn. Rê chuột lên ô chiêu lúc nào cũng thấy phím',
+  )}<p class="phim-nhac" aria-live="polite">Bấm vào một phím rồi nhấn phím mới. Trùng phím thì hai việc đổi cho nhau.</p><dl id="keys">${ACTIONS.map(
     ([id, n]) => `<dt><button type="button" data-phim="${id}">${keyLabel(id)}</button></dt><dd>${n}</dd>`,
   ).join(
     '',
@@ -157,6 +172,7 @@ export function stopBinding(): void {
 }
 
 export function wireKeys(box: HTMLElement): void {
+  wirePicks(box);
   const redraw = () => {
     box.querySelectorAll<HTMLButtonElement>('[data-phim]').forEach((b) => {
       b.textContent = keyLabel(b.dataset.phim!);

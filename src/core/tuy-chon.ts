@@ -11,6 +11,9 @@ export type NguoiLevel = 'du' | 'gon' | 'tat';
 /** nét hình (T66): tự chọn theo sức máy, luôn vẽ nét, luôn vẽ nhẹ */
 export type NetLevel = 'tu' | 'cao' | 'nhe';
 
+/** chữ phím in trên ô chiêu (T76): tự chọn thì chỉ người mới thấy, hoặc luôn hiện, hoặc ẩn hẳn */
+export type ChuPhimLevel = 'tu' | 'hien' | 'an';
+
 export interface Options {
   /** 0 tới 1 */
   am: number;
@@ -22,6 +25,7 @@ export interface Options {
   mac: WearLevel;
   nguoi: NguoiLevel;
   net: NetLevel;
+  chuPhim: ChuPhimLevel;
   /** hệ số cỡ cụm nút cảm ứng */
   nut: number;
   /** việc -> phím đang gán; chỉ ghi việc nào khác mặc định */
@@ -36,6 +40,7 @@ export const DEFAULT_OPTIONS: Options = {
   mac: 'du',
   nguoi: 'du',
   net: 'tu',
+  chuPhim: 'tu',
   nut: 1,
   phim: {},
 };
@@ -72,11 +77,20 @@ export const NET_LEVELS: [NetLevel, string][] = [
   ['cao', 'Nét'],
   ['nhe', 'Nhẹ'],
 ];
+export const CHU_PHIM_LEVELS: [ChuPhimLevel, string][] = [
+  ['tu', 'Tự chọn'],
+  ['hien', 'Hiện'],
+  ['an', 'Ẩn'],
+];
 export const NUT_LEVELS: [number, string][] = [
   [0.88, 'Nhỏ'],
   [1, 'Vừa'],
   [1.15, 'To'],
 ];
+
+/** Có in chữ phím lên ô chiêu không: để Tự chọn thì chỉ in khi còn Luyện Khí sơ kỳ, quen tay rồi thì ô chiêu chỉ còn hình */
+export const inChuPhim = (canhGioi: number, tieuCanh: number): boolean =>
+  opts.chuPhim === 'hien' || (opts.chuPhim === 'tu' && canhGioi <= 1 && tieuCanh <= 1);
 
 /** Các việc đổi phím được: mã phím gốc và tên việc */
 export const ACTIONS: [string, string][] = [
@@ -191,6 +205,7 @@ export function loadOptions(raw: unknown): void {
   opts.mac = MAC_LEVELS.some(([k]) => k === o.mac) ? o.mac! : DEFAULT_OPTIONS.mac;
   opts.nguoi = NGUOI_LEVELS.some(([k]) => k === o.nguoi) ? o.nguoi! : DEFAULT_OPTIONS.nguoi;
   opts.net = NET_LEVELS.some(([k]) => k === o.net) ? o.net! : DEFAULT_OPTIONS.net;
+  opts.chuPhim = CHU_PHIM_LEVELS.some(([k]) => k === o.chuPhim) ? o.chuPhim! : DEFAULT_OPTIONS.chuPhim;
   opts.phim = {};
   for (const [id, code] of Object.entries(o.phim ?? {})) {
     if (IDS.has(id) && typeof code == 'string' && canBind(code) && id !== code) {

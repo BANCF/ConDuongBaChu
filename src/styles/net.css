@@ -196,7 +196,9 @@ img[src$='#vuong'] {
   height: 72px;
   overflow: visible;
   background: var(--k-o) 0 0 / 100% 100% no-repeat;
-  filter: drop-shadow(0 3px 4px #000a);
+  /* không dùng filter ở đây: bóng hồi chiêu quét từng khung hình sẽ kéo cả bộ lọc vẽ lại theo */
+  border-radius: 9px;
+  box-shadow: 0 3px 7px -1px #000c;
 }
 .ic img {
   position: absolute;
@@ -218,9 +220,12 @@ img[src$='#vuong'] {
 }
 .ic s {
   --h: 0;
+  /* chưa hồi chiêu thì ẩn: vòng quét trọn 360 độ vẫn để lại một vệt mảnh ở mép đầu */
+  visibility: hidden;
   inset: 13.5%;
   transform: none;
   background: conic-gradient(#0000 calc((1 - var(--h)) * 360deg), #07050ccc 0);
+  will-change: transform;
 }
 .ic q {
   z-index: 1;
@@ -255,8 +260,11 @@ img[src$='#vuong'] {
     0 0 3px #000,
     0 1px 2px #000;
 }
+#pad.an-phim kbd {
+  display: none;
+}
 .sk:not(.no):not(.lock):hover .ic {
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--c, #ffd36a) 80%, #fff));
+  box-shadow: 0 0 9px 1px color-mix(in srgb, var(--c, #ffd36a) 80%, #fff);
 }
 .sk:active .ic {
   transform: scale(0.95);
@@ -266,11 +274,8 @@ img[src$='#vuong'] {
   content: '';
   position: absolute;
   z-index: 2;
-  inset: 10%;
-  border: 2px solid #fff6d0;
-  box-shadow:
-    0 0 14px var(--c, #ffd36a),
-    inset 0 0 14px var(--c, #ffd36a);
+  inset: -18%;
+  background: var(--vong-o) 0 0 / 100% 100%;
   animation: o-xong 0.45s ease-out forwards;
 }
 @keyframes o-xong {
