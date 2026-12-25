@@ -19,6 +19,7 @@ import type { AuthPort, AuthState } from './net/auth';
 import { createAuth, syncKenh } from './net/mo-cong';
 import { tickKhu } from './net/noi-khu';
 import { watchErrors } from './net/report';
+import { ganThu } from './dev/may-nha';
 import { checkName } from './save/name';
 import {
   cloneBuild,
@@ -97,6 +98,9 @@ let authPort: AuthPort | null = null;
 let booted = false;
 let choseGuest = false;
 let loadFailed = false;
+/** Đang chơi nhân vật thử (T61): kho thật nằm chờ ở đây, rời ra thì trả lại */
+let khoThat: SaveStore | null = null;
+let roiThu: (() => void) | null = null;
 let activeSlot: SlotId | null = null;
 let activeSave: SaveFile | null = null;
 /** Ô đang tạo nhân vật dở, chưa ghi gì */
@@ -234,6 +238,11 @@ function leaveCharacter() {
   resetSmith();
   activeSlot = null;
   activeSave = null;
+  if (khoThat) {
+    saveStore = khoThat;
+    khoThat = null;
+    roiThu?.();
+  }
   setProgress(defaultProgress());
   makingSlot = null;
   setHeroName('');
@@ -273,7 +282,7 @@ function playSlot(slot: SlotId, save: SaveFile) {
   saveStore.setActiveSlot(slot);
   setHeroName(save.name);
   resetSmith();
-  deskPlaying(slot);
+  deskPlaying(khoThat ? null : slot);
   startSavedWorld();
 }
 
@@ -434,8 +443,18 @@ function syncAuthScreen(state: AuthState) {
   showLoginScreen(state);
 }
 
+/** Chơi bằng nhân vật thử (T61): ghi vào kho riêng, kho thật chờ tới lúc rời ra */
+function playTest(store: SaveStore, save: SaveFile) {
+  leaveCharacter();
+  clearNews();
+  khoThat = saveStore;
+  saveStore = store;
+  playSlot(1, save);
+}
+
 function boot() {
   booted = true;
+  void ganThu(getSafeLocalStorage(), playTest).then((f) => (roiThu = f));
   document.body.classList.add('ready');
   if (choseGuest) {
     // đã bấm chơi thử từ lúc hình còn đang tải
@@ -562,10 +581,10 @@ async function start() {
     guest: saveStore,
     base,
     useStore: (store) => {
-      saveStore = store;
+      khoThat ? (khoThat = store) : (saveStore = store);
       syncWriteWarning();
     },
-    playing: () => activeSlot,
+    playing: () => (khoThat ? null : activeSlot),
     leave: openSavesPicker,
     hold: () => {
       const was = running;

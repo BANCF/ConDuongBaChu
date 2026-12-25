@@ -1,0 +1,100 @@
+/* Nhân vật thử (T61): chỉ có khi mở game trên chính máy này. */
+.thu-dong {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--lac);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.thu-dong p {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--soft);
+  text-align: left;
+}
+.thu-dong p b {
+  margin-right: 6px;
+  color: var(--gold);
+}
+.thu-dong button,
+#thuDlg .thu-hang button {
+  min-height: 44px;
+  padding: 0 14px;
+  background: var(--lac2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+}
+.thu-dong button[data-thu='vao'] {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+#bThu {
+  left: max(14px, env(safe-area-inset-left, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  min-width: 52px;
+  min-height: 44px;
+  padding: 0 12px;
+  background: #140f1ec0;
+  box-shadow: inset 0 0 0 1px var(--gold);
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 600;
+  z-index: 5;
+}
+#thuDlg {
+  width: min(720px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px;
+}
+#thuDlg h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  color: var(--gold);
+}
+.thu-luoi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+#thuDlg label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--soft);
+}
+#thuDlg select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 8px;
+  background: var(--lac2);
+  color: var(--paper);
+  border: 1px solid var(--line);
+  font: inherit;
+  font-size: 15px;
+}
+.thu-hang {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.thu-hang label {
+  flex: 1 1 260px;
+}
+#thuDlg #thuBat[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+#thuDlg .hint {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
