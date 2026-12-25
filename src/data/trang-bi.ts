@@ -1,7 +1,10 @@
 // Trang bị (T31, docs/37): ô mặc, món gốc, dòng phụ, nội tại, tỉ lệ rơi, bảng giá lò rèn. Chỉ dữ liệu.
 import type { ArtStat } from './cong-phap';
 import type { ElementId, WeaponId } from '../types';
+import { GEAR_DIA, PASSIVES_DIA } from './trang-bi-dia';
 import { GEAR_HUYEN, PASSIVES_HUYEN } from './trang-bi-huyen';
+import { GEAR_LINH, PASSIVES_LINH } from './trang-bi-linh';
+import { GEAR_THIEN, PASSIVES_THIEN } from './trang-bi-thien';
 import { GEAR_TRAN } from './tran-phai';
 
 export type GearSlot = 'wp' | 'wp2' | 'mu' | 'ao' | 'giay' | 'gang' | 'dai' | 'ngoc' | 'phapBao';
@@ -43,6 +46,48 @@ export const PHAP_BAO_NHOM = {
   dacBiet: 'Đặc biệt',
 } as const;
 
+/** 17 khuôn nội tại của trang bị từ Địa cấp trở lên (T56, docs/63 mục 2) */
+export type KhuonLoai =
+  | 'roi'
+  | 'xich'
+  | 'vung'
+  | 'song'
+  | 'lao'
+  | 'bay'
+  | 'quay'
+  | 'no'
+  | 'hut'
+  | 'khien'
+  | 'giam'
+  | 'hoi'
+  | 'linh'
+  | 'tang'
+  | 'nhanh'
+  | 'an'
+  | 'neu';
+
+export type KhuonNeu = 'xa' | 'gan' | 'dayMau' | 'yeuMau' | 'minhYeu' | 'trum' | 'dot';
+
+export interface KhuonTrangThai {
+  choang?: number;
+  cham?: number;
+  dot?: number;
+  day?: number;
+}
+
+export interface KhuonNoiTai {
+  k: KhuonLoai;
+  he: ElementId;
+  n?: number;
+  r?: number;
+  l?: number;
+  cho?: number;
+  goc?: number;
+  h?: string;
+  neu?: KhuonNeu;
+  tt?: KhuonTrangThai;
+}
+
 /** Nội tại: lúc nào chạy, số liệu, giây nghỉ. Câu mô tả có {v} là phần trăm đã tính cả tương hợp. */
 export type PassiveWhen = 'bao' | 'ha' | 'biDanh' | 'luot' | 'chieu' | 'hop' | 'satThuong';
 export interface PassiveDef {
@@ -51,7 +96,9 @@ export interface PassiveDef {
   v: number;
   cd: number;
   d: string;
+  khuon?: KhuonNoiTai;
 }
+export type PassiveCapDef = PassiveDef & { khuon: KhuonNoiTai };
 
 export const PASSIVES: Record<string, PassiveDef> = {
   suong_ngan: { n: 'Sương Ngân', when: 'bao', v: 0.35, cd: 1, d: 'Bạo kích nổ sương quanh mục tiêu, gây {v} công và làm chậm.' },
@@ -81,6 +128,9 @@ export const PASSIVES: Record<string, PassiveDef> = {
   },
   truy_menh: { n: 'Truy Mệnh', when: 'satThuong', v: 0.12, cd: 0, d: 'Đánh quái còn dưới 30% sinh lực thì sát thương tăng {v}.' },
   ...PASSIVES_HUYEN,
+  ...PASSIVES_DIA,
+  ...PASSIVES_THIEN,
+  ...PASSIVES_LINH,
 };
 export type PassiveId = keyof typeof PASSIVES & string;
 
@@ -543,6 +593,9 @@ export const GEAR: Record<string, GearDef> = {
     d: 'Rung một tiếng, hồn yêu thú đứng lại nghe.',
   },
   ...GEAR_HUYEN,
+  ...GEAR_DIA,
+  ...GEAR_THIEN,
+  ...GEAR_LINH,
   ...GEAR_TRAN,
 };
 

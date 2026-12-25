@@ -7,7 +7,16 @@ import { banNguyenLieu, banTrangBi, giaDan, giaLuyen, muaNguyenLieu, muaTrangBi 
 import { drinkPotion } from '../../../src/core/hero-actions';
 import { on } from '../../../src/core/events';
 import { defaultProgress, prog, setProgress } from '../../../src/core/progress';
-import { buyLenh, buyPlain, buyRare, countForStock, lenhOnSale, plainStock, rareStock } from '../../../src/core/quay-quy';
+import {
+  buyLenh,
+  buyPlain,
+  buyRare,
+  countForStock,
+  lenhOnSale,
+  plainStock,
+  rarePrice,
+  rareStock,
+} from '../../../src/core/quay-quy';
 import { salvageGain } from '../../../src/core/ren';
 import { build, game } from '../../../src/core/state';
 import { equipGear, slotsFor, wp2Open } from '../../../src/core/trang-bi';
@@ -68,10 +77,10 @@ describe('quầy vũ khí và trang bị', () => {
 });
 
 describe('quầy quý', () => {
-  it('bày đủ món Trung và Thượng phẩm, không có Cực phẩm; mua món nào hết món đó', () => {
+  it('bày đủ món Trung và Thượng phẩm kèm một món trấn quầy, không có Cực phẩm; mua món nào hết món đó', () => {
     world();
     const list = rareStock();
-    expect(list).toHaveLength(QUAY.mon);
+    expect(list).toHaveLength(QUAY.mon + 1);
     for (let k = 0; k < 20; k++) {
       prog.quay.left = 0;
       for (const i of rareStock()) {
@@ -81,9 +90,10 @@ describe('quầy quý', () => {
     }
     prog.coin = 100000;
     const first = structuredClone(prog.quay.hang[0]);
+    const gia = rarePrice(first);
     expect(buyRare(0)).toBe(true);
     expect(prog.gear.bag[0]).toEqual(first);
-    expect([prog.quay.hang.length, prog.coin]).toEqual([QUAY.mon - 1, 100000 - muaTrangBi(first)]);
+    expect([prog.quay.hang.length, prog.coin]).toEqual([QUAY.mon, 100000 - gia]);
     expect(buyRare(99)).toBe(false);
   });
 

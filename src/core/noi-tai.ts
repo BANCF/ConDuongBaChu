@@ -7,6 +7,7 @@ import { BODY_Y } from './constants';
 import { addShield, healHero, hitFoe } from './damage';
 import { addSparks } from './effects';
 import { dist } from './math';
+import { chayKhuonCap, damCap, tocCap } from './noi-tai-cap';
 import { NOI_TAI_HUYEN, damHuyen } from './noi-tai-huyen';
 import { game, napLinh } from './state';
 import { activeGear, gearDef, passiveAwake, passivePower } from './trang-bi';
@@ -55,6 +56,13 @@ function run(when: PassiveWhen, f: (id: PassiveId, v: number) => void, e?: Foe) 
     }
     if (d.cd) {
       s.ready[id] = game.t + d.cd;
+    }
+    if (d.khuon) {
+      if (chayKhuonCap(id, d.khuon, v, when, e) === false) {
+        // chưa có mục tiêu thì lần này không tính giây nghỉ
+        s.ready[id] = -1;
+      }
+      continue;
     }
     const rieng = NOI_TAI_HUYEN[id as keyof typeof NOI_TAI_HUYEN];
     if (!rieng) {
@@ -177,12 +185,13 @@ export function onUltPassive() {
   });
 }
 
-/** Tốc chạy thêm sau khi lướt (Phong Hành) */
+/** Tốc chạy thêm sau khi lướt (Phong Hành và các nội tại khuôn nhanh) */
 export function passiveSpeed(): number {
-  if (!game || game.mode != 'world' || state().phongT <= game.t) {
+  if (!game || game.mode != 'world') {
     return 1;
   }
-  return 1 + (activePassives().get('phong_hanh') ?? 0);
+  const phong = state().phongT > game.t ? (activePassives().get('phong_hanh') ?? 0) : 0;
+  return 1 + phong + tocCap();
 }
 
 /** Nhân sát thương của đòn vào quái e */
@@ -208,5 +217,5 @@ export function passiveDmg(e: Foe): number {
   if (s.anhT > game.t) {
     k += on.get('tan_anh') ?? 0;
   }
-  return k + damHuyen(e, on);
+  return k + damHuyen(e, on) + damCap(e, on);
 }

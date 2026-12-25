@@ -60,12 +60,12 @@ describe('thang phẩm cấp', () => {
     expect(PHAM.map((p) => p.passive)).toEqual([false, false, true, true]);
   });
 
-  it('đồ thấp hơn cảnh giới một cấp còn một nửa tác dụng, hợp hoặc cao hơn thì đủ', () => {
+  it('đồ thấp hơn cảnh giới một cấp còn một nửa tác dụng, vượt cấp phát huy theo công thức docs/63', () => {
     expect([1, 2, 3, 4, 5, 6, 7, 8].map(capForRealm)).toEqual([0, 0, 1, 1, 2, 2, 3, 4]);
     expect(capFit(0, 2)).toBe(1);
     expect(capFit(0, 3)).toBe(0.5);
     expect(capFit(3, 5)).toBe(0.25);
-    expect(capFit(4, 1)).toBe(1);
+    expect(capFit(4, 1)).toBeCloseTo((1 / 1.3) * 1.08, 6);
   });
 });
 

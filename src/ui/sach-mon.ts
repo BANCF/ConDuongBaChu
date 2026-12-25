@@ -26,7 +26,7 @@ import { banTrangBi, ghiGia } from '../core/gia';
 import { monPhai } from '../core/tong-mon-bac';
 import { monName } from '../core/tong-mon';
 import { binhTran, truyenThua, vuTran } from '../core/truyen-thua';
-import { capFit, capOf, gradeColor, gradeName, phamOf } from '../core/pham-cap';
+import { capFit, capForRealm, capOf, gradeColor, gradeName, phamOf } from '../core/pham-cap';
 import { prog, type GearItem } from '../core/progress';
 import { beastKit, beastNeed, beastOpen, isBeastSkill, isBeastUlt } from '../core/yeu-than';
 import { ORIGINS } from '../data/builds';
@@ -237,6 +237,8 @@ export function gearTip(i: GearItem, old?: GearItem | null, worn = false, mac = 
   const hop = gearHop(i);
   const el = i.el ? ELEMENTS[i.el] : null;
   const fit = capFit(i.g, prog.realm);
+  const cCap = capOf(i.g);
+  const meCap = capForRealm(prog.realm);
   const score = gearScore(i);
   const ds = old ? score - gearScore(old) : 0;
   return wrap(
@@ -259,9 +261,11 @@ export function gearTip(i: GearItem, old?: GearItem | null, worn = false, mac = 
       bmSection(i) +
       (d.mon ? tranSection(d.mon, TRUYEN_THUA.binh, 'Cầm món này') : '') +
       `<section><span class="sao">${'◆'.repeat(i.r)}<s>${'◆'.repeat(REN.max - i.r)}</s></span> <span class="mo">Cường hóa ${i.r}/${REN.max}</span><br>${
-        fit < 1
+        cCap < meCap
           ? `<span class="dn">Thấp cấp hơn cảnh giới, chỉ còn ${Math.round(fit * 100)}% tác dụng</span>`
-          : `<span class="mo">Hợp cảnh giới ${esc(capRealms(i.g))}</span>`
+          : cCap > meCap
+            ? `<span class="dn">Vượt cảnh giới: hiện phát huy ${Math.round(fit * 100)}%</span>`
+            : `<span class="mo">Hợp cảnh giới ${esc(capRealms(i.g))}</span>`
       }</section>` +
       `<section class="loi">${esc(d.d)}</section>` +
       (worn

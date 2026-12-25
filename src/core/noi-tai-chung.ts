@@ -4,16 +4,17 @@ import { nearestFoe } from './foes';
 import { clamp, dist } from './math';
 import { game } from './state';
 
-/** Những gì phải nhớ trong một ván: hạn của giáp vàng, số hồn trong hồ lô, dấu gương trên từng con */
+/** Những gì phải nhớ trong một ván: hạn của giáp vàng, giảm đòn các cấp, số hồn trong hồ lô, dấu gương trên từng con */
 export interface Nho {
   of: unknown;
   giapT: number;
   giapV: number;
+  giamCap: { t: number; v: number }[];
   hon: number;
   kinh: WeakMap<Foe, { t: number; v: number }>;
   lanVe: WeakMap<Foe, number>;
 }
-const moi = (of: unknown): Nho => ({ of, giapT: 0, giapV: 0, hon: 0, kinh: new WeakMap(), lanVe: new WeakMap() });
+const moi = (of: unknown): Nho => ({ of, giapT: 0, giapV: 0, giamCap: [], hon: 0, kinh: new WeakMap(), lanVe: new WeakMap() });
 let nho = moi(null);
 export const lay = () => (nho.of === game ? nho : (nho = moi(game)));
 

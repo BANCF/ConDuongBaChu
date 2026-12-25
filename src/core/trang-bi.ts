@@ -1,7 +1,7 @@
 // Trang bị (T31, docs/37): cộng chỉ số, gieo món mới, mặc và tháo, túi trang bị, lực chiến để so món.
 import { ART_STAT_NAME, type ArtStat } from '../data/cong-phap';
 import { BM } from '../data/ban-menh';
-import { PHAM } from '../data/pham-cap';
+import { CAP, PHAM } from '../data/pham-cap';
 import {
   AFFIX,
   AFFIX_ROLL,
@@ -115,15 +115,17 @@ export function gearScore(i: GearItem): number {
 /** Lực chiến cả bộ đang mặc */
 export const totalScore = () => Object.values(prog.gear.eq).reduce((a, i) => a + (i ? gearScore(i) : 0), 0);
 
-/** Gieo dòng phụ cho một món: không trùng nhau, không trùng chỉ số chính */
+/** Gieo dòng phụ cho một món: không trùng nhau, không trùng chỉ số chính. Từ Địa cấp nhân suc[cấp]/suc[Huyền] (docs/63). */
 export function rollAffix(b: string, g: number, n: number = PHAM[phamOf(g)].lines, keep: [GearStat, number][] = []) {
   const out = keep.map(([s, v]) => [s, v] as [GearStat, number]);
   const share = PHAM[phamOf(g)].share;
+  const cap = GEAR[b].cap;
+  const mul = cap >= 2 ? CAP[cap].suc / CAP[1].suc : 1;
   while (out.length < n) {
     const pool = AFFIX.filter((a) => a.s != GEAR[b].main[0] && !out.some(([s]) => s == a.s));
     let k = rand(pool.reduce((s, a) => s + a.w, 0));
     const pick = pool.find((a) => (k -= a.w) < 0) ?? pool[pool.length - 1];
-    out.push([pick.s, Math.round(pick.v * share * rand(AFFIX_ROLL[0], AFFIX_ROLL[1]) * 1e4) / 1e4]);
+    out.push([pick.s, Math.round(pick.v * share * mul * rand(AFFIX_ROLL[0], AFFIX_ROLL[1]) * 1e4) / 1e4]);
   }
   return out;
 }

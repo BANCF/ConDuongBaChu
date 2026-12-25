@@ -17,6 +17,11 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T56 đợt 1 (trang bị Địa, Thiên, Linh cấp), Antigravity làm, Claude giao và kiểm, Chờ duyệt
+- Đã làm: 96 món mới (48 vũ khí, đồ mặc, pháp bảo mỗi cấp 32), mỗi món một nội tại riêng chạy theo khuôn ở `src/core/noi-tai-cap.ts`; Đa Bảo Các có thẻ chọn cấp; quầy quý thêm một món trấn quầy cao hơn một cấp; đồ vượt cảnh giới chỉ phát huy một phần. Chi tiết ở docs/63.
+- Kiểm: luật 1153 bài xanh; cân bằng `huyen-cap`, `cay-quai`, `ban-menh`, `thap` xanh, không đổi số; bộ hình 4 phần xanh sau khi gộp T69 (sửa bài `ban-do` theo mức phóng nửa bậc).
+- Còn lại: đợt 2 (vũ kỹ, công pháp) và đợt 3 (kỳ trân cho vòng quay); hình ô đồ của các món mới còn mượn hình Huyền cấp đổi sắc, chờ tranh h4 tới h6.
+
 ## 2026-12-26, T69 (khung hình gần hơn, góc trái có khung, không đứng hình), Claude, Chờ duyệt
 - Đã làm: mức Vừa phóng 2,5 ở 1920 x 1080 và 3,5 ở 1440p khi vẽ nét thật; cụm góc trái vẽ lại (`src/styles/goc-trai.css`); một lỗi trong khung hình không làm chết vòng lặp (`chayAn`); card đồ họa khởi động lại thì nền, người và lớp hiệu ứng tự dựng lại. Chi tiết ở docs/76.
 - Lưu ý cho Anti: lớp vẽ mới trong `src/render/net/` phải dựng lại được trong `setupGl` của `he.ts`, và không giữ texture cũ sau `webglcontextrestored`.
