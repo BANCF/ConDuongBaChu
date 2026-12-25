@@ -17,6 +17,10 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T69 (khung hình gần hơn, góc trái có khung, không đứng hình), Claude, Chờ duyệt
+- Đã làm: mức Vừa phóng 2,5 ở 1920 x 1080 và 3,5 ở 1440p khi vẽ nét thật; cụm góc trái vẽ lại (`src/styles/goc-trai.css`); một lỗi trong khung hình không làm chết vòng lặp (`chayAn`); card đồ họa khởi động lại thì nền, người và lớp hiệu ứng tự dựng lại. Chi tiết ở docs/76.
+- Lưu ý cho Anti: lớp vẽ mới trong `src/render/net/` phải dựng lại được trong `setupGl` của `he.ts`, và không giữ texture cũ sau `webglcontextrestored`.
+
 ## 2026-12-26, T67 (không khí cảnh vật), Antigravity làm, Claude giao và kiểm, Chờ duyệt
 - Đã làm: nước gợn sáng có bọt bờ, sương hai lớp, bóng mây, tia nắng, tuyết, lá, tàn lửa, đom đóm ba tầng tính trên card đồ họa; đèn lồng, lửa trại, khói bếp, cổng khu, đồ rơi, lên cấp phát sáng. Chi tiết ở docs/73.
 - Máy không có card đồ họa hoặc bật Gọn thì về đường vẽ cũ.
