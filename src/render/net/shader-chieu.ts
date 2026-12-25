@@ -518,8 +518,8 @@ void main() {
   vec2 uv = (vec2(cx, cy) + inset) / 3.0;
 
   vec3 tex = texture(uSheet, uv).rgb;
-  // Khử nền đen dư và tính độ sáng
-  tex = max(tex - vec3(0.025), vec3(0.0));
+  // Khử nền đen dư; càng ra rìa càng khử mạnh để ánh mờ quanh hình không lộ ra ô vuông, nét sáng vẫn còn
+  tex = max(tex - vec3(0.025 + 0.36 * smoothstep(0.5, 1.1, length(p))), vec3(0.0));
   float lum = max(tex.r, max(tex.g, tex.b));
   if (lum < 0.015) discard;
 

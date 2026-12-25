@@ -8,6 +8,7 @@ import { ensureGroundTexture, setActiveGroundKey } from './nen-khu';
 import { chinhSac, dungBong } from './sac-canh';
 import {
   DEPTH_TOP,
+  doiNet,
   ground,
   hasWebGL,
   lightPool,
@@ -105,6 +106,8 @@ export function createScene() {
       console.warn(e);
     }
     net.khoiTao();
+    // tấm nét dựng bằng canvas dùng chung nên Phaser không tự nạp lại được
+    scene.renderer.on('restorewebgl', doiNet);
   }
   emit('ready');
 }

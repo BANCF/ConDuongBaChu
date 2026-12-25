@@ -2,6 +2,7 @@
    Khung là tranh trong public/assets/hinh/khung/, src/ui/hinh-net.ts đặt vào biến --k-<tên>. File này nạp sau cùng. */
 @import './sach-net.css';
 @import './man-net.css';
+@import './goc-trai.css';
 
 img[src$='#net'],
 img[src$='#vuong'] {
@@ -15,7 +16,6 @@ img[src$='#vuong'] {
   width: min(380px, 60vw);
   padding-left: var(--le);
 }
-#ob,
 #than,
 #buffs,
 #inf,
@@ -154,14 +154,9 @@ img[src$='#vuong'] {
   background: linear-gradient(#fffbe0, #ffd45e);
   box-shadow: 0 0 6px #ffe08a;
 }
-/* nút thiền: huy hiệu hoa sen cài ở mép dưới vòng chân dung */
+/* nút thiền, ngọc liên hoàn, trạng thái: goc-trai.css */
 #bThien {
-  left: -50px;
-  top: 6px;
   transform: none;
-}
-#ob {
-  margin-top: 6px;
 }
 
 /* ---- hàng nút menu ---- */

@@ -193,6 +193,7 @@ export class HeNetWebGL {
       try {
         this.setupGl(gl);
         this.doiCo(this.cssW, this.cssH, this.curDpr);
+        this.napAnhLuoi();
       } catch {
         this.lost = true;
       }
@@ -353,7 +354,8 @@ export class HeNetWebGL {
       return;
     }
     const { w, h } = tinhCoDem(this.cssW, this.cssH, this.curDpr, this.scaler.scale);
-    if (this.canvas.width !== w || this.canvas.height !== h) {
+    // `hdr` trống: card đồ họa vừa khởi động lại, khung đệm cũ mất theo
+    if (this.canvas.width !== w || this.canvas.height !== h || !this.bloom.hdr) {
       this.canvas.width = w;
       this.canvas.height = h;
       this.bloom.resize(w, h);
