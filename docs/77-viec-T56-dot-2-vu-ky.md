@@ -48,7 +48,7 @@ Tên tự đặt, đã dò không trùng chiêu nào trong truyện. Địa cấ
 
 - Linh lực vũ kỹ Huyền cấp (cả sách trấn phái) nâng từ 28 tới 38 lên 42 tới 54. Lý do: thầy dặn chiêu càng về sau càng tốn, mà số cũ còn thấp hơn chiêu Hoàng cấp đắt nhất.
 - `SACH_REALM` từ một số (2) thành `[1, 2, 4, 6, 7]`: mỗi cấp cần một đại cảnh giới, sớm hơn dải của cấp đó một bậc để người chơi có cái mà mong.
-- `GIA_SACH_BAC` từ 8 xuống 5: có thêm ba cấp, giữ 8 thì sách Linh cấp đắt gấp 4096 lần sách Hoàng cấp.
+- `GIA_SACH_BAC` từ 8 xuống 5: có thêm ba cấp, giữ 8 thì sách Linh cấp đắt gấp 512 lần sách Huyền cấp cùng phẩm, giữ 5 thì gấp 125 lần.
 - `SACH_TIER` kéo dài tới 20 bậc, cấp cao vẫn chỉ cần tầng thuần thục 5 và 6.
 
 ## 3. Hiệu ứng
