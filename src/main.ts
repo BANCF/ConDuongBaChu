@@ -47,6 +47,7 @@ import './styles/thap.css';
 import './styles/the-nhanh.css';
 import './styles/dong-dao.css';
 import './styles/it-chu.css';
+import './styles/net.css';
 import { makeKillTally } from './core/kill-tally';
 import { defaultProgress, prog, setProgress } from './core/progress';
 import { grantStarterArt } from './core/cong-phap';
@@ -76,6 +77,7 @@ import { hideSavesScreen, initSaves, lockSaves, setSavesAccount, showSavesScreen
 import { enterGame, setScreenHooks, showResult } from './ui/screens';
 import { closeBook } from './ui/sach';
 import { setCharRecordSource, syncWho } from './ui/trang-nhan-vat';
+import { taiHinhNet } from './ui/hinh-net';
 import { prefetchZone, showZone } from './ui/nap-khu';
 import { closeSignpost, initSignpost } from './ui/signpost';
 import {
@@ -537,6 +539,7 @@ on('mode', () => {
   invalidateMinimap();
 });
 on('loadout', buildPads);
+on('hinhNet', () => game && game.mode != 'menu' && (buildPads(), paintMenuIcons()));
 on('over', () => {
   recordBattleResultIfNeeded();
   showResult();
@@ -566,6 +569,7 @@ window.addEventListener('beforeunload', () => {
 });
 
 async function start() {
+  taiHinhNet();
   // tải hình ngay từ đầu, trong lúc đó màn mở đầu đã bấm được
   const assets = loadAssets(showLoadPart).then(
     () => true,

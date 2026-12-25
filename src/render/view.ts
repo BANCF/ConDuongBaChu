@@ -120,8 +120,13 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
               : 'a'
         : c0 === 104 && f.charCodeAt(2) === 47
           ? 'n' + f[1]
-          : 'a';
-    if (s.tk !== k) {
+          : f === 'sh'
+            ? 'bong'
+            : 'a';
+    if (k === 'bong') {
+      s.setTexture(k);
+      s.tk = k;
+    } else if (s.tk !== k) {
       s.setTexture(k, f);
       s.tk = k;
     } else {

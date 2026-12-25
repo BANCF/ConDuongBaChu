@@ -14,6 +14,7 @@ import { powerCount, powerWait } from '../skills/than-thong';
 import { skillArt } from './icons';
 import { artCover } from './sach-mon';
 import { cutIcon } from './sach-ve';
+import { drawWho } from './trang-nhan-vat';
 
 /** Dòng tin hiện bấy nhiêu giây rồi mờ dần */
 const NEWS_SEC = 5;
@@ -166,7 +167,13 @@ function drawBarsText() {
   ($('#xp') as HTMLElement).dataset.phu = full ? 'Đan điền đầy, ngồi thiền được rồi' : 'Vạch lam là linh khí trong đan điền';
 }
 
+let whoAt = 0;
+
 export function drawHudExtras() {
+  if (game.t > whoAt || game.t < whoAt - 1) {
+    whoAt = game.t + 0.4;
+    drawWho();
+  }
   if (!game || game.mode == 'menu') {
     return;
   }

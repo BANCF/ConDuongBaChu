@@ -1,0 +1,411 @@
+/* Các bảng ngoài cuốn sách và các màn ngoài game (T65, docs/71): hộp thoại, bảng hỏi, bản đồ lớn, đăng nhập, chọn và tạo nhân vật.
+   Cùng một bộ khung vẽ với sách: sơn mài đen, góc bịt vàng, nút vàng cho việc chính, nút gỗ cho việc phụ. */
+
+/* ---- nút dùng chung ---- */
+.big,
+#bTalk,
+#bTruyenTong {
+  min-height: 52px;
+  color: #451804;
+  font-weight: 800;
+  text-shadow: 0 1px 0 #fff3b8aa;
+  background: none;
+  border: 0 solid transparent;
+  border-image: var(--k-nut-vang) 34 fill / 18px;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 4px #0009);
+}
+.big:hover:not(:disabled),
+#bTalk:hover,
+#bTruyenTong:hover:not(:disabled) {
+  background: none;
+  filter: brightness(1.12) drop-shadow(0 0 8px #ffc85a88);
+}
+.big.alt,
+#bBack,
+#bSignOut,
+#bBigMapClose,
+#bSignClose,
+#bDiBo,
+#bDi,
+.slot-sub button,
+.trial-row button {
+  color: #ffe9c4;
+  text-shadow: 0 1px 2px #000c;
+  background: none;
+  border: 0 solid transparent;
+  border-image: var(--k-nut-go) 30 fill / 14px;
+  box-shadow: none;
+}
+.big.alt:hover:not(:disabled),
+#bBack:hover,
+#bSignOut:hover,
+#bBigMapClose:hover,
+#bSignClose:hover,
+#bDiBo:hover,
+#bDi:hover,
+.slot-sub button:hover,
+.trial-row button:hover {
+  background: none;
+  filter: brightness(1.2);
+}
+.big:disabled,
+#bTruyenTong:disabled {
+  color: #cfc3b0;
+  text-shadow: 0 1px 2px #000;
+  background: none;
+  border-image: var(--k-nut-go) 30 fill / 14px;
+  box-shadow: none;
+  filter: grayscale(0.75) brightness(0.72);
+  opacity: 1;
+}
+#bBigMapClose,
+#bBack,
+#bSignOut {
+  padding: 0 20px;
+}
+
+/* ---- hộp thoại ---- */
+#thoai,
+#kiepDlg {
+  --muc: #efe3cb;
+  --muc2: #b9a585;
+}
+#thoaiHop,
+#kiepHop {
+  border: 20px solid transparent;
+  border-image: none;
+  background: var(--son-mai) border-box;
+  image-rendering: auto;
+  filter: none;
+  box-shadow: 0 14px 30px #000b;
+}
+#thoaiHop::before,
+#kiepHop::before {
+  inset: -24px;
+  background: none;
+  border: 44px solid transparent;
+  border-image: var(--k-khung) 58 / 44px;
+  pointer-events: none;
+}
+#kiepHop {
+  /* bảng này tự cuộn nên khung nằm ngay trên viền, không phủ ra ngoài */
+  border: 22px solid transparent;
+  border-image: var(--k-khung) 58 / 46px;
+}
+#kiepHop::before {
+  content: none;
+}
+#thoaiHop {
+  width: min(900px, 100%);
+}
+#thoaiMat {
+  background: radial-gradient(circle at 50% 34%, #7f8fc0, #3c3a66 52%, #191530);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px #ffd98a,
+    inset 0 0 0 3px #120c16,
+    inset 0 0 0 4px #a97b3d,
+    0 3px 8px #000a;
+}
+#thoaiTen {
+  color: #ffd27a;
+  text-shadow: 0 2px 3px #000;
+}
+#thoaiNoi::before {
+  content: none;
+}
+
+/* ---- bảng hỏi, tùy chọn ---- */
+#ov {
+  background: radial-gradient(circle at 50% 45%, #0a061099, #05030ad9);
+}
+#ov > div,
+dialog:not(#kiepDlg) {
+  background: var(--son-mai) border-box;
+  border: 16px solid transparent;
+  border-image: var(--k-khung) 58 / 40px;
+  box-shadow: 0 18px 40px #000c;
+  padding: 22px 24px;
+}
+dialog:not(#kiepDlg)::backdrop {
+  background: radial-gradient(circle at 50% 45%, #0a061099, #05030ad9);
+}
+#ov h2,
+dialog h2,
+#loginBox h1,
+#savesHead h1,
+#stage h1 {
+  background: linear-gradient(#fffbe6 20%, #ffd16e 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 2px #0009);
+}
+#ov h2 {
+  text-align: center;
+}
+#ov h2::after,
+#loginBox h1::after {
+  content: '';
+  display: block;
+  height: 26px;
+  margin: 4px auto 0;
+  background: var(--k-chi-sen) center / contain no-repeat;
+}
+
+/* ---- màn ngoài: nền đêm trăng ---- */
+#login,
+#saves {
+  background:
+    linear-gradient(#0b081400 40%, #0b0814cc),
+    var(--canh, none) center / cover no-repeat,
+    var(--ink);
+}
+#loginBox {
+  background: linear-gradient(#241a2df2, #130d18f7);
+  border: 18px solid transparent;
+  background-clip: border-box;
+  background-origin: border-box;
+  border-image: var(--k-khung) 58 / 44px;
+  box-shadow: 0 20px 50px #000b;
+  padding: 22px 20px;
+}
+#loginMsg,
+.save-warn,
+#saveMsg {
+  border-radius: 5px;
+}
+#savesHead .hint,
+.pg-foot,
+#saves footer {
+  color: #e6dcc8;
+  text-shadow:
+    0 0 4px #0b0814,
+    0 1px 3px #0b0814;
+}
+.slot-card,
+#trialBox,
+.slot-wait {
+  background: linear-gradient(#241a2dee, #130d18f5) border-box;
+  border: 12px solid transparent;
+  border-image: var(--k-khung) 58 / 34px;
+  box-shadow: 0 10px 26px #0009;
+  padding: 14px 16px;
+}
+.slot-card[data-active='true'] {
+  background: linear-gradient(#3f2430f2, #1b1019f7) border-box;
+  box-shadow:
+    0 0 24px #ffb84a55,
+    0 10px 26px #0009;
+}
+.slot-hero img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  background: radial-gradient(circle at 50% 38%, #6f8fb8, #33405f 46%, #14121f 88%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #ffd98a,
+    0 0 0 4px #4a3016,
+    0 3px 6px #000a;
+}
+.slot-hero b {
+  font-size: 18px;
+}
+
+/* ---- tạo nhân vật ---- */
+#opts {
+  background: linear-gradient(90deg, #17101cfa, #221828f5);
+  box-shadow:
+    -1px 0 0 #ffe3a0,
+    -3px 0 0 #a97b3d,
+    -5px 0 0 #120c16,
+    -14px 0 26px #0008;
+}
+#go,
+#slotBar {
+  background: #0f0a13;
+  border-color: #6d4f2a;
+}
+#go {
+  box-shadow: 0 -1px 0 #6d4f2a;
+}
+.op,
+.nh-o,
+.name-input,
+.zoom-btn,
+#zoomRow,
+.tg-luc-nut {
+  background: linear-gradient(#ffffff12, #ffffff06);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px #6d4f2a,
+    0 2px 4px #0005;
+}
+.op:hover,
+.nh-o:hover,
+.zoom-btn:hover,
+.tg-luc-nut:hover {
+  background: linear-gradient(#ffffff24, #ffffff10);
+}
+.op[aria-pressed='true'],
+.nh-o[aria-pressed='true'],
+.zoom-btn[aria-pressed='true'] {
+  background: linear-gradient(#a72a1acc, #6b1510cc);
+  box-shadow:
+    inset 0 0 0 1px #ffe3a0,
+    inset 0 0 0 3px #4a0f0c,
+    0 0 12px #ffb84a55;
+}
+.nh-o::before {
+  border-radius: 5px;
+}
+#who {
+  background: var(--k-bien-den) 0 0 / 100% 100% no-repeat;
+  box-shadow: none;
+  padding: 9px 46px 8px;
+  color: #ffe6b0;
+}
+h3,
+.map-sec h3 {
+  color: #ffcb74;
+}
+
+/* ---- bản đồ lớn ---- */
+#bigMap {
+  background: radial-gradient(circle at 50% 45%, #0a0610a6, #05030ae0);
+}
+#bigMapBox {
+  position: relative;
+  background: var(--son-mai);
+  box-shadow: 0 20px 50px #000c;
+  padding: 14px;
+}
+#bigMapBox::after {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  border: 50px solid transparent;
+  border-image: var(--k-khung) 58 / 50px;
+  pointer-events: none;
+}
+#bigMapHead {
+  padding: 10px 22px 8px;
+  background: none;
+  border-bottom: 0;
+}
+#bigMapTitle {
+  font:
+    700 28px/1.15 Charm,
+    'Be Vietnam Pro',
+    serif;
+  color: #ffd27a;
+  text-shadow: 0 2px 3px #000;
+}
+#bigMapStage,
+#tgKhung {
+  background: radial-gradient(#1b1420, #0b0710);
+  box-shadow:
+    inset 0 0 0 1px #6d4f2a,
+    inset 0 0 30px #000;
+}
+#bigMapSide,
+#tgTin {
+  background: none;
+  border-left: 0;
+}
+#bigMapTabs button {
+  border-radius: 6px 6px 0 0;
+  box-shadow: inset 0 0 0 1px #6d4f2a;
+}
+#bigMapTabs button[aria-selected='true'] {
+  color: #fff1c8;
+  background: linear-gradient(#b9301d, #7c1812);
+  box-shadow:
+    inset 0 0 0 1px #ffd98a,
+    inset 0 0 0 3px #4a0f0c;
+}
+.map-npc-list button {
+  border-radius: 0 5px 5px 0;
+  border-left: 3px solid #c9964c;
+}
+#signBox {
+  background: var(--son-mai) border-box;
+  border: 14px solid transparent;
+  border-image: var(--k-khung) 58 / 38px;
+  box-shadow: 0 10px 26px #000b;
+}
+
+@media (max-width: 760px), (max-height: 560px) {
+  #thoaiHop {
+    border-width: 12px;
+  }
+  #thoaiHop::before {
+    inset: -14px;
+    border-width: 28px;
+    border-image-width: 28px;
+  }
+  #bigMapBox {
+    padding: 6px;
+  }
+  #bigMapBox::after {
+    border-width: 28px;
+    border-image-width: 28px;
+  }
+  #bigMapHead {
+    padding: 6px 12px;
+  }
+  #bigMapTitle {
+    font-size: 20px;
+  }
+  #ov > div,
+  dialog:not(#kiepDlg) {
+    border-width: 8px;
+    border-image-width: 28px;
+    padding: 16px;
+  }
+  .slot-card,
+  #trialBox,
+  .slot-wait {
+    border-width: 8px;
+    border-image-width: 26px;
+    padding: 10px 12px;
+  }
+}
+
+/* ---- dòng bí cảnh giữa mép trên ---- */
+#secretBar {
+  padding: 11px 58px 12px;
+  color: #ffe9bd;
+  text-shadow: 0 1px 2px #000;
+  background: var(--k-bien-den) 0 0 / 100% 100% no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 5px #0009);
+}
+#secretBar.trum {
+  padding-bottom: 17px;
+}
+#secretBar.trum::before,
+#secretBar.trum::after {
+  left: 56px;
+  right: 56px;
+  bottom: 11px;
+  height: 4px;
+}
+#secretBar.trum::after {
+  background: linear-gradient(90deg, #a50f12, #ff6a45);
+}
+@media (max-height: 560px) and (orientation: landscape), (max-width: 600px) and (orientation: portrait) {
+  #secretBar {
+    padding: 8px 24px 9px;
+  }
+  #secretBar.trum::before,
+  #secretBar.trum::after {
+    left: 34px;
+    right: 34px;
+    bottom: 8px;
+  }
+}

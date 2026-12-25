@@ -18,6 +18,8 @@ import type { BookPage } from './sach';
 import { monLine } from '../core/tong-mon';
 import { art, bar, cell, esc, gearTip, rowsHtml, thingTip, tien, vnd, type Tip } from './sach-mon';
 import { mountainUrl } from './sach-ve';
+import { heroOutfit } from '../core/ngoai-hinh';
+import { bust } from '../render/than-nhan-vat';
 
 let getRecord: () => SheetRecord = () => ({ kills: game?.kills ?? 0, bossKills: game?.bossKills ?? 0, playSeconds: 0 });
 
@@ -35,6 +37,15 @@ export function syncWho() {
   }
   if (r) {
     r.textContent = realmName(build.path[0], prog.realm, prog.stage);
+  }
+}
+
+/** Chân dung trong vòng ngọc: đồ mặc hay dáng đổi thì đổi theo (T65). Ảnh đã giữ sẵn nên gọi mỗi khung cũng nhẹ. */
+export function drawWho() {
+  const img = $('#whoMat img') as HTMLImageElement;
+  const url = bust(heroOutfit(), 36, 36).url;
+  if (url && img.getAttribute('src') != url) {
+    img.src = url;
   }
 }
 

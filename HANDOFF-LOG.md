@@ -17,6 +17,14 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T65 đợt 1 (đại tu đồ họa giao diện), Claude, Chờ duyệt
+- Thầy giao: giao diện đẹp như Bát Hoang Lục, bỏ chữ phím tắt mở đồ, đẹp xong mới làm phần khác. Gói việc ở docs/71.
+- Đã làm: 116 biểu tượng nét cao, bộ khung vẽ chung, màn chơi (vòng chân dung, thanh có khung, ô chiêu, bản đồ nhỏ tròn, thanh máu trùm), sách và mọi bảng nền sơn mài đen góc vàng, màn đăng nhập, chọn, tạo nhân vật; cảnh sáng hơn, bóng mềm.
+- Hình vẽ bằng bộ tạo ảnh AI, đã ghi ở docs/06 và bảng nguồn trong game.
+- Kiểm: tsc, prettier, luật và quy chuẩn 1019 bài, bài kiểm hình 40 file: 316 xanh, 4 đỏ rồi sửa và chạy lại xanh, 2 bỏ qua (máy thầy).
+- Sửa kèm: hai bảng thuộc tính chồng nhau trên điện thoại ngang; bấm nhầm hình đã cuộn khuất trong Tàng Kinh Các.
+- Còn: biểu tượng chưa vẽ (vẫn dùng hình cũ), chân dung, thân nhân vật, tranh màn đăng nhập.
+
 ## 2026-12-26, T57 (Vòng quay cơ duyên), Antigravity làm, Claude kiểm, Chờ duyệt
 - Thầy giao: vòng quay may mắn chừng hai tuần một kỳ, mỗi kỳ một hai món hiếm.
 - Đã làm: sáu kỳ, mỗi kỳ 14 ngày, sáu ô, trúng ô nào mất ô đó nên quay hết sáu lượt chắc chắn đủ sáu món. Mỗi kỳ có lượt miễn phí, lượt sau tốn Duyên Ngọc tăng dần. Tỷ lệ từng ô ghi thẳng trên vòng. Nằm ở sách Phúc lợi, mục Vòng quay. Chi tiết ở `docs/64`.
