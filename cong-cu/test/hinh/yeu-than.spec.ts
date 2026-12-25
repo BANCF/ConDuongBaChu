@@ -3,12 +3,21 @@ import { expect, test } from '@playwright/test';
 import { SKILLS } from '../../../src/data/skills';
 import { YEU_THAN } from '../../../src/data/yeu-than';
 import { HU_TONE, VFX_TONE } from '../../../src/data/vfx';
+import { SO_KIEU_PHAN_TU } from '../../../src/render/net/loai';
+import { BANG_MAU_HE } from '../../../src/render/net/mau';
 import { bookLayout, GOOD_LAYOUT, openWorld, richSave, SCREENS, playFor } from './chung';
 
 /** trùng VFX_MAX trong src/combat/vfx.ts */
 const VFX_MAX = 72;
 /** màu của hai linh căn trong bản lưu: hiệu ứng nhuộm một sắc, hư ảnh linh thú nhuộm hai sắc (T51) */
 const MAU = [VFX_TONE.bang, VFX_TONE.loi, ...HU_TONE.bang, ...HU_TONE.loi];
+
+/** Lớp nét cao (T64) vẽ thay nhiều hình cũ, nên màu ở lớp đó cũng tính. Máy không có WebGL2 thì danh sách này rỗng. */
+const MAU_NET = [BANG_MAU_HE.bang, BANG_MAU_HE.loi].map(({ sang }) => {
+  const [r, g, b] = sang.map((v) => Math.round(v * 255));
+  return (r << 16) | (g << 8) | b;
+});
+const KIEU_NET = Array.from({ length: SO_KIEU_PHAN_TU }, (_, k) => k);
 
 const yeuSave = (beast: string, root = ['bang', 'loi']) => {
   const s = richSave() as any;
@@ -43,6 +52,11 @@ test.describe('chiêu yêu thân T19', () => {
           );
           shown = Math.max(shown, v.filter(([key]) => key == 'v').length);
           toned += v.filter(([, c]) => MAU.includes('#' + c.toString(16).padStart(6, '0'))).length;
+          const net: number[] = await page.evaluate((ks) => {
+            const n = (window as any).T.net;
+            return n.bat() ? ks.flatMap((k) => n.mauVuaVe(k)) : [];
+          }, KIEU_NET);
+          toned += net.filter((c) => MAU_NET.includes(c)).length;
           if (t == 260) {
             await page.screenshot({
               path: info.outputPath(`${beast}-${k}.png`),

@@ -1,6 +1,9 @@
-// Bài kiểm trình duyệt T23: hiệu ứng chiêu tô theo linh căn, chế độ Gọn, giới hạn số hình, nút cài đặt. Ảnh ở test-results/.
+// Bài kiểm trình duyệt T23, T64: hiệu ứng chiêu tô theo linh căn, chế độ Gọn, giới hạn số hình, nút cài đặt. Ảnh ở test-results/.
+// Đường vẽ cũ (khung điểm ảnh, dùng khi máy không có WebGL2) và lớp nét cao có bài riêng, cùng một luật.
 import { expect, test, type Page } from '@playwright/test';
 import { VFX_TONE } from '../../../src/data/vfx';
+import { KieuPhanTu } from '../../../src/render/net/loai';
+import { BANG_MAU_HE } from '../../../src/render/net/mau';
 import { fullSave, playHero, seedHero, playFor } from './chung';
 
 async function openFight(page: Page) {
@@ -58,6 +61,10 @@ const vfxShown = (page: Page) =>
     return out;
   });
 
+/** Tắt lớp nét cao để kiểm đường vẽ cũ */
+const veCu = (page: Page) => page.evaluate(() => (window as any).T.net.datTatThuCong(true));
+const coNetCao = (page: Page) => page.evaluate(() => !!(window as any).T.net.bat());
+
 const hex = (c: string) => parseInt(c.slice(1), 16);
 const COLOR: Record<string, string> = VFX_TONE;
 
@@ -68,6 +75,7 @@ test.describe('hiệu ứng chiêu T23', () => {
   ] as [string, string[]][]) {
     test(`${w} ${root.join('+')}: vòng phù văn tô đúng màu hai linh căn`, async ({ page }, info) => {
       const errors = await openFight(page);
+      await veCu(page);
       await arrange(page, w, root);
       await cast(page, 1);
       await playFor(page, 250);
@@ -78,10 +86,30 @@ test.describe('hiệu ứng chiêu T23', () => {
       await page.screenshot({ path: info.outputPath(`hieu-ung-${w}-${root.join('-')}.png`) });
       expect(errors).toEqual([]);
     });
+
+    test(`${w} ${root.join('+')}: trận pháp ở lớp nét cao tô đúng màu hai linh căn`, async ({ page }, info) => {
+      const errors = await openFight(page);
+      test.skip(!(await coNetCao(page)), 'máy không có WebGL2 bằng GPU thật');
+      await arrange(page, w, root);
+      await cast(page, 1);
+      await playFor(page, 250);
+      const mau = await page.evaluate((k) => (window as any).T.net.mauVuaVe(k), KieuPhanTu.TRAN as number);
+      for (const el of root) {
+        const [r, g, b] = BANG_MAU_HE[el as keyof typeof BANG_MAU_HE].sang.map((v) => Math.round(v * 255));
+        expect(mau, el).toContain((r << 16) | (g << 8) | b);
+      }
+      expect(
+        (await vfxShown(page)).filter((q) => q[0] == 'phu_van'),
+        'không vẽ chồng vòng cũ',
+      ).toEqual([]);
+      await page.screenshot({ path: info.outputPath(`net-cao-${w}-${root.join('-')}.png`) });
+      expect(errors).toEqual([]);
+    });
   }
 
   test('chiêu liên tục giữa 8 quái: số hình có giới hạn, chế độ Gọn bỏ lớp phụ', async ({ page }) => {
     const errors = await openFight(page);
+    await veCu(page);
     const sample = async (lite: boolean) => {
       await arrange(page, 'cung', ['thuy', 'bang'], lite);
       // vẽ lại vài khung cho hình của lượt trước mất hẳn rồi mới đếm
@@ -103,6 +131,29 @@ test.describe('hiệu ứng chiêu T23', () => {
     expect(full.most).toBeLessThan(80);
     expect(full.circles).toBeGreaterThan(0);
     expect(lite.circles).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('lớp nét cao: chiêu liên tục giữa 8 quái có trần số phần tử, chế độ Gọn tắt hẳn lớp', async ({ page }) => {
+    const errors = await openFight(page);
+    test.skip(!(await coNetCao(page)), 'máy không có WebGL2 bằng GPU thật');
+    const sample = async (lite: boolean) => {
+      await arrange(page, 'cung', ['thuy', 'bang'], lite);
+      await playFor(page, 100);
+      let most = 0;
+      for (let i = 0; i < 12; i++) {
+        await cast(page, i % 4);
+        await playFor(page, 150);
+        most = Math.max(most, await page.evaluate(() => (window as any).T.net.thongKe().tongPhanTu));
+      }
+      return most;
+    };
+    const full = await sample(false);
+    expect(full).toBeGreaterThan(0);
+    expect(full).toBeLessThan(700);
+    await sample(true);
+    expect(await coNetCao(page)).toBe(false);
+    expect(await page.locator('#hd').evaluate((c) => getComputedStyle(c).display)).toBe('none');
     expect(errors).toEqual([]);
   });
 

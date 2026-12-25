@@ -115,6 +115,10 @@ export const net = {
     he.ketKhung(vp, timeSec, reducedMotion);
   },
 
+  mauVuaVe(kieu: KieuPhanTu): number[] {
+    return he.mauVuaVe(kieu);
+  },
+
   thongKe(): ThongKeNet {
     return he.thongKe();
   },

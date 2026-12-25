@@ -17,6 +17,14 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T64 (hiệu ứng chiêu nét cao) và T63 (ngoại trang rực rỡ), Antigravity và Claude, Chờ duyệt
+- Thầy giao: hiệu ứng chiêu thua xa Võ Lâm, Bát Hoang Lục; ngoại trang xấu. Gói việc ở docs/70 và docs/69.
+- T64: Anti dựng lớp WebGL2 riêng `#hd` (vệt chém, sóng, nổ, cột, sét, tia, trận, hạt, hào quang nhiều tầng). Claude thêm 35 binh khí vẽ tay, hư ảnh phượng và rồng, lốc, thủy triều; màu tự đậm lên trên nền sáng; cảnh tối nhẹ khi ra chiêu cuối.
+- T63: Anti làm 44 món ngoại trang mới (cánh, hào quang, dấu chân, viền sáng, đốm bay), tủ đồ xem thử thấy đúng hiệu ứng.
+- Máy không có WebGL2 bằng card đồ họa, hoặc chọn "Gọn": vẽ theo đường cũ. Đo ở máy thầy, 1920×1080: xả chiêu liên tục 146 khung/giây, đứng yên 165.
+- Kiểm: tsc, prettier, luật và quy chuẩn 1034 bài; toàn bộ bài kiểm hình (322 lượt) xanh sau khi sửa 4 bài. `hinh/hieu-ung` tách làm hai: đường vẽ cũ và lớp nét cao, cùng một luật. `hinh/yeu-than` đếm thêm màu ở lớp nét cao, vì chiêu Toàn Giáp Phá Trận giờ vẽ hết ở lớp đó.
+- Chưa làm: chưa chạy lại csdl và can-bang (không đổi số nào). Chưa thử trên điện thoại thật.
+
 ## 2026-12-26, T65 đợt 1 (đại tu đồ họa giao diện), Claude, Chờ duyệt
 - Thầy giao: giao diện đẹp như Bát Hoang Lục, bỏ chữ phím tắt mở đồ, đẹp xong mới làm phần khác. Gói việc ở docs/71.
 - Đã làm: 116 biểu tượng nét cao, bộ khung vẽ chung, màn chơi (vòng chân dung, thanh có khung, ô chiêu, bản đồ nhỏ tròn, thanh máu trùm), sách và mọi bảng nền sơn mài đen góc vàng, màn đăng nhập, chọn, tạo nhân vật; cảnh sáng hơn, bóng mềm.

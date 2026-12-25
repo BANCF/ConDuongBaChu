@@ -75,6 +75,8 @@ export class HeNetWebGL {
     () => new Float32Array(MAX_PER_BATCH * INST_FLOATS),
   );
   private readonly counts = new Int32Array(SO_KIEU_PHAN_TU);
+  /** số phần tử của khung vừa vẽ, theo loại; bộ đệm chưa bị ghi đè nên bài kiểm đọc lại được */
+  private readonly vuaVe = new Int32Array(SO_KIEU_PHAN_TU);
   readonly hat = new BeHat();
   private readonly scaler = new BoDieuChinhChatLuong();
 
@@ -408,6 +410,7 @@ export class HeNetWebGL {
     }
     this.lastNow = t0;
 
+    this.vuaVe.set(this.counts);
     let totalItems = 0;
     for (let i = 0; i < SO_KIEU_PHAN_TU; i++) {
       totalItems += this.counts[i];
@@ -517,6 +520,16 @@ export class HeNetWebGL {
     gl.bindBuffer(gl.ARRAY_BUFFER, this.hatVbo);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf.subarray(0, count * PART_FLOATS));
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+  }
+
+  /** Màu sáng (0xrrggbb) của các phần tử một loại trong khung vừa vẽ, cho bài kiểm */
+  mauVuaVe(kieu: KieuPhanTu): number[] {
+    const b = this.batches[kieu];
+    const so = (v: number) => Math.round(v * 255);
+    return Array.from({ length: this.vuaVe[kieu] }, (_, i) => {
+      const o = i * INST_FLOATS + 11;
+      return (so(b[o]) << 16) | (so(b[o + 1]) << 8) | so(b[o + 2]);
+    });
   }
 
   thongKe(): ThongKeNet {

@@ -48,6 +48,7 @@ import {
   getZoomLevel,
   getZoomOptions,
   hasWebGL,
+  net,
   scene,
   setZoomLevel,
   stepZoomLevel,
@@ -154,6 +155,7 @@ export function expose() {
     get fxLite() {
       return fxLite;
     },
+    net,
     get scene() {
       return scene;
     },
