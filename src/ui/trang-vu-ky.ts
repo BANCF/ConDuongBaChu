@@ -24,7 +24,20 @@ import { TRAI_DAO_MUL } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
 import type { WeaponId } from '../types';
 import type { BookPage } from './sach';
-import { bar, bookOn, cell, esc, num1, shelfRows, skillCover, skillKind, skillLock, skillSrc, skillTip } from './sach-mon';
+import {
+  bar,
+  bookOn,
+  cell,
+  esc,
+  num1,
+  shelfRows,
+  skillCover,
+  skillKind,
+  skillLock,
+  skillSrc,
+  skillTip,
+  tenNoi,
+} from './sach-mon';
 import { wornCell, wornTip } from './trang-nhan-vat';
 
 /** Vũ khí đang xem; không có thì theo món đang cầm */
@@ -121,6 +134,8 @@ function right(): string {
   // chiêu tự lĩnh ngộ trước, rồi vũ kỹ học từ sách: đã học đứng trước, chưa học vẫn bày để biết đường tìm
   const books = Object.keys(SKILLS)
     .filter((k) => isBookSkill(k) && (isCommon(k) || k.startsWith(w + '_')))
+    // vũ kỹ trấn phái chỉ bày khi đã học, hoặc là của nơi đang theo (T47)
+    .filter((k) => !SKILLS[k].mon || prog.books.includes(k) || SKILLS[k].mon == prog.mon.id)
     .sort((a, b) => +prog.books.includes(b) - +prog.books.includes(a));
   const all = [
     `${w}_k`,
@@ -148,7 +163,9 @@ function right(): string {
         sub: open
           ? `${skillKind(k)} · ${r.name}${offPath(k) ? ` · ${Math.round(TRAI_DAO_MUL * 100)}% lực` : ''}`
           : needsBook(k) && !prog.books.includes(k)
-            ? 'Sách ở Tàng Kinh Các'
+            ? SKILLS[k].mon
+              ? `Kho của ${esc(tenNoi(SKILLS[k].mon))}`
+              : 'Sách ở Tàng Kinh Các'
             : isBeastSkill(k)
               ? `Cần ${beastNeed(k)}`
               : `Cần ${MASTERY_TIERS[skillNeedTier(k) - 1].n}`,
@@ -169,6 +186,9 @@ export const skillPage: BookPage = {
     prog.mastery,
     prog.skillXp,
     prog.books,
+    prog.mon.id,
+    prog.arts.chu,
+    prog.arts.phu,
     prog.sets,
     prog.gear.eq.wp,
     prog.gear.eq.wp2,

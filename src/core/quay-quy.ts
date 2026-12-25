@@ -13,9 +13,11 @@ import { pushNews } from './tin';
 import { addGear, gearCapAt, gearDef, makeGear } from './trang-bi';
 import { landRegion, world } from './world';
 
-/** Món gốc bán được: đúng cấp hợp với người mua (T46), trừ vũ khí thợ rèn tặng */
+/** Món gốc bán được: đúng cấp hợp với người mua (T46), trừ vũ khí thợ rèn tặng và binh khí trấn phái (T47) */
 const goods = (weapon: boolean) =>
-  Object.keys(GEAR).filter((b) => !GEAR[b].dau && GEAR[b].cap == gearCapAt(prog.realm) && (GEAR[b].k == 'vuKhi') == weapon);
+  Object.keys(GEAR).filter(
+    (b) => !GEAR[b].dau && !GEAR[b].mon && GEAR[b].cap == gearCapAt(prog.realm) && (GEAR[b].k == 'vuKhi') == weapon,
+  );
 
 /** Hàng Hạ phẩm luôn có, không dòng phụ */
 export const plainStock = (weapon: boolean): GearItem[] => goods(weapon).map((b) => ({ b, g: GEAR[b].cap * 4, r: 0, af: [] }));

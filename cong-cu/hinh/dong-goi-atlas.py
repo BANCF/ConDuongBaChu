@@ -46,6 +46,7 @@ import ve_buoc_hai
 import ve_hao
 import ve_hiem_dia
 import ve_huyen
+import ve_tran
 import ve_le
 import ve_phuc
 import ve_thap
@@ -451,6 +452,9 @@ for n, im, ax, ay in ve_do.sprites(lambda k: F["i/" + k][0].crop(F["i/" + k][0].
     add(n, im, ax, ay)
 # trang bị Huyền cấp (T46)
 for n, im, ax, ay in ve_huyen.sprites(L):
+    add(n, im, ax, ay)
+# vũ kỹ trấn phái (T47): thiết kỵ, cánh hoa lớn, nanh
+for n, (im, ax, ay) in ve_tran.SPR.items():
     add(n, im, ax, ay)
 # ---- xếp atlas
 items = []

@@ -254,6 +254,33 @@ def cat(im):
     return im.crop(im.getbbox())
 
 
+def but(im):
+    """Bút của Bách Linh Học Phủ: lật cho ngòi chĩa lên như các trượng khác, bỏ tua cũ, treo tua mới"""
+    im = im.convert("RGBA")
+    a = np.array(im)
+    a[7:, 20:] = 0
+    im = Image.fromarray(a).transpose(Image.Transpose.TRANSPOSE)
+    w = ve_binh.Ve()
+    w.a = np.array(im)
+    w.tua(6, 23, DO, 6, NGOC)
+    return w.im()
+
+
+def tran_phai(L):
+    """Binh khí trấn phái đổi màu từ bộ Jade Pass (T47, docs/52)"""
+    r = lambda n: L(n + ".png").convert("RGBA")
+    return {
+        "spear_quan": hue(r("arms/halberd"), 0.5, 0.85, 1.05),
+        "spear_trieu": hue(r("arms/trident"), 0.42, 1.0, 1.12),
+        "staff_tich": hue(r("arms/monk"), 0.0, 1.15, 1.1),
+        "staff_but": but(r("relic/brush")),
+        "bow_no": hue(r("arms/crossbow"), 0.9, 1.25, 0.95),
+        "sao_ho": tint(hue(r("arms/claw"), 0.86, 0.9, 1.15), (255, 214, 236), 0.55),
+        "sao_giao": tint(hue(r("arms/claw"), 0.42, 1.1, 1.1), (170, 236, 232), 0.7),
+        "sao_son": tint(hue(r("arms/claw"), 0.98, 0.7, 0.95), (222, 190, 140), 0.75),
+    }
+
+
 def sprites(L):
     """L(tên) mở ảnh trong jade-pass. Ra danh sách (mã khung, hình, neo x, neo y)."""
     out = []
@@ -261,8 +288,10 @@ def sprites(L):
     def add(n, im):
         out.append(("i/" + n, im, im.width // 2, im.height // 2))
 
-    for n in ve_binh.BINH:
+    for n in {**ve_binh.BINH, **ve_binh.TRAN_PHAI}:
         add(n, ve_binh.hinh(n))
+    for n, im in tran_phai(L).items():
+        add(n, im)
     add("ao_van", dao_bao())
     add("ao_lan", lan_giap())
     add("quan_vu", kim_quan())

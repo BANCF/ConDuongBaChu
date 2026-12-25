@@ -173,6 +173,8 @@ Ngoại trang ở Vân Cẩm Các từ việc T42, đều Tự đặt, chỉ đ�
 
 **Trang bị Huyền cấp** (T46, [51](51-viec-T46-trang-bi-huyen-cap.md)), Tự đặt, đã dò cả truyện không trùng: 32 tên món và 21 tên nội tại ghi đủ ở docs/51.
 
+**Binh khí và vũ kỹ trấn phái** (T47, [52](52-viec-T47-tran-phai.md)), Tự đặt, đã dò cả truyện không trùng: 22 tên binh khí và 22 tên vũ kỹ ghi đủ ở docs/52. Tên 22 nơi thì theo truyện như ở T39.
+
 **Vấn Tâm Tháp** (T43, [48](48-viec-T43-van-tam-thap.md)), Tự đặt: tòa tháp bảy mái trong thành của mỗi đại lục, bước vào là gặp bóng của những thứ mình từng đánh. Truyện có Thí Luyện Tháp của Lạc Nam (khoảng chương 945) cũng là tháp ảo cảnh, nhưng đó là pháp bảo riêng của nhân vật chính, về sau rất xa nên game không dùng tên đó và không nhận là một.
 
 - Bảy ải lấy theo thất tình trong sách cổ: Hỉ, Nộ, Ai, Cụ, Ái, Ố, Dục, thêm Tĩnh. Kẻ giữ mốc: Tâm Ảnh (bóng của chính người chơi) và mười hai chúa vùng đã có.

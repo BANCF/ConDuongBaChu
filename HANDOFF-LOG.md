@@ -17,6 +17,15 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-25, T47 (binh khí và vũ kỹ trấn phái), Claude, Chờ duyệt
+- Đã làm: 22 tông môn, gia tộc mỗi nơi một binh khí Huyền cấp và một vũ kỹ riêng, đổi bằng công ở kho. Cầm binh khí cùng nơi, vận công pháp cùng nơi thì vũ kỹ đó mạnh thêm, mỗi điều 10%. Chi tiết, số đo ở `docs/52`, tên ở `docs/09`.
+- File chính: `src/data/tran-phai.ts`, `src/core/truyen-thua.ts`, `src/skills/tran-phai-*.ts`, kho ở `src/data/tong-mon.ts`; hình tự vẽ bằng `cong-cu/hinh/ve_tran.py`, `ve_huyen.py`. Bản lưu không đổi số.
+- Sửa thêm: đang giữ chuột trong sách mà số trên trang đổi thì trang vẽ lại, món dưới con trỏ bị thay mất nên cú bấm, cú kéo hụt. Đây là lý do bài kéo thả thỉnh thoảng đỏ trên GitHub. Giờ thả chuột ra mới vẽ lại (`src/ui/sach.ts`), có bài hình riêng.
+- Sửa bài kiểm vì luật đổi: `luat/than-thong` chỉ tính sách bán ở Tàng Kinh Các (vũ kỹ trấn phái không bán); `luat/tong-mon` cho kho có hai món ở bậc cao nhất và hình lấy từ tấm trang bị; `hinh/than-thong` bỏ vũ kỹ trấn phái ra vì đã có `hinh/tran-phai`.
+- Đo sức: chín chiêu lệch khung ở lần đầu, chỉnh số chiêu, khung giữ nguyên.
+- Kiểm: `kiem-tra` 947/947 xanh. `can-bang` 55/56, một bài `thien-kiep` quá giờ 120 giây lúc máy kín, chạy riêng cả file thì 6/6 xanh. Bài hình trọn bộ 263 xanh, 2 bỏ qua; `ban-do` chạy một mình 4/4 xanh. Các số này chạy trên bản đã gồm cả T48 (hai việc gộp cùng lúc). Đã mở ảnh xem đủ 22 chiêu.
+- Đề xuất, chờ thầy: có muốn thêm tín vật và áo đồng môn cho từng nơi không.
+
 ## 2026-12-25, T46 (trang bị Huyền cấp), Claude, Chờ duyệt
 - Đã làm: 32 món Huyền cấp cho Kim Đan, Nguyên Anh (12 vũ khí, 12 món mặc, 8 pháp bảo) và 21 nội tại mới, cái nào chạy cũng có hiệu ứng riêng. Mặc vào thì hình nhân vật đổi theo. Chi tiết, số đo ở `docs/51`, tên ở `docs/09`.
 - Luật mới: đồ rơi theo cảnh giới của con quái (từ Kim Đan rơi Huyền cấp); cửa hàng, quà, đổi công theo cảnh giới người chơi; năm món Huyền cấp luyện ra một món Huyền cấp phẩm trên; lên Kim Đan thì quầy quý của Đa Bảo Các tự thay hàng. Giá theo bảng `GIA_CAP` có sẵn, không thêm số mới.

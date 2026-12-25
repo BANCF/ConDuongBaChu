@@ -57,6 +57,23 @@ test.describe('Hành trang trên máy tính', () => {
     expect(errors).toEqual([]);
   });
 
+  test('đang giữ chuột trên món mà số trong sách đổi thì trang chưa vẽ lại, thả ra mới vẽ', async ({ page }) => {
+    const errors = await openWorld(page, richSave());
+    await page.keyboard.press('KeyB');
+    const item = page.locator('[data-tip="tui:0"]');
+    const con = () => page.evaluate(() => (window as any).MON.isConnected);
+    await item.hover();
+    await page.mouse.down();
+    await item.evaluate((e) => ((window as any).MON = e));
+    await T(page, 'T.prog.coin += 7');
+    await page.waitForTimeout(600);
+    expect(await con()).toBe(true);
+    await page.mouse.up();
+    await T(page, 'T.prog.coin += 7');
+    await expect.poll(con).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
   test('mặc bằng bấm đúp, chuột phải, nút trên bảng ghim, kéo thả; kéo về túi là tháo; lưu lại sau khi tải trang', async ({
     page,
   }) => {

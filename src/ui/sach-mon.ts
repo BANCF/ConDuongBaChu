@@ -6,13 +6,26 @@ import { LINH_THACH } from '../data/gia';
 import { CAP } from '../data/pham-cap';
 import { REALM_NAMES } from '../data/realms';
 import { SKILLS } from '../data/skills';
-import { GEAR_KIND_NAME, HOP_EL, HOP_PASSIVE, PASSIVES, PHAP_BAO_NHOM, REN, TRAI_DAO_MUL, type GearStat } from '../data/trang-bi';
+import {
+  GEAR,
+  GEAR_KIND_NAME,
+  HOP_EL,
+  HOP_PASSIVE,
+  PASSIVES,
+  PHAP_BAO_NHOM,
+  REN,
+  TRAI_DAO_MUL,
+  type GearStat,
+} from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
 import type { ElementId, WeaponId } from '../types';
 import { bmStep, trongName } from '../core/ban-menh';
 import { takenText } from '../core/char-sheet';
 import { artFitsRoot, artLines, artMaxTier, artNeed, artSlotOf, powerValue } from '../core/cong-phap';
 import { banTrangBi, ghiGia } from '../core/gia';
+import { monPhai } from '../core/tong-mon-bac';
+import { monName } from '../core/tong-mon';
+import { binhTran, truyenThua, vuTran } from '../core/truyen-thua';
 import { capFit, capOf, gradeColor, gradeName, phamOf } from '../core/pham-cap';
 import { prog, type GearItem } from '../core/progress';
 import { beastKit, beastNeed, beastOpen, isBeastSkill, isBeastUlt } from '../core/yeu-than';
@@ -35,6 +48,7 @@ import {
 import { needsBook, offPath, skillGrade, skillNeedTier, skillOpen, skillRankInfo } from '../core/vu-ky';
 import { isCommon, skillElement } from '../core/rules';
 import { POWERS, POWER_SIDE, POWER_WHEN } from '../data/than-thong';
+import { TRUYEN_THUA } from '../data/tran-phai';
 import { skillArt } from './icons';
 import { cutIcon, iconSize } from './sach-ve';
 
@@ -166,6 +180,28 @@ export const passiveText = (i: GearItem, hop?: boolean) => PASSIVES[gearDef(i).p
 
 const elName = (e: ElementId) => ELEMENTS[e].n;
 
+/** Tên một nơi theo mã trong MON_PHAI */
+export const tenNoi = (id: string) => monName(monPhai(id)!);
+
+/** Binh khí, công pháp trấn phái: cùng nơi thì vũ kỹ trấn phái mạnh thêm (T47) */
+const tranSection = (mon: string, v: number, khi: string) =>
+  `<section class="tran"><b>Trấn phái: ${esc(tenNoi(mon))}</b><br>${khi} thì vũ kỹ ${esc(SKILLS[vuTran(mon)].n)} mạnh thêm ${pct1(v)}.</section>`;
+
+/** Hai điều của truyền thừa trong bảng vũ kỹ trấn phái, đạt rồi thì đánh dấu */
+function truyenSection(k: string): string {
+  const t = truyenThua(k);
+  if (!t) {
+    return '';
+  }
+  const dong = (ok: boolean, chu: string, v: number) =>
+    line(`${ok ? '✓' : '✗'} ${chu}`, `<span class="${ok ? 'up' : ''}">+${pct1(v)}</span>`, ok ? '' : 'mo');
+  return `<section class="tran"><b>Truyền thừa: ${esc(tenNoi(t.mon))}</b>${dong(t.binh, `Cầm ${GEAR[binhTran(t.mon)].n}`, TRUYEN_THUA.binh)}${dong(
+    t.art,
+    `Vận ${ARTS[monPhai(t.mon)!.art].n}`,
+    TRUYEN_THUA.art,
+  )}</section>`;
+}
+
 /** Tên các đại cảnh giới hợp với cấp của món */
 const capRealms = (g: number) => {
   const [a, b] = CAP[capOf(g)].realm;
@@ -187,7 +223,8 @@ function bmSection(i: GearItem): string {
   }${lv >= HO_CHU.trong ? ', khí linh hộ chủ' : ''}. ${s ? `Tu vi ${vnd(Math.floor(s[0]))}/${vnd(s[1])}` : 'Đã tới Cửu trọng'}</section>`;
 }
 
-export function gearTip(i: GearItem, old?: GearItem | null, worn = false): string {
+/** worn: đang mặc, hoặc chưa phải của mình (mac là chữ trên thẻ), nên không ghi giá bán */
+export function gearTip(i: GearItem, old?: GearItem | null, worn = false, mac = 'Đang mặc'): string {
   const d = gearDef(i);
   const c = gradeColor(i.g);
   const kind = d.w ? WEAPONS[d.w].t : d.nhom ? `Pháp bảo · ${PHAP_BAO_NHOM[d.nhom]}` : GEAR_KIND_NAME[d.k];
@@ -204,7 +241,7 @@ export function gearTip(i: GearItem, old?: GearItem | null, worn = false): strin
   const ds = old ? score - gearScore(old) : 0;
   return wrap(
     c,
-    head(c, d.n + (i.r ? ` +${i.r}` : ''), `${gradeName(i.g)}<br>${esc(kind)}`, art(d.ic, 2), worn ? 'Đang mặc' : '') +
+    head(c, d.n + (i.r ? ` +${i.r}` : ''), `${gradeName(i.g)}<br>${esc(kind)}`, art(d.ic, 2), worn ? mac : '') +
       `<section class="s-luc"><span>Lực chiến</span><b>${vnd(score)}${ds ? ` <span class="${ds > 0 ? 'up' : 'dn'}">${ds > 0 ? '▲' : '▼'}${Math.abs(ds)}</span>` : ''}</b></section>` +
       `<section>${`<div class="chinh"><span>${statName(ms)}</span><span>+${pct1(mv)}${cmp(ms, mv)}</span></div>`}${gearAffix(i)
         .map(([s, v]) => line(statName(s), `+${pct1(v)}${cmp(s, v)}`))
@@ -220,6 +257,7 @@ export function gearTip(i: GearItem, old?: GearItem | null, worn = false): strin
             phamOf(i.g) >= REN.hop.pham ? `Mang ${REN.hop.tinhThach} tinh thạch tới lò rèn.` : 'Cần từ Trung phẩm.'
           }${d.el ? ` Hợp nhất với hệ ${elName(d.el)}.` : ''}</section>`) +
       bmSection(i) +
+      (d.mon ? tranSection(d.mon, TRUYEN_THUA.binh, 'Cầm món này') : '') +
       `<section><span class="sao">${'◆'.repeat(i.r)}<s>${'◆'.repeat(REN.max - i.r)}</s></span> <span class="mo">Cường hóa ${i.r}/${REN.max}</span><br>${
         fit < 1
           ? `<span class="dn">Thấp cấp hơn cảnh giới, chỉ còn ${Math.round(fit * 100)}% tác dụng</span>`
@@ -258,6 +296,9 @@ export function skillLock(k: string, w: WeaponId): string {
   }
   const need = skillNeedTier(k);
   const t = MASTERY_TIERS[need - 1].n;
+  if (SKILLS[k].mon && !prog.books.includes(k)) {
+    return `Đổi bằng công ở kho của ${tenNoi(SKILLS[k].mon)}, rồi thuần thục ${WEAPONS[w].t.toLowerCase()} tới ${t}.`;
+  }
   if (needsBook(k) && !prog.books.includes(k)) {
     return `${offPath(k) ? 'Trái đại đạo: cần' : 'Cần'} học sách ở Tàng Kinh Các, và thuần thục ${t}.`;
   }
@@ -298,6 +339,7 @@ export function skillTip(k: string, w: WeaponId): string {
       }${S.dmg ? line('Sát thương thêm', `+${Math.round(S.dmg * 100)}%`) : ''}${
         offPath(k) ? line('Trái đại đạo', `còn ${Math.round(TRAI_DAO_MUL * 100)}% sát thương`, 'dn') : ''
       }</section>` +
+      truyenSection(k) +
       (lock
         ? `<section class="dn">${esc(lock)}</section>`
         : `<section>Cảnh giới vũ kỹ: <b class="vang">${S.n}</b>${bar(seg, '#7fb8ff')}<span class="mo">${
@@ -355,6 +397,7 @@ export function artTip(id: string, note = ''): string {
         })
         .join('')}<span class="mo">${k && slot !== null ? 'Đang vận' : 'Tính khi làm chủ tu'}</span></section>` +
       powerHtml(id) +
+      (d.mon ? tranSection(d.mon, TRUYEN_THUA.art, 'Đang vận') : '') +
       (el
         ? `<section class="hop" style="--h:${el.c}"><b>Hệ ${el.n}</b><br><span class="${fit ? '' : 'mo'}">${
             fit ? 'Hợp linh căn: mạnh thêm 25%, luyện nhanh thêm 20%' : `Cần linh căn ${el.n} để được cộng thêm`

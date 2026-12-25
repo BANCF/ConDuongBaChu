@@ -71,6 +71,8 @@ let open: PageId | null = null;
 let lastSig = '';
 let drawnAt = 0;
 let dragging = '';
+/** đang giữ chuột hoặc ngón tay trong sách */
+let held = false;
 let lastClick = { key: '', t: 0 };
 
 const root = () => $('#book') as HTMLElement;
@@ -94,7 +96,7 @@ function drawTabs() {
 
 /** Vẽ lại hai trang, giữ chỗ cuộn và chỗ đang chọn */
 export function renderBook(force = false) {
-  if (!open || !game || (dragging && !force)) {
+  if (!open || !game || ((dragging || held) && !force)) {
     return;
   }
   const p = PAGES[open];
@@ -281,6 +283,13 @@ export function initBook() {
       }
     }
   });
+  // đang giữ chuột thì chưa vẽ lại trang: thay mất món dưới con trỏ thì cú bấm hay cú kéo đó hụt
+  r.addEventListener('pointerdown', () => (held = true), true);
+  for (const k of ['pointerup', 'pointercancel', 'dragend']) {
+    window.addEventListener(k, () => (held = false), true);
+  }
+  // không bắt ở pha đi xuống: nút trong sách mất tiêu điểm cũng gọi blur
+  window.addEventListener('blur', () => (held = false));
   r.addEventListener('dragstart', (e: DragEvent) => {
     const el = near(e, '[data-drag]');
     if (!el || !e.dataTransfer) {

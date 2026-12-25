@@ -54,7 +54,9 @@ export const bookShelf = (): ShopItem[] => {
   if (!build.wp.length) {
     return [];
   }
-  const own = Object.keys(SKILLS).filter((k) => isBookSkill(k) && !isCommon(k) && build.wp.includes(k.split('_')[0] as WeaponId));
+  const own = Object.keys(SKILLS).filter(
+    (k) => isBookSkill(k) && !SKILLS[k].mon && !isCommon(k) && build.wp.includes(k.split('_')[0] as WeaponId),
+  );
   const common = Object.keys(SKILLS).filter(isCommon);
   const off = build.wp.flatMap((w) =>
     (['linh', 'the', 'hon'] as PathId[]).filter((p) => !build.path.includes(p)).map((p) => `${w}_${p}`),

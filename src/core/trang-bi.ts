@@ -135,9 +135,11 @@ const TOP_CAP = Math.max(...Object.values(GEAR).map((d) => d.cap));
 /** Cấp của trang bị rơi ra, bày bán ở bậc cảnh giới này */
 export const gearCapAt = (realm: number) => Math.min(TOP_CAP, capForRealm(realm));
 
-/** Món gốc được rơi ở một cấp: bỏ món thợ rèn tặng, vũ khí thì chỉ loại nhân vật đang có */
+/** Món gốc được rơi ở một cấp: bỏ món thợ rèn tặng và binh khí trấn phái, vũ khí thì chỉ loại nhân vật đang có */
 export const dropPool = (cap = gearCapAt(prog.realm)) =>
-  Object.keys(GEAR).filter((b) => !GEAR[b].dau && GEAR[b].cap == cap && (!GEAR[b].w || build.wp.includes(GEAR[b].w!)));
+  Object.keys(GEAR).filter(
+    (b) => !GEAR[b].dau && !GEAR[b].mon && GEAR[b].cap == cap && (!GEAR[b].w || build.wp.includes(GEAR[b].w!)),
+  );
 
 /** realm: cảnh giới của con quái hay của rương */
 export function rollGear(rate: readonly number[], realm = prog.realm): GearItem {

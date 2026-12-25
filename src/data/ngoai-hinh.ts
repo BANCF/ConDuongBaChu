@@ -167,6 +167,10 @@ export const WEAR: Record<string, WearDef> = {
   quyen_diem: { mau: { tay: ['#1d4f78', '#3f97c4', '#a8e6f4'] } },
   quyen_kim: { mau: { tay: ['#8a4a14', '#e8a834', '#fff0a0'] } },
   quyen_loi: { mau: { tay: ['#4a2580', '#9a6cf2', '#e6d4ff'] } },
+  // quyền sáo trấn phái (T47): lông hồ ly, vảy giao, đá lòng núi
+  quyen_ho: { mau: { tay: ['#8a3f62', '#e088b0', '#ffd6ec'] } },
+  quyen_giao: { mau: { tay: ['#125048', '#2fa08c', '#b4f4dc'] } },
+  quyen_da: { mau: { tay: ['#5c4428', '#a8875a', '#f0dcae'] } },
 };
 
 /** Hình cầm mặc định của từng loại vũ khí khi món đang cầm không có hình riêng (đánh thử ở lò rèn) */

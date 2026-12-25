@@ -24,6 +24,7 @@ import {
   type MonPhai,
   type ViecLoai,
 } from '../data/tong-mon';
+import { SKILLS } from '../data/skills';
 import { GEAR, GEAR_BAG_CAP, TINH_THACH, YEU_COT } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
 import type { ElementId, Foe } from '../types';
@@ -33,6 +34,7 @@ import { addDan } from './dan-duoc';
 import { beastId, beastOf, beasts, type Beast } from './do-giam';
 import { emit, on } from './events';
 import { chuLinhThach } from './gia';
+import { gradeColor, gradeName } from './pham-cap';
 import { kyNow } from './giang-ho';
 import { rand } from './math';
 import { isDone } from './nhiem-vu';
@@ -44,6 +46,7 @@ import { build, game } from './state';
 import { pushNews } from './tin';
 import { addGear, dropPool, makeGear, pct1 } from './trang-bi';
 import { bonusOf, curMon, monBac, monBacName } from './tong-mon-bac';
+import { binhTran, vuTran } from './truyen-thua';
 import { masteryTier } from './vu-ky';
 import { currentRegion, getZone, landRegion, world } from './world';
 
@@ -389,6 +392,20 @@ export interface KhoMon {
 }
 
 const stone = (): ElementId => build.root[0] ?? 'kim';
+/** Món trong kho là trang bị: túi đầy thì chưa đổi được */
+const laDo = (id: KhoId) => id == 'thuong' || id == 'cuc' || id == 'binh' || id == 'binh_cuc';
+/** Phẩm của món trang bị trong kho */
+const phamKho = (id: KhoId) => (id == 'cuc' || id == 'binh_cuc' ? 3 : 2);
+
+function binhFace(mon: string, pham: number) {
+  const d = GEAR[binhTran(mon)];
+  return {
+    n: d.n,
+    sub: `${WEAPONS[d.w!].t} trấn phái, ${gradeName(d.cap * 4 + pham)}`,
+    ic: d.ic,
+    c: gradeColor(d.cap * 4 + pham),
+  };
+}
 
 export function khoList(): KhoMon[] {
   const m = curMon();
@@ -398,12 +415,24 @@ export function khoList(): KhoMon[] {
   const A = ARTS[m.art];
   const known = prog.arts.known[m.art];
   const bac = monBac();
+  const vu = SKILLS[vuTran(m.id)];
+  const wpn = WEAPONS[vuTran(m.id).split('_')[0]];
   const face: Record<KhoId, Pick<KhoMon, 'n' | 'sub' | 'ic' | 'tone' | 'c'> | null> = {
     art: known ? null : { n: A.n, sub: 'Công pháp trấn phái', ic: `bk/${A.el ?? 'khong'}/${A.g}`, c: ART_GRADES[A.g].c },
     tam:
       known && known.t < artMaxTier(m.art)
         ? { n: `Tâm đắc ${A.n}`, sub: 'Nửa tu vi của tầng kế tiếp', ic: 'i/scroll', c: ART_GRADES[A.g].c }
         : null,
+    vu: prog.books.includes(vuTran(m.id))
+      ? null
+      : {
+          n: vu.n,
+          sub: `Vũ kỹ trấn phái, dùng với ${wpn.t.toLowerCase()}`,
+          ic: `tg/${vuTran(m.id).split('_')[0]}/${vu.g}`,
+          c: gradeColor(vu.g!),
+        },
+    binh: binhFace(m.id, 2),
+    binh_cuc: binhFace(m.id, 3),
     hoi_xuan: danFace('hoi_xuan'),
     bao_linh: danFace('bao_linh'),
     tu_linh: danFace('tu_linh'),
@@ -421,7 +450,7 @@ export function khoList(): KhoMon[] {
   };
   return MON_KHO.filter((k) => face[k.id]).map((k) => {
     const f = face[k.id]!;
-    const full = (k.id == 'thuong' || k.id == 'cuc') && prog.gear.bag.length >= GEAR_BAG_CAP;
+    const full = laDo(k.id) && prog.gear.bag.length >= GEAR_BAG_CAP;
     return {
       ...f,
       n: k.n && k.n > 1 ? `${f.n} ×${k.n}` : f.n,
@@ -445,6 +474,10 @@ export function takeKho(id: KhoId): boolean {
   prog.mon.cong -= it.cong;
   if (id == 'art' || id == 'tam') {
     learnArt(m.art);
+  } else if (id == 'vu') {
+    prog.books.push(vuTran(m.id));
+    pushNews(`Học được vũ kỹ trấn phái ${it.n}`, it.c, it.ic);
+    emit('arts');
   } else if (id == 'hoi_xuan' || id == 'bao_linh' || id == 'tu_linh') {
     addDan(id, n);
   } else if (id == 'yeu_cot') {
@@ -454,11 +487,11 @@ export function takeKho(id: KhoId): boolean {
   } else if (id == 'lenh') {
     addLenh(landRegion(), n);
   } else {
-    const g = makeGear(pickFrom(dropPool()), id == 'cuc' ? 3 : 2);
+    const g = makeGear(id == 'binh' || id == 'binh_cuc' ? binhTran(m.id) : pickFrom(dropPool()), phamKho(id));
     addGear(g);
     pushNews(`Nhận ${GEAR[g.b].n}`, it.c, GEAR[g.b].ic);
   }
-  if (id != 'art' && id != 'tam' && id != 'thuong' && id != 'cuc') {
+  if (id != 'art' && id != 'tam' && id != 'vu' && !laDo(id)) {
     pushNews(`Đổi ${it.n}, hết ${it.cong} công`, it.c, it.ic);
   }
   changed();

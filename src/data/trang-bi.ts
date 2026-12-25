@@ -2,6 +2,7 @@
 import type { ArtStat } from './cong-phap';
 import type { ElementId, WeaponId } from '../types';
 import { GEAR_HUYEN, PASSIVES_HUYEN } from './trang-bi-huyen';
+import { GEAR_TRAN } from './tran-phai';
 
 export type GearSlot = 'wp' | 'wp2' | 'mu' | 'ao' | 'giay' | 'gang' | 'dai' | 'ngoc' | 'phapBao';
 export type GearKind = 'vuKhi' | 'mu' | 'ao' | 'giay' | 'gang' | 'dai' | 'ngoc' | 'phapBao';
@@ -103,6 +104,8 @@ export interface GearDef {
   look: string;
   /** món thợ rèn tặng lúc đầu, không rơi ngẫu nhiên */
   dau?: boolean;
+  /** binh khí trấn phái của nơi này: không rơi, không bán, không rèn ra (T47) */
+  mon?: string;
 }
 
 /** Chỉ số chính ở Cực phẩm theo loại đồ */
@@ -540,6 +543,7 @@ export const GEAR: Record<string, GearDef> = {
     d: 'Rung một tiếng, hồn yêu thú đứng lại nghe.',
   },
   ...GEAR_HUYEN,
+  ...GEAR_TRAN,
 };
 
 /** Dòng phụ: giá trị ở Cực phẩm, trọng số chọn; không trùng chỉ số chính của món */

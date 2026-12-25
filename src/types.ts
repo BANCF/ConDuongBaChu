@@ -663,6 +663,8 @@ export interface SkillInfo {
   g?: number;
   /** chỉ bán ở Tàng Kinh Các của đại lục này (T36) */
   vung?: RegionId;
+  /** vũ kỹ trấn phái của nơi này, chỉ đổi bằng công (T47) */
+  mon?: string;
   /** hồi chiêu (giây) và linh lực */
   cd: number;
   mp: number;

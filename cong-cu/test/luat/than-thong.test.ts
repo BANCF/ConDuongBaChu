@@ -31,6 +31,8 @@ const RING: [number, number][] = [
   [-34, 6],
 ];
 const BOOKS = Object.keys(SKILLS).filter((k) => SKILLS[k].g !== undefined);
+/** Sách bán ở Tàng Kinh Các: vũ kỹ trấn phái chỉ đổi ở kho tông môn (T47) */
+const BAN = BOOKS.filter((k) => !SKILLS[k].mon);
 
 /** Đứng ở Tuyết Nguyên, ngoài vùng an toàn, quanh mình là cọc gỗ */
 function field(ids: string[] = [], wp: WeaponId[] = ['kiem', 'dao'], n = 5) {
@@ -230,7 +232,7 @@ describe('vũ kỹ học từ sách', () => {
   it('mỗi vũ khí có Trung phẩm, Thượng phẩm Hoàng cấp, hai quyển Huyền cấp, thêm loại dùng chung', () => {
     for (const w of WEAPONS_ALL)
       expect(
-        BOOKS.filter((k) => k.startsWith(w + '_')).map((k) => SKILLS[k].g),
+        BAN.filter((k) => k.startsWith(w + '_')).map((k) => SKILLS[k].g),
         w,
       ).toEqual([1, 2, 4, 5]);
     expect(BOOKS.filter(isCommon).length).toBeGreaterThanOrEqual(4);
@@ -311,7 +313,7 @@ describe('vũ kỹ học từ sách', () => {
 
 describe('sách Huyền cấp (T36)', () => {
   const HUYEN_ARTS = Object.keys(ARTS).filter((id) => ARTS[id].g >= 4);
-  const HUYEN_BOOKS = BOOKS.filter((k) => SKILLS[k].g! >= 4);
+  const HUYEN_BOOKS = BAN.filter((k) => SKILLS[k].g! >= 4);
 
   it('mỗi đại lục giữ riêng ba công pháp, ba vũ kỹ; vũ khí nào cũng có hai quyển', () => {
     for (const v of ['tuyet', 'truc', 'viem', 'dao']) {

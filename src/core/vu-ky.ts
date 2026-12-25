@@ -12,6 +12,7 @@ import { prog } from './progress';
 import { defaultSkills, heldWeapon, isCommon, linkPaths, linkSkill } from './rules';
 import { build, game } from './state';
 import { pushNews } from './tin';
+import { truyenThuaMul } from './truyen-thua';
 import { beastOpen, isBeastSkill, isBeastUlt } from './yeu-than';
 import { noteDay } from './nhat-khoa';
 
@@ -190,7 +191,7 @@ export function gainSkillXp(k: string) {
 
 /** Sát thương thêm của chiêu theo cảnh giới vũ kỹ, chỉ tính trong thế giới */
 export const skillDmgMul = (k: string | null) =>
-  k && game?.mode == 'world' ? (1 + SKILL_RANKS[skillRank(k)].dmg) * (offPath(k) ? TRAI_DAO_MUL : 1) : 1;
+  k && game?.mode == 'world' ? (1 + SKILL_RANKS[skillRank(k)].dmg) * (offPath(k) ? TRAI_DAO_MUL : 1) * truyenThuaMul(k) : 1;
 export const skillCdMul = (k: string) => (game?.mode == 'world' ? SKILL_RANKS[skillRank(k)].cd : 1);
 export const skillMpMul = (k: string) => (game?.mode == 'world' ? SKILL_RANKS[skillRank(k)].mp : 1);
 

@@ -76,3 +76,5 @@ Tên nơi, cấp thế lực và chỗ ở lấy từ truyện ([45](45-du-lieu-
 | Kiểm | `luat/tong-mon` (19 bài), `can-bang/than-thong`, `hinh/tong-mon` (bốn cỡ màn), `hinh/than-thong` |
 
 Công pháp trấn phái không rơi từ quái và không bán ở Đa Bảo Các; chỉ đổi bằng công ở đúng nơi đó. Sức mạnh nằm trong khung cân bằng của công pháp cùng phẩm.
+
+Từ T47 mỗi nơi có thêm một binh khí và một vũ kỹ trấn phái, cũng chỉ đổi bằng công ở kho: [52](52-viec-T47-tran-phai.md).

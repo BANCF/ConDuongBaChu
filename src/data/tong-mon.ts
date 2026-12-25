@@ -319,11 +319,27 @@ export const MON_VIEC: Record<ViecLoai, { n: number; tinhAnh?: number; cong: num
 export const MON_SO_VIEC = 3;
 export const MON_DOI_VIEC = 5;
 
-export type KhoId = 'art' | 'tam' | 'hoi_xuan' | 'bao_linh' | 'tu_linh' | 'lenh' | 'yeu_cot' | 'tinh_thach' | 'thuong' | 'cuc';
+export type KhoId =
+  | 'art'
+  | 'tam'
+  | 'vu'
+  | 'binh'
+  | 'binh_cuc'
+  | 'hoi_xuan'
+  | 'bao_linh'
+  | 'tu_linh'
+  | 'lenh'
+  | 'yeu_cot'
+  | 'tinh_thach'
+  | 'thuong'
+  | 'cuc';
 /** Kho đổi đồ: công phải trả, bậc tối thiểu */
 export const MON_KHO: { id: KhoId; cong: number; bac: 0 | 1 | 2 | 3; n?: number }[] = [
   { id: 'art', cong: 150, bac: 1 },
   { id: 'tam', cong: 120, bac: 1 },
+  { id: 'vu', cong: 400, bac: 2 },
+  { id: 'binh', cong: 500, bac: 2 },
+  { id: 'binh_cuc', cong: 1400, bac: 3 },
   { id: 'hoi_xuan', cong: 15, bac: 0, n: 3 },
   { id: 'bao_linh', cong: 20, bac: 0, n: 2 },
   { id: 'tu_linh', cong: 25, bac: 0, n: 1 },

@@ -1,6 +1,7 @@
 // Tên, hồi chiêu, linh lực và mô tả của mọi chiêu.
 // Mã chiêu: <vũ khí>_k khởi, _linh/_the/_hon nối, _h hợp. Có trường g là vũ kỹ học từ sách: <vũ khí>_<tên>, hoặc chung_<tên>.
 import type { SkillInfo } from '../types';
+import { SKILLS_TRAN } from './tran-phai';
 
 export const SKILLS: Record<string, SkillInfo> = {
   kiem_k: {
@@ -484,4 +485,6 @@ export const SKILLS: Record<string, SkillInfo> = {
     mp: 34,
     d: 'Cự mãng trồi lên siết chặt cả bầy, vạn xà bơi về, rồi đầu mãng xà bổ xuống.',
   },
+  // trấn phái (T47): chỉ đổi bằng công ở đúng nơi đó
+  ...SKILLS_TRAN,
 };

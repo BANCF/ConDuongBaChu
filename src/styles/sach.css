@@ -1636,3 +1636,10 @@
   color: #ffd98a;
   line-height: 1.45;
 }
+.s-tip section.tran {
+  color: #e8d2ff;
+  line-height: 1.45;
+}
+.s-tip section.tran b {
+  color: #cfa4ff;
+}

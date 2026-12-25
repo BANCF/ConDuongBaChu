@@ -14,6 +14,7 @@ from PIL import Image
 
 import ve_binh
 import ve_do
+import ve_huyen
 from chung import AX, AY, CH, CW, DX, DY, G, H, L, bare, cell48, cell64, cells, hue
 from dung_yen import cham_mat, dung
 from than import _HERO_ORG, BANG_AO, BANG_DA, BANG_TOC, NGUON_THAN, NHOM_MAU_DANG, TAY, hex_to_rgb, region_mask, sample_ramp, sample_skin_ramp
@@ -264,10 +265,18 @@ def mask(body, im, src, r, k, n, cx):
     return Image.fromarray(out)
 
 
+# binh khí trấn phái đổi màu từ bộ Jade Pass (T47)
+TRAN_KHAC = ("spear_quan", "spear_trieu", "staff_tich", "staff_but", "bow_no")
+
+
 def icon32(n):
     """Hình vũ khí trong ô 32x32 gốc, kể cả bản đổi màu của ve_do.py và bản tự vẽ của ve_binh.py"""
-    if n in ve_binh.BINH:
+    if n in ve_binh.BINH or n in ve_binh.TRAN_PHAI:
         return ve_binh.hinh(n)
+    if n in TRAN_KHAC:
+        im = ve_huyen.tran_phai(L)[n]
+        # nỏ bắn về phía đầu nỏ (góc phải trên), cung bắn về phía lưng cung (góc trái trên): xoay cho cùng hướng
+        return im.transpose(Image.Transpose.ROTATE_90) if n == "bow_no" else im
     where = {"sword": "sword.png", "dao": "dao.png", "spear": "spear.png", "bow": "arms/bow.png", "staff": "arms/staff.png"}
     alt = {a: (s_, f) for a, s_, f in ve_do.ALT}
     base, f = alt.get(n, (n, None))
@@ -280,7 +289,7 @@ def icon32(n):
     return o
 
 
-ICONS = [b + s_ for b in ("sword", "dao", "spear", "bow", "staff") for s_ in ("", "2", "3")] + list(ve_binh.BINH)
+ICONS = [b + s_ for b in ("sword", "dao", "spear", "bow", "staff") for s_ in ("", "2", "3")] + list(ve_binh.BINH) + list(ve_binh.TRAN_PHAI) + list(TRAN_KHAC)
 
 
 def xuat():

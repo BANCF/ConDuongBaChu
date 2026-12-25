@@ -95,7 +95,7 @@ test.describe('thần thông và vũ kỹ mới', () => {
       await field(page);
       const list = (await T(
         page,
-        `Object.keys(T.SKILLS).filter((k) => T.SKILLS[k].g !== undefined && (k.startsWith('${w}_') || ('${w}' == 'kiem' && k.startsWith('chung_'))))`,
+        `Object.keys(T.SKILLS).filter((k) => T.SKILLS[k].g !== undefined && !T.SKILLS[k].mon && (k.startsWith('${w}_') || ('${w}' == 'kiem' && k.startsWith('chung_'))))`,
       )) as string[];
       expect(list.length).toBe(w == 'kiem' ? 8 : 4);
       for (const k of list) {

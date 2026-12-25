@@ -24,6 +24,10 @@ import { SACH_HUYEN_CAN } from './sach-huyen-can';
 import { SACH_HUYEN_XA } from './sach-huyen-xa';
 import { SACH_XA } from './sach-xa';
 import { firePowers } from './than-thong';
+import { TRAN_PHAI_CAN } from './tran-phai-can';
+import { TRAN_PHAI_CUNG } from './tran-phai-cung';
+import { TRAN_PHAI_KIEM } from './tran-phai-kiem';
+import { TRAN_PHAI_TRUONG } from './tran-phai-truong';
 import { KIEM_SKILLS } from './kiem';
 import { ORIGIN_SKILLS } from './origin';
 import { YEU_HO } from './yeu-ho';
@@ -46,13 +50,18 @@ export const SKILL_CAST = {
   ...SACH_XA,
   ...SACH_HUYEN_CAN,
   ...SACH_HUYEN_XA,
+  ...TRAN_PHAI_KIEM,
+  ...TRAN_PHAI_CAN,
+  ...TRAN_PHAI_CUNG,
+  ...TRAN_PHAI_TRUONG,
   ...YEU_HO_LY,
   ...YEU_HO,
   ...YEU_XA,
 };
 
 /** Chiêu có động tác riêng nên không dùng thế bắt quyết chung */
-export const NO_CAST_POSE = /_(the|k|h|nguyet|cuong|long|vu|van|phuong|bo|an|ha|son|luan|loi|tru|nhat|tinh)$|^quyen/;
+export const NO_CAST_POSE =
+  /_(the|k|h|nguyet|cuong|long|vu|van|phuong|bo|an|ha|son|luan|loi|tru|nhat|tinh|tv|lg|hh|bd|ty|hm|dg|bh|hc|hl|tc|ts)$|^quyen/;
 
 /** Ra chiêu ngay, không kiểm tra điều kiện */
 export function castNow(k: string, T: Target) {
@@ -106,8 +115,9 @@ export function castSlot(i: number) {
   }
   // chưa lĩnh ngộ (T29): báo cần tầng thuần thục nào
   if (!skillOpen(k, w == 'tay' ? undefined : w)) {
+    const sach = needsBook(k) && !prog.books.includes(k);
     return say(
-      `chưa lĩnh ngộ: cần ${needsBook(k) && !prog.books.includes(k) ? 'sách ở Tàng Kinh Các' : MASTERY_TIERS[skillNeedTier(k) - 1].n}`,
+      `chưa lĩnh ngộ: cần ${!sach ? MASTERY_TIERS[skillNeedTier(k) - 1].n : D.mon ? 'đổi ở kho tông môn' : 'sách ở Tàng Kinh Các'}`,
     );
   }
   if (k == 'yeu' && game.kiep) {

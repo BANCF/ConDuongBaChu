@@ -109,7 +109,8 @@ describe('dữ liệu', () => {
       expect(MON_BAC[i].x).toBeGreaterThan(MON_BAC[i - 1].x);
     }
     for (const l of Object.values(MON_LOAI)) expect(new Set(l.bac).size).toBe(4);
-    expect(MON_KHO.map((k) => k.bac).filter((b) => b == 3)).toHaveLength(1);
+    // bậc cao nhất mở hai món: binh khí Cực phẩm (T47) và linh thạch cực phẩm
+    expect(MON_KHO.filter((k) => k.bac == 3).map((k) => k.id)).toEqual(['binh_cuc', 'cuc']);
   });
 });
 
@@ -268,7 +269,7 @@ describe('việc và công', () => {
     expect(khoList().find((k) => k.id == 'cuc')!.why).toContain('Đại tướng');
     // hình của món nào cũng có thật trong tấm hình chung
     const frames = Object.keys(JSON.parse(readFileSync('public/assets/hinh/atlas.json', 'utf8')));
-    khoList().forEach((k) => expect(k.ic.startsWith('bk/') || frames.includes(k.ic), k.ic).toBe(true));
+    khoList().forEach((k) => expect(/^(bk|tg)\//.test(k.ic) || frames.includes(k.ic), k.ic).toBe(true));
     prog.realm = 3;
     prog.stage = 4;
     addCong(3000);

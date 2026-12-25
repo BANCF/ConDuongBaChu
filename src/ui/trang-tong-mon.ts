@@ -28,15 +28,22 @@ import {
 } from '../core/tong-mon';
 import { chuLinhThach } from '../core/gia';
 import { gradeColor } from '../core/pham-cap';
-import { prog } from '../core/progress';
-import { build } from '../core/state';
+import { prog, type GearItem } from '../core/progress';
+import { build, game } from '../core/state';
+import { binhTran, vuTran } from '../core/truyen-thua';
 import { currentRegion, world } from '../core/world';
 import { ART_GRADES, ARTS } from '../data/cong-phap';
 import { REGIONS } from '../data/regions';
+import { SKILLS } from '../data/skills';
 import { THE_LUC } from '../data/the-luc';
 import { MON_BAC, MON_DOI_VIEC, MON_LOAI, type KhoId, type MonPhai } from '../data/tong-mon';
 import { POWERS } from '../data/than-thong';
-import { art, artCover, artTip, bar, esc, vnd, type Tip } from './sach-mon';
+import { TRUYEN_THUA } from '../data/tran-phai';
+import { GEAR, PASSIVES } from '../data/trang-bi';
+import { WEAPONS } from '../data/weapons';
+import type { WeaponId } from '../types';
+import { pct1 } from '../core/trang-bi';
+import { art, artCover, artTip, bar, esc, gearTip, skillSrc, skillTip, vnd, type Tip } from './sach-mon';
 
 /** nơi đang đọc; trống là nơi đầu tiên hợp với mình */
 let xem = '';
@@ -88,6 +95,15 @@ function artHtml(m: MonPhai): string {
   return `<button type="button" class="m-phap" data-tip="cp:${m.art}" style="--c:${gradeColor(A.g)}">${art(artCover(m.art), 1.4)}<span><b>${esc(A.n)}</b><small>${ART_GRADES[A.g].n}. Thần thông ${esc(POWERS[m.art].n)}</small></span></button>`;
 }
 
+/** Binh khí và vũ kỹ riêng của một nơi (T47) */
+function tranHtml(m: MonPhai): string {
+  const [b, k] = [binhTran(m.id), vuTran(m.id)];
+  const [d, sk] = [GEAR[b], SKILLS[k]];
+  const g = d.cap * 4 + 3;
+  return `<button type="button" class="m-phap" data-tip="bi:${b}:3" style="--c:${gradeColor(g)}"><i>${art(d.ic, 2)}</i><span><b>${esc(d.n)}</b><small>${WEAPONS[d.w!].t}. Nội tại ${esc(PASSIVES[d.p].n)}</small></span></button>
+<button type="button" class="m-phap" data-tip="vu:${k}" style="--c:${gradeColor(sk.g!)}"><i><img alt="" src="${skillSrc(k)}" width="36" height="36"></i><span><b>${esc(sk.n)}</b><small>Vũ kỹ ${WEAPONS[d.w!].t.toLowerCase()}. ${esc(sk.d)}</small></span></button>`;
+}
+
 const fxHtml = (m: MonPhai, bac: number) => {
   const { tot, gia } = monFxLines(m, bac);
   return `<ul class="m-fx">${tot.map((s) => `<li>${esc(s)}</li>`).join('')}${gia.map((s) => `<li class="xau">${esc(s)}</li>`).join('')}</ul>`;
@@ -110,7 +126,8 @@ function placeHtml(): string {
 <h4 class="g-vung">${MON_LOAI[m.loai].bac[0]} được gì, mất gì</h4>${fxHtml(m, 0)}<p class="s-ghi trai">Lên tới ${MON_LOAI[m.loai].bac[3]} thì phần được nhân ${String(MON_BAC[3].x).replace('.', ',')}.${
     ta ? ' Đã theo thì mang tiếng tà: danh môn không nhận nữa cho tới khi rửa tay gác kiếm.' : ''
   }</p>
-<h4 class="g-vung">Công pháp trấn phái</h4>${artHtml(m)}</div><div class="s-day giua">${btn}</div>`;
+<h4 class="g-vung">Công pháp trấn phái</h4>${artHtml(m)}
+<h4 class="g-vung">Binh khí và vũ kỹ trấn phái</h4>${tranHtml(m)}<p class="s-ghi trai">Đổi bằng công ở kho. Dùng cùng công pháp trấn phái thì vũ kỹ mạnh thêm tới ${pct1(TRUYEN_THUA.binh + TRUYEN_THUA.art)}.</p></div><div class="s-day giua">${btn}</div>`;
 }
 
 const washHtml = () =>
@@ -144,15 +161,21 @@ function homeLeft(m: MonPhai): string {
 }
 
 function homeRight(m: MonPhai): string {
+  const khoTip: Partial<Record<KhoId, string>> = {
+    art: `cp:${m.art}`,
+    vu: `vu:${vuTran(m.id)}`,
+    binh: `bi:${binhTran(m.id)}:2`,
+    binh_cuc: `bi:${binhTran(m.id)}:3`,
+  };
   const rows = khoList()
     .map(
       (k) =>
-        `<li class="m-kho"${k.id == 'art' ? ` data-tip="cp:${m.art}"` : ''}><i>${art(k.ic, 1, k.tone)}</i><span><b style="color:${k.c}">${esc(k.n)}</b><small>${esc(k.why || k.sub)}</small></span><button type="button" class="s-nut${k.why ? '' : ' son'}" data-do="lay" data-arg="${k.id}"${k.why ? ' disabled' : ''} aria-label="Đổi ${esc(k.n)}, ${k.cong} công">${k.cong} công</button></li>`,
+        `<li class="m-kho"${khoTip[k.id] ? ` data-tip="${khoTip[k.id]}"` : ''}><i>${art(k.ic, 1, k.tone)}</i><span><b style="color:${k.c}">${esc(k.n)}</b><small>${esc(k.why || k.sub)}</small></span><button type="button" class="s-nut${k.why ? '' : ' son'}" data-do="lay" data-arg="${k.id}"${k.why ? ' disabled' : ''} aria-label="Đổi ${esc(k.n)}, ${k.cong} công">${k.cong} công</button></li>`,
     )
     .join('');
   return `<h3>Kho đổi đồ<small>Còn ${vnd(prog.mon.cong)} công</small></h3><div class="s-cuon d-chi" data-cuon="kho"><p class="m-loi">“${esc(monWelcome(m))}”</p><ul class="m-ds">${rows}</ul></div><div class="s-day giua">${
     roi
-      ? '<span>Mất hết công và bậc, giữ công pháp đã học.</span><button type="button" class="s-nut son" data-do="roi" data-arg="1">Rời thật</button><button type="button" class="s-nut" data-do="roi" data-arg="0">Ở lại</button>'
+      ? '<span>Mất hết công và bậc, giữ mọi thứ đã học, đã đổi.</span><button type="button" class="s-nut son" data-do="roi" data-arg="1">Rời thật</button><button type="button" class="s-nut" data-do="roi" data-arg="0">Ở lại</button>'
       : `<button type="button" class="s-nut" data-do="roi" data-arg="hoi">Rời ${esc(monName(m))}</button>`
   }</div>`;
 }
@@ -194,7 +217,17 @@ export const monSig = () => [
   curMon() ? 0 : Object.values(prog.quai).reduce((a, n) => a + n, 0),
 ];
 
-export const monTip = (key: string): Tip | null => (ARTS[key.slice(3)] ? { html: artTip(key.slice(3)) } : null);
+export function monTip(key: string): Tip | null {
+  const [a, id, pham] = key.split(':');
+  if (a == 'vu' && SKILLS[id]) {
+    return { html: skillTip(id, id.split('_')[0] as WeaponId) };
+  }
+  if (a == 'bi' && GEAR[id]) {
+    const i: GearItem = { b: id, g: GEAR[id].cap * 4 + +pham, r: 0, af: [] };
+    return { html: gearTip(i, prog.gear.eq[game?.p.weaponIdx == 1 ? 'wp2' : 'wp'], true, 'Trấn phái') };
+  }
+  return ARTS[id] ? { html: artTip(id) } : null;
+}
 
 export function monAct(name: string, arg: string) {
   if (name != 'roi') {
