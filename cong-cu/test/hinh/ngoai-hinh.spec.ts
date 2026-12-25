@@ -40,7 +40,10 @@ for (const s of SCREENS) {
       await page.locator('#o-org-yeu').click();
       await expect(page.locator('#nhBanThe')).toBeVisible();
       await expect(page.locator('#o-beast-ho_ly')).toHaveAttribute('aria-pressed', 'true');
-      await expect(page.locator('#o-beast-ung')).toBeDisabled();
+      // từ T48 cả năm bản thể đều chọn được
+      await expect(page.locator('#nhBanThe .op:enabled')).toHaveCount(5);
+      await page.locator('#nhBanThe').scrollIntoViewIfNeeded();
+      await page.screenshot({ path: info.outputPath('ban-the.png') });
       await page.locator('#o-beast-xa').click();
       await page.locator('#o-sex-nu').click();
       await expect(page.locator('#nhDang .op')).toHaveCount(4);
@@ -131,7 +134,7 @@ test.describe('ngoại hình trong game', () => {
       await page.evaluate(() => ((window as any).T.game.p.flash = 0.1));
       await playFor(page, 60);
     }
-    for (const beast of ['ho_ly', 'ho', 'xa']) {
+    for (const beast of ['ho_ly', 'ho', 'xa', 'ung', 'quy']) {
       await page.evaluate((q) => {
         const T = (window as any).T;
         Object.assign(T.build, { org: 'yeu', beast: q });
@@ -142,7 +145,9 @@ test.describe('ngoại hình trong game', () => {
         (window as any).T.scene.children.list.filter((o: any) => o.visible).map((o: any) => o.frame?.name),
       );
       expect(
-        seen.some((f: string) => f?.startsWith({ ho_ly: 'y/ho_ly', ho: 'y/ho/', xa: 'y/xa/' }[beast]!)),
+        seen.some((f: string) =>
+          f?.startsWith({ ho_ly: 'y/ho_ly', ho: 'y/ho/', xa: 'y/xa/', ung: 'y/ung/', quy: 'y/quy/' }[beast]!),
+        ),
         beast,
       ).toBe(true);
       await page.screenshot({ path: info.outputPath(`yeu-${beast}.png`), clip: { x: 480, y: 240, width: 320, height: 300 } });

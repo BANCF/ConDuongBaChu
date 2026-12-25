@@ -43,15 +43,15 @@ Cột "Nguồn" dùng ba chữ:
 
 Ảnh thử ở gói T13 cho thầy xem trước. `anh_ve` và `nu_tuong` xếp giới theo ảnh thử, thầy thấy sai thì đổi.
 
-**Bản thể của Yêu tu** (theo [00](00-thiet-ke-tong-the.md); tên hiện: Tự đặt). Chọn lúc tạo, không đổi được. Bản thể quyết định yêu hình lúc hóa hình. Từ T13 chọn được ba bản thể đầu ở màn tạo nhân vật. Từ T19 mỗi bản thể có bốn chiêu, đòn thường và nét riêng ([44](44-viec-T19-yeu-than.md)).
+**Bản thể của Yêu tu** (theo [00](00-thiet-ke-tong-the.md); tên hiện: Tự đặt). Chọn lúc tạo, không đổi được. Bản thể quyết định yêu hình lúc hóa hình. Từ T13 chọn được ba bản thể đầu ở màn tạo nhân vật. Từ T19 mỗi bản thể có bốn chiêu, đòn thường và nét riêng ([44](44-viec-T19-yeu-than.md)). T48 mở nốt Ưng tộc, Quy tộc ([53](53-viec-T48-ung-quy.md)); tên tám chiêu của hai tộc này Tự đặt.
 
 | Mã | Tên hiện | Yêu hình | Mở |
 | --- | --- | --- | --- |
 | `ho_ly` | Hồ tộc | Linh hồ ba đuôi, từ Trúc Cơ thành sáu đuôi; tự vẽ ở T19, thay `fox.png` | Có |
 | `ho` | Hổ tộc | Người hổ, `cast/tiger.png` | Có |
 | `xa` | Xà tộc | Người rắn, `cast/viper.png` | Có |
-| `ung` | Ưng tộc | Chưa có hình | Khóa, ghi "Sắp có" |
-| `quy` | Quy tộc | Chưa có hình | Khóa, ghi "Sắp có" |
+| `ung` | Ưng tộc | Ưng nhân: đầu ưng, cánh lông vũ, vuốt vàng (T48) | Có |
+| `quy` | Quy tộc | Quy nhân: lão quy râu trắng, mai lục giác (T48) | Có |
 
 Hình có sẵn chỉ có một giới: người hổ là nam, người rắn là nữ. Nên ai chọn Hổ tộc cũng hóa thành dáng nam, ai chọn Xà tộc cũng hóa thành dáng nữ, cho tới khi có hình thêm.
 

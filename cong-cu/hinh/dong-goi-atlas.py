@@ -41,6 +41,9 @@ from luu_anh import luu_webp
 import ve_do
 import ve_trum
 import ve_yeu
+import ve_dai_yeu
+import ve_quy
+import ve_ung
 import ve_mo_rong
 import ve_buoc_hai
 import ve_hao
@@ -444,6 +447,10 @@ for n, im, ax, ay in ve_trum.sprites():
 # yêu thân (T19): linh hồ ba đuôi và sáu đuôi, cửu vĩ hư ảnh, mãng xà, vuốt hổ
 for n, im, ax, ay in ve_yeu.sprites():
     add(n, im, ax, ay)
+# Ưng tộc, Quy tộc (T48): thân ba hướng, đại bằng, lông vũ, mai rùa, cự quy đội núi
+for m in (ve_ung, ve_quy, ve_dai_yeu):
+    for n, im, ax, ay in m.sprites():
+        add(n, im, ax, ay)
 # ---- hư ảnh rồng, khí tức quanh nhân vật (tự vẽ, xem rong.py)
 for n, im, ax, ay in rong.sprites(EL):
     add(n, im, ax, ay)

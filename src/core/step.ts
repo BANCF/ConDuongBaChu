@@ -70,6 +70,9 @@ export function stepGame(dt: number) {
     'flash',
     'shieldT',
     'truotT',
+    'cuonT',
+    'phanT',
+    'doiT',
   ]) {
     if (p[k] > 0) {
       p[k] -= dt;

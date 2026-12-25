@@ -77,10 +77,20 @@ export const BEASTS: Record<BeastId, BeastDef> = {
     dung: true,
     mo: true,
   },
-  ho: { n: 'Hổ tộc', d: 'Hóa hình thành người hổ, thân nam. Đỡ đòn tốt nhất, vuốt mạnh đánh bật quái.', art: 'y/ho', mo: true },
+  ho: { n: 'Hổ tộc', d: 'Hóa hình thành người hổ, thân nam. Đỡ đòn tốt, vuốt mạnh đánh bật quái.', art: 'y/ho', mo: true },
   xa: { n: 'Xà tộc', d: 'Hóa hình thành người rắn, thân nữ. Đánh xa hơn, mỗi đòn gieo yêu độc.', art: 'y/xa', mo: true },
-  ung: { n: 'Ưng tộc', d: 'Chưa mở.', art: '', mo: false },
-  quy: { n: 'Quy tộc', d: 'Chưa mở.', art: '', mo: false },
+  ung: {
+    n: 'Ưng tộc',
+    d: 'Hóa hình thành người ưng có cánh. Nhanh nhất, hay bạo kích, bổ xuống từ trên cao.',
+    art: 'y/ung',
+    mo: true,
+  },
+  quy: {
+    n: 'Quy tộc',
+    d: 'Hóa hình thành người rùa đeo mai. Chậm mà đỡ đòn tốt nhất, bị đánh thì dội lại.',
+    art: 'y/quy',
+    mo: true,
+  },
 };
 
 /** Nhóm điểm ảnh trong mặt nạ của hinh/than/<dáng>.png, trùng cong-cu/hinh/xuat_than.py */

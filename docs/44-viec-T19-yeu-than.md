@@ -58,5 +58,5 @@ Kiếm Hồn cổ (bí cảnh) tăng sinh lực từ 7,5 lên 9,5 lần quái th
 
 ## 6. Đề xuất
 
-- Ưng tộc và Quy tộc: khi mở thì theo cùng khuôn. Ưng đánh từ trên cao, Quy giữ chỗ và phản đòn.
+- Ưng tộc và Quy tộc: đã mở ở T48 ([53](53-viec-T48-ung-quy.md)).
 - Kim Đan: Hổ nhân và Xà nhân cũng nên đổi hình như linh hồ sáu đuôi.

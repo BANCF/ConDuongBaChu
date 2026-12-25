@@ -485,6 +485,54 @@ export const SKILLS: Record<string, SkillInfo> = {
     mp: 34,
     d: 'Cự mãng trồi lên siết chặt cả bầy, vạn xà bơi về, rồi đầu mãng xà bổ xuống.',
   },
+  yt_bo: {
+    n: 'Ưng Kích Trường Không',
+    cd: 4,
+    mp: 14,
+    d: 'Vút lên cao rồi bổ xuống, hai vuốt bắt chéo, mục tiêu chắc chắn bị bạo kích. Thêm 1 khí ấn.',
+  },
+  yt_loc: {
+    n: 'Song Dực Cuồng Phong',
+    cd: 7,
+    mp: 18,
+    d: 'Vỗ hai cánh thành hai cột lốc cuốn tới, nhập làm một rồi hút quái vào giữa.',
+  },
+  yt_vu: {
+    n: 'Phi Vũ Hồi Phong',
+    cd: 5,
+    mp: 18,
+    d: 'Chín lông vũ bắn hình quạt, lơ lửng một nhịp rồi quay mũi bay về, chém thêm lượt nữa.',
+  },
+  yt_thien: {
+    n: 'Cự Bằng Già Thiên',
+    cd: 16,
+    mp: 34,
+    d: 'Đại bằng hư ảnh dang cánh che trời, mưa lông vũ phủ cả vùng rồi bổ thẳng xuống.',
+  },
+  yt_mai: {
+    n: 'Toàn Giáp Phá Trận',
+    cd: 4,
+    mp: 14,
+    d: 'Thu mình vào mai xoay tít lao xuyên bầy quái, hết đà thì đập xuống. Được khiên và 1 khí ấn.',
+  },
+  yt_dia: {
+    n: 'Trấn Hải Thủy Vực',
+    cd: 7,
+    mp: 18,
+    d: 'Mở thủy vực quanh mình bốn giây, đi đâu theo đó: quái ở trong bị chậm và trúng sóng liên tục.',
+  },
+  yt_phan: {
+    n: 'Huyền Giáp Phản Chấn',
+    cd: 6,
+    mp: 18,
+    d: 'Sáu phiến giáp hộ thân ba giây: bị đánh thì dội lại, càng đỡ nhiều lúc bung ra càng mạnh.',
+  },
+  yt_huyen: {
+    n: 'Bối Sơn Trấn Hải',
+    cd: 16,
+    mp: 34,
+    d: 'Cự quy đội núi trồi lên dưới chân mục tiêu, rồi giậm hai lần rung chuyển cả vùng.',
+  },
   // trấn phái (T47): chỉ đổi bằng công ở đúng nơi đó
   ...SKILLS_TRAN,
 };

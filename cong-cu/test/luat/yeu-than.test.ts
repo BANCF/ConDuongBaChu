@@ -1,5 +1,6 @@
-// Yêu thân của Yêu tu (T19): mỗi bản thể đủ bốn chiêu có hiệu ứng, mở theo cảnh giới, đổi ô khi hóa hình, yêu độc, nét riêng.
+// Yêu thân của Yêu tu (T19, T48): mỗi bản thể đủ bốn chiêu có hiệu ứng, mở theo cảnh giới, đổi ô khi hóa hình, yêu độc, nét riêng.
 import { afterEach, describe, expect, it } from 'vitest';
+import { hurtHero } from '../../../src/core/damage';
 import { spawnFoe } from '../../../src/core/foes';
 import { dodgeRoll } from '../../../src/core/hero-actions';
 import { keys } from '../../../src/core/input';
@@ -9,6 +10,7 @@ import { game } from '../../../src/core/state';
 import { skillOpen } from '../../../src/core/vu-ky';
 import {
   addPoison,
+  beastCrit,
   beastJustOpened,
   beastNeed,
   beastNeedShort,
@@ -19,7 +21,7 @@ import {
 import { SKILL_ICON } from '../../../src/data/icons';
 import { BEASTS } from '../../../src/data/ngoai-hinh';
 import { SKILLS } from '../../../src/data/skills';
-import { YEU_DOC, YEU_MO, YEU_THAN } from '../../../src/data/yeu-than';
+import { YEU_DOC, YEU_MO, YEU_PHAN, YEU_THAN } from '../../../src/data/yeu-than';
 import { SKILL_CAST, castSlot } from '../../../src/skills';
 import type { BeastId, ElementId } from '../../../src/types';
 import { damageDuring, dummies, open, release, run } from '../san';
@@ -148,7 +150,7 @@ describe('nét riêng', () => {
     expect(damageDuring(() => run(2))).toBe(0);
   });
 
-  it('đòn thường của Xà tộc gieo độc, hai bản thể kia thì không', () => {
+  it('đòn thường của Xà tộc gieo độc, các bản thể khác thì không', () => {
     for (const id of IDS) {
       beast(id);
       dummies([[30, 0]]);
@@ -163,5 +165,84 @@ describe('nét riêng', () => {
       release();
       expect(most > 0, id).toBe(id == 'xa');
     }
+  });
+
+  it('Ưng tộc nhanh nhất và thêm bạo kích, chỉ khi ở yêu hình', () => {
+    beast('ung');
+    expect(beastCrit()).toBe(0);
+    game.p.form = 5;
+    expect(beastCrit()).toBeCloseTo(0.15);
+    for (const id of IDS.filter((k) => k != 'ung')) {
+      expect(YEU_THAN.ung.spd, id).toBeGreaterThan(YEU_THAN[id].spd);
+      beast(id);
+      game.p.form = 5;
+      expect(beastCrit(), id).toBe(0);
+    }
+  });
+
+  it('Quy tộc đỡ đòn tốt nhất; bị đánh thì dội lại quanh mình, có nghỉ giữa hai lần, hình người thì không', () => {
+    for (const id of IDS.filter((k) => k != 'quy')) {
+      expect(YEU_THAN.quy.df, id).toBeGreaterThan(YEU_THAN[id].df);
+    }
+    const doi = (form: number, lan: number, cach: number) => {
+      beast('quy');
+      dummies(NEAR);
+      game.p.form = form;
+      return damageDuring(() => {
+        for (let i = 0; i < lan; i++) {
+          game.p.invulnT = 0;
+          hurtHero(20);
+          run(cach);
+        }
+      });
+    };
+    expect(doi(0, 1, 0.1)).toBe(0);
+    const mot = doi(5, 1, 0.1);
+    expect(mot).toBeGreaterThan(game.p.atk * YEU_THAN.quy.phan! * 0.5 * NEAR.length);
+    // hai đòn dồn trong khoảng nghỉ chỉ dội một lần
+    expect(doi(5, 2, 0.1)).toBeLessThan(mot * 1.6);
+    expect(doi(5, 2, YEU_PHAN.nghi + 0.1)).toBeGreaterThan(mot * 1.4);
+  });
+
+  it('Huyền Giáp Phản Chấn: đỡ nhiều đòn thì dội mạnh hơn hẳn và lúc bung ra mạnh thêm', () => {
+    const danh = (lan: number) => {
+      beast('quy');
+      dummies(NEAR);
+      game.p.form = 9;
+      game.p.mp = 100;
+      let sau = 0;
+      const d = damageDuring(() => {
+        castSlot(YEU_THAN.quy.sk.indexOf('yt_phan'));
+        run(0.3);
+        for (let i = 0; i < lan; i++) {
+          game.p.invulnT = 0;
+          game.p.hp = game.p.max;
+          hurtHero(10);
+          run(YEU_PHAN.nghi + 0.1);
+        }
+        sau = game.p.phanN ?? 0;
+        run(4);
+      });
+      return { d, sau };
+    };
+    const khong = danh(0);
+    const ba = danh(3);
+    expect(khong.sau).toBe(0);
+    expect(ba.sau).toBe(3);
+    expect(ba.d).toBeGreaterThan(khong.d * 1.4);
+  });
+
+  it('Toàn Giáp Phá Trận: thu mình vào mai suốt lúc lao, không trúng đòn, xong thì hiện lại thân', () => {
+    beast('quy');
+    dummies(NEAR);
+    Object.assign(game.p, { form: 9, mp: 100 });
+    castSlot(0);
+    run(0.1);
+    expect(game.p.cuonT ?? 0).toBeGreaterThan(0);
+    const hp = game.p.hp;
+    hurtHero(50);
+    expect(game.p.hp).toBe(hp);
+    run(0.6);
+    expect(game.p.cuonT ?? 0).toBeLessThanOrEqual(0);
   });
 });

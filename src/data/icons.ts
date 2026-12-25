@@ -107,6 +107,14 @@ export const SKILL_ICON: Record<string, [string, number, number, number?]> = {
   yt_doc: ['y/khoi', 0.72, 0],
   yt_nha: ['y/mang/2', 0.46, 0],
   yt_van: ['y/mang/1', 0.46, -0.35, 3],
+  yt_bo: ['y/ung/1/4', 0.56, 0],
+  yt_loc: ['y/long_vu', 0.62, -0.9, 3],
+  yt_vu: ['y/long_vu', 0.95, -0.5],
+  yt_thien: ['y/bang', 0.19, 0],
+  yt_mai: ['y/mai', 0.62, 0],
+  yt_dia: ['y/quy/1/3', 0.56, 0],
+  yt_phan: ['y/mai', 0.4, 0, 3],
+  yt_huyen: ['y/cu_quy', 0.25, 0],
 };
 
 export const HEAVY_ICON: Record<string, [string, number, number, number?]> = {

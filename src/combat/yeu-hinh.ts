@@ -1,15 +1,17 @@
-// Đòn thường khi ở yêu hình (T19): linh hồ cào nhanh, hổ nhân vồ chậm mà nặng, xà nhân quật đuôi gieo độc.
+// Đòn thường khi ở yêu hình (T19, T48): linh hồ cào nhanh, hổ nhân vồ chậm mà nặng, xà nhân quật đuôi gieo độc,
+// ưng nhân xé vuốt kèm lông vũ, quy nhân đấm giáp nổi sóng. Kèm đòn dội của Quy tộc.
 import type { ElementId } from '../types';
 import { playSound } from '../core/audio';
 import { BODY_Y } from '../core/constants';
-import { addFx, shakeScreen } from '../core/effects';
+import { hitArea } from '../core/damage';
+import { addFx, addSparks, shakeScreen } from '../core/effects';
 import { TAU, angleDiff, angleTo, dist } from '../core/math';
 import { game } from '../core/state';
 import { addPoison, beastKit } from '../core/yeu-than';
 import { ELEMENTS } from '../data/elements';
 import { DEPTH_TOP, UNIT, drawSprite, gfx } from '../render/view';
 import { elementVerb } from './element-verbs';
-import { clawFx, slashFx } from './fx';
+import { clawFx, dustFx, slashFx } from './fx';
 import { foxStrike, lunge } from './hits';
 import { toneOf } from './vfx';
 
@@ -56,6 +58,60 @@ function venomDart(a: number, rg: number, el: ElementId) {
   });
 }
 
+/** Vành sóng: ngọn nhấp nhô chạy quanh vòng tròn dẹt, lưng sóng màu linh căn, đầu sóng trắng */
+export function ngonSong(x: number, y: number, r: number, c: string, cao: number, pha: number, k: number) {
+  const n = 40;
+  let X = 0;
+  let Y = 0;
+  let H = 0;
+  for (let i = 0; i <= n; i++) {
+    const q = (i * TAU) / n;
+    const h = cao * (0.55 + 0.45 * Math.sin(q * 7 + pha) + 0.25 * Math.sin(q * 3 - pha * 1.7));
+    const nx = x + Math.cos(q) * r;
+    const ny = y + Math.sin(q) * r * 0.68;
+    if (i) {
+      gfx.line(1, c, X, Y - H * 0.4, nx, ny - h * 0.4, 5, 0.42 * k);
+      gfx.line(1, c, X, Y - H * 0.75, nx, ny - h * 0.75, 3, 0.6 * k);
+      gfx.line(1, '#ffffff', X, Y - H, nx, ny - h, 1.8, 0.75 * k);
+    }
+    X = nx;
+    Y = ny;
+    H = h;
+  }
+}
+
+/** Sóng nước hay sóng đất tỏa vòng */
+export function song(x: number, y: number, R: number, c: string, l = 0.6) {
+  addFx({
+    l,
+    draw() {
+      const u = this.t / l;
+      const r = R * (1 - (1 - u) ** 2);
+      const k = 1 - u;
+      gfx.ring(0, c, x, y, r, r * 0.68, 7 * k + 1, 0.5 * k);
+      ngonSong(x, y, r, c, 9 * Math.sin(Math.min(1, u * 1.3) * Math.PI), u * 5, k);
+    },
+  });
+}
+
+/** Đòn dội lại của Quy tộc (T48): manh = đang bật giáp phản chấn; core/yeu-than.ts gọi khi nhân vật trúng đòn */
+export function phanChan(el: ElementId, co: number, rg: number, manh: boolean) {
+  const p = game.p;
+  const c = ELEMENTS[el].c;
+  hitArea(p.x, p.y, rg, co, el, { sk: manh ? 1 : 0, noReact: 1, knockback: manh ? 70 : 34, stun: manh ? 0.25 : 0 });
+  song(p.x, p.y, rg, c, 0.42);
+  addFx({
+    l: 0.3,
+    draw() {
+      const u = this.t / 0.3;
+      const s = (manh ? 0.95 : 0.7) + 0.5 * u;
+      drawSprite('y/mai', p.x, p.y - 14, { s, t: toneOf(el), ov: 1, a: 0.6 * (1 - u), d: DEPTH_TOP + 6 });
+    },
+  });
+  addSparks(p.x, p.y - BODY_Y, c, manh ? 12 : 6, 150);
+  playSound('parry', manh ? 0.8 : 1, manh ? 0.5 : 0.35);
+}
+
 /** Quái đang đứng trong cung đánh */
 const inArc = (a: number, rg: number, arc: number) =>
   game.foes.filter(
@@ -65,6 +121,55 @@ const inArc = (a: number, rg: number, arc: number) =>
       dist(game.p, e) - e.r < rg &&
       angleDiff(angleTo(game.p, e), a) < arc / 2 + Math.atan2(e.r, Math.max(8, dist(game.p, e))),
   );
+
+/** Ưng trảo: vệt vuốt hẹp mà gắt, hai lông vũ văng theo */
+function talon(a: number, f: number, el: ElementId) {
+  const p = game.p;
+  clawSweep(a, f, el, 0.5, 24, 0.2);
+  for (const i of [-1, 1]) {
+    const w = a + i * 0.35;
+    addFx({
+      l: 0.34,
+      draw() {
+        const u = this.t / 0.34;
+        const o = 14 + 30 * (1 - (1 - u) ** 2);
+        drawSprite('y/long_vu', p.x + Math.cos(w) * o, p.y - BODY_Y + Math.sin(w) * o, {
+          r: w + u * i * 1.4,
+          s: 0.42,
+          t: toneOf(el),
+          ov: 1,
+          a: 1 - u * u,
+          d: DEPTH_TOP + 7,
+        });
+      },
+    });
+  }
+  playSound('slash', 1.55, 0.35);
+}
+
+/** Giáp quyền: mảnh mai lục giác đập tới trước, sóng dội ra hai bên */
+function shellPunch(a: number, el: ElementId) {
+  const p = game.p;
+  const c = ELEMENTS[el].c;
+  const X = p.x + Math.cos(a) * 26;
+  const Y = p.y + Math.sin(a) * 26;
+  addFx({
+    l: 0.28,
+    draw() {
+      const u = this.t / 0.28;
+      const v = Math.min(1, u * 2.6);
+      const x = p.x + Math.cos(a) * (8 + 20 * v);
+      const y = p.y - BODY_Y + Math.sin(a) * (8 + 20 * v);
+      const S = { sx: 0.34 + 0.26 * v, sy: 0.62 + 0.2 * v, r: a, a: 1 - u * u };
+      drawSprite('y/mai', x, y, { ...S, t: toneOf(el), ov: 1, d: DEPTH_TOP + 7 });
+      drawSprite('y/mai', x, y, { ...S, fill: c, add: 1, a: 0.4 * (1 - u), d: DEPTH_TOP + 8 });
+      gfx.light(x, y, 70, c, 0.9 * (1 - u));
+    },
+  });
+  song(X, Y, 26, c, 0.3);
+  dustFx(X, Y, 4);
+  playSound('punch', 0.6, 0.5);
+}
 
 export function beastAttack(a: number, el: ElementId) {
   const p = game.p;
@@ -83,6 +188,13 @@ export function beastAttack(a: number, el: ElementId) {
     slashFx(a, h.rg * 0.86, f, el, 1.1);
     venomDart(a + f * 0.12, h.rg, el);
     playSound('swing', 1.5, 0.4);
+  } else if (K.phan) {
+    shellPunch(a, el);
+    if (n) {
+      shakeScreen(3);
+    }
+  } else if (K.bao) {
+    talon(a, f, el);
   } else if (heavy) {
     clawSweep(a, f, el, 0.62);
     playSound('slash', 0.8, 0.45);

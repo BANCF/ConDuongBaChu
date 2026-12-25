@@ -1,4 +1,4 @@
-// Yêu thân của Yêu tu (T19): bốn chiêu riêng, đòn thường và nét riêng của từng bản thể. Chỉ dữ liệu.
+// Yêu thân của Yêu tu (T19, thêm Ưng tộc và Quy tộc ở T48): bốn chiêu riêng, đòn thường và nét riêng của từng bản thể. Chỉ dữ liệu.
 
 export interface BeastKit {
   /** tên lúc hóa hình và tên đòn thường */
@@ -17,6 +17,10 @@ export interface BeastKit {
   hit: { t: number; co: number; rg: number; arc: number; day: number };
   /** số tầng yêu độc mỗi đòn thường */
   doc?: number;
+  /** cộng thẳng vào tỉ lệ bạo kích khi ở yêu hình (T48) */
+  bao?: number;
+  /** trúng đòn thì dội lại quanh mình bấy nhiêu phần công, cách nhau ít nhất YEU_PHAN.nghi giây (T48) */
+  phan?: number;
 }
 
 export const YEU_THAN: Record<string, BeastKit> = {
@@ -34,7 +38,7 @@ export const YEU_THAN: Record<string, BeastKit> = {
   ho: {
     ten: 'Hổ nhân',
     don: 'Hổ trảo',
-    net: 'Thân dày sức nặng: đỡ đòn tốt nhất, vuốt chậm mà mạnh, đánh bật quái.',
+    net: 'Thân dày sức nặng: đỡ đòn tốt, vuốt chậm mà mạnh, đánh bật quái.',
     sk: ['yt_vo', 'yt_khieu', 'yt_trao', 'yt_nhac'],
     atk: 1.18,
     df: 1.7,
@@ -54,6 +58,30 @@ export const YEU_THAN: Record<string, BeastKit> = {
     hit: { t: 0.36, co: 0.62, rg: 52, arc: 1.5, day: 20 },
     doc: 1,
   },
+  ung: {
+    ten: 'Ưng nhân',
+    don: 'Ưng trảo',
+    net: 'Nhanh nhất trong các tộc, vuốt sắc: thêm 15% bạo kích, bổ xuống từ trên cao.',
+    sk: ['yt_bo', 'yt_loc', 'yt_vu', 'yt_thien'],
+    atk: 1.12,
+    df: 1.05,
+    spd: 1.45,
+    luot: 0.75,
+    hit: { t: 0.3, co: 0.6, rg: 36, arc: 1.7, day: 16 },
+    bao: 0.15,
+  },
+  quy: {
+    ten: 'Quy nhân',
+    don: 'Giáp quyền',
+    net: 'Chậm mà lì: đỡ đòn tốt nhất trong các tộc, bị đánh thì dội lại quanh mình.',
+    sk: ['yt_mai', 'yt_dia', 'yt_phan', 'yt_huyen'],
+    atk: 1.12,
+    df: 2.1,
+    spd: 1,
+    luot: 1.2,
+    hit: { t: 0.5, co: 1.05, rg: 36, arc: 2.6, day: 60 },
+    phan: 0.6,
+  },
 };
 
 /** Cảnh giới mở từng ô chiêu yêu thân: [đại cảnh giới, kỳ], đếm từ 1 */
@@ -69,3 +97,6 @@ export const YEU_CAN = [0, 1, 2, 0];
 
 /** Yêu độc của Xà tộc: số tầng tối đa, thời gian, hệ số công mỗi tầng mỗi nửa giây */
 export const YEU_DOC = { max: 5, sec: 4, co: 0.05 };
+
+/** Phản đòn của Quy tộc: tầm dội và khoảng nghỉ giữa hai lần */
+export const YEU_PHAN = { rg: 54, nghi: 0.5 };

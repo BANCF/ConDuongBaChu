@@ -17,6 +17,13 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-25, T48 (Ưng tộc và Quy tộc), Claude, Chờ duyệt
+- Đã làm: hai bản thể còn ghi "Sắp có" của Yêu tu giờ chọn được. Mỗi bản thể một yêu hình, một đòn thường riêng, bốn chiêu. Ưng tộc thêm bạo kích, Quy tộc bị đánh thì dội lại. Chi tiết, số đo ở `docs/53`.
+- File chính: `src/data/yeu-than.ts`, `src/core/yeu-than.ts`, `src/combat/yeu-hinh.ts`, `src/skills/yeu-ung.ts`, `yeu-quy.ts`; hình bằng `cong-cu/hinh/ve_ung.py`, `ve_quy.py`, `ve_dai_yeu.py`. Tách `src/types-luu.ts` ra khỏi `types.ts` vì file đã quá 750 dòng. Bản lưu không đổi số.
+- Sửa bài kiểm vì luật đổi: `hinh/ngoai-hinh` trước chờ nút Ưng tộc bị khóa, giờ chờ đủ năm nút bấm được.
+- Kiểm: `kiem-tra` 947/947 xanh. `can-bang` 55/56, một bài `thien-kiep` quá giờ 120 giây lúc máy kín, chạy riêng cả file thì 6/6 xanh. Bài hình trọn bộ 263 xanh, 2 bỏ qua; `ban-do` chạy một mình 4/4 xanh. Đã mở ảnh xem hai yêu hình và tám chiêu.
+- Đề xuất, chờ thầy: yêu hình của bốn bản thể (trừ Hồ tộc) lớn thêm một bậc khi ngưng Kim Đan.
+
 ## 2026-12-25, T47 (binh khí và vũ kỹ trấn phái), Claude, Chờ duyệt
 - Đã làm: 22 tông môn, gia tộc mỗi nơi một binh khí Huyền cấp và một vũ kỹ riêng, đổi bằng công ở kho. Cầm binh khí cùng nơi, vận công pháp cùng nơi thì vũ kỹ đó mạnh thêm, mỗi điều 10%. Chi tiết, số đo ở `docs/52`, tên ở `docs/09`.
 - File chính: `src/data/tran-phai.ts`, `src/core/truyen-thua.ts`, `src/skills/tran-phai-*.ts`, kho ở `src/data/tong-mon.ts`; hình tự vẽ bằng `cong-cu/hinh/ve_tran.py`, `ve_huyen.py`. Bản lưu không đổi số.

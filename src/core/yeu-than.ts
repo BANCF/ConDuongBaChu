@@ -1,6 +1,8 @@
-// Yêu thân của Yêu tu (T19): đang ở yêu hình thì ô chiêu, chỉ số và đòn thường theo bản thể. Kèm yêu độc của Xà tộc.
+// Yêu thân của Yêu tu (T19): đang ở yêu hình thì ô chiêu, chỉ số và đòn thường theo bản thể.
+// Kèm yêu độc của Xà tộc, bạo kích của Ưng tộc, phản đòn của Quy tộc (T48).
 import { STAGE_NAMES } from '../data/realms';
-import { YEU_CAN, YEU_DOC, YEU_MO, YEU_THAN, type BeastKit } from '../data/yeu-than';
+import { YEU_CAN, YEU_DOC, YEU_MO, YEU_PHAN, YEU_THAN, type BeastKit } from '../data/yeu-than';
+import { phanChan } from '../combat/yeu-hinh';
 import type { ElementId, Foe } from '../types';
 import { realmName } from './char-sheet';
 import { DODGE_CD } from './constants';
@@ -50,6 +52,25 @@ export function beastNeedShort(k: string): string {
 
 /** Hệ số khi ở yêu hình; không hóa hình thì là 1 */
 export const formMul = (k: 'atk' | 'df' | 'spd' | 'luot') => (inBeast() ? beastKit()[k] : 1);
+
+/** Bạo kích cộng thêm của Ưng tộc khi ở yêu hình */
+export const beastCrit = () => (inBeast() ? (beastKit().bao ?? 0) : 0);
+
+/** Nhân vật vừa trúng đòn (kể cả khi khiên đỡ): Quy tộc dội lại quanh mình, giáp phản chấn dội mạnh hơn và đếm số lần đỡ */
+export function phanDon() {
+  const p = game.p;
+  const v = inBeast() ? beastKit().phan : 0;
+  if (!v || (p.doiT ?? 0) > 0) {
+    return;
+  }
+  p.doiT = YEU_PHAN.nghi;
+  const giap = (p.phanT ?? 0) > 0;
+  const el = giap && p.phanEl ? p.phanEl : build.root[0];
+  if (giap) {
+    p.phanN = (p.phanN ?? 0) + 1;
+  }
+  phanChan(el, giap ? 0.95 : v, giap ? 66 : YEU_PHAN.rg, giap);
+}
 
 /** Giờ hồi lướt né: linh hồ hồi nhanh hơn */
 export const dodgeCd = () => DODGE_CD * formMul('luot');

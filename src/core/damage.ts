@@ -22,7 +22,7 @@ import { heldWeapon } from './rules';
 import { masteryHitMul, skillDmgMul } from './vu-ky';
 import { build, game } from './state';
 import { currentRegion, world } from './world';
-import { dodgeCd, formMul } from './yeu-than';
+import { beastCrit, dodgeCd, formMul, phanDon } from './yeu-than';
 import { ELEMENTS, REACTIONS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { WEAK_BONUS } from '../data/bi-canh-moi';
@@ -154,7 +154,7 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   if ((e.yeuT ?? 0) > 0) {
     d *= WEAK_BONUS;
   }
-  const cr = o.crit || rand() < p.crit + (el == 'loi' ? 0.08 : 0);
+  const cr = o.crit || rand() < p.crit + (el == 'loi' ? 0.08 : 0) + beastCrit();
   if (cr) {
     d *= 1.5;
   }
@@ -449,6 +449,7 @@ function takeHit(d: number) {
   const p = game.p;
   game.lastCombatT = game.t;
   emit('hurt');
+  phanDon();
   if (p.shieldHp > 0) {
     const u = Math.min(p.shieldHp, d);
     p.shieldHp -= u;

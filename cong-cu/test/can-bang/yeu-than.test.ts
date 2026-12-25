@@ -1,4 +1,4 @@
-// Đo yêu thân của Yêu tu (T19): ba bản thể phải ngang tầm nhau, hóa hình phải đáng, và không vượt quá hai xuất thân kia.
+// Đo yêu thân của Yêu tu (T19, T48): năm bản thể phải ngang tầm nhau, hóa hình phải đáng, và không vượt quá hai xuất thân kia.
 import { describe, expect, it } from 'vitest';
 import { keys } from '../../../src/core/input';
 import { castSlots } from '../../../src/core/rules';
@@ -7,8 +7,8 @@ import { castSlot } from '../../../src/skills';
 import type { BeastId, OriginId, WeaponId } from '../../../src/types';
 import { damageDuring, dummies, open, release, run } from '../san';
 
-const BEAST_IDS: BeastId[] = ['ho_ly', 'ho', 'xa'];
-const NAME: Record<string, string> = { ho_ly: 'Hồ tộc', ho: 'Hổ tộc', xa: 'Xà tộc' };
+const BEAST_IDS: BeastId[] = ['ho_ly', 'ho', 'xa', 'ung', 'quy'];
+const NAME: Record<string, string> = { ho_ly: 'Hồ tộc', ho: 'Hổ tộc', xa: 'Xà tộc', ung: 'Ưng tộc', quy: 'Quy tộc' };
 const ROOTS: any[] = [['hoa'], ['bang', 'loi'], ['kim', 'moc', 'tho']];
 const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 /** một con, bốn con đứng cụm, sáu con tản ra */
@@ -69,7 +69,7 @@ function spin(
 }
 
 describe('yêu thân', () => {
-  it('ba bản thể ngang tầm: sát thương khi hóa hình lệch không quá 20% so với trung bình', () => {
+  it('năm bản thể ngang tầm: sát thương khi hóa hình lệch không quá 20% so với trung bình', () => {
     const table: Record<string, any> = {};
     const all: Record<string, number> = {};
     for (const b of BEAST_IDS) {

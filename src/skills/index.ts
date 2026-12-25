@@ -32,6 +32,8 @@ import { KIEM_SKILLS } from './kiem';
 import { ORIGIN_SKILLS } from './origin';
 import { YEU_HO } from './yeu-ho';
 import { YEU_HO_LY } from './yeu-ho-ly';
+import { YEU_QUY } from './yeu-quy';
+import { YEU_UNG } from './yeu-ung';
 import { YEU_XA } from './yeu-xa';
 import { QUYEN_SKILLS } from './quyen';
 import { THUONG_SKILLS } from './thuong';
@@ -57,6 +59,8 @@ export const SKILL_CAST = {
   ...YEU_HO_LY,
   ...YEU_HO,
   ...YEU_XA,
+  ...YEU_UNG,
+  ...YEU_QUY,
 };
 
 /** Chiêu có động tác riêng nên không dùng thế bắt quyết chung */

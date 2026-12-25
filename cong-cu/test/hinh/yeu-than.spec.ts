@@ -1,4 +1,4 @@
-// Bài kiểm trình duyệt T19: chiêu của ba yêu thân vẽ được và ra đúng màu linh căn, ô chiêu đổi khi hóa hình, trang Vũ kỹ có mục Yêu thân.
+// Bài kiểm trình duyệt T19, T48: chiêu của năm yêu thân vẽ được và ra đúng màu linh căn, ô chiêu đổi khi hóa hình, trang Vũ kỹ có mục Yêu thân.
 import { expect, test } from '@playwright/test';
 import { SKILLS } from '../../../src/data/skills';
 import { YEU_THAN } from '../../../src/data/yeu-than';

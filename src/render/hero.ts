@@ -48,6 +48,11 @@ export function drawHero(p: Hero) {
     const c = ELEMENTS[rootAt(0)].c;
     gfx.light(p.x, p.y - 10, 56, c, 0.4);
     gfx.glow(p.x, p.y - 8, 20, c, 0.16);
+    // Quy tộc đang thu mình trong mai thì chỉ còn chiếc mai xoay tít (T48)
+    if ((p.cuonT ?? 0) > 0) {
+      drawSprite('y/mai', p.x, p.y - 9, { s: 0.95, sy: 0.76, r: T * 24, lit: 1, t: '#8fae8a', d: 100 + toPxY(p.y) });
+      return;
+    }
     drawSprite(h.f, p.x, p.y, {
       fx: h.fx,
       a: blink,
