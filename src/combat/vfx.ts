@@ -190,8 +190,22 @@ export function playVfx(name: string, x: number, y: number, o: VfxOpts = {}) {
 }
 
 /** Vòng phù văn dưới chân lúc vận công; hai linh căn thì thêm vòng trong màu linh căn sau */
+/** Chiêu cuối và thần thông: cảnh tối xuống một nhịp cho chiêu nổi rực, tự sáng lại */
+export function haSangCanh(l: number, muc = 1) {
+  addFx({
+    l,
+    phu: true,
+    draw() {
+      net.haSang(muc);
+    },
+  });
+}
+
 export function castCircle(p: Point, el: ElementId, el2?: ElementId, big = false) {
   if (net.bat() && !fxLite) {
+    if (big) {
+      haSangCanh(1.3);
+    }
     const l = big ? 0.52 : 0.38;
     const rad = big ? 36 : 24;
     addFx({

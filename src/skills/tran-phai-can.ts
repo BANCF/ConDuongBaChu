@@ -207,6 +207,20 @@ export const TRAN_PHAI_CAN: Record<string, SkillCast> = {
     playSound('portal', 0.75, 0.5);
     /** Một vòi rồng: các vòng nước chồng lên nhau, trên to dưới nhỏ, thân lắc */
     const voi = (X: number, Y: number, H: number, R: number, t: number, k: number) => {
+      if (hdNet.bat()) {
+        const g = R / 21;
+        hdNet.anh(OAnh.LOC_LA, X + Math.sin(t * 5) * 4, Y - H * 0.42, 46 * g, 0.34, {
+          el,
+          alpha: k,
+          nhuom: 0.62,
+          sang: 0.8,
+          det: 1.25 * (H / (78 * g)),
+          seed: g / 9,
+        });
+        hdNet.song(X, Y, 24 * g, (t * 1.6) % 1, { el, alpha: 0.7 * k });
+        gfx.light(X, Y - H / 2, 80, c, 0.6 * k);
+        return;
+      }
       const N = 11;
       let px = X;
       let py = Y;

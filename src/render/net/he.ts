@@ -26,6 +26,7 @@ interface BatchProg {
   uTime: WebGLUniformLocation | null;
   uMotion: WebGLUniformLocation | null;
   uSheet: WebGLUniformLocation | null;
+  uPass: WebGLUniformLocation | null;
 }
 
 export interface ThongKeNet {
@@ -60,6 +61,14 @@ export class HeNetWebGL {
   private sheetTex: WebGLTexture | null = null;
   private sheetLoading = false;
   private sheetReady = false;
+  /** tấm binh khí nét cao (binh-khi.webp), có mip để làm quầng sáng */
+  private binhTex: WebGLTexture | null = null;
+  private binhReady = false;
+  /** độ sáng nền vùng đất 0..1, đặt khi vào khu */
+  nenSang = 0;
+  /** mức hạ sáng cảnh: đích của khung này và giá trị đang chạy mượt */
+  private toiDich = 0;
+  private toi = 0;
 
   private readonly batches: Float32Array[] = Array.from(
     { length: SO_KIEU_PHAN_TU },
@@ -174,7 +183,8 @@ export class HeNetWebGL {
         uScreen: gl.getUniformLocation(prog, 'uScreen'),
         uTime: gl.getUniformLocation(prog, 'uTime'),
         uMotion: gl.getUniformLocation(prog, 'uMotion'),
-        uSheet: i === KieuPhanTu.ANH ? gl.getUniformLocation(prog, 'uSheet') : null,
+        uSheet: i === KieuPhanTu.ANH || i === KieuPhanTu.HINH ? gl.getUniformLocation(prog, 'uSheet') : null,
+        uPass: i === KieuPhanTu.HINH ? gl.getUniformLocation(prog, 'uPass') : null,
       };
     }
     this.hatProg = linkProgram(gl, VS_HAT, FS_HAT);
@@ -229,27 +239,44 @@ export class HeNetWebGL {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
     this.sheetReady = false;
+    this.sheetLoading = false;
+    this.binhReady = false;
   }
 
-  /** Nạp lười tấm public/assets/hinh/hieu-ung.webp sau khi đã vào chơi */
+  /** Nạp lười tấm hư ảnh và tấm binh khí sau khi đã vào chơi */
   napAnhLuoi(): void {
     if (this.sheetLoading || this.sheetReady || !this.gl || typeof Image === 'undefined') {
       return;
     }
     this.sheetLoading = true;
+    this.napTam('hinh/hieu-ung.webp', (gl, img) => {
+      gl.bindTexture(gl.TEXTURE_2D, this.sheetTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      this.sheetReady = true;
+    });
+    this.napTam('hinh/binh-khi.webp', (gl, img) => {
+      this.binhTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, this.binhTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      this.binhReady = true;
+    });
+  }
+
+  private napTam(duong: string, xong: (gl: WebGL2RenderingContext, img: HTMLImageElement) => void): void {
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.src = assetUrl('hinh/hieu-ung.webp');
+    img.src = assetUrl(duong);
     img
       .decode()
       .then(() => {
-        if (!this.gl || !this.sheetTex || this.lost) {
-          return;
+        if (this.gl && !this.lost) {
+          xong(this.gl, img);
         }
-        const gl = this.gl;
-        gl.bindTexture(gl.TEXTURE_2D, this.sheetTex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-        this.sheetReady = true;
       })
       .catch(() => {
         this.sheetLoading = false;
@@ -274,6 +301,15 @@ export class HeNetWebGL {
 
   coAnh(): boolean {
     return this.sheetReady;
+  }
+
+  coBinh(): boolean {
+    return this.binhReady;
+  }
+
+  /** Xin hạ sáng cảnh trong khung này; lấy mức cao nhất, tự mượt khi vào và ra */
+  xinToi(v: number): void {
+    this.toiDich = Math.max(this.toiDich, v);
   }
 
   doiCo(cssW: number, cssH: number, dpr: number): void {
@@ -384,9 +420,13 @@ export class HeNetWebGL {
       this.hat.solidCount = 0;
     }
 
+    this.toi += (this.toiDich - this.toi) * (1 - Math.exp(-dt * (this.toiDich > this.toi ? 13 : 5)));
+    this.toiDich = 0;
+
     const totalAll = totalItems + this.hat.addCount + this.hat.solidCount;
     this.lastItems = totalItems;
-    if (totalAll === 0) {
+    if (totalAll === 0 && this.toi < 0.01) {
+      this.toi = 0;
       this.anCanvas();
       this.lastCpuMs = performance.now() - t0;
       return;
@@ -405,6 +445,7 @@ export class HeNetWebGL {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
     this.drawBatch(KieuPhanTu.KHOI, vp, timeSec, motion);
+    this.drawBatch(KieuPhanTu.HINH, vp, timeSec, motion, 0);
     if (this.hat.solidCount > 0) {
       this.drawParticles(this.hat.solidBuf, this.hat.solidCount, vp);
     }
@@ -419,6 +460,7 @@ export class HeNetWebGL {
     // Thứ tự vẽ: trận pháp -> sóng -> cột -> nổ -> chém -> tia -> cầu -> sét -> hư ảnh ANH -> hạt phát sáng
     this.drawBatch(KieuPhanTu.TRAN, vp, timeSec, motion);
     this.drawBatch(KieuPhanTu.SONG, vp, timeSec, motion);
+    this.drawBatch(KieuPhanTu.HINH, vp, timeSec, motion, 1);
     this.drawBatch(KieuPhanTu.COT, vp, timeSec, motion);
     this.drawBatch(KieuPhanTu.NO, vp, timeSec, motion);
     this.drawBatch(KieuPhanTu.CHEM, vp, timeSec, motion);
@@ -433,14 +475,14 @@ export class HeNetWebGL {
     }
 
     // 3. Lọc hào quang Dual-Kawase 5 tầng và tone mapping mềm ra canvas #hd
-    this.bloom.finish(reducedMotion ? 0.26 : 0.4);
+    this.bloom.finish(reducedMotion ? 0.26 : 0.4, this.nenSang, this.toi);
 
     this.xoaDanhSach();
     this.lastCpuMs = performance.now() - t0;
     this.avgCpuMs = this.avgCpuMs === 0 ? this.lastCpuMs : this.avgCpuMs * 0.9 + this.lastCpuMs * 0.1;
   }
 
-  private drawBatch(kieu: KieuPhanTu, vp: KhungNhin, timeSec: number, motion: number): void {
+  private drawBatch(kieu: KieuPhanTu, vp: KhungNhin, timeSec: number, motion: number, luot = 0): void {
     const count = this.counts[kieu];
     const p = this.progs[kieu];
     if (count <= 0 || !p || !this.gl || !this.instVao || !this.instVbo) {
@@ -451,10 +493,11 @@ export class HeNetWebGL {
     gl.uniform2f(p.uScreen, vp.screenW, vp.screenH);
     gl.uniform1f(p.uTime, timeSec);
     gl.uniform1f(p.uMotion, motion);
-    if (kieu === KieuPhanTu.ANH && p.uSheet && this.sheetTex) {
+    if (p.uSheet) {
       gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, this.sheetTex);
+      gl.bindTexture(gl.TEXTURE_2D, kieu === KieuPhanTu.HINH ? this.binhTex : this.sheetTex);
       gl.uniform1i(p.uSheet, 0);
+      gl.uniform1f(p.uPass, luot);
     }
 
     gl.bindVertexArray(this.instVao);

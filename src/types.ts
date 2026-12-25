@@ -653,6 +653,8 @@ export interface SpriteOptions {
   ov?: any;
   /** tô kiểu screen: làm hình sáng lên theo màu t mà vẫn giữ nét (không thành bóng phẳng như fill) */
   scr?: any;
+  /** giữ khung điểm ảnh, không thay bằng binh khí nét cao (quái là phi kiếm, bia kiếm) */
+  diem?: 1;
 }
 
 /** Hình của đòn mà hiệu ứng linh căn chạy theo */

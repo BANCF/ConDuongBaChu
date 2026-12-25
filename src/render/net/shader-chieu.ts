@@ -1,6 +1,7 @@
-// Chương trình fragment shader cho 10 loại phần tử chiêu thức nét cao (CHEM, SONG, NO, COT, SET, TIA, TRAN, CAU, KHOI, ANH).
+// Chương trình fragment shader cho 11 loại phần tử chiêu thức nét cao (CHEM, SONG, NO, COT, SET, TIA, TRAN, CAU, KHOI, ANH, HINH).
 import { KieuPhanTu } from './loai';
 import { FS_COMMON } from './shader-chung';
+import { FS_HINH } from './shader-hinh';
 
 const FS_CHEM =
   FS_COMMON +
@@ -254,7 +255,9 @@ void main() {
   }
 
   float energy = body + core + baseGlow * 0.62 + baseRing * 0.72;
-  float a = clamp(energy, 0.0, 1.35) * fade * vAlpha * clamp(vP2, 0.5, 1.25);
+  // bo mềm mép khung để cột đậm không lộ cạnh hình chữ nhật
+  float mep = smoothstep(1.0, 0.84, ax) * smoothstep(1.0, 0.93, abs(vUv.y));
+  float a = clamp(energy, 0.0, 1.35) * fade * mep * vAlpha * clamp(vP2, 0.5, 1.25);
   if (a < 0.004) discard;
 
   vec3 col = triColor(clamp(body * 0.48 + core * 0.85, 0.0, 1.0), 0.82);
@@ -549,4 +552,5 @@ export const SHADER_PHAN_TU: Record<KieuPhanTu, string> = {
   [KieuPhanTu.CAU]: FS_CAU,
   [KieuPhanTu.KHOI]: FS_KHOI,
   [KieuPhanTu.ANH]: FS_ANH,
+  [KieuPhanTu.HINH]: FS_HINH,
 };

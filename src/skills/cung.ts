@@ -12,7 +12,7 @@ import { addFx, later, shakeScreen } from '../core/effects';
 import { headHeight, nearestFoe } from '../core/foes';
 import { TAU, angleTo, clamp, dist, rand } from '../core/math';
 import { game } from '../core/state';
-import { DEPTH_TOP, HU_ANH_CUA_HE, UNIT, drawSprite, gfx, net } from '../render/view';
+import { DEPTH_TOP, HU_ANH_CUA_HE, UNIT, drawSprite, gfx, net, veBinh } from '../render/view';
 import { AS_SKILL, foesIn, purePathBonus, rootsBurst } from './shared';
 
 export const CUNG_SKILLS: Record<string, SkillCast> = {
@@ -310,6 +310,15 @@ export const CUNG_SKILLS: Record<string, SkillCast> = {
       fr: [5, 5, 7, 7],
     };
     playSound('magic_cast', 0.5, 0.6);
+    const giu = 0.75 + pts.length * 0.1;
+    addFx({
+      l: giu,
+      draw() {
+        const hien = clamp(this.t * 5, 0, 1) * clamp((giu - this.t) * 4, 0, 1);
+        const no = 1 + 0.12 * Math.max(0, 1 - Math.abs(this.t - 0.54) * 9);
+        veBinh('cung', p.x + Math.cos(a) * 14, p.y - BODY_Y + Math.sin(a) * 14, 118 * no, a, el, hien);
+      },
+    });
     addFx({
       l: 0.5,
       draw() {
@@ -317,7 +326,7 @@ export const CUNG_SKILLS: Record<string, SkillCast> = {
         const X = p.x + Math.cos(a) * 18;
         const Y = p.y - BODY_Y + Math.sin(a) * 16;
         if (net.bat()) {
-          // Lớp 1 tụ lực: trận pháp + mũi tên quang tụ sáng + vòng co vào tâm
+          // Lớp 1 tụ lực: thần cung hiện sau tay + trận pháp + mũi tên quang tụ sáng + vòng co vào tâm
           net.tran(p.x, p.y, 52 * (1.2 - 0.35 * k), k, { el, alpha: 0.88 });
           net.song(X, Y, 54 * (1 - k * 0.78), k, { el, det: 1, alpha: 0.85 });
           net.tia(X - Math.cos(a) * 18, Y - Math.sin(a) * 18, 42 + 28 * k, 14 + 10 * k, a, 0.25, { el, alpha: 0.95 });

@@ -1,7 +1,8 @@
 // Giao diện tức thời của lớp hiệu ứng chiêu thức nét cao (WebGL2) cho view.ts, fx.ts, vfx.ts, shots.ts và skills.
 import { HeNetWebGL, type ThongKeNet } from './he';
 import { BienTheHe, HAT_CUA_HE, HU_ANH_CUA_HE, KieuPhanTu, LoaiHat, OAnh, VFX_MAP, bienTheTuHe } from './loai';
-import { hashPos, layMau, phaMau } from './mau';
+import { BINH_LE, binhCuaKhung, oBinh, tenBinh, thuCuaKhung } from './binh';
+import { hashPos, layMau, phaMau, type MauBaTang } from './mau';
 import type { ThamSoHat } from './shader-hat';
 import type { KhungNhin } from './toa-do';
 import { worldLenToPx, worldToScreenPx } from './toa-do';
@@ -39,6 +40,13 @@ function syncEnabled(): void {
     he.datBat(true);
   }
 }
+
+/** Màu mượn để đưa ô hình vào shader, dùng lại cho đỡ rác */
+const mauHinh: { loi: MauBaTang['loi']; sang: MauBaTang['sang']; dam: MauBaTang['dam'] } = {
+  loi: [0, 0, 0],
+  sang: [1, 1, 1],
+  dam: [1, 1, 1],
+};
 
 export interface ThamSoChung {
   el?: string;
@@ -422,7 +430,7 @@ export const net = {
     y: number,
     r: number,
     age: number,
-    o: ThamSoChung & { nhuom?: number; sang?: number; det?: number } = {},
+    o: ThamSoChung & { nhuom?: number; sang?: number; det?: number; lat?: boolean } = {},
   ): void {
     if (!this.bat()) {
       return;
@@ -439,7 +447,7 @@ export const net = {
       KieuPhanTu.ANH,
       pt.x,
       pt.y,
-      rx,
+      o.lat ? -rx : rx,
       ry,
       o.rot ?? 0,
       age,
@@ -450,6 +458,95 @@ export const net = {
       o.nhuom ?? 0.25,
       o.sang ?? 0.85,
     );
+  },
+
+  /** Độ sáng nền vùng đất 0..1: nền càng sáng chiêu càng đậm màu */
+  datNen(v: number): void {
+    he.nenSang = Math.max(0, Math.min(1, v));
+  },
+
+  /** Hạ sáng cảnh cho chiêu cuối nổi rực; gọi mỗi khung khi còn cần. Nền sáng hạ nhiều, nền tối hạ ít */
+  haSang(v = 1): void {
+    if (this.bat()) {
+      he.xinToi(v * (0.16 + he.nenSang * 0.3) * curMo);
+    }
+  },
+
+  coBinh(): boolean {
+    return he.coBinh();
+  },
+
+  /** Khung điểm ảnh này có hình nét cao thay thế không */
+  coHinh(f: string): boolean {
+    return binhCuaKhung(f) !== undefined;
+  },
+
+  coThu(f: string): boolean {
+    return thuCuaKhung(f) !== undefined;
+  },
+
+  /** Thay bóng linh thú điểm ảnh trong chiêu bằng hư ảnh nét cao */
+  thuThay(f: string, x: number, y: number, r: number, alpha: number, lat: boolean): boolean {
+    const o = thuCuaKhung(f);
+    if (o === undefined || !this.bat() || !he.coAnh()) {
+      return false;
+    }
+    this.anh(o, x, y, r, 0.34, { alpha, lat, nhuom: 0.08, sang: 0.7, seed: 0.4 });
+    return true;
+  },
+
+  /** Vẽ một hình trong tấm binh khí; px, py, dai theo điểm ảnh của cảnh (chưa nhân zoom) */
+  hinh(
+    ten: string,
+    px: number,
+    py: number,
+    dai: number,
+    rot: number,
+    o: { el?: string; alpha?: number; lat?: boolean; nhuom?: number; quang?: number } = {},
+  ): boolean {
+    const b = oBinh(ten);
+    if (!b || !this.bat() || !he.coBinh()) {
+      return false;
+    }
+    const k = (dai * curVp.zoom) / Math.max(b.w, b.h);
+    const m = layMau(o.el);
+    mauHinh.loi = b.goc;
+    mauHinh.sang = m.sang;
+    mauHinh.dam = m.dam;
+    he.themPhanTu(
+      KieuPhanTu.HINH,
+      (px - curVp.camX) * curVp.zoom,
+      (py - curVp.camY) * curVp.zoom,
+      (b.w * 0.5 + BINH_LE) * k,
+      (b.h * 0.5 + BINH_LE) * k,
+      rot,
+      hashPos(px, 1),
+      (o.alpha ?? 1) * curMo,
+      b.cao,
+      mauHinh,
+      o.lat ? 1 : 0,
+      o.nhuom ?? 0,
+      o.quang ?? 1,
+    );
+    return true;
+  },
+
+  /** Thay khung binh khí điểm ảnh bằng hình nét cao. Trả về false nếu khung không có hình thay hoặc tấm chưa nạp xong */
+  binhThay(
+    f: string,
+    px: number,
+    py: number,
+    rong: number,
+    rot: number,
+    el: string | undefined,
+    alpha: number,
+    lat: boolean,
+  ): boolean {
+    const b = binhCuaKhung(f);
+    if (!b || !this.bat() || !he.coBinh()) {
+      return false;
+    }
+    return this.hinh(tenBinh(b.loai, el), px, py, rong * b.co, rot + (b.lech ?? 0), { el: el ?? 'trang', alpha, lat });
   },
 
   /** Bắn hạt nét cao (tối đa 3000 hạt) */

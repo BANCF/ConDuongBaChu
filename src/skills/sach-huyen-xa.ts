@@ -11,7 +11,7 @@ import { addFx, addSparks, later, shakeScreen } from '../core/effects';
 import { nearestFoe } from '../core/foes';
 import { TAU, clamp, dist, rand } from '../core/math';
 import { game } from '../core/state';
-import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+import { DEPTH_TOP, drawSprite, gfx, net } from '../render/view';
 import { AS_SKILL, fallFx, foesIn } from './shared';
 
 const env = (t: number, l: number, up = 6, down = 4) => Math.min(1, t * up) * clamp((l - t) * down, 0, 1);
@@ -225,6 +225,32 @@ export const SACH_HUYEN_XA: Record<string, SkillCast> = {
             const d = 12 + u * LEN;
             const h = H * Math.sin(Math.min(1, u * 1.15) * Math.PI);
             const k = clamp((1 - u) * 4, 0, 1);
+            if (net.bat()) {
+              // tường sóng: ba lớp vòng cung chồng cao dần, bọt nước bắn dọc mép
+              for (let i = 0; i < 3; i++) {
+                const g = d - HALF * 0.75 - i * 7;
+                net.chem(x0 + Math.cos(a) * g, y0 + Math.sin(a) * g, HALF * (1.28 - i * 0.08), a, 0.3 + i * 0.06, {
+                  el,
+                  cung: 2.1,
+                  day: 1.5 - i * 0.25,
+                  alpha: k * (1 - i * 0.24),
+                  z: h * (0.25 + i * 0.35),
+                });
+              }
+              const s = (((this.t * 37 + w * 0.3) % 1) - 0.5) * 2 * HALF;
+              net.hat({
+                x: x0 + Math.cos(a) * d + nx * s,
+                y: y0 + Math.sin(a) * d + ny * s,
+                el,
+                soLuong: 2,
+                tocDo: 60,
+                co: 3.4,
+                doi: 0.4,
+                bayLen: 60,
+              });
+              gfx.light(x0 + Math.cos(a) * d, y0 + Math.sin(a) * d, 110, c, 0.6 * k);
+              return;
+            }
             for (let i = -8; i <= 8; i++) {
               const s = (i / 8) * HALF;
               const bend = (i * i) / 5;

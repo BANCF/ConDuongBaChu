@@ -64,6 +64,8 @@ uniform sampler2D uHdr;
 uniform sampler2D uBloom;
 uniform sampler2D uSolid;
 uniform float uBloomStrength;
+uniform float uNen; // độ sáng nền vùng đất 0..1
+uniform float uToi; // mức hạ sáng cảnh khi ra chiêu cuối 0..1
 out vec4 fragColor;
 
 // Tone mapping mềm bảo toàn sắc độ: giữ lửa cam-đỏ, băng lam, sét tím, chỉ ngả trắng ở lõi cực chói
@@ -89,12 +91,17 @@ void main() {
   vec3 totalHdr = hdr + bloom * uBloomStrength;
   vec3 emit = softToneMap(totalHdr);
 
-  // Độ che phủ vừa phải: giữ hiệu ứng nổi sắc trên nền sáng mà vẫn trong trẻo, nhìn thấy quái bên dưới
+  // Nền sáng (tuyết, cát) nuốt mất ánh cộng: tăng độ bão hòa và độ che phủ theo độ sáng nền, mép chiêu tối đi một viền mảnh
+  float lum = dot(emit, vec3(0.3, 0.55, 0.15));
+  emit = max(mix(vec3(lum), emit, 1.0 + 0.45 * uNen), vec3(0.0));
   float peak = max(emit.r, max(emit.g, emit.b));
-  float emitA = clamp(peak * 0.72, 0.0, 0.86);
+  float emitA = clamp(peak * mix(0.72, 1.32, uNen), 0.0, mix(0.86, 0.95, uNen));
 
-  vec3 outRgb = solid.rgb * (1.0 - emitA * 0.5) + emit;
-  float outA = clamp(solid.a + emitA * (1.0 - solid.a), 0.0, 1.0);
+  // Hạ sáng cảnh khi ra chiêu cuối: phủ một lớp lam đen dưới mọi hiệu ứng
+  vec3 nenRgb = solid.rgb + vec3(0.012, 0.014, 0.045) * uToi * (1.0 - solid.a);
+  float nenA = 1.0 - (1.0 - solid.a) * (1.0 - uToi);
+  vec3 outRgb = nenRgb * (1.0 - emitA * 0.5) + emit;
+  float outA = clamp(nenA + emitA * (1.0 - nenA), 0.0, 1.0);
 
   fragColor = vec4(clamp(outRgb, 0.0, 1.0), outA);
 }
@@ -159,6 +166,8 @@ export class BloomPipeline {
   private uCompBloom: WebGLUniformLocation | null;
   private uCompSolid: WebGLUniformLocation | null;
   private uCompStrength: WebGLUniformLocation | null;
+  private uCompNen: WebGLUniformLocation | null;
+  private uCompToi: WebGLUniformLocation | null;
   private emptyVao: WebGLVertexArrayObject | null;
 
   hdr: Target | null = null;
@@ -188,6 +197,8 @@ export class BloomPipeline {
     this.uCompBloom = gl.getUniformLocation(this.compProg, 'uBloom');
     this.uCompSolid = gl.getUniformLocation(this.compProg, 'uSolid');
     this.uCompStrength = gl.getUniformLocation(this.compProg, 'uBloomStrength');
+    this.uCompNen = gl.getUniformLocation(this.compProg, 'uNen');
+    this.uCompToi = gl.getUniformLocation(this.compProg, 'uToi');
     this.emptyVao = gl.createVertexArray();
   }
 
@@ -251,7 +262,7 @@ export class BloomPipeline {
   }
 
   /** Chạy lọc bloom 5 tầng rồi tổng hợp ra canvas chính */
-  finish(bloomStrength = 0.38): void {
+  finish(bloomStrength = 0.38, nen = 0, toi = 0): void {
     const gl = this.gl;
     if (!this.hdr || !this.solid || this.mips.length < 4) {
       return;
@@ -308,6 +319,8 @@ export class BloomPipeline {
     gl.uniform1i(this.uCompSolid, 2);
 
     gl.uniform1f(this.uCompStrength, bloomStrength);
+    gl.uniform1f(this.uCompNen, nen);
+    gl.uniform1f(this.uCompToi, toi);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

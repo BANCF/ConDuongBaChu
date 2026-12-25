@@ -87,6 +87,7 @@ export function drawFoe(e: Foe) {
     z,
     lit: 1,
     s: info.scale * to,
+    diem: 1,
   };
   if (e.flash > 0.03) {
     // chớp sáng khi trúng đòn: làm sáng kiểu screen, giữ nét quái và tắt đèn động. Tô kín
@@ -140,6 +141,7 @@ export function drawFoe(e: Foe) {
         r: q + Math.PI / 2,
         s: 1.1,
         a: 0.85 * born,
+        diem: 1,
         d: (Math.sin(q) > 0 ? 102 : 99) + toPxY(e.y),
       });
     }

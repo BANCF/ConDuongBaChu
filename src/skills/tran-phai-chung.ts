@@ -3,7 +3,7 @@ import type { ElementId, Foe, HitOptions } from '../types';
 import { hitFoe } from '../core/damage';
 import { clamp } from '../core/math';
 import { game } from '../core/state';
-import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
+import { DEPTH_TOP, drawSprite, gfx, net as lop } from '../render/view';
 
 export type XY = readonly [number, number];
 
@@ -62,6 +62,16 @@ export const cung = (x: number, y: number, r: number, z0: number, z1: number, n 
 
 /** Cụm mây hay khói: vài hình bầu dục chồng nhau, k là độ đậm */
 export const may = (lay: number, c: string, x: number, y: number, r: number, t: number, a: number) => {
+  if (lop.bat()) {
+    lop.khoi(x, y, r * 1.5, 0.34, {
+      el: 'trang',
+      alpha: a * 0.42,
+      rot: t * 0.3,
+      seed: (Math.abs(x * 0.013 + y * 0.007) + 0.1) % 1,
+    });
+    lop.no(x, y, r * 1.15, 0.3, { el: c, alpha: a * 0.34, manh: 0.7 });
+    return;
+  }
   for (let i = 0; i < 5; i++) {
     const z = i * 1.26 + t * 0.6;
     gfx.ell(

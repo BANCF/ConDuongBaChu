@@ -3,10 +3,12 @@
 import type { ElementId, SpriteOptions } from '../types';
 import { IMAGES, evictZoneImage } from '../assets';
 import { $, isNarrow, reducedMotion } from '../core/env';
+import { clamp } from '../core/math';
 import { build, game } from '../core/state';
 import { currentRegion, world } from '../core/world';
 import { REGIONS } from '../data/regions';
 import { BienTheHe, HU_ANH_CUA_HE, LoaiHat, OAnh, net, type KhungNhin } from './net';
+import { tenBinh } from './net/binh';
 import { textCanvas } from './text';
 
 export { BienTheHe, HU_ANH_CUA_HE, LoaiHat, OAnh, net };
@@ -129,8 +131,75 @@ export const endFrame = () => {
   }
 };
 
+/** Bề ngang khung atlas, nhớ lại để khỏi hỏi Phaser mỗi khung hình */
+const rongKhung: Record<string, number> = {};
+/** Binh khí của chiêu: vẽ hình nét cao trên lớp hiệu ứng thay khung điểm ảnh phóng to. Khung tô đặc (bóng sáng) bỏ hẳn vì hình mới đã có quầng */
+function thayBinh(f: string, x: number, y: number, o: SpriteOptions): boolean {
+  const el = o.fill !== undefined && !o.add ? undefined : build.root[0];
+  if (o.fill !== undefined && o.add) {
+    return net.coBinh() && net.coHinh(f);
+  }
+  const w = (rongKhung[f] ??= scene.textures.getFrame('a', f)?.width ?? 0);
+  const r = (o.r || 0) + (o.fx ? Math.PI : 0);
+  return net.binhThay(f, toPxX(x), toPxY(y) - (o.z || 0), w * Math.abs(o.sx || o.s || 1), r, el, o.a ?? 1, !!o.fy !== !!o.fx);
+}
+
+/** Hư ảnh binh khí lớn đi kèm chiêu (cung thần sau lưng, bảo tháp trên cao...). dai: bề dài theo điểm ảnh cảnh */
+export function veBinh(loai: string, x: number, y: number, dai: number, r: number, el?: string, a = 1, quang = 1.2): boolean {
+  return net.hinh(tenBinh(loai, el), toPxX(x), toPxY(y), dai, r, { el: el ?? 'trang', alpha: a, quang });
+}
+
+function thayThu(f: string, x: number, y: number, o: SpriteOptions): boolean {
+  if (f.charCodeAt(0) !== 98 || f.charCodeAt(1) !== 47) {
+    return false;
+  }
+  if (o.fill !== undefined) {
+    return net.coThu(f) && net.coAnh();
+  }
+  const h = (rongKhung[f] ??= scene.textures.getFrame('a', f)?.height ?? 0) * Math.abs(o.sy || o.s || 1);
+  return net.thuThay(f, x, y - ((o.z || 0) + h * 0.5) / UNIT, (h * 0.72) / UNIT, o.a ?? 1, !!o.fx);
+}
+
+/** Chưởng cầu bu/, vệt chém sl/, vệt đâm th/ của tám hệ: đổi sang phần tử nét cao cùng cỡ, cùng hướng */
+function thayKhi(f: string, x: number, y: number, o: SpriteOptions): boolean {
+  if (f.charCodeAt(2) !== 47) {
+    return false;
+  }
+  const loai = f.slice(0, 2);
+  if (loai !== 'bu' && loai !== 'sl' && loai !== 'th') {
+    return false;
+  }
+  const s = Math.abs(o.sx || o.s || 1);
+  const r = o.fx ? Math.PI - (o.r || 0) : o.r || 0;
+  // bản sáng chồng lên hình gốc: lớp mới đã có quầng nên bỏ
+  if (o.fill !== undefined) {
+    return true;
+  }
+  const y0 = y - (o.z || 0) / UNIT;
+  const [, el, n] = f.split('/');
+  const a = o.a ?? 1;
+  if (loai === 'th') {
+    const dai = (92 * s) / UNIT;
+    net.tia(x, y0, dai, ((17 * Math.abs(o.sy || o.s || 1)) / UNIT) * 1.5, r, 0.3, { el, alpha: a });
+  } else if (loai === 'sl') {
+    net.chem(x, y0, (34 * s) / UNIT, r, 0.12 + Number(n) * 0.12, { el, alpha: a, cung: 2.3, lat: o.fy ? -1 : 1 });
+  } else if (Number(n) < 2) {
+    net.cau(x, y0, (13 * s) / UNIT, r, { el, alpha: a, duoi: 2.4, age: 0.3 });
+  } else {
+    net.no(x, y0, (30 * s) / UNIT, 0.18 + (Number(n) - 2) * 0.22, { el, alpha: a, rot: r, manh: 1.15 });
+  }
+  return true;
+}
+
 /** Vẽ khung f của atlas tại tọa độ logic. Dùng lại ảnh trong bể, không tạo mới mỗi khung */
 export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {}) {
+  if (net.coHinh(f) && !o.diem && net.bat() && thayBinh(f, x, y, o)) {
+    return null;
+  }
+  // hiệu ứng ở lớp trên cùng còn dùng khung điểm ảnh: bóng linh thú, chưởng cầu, vệt chém, vệt đâm
+  if (o.d !== undefined && o.d >= DEPTH_TOP && net.bat() && (thayThu(f, x, y, o) || thayKhi(f, x, y, o))) {
+    return null;
+  }
   let s = spritePool[spriteCount];
   if (!s) {
     s = scene.add.image(0, 0, 'a', 'px');
@@ -235,6 +304,11 @@ export const gfx = {
     g.lineBetween(toPxX(x0), toPxY(y0), toPxX(x1), toPxY(y1));
   },
   ell(lay: number, c: string, x: number, y: number, rx: number, ry: number, a = 1) {
+    // Bầu khí sáng của chiêu: quả cầu sáng mềm ở lớp nét cao thay mảng bầu dục phẳng; mảng đặc và mảng tối vẫn là hình vẽ
+    if (lay === 1 && a < 0.88 && Math.max(rx, ry) >= 8 && net.bat() && !laMauToi(c)) {
+      net.no(x, y, Math.max(rx, ry) * 1.3, 0.3, { el: c, alpha: Math.min(1, a * 0.9), manh: 0.8 });
+      return;
+    }
     const g = layerOf(lay);
     g.fillStyle(hexToInt(c), a * mo);
     g.fillEllipse(toPxX(x), toPxY(y), rx * 2 * UNIT, ry * 2 * UNIT, 28);
@@ -356,14 +430,40 @@ export function preloadGroundTexture(key: string, img?: HTMLImageElement): boole
   return ensureGroundTexture(key, img, false);
 }
 
+const nenSang: Record<string, number> = {};
+/** Độ sáng nền 0..1 của vùng đất: trung bình ảnh nền nhân ánh trời, để lớp chiêu biết đang đứng trên tuyết hay trong hang */
+function doNen(key: string, amb: number): number {
+  let v = nenSang[key];
+  if (v === undefined) {
+    const img = IMAGES[key];
+    if (!img) {
+      return 0;
+    }
+    const c = document.createElement('canvas');
+    c.width = c.height = 12;
+    const g = c.getContext('2d', { willReadFrequently: true })!;
+    g.drawImage(img, 0, 0, 12, 12);
+    const d = g.getImageData(0, 0, 12, 12).data;
+    let t = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      t += d[i] * 0.3 + d[i + 1] * 0.55 + d[i + 2] * 0.15;
+    }
+    v = nenSang[key] = t / (144 * 255);
+  }
+  const troi = (((amb >> 16) & 255) * 0.3 + ((amb >> 8) & 255) * 0.55 + (amb & 255) * 0.15) / 255;
+  // 0,25 trở xuống coi là nền tối, 0,65 trở lên là nền sáng hẳn
+  return clamp((v * (0.45 + troi * 0.55) - 0.25) / 0.4, 0, 1);
+}
+
 export function showRegion() {
   if (!scene) {
     return;
   }
   const bgKey = game && game.mode === 'world' && world.zone ? (world.zone.bg ?? world.zone.id) : build.reg;
   ensureGroundTexture(bgKey, IMAGES[bgKey], true);
+  const amb = game && game.mode === 'world' && world.zone?.amb !== undefined ? world.zone.amb : REGIONS[currentRegion()].amb;
+  net.datNen(doNen(bgKey, amb));
   if (hasWebGL) {
-    const amb = game && game.mode === 'world' && world.zone?.amb !== undefined ? world.zone.amb : REGIONS[currentRegion()].amb;
     scene.lights.setAmbientColor(amb);
   }
 }

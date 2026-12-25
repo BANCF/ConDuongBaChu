@@ -13,9 +13,10 @@ export const enum KieuPhanTu {
   CAU = 7,
   KHOI = 8,
   ANH = 9,
+  HINH = 10,
 }
 
-export const SO_KIEU_PHAN_TU = 10;
+export const SO_KIEU_PHAN_TU = 11;
 
 /** Mã biến thể hình theo hệ cho nổ, cột và hạt */
 export const enum BienTheHe {

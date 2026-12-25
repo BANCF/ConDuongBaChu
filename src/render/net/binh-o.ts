@@ -1,0 +1,42 @@
+// Vị trí từng hình trong public/assets/hinh/binh-khi.webp (x, y, rộng, cao). Do cong-cu/hinh/dong_binh.py viết ra, không sửa tay.
+export const BINH_CO = [1024, 1584] as const;
+
+export const BINH_LE = 12;
+
+export const BINH_O: Record<string, readonly [number, number, number, number]> = {
+  kiem: [317, 1172, 273, 89],
+  kiem_loi: [327, 1500, 286, 66],
+  kiem_bang: [12, 1398, 290, 78],
+  kiem_thuy: [649, 1044, 300, 96],
+  kiem_hoa: [12, 1290, 300, 84],
+  kiem_kim: [542, 755, 296, 119],
+  kiem_moc: [336, 1044, 289, 103],
+  dao: [637, 1500, 276, 60],
+  dao_loi: [336, 1290, 271, 82],
+  dao_hoa: [614, 1172, 277, 87],
+  dao_phong: [336, 579, 286, 133],
+  dao_moc: [12, 1172, 281, 94],
+  dao_tho: [631, 1290, 277, 81],
+  dao_kim: [650, 1398, 286, 75],
+  thuong: [326, 1398, 300, 76],
+  thuong_loi: [12, 579, 300, 152],
+  thuong_hoa: [12, 905, 300, 115],
+  thuong_bang: [12, 1500, 291, 67],
+  thuong_kim: [226, 755, 292, 120],
+  thuong_thuy: [12, 1044, 300, 104],
+  quyen: [336, 905, 190, 112],
+  quyen_tho: [646, 579, 190, 128],
+  quyen_bang: [550, 905, 190, 109],
+  quyen_hoa: [12, 755, 190, 126],
+  cung: [910, 12, 95, 283],
+  cung_kim: [585, 12, 100, 290],
+  cung_hoa: [12, 12, 150, 300],
+  cung_bang: [186, 12, 135, 300],
+  cung_moc: [455, 12, 106, 293],
+  cung_tho: [345, 12, 86, 300],
+  cung_phong: [709, 12, 177, 290],
+  chuong: [402, 336, 152, 206],
+  thap: [12, 336, 134, 219],
+  an: [578, 336, 152, 202],
+  dinh: [170, 336, 208, 216],
+};
