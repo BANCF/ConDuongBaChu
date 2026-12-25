@@ -50,7 +50,7 @@ Gọi `z` là mức phóng tính theo công thức đang có trong `resize()`.
 | Có nhiệm vụ | dấu `!` xanh lá `#7dff8a` trên đầu chấm người | `game.markers`, T08 mới bật |
 | Người chơi khác | xanh dương `#6fb4ff` | chừa sẵn, O04 mới bật |
 
-- Cỡ phần hình: 236 × 190 ở màn rộng từ 1600; 190 × 150 ở màn nhỏ hơn; 120 × 80 ở điện thoại ngang. Điện thoại dọc giữ cách cũ: ẩn sau nút "Bản đồ". Không đè nút, thanh máu, cụm nút chiêu.
+- Cỡ phần hình (đổi ở T65, [docs/71](71-viec-T65-giao-dien-net.md)): hình tròn, đường kính 204 ở màn rộng từ 1600; 168 ở màn nhỏ hơn; 84 ở điện thoại ngang. Trước T65 là 236 × 190, 190 × 150, 120 × 80. Điện thoại dọc giữ cách cũ: ẩn sau nút "Bản đồ". Không đè nút, thanh máu, cụm nút chiêu.
 
 ## Đợt 1: bản đồ lớn
 

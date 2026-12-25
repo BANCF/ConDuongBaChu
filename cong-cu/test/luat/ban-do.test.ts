@@ -162,18 +162,18 @@ describe('T20 đợt 1: dữ liệu places/folk, hồi quái 350 và sự kiện
 
 describe('T20 đợt 1: bản đồ nhỏ và chống đè nhãn bản đồ lớn', () => {
   it('cỡ bản đồ nhỏ đúng 3 mức màn hình và khung nhìn không lộ khoảng đen ở bìa khu', () => {
-    expect(targetMinimapSize(1920, 1080)).toEqual([236, 190]);
-    expect(targetMinimapSize(1600, 900)).toEqual([236, 190]);
-    expect(targetMinimapSize(1280, 800)).toEqual([190, 150]);
-    expect(targetMinimapSize(844, 390)).toEqual([120, 80]);
-    expect(targetMinimapSize(390, 844)).toEqual([190, 150]);
+    expect(targetMinimapSize(1920, 1080)).toEqual([204, 204]);
+    expect(targetMinimapSize(1600, 900)).toEqual([204, 204]);
+    expect(targetMinimapSize(1280, 800)).toEqual([168, 168]);
+    expect(targetMinimapSize(844, 390)).toEqual([84, 84]);
+    expect(targetMinimapSize(390, 844)).toEqual([168, 168]);
 
     for (const id of BANG_THIEN_ZONE_IDS) {
       const z = BANG_THIEN_ZONES[id];
       for (const [cw, ch] of [
-        [236, 190],
-        [190, 150],
-        [120, 80],
+        [204, 204],
+        [168, 168],
+        [84, 84],
       ]) {
         for (const [px, py] of [
           [0, 0],
@@ -311,9 +311,9 @@ describe('T20 đợt 1: bản đồ nhỏ và chống đè nhãn bản đồ l�
     } as unknown as CanvasRenderingContext2D;
 
     for (const [cw, ch, ds] of [
-      [120, 80, 0.85],
-      [190, 150, 1],
-      [236, 190, 1],
+      [84, 84, 0.85],
+      [168, 168, 1.1],
+      [204, 204, 1.1],
       [350, 260, 0.95],
     ]) {
       const fontsOut: number[] = [];

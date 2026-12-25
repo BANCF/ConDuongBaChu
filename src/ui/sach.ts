@@ -6,7 +6,8 @@ import { $ } from '../core/env';
 import { game } from '../core/state';
 import type { Tip } from './sach-mon';
 import { hideTip, reanchor, showTip, tipKey, tipPinned } from './sach-tip';
-import { installBookArt } from './sach-ve';
+import { hinhNet } from './hinh-net';
+import { cutIcon, installBookArt } from './sach-ve';
 import { bagPage, heroPage } from './trang-nhan-vat';
 import { skillPage } from './trang-vu-ky';
 import { artPage } from './trang-cong-phap';
@@ -77,6 +78,23 @@ let lastClick = { key: '', t: 0 };
 
 const root = () => $('#book') as HTMLElement;
 
+/** Hình trên thẻ trang (T65): tranh nét cao, chưa có thì hình trong atlas */
+const HINH_THE: Record<PageId, [string, string]> = {
+  nv: ['m/nhan_vat', 'i/mask'],
+  tui: ['m/tui', 'i/gourd'],
+  vk: ['m/vu_ky', 'i/sword'],
+  cp: ['m/cong_phap', 'bk/khong/2'],
+  viec: ['m/nhiem_vu', 'i/scroll'],
+  giam: ['m/do_giam', 'i/trophies3'],
+  gh: ['m/giang_ho', 'i/compass'],
+  pl: ['m/phuc_loi', 'i/qua'],
+  nt: ['m/ngoai_trang', 'i/ao_van'],
+  tk: ['m/cong_phap', 'i/scroll'],
+  ren: ['m/vu_ky', 'i/dao'],
+  db: ['m/cua_hang', 'i/pearl'],
+};
+const iconThe = (id: PageId) => hinhNet(HINH_THE[id][0]) || cutIcon(HINH_THE[id][1]);
+
 export const isBookOpen = () => open !== null;
 export const bookPage = () => open;
 
@@ -85,9 +103,9 @@ function drawTabs() {
   $('#sachThe').innerHTML = list
     .map((id) => {
       const p = PAGES[id];
-      return `<button type="button" role="tab" data-page="${id}" class="${id == open ? 'on' : ''}" aria-selected="${id == open}">${p.tab}${
-        p.key ? `<kbd>${keyLabel('Key' + p.key)}</kbd>` : ''
-      }</button>`;
+      return `<button type="button" role="tab" data-page="${id}" class="${id == open ? 'on' : ''}" aria-selected="${id == open}"${
+        p.key ? ` title="${p.tab} (${keyLabel('Key' + p.key)})"` : ''
+      }><img alt="" src="${iconThe(id)}"><span>${p.tab}</span></button>`;
     })
     .join('');
   // điện thoại dọc không đủ chỗ cho chín thẻ, hàng thẻ kéo ngang được: đưa thẻ đang mở vào tầm mắt

@@ -7,9 +7,12 @@ import { SKILL_ICON } from '../data/icons';
 import { BEASTS } from '../data/ngoai-hinh';
 import { HU_TONE } from '../data/vfx';
 import { heroBeast } from '../core/ngoai-hinh';
+import { on } from '../core/events';
+import { coNet, hinhNet, veNet } from './hinh-net';
 
 // icon cho giao diện, ghép từ chính hình trong game
 const iconCache: Record<string, string> = {};
+on('hinhNet', () => Object.keys(iconCache).forEach((k) => delete iconCache[k]));
 
 /** Hư ảnh, vệt vuốt của yêu thân (T51) vẽ xám, phải nhuộm theo linh căn mới ra màu */
 const GREY = /^y\/(cuu_vi|anh_ho|anh_xa|ho_gam|mang|ran|quan|bang|long_vu|cu_quy|vuot|cao|ranh|nut|vong|giap|khoi)/;
@@ -60,8 +63,10 @@ export function makeIcon(f: string, el?: ElementId | null, sc0 = 1, rot = 0, rep
     return iconCache[K];
   }
   const c = document.createElement('canvas');
-  c.width = c.height = 44;
+  const cao = coNet(f) && !rot && rep == 1 ? 3 : 1;
+  c.width = c.height = 44 * cao;
   const g = c.getContext('2d');
+  g.scale(cao, cao);
   g.imageSmoothingEnabled = false;
   const R = (q, x, y, w, h) => {
     g.fillStyle = q;
@@ -97,7 +102,7 @@ export function makeIcon(f: string, el?: ElementId | null, sc0 = 1, rot = 0, rep
   const [im, x, y, w, h] = piece(f, el);
   const sc = fit(f, sc0, 34);
   smooth(g, f, sc);
-  for (let i = 0; i < rep; i++) {
+  for (let i = cao > 1 && veNet(g, f, 6, 6, 32) ? rep : 0; i < rep; i++) {
     g.save();
     g.translate(22 + (i - (rep - 1) / 2) * 9, 22 + (i - (rep - 1) / 2) * (rep > 1 ? -3 : 0));
     g.rotate(rot);
@@ -127,6 +132,9 @@ const artOf = (k: string): [string, number, number, number?] => {
 
 /** Hình chiêu không khung, 40 điểm, để đặt vào ô của cuốn sách (T31) */
 export function skillArt(k: string, el?: ElementId | null): string {
+  if (coNet('k/' + k)) {
+    return hinhNet('k/' + k);
+  }
   const [f, sc0, rot, rep = 1] = artOf(k);
   const key = ['chieu', f, sc0, rot, rep, el].join('.');
   if (iconCache[key] || !IMAGES.atlas) {
@@ -192,6 +200,9 @@ function mep(p: ReturnType<typeof piece>, sc: number, rot: number, rep: number):
  * quầng tối mỏng để trên tuyết hay cát vẫn rõ. Vẽ gấp đôi cỡ hiện; hình món đồ (i/...) phóng số lần nguyên cho điểm ảnh đều.
  */
 export function bareIcon(side: number, f: string, el?: ElementId | null, sc0 = 1, rot = 0, rep = 1): string {
+  if (coNet(f)) {
+    return hinhNet(f);
+  }
   const key = ['tran', side, f, el, sc0, rot, rep].join('.');
   if (iconCache[key] || !IMAGES.atlas) {
     return iconCache[key] ?? '';
@@ -219,9 +230,47 @@ export function bareIcon(side: number, f: string, el?: ElementId | null, sc0 = 1
   return (iconCache[key] = c.toDataURL());
 }
 
-export const skillIcon = (k: string, el?: ElementId | null) => {
+/**
+ * Hình nằm trong ô chiêu của màn chơi (T65): có tranh vẽ thì dùng tranh; chưa có thì lấy hình cũ đặt trên nền tỏa sáng
+ * theo màu hệ. `ma` là mã tranh (k/...), khung ô do CSS vẽ.
+ */
+export function oChieu(ma: string, f: string, el?: ElementId | null, sc0 = 1, rot = 0, rep = 1): string {
+  if (coNet(ma)) {
+    return hinhNet(ma);
+  }
+  const key = ['o', f, el, sc0, rot, rep].join('.');
+  if (iconCache[key] || !IMAGES.atlas) {
+    return iconCache[key] ?? '';
+  }
+  const N = 104;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d')!;
+  const E = el ? ELEMENTS[el] : { c: '#d9a85a', d: '#5b3a2a' };
+  const nen = g.createRadialGradient(N / 2, N * 0.46, 2, N / 2, N / 2, N * 0.74);
+  nen.addColorStop(0, E.c + 'c0');
+  nen.addColorStop(0.45, E.d);
+  nen.addColorStop(1, '#0a0710');
+  g.fillStyle = '#0a0710';
+  g.fillRect(0, 0, N, N);
+  g.fillStyle = nen;
+  g.fillRect(0, 0, N, N);
+  const p = piece(f, el);
+  const sc = fit(f, sc0, 34);
+  const [a, b, m, n] = mep(p, sc, rot, rep);
+  const z = (N * 0.84) / Math.max(m - a, n - b);
+  g.setTransform(z, 0, 0, z, N / 2 - ((a + m) / 2) * z, N / 2 - ((b + n) / 2) * z);
+  g.imageSmoothingEnabled = sc * z < 1.2;
+  g.shadowColor = '#000';
+  g.shadowBlur = 8;
+  xep(g, p, sc, rot, rep);
+  return (iconCache[key] = c.toDataURL() + '#vuong');
+}
+
+/** Hình ô chiêu của một vũ kỹ */
+export const oSkill = (k: string, el?: ElementId | null) => {
   const [f, s, r, n] = artOf(k);
-  return makeIcon(f, el, s, r, n || 1);
+  return oChieu('k/' + k, f, el, s, r, n || 1);
 };
 
 export function cropArt(w, h, f) {

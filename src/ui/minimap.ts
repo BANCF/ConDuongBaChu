@@ -64,15 +64,29 @@ function isCompactLandscape(): boolean {
   return window.innerHeight <= 560 && window.innerWidth > window.innerHeight;
 }
 
-/** Cỡ phần hình bản đồ nhỏ theo docs/30: 236×190 (>=1600), 190×150 (<1600), 120×80 (điện thoại ngang). */
+/** Đường kính hình bản đồ nhỏ tròn (T65, docs/71): 204 (>=1600), 168 (<1600), 84 (điện thoại ngang). Trả bề ngang và bề cao bằng nhau. */
 export function targetMinimapSize(innerW = window.innerWidth, innerH = window.innerHeight): [number, number] {
-  if (innerH <= 560 && innerW > innerH) {
-    return [120, 80];
+  const d = innerH <= 560 && innerW > innerH ? 84 : innerW >= 1600 ? 204 : 168;
+  return [d, d];
+}
+
+/** Rê chuột tới gần mũi tên cổng ở mép vòng thì nhãn đổi thành tên khu bên đó */
+function nameNearGate(e: PointerEvent): void {
+  if (!boxEl || !canvasEl || !lastState) {
+    return;
   }
-  if (innerW >= 1600) {
-    return [236, 190];
+  const r = canvasEl.getBoundingClientRect();
+  const [x, y] = [e.clientX - r.left, e.clientY - r.top];
+  const g = lastState.dots.find((d) => d.kind == 'gate' && Math.hypot((d.px ?? d.mx) - x, (d.py ?? d.my) - y) < 16);
+  const ten = g?.ten ?? 'Bản đồ lớn';
+  if (boxEl.dataset.nhan != ten) {
+    boxEl.dataset.nhan = ten;
+    if (g) {
+      delete boxEl.dataset.nhanPhim;
+    } else {
+      boxEl.dataset.nhanPhim = 'KeyM';
+    }
   }
-  return [190, 150];
 }
 
 /** Tính khung nhìn logic của bản đồ nhỏ quanh (px, py), dừng ở bìa khu để không lộ khoảng đen. */
@@ -114,6 +128,7 @@ export function placeMinimap(): void {
   }
   canvasEl.style.width = `${cw}px`;
   canvasEl.style.height = `${ch}px`;
+  boxEl?.style.setProperty('--d', `${cw}px`);
   const topBar = $('#top') as HTMLElement | null;
   if (topBar) {
     const rect = topBar.getBoundingClientRect();
@@ -156,6 +171,7 @@ export function initMinimap(): void {
       e.stopPropagation();
       onOpenBigMap?.();
     });
+    boxEl.addEventListener('pointermove', nameNearGate);
     boxEl.addEventListener('keydown', (e) => {
       if (e.code === 'Enter' || e.code === 'Space') {
         e.preventDefault();
@@ -280,8 +296,9 @@ export function drawMinimap(): void {
       ch,
     },
     {
-      dotScale: cw <= 130 ? 0.85 : 1,
+      dotScale: cw <= 130 ? 0.85 : 1.1,
       edgeGates: true,
+      tron: true,
       getZoneName: (id) => getZone(id)?.name ?? id,
       extraMarkers,
       fontsOut: fontSizes,

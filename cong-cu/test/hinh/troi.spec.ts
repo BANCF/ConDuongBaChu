@@ -113,14 +113,18 @@ for (const s of SCREENS) {
           cv: r('minimapCv'),
         };
       });
+      if (s.height <= 560) {
+        // điện thoại ngang (T65): dưới bản đồ tròn là cụm nút chiêu nên cất dòng chữ, chỉ còn vòng bản đồ
+        expect(q.foot.height).toBe(0);
+        expect(q.box.height / q.cv.height).toBeLessThan(1.3);
+        await page.screenshot({ path: info.outputPath(`${s.name}.png`) });
+        expect(errors).toEqual([]);
+        return;
+      }
       expect(q.cut, 'chữ không bị cắt').toBeLessThanOrEqual(1);
       expect(q.t.right).toBeLessThanOrEqual(q.box.right + 0.5);
       expect(q.t.left).toBeGreaterThanOrEqual(q.box.left - 0.5);
       expect(q.foot.bottom, 'chân bảng không thò ra ngoài').toBeLessThanOrEqual(q.box.bottom + 0.5);
-      // khung chỉ cao hơn hình bản đồ đúng phần chữ, không phình ra ở điện thoại ngang
-      if (s.height <= 560) {
-        expect(q.box.height - q.cv.height).toBeLessThan(24);
-      }
       await page.screenshot({ path: info.outputPath(`${s.name}.png`) });
       expect(errors).toEqual([]);
     });

@@ -38,11 +38,13 @@ Mọi file trong `public/assets/` phải có tên ở đây ✔. Không có dòn
 | `ho_ly3.webp`, `ho_ly6.webp`, `ho_ly9.webp`, `ho.webp`, `xa.webp`, `ung.webp`, `quy.webp` | Bảy tấm yêu hình (T51) ở `hinh/yeu/`, mỗi tấm 14 cột 3 hàng: tự dựng khối rồi ép ra điểm ảnh bằng `cong-cu/hinh/yeu3d/` (`dung-het.mjs`, rồi `dong_goi.py`), không dựa trên hình nào | Của dự án |
 | `do.png` | 15 vũ khí cầm tay (Jade Pass, một số đổi màu bằng `ve_do.py`), 10 vũ khí Huyền cấp tự vẽ bằng `ve_binh.py`, 19 binh khí trấn phái tự vẽ hoặc đổi màu bằng `ve_binh.py`, `ve_huyen.py` (T47) và đồ mặc Huyền cấp tự vẽ bằng `do_huyen.py` (T46), cùng nón, quan, vai giáp, ngọc bội, túi, mặt nạ tự vẽ bằng `cong-cu/hinh/do_mac.py` (T13); hàng dưới là đồ đeo lưng và đồ cài đầu của ngoại trang, tự vẽ bằng `cong-cu/hinh/ve_lung.py` (T42) | MIT cho vũ khí, phần còn lại của dự án |
 | `chan-dung.webp` | Chân dung 66 nhân vật có tên (T50), tự vẽ bằng thuật toán trong `cong-cu/hinh/ve_chan_dung.py`, không dựa trên hình hay ảnh nào | Của dự án |
+| `vat.webp` | Biểu tượng nét cao cho món đồ, chiêu, nút (T65): **vẽ bằng bộ tạo ảnh AI** (Gemini, qua Antigravity) theo mô tả tự viết của dự án, không đưa hình của ai vào làm mẫu; tách nền, cắt ô và đóng tấm bằng `cong-cu/hinh/tach_nen.py`, `dong_vat.py`. Tờ gốc giữ ngoài kho | Của dự án, có AI tạo ảnh |
+| `bien-den.webp`, `bien-son.webp`, `chi-sen.webp`, `cuon.webp`, `dong.webp`, `khung.webp`, `nut-go.webp`, `nut-vang.webp`, `o.webp`, `thanh.webp`, `trum.webp`, `vong-ban-do.webp`, `vong-mat.webp` | Khung giao diện ở `hinh/khung/` (T65): **vẽ bằng bộ tạo ảnh AI** như trên, cắt bằng `cong-cu/hinh/dong_khung.py` | Của dự án, có AI tạo ảnh |
 | `the-gioi.webp` | Tranh Việt Long Tinh trong thẻ Thế giới của bản đồ lớn, tự vẽ bằng `cong-cu/hinh/ve_the_gioi.py`; hướng của bốn đại lục và Hiểm Địa Tứ Lục theo truyện, đường bờ tự đặt, không theo bản đồ thật nào | Của dự án |
 | `the-gioi-tuyet.webp`, `the-gioi-truc.webp`, `the-gioi-viem.webp`, `the-gioi-dao.webp`, `the-gioi-giua.webp` | Tranh gần của từng đại lục và Hiểm Địa Tứ Lục trong thẻ Thế giới (T35), cùng công cụ, cắt từ tranh lớn vẽ gấp đôi | Của dự án |
 | `the-gioi-troi.webp` | Tranh gần của Thượng Không Phù Châu trong thẻ Thế giới (T49), tự vẽ bằng `cong-cu/hinh/ve_the_gioi_troi.py` | Của dự án |
 
-Tác giả Jade Pass ghi rõ hình gốc được vẽ có AI hỗ trợ. Khi giới thiệu game phải nói đúng như vậy.
+Tác giả Jade Pass ghi rõ hình gốc được vẽ có AI hỗ trợ. Khi giới thiệu game phải nói đúng như vậy. Từ T65 có thêm biểu tượng, khung giao diện vẽ bằng bộ tạo ảnh AI, cũng phải nói rõ.
 
 ## Âm thanh
 

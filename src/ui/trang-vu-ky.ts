@@ -94,7 +94,7 @@ function left(): string {
         drop: link ? 'noi:' + (i - 1) : undefined,
         label: `Ô ${i + 1}: ${SKILLS[k].n}`,
         cls: 'vua' + (open ? '' : ' khoa'),
-      })}<small>${skillKind(k)}${el ? ` <b style="color:${ELEMENTS[el].d}">${ELEMENTS[el].n}</b>` : ''}</small></div>`;
+      })}<small>${skillKind(k)}${el ? ` <b style="color:${ELEMENTS[el].c}">${ELEMENTS[el].n}</b>` : ''}</small></div>`;
     })
     .join('');
   const thu =
@@ -109,7 +109,7 @@ function left(): string {
               key: 'o:' + k,
               label: `Ô ${i + 1} khi hóa hình: ${SKILLS[k].n}`,
               cls: 'vua' + (skillOpen(k) ? '' : ' khoa'),
-            })}<small>${skillOpen(k) ? `${skillKind(k)} <b style="color:${ELEMENTS[el].d}">${ELEMENTS[el].n}</b>` : esc(beastNeedShort(k))}</small></div>`;
+            })}<small>${skillOpen(k) ? `${skillKind(k)} <b style="color:${ELEMENTS[el].c}">${ELEMENTS[el].n}</b>` : esc(beastNeedShort(k))}</small></div>`;
           })
           .join('')}</div>`
       : '';

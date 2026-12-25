@@ -25,7 +25,7 @@
   background: #1a1530ee;
   box-shadow:
     inset 0 3px 0 var(--c),
-    inset 0 0 0 1px #6a5a9a;
+    inset 0 0 0 1px #624f32;
 }
 #thapThe button:hover,
 #thapThe button.on {
@@ -35,7 +35,7 @@
     inset 0 0 0 2px var(--c);
 }
 #thapThe button:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid #624f32;
   outline-offset: 2px;
 }
 #thapThe span {
@@ -149,8 +149,8 @@ body.touch #game:has(#thapThe:not([hidden])) #news {
   gap: 10px;
   min-height: 48px;
   padding: 5px 10px;
-  background: rgba(255, 246, 220, 0.42);
-  box-shadow: inset 0 0 0 1px #b0905f;
+  background: rgba(255, 226, 170, 0.07);
+  box-shadow: inset 0 0 0 1px #624f32;
 }
 .t-moc li.ok {
   background: rgba(196, 220, 160, 0.5);
@@ -174,10 +174,10 @@ body.touch #game:has(#thapThe:not([hidden])) #news {
 .t-ai li {
   padding: 4px 9px 5px;
   font-size: 14px;
-  background: rgba(255, 246, 220, 0.6);
+  background: rgba(255, 226, 170, 0.1);
   box-shadow:
     inset 0 -3px 0 var(--c),
-    inset 0 0 0 1px #b0905f;
+    inset 0 0 0 1px #624f32;
 }
 @media (max-width: 520px) {
   .t-moc li {

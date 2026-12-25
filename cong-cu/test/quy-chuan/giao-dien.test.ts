@@ -3,9 +3,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { REGION_IDS, SOUND_IDS } from '../../../src/assets';
+import { HINH_NET } from '../../../src/data/hinh-net';
 import { YEU_TAM } from '../../../src/data/yeu-tam';
 import { ROOT } from '../san';
-import { webpSize } from '../webp';
+import { webpSize, webpSizeAny } from '../webp';
 
 const css = readFileSync(join(ROOT, 'src/styles/main.css'), 'utf8');
 const lum = (h: string) => {
@@ -130,14 +131,25 @@ describe('tài nguyên', () => {
     const maxNen = nenFiles.reduce((m, f) => Math.max(m, sizeOf(f)), 0);
     const maxThan = thanFiles.reduce((m, f) => Math.max(m, sizeOf(f)), 0);
     const soundsTotal = soundFiles.reduce((a, f) => a + sizeOf(f), 0);
-    const startupTotal = sizeOf('hinh/atlas.webp') + sizeOf('hinh/atlas.json') + soundsTotal + maxNen + maxThan;
+    // khung giao diện vẽ sẵn (T65) nằm trong biến CSS nên tải ngay từ đầu; tấm biểu tượng vat.webp tải phía sau, không bắt chờ
+    const khungTotal = walkFiles('')
+      .filter((f) => f.startsWith('hinh/khung/'))
+      .reduce((a, f) => a + sizeOf(f), 0);
+    expect(khungTotal, 'khung giao diện').toBeLessThan(400e3);
+    const startupTotal = sizeOf('hinh/atlas.webp') + sizeOf('hinh/atlas.json') + soundsTotal + khungTotal + maxNen + maxThan;
     expect(startupTotal, 'tải lúc mở game').toBeLessThan(5e6);
 
-    // Cả thư mục public/assets/ dưới 40 MB (T35 bước 3: 49 khu, 8 bí cảnh; trước là 35 MB cho 44 khu). Người chơi chỉ tải khu
-    // đang đứng và khu kế bên, nên trần lúc mở game và trần từng nền ở trên mới là thứ giữ cho game nhẹ. Chờ thầy duyệt, docs/42.
+    // Tấm biểu tượng nét cao (T65): lưới 16 cột ô 96 điểm, đúng số biểu tượng trong data/hinh-net.ts, dưới 2,5 MB
+    expect(new Set(HINH_NET).size, 'biểu tượng trùng mã').toBe(HINH_NET.length);
+    expect(webpSizeAny(join(dir, 'hinh/vat.webp'))).toEqual([16 * 96, Math.ceil(HINH_NET.length / 16) * 96]);
+    expect(sizeOf('hinh/vat.webp'), 'vat.webp').toBeLessThan(2.5e6);
+
+    // Cả thư mục public/assets/ dưới 50 MB (T65: thêm tranh nét cao cho món đồ, chiêu, khung, hiệu ứng; trước là 40 MB cho 49 khu
+    // và 8 bí cảnh). Người chơi chỉ tải khu đang đứng và khu kế bên, nên trần lúc mở game và trần từng nền ở trên mới là thứ giữ
+    // cho game nhẹ. Chờ thầy duyệt, docs/71.
     const allAssets = walkFiles('');
     const totalAll = allAssets.reduce((a, f) => a + sizeOf(f), 0);
-    expect(totalAll, 'tổng public/assets/').toBeLessThan(40e6);
+    expect(totalAll, 'tổng public/assets/').toBeLessThan(50e6);
 
     // Atlas rộng tối đa 2048, cao tối đa 4096
     const [rong, cao] = webpSize(join(dir, 'hinh/atlas.webp'));

@@ -61,6 +61,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T59 | Thú cưỡi, linh thú hiếm bán giá cao, tiền quý: món nào cũng có hai đường, nạp hoặc cày lâu (thầy giao 25/12/2026) | T57 | chưa viết gói | Chưa làm |
 | T60 | Chữ và ô không đè nhau trên điện thoại: tên khu, bản đồ Thế giới, bảng tin che ô lướt né (Claude thấy khi kiểm 25/12/2026, Anti làm) | T53 | [67](67-viec-T60-dien-thoai.md) | Chờ duyệt |
 | T61 | Nhân vật thử mở sẵn mọi thứ, chỉ có trên máy thầy (thầy giao 25/12/2026) | T53 | [68](68-viec-T61-nhan-vat-thu.md) | Chờ duyệt |
+| T65 | Đại tu đồ họa giao diện: tranh nét cao, khung sơn mài, bản đồ tròn, bỏ chữ phím tắt (thầy giao 26/12/2026) | T53 | [71](71-viec-T65-giao-dien-net.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |

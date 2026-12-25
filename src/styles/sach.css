@@ -72,7 +72,7 @@
   top: 36px;
   width: 6px;
   height: 20px;
-  background: linear-gradient(#e0b064 0 6px, #a93a24 6px 14px, #7d2114 14px);
+  background: linear-gradient(#1f1a23 0 6px, #a93a24 6px 14px, #7d2114 14px);
   box-shadow: 0 0 0 2px var(--ink);
 }
 .s-bien::before {
@@ -159,7 +159,7 @@
   flex-direction: column;
   min-height: 0;
   padding: 26px 26px 18px;
-  background: #d8c196 var(--giay) 0 0 / 100% 100%;
+  background: #201b25 var(--giay) 0 0 / 100% 100%;
   image-rendering: pixelated;
 }
 .s-trang::before {
@@ -172,7 +172,7 @@
   pointer-events: none;
 }
 .s-gay {
-  background: linear-gradient(90deg, #a98a5c, #6b4c30 30%, #2b1b14 50%, #6b4c30 70%, #a98a5c);
+  background: linear-gradient(90deg, #1a151e, #6b4c30 30%, #2b1b14 50%, #6b4c30 70%, #1a151e);
 }
 #book h3 {
   flex: none;
@@ -268,7 +268,7 @@
   z-index: 3;
   box-shadow:
     0 0 0 2px var(--ink),
-    inset 0 0 0 3px #fff3cf,
+    inset 0 0 0 3px #624f32,
     inset 0 0 0 5px var(--c),
     0 0 0 5px var(--c);
 }
@@ -282,7 +282,7 @@
   z-index: 1;
   width: 8px;
   height: 8px;
-  background: #fff0c8;
+  background: #25202a;
   box-shadow: 0 0 0 2px var(--c);
   transform: rotate(45deg);
 }
@@ -365,7 +365,7 @@
   font-weight: 800;
   box-shadow:
     0 0 0 2px var(--ink),
-    inset 0 2px 0 #a8643f,
+    inset 0 2px 0 #624f32,
     inset 0 -4px 0 #43200f;
 }
 .s-nut.son {
@@ -393,7 +393,7 @@
 .s-bar i {
   position: absolute;
   inset: 0 auto 0 0;
-  background: linear-gradient(color-mix(in srgb, var(--c) 60%, #fff) 0 3px, var(--c) 3px);
+  background: linear-gradient(color-mix(in srgb, var(--c) 60%, #27222c) 0 3px, var(--c) 3px);
 }
 .s-bar:has(span) {
   height: 24px;
@@ -421,7 +421,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  border-bottom: 1px dotted #9b7d55;
+  border-bottom: 1px dotted #624f32;
   padding: 3px 0;
 }
 .s-so dt,
@@ -429,22 +429,22 @@
   white-space: nowrap;
 }
 .s-so b {
-  color: #3a1a12;
+  color: #d9c8aa;
 }
 .s-so u {
   text-decoration: none;
-  color: #1d4a19;
+  color: #a7d6a2;
   font-weight: 800;
   font-size: 14px;
 }
 .s-so .up,
 .s-so .dn {
-  color: #1d5a19;
+  color: #9eda98;
   font-weight: 800;
   font-size: 13px;
 }
 .s-so .dn {
-  color: #a5281c;
+  color: #ffa695;
 }
 .s-ghi {
   color: var(--muc2);
@@ -490,12 +490,12 @@
   padding: 0 10px;
   font: inherit;
   color: var(--muc);
-  background: #ecdcb6;
-  border: 2px solid #8a6a43;
+  background: #231e28;
+  border: 2px solid #624f32;
   border-radius: 0;
 }
 .s-loc input::placeholder {
-  color: #7a603f;
+  color: #b8a88a;
 }
 .s-day {
   flex: none;
@@ -518,7 +518,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #3a1a12;
+  color: #d9c8aa;
   font-size: 16px;
 }
 /* linh thạch bốn phẩm: mỗi phẩm một viên và số viên */
@@ -574,7 +574,7 @@
     700 32px/1 Charm,
     'Be Vietnam Pro',
     serif;
-  color: #3a1a12;
+  color: #d9c8aa;
 }
 .s-danh p {
   font-weight: 600;
@@ -623,7 +623,7 @@
   box-shadow:
     0 0 0 2px #7d2114,
     inset 0 0 0 2px #a52c1c,
-    inset 0 0 0 3px #f0c9a0;
+    inset 0 0 0 3px #624f32;
 }
 .s-an small {
   display: block;
@@ -660,7 +660,7 @@
     700 25px/1.1 Charm,
     'Be Vietnam Pro',
     serif;
-  color: #3a1a12;
+  color: #d9c8aa;
   margin-bottom: 8px !important;
 }
 .s-machs {
@@ -673,18 +673,20 @@
   align-items: center;
   gap: 12px;
   padding: 8px 10px;
-  background: rgba(255, 246, 220, 0.42);
-  box-shadow: inset 0 0 0 2px #b0905f;
+  background: rgba(255, 226, 170, 0.07);
+  box-shadow: inset 0 0 0 2px #624f32;
 }
 .s-mach.tat {
   opacity: 0.6;
 }
 .s-mach.luyen {
-  box-shadow: inset 0 0 0 3px #a52c1c;
+  box-shadow:
+    inset 0 0 0 2px #ffcf70,
+    inset 0 0 16px #ffb0405e;
 }
 .s-machTen b {
   display: block;
-  color: #3a1a12;
+  color: #d9c8aa;
   font-size: 16px;
 }
 .s-machTen span {
@@ -714,7 +716,7 @@
     inset 0 -4px 0 #6f180f;
 }
 .s-cong:disabled {
-  background: #a08a68;
+  background: #1a141e;
   box-shadow: 0 0 0 2px #6d5b41;
   cursor: default;
 }
@@ -786,7 +788,7 @@
   font-size: 14px;
   font-weight: 800;
   line-height: 1.22;
-  color: #3a1a12;
+  color: #d9c8aa;
   margin-top: 6px !important;
   padding: 0 4px !important;
 }
@@ -806,7 +808,7 @@
   padding: 0 6px;
 }
 .s-quyen.on p {
-  color: #a52c1c;
+  color: #ffa693;
 }
 .s-quyen .s-bar {
   width: 76%;
@@ -841,7 +843,7 @@
 }
 .s-vk b {
   font-size: 18px;
-  color: #3a1a12;
+  color: #d9c8aa;
 }
 .s-vk .s-bar {
   margin-top: 6px;
@@ -880,7 +882,7 @@
   grid-template-columns: 96px minmax(0, 1fr);
   gap: 10px;
   padding: 3px 0 3px 26px;
-  color: #77603f;
+  color: #b9a88b;
 }
 .s-bac li::before {
   content: '';
@@ -890,8 +892,8 @@
   width: 9px;
   height: 9px;
   transform: rotate(45deg);
-  background: #c3a874;
-  box-shadow: 0 0 0 2px #7d6040;
+  background: #1d1822;
+  box-shadow: 0 0 0 2px #624f32;
 }
 .s-bac li.xong {
   color: var(--muc);
@@ -904,7 +906,7 @@
   color: var(--son-dam);
 }
 .s-bac li.toi::before {
-  background: #e0b064;
+  background: #1f1a23;
   box-shadow: 0 0 0 2px #a52c1c;
 }
 
@@ -941,7 +943,7 @@
   font-weight: 800;
   line-height: 1.2;
   margin-top: 5px !important;
-  color: #3a1a12;
+  color: #d9c8aa;
   text-shadow:
     2px 0 0 #d8c196,
     -2px 0 0 #d8c196,
@@ -963,8 +965,8 @@
   width: 88px;
   height: 116px;
   margin: 6px 0;
-  background: rgba(255, 246, 220, 0.4);
-  border: 3px dashed #8a6a43;
+  background: rgba(255, 226, 170, 0.06);
+  border: 3px dashed #624f32;
   cursor: default;
 }
 .s-van.khoa {
@@ -1001,7 +1003,7 @@
   height: 104px;
   background-color: #57402f;
   box-shadow:
-    inset 0 0 0 2px #a87b42,
+    inset 0 0 0 2px #624f32,
     inset 0 0 0 4px #1a1216;
 }
 .s-loi b {
@@ -1031,7 +1033,7 @@
     700 28px/1.15 Charm,
     'Be Vietnam Pro',
     serif;
-  color: #3a1a12;
+  color: #d9c8aa;
 }
 .s-pham {
   font-weight: 800;
@@ -1054,7 +1056,7 @@
 }
 .s-de b {
   font-size: 18px;
-  color: #3a1a12;
+  color: #d9c8aa;
 }
 .s-truocSau {
   display: grid;
@@ -1066,15 +1068,15 @@
   display: grid;
   gap: 3px;
   padding: 10px 12px;
-  background: rgba(255, 246, 220, 0.45);
-  box-shadow: inset 0 0 0 2px #b0905f;
+  background: rgba(255, 226, 170, 0.07);
+  box-shadow: inset 0 0 0 2px #624f32;
 }
 .s-truocSau small {
   font-size: 13px;
   color: var(--muc2);
 }
 .s-truocSau .sau b {
-  color: #1d4a19;
+  color: #a7d6a2;
 }
 .s-truocSau i {
   font-style: normal;
@@ -1096,7 +1098,7 @@
 }
 .thieu,
 .thieu b {
-  color: #a01c0e;
+  color: #ffa694;
 }
 .s-hes {
   display: grid;
@@ -1108,10 +1110,10 @@
   align-items: center;
   gap: 12px;
   padding: 6px 10px;
-  background: rgba(255, 246, 220, 0.45);
+  background: rgba(255, 226, 170, 0.07);
   box-shadow:
     inset 4px 0 0 var(--c),
-    inset 0 0 0 2px #b0905f;
+    inset 0 0 0 2px #624f32;
 }
 .s-hes small {
   display: block;
@@ -1200,8 +1202,8 @@
 .s-mac {
   grid-column: 1 / -1;
   justify-self: start;
-  background: #c9964c;
-  color: #22140c;
+  background: #1c1720;
+  color: #e1d0b1;
   font-weight: 800;
   font-size: 13px;
   line-height: 1;
@@ -1257,8 +1259,8 @@
   max-width: 430px;
   padding: 7px 12px;
   text-align: left;
-  background: rgba(255, 246, 220, 0.5);
-  box-shadow: inset 0 0 0 2px #b0905f;
+  background: rgba(255, 226, 170, 0.08);
+  box-shadow: inset 0 0 0 2px #624f32;
 }
 .s-xem .than b {
   color: var(--son-dam);
@@ -1289,7 +1291,7 @@
 }
 .s-tip .sao s {
   text-decoration: none;
-  color: #54434a;
+  color: #c6b598;
 }
 .s-tip .loi {
   font-style: italic;
@@ -1485,7 +1487,7 @@
     z-index: 2;
     margin-inline: -6px;
     padding: 12px 0 8px;
-    background: linear-gradient(rgba(221, 200, 156, 0), #ddc89c 12px);
+    background: linear-gradient(rgba(221, 200, 156, 0), #211c25 12px);
   }
 }
 
@@ -1618,8 +1620,8 @@
   align-items: center;
   gap: 10px;
   padding: 5px 10px 5px 5px;
-  background: rgba(255, 246, 220, 0.3);
-  box-shadow: inset 0 0 0 1px #b0905f;
+  background: rgba(255, 226, 170, 0.05);
+  box-shadow: inset 0 0 0 1px #624f32;
   color: var(--muc2);
 }
 .s-mocs em {
@@ -1635,7 +1637,7 @@
   font-size: 13px;
 }
 .s-mocs li.co {
-  background: rgba(255, 246, 220, 0.62);
+  background: rgba(255, 226, 170, 0.1);
   box-shadow: inset 0 0 0 2px #b8862e;
   color: var(--muc);
 }
