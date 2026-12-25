@@ -6,6 +6,7 @@ import { GATE_FADE_T, refreshZoneMap } from '../core/packs';
 import { game } from '../core/state';
 import { currentRegion, getZone, world } from '../core/world';
 import { REGIONS } from '../data/regions';
+import { napNuoc, nuocXong } from '../render/nuoc';
 import { CHO_NEN_TOI_DA, hienTam, nenXong, preloadGroundTexture } from '../render/nen-khu';
 import { napVe, veXong } from '../render/khung-ve';
 import { cam, dangNet, resize, scene, showRegion, toPxX, toPxY } from '../render/view';
@@ -49,8 +50,9 @@ function napVeKhu() {
 
 /** Nền đã tải xong thì dán lên, rồi giữ màn che thêm một nhịp cho tấm nền nét hẳn (quá lâu thì thôi, làm nốt lúc chơi) */
 function moMan(bgKey: string, id: string) {
+  napNuoc(bgKey);
   napVeKhu();
-  const xong = () => nenXong(bgKey) && veXong();
+  const xong = () => nenXong(bgKey) && nuocXong(bgKey) && veXong();
   if (!xong()) {
     cheMan(id);
   }
