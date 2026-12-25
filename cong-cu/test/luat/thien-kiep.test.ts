@@ -234,14 +234,14 @@ describe('Thiên Kiếp', () => {
     for (let i = 3; i < flashes.length; i++) expect(flashes[i] - flashes[i - 3]).toBeGreaterThan(1);
   });
 
-  it('người chưa có gì trên mình trúng một tia mất 25% sinh lực đầy, linh căn Lôi 20% (T55); lướt né thì không mất', () => {
+  it('người chưa có gì trên mình trúng một tia mất 22% sinh lực đầy, linh căn Lôi nhẹ hơn 20% (T55); lướt né thì không mất', () => {
     ready();
     expect(kiepHit()).toBe(KIEP_HIT);
     startKiep();
     const p = game.p;
     p.hp = p.max;
     expect(smiteHero(kiepHit())).toBe(true);
-    expect(p.hp / p.max).toBeCloseTo(0.75, 2);
+    expect(p.hp / p.max).toBeCloseTo(1 - KIEP_HIT, 6);
     p.invulnT = 0.3;
     expect(smiteHero(kiepHit())).toBe(false);
     ready({ root: ['loi'] });

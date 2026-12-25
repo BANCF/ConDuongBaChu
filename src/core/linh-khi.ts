@@ -1,5 +1,5 @@
 // Linh khí quanh người: nơi đang đứng, linh căn có hợp đất không, có ngồi trong linh tuyền không (T55, docs/62 mục 4).
-import { KHI_HANH, KHI_HOP_CAN, KHI_KHU, KHI_LOAI, KHI_TEN } from '../data/linh-khi';
+import { KHI_DANH, KHI_HANH, KHI_HOP_CAN, KHI_KHU, KHI_LOAI, KHI_TEN } from '../data/linh-khi';
 import { LINH_TUYEN_MUL } from '../data/tu-vi';
 import type { Zone } from '../types';
 import { dist } from './math';
@@ -25,7 +25,10 @@ export function atLinhTuyen(): boolean {
   return !!z?.spots?.some((s) => s.id.startsWith('linh_tuyen') && dist(s, game.p) <= s.r);
 }
 
-/** Nhân vào nhịp hồi linh lực, kể cả linh tuyền */
+/** Nhân vào nhịp hồi linh lực lúc đang giao chiến */
+export const khiDanh = (): number => 1 + (khiMul() - 1) * KHI_DANH;
+
+/** Nhân vào nhịp hồi linh lực lúc yên, kể cả linh tuyền */
 export const khiHoi = (): number => khiMul() * (atLinhTuyen() ? LINH_TUYEN_MUL : 1);
 
 /** "đậm", "loãng"... */

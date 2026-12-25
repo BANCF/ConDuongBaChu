@@ -1,6 +1,6 @@
 // Linh khí từng nơi (T55): khu nào cũng có mức, đất hợp linh căn và linh tuyền thì hồi nhanh, tới bậc cao thì linh lực nhiều hơn.
 import { afterAll, describe, expect, it } from 'vitest';
-import { atLinhTuyen, khiHoi, khiKhu, khiKhuLine, khiLine, khiMul, khiTen } from '../../../src/core/linh-khi';
+import { atLinhTuyen, khiDanh, khiHoi, khiKhu, khiKhuLine, khiLine, khiMul, khiTen } from '../../../src/core/linh-khi';
 import { enterZone } from '../../../src/core/packs';
 import { defaultProgress, linhLucMax, setProgress } from '../../../src/core/progress';
 import { game } from '../../../src/core/state';
@@ -43,10 +43,10 @@ describe('linh khí theo nơi', () => {
     expect(dam / can).toBeCloseTo(KHI_KHU.bt_dinh / KHI_KHU.bt_vuc, 1);
   });
 
-  it('đang giao chiến cũng theo linh khí nơi đó', () => {
+  it('đang giao chiến thì chênh lệch chỉ còn một nửa', () => {
     vao('bt_dinh');
-    const m = khiMul();
-    expect(khiHoi()).toBe(m);
+    expect(khiHoi()).toBe(khiMul());
+    expect(khiDanh() - 1).toBeCloseTo((khiMul() - 1) / 2);
     expect(khiLine()).toBe('Linh khí cực đậm, hồi ×1,35');
   });
 
