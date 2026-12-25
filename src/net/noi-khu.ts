@@ -1,5 +1,6 @@
 // Nối người chơi với những người khác trong khu (O07A, docs/55): mở kênh theo khu, gom mốc và động tác thành lô rồi gửi, nhận tin rồi đưa cho core/dong-dao.ts.
 // Càng đông thì gửi càng thưa: mỗi tin đi tới mọi người trong khu nên tổng số tin tăng theo bình phương số người.
+// Người cùng tổ nghe qua kênh riêng của tổ (noi-to.ts), nhịp nhanh hơn và kèm phần cùng săn, nên trong khu chỉ còn đồng đội thì kênh này gần như im.
 import {
   CO,
   coDongDao,
@@ -13,8 +14,7 @@ import {
   type GioiThieu,
   type Moc,
 } from '../core/dong-dao';
-import { batGhi, datGioGhi, layDong } from '../core/ghi-dong';
-import { clamp } from '../core/math';
+import { batGhi, datGioGhi, layDong, type Dong } from '../core/ghi-dong';
 import { shownNt } from '../core/ngoai-trang';
 import { prog } from '../core/progress';
 import { build, game, heroName } from '../core/state';
@@ -24,7 +24,8 @@ import { world } from '../core/world';
 import { LOI_NOI, NOI_NGHI } from '../data/loi-noi';
 import { NT_SLOTS } from '../data/ngoai-trang';
 import { cloneBuild } from '../save/schema';
-import type { KenhKhu, MoKenh } from './kenh-khu';
+import { nhipGui, type KenhKhu, type MoKenh } from './kenh-khu';
+import { dungKenhTo, gomTo, ngheTo, nhanMoi, nhanTraLoi, quaTo, tickTo } from './noi-to';
 import { docTin, goiGioiThieu, goiHoi, goiLo, goiNoi, goiRoi, maPhien } from './tin-khu';
 
 let mo: MoKenh | null = null;
@@ -34,6 +35,8 @@ let toi = '';
 
 /** Đồng hồ của lớp này, mili giây */
 let gio = 0;
+/** Giờ thật ở khung trước: nhảy một quãng dài là thẻ này vừa bị cho ngủ */
+let thatLuc = 0;
 let guiLuc = 0;
 let mocLuc = 0;
 let nhin = '';
@@ -43,6 +46,7 @@ let noiLuc = -1e9;
 /** hẹn giới thiệu lại cho người mới vào */
 let chaoLuc = Infinity;
 let cho: Moc[] = [];
+let choDong: Dong[] = [];
 let cu: Moc | null = null;
 /** người lạ đã hỏi tên lúc nào */
 const hoi = new Map<string, number>();
@@ -53,13 +57,14 @@ let demLuc = 0;
 const MOC_MS = 100;
 const IM_MS = 4000;
 const TIN_GIAY = 14;
+const TREO_MS = 1200;
 
-/** Bao lâu gửi một lô, theo số người đang nghe */
-export const nhipGui = (nguoi: number): number => clamp((nguoi * nguoi) / 80, 0.16, 1.2) * 1000;
+export { nhipGui };
 
 /** main.ts gọi khi đổi trạng thái đăng nhập: từ nay mở kênh bằng cách này */
 export function dungKenh(m: MoKenh | null): void {
   dongKenh();
+  dungKenhTo();
   mo = m;
 }
 
@@ -89,6 +94,7 @@ function dongKenh(): void {
   khu = '';
   batGhi(false);
   cho = [];
+  choDong = [];
   cu = null;
   hoi.clear();
   dem.clear();
@@ -98,6 +104,14 @@ function dongKenh(): void {
 function chao(hoiLai: boolean): void {
   nhin = JSON.stringify(gioiThieu());
   kenh?.gui(goiGioiThieu(toi, JSON.parse(nhin) as GioiThieu, hoiLai));
+}
+
+/** Chưa biết người này là ai thì hỏi, mỗi ba giây một lần */
+function hoiTen(id: string): void {
+  if (gio - (hoi.get(id) ?? -1e9) > 3000) {
+    hoi.set(id, gio);
+    kenh?.gui(goiHoi(toi, id));
+  }
 }
 
 function nhan(raw: unknown): void {
@@ -119,9 +133,8 @@ function nhan(raw: unknown): void {
       }
       break;
     case 'd':
-      if (!nhanLo(tin.id, tin.lo, gio) && gio - (hoi.get(tin.id) ?? -1e9) > 3000) {
-        hoi.set(tin.id, gio);
-        kenh?.gui(goiHoi(toi, tin.id));
+      if (!ngheTo(tin.id) && !nhanLo(tin.id, tin.lo, gio)) {
+        hoiTen(tin.id);
       }
       break;
     case 'l':
@@ -130,6 +143,16 @@ function nhan(raw: unknown): void {
     case 'h':
       if (tin.ai === toi) {
         chaoLuc = Math.min(chaoLuc, gio + 40);
+      }
+      break;
+    case 'm':
+      if (tin.ai === toi) {
+        nhanMoi(tin.id, tin.to);
+      }
+      break;
+    case 'x':
+      if (tin.ai === toi) {
+        nhanTraLoi(tin.id, tin.to, tin.y);
       }
       break;
     case 'r':
@@ -151,29 +174,30 @@ const moc = (): Moc => {
     x: p.x,
     y: p.y,
     a: p.moving ? p.ma : p.aim,
-    co: (p.form > 0 ? CO.yeu : 0) | (isMeditating() ? CO.thien : 0) | (p.weaponIdx ? CO.phu : 0),
+    co: (p.form > 0 ? CO.yeu : 0) | (isMeditating() ? CO.thien : 0) | (p.weaponIdx ? CO.phu : 0) | (game.guc ? CO.guc : 0),
   };
 };
 
-function ghiMoc(): void {
+/** Mốc mới của khung này, không có gì đổi thì trống */
+function ghiMoc(): Moc[] {
   const m = moc();
   const d = cu ? Math.hypot(m.x - cu.x, m.y - cu.y) : Infinity;
   const doi = !cu || m.co !== cu.co;
   if (!doi && (gio - mocLuc < MOC_MS || (d < 0.6 && Math.abs(m.a - cu!.a) < 0.2))) {
-    return;
+    return [];
   }
   // vừa bắt đầu đi sau lúc đứng yên: chốt lại chỗ đứng, kẻo người kia thấy mình trượt từ từ
-  if (cu && d >= 0.6 && gio - cu.t > 260) {
-    cho.push({ ...cu, t: gio - 30 });
-  }
-  cho.push(m);
+  const ra = cu && d >= 0.6 && gio - cu.t > 260 ? [{ ...cu, t: gio - 30 }, m] : [m];
   cu = m;
   mocLuc = gio;
+  return ra;
 }
 
-/** Mỗi khung hình. dt: giây thật, kể cả lúc game đang tạm dừng. */
-export function tickKhu(dt: number): void {
+/** Mỗi khung hình. dt: giây thật, kể cả lúc game đang tạm dừng. that: giờ thật của máy, mili giây. */
+export function tickKhu(dt: number, that = performance.now()): void {
   gio += dt * 1000;
+  const treo = that - thatLuc > TREO_MS;
+  thatLuc = that;
   const can = choChung();
   if (can !== khu) {
     dongKenh();
@@ -187,9 +211,16 @@ export function tickKhu(dt: number): void {
       batGhi(true);
     }
   }
-  if (!kenh) {
-    return;
+  if (kenh) {
+    tickKenh(kenh);
   }
+  tickTo({ mo: opts.nguoi == 'tat' ? null : mo, gio, khu, phien: kenh ? toi : '', treo, gui: (t) => kenh?.gui(t), hoi: hoiTen });
+  if (kenh) {
+    stepDongDao(gio, dt, opts.nguoi == 'du');
+  }
+}
+
+function tickKenh(kenh: KenhKhu): void {
   datGioGhi(gio);
   if (gio - demLuc > 1000) {
     demLuc = gio;
@@ -210,19 +241,23 @@ export function tickKhu(dt: number): void {
         chao(false);
       }
     }
-    ghiMoc();
-    const n = dongDao().length;
-    // không có ai thì chỉ báo mình còn đây, khỏi gửi từng bước chân
-    const nhip = n ? nhipGui(n + 1) : IM_MS;
+    const ra = ghiMoc();
+    const lam = layDong();
+    gomTo(ra, lam);
+    cho.push(...ra);
+    choDong.push(...lam);
+    const l = dongDao();
+    const la = l.some((o) => !quaTo(o.id));
+    // không có ai ngoài đồng đội thì chỉ báo mình còn đây, khỏi gửi từng bước chân
+    const nhip = la ? nhipGui(l.length + 1) : IM_MS;
     const co = cho.length > 0;
     if ((co && gio - guiLuc >= nhip) || gio - guiLuc >= IM_MS) {
       guiLuc = gio;
-      const dong = layDong();
-      kenh.gui(goiLo(toi, { t: gio, moc: co ? cho.slice(-40) : [{ ...moc() }], dong: n ? dong : [] }));
+      kenh.gui(goiLo(toi, { t: gio, moc: co ? cho.slice(la ? -40 : -1) : [{ ...moc() }], dong: la ? choDong.slice(-40) : [] }));
       cho = [];
+      choDong = [];
     }
   }
-  stepDongDao(gio, dt, opts.nguoi == 'du');
 }
 
 export const dangNoi = (): boolean => !!kenh?.thong();

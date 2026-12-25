@@ -12,7 +12,7 @@ import { validateBuild } from '../save/schema';
 import { SKILL_CAST } from '../skills/index';
 
 /** Đổi khuôn thì tăng số này: hai bản khác nhau không hiểu tin của nhau, coi như không thấy nhau */
-export const BAN_TIN = 1;
+export const BAN_TIN = 2;
 
 export type Tin =
   /** giới thiệu; hoi: hỏi lại xem ai đang ở đây */
@@ -23,17 +23,21 @@ export type Tin =
   | { k: 'l'; id: string; cau: number }
   /** chưa biết `ai` là ai, xin giới thiệu lại */
   | { k: 'h'; id: string; ai: string }
+  /** mời `ai` vào tổ có mã `to` (O07B) */
+  | { k: 'm'; id: string; ai: string; to: string }
+  /** trả lời người đã mời: 0 không vào, 1 vào, 2 đang ở tổ khác */
+  | { k: 'x'; id: string; ai: string; to: string; y: 0 | 1 | 2 }
   | { k: 'r'; id: string };
 
-const MA = /^[a-z0-9]{10,16}$/;
-/** Mã của một lần vào khu: ngẫu nhiên, không dính gì tới tài khoản */
+export const MA = /^[a-z0-9]{10,16}$/;
+/** Mã của một lần vào khu, mã tổ: ngẫu nhiên, không dính gì tới tài khoản */
 export function maPhien(): string {
   const b = new Uint8Array(12);
   crypto.getRandomValues(b);
   return [...b].map((v) => (v % 36).toString(36)).join('');
 }
 
-const tron = (v: number, n = 1) => Math.round(v * n) / n;
+export const tron = (v: number, n = 1) => Math.round(v * n) / n;
 
 export function goiGioiThieu(id: string, gt: GioiThieu, hoi: boolean): unknown {
   return { v: BAN_TIN, k: 'n', i: id, h: hoi ? 1 : 0, g: { ...gt } };
@@ -53,10 +57,19 @@ export function goiLo(id: string, lo: LoTin): unknown {
 export const goiNoi = (id: string, cau: number): unknown => ({ v: BAN_TIN, k: 'l', i: id, c: cau });
 export const goiHoi = (id: string, ai: string): unknown => ({ v: BAN_TIN, k: 'h', i: id, a: ai });
 export const goiRoi = (id: string): unknown => ({ v: BAN_TIN, k: 'r', i: id });
+export const goiMoi = (id: string, ai: string, to: string): unknown => ({ v: BAN_TIN, k: 'm', i: id, a: ai, o: to });
+export const goiTraLoi = (id: string, ai: string, to: string, y: 0 | 1 | 2): unknown => ({
+  v: BAN_TIN,
+  k: 'x',
+  i: id,
+  a: ai,
+  o: to,
+  y,
+});
 
 type Rec = Record<string, unknown>;
-const laRec = (v: unknown): v is Rec => !!v && typeof v == 'object' && !Array.isArray(v);
-const so = (v: unknown, lo: number, hi: number): number | null =>
+export const laRec = (v: unknown): v is Rec => !!v && typeof v == 'object' && !Array.isArray(v);
+export const so = (v: unknown, lo: number, hi: number): number | null =>
   typeof v == 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null;
 const co = (o: object, k: unknown): k is string => typeof k == 'string' && Object.prototype.hasOwnProperty.call(o, k);
 
@@ -101,7 +114,7 @@ function docGioiThieu(raw: unknown): GioiThieu | null {
   };
 }
 
-const CO_MAX = CO.yeu | CO.thien | CO.phu;
+const CO_MAX = CO.yeu | CO.thien | CO.phu | CO.guc;
 
 function docMoc(raw: unknown, t: number): Moc | null {
   if (!Array.isArray(raw) || raw.length < 5) {
@@ -137,6 +150,19 @@ function docDong(raw: unknown, t: number): Dong | null {
     : { t: t - d, k: Math.round(k), v: typeof v == 'number' && k !== DONG.bay ? Math.round(v) : v, a, x, y };
 }
 
+/** Phần mốc và động tác của một lô, dùng chung cho kênh khu và kênh tổ */
+export function docLo(raw: Rec): LoTin | null {
+  const t = so(raw.t, 0, 1e13);
+  if (t === null || !Array.isArray(raw.m) || !Array.isArray(raw.d) || raw.m.length > 40 || raw.d.length > 40) {
+    return null;
+  }
+  return {
+    t,
+    moc: raw.m.map((m) => docMoc(m, t)).filter((m): m is Moc => !!m),
+    dong: raw.d.map((d) => docDong(d, t)).filter((d): d is Dong => !!d),
+  };
+}
+
 /** Đọc một tin nhận được. Không đúng khuôn, khác bản thì null. */
 export function docTin(raw: unknown): Tin | null {
   if (!laRec(raw) || raw.v !== BAN_TIN || typeof raw.i != 'string' || !MA.test(raw.i)) {
@@ -149,19 +175,8 @@ export function docTin(raw: unknown): Tin | null {
       return gt && { k: 'n', id, hoi: raw.h === 1, gt };
     }
     case 'd': {
-      const t = so(raw.t, 0, 1e13);
-      if (t === null || !Array.isArray(raw.m) || !Array.isArray(raw.d) || raw.m.length > 40 || raw.d.length > 40) {
-        return null;
-      }
-      return {
-        k: 'd',
-        id,
-        lo: {
-          t,
-          moc: raw.m.map((m) => docMoc(m, t)).filter((m): m is Moc => !!m),
-          dong: raw.d.map((d) => docDong(d, t)).filter((d): d is Dong => !!d),
-        },
-      };
+      const lo = docLo(raw);
+      return lo && { k: 'd', id, lo };
     }
     case 'l': {
       const c = so(raw.c, 0, LOI_NOI.length - 1);
@@ -169,6 +184,18 @@ export function docTin(raw: unknown): Tin | null {
     }
     case 'h':
       return typeof raw.a == 'string' && MA.test(raw.a) ? { k: 'h', id, ai: raw.a } : null;
+    case 'm':
+    case 'x': {
+      const [a, o, y] = [raw.a, raw.o, raw.y];
+      if (typeof a != 'string' || !MA.test(a) || typeof o != 'string' || !MA.test(o)) {
+        return null;
+      }
+      return raw.k === 'm'
+        ? { k: 'm', id, ai: a, to: o }
+        : y === 0 || y === 1 || y === 2
+          ? { k: 'x', id, ai: a, to: o, y }
+          : null;
+    }
     case 'r':
       return { k: 'r', id };
     default:

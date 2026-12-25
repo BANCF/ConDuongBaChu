@@ -55,7 +55,16 @@ export function xongGuc(): void {
 on('hurt', () => {
   trung = [...trung.filter((h) => game.t - h.t < 12 && h.t <= game.t), { t: game.t, doDo: vuaDo(game.p) }];
 });
+/** Nằm lại chờ đồng đội cứu (O07B): nhớ ai vừa hạ mình, lúc về tới thôn thì nó đã đi mất */
+let haTruoc: { e: Foe | null; t: number } | null = null;
+on('gucCho', () => {
+  haTruoc = { e: keHa(), t: game.t };
+});
+on('cuuDay', () => {
+  haTruoc = null;
+});
 on('mode', () => {
+  haTruoc = null;
   // đổi nhân vật thì đếm lại từ đầu
   dem.clear();
   vuaNoi = new Set();
@@ -151,7 +160,8 @@ on('guc', () => {
     emit('nhanh');
     return;
   }
-  const e = keHa();
+  const e = haTruoc ? haTruoc.e : keHa();
+  haTruoc = null;
   const tang = thapRun()?.tang;
   const ten = tang ? `tầng ${tang}` : e ? foeDisplayName(e) : null;
   const k = e && quenKey(e);

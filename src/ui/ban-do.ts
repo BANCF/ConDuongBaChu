@@ -4,6 +4,7 @@ import { clamp } from '../core/math';
 import { realmName } from '../core/char-sheet';
 import { gateDeny, npcHere } from '../core/packs';
 import { game, running } from '../core/state';
+import { nguoiTo } from '../core/to-doi';
 import { getZone, world } from '../core/world';
 import { QUAI } from '../data/quai';
 import { REGIONS } from '../data/regions';
@@ -360,6 +361,7 @@ function syncSidePanel(zone: Zone): void {
     }
   }
   ($('#mapGio') as HTMLElement).hidden = !zone.gio;
+  ($('#mapDoi') as HTMLElement).hidden = !nguoiTo().length;
   if (!npcListEl) {
     return;
   }

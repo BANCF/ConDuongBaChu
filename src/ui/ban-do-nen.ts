@@ -5,6 +5,7 @@ import { gateDeny, npcHere } from '../core/packs';
 import { prog } from '../core/progress';
 import { game } from '../core/state';
 import { world } from '../core/world';
+import { TO_MAU } from '../data/to-doi';
 import { getFolkLivePositions, getNpcLivePosition } from '../render/dan-lang';
 import { PAD_X, PAD_Y, UNIT } from '../render/view';
 import type { MinimapMarker, Zone } from '../types';
@@ -23,6 +24,7 @@ export const MAP_COLORS = {
   gio: '#ffffff',
   quest: '#7dff8a',
   other: '#6fb4ff',
+  doi: TO_MAU,
   safe: '#7dff8a',
   ink: '#140f1e',
 } as const;
@@ -39,7 +41,7 @@ export interface ZoneMapSurface {
 }
 
 export interface MapDotRecord {
-  kind: 'player' | 'npc' | 'folk' | 'foe' | 'boss' | 'gate' | 'tran' | 'quest' | 'other';
+  kind: 'player' | 'npc' | 'folk' | 'foe' | 'boss' | 'gate' | 'tran' | 'quest' | 'other' | 'doi';
   id?: string;
   x: number;
   y: number;
@@ -444,16 +446,21 @@ export function drawMapDots(
     });
   }
 
-  // 3. Người chơi khác (xanh dương, chừa cho O04)
+  // 3. Người chơi khác (xanh dương). Đồng đội là hình thoi lục, ra ngoài bản đồ nhỏ thì thành mũi tên ở mép (O07B)
   for (const o of game?.others ?? []) {
     const mx = tr.toX(o.x);
     const my = tr.toY(o.y);
-    const r = 3.1 * ds;
-    const vis = inRect(mx, my, 6);
-    if (vis) {
-      drawCircleDot(ctx, mx, my, r, MAP_COLORS.other, 1.2);
+    const r = (o.to ? 3.3 : 3.1) * ds;
+    const vis = inRect(mx, my, o.to ? 0 : 6);
+    const color = o.to ? MAP_COLORS.doi : MAP_COLORS.other;
+    if (vis && o.to) {
+      drawGateDiamond(ctx, mx, my, r, color);
+    } else if (vis) {
+      drawCircleDot(ctx, mx, my, r, color, 1.2);
+    } else if (o.to && opts.edgeGates) {
+      drawEdgeGatePointer(ctx, mx, my, tr.cw, tr.ch, color, '', []);
     }
-    records.push({ kind: 'other', id: o.id, x: o.x, y: o.y, mx, my, color: MAP_COLORS.other, radius: r, inView: vis });
+    records.push({ kind: o.to ? 'doi' : 'other', id: o.id, x: o.x, y: o.y, mx, my, color, radius: r, inView: vis });
   }
 
   // 4. Nhân vật có tên (vàng to, vị trí đang đứng thật)

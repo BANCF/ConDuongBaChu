@@ -1,5 +1,5 @@
 // AI và cơ chế riêng của Hàn Uyên Bạch Hổ (3 giai đoạn, cột băng vỡ, vùng đỏ trùng sát thương).
-import type { Foe, IcePillar, Zone } from '../types';
+import type { Foe, IcePillar, Point, Zone } from '../types';
 import { boomFx, burstFx, clawFx, ringFx, spikeFx } from '../combat/fx';
 import { playSound } from './audio';
 import { hurtHero } from './damage';
@@ -87,11 +87,30 @@ export function stepIcePillars(dt: number): void {
   if (changed) world.obs = mapObstacles();
 }
 
-function breakPillar(pl: IcePillar, boss: Foe): void {
+/** Cột nào đang vỡ, mỗi cột một bit (O07B) */
+export const vetCot = (): number => (game.icePillars ?? []).reduce((s, pl, i) => s | (pl.broken ? 1 << i : 0), 0);
+
+/** Đồng đội báo cột vừa bị húc vỡ */
+export function voCotTheoTin(vet: number): void {
+  (game.icePillars ?? []).forEach((pl, i) => {
+    if (vet & (1 << i) && !pl.broken) {
+      vo(pl);
+    }
+  });
+}
+
+function vo(pl: IcePillar): void {
   pl.broken = true;
   pl.prop.broken = true;
   pl.respawnT = BACH_HO_PILLAR_RESPAWN;
   world.obs = mapObstacles();
+  burstFx(pl.x, pl.y - 16, 44, 'bang');
+  spikeFx(pl.x, pl.y, 'bang', 1.1);
+  addSparks(pl.x, pl.y - 14, '#b2eef6', 24, 190, { up: 85, g: 240 });
+  addSparks(pl.x, pl.y - 10, '#ffffff', 12, 150, { up: 65, g: 210 });
+}
+
+function breakPillar(pl: IcePillar, boss: Foe): void {
   boss.st = 'go';
   boss.chargeLeft = 0;
   boss.t = 0.6;
@@ -99,10 +118,7 @@ function breakPillar(pl: IcePillar, boss: Foe): void {
   boss.stun = Math.max(boss.stun, BACH_HO_PILLAR_STUN);
   boss.fightGen = (boss.fightGen ?? 0) + 1;
   game.dangerZones = [];
-  burstFx(pl.x, pl.y - 16, 44, 'bang');
-  spikeFx(pl.x, pl.y, 'bang', 1.1);
-  addSparks(pl.x, pl.y - 14, '#b2eef6', 24, 190, { up: 85, g: 240 });
-  addSparks(pl.x, pl.y - 10, '#ffffff', 12, 150, { up: 65, g: 210 });
+  vo(pl);
   ringFx(boss.x, boss.y, 58, '#b2eef6', 0.55);
   shakeScreen(9);
   playSound('freeze', 0.8, 0.6);
@@ -167,10 +183,54 @@ function triggerPhaseShift(e: Foe, nextPhase: number): void {
   }
 }
 
+/** Một con sói gọi thêm. ma: mã chung với các máy trong tổ (O07B). */
+function thaSoi(x: number, y: number, ma: string): Foe {
+  const f = FOES.da;
+  const hp = Math.round(f.hp * 0.85);
+  const e: Foe = {
+    k: 'da',
+    x,
+    y,
+    vx: 0,
+    vy: 0,
+    hp,
+    max: hp,
+    at: Math.round(f.at * 0.85),
+    df: f.df,
+    r: f.r,
+    sp: f.sp,
+    t: 1.2,
+    st: 'go',
+    flash: 0,
+    mark: null,
+    burn: 0,
+    slow: 0,
+    stun: 0,
+    frozen: 0,
+    sunder: 0,
+    strikeT: 0,
+    ph: rand(9),
+    born: 0.8,
+    bornDur: 0.8,
+    reactT: 0,
+    home: { x: BACH_HO_ARENA_CX, y: BACH_HO_ARENA_CY },
+    packR: 220,
+    aggro: true,
+    retreat: false,
+    summonedByBoss: true,
+    ma,
+  };
+  game.foes.push(e);
+  return e;
+}
+
+/** Sói của Bạch Hổ do đồng đội giữ */
+export const soiCua = (ma: string, at: Point): Foe | null =>
+  /:soi[01]$/.test(ma) && world.zone?.id === 'bt_nhai' ? thaSoi(at.x, at.y, ma) : null;
+
 function summonTwoWolves(e: Foe): void {
   e.summonedWolves = true;
   const p = game.p;
-  const f = FOES.da;
   const baseA = angleTo(e, p);
   for (const side of [-1, 1]) {
     let sx = BACH_HO_ARENA_CX + Math.cos(baseA + side * 1.45) * 140;
@@ -181,39 +241,7 @@ function summonTwoWolves(e: Foe): void {
     }
     sx = clamp(sx, BACH_HO_ARENA_CX - 180, BACH_HO_ARENA_CX + 180);
     sy = clamp(sy, BACH_HO_ARENA_CY - 160, BACH_HO_ARENA_CY + 160);
-    const hp = Math.round(f.hp * 0.85);
-    game.foes.push({
-      k: 'da',
-      x: sx,
-      y: sy,
-      vx: 0,
-      vy: 0,
-      hp,
-      max: hp,
-      at: Math.round(f.at * 0.85),
-      df: f.df,
-      r: f.r,
-      sp: f.sp,
-      t: 1.2,
-      st: 'go',
-      flash: 0,
-      mark: null,
-      burn: 0,
-      slow: 0,
-      stun: 0,
-      frozen: 0,
-      sunder: 0,
-      strikeT: 0,
-      ph: rand(9),
-      born: 0.8,
-      bornDur: 0.8,
-      reactT: 0,
-      home: { x: BACH_HO_ARENA_CX, y: BACH_HO_ARENA_CY },
-      packR: 220,
-      aggro: true,
-      retreat: false,
-      summonedByBoss: true,
-    });
+    thaSoi(sx, sy, `${e.ma}:soi${side < 0 ? 0 : 1}`);
     ringFx(sx, sy, 28, '#b2eef6', 0.45);
   }
   playSound('boss_roar', 1.15, 0.55);
@@ -236,6 +264,8 @@ function startCharge(e: Foe, gen: number): void {
     a: ang,
     len: BACH_HO_CHARGE_LEN,
     halfW: BACH_HO_CHARGE_HALF_W,
+    cua: e,
+    cong: 0,
   });
   addFx({
     lay: 0,
@@ -265,6 +295,8 @@ function castClawSweep(e: Foe, gen: number): void {
     r: 90,
     a: ang,
     arc: 0.82,
+    cua: e,
+    cong: 1,
   });
   addFx({
     lay: 0,
@@ -311,6 +343,8 @@ function castIceRingGap(e: Foe, gen: number): void {
     innerR: 26,
     a: gapAng,
     arc: halfGap,
+    cua: e,
+    cong: 1.05,
   });
   addFx({
     lay: 0,
@@ -343,7 +377,7 @@ function castIceRingGap(e: Foe, gen: number): void {
 
 function castCircleStrike(e: Foe, gen: number, x: number, y: number, rad: number, warnT: number, atMul: number): void {
   const p = game.p;
-  const dz = registerDanger({ kind: 'circle', x, y, createdAt: game.t, endAt: game.t + warnT, r: rad });
+  const dz = registerDanger({ kind: 'circle', x, y, createdAt: game.t, endAt: game.t + warnT, r: rad, cua: e, cong: atMul });
   addFx({
     lay: 0,
     l: warnT,
@@ -410,7 +444,7 @@ function castBulletVolley(e: Foe, gen: number, phase: number): void {
   const warnT = 0.85;
   e.st = 'win';
   e.t = 1.1;
-  const dz = registerDanger({ kind: 'circle', x: e.x, y: e.y, createdAt: game.t, endAt: game.t + warnT, r: 42 });
+  const dz = registerDanger({ kind: 'circle', x: e.x, y: e.y, createdAt: game.t, endAt: game.t + warnT, r: 42, cua: e, cong: 0 });
   addFx({
     lay: 0,
     l: warnT,
@@ -441,6 +475,8 @@ function castBulletVolley(e: Foe, gen: number, phase: number): void {
               r: 5,
               at: dmg,
               k: 'stone',
+              cua: e,
+              cong: 0.68,
             });
           }
           burstFx(e.x, e.y - 26, 36, 'bang');

@@ -43,6 +43,7 @@ import './styles/phuc-loi.css';
 import './styles/thap.css';
 import './styles/the-nhanh.css';
 import './styles/dong-dao.css';
+import './styles/to-doi.css';
 import './styles/it-chu.css';
 import { makeKillTally } from './core/kill-tally';
 import { defaultProgress, prog, setProgress } from './core/progress';

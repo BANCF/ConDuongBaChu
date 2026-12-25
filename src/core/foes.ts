@@ -11,6 +11,7 @@ import { TAU, angleTo, dist, rand } from './math';
 import { keepOutOfSanctuaries } from './packs';
 import { prog, realmFactor } from './progress';
 import { theoQuen } from './quen-don';
+import { stepRoi } from './roi-thu';
 import { game } from './state';
 import { currentRegion, settle, walkTo } from './world';
 import { stepPoison } from './yeu-than';
@@ -171,6 +172,35 @@ export const pickTarget = (r = 175) =>
     none: 1,
   };
 
+/** Vạch chấm đỏ báo trước cú lao thẳng */
+export function vachLao(e: Foe): void {
+  const { x, y } = e;
+  addFx({
+    lay: 0,
+    l: 0.8,
+    draw() {
+      if (e.dead) {
+        return;
+      }
+      const L = (135 * this.t) / 0.8;
+      for (let i = 12; i < 135; i += 9) {
+        gfx.ell(0, i < L ? '#ff5a3a' : '#b8281a', x + Math.cos(e.a) * i, y + Math.sin(e.a) * i, 6.5, 4.4, i < L ? 0.6 : 0.3);
+      }
+    },
+  });
+}
+
+/** Chạy về tới bãi: lành hẳn, lại đi dạo như chưa có gì */
+export function veBai(e: Foe): void {
+  e.hp = e.max;
+  e.retreat = false;
+  e.retreatT = 0;
+  e.aggro = false;
+  e.waitChase = false;
+  e.st = 'go';
+  e.t = rand(1, 2);
+}
+
 export function stepFoe(e: Foe, dt: number) {
   const p = game.p;
   if (e.dead) {
@@ -219,6 +249,11 @@ export function stepFoe(e: Foe, dt: number) {
     e.stun = Math.max(0, e.stun - dt);
     return;
   }
+  // đồng đội đang giữ con này: máy mình chỉ dựng lại theo tin (O07B)
+  if (e.chu) {
+    stepRoi(e, dt);
+    return;
+  }
   if (e.home) {
     // Quái ở xa người chơi khi chưa vào trận thì tính thưa mỗi 4 bước để giữ khung hình cao khi khu có 60 con
     if (!e.aggro && !e.retreat && e.k !== 'boss' && e.burn <= 0 && e.stun <= 0) {
@@ -247,13 +282,7 @@ export function stepFoe(e: Foe, dt: number) {
           e.x = e.home.x;
           e.y = e.home.y;
         }
-        e.hp = e.max;
-        e.retreat = false;
-        e.retreatT = 0;
-        e.aggro = false;
-        e.waitChase = false;
-        e.st = 'go';
-        e.t = rand(1, 2);
+        veBai(e);
       }
       return;
     }
@@ -481,6 +510,8 @@ export function stepFoe(e: Foe, dt: number) {
           r: 4,
           at: e.at,
           k: 'fire',
+          cua: e,
+          cong: 1,
         });
       }
       playSound('fireball', 1.4, 0.25);
@@ -494,29 +525,7 @@ export function stepFoe(e: Foe, dt: number) {
         e.st = 'win';
         e.t = 0.8;
         e.a = a;
-        const x = e.x;
-        const y = e.y;
-        addFx({
-          lay: 0,
-          l: 0.8,
-          draw() {
-            if (e.dead) {
-              return;
-            }
-            const L = (135 * this.t) / 0.8;
-            for (let i = 12; i < 135; i += 9) {
-              gfx.ell(
-                0,
-                i < L ? '#ff5a3a' : '#b8281a',
-                x + Math.cos(e.a) * i,
-                y + Math.sin(e.a) * i,
-                6.5,
-                4.4,
-                i < L ? 0.6 : 0.3,
-              );
-            }
-          },
-        });
+        vachLao(e);
       }
     } else if (e.st == 'win') {
       if (e.t <= 0) {

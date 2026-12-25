@@ -57,7 +57,12 @@ export const isTalking = () => !!game?.talk;
 
 /** Vừa nói xong hoặc đang chuyển khu thì chưa mở được */
 export const canOpenTalk = () =>
-  game?.mode == 'world' && !game.talk && !game.over && !game.travel?.fade && game.t - (game.talkEnd ?? -9) >= TALK_GAP;
+  game?.mode == 'world' &&
+  !game.talk &&
+  !game.over &&
+  !game.guc &&
+  !game.travel?.fade &&
+  game.t - (game.talkEnd ?? -9) >= TALK_GAP;
 
 const ACCEPT: TalkState['choices'] = [
   { chu: 'Nhận việc', ma: 'nhan' },

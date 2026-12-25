@@ -56,7 +56,7 @@ on('levelup', () => levelUpFx());
 
 /** Lý do không ngồi được; null là ngồi được */
 export function whyCannotMeditate(): string | null {
-  if (!game || game.mode != 'world' || game.over) {
+  if (!game || game.mode != 'world' || game.over || game.guc) {
     return 'Chỉ ngồi thiền được ngoài thế giới';
   }
   if (game.travel?.fade || game.travel?.loading) {
@@ -173,7 +173,7 @@ export function stepThien(dt: number) {
   if (!st || !game) {
     return;
   }
-  if (game.mode != 'world' || game.over || game.travel?.fade) {
+  if (game.mode != 'world' || game.over || game.guc || game.travel?.fade) {
     stopThien();
     return;
   }

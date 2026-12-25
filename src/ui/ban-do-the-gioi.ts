@@ -8,6 +8,7 @@ import { prog } from '../core/progress';
 import { build, game } from '../core/state';
 import { isCross, nearTran, tranKnown, travelCost, travelDeny, travelTo } from '../core/truyen-tong';
 import { SKY_REALM, wildName } from '../core/giang-ho';
+import { nguoiTo } from '../core/to-doi';
 import { firstLine, walkDeny, walkToZone } from '../core/tu-di';
 import { currentRegion, getZone, world, zonesOfLand } from '../core/world';
 import { REGIONS } from '../data/regions';
@@ -26,6 +27,7 @@ import { TEN_DAT } from '../data/the-luc';
 import { NPCS, type NpcJob } from '../data/the-gioi/nguoi';
 import { QUAI } from '../data/quai';
 import type { HomeRegion, RegionId, TerrainTrap, Zone, ZoneId } from '../types';
+import { esc } from './sach-mon';
 
 const JOBS: Record<NpcJob, string> = { ren: 'Lò rèn', sach: 'Tàng Kinh Các', bao: 'Đa Bảo Các', mon: 'Tiếp dẫn tông môn' };
 const TRAPS: Record<TerrainTrap['k'], string> = {
@@ -89,6 +91,7 @@ function node(id: ZoneId, r: RegionId): string {
     z.packs.some((p) => p.k === 'boss') ? 'trum' : '',
     z.tran ? (prog.tran.includes(id) ? 'tran mo' : 'tran') : '',
     here ? 'day' : '',
+    nguoiTo().some((n) => n.khu === id) ? 'doi' : '',
     picked === id ? 'chon' : '',
   ];
   return (
@@ -126,6 +129,8 @@ function detail(id: ZoneId): string {
     ['Cảnh giới', zoneBand(z)],
     ['Yêu thú', zoneFoes(z).join(', ') || 'Không có'],
   ];
+  const doi = nguoiTo().filter((n) => n.khu === id);
+  if (doi.length) rows.push(['Đồng đội', esc(doi.map((n) => n.ten).join(', '))]);
   if (jobs.length) rows.push(['Có', jobs.map((v) => JOBS[v]).join(', ')]);
   if (traps.length) rows.push(['Coi chừng', traps.join(', ')]);
   if (z.gio) rows.push(['Lối tắt', `${z.gio.length} cột gió, bước vào là bay sang đảo bên kia`]);
@@ -160,7 +165,10 @@ export function renderWorldMap(force = false): void {
     picked = (nearTran() && firstLine()?.way?.tran) || here;
     land = getZone(picked)!.region;
   }
-  const key = [here, picked, land, prog.tran.join(), nearTran(), prog.coin, prog.realm, prog.stage, travelDeny(picked)].join('|');
+  const doi = nguoiTo().map((n) => n.khu);
+  const key = [here, picked, land, prog.tran.join(), nearTran(), prog.coin, prog.realm, prog.stage, travelDeny(picked), doi].join(
+    '|',
+  );
   if (key === lastKey && !force) {
     return;
   }
@@ -170,7 +178,8 @@ export function renderWorldMap(force = false): void {
   if (!land) {
     const names = (Object.keys(LAND_SPOTS) as HomeRegion[]).map((r) => {
       const at = getZone(here)!.region === r;
-      return `<button type="button" class="tg-ten${at ? ' day' : ''}" data-luc="${r}" style="${pct(LAND_SPOTS[r], WORLD_ART)}">${shortName(r)}<em>${at ? 'Bạn đang ở đây' : 'Bấm để xem gần'}</em></button>`;
+      const co = doi.some((k) => getZone(k)?.region === r);
+      return `<button type="button" class="tg-ten${at ? ' day' : ''}${co ? ' doi' : ''}" data-luc="${r}" style="${pct(LAND_SPOTS[r], WORLD_ART)}">${shortName(r)}<em>${at ? 'Bạn đang ở đây' : 'Bấm để xem gần'}</em></button>`;
     });
     const [n, now] = wildName();
     const inWild = getZone(here)!.region === 'giua';

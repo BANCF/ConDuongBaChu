@@ -43,7 +43,7 @@ export function danBonus(): Partial<Record<GearStat, number>> {
 /** Uống một viên đan ngấm lâu. Đang ngấm loại đó thì chỉ đặt lại giờ, không cộng dồn. */
 export function eatDan(id: string): boolean {
   const d = DAN[id];
-  if (!d?.sec || danCount(id) < 1 || !game || game.over) {
+  if (!d?.sec || danCount(id) < 1 || !game || game.over || game.guc) {
     return false;
   }
   addDan(id, -1);

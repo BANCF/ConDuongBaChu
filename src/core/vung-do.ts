@@ -184,16 +184,18 @@ export function warnStrike(
   onHit: (z: DangerZone) => void,
 ): void {
   const gen = e.fightGen ?? 0;
-  const dz = registerDanger({ ...spec, createdAt: game.t, endAt: game.t + warnT });
+  const dz = registerDanger({ ...spec, cua: e, cong: dmgMul, createdAt: game.t, endAt: game.t + warnT });
+  // con thú vừa đổi sang máy đồng đội giữ thì đòn dở của máy này thôi, vùng do tin báo (bao) thì ngược lại (O07B)
+  const sai = () => e.dead || (e.fightGen ?? 0) !== gen || !!e.chu !== !!spec.bao;
   addFx({
     lay: 0,
     l: warnT,
     draw() {
-      if (!e.dead && (e.fightGen ?? 0) === gen) drawDanger(dz, clamp(this.t / warnT, 0, 1));
+      if (!sai()) drawDanger(dz, clamp(this.t / warnT, 0, 1));
     },
     end() {
       removeDanger(dz.id);
-      if (e.dead || (e.fightGen ?? 0) !== gen) return;
+      if (sai()) return;
       onHit(dz);
       if (dmgMul > 0 && isPointInDangerZone(game.p, dz)) hurtHero(capBossRawAt(e.at * dmgMul));
     },

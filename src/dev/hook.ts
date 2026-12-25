@@ -4,6 +4,8 @@ import { seedSeals } from '../combat/seals';
 import { fxLite, playVfx, setFxLite } from '../combat/vfx';
 import { secretRun } from '../core/bi-canh';
 import { dongDao, gapDongDao, nhanLo } from '../core/dong-dao';
+import { dangCuu } from '../core/cuu';
+import { gapNguoiTo, maTo, nguoiTo } from '../core/to-doi';
 import { emit } from '../core/events';
 import { fixNow, now } from '../core/gio';
 import { knRun, knZoneOf, luotAt } from '../core/ky-ngo-lich';
@@ -127,6 +129,8 @@ export function expose() {
     dongDao,
     gapDongDao,
     nhanLo,
+    /** tổ đội (O07B) */
+    to: { gapNguoiTo, maTo, nguoiTo, dangCuu },
     emit,
     enterZone,
     secretRun,

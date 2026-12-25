@@ -15,6 +15,7 @@ import { drawSteps } from './ngoai-trang';
 import { updateAndDrawZonePeople } from './dan-lang';
 import { drawFoe } from './foes';
 import { drawDongDao } from './dong-dao';
+import { drawVongCuu } from './dong-doi';
 import { drawHero } from './hero';
 import { drawSeals } from './seals';
 import { drawShot } from './shots';
@@ -551,6 +552,7 @@ export function drawFrame() {
     }
   }
   if (game.mode === 'world') {
+    drawVongCuu();
     drawDongDao(see);
   }
   if (!game.hideP) {

@@ -19,7 +19,7 @@ export function stepCharge(dt: number) {
   const p = game.p;
   const w = heldWeapon();
   // tay không chưa có trọng kích
-  if (game.over || p.form > 0 || w == 'tay') {
+  if (game.over || game.guc || p.form > 0 || w == 'tay') {
     p.charging = null;
     return;
   }

@@ -137,7 +137,7 @@ function begin(aim: Aim): boolean {
     }
     return false;
   }
-  if (game.over || game.talk || game.travel?.loading || game.travel?.fade?.phase === 'out') {
+  if (game.over || game.guc || game.talk || game.travel?.loading || game.travel?.fade?.phase === 'out') {
     return false;
   }
   if (isMeditating()) {
@@ -346,7 +346,7 @@ export function stepWalk(dt: number): Point | null {
   if (!walk) {
     return null;
   }
-  if (takesOver() || game.talk || game.over || game.mode !== 'world' || isMeditating()) {
+  if (takesOver() || game.talk || game.over || game.guc || game.mode !== 'world' || isMeditating()) {
     stopWalk();
     return null;
   }

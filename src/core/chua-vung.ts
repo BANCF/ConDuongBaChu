@@ -46,7 +46,7 @@ function busy(e: Foe, t: number) {
 function soon(e: Foe, t: number, f: () => void) {
   const gen = e.fightGen ?? 0;
   later(t, () => {
-    if (!e.dead && !e.retreat && (e.fightGen ?? 0) === gen) {
+    if (!e.dead && !e.retreat && !e.chu && (e.fightGen ?? 0) === gen) {
       f();
     }
   });

@@ -7,12 +7,15 @@ import { GROUND_D, mixTone, playVfx } from '../combat/vfx';
 import { playSound } from './audio';
 import { BACH_HO_PILLAR_BONUS } from './bach-ho';
 import { BODY_Y, DODGE_SAFE } from './constants';
+import { chiaPhan, themThu } from './cung-san';
+import { gucXuong } from './cuu';
 import { addFx, addSparks, floatText, later, shakeScreen, skillCtx } from './effects';
 import { emit } from './events';
 import { isNarrow } from './env';
 import { foeSpriteInfo, headHeight } from './foes';
 import { clamp, dist, rand, shortNum } from './math';
 import { tinhThuc } from './thap';
+import { heTrum } from './to-doi';
 import { onFoeKilled } from './loot';
 import { noteDodge, noteFeat, noteHurt } from './nhiem-vu';
 import { onCrit, onHurtPassive, passiveDmg } from './noi-tai';
@@ -69,8 +72,17 @@ export function applyDamage(e: Foe, d: number, c = '#fff', big?: boolean) {
   if (e.dead || (e.invulnT ?? 0) > 0) {
     return;
   }
+  d /= heTrum(e);
   e.hp -= d;
   e.flash = 0.1;
+  if (e.roi) {
+    // con thú đồng đội đang giữ: số hiện ngay, máu thật thì gửi cho họ trừ (O07B)
+    e.roi.d += d / e.max;
+    e.hp = Math.max(1, e.hp);
+    e.hitByPlayerT = game.t;
+  } else {
+    themThu(e, '', d);
+  }
   game.dmgLog.push([game.t, d]);
   floatText(e.x, e.y - headHeight(e) + 4, shortNum(d), c, big ? 1.5 : 1);
   if (big) {
@@ -90,13 +102,16 @@ export function applyDamage(e: Foe, d: number, c = '#fff', big?: boolean) {
 
 export function killFoe(e: Foe) {
   e.dead = true;
-  game.kills++;
+  const phan = chiaPhan(e);
   const b = e.k == 'boss';
-  if (b) {
-    game.bossKills++;
-  }
   notifyFoeDied(e);
-  onFoeKilled(e);
+  if (phan > 0) {
+    game.kills++;
+    if (b) {
+      game.bossKills++;
+    }
+    onFoeKilled(e, phan);
+  }
   const R = REGIONS[currentRegion()];
   const info = foeSpriteInfo(e);
   // quái vẽ bằng khung riêng thì tan ngay khung đó, còn lại có dáng gục
@@ -129,7 +144,7 @@ export function killFoe(e: Foe) {
   addSparks(x, y - BODY_Y, c, b ? 70 : 14, b ? 230 : 120);
   game.p.mp = Math.min(100, game.p.mp + 6);
   playSound(b ? 'boss_roar' : 'break_pot', b ? 0.8 : 1.2, b ? 0.7 : 0.35);
-  if (b) {
+  if (b && phan > 0) {
     shakeScreen(12);
     game.stop = 0.2;
   }
@@ -420,7 +435,7 @@ export const dodging = () => !!game.p.dash?.g || (game.p.invulnT > 0 && game.p.d
 function canBeHurt(): boolean {
   const p = game.p;
   // đang nói chuyện thì không bị nhắm (T07)
-  if (p.invulnT > 0 || game.over || game.talk || (game.mode == 'world' && inSafeZone(p, world.zone))) {
+  if (p.invulnT > 0 || game.over || game.guc || game.talk || (game.mode == 'world' && inSafeZone(p, world.zone))) {
     if (p.invulnT > 0 && dodging()) {
       noteDodge();
     }
@@ -476,7 +491,7 @@ function takeHit(d: number) {
   if (p.hp <= 0) {
     p.hp = 0;
     if (game.mode == 'world') {
-      if (tinhThuc()) {
+      if (tinhThuc() || gucXuong()) {
         return;
       }
       emit('guc');

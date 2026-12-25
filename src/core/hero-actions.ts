@@ -18,7 +18,7 @@ import { firePowers } from '../skills/than-thong';
 
 export const dodgeRoll = () => {
   const p = game.p;
-  if (p.dodgeT > 0 || p.dash || game.over || game.talk || game.gio) {
+  if (p.dodgeT > 0 || p.dash || game.over || game.guc || game.talk || game.gio) {
     return;
   }
   const m = moveInput();
@@ -52,7 +52,7 @@ export const swapWeapon = () => {
   const p = game.p;
   const w0 = heldWeapon();
   const w1 = spareWeapon();
-  if (p.form > 0 || game.over || w0 == 'tay' || !w1) {
+  if (p.form > 0 || game.over || game.guc || w0 == 'tay' || !w1) {
     return;
   }
   p.charging = null;
@@ -73,7 +73,7 @@ export const drinkPotion = () => {
   const p = game.p;
   // bình cạn thì uống Hồi Xuân Đan trong túi (T34)
   const pill = p.potions < 1 && spareHeal() > 0;
-  if ((p.potions < 1 && !pill) || p.potionT > 0 || p.hp >= p.max || game.over) {
+  if ((p.potions < 1 && !pill) || p.potionT > 0 || p.hp >= p.max || game.over || game.guc) {
     return;
   }
   if (pill) {

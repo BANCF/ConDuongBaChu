@@ -7,6 +7,7 @@ import { QUAI } from '../data/quai';
 import { REGIONS } from '../data/regions';
 import { realmName } from './char-sheet';
 import { LENH_ELITE_RATE, SECRETS } from '../data/bi-canh';
+import { TO_VUOT } from '../data/to-doi';
 import { ITEM_COLORS, ITEM_NAMES, KILL_KIND } from '../data/tu-vi';
 import type { ElementId, Foe } from '../types';
 import { addFx, addSparks, floatText } from './effects';
@@ -22,6 +23,7 @@ import {
   diffRow,
   killExp,
   kyDiff,
+  kyIndex,
   lenhName,
   prog,
   rollDrops,
@@ -62,7 +64,15 @@ export function foeTag(e: Foe): { realm: string; color: string } {
 /** Chỉ tính trong thế giới. Chế độ đánh đợt cũ chỉ còn cho bài đo cân bằng, không cho tu vi. */
 const counts = (e: Foe) => e.k != 'coc' && game.mode == 'world';
 
-export function onFoeKilled(e: Foe) {
+/** Cùng tổ hạ một con cao hơn mình nhiều thì chỉ tính như cao hơn TO_VUOT kỳ: không nhờ người mạnh kéo lên (O07B) */
+function kepVuot(k: KillInfo): KillInfo {
+  const d = kyDiff(k) - TO_VUOT;
+  const ky = Math.max(0, kyIndex(k.realm, k.stage) - d);
+  return d > 0 ? { ...k, realm: Math.floor(ky / 4) + 1, stage: (ky % 4) + 1 } : k;
+}
+
+/** phan: phần tu vi và thuần thục của mình, dưới 1 khi hạ chung với đồng đội */
+export function onFoeKilled(e: Foe, phan = 1) {
   if (!counts(e)) {
     return;
   }
@@ -71,16 +81,16 @@ export function onFoeKilled(e: Foe) {
   countForStock();
   xoaQuen(quenKey(e));
   noteDay('ha');
-  const k = killInfoOf(e);
+  const k = phan < 1 ? kepVuot(killInfoOf(e)) : killInfoOf(e);
   if (k.cls != 'thuong') {
     noteDay('tinhAnh');
   }
   // công pháp tăng tu vi từ quái (T29)
-  const exp = killExp(k, { org: build.org, roots: build.root.length }) * (game.p.expMul ?? 1);
+  const exp = killExp(k, { org: build.org, roots: build.root.length }) * (game.p.expMul ?? 1) * phan;
   // thuần thục vũ khí đang cầm: thường 1, tinh anh 3, trùm 10, theo độ chênh như tu vi (T29)
   const w = heldWeapon();
   if (w != 'tay') {
-    gainMastery(w, KILL_KIND[k.cls] * diffRow(kyDiff(k)).exp);
+    gainMastery(w, KILL_KIND[k.cls] * diffRow(kyDiff(k)).exp * phan);
   }
   if (exp > 0 && !e.bong) {
     const art = rollArtDrop(e.loai, k.cls != 'thuong');

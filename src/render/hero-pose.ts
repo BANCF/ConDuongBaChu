@@ -82,7 +82,7 @@ export function heroPose(p: Hero) {
   }
   let i = 0;
   if (p.dead) {
-    i = game.over.t < 0.25 ? 12 : 13;
+    i = (game.over ?? game.guc)?.t < 0.25 ? 12 : 13;
   } else if (p.flash > 0) {
     i = 9;
   } else if (p.castT > 0) {

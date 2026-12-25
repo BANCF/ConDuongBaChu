@@ -312,7 +312,7 @@ describe('khuôn tin', () => {
     }) as any;
     expect(lo.lo.moc.map((m: any) => [m.x, m.y, m.co])).toEqual([
       [4000, 5, 0],
-      [5, 5, CO.yeu | CO.thien | CO.phu],
+      [5, 5, CO.yeu | CO.thien | CO.phu | CO.guc],
     ]);
     expect(lo.lo.dong.map((d: any) => [d.v, d.x])[0]).toEqual(['kiem_h', 420]);
     expect(docTin({ v: BAN_TIN, k: 'd', i: A, t: 1, m: new Array(500).fill([0, 1, 1, 0, 0]), d: [] })).toBeNull();

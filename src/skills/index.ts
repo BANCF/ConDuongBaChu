@@ -99,7 +99,7 @@ export function castNow(k: string, T: Target) {
 export function castSlot(i: number) {
   const p = game.p;
   // đang lướt né hay bay theo cột gió thì chưa ra chiêu được
-  if (game.over || p.dash || game.gio) {
+  if (game.over || game.guc || p.dash || game.gio) {
     return;
   }
   const k = castSlots()[i];

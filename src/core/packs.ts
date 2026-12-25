@@ -8,6 +8,7 @@ import { playSound } from './audio';
 import { initIcePillars, resetBachHoFight, stepIcePillars } from './bach-ho';
 import { stepTerrain } from './bay';
 import { secretRun } from './bi-canh-goi';
+import { nhuongThu } from './cung-san';
 import { emit } from './events';
 import { WILD_CLOSED, wildClosed } from './giang-ho';
 import { spawnFoe } from './foes';
@@ -24,6 +25,8 @@ export { GATE_SAFE_R, inSafeZone, keepOutOfSanctuaries, nearAnyGate };
 export const AGGRO_R = 130;
 export const SLEEP_AGGRO_R = 70;
 export const LEASH_R = 260;
+/** Người bị đuổi đã đi xa chừng này thì thôi đuổi: con kẹt sau tảng đá không bao giờ ra khỏi vòng 260 */
+const BO_XA = 640;
 export const RESPAWN_EACH_T = 15;
 export const RESPAWN_MIN_DIST = 160;
 export const RESPAWN_BORN_T = 0.8;
@@ -102,7 +105,7 @@ export const npcHere = (n: ZoneNpc): boolean => checkGateNeed(n.need) === null &
 /** Bãi quái này đang có không: bãi của nhiệm vụ chỉ có trong lúc làm việc đó */
 const packOn = (pack: Pack): boolean => checkGateNeed(pack.need) === null;
 
-function startRetreat(e: Foe): void {
+export function startRetreat(e: Foe): void {
   e.retreat = true;
   e.retreatT = 0;
   e.aggro = false;
@@ -137,6 +140,11 @@ export function enforceChaserCap(priorityFoe?: Foe): void {
     return;
   }
   const p = game.p;
+  if (priorityFoe?.chu) {
+    // con này đang đuổi đồng đội, đánh nó thì chỉ ghi lại là mình có đánh (O07B)
+    priorityFoe.hitByPlayerT = game.t;
+    return;
+  }
   if (priorityFoe && !priorityFoe.dead && !priorityFoe.retreat) {
     priorityFoe.aggro = true;
     priorityFoe.waitChase = false;
@@ -145,7 +153,7 @@ export function enforceChaserCap(priorityFoe?: Foe): void {
   const chasing: Foe[] = [];
   const waiting: Foe[] = [];
   for (const e of game.foes) {
-    if (e.dead || e.retreat || !e.aggro || e.k === 'coc') {
+    if (e.dead || e.retreat || !e.aggro || e.k === 'coc' || e.chu) {
       continue;
     }
     if (e.waitChase) {
@@ -277,11 +285,35 @@ function pickPackPoint(pack: Pack, zone: Zone, avoidHero: boolean): Point | null
   return { x: pack.x, y: pack.y };
 }
 
-function spawnOneFromPack(pack: Pack, zone: Zone, isRespawn: boolean): Foe | null {
-  const pt = pickPackPoint(pack, zone, isRespawn && pack.k !== 'boss');
+/** Số trống nhỏ nhất trong bãi, để các máy trong tổ gọi cùng một con bằng cùng một mã (O07B) */
+function maTrong(id: string): string {
+  const co = new Set(game.foes.filter((e) => !e.dead && e.packId === id).map((e) => e.ma));
+  let i = 0;
+  while (co.has(`${id}#${i}`)) {
+    i++;
+  }
+  return `${id}#${i}`;
+}
+
+/** Đồng đội báo một con của bãi mà máy mình đang không có: dựng nó ra ở chỗ đó, bớt một lượt chờ hồi (O07B) */
+export function thaTheoMa(ma: string, at: Point): Foe | null {
+  const z = world.zone;
+  const [id, so] = ma.split('#');
+  const pr = game.packs?.find((q) => q.pack.id === id);
+  const e = z && pr && +so < pr.pack.n ? spawnOneFromPack(pr.pack, z, false, at) : null;
+  if (e) {
+    e.ma = ma;
+    pr!.pendingRespawns.shift();
+  }
+  return e;
+}
+
+function spawnOneFromPack(pack: Pack, zone: Zone, isRespawn: boolean, at?: Point): Foe | null {
+  const pt = at ?? pickPackPoint(pack, zone, isRespawn && pack.k !== 'boss');
   if (!pt) {
     return null;
   }
+  const ma = maTrong(pack.id);
   const sc = pack.scale ?? 1;
   const e = spawnFoe(pack.k, pt.x, pt.y, pack.loai, [pack.realm, pack.stage]);
   if (sc !== 1) {
@@ -301,6 +333,7 @@ function spawnOneFromPack(pack: Pack, zone: Zone, isRespawn: boolean): Foe | nul
   e.born = isRespawn ? (pack.k === 'boss' ? 0.6 : RESPAWN_BORN_T) : 0;
   e.bornDur = e.born || 0.6;
   e.packId = pack.id;
+  e.ma = ma;
   e.packR = pack.r;
   e.nep = pack.nep ?? (pack.k === 'boss' ? 'canh' : 'dao');
   e.them = pack.them;
@@ -593,7 +626,7 @@ export function stepPacks(dt: number): void {
   const packMap = new Map((game.packs ?? []).map((pr) => [pr.pack.id, pr]));
 
   for (const e of game.foes) {
-    if (e.dead || !e.home || e.retreat || e.born > 0) {
+    if (e.dead || !e.home || e.retreat || e.born > 0 || e.chu) {
       continue;
     }
     if (e.k === 'boss' && bossRing) {
@@ -607,7 +640,8 @@ export function stepPacks(dt: number): void {
           }
         }
       } else if (!inRing) {
-        if (pr) {
+        // đồng đội còn trong vòng thì trùm quay sang họ
+        if (pr && !nhuongThu(e)) {
           pr.bossOutT += dt;
           if (pr.bossOutT >= BOSS_OUT_RESET_T) {
             if (e.fightGen !== undefined) {
@@ -625,11 +659,11 @@ export function stepPacks(dt: number): void {
     }
     if (!e.aggro) {
       const aggroR = e.nep === 'ngu' ? SLEEP_AGGRO_R : AGGRO_R;
-      if (!playerSafe && !game.talk && !playerGateSafe && (dist(e, p) <= aggroR || e.hp < e.max)) {
+      if (!playerSafe && !game.talk && !game.guc && !playerGateSafe && (dist(e, p) <= aggroR || e.hp < e.max)) {
         e.aggro = true;
         e.waitChase = true;
       }
-    } else if (playerSafe || game.talk || dist(e, e.home) > LEASH_R) {
+    } else if (dist(e, e.home) > LEASH_R || ((playerSafe || game.talk || game.guc || dist(e, p) > BO_XA) && !nhuongThu(e))) {
       startRetreat(e);
     }
   }
@@ -682,6 +716,9 @@ export function stepPacks(dt: number): void {
   }
 
   // hồi sinh lực: vùng an toàn 15%/giây + đầy bình; ngoài trận 5 giây thì 4%/giây
+  if (game.guc) {
+    return;
+  }
   if (playerSafe) {
     p.hp = Math.min(p.max, p.hp + p.max * 0.15 * dt);
     p.potions = Math.max(p.potions, potionCap());

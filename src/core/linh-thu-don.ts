@@ -196,6 +196,8 @@ export const MOVES: Record<BeastMove, (e: Foe, k: BeastKit, phase: number) => vo
               r: 5,
               at: capBossRawAt(e.at * 0.68),
               k: 'stone',
+              cua: e,
+              cong: 0.68,
             });
           }
           burstFx(e.x, e.y - 26, 36, k.el);
@@ -240,6 +242,8 @@ export const MOVES: Record<BeastMove, (e: Foe, k: BeastKit, phase: number) => vo
             r: 5,
             at: capBossRawAt(e.at * 0.62),
             k: 'stone',
+            cua: e,
+            cong: 0.62,
           });
         }
       });

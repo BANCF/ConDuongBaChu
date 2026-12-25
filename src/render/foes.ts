@@ -1,5 +1,6 @@
 // Vẽ quái, boss và dấu trạng thái trên đầu.
 import type { Foe, SpriteOptions } from '../types';
+import { nguoiBiDuoi } from '../core/cung-san';
 import { foeSpriteInfo } from '../core/foes';
 import { game } from '../core/state';
 import { currentRegion } from '../core/world';
@@ -11,8 +12,9 @@ import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from '
 export function drawFoe(e: Foe) {
   const T = game.t;
   const st = e.stun > 0 || e.frozen > 0;
-  // cá voi đang lao thì quay mặt theo hướng lao, còn lại quái nhìn về phía người
-  const L = e.pha && e.pha !== 'ruot' && e.loai === 'cot_kinh' ? Math.cos(e.a ?? 0) < 0 : game.p.x < e.x;
+  // cá voi đang lao thì quay mặt theo hướng lao, còn lại quái nhìn về phía người nó đang đuổi
+  const ai = nguoiBiDuoi(e);
+  const L = e.pha && e.pha !== 'ruot' && e.loai === 'cot_kinh' ? Math.cos(e.a ?? 0) < 0 : ai.x < e.x;
   if (e.k == 'coc') {
     drawSprite('sh', e.x, e.y, {
       d: 20,
@@ -118,7 +120,7 @@ export function drawFoe(e: Foe) {
   } else if (info.art) {
     // khung đơn: kiếm bia đứng yên; phi kiếm xoay mũi theo hướng lao, có vệt sáng bạc
     if (info.aim) {
-      const ang = e.st == 'win' || e.st == 'run' ? (e.a ?? 0) : Math.atan2(game.p.y - e.y, game.p.x - e.x);
+      const ang = e.st == 'win' || e.st == 'run' ? (e.a ?? 0) : Math.atan2(ai.y - e.y, ai.x - e.x);
       o.r = ang;
       o.z = (o.z ?? 0) + 12;
       gfx.glow(e.x, e.y - 18 - z, 12, '#b8d0f0', 0.3 * born);
