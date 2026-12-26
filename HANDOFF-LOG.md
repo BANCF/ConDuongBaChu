@@ -17,6 +17,31 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T78 (trùm khó hẳn, thắng nhờ né chứ không nhờ đồ), Claude, Chờ duyệt
+
+- Thầy giao: mọi trùm khó hẳn, khả năng thắng tầm 4/8, phải nhờ kỹ năng chứ không lấy đồ đè.
+- Đã làm: trước trùm thì đồ và đan chỉ còn một phần tác dụng; một đòn báo trước nặng nhất lấy 42% sinh lực, trúng liền thì đau dần tới 80%; uống bình liền thì dược lực nhạt dần. Cân lại 4 linh thú, 16 chúa vùng, 7 trùm bí cảnh. Thủ Vệ, Cốt Kình, Hỏa Linh, Nga Mẫu có chiêu mới hoặc sửa chiêu. Vấn Tâm Tháp giữ như cũ. Số đo ở docs/84.
+- Kết quả đo bằng máy: chuẩn bị đủ và né khá thắng 28 tới 63%; mặc đồ xịn mà đứng ì thua hết ở linh thú và chúa vùng.
+- Máy đo khu cũng sửa: biết lùi về phía hang để chúa vùng không bị dây xích giật về rồi hồi đầy máu.
+- Lỗi cũ tìm ra: máy đánh bí cảnh xưa nay chưa uống được bình nào, vì phím H chỉ chạy qua bàn phím thật. Đã sửa máy đánh.
+- Sửa kèm: dọn ảnh nền khu bị bỏ dở (trước đây rò bộ nhớ), ghép hình nhân vật nhanh hơn, thẻ mặc nhanh không đè ô chiêu ở điện thoại ngang hẹp.
+- Bài kiểm đổi khung vì luật đổi: liệt kê ở docs/84 mục 4.
+- Kiểm: luật và quy chuẩn 1235/1235; mọi nhóm cân bằng xanh (chạy theo từng nhóm; Trúc Cơ, tuyết nguyên, kiếm mất 264 giây, sát trần 270). Bài hình: chạy trọn 345 bài có 6 đỏ, sửa rồi chạy lại riêng các bài đỏ đều xanh; sau đó chạy lại 40 bài về khu, màn hình, nhân vật, nước, trải nghiệm: 38 xanh, 2 bỏ qua sẵn. Chưa chạy lại trọn 345 bài sau lần sửa cuối.
+- Còn lại: thầy chơi thử xem con nào quá tay.
+
+## 2026-12-26, T74 (chiêu lớn vẽ bằng tranh), Antigravity làm chiêu, Claude làm lớp vẽ nhẹ, giao và kiểm, Chờ duyệt
+
+- Đã làm: 20 thần thông và 27 vũ kỹ cấp cao dựng lại bằng tranh hư ảnh; mức hiệu ứng Gọn cũng vẽ tranh thật (`src/render/hu-anh-nhe.ts`), không còn vòng tròn đơn sơ. Sát thương không đổi.
+- Kiểm: chung với T78 ở trên.
+- Còn yếu: ở mức Gọn, binh khí phóng rất to còn hơi rỗ điểm ảnh; cột nước của Vạn Thủy Quy Khư hơi thẳng.
+
+## 2026-12-26, T56 đợt 2 (27 vũ kỹ, 20 công pháp Địa, Thiên, Linh cấp), Claude làm vũ kỹ, Antigravity làm công pháp, Claude giao và kiểm, Chờ duyệt
+
+- Đã làm: 27 vũ kỹ mới (docs/77), 20 công pháp kèm 20 thần thông (docs/78), 18 hư ảnh vẽ riêng cho chiêu cấp cao; Tàng Kinh Các có thẻ cấp, bìa sách riêng từng cấp; linh lực Huyền cấp nâng lên 42 tới 54, chiêu càng cao cấp càng tốn.
+- Kiểm: chung lượt với T78 (mục trên cùng ngày).
+- Bài kiểm sửa vì luật đổi: ghi ở docs/77 mục 5 và docs/78 mục 4.
+- Còn lại: biểu tượng riêng cho 27 chiêu (đang mượn hình có sẵn); nét chiêu làm tiếp ở T74; đợt 3 (12 kỳ trân cho vòng quay).
+
 ## 2026-12-26, T66 sửa thêm (màn đen trên card đồ họa Intel), Claude, Chờ duyệt
 
 - Lỗi: trên máy chỉ có hoặc đang dùng card liền chip (đo ở Intel UHD 630), vào game là màn đen. `lamNet` vẽ cả tấm 4096x5304 trong một lệnh, chạy quá 2 giây nên Windows khởi động lại card, mất cả ba lớp vẽ. Có từ T66, `main` cũng dính.
