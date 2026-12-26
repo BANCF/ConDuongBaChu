@@ -2,40 +2,20 @@
 // Năm việc: cường hóa tới +15 (tụt bậc, vỡ đồ, Hộ Khí Phù, hoạt cảnh đập), tương hợp, bản mệnh (T10), tinh luyện, phân giải.
 import { playSound } from '../core/audio';
 import { bindCost, bindDeny, bindWeapon, bmItem, bmStep, trongName } from '../core/ban-menh';
-import { reducedMotion } from '../core/env';
 import { gradeColor, gradeName, phamOf } from '../core/pham-cap';
 import { prog, type GearItem } from '../core/progress';
-import {
-  buyHoPhu,
-  canBuyHoPhu,
-  canEnhance,
-  canHop,
-  cuongHoa,
-  enhanceCost,
-  enhanceRate,
-  enhanceRisk,
-  gearAt,
-  hopCost,
-  hopOpen,
-  openHop,
-  refineReady,
-  refineUp,
-  salvage,
-  salvageGain,
-  type EnhanceResult,
-  type GearAt,
-} from '../core/ren';
+import { canHop, gearAt, hopCost, hopOpen, openHop, refineReady, refineUp, salvage, salvageGain, type GearAt } from '../core/ren';
 import { build } from '../core/state';
-import { bmLevel, gearDef, gearElBonus, gearLabel, gearMain, gearScore, pct1, renBonus, statName } from '../core/trang-bi';
+import { bmLevel, gearDef, gearElBonus, gearLabel, gearMain, gearScore, pct1, statName } from '../core/trang-bi';
 import { keeperOf } from '../core/vai-tro';
 import { MOC, TRONG } from '../data/ban-menh';
 import { ELEMENTS } from '../data/elements';
-import { DUYEN_NGOC } from '../data/ngoai-trang';
 import { PHAM } from '../data/pham-cap';
 import { GEAR_SLOTS, HO_KHI_PHU, REN, TINH_THACH, YEU_COT, type GearSlot } from '../data/trang-bi';
 import type { ElementId } from '../types';
 import { chanDung } from './chan-dung';
-import { bookPage, renderBook, type BookPage } from './sach';
+import { cuongAct, cuongBox, cuongNghi, cuongSig, dangVo } from './lo-ren-cuong';
+import type { BookPage } from './sach';
 import { art, cell, esc, gearTip, rowsHtml, tien, vnd } from './sach-mon';
 import { bagCell, bagTip, purse, wornTip } from './trang-nhan-vat';
 
@@ -54,33 +34,6 @@ let one = '';
 let many: number[] = [];
 /** đã bấm đổi bản mệnh một lần, chờ bấm lần nữa cho chắc */
 let sure = false;
-/** công tắc bật Hộ Khí Phù ở trang cường hóa */
-let usePhu = false;
-/** đã bấm một lần khi món có thể vỡ (chưa bật phù), bấm lần hai mới đập */
-let confirmBreak = false;
-
-/** Trạng thái hoạt cảnh đập cường hóa: kết quả đã tính trước trong lõi, ở đây chỉ diễn lại */
-interface ForgeAnim {
-  id: number;
-  res: EnhanceResult;
-  phase: 'bua' | 'kq';
-  quick: boolean;
-}
-let anim: ForgeAnim | null = null;
-let animSeq = 0;
-let animTimers: ReturnType<typeof setTimeout>[] = [];
-let lastHitAt = 0;
-
-function clearAnim(keepBroken = false) {
-  for (const t of animTimers) {
-    clearTimeout(t);
-  }
-  animTimers = [];
-  if (!keepBroken || anim?.res.status != 'vo') {
-    anim = null;
-  }
-}
-
 const at = (k: string): GearAt | null => {
   const [a, b] = k.split(':');
   return a == 'mac' ? { slot: b as GearSlot } : a == 'tui' ? { bag: +b } : null;
@@ -97,227 +50,18 @@ const cost = (ic: string, name: string, have: number, need: number, tone?: strin
 /** Giá linh thạch, đỏ lên khi túi không đủ */
 const coinCost = (need: number) => `<span class="s-gia">${tien(need, undefined, prog.coin < need ? 'thieu' : '')}</span>`;
 
-/** Chạy hoạt cảnh phát lại kết quả vừa tính trong lõi */
-function playEnhanceAnim(res: EnhanceResult, quick: boolean) {
-  clearAnim();
-  const id = ++animSeq;
-  const playRevealSound = () => {
-    if (bookPage() != 'ren') {
-      return;
-    }
-    if (res.status == 'len') {
-      playSound(res.to >= 10 ? 'level_up' : 'unlock', res.to >= 13 ? 1.15 : 0.95, 0.55);
-    } else if (res.status == 'vo') {
-      playSound('break_pot', 0.72, 0.6);
-      playSound('explosion', 0.92, 0.4);
-    } else if (res.status == 'giu') {
-      playSound('magic_cast', 1.12, 0.45);
-    } else {
-      playSound('break_pot', 0.96, 0.45);
-    }
-  };
-  if (reducedMotion) {
-    anim = { id, res, phase: 'kq', quick: true };
-    playRevealSound();
-    if (res.status != 'vo') {
-      animTimers.push(
-        setTimeout(() => {
-          if (anim?.id == id) {
-            anim = null;
-            if (bookPage() == 'ren') {
-              renderBook(true);
-            }
-          }
-        }, 900),
-      );
-    }
-    return;
-  }
-
-  anim = { id, res, phase: 'bua', quick };
-  playSound('parry', 0.95, 0.35);
-  const revealMs = quick ? 210 : 700;
-  const endMs = quick ? 620 : 1450;
-
-  if (!quick) {
-    animTimers.push(
-      setTimeout(() => {
-        if (anim?.id == id && bookPage() == 'ren') {
-          playSound('parry', 1.08, 0.38);
-        }
-      }, 240),
-      setTimeout(() => {
-        if (anim?.id == id && bookPage() == 'ren') {
-          playSound('hit_heavy', 1.14, 0.45);
-        }
-      }, 480),
-    );
-  }
-  animTimers.push(
-    setTimeout(() => {
-      if (anim?.id != id) {
-        return;
-      }
-      anim = { id, res, phase: 'kq', quick };
-      playRevealSound();
-      if (bookPage() == 'ren') {
-        renderBook(true);
-      }
-    }, revealMs),
-  );
-  if (res.status != 'vo') {
-    animTimers.push(
-      setTimeout(() => {
-        if (anim?.id == id) {
-          anim = null;
-          if (bookPage() == 'ren') {
-            renderBook(true);
-          }
-        }
-      }, endMs),
-    );
-  }
-}
-
 function anvil(i: GearItem): string {
   const d = gearDef(i);
-  const strike = job == 'cuong' && anim && anim.phase == 'bua';
-  const reveal = job == 'cuong' && anim && anim.phase == 'kq';
-  const q = anim?.quick ? ' nhanh' : '';
-  const fx = strike
-    ? `<span class="ch-bua${q}" aria-hidden="true"></span><span class="ch-tias${q}" aria-hidden="true">${'<i class="ch-tia"></i>'.repeat(6)}</span>`
-    : reveal && anim!.res.status == 'len'
-      ? '<span class="ch-loe" aria-hidden="true"></span>'
-      : reveal && anim!.res.status == 'giu'
-        ? '<span class="ch-loe phu" aria-hidden="true"></span>'
-        : '';
-  const rung = reveal && (anim!.res.status == 'tut' || anim!.res.status == 'bm7') ? ' rung' : '';
   const bmTag = i.bm !== undefined ? '<span class="ch-bm-the">Vũ khí bản mệnh</span>' : '';
-  return `<div class="ch-de-khung" style="--c:${gradeColor(i.g)}"><div class="ch-de-o${rung}">${cell({
+  return `<div class="ch-de-khung" style="--c:${gradeColor(i.g)}"><div class="ch-de-o">${cell({
     ic: d.ic,
     g: i.g,
     n: i.r ? '+' + i.r : '',
     label: d.n,
     cls: 'to',
-  })}${fx}</div><div class="ch-de-tin"><b>${esc(gearLabel(i))}</b><p class="s-pham">${gradeName(
+  })}</div><div class="ch-de-tin"><b>${esc(gearLabel(i))}</b><p class="s-pham">${gradeName(
     i.g,
   )} · lực chiến ${vnd(gearScore(i))}</p>${bmTag}</div></div>`;
-}
-
-/** Khung đe khi món vừa vỡ tan: cho người chơi thấy mảnh văng ra và lời báo */
-function brokenAnvil(a: ForgeAnim): string {
-  const r = a.res;
-  const striking = a.phase == 'bua';
-  const stage = striking
-    ? `<div class="ch-de-o">${cell({ ic: r.ic, g: r.grade, n: '+' + r.from, label: r.itemName, cls: 'to' })}<span class="ch-bua" aria-hidden="true"></span><span class="ch-tias" aria-hidden="true">${'<i class="ch-tia"></i>'.repeat(6)}</span></div>`
-    : `<div class="ch-de-o"><div class="ch-vo-o">${art(r.ic, 2)}${'<span class="ch-manh" aria-hidden="true"></span>'.repeat(6)}</div></div>`;
-  const title = striking ? `${r.itemName} +${r.from}` : `${r.itemName} +${r.from} đã vỡ`;
-  const sub = striking ? 'Đang nện búa trên đe...' : 'Món đồ đã vỡ tan, mất hẳn khỏi hành trang.';
-  const banner = striking ? '' : `<p class="ch-kq-dai vo" role="status">Vỡ tan! ${esc(r.itemName)} +${r.from} đã mất hẳn</p>`;
-  return `<div class="ch-de-khung" style="--c:#cf4436">${stage}<div class="ch-de-tin"><b>${esc(title)}</b><p class="s-pham">${esc(
-    sub,
-  )}</p></div></div>${banner}<p class="s-trong">Chọn một món khác ở trang bên phải để tiếp tục rèn.</p>`;
-}
-
-/** Dải thông báo ngắn kết quả lần đập vừa xong */
-function animBanner(): string {
-  if (!anim || anim.phase != 'kq') {
-    return '';
-  }
-  const r = anim.res;
-  if (r.status == 'len') {
-    return `<p class="ch-kq-dai len" role="status">Thành công! ${esc(r.itemName)} lên +${r.to}</p>`;
-  }
-  if (r.status == 'giu') {
-    return `<p class="ch-kq-dai giu" role="status">Xịt! ${HO_KHI_PHU.n} đã giữ nguyên +${r.to}</p>`;
-  }
-  if (r.status == 'bm7') {
-    return `<p class="ch-kq-dai tut" role="status">Xịt! Vũ khí bản mệnh rơi về +${REN.tutBac}</p>`;
-  }
-  if (r.status == 'tut') {
-    return `<p class="ch-kq-dai tut" role="status">Xịt! Tụt xuống +${r.to}</p>`;
-  }
-  return '';
-}
-
-/** Thanh 15 nấc chia ba đoạn màu: 1-5 an toàn, 6-7 tụt bậc, 8-15 vỡ đồ */
-function ladderHtml(cur: number): string {
-  const steps = Array.from({ length: REN.max }, (_, idx) => {
-    const n = idx + 1;
-    const zone = n <= REN.anToan ? 'an' : n <= REN.tutBac ? 'tut' : 'vo';
-    const co = n <= cur ? ' co' : '';
-    const toi = n == cur + 1 ? ' toi' : '';
-    return `<i class="ch-nac ${zone}${co}${toi}" title="+${n}"></i>`;
-  }).join('');
-  return `<div class="ch-thang-hop"><div class="ch-thang" aria-label="Cường hóa ${cur} trên ${REN.max}">${steps}</div><div class="ch-chu-thang"><span><i class="ch-cham an"></i>1-5 An toàn</span><span><i class="ch-cham tut"></i>6-7 Tụt bậc</span><span><i class="ch-cham vo"></i>8-15 Vỡ đồ</span></div></div>`;
-}
-
-function enhanceBox(i: GearItem): string {
-  const c = enhanceCost(i);
-  const [s, v] = gearMain(i);
-  const ladder = ladderHtml(i.r);
-  const banner = animBanner();
-  if (!c) {
-    return `${banner}${ladder}<p class="s-trong">Món này đã cường hóa tới bậc tối đa +${REN.max}.</p>`;
-  }
-  const next = i.r + 1;
-  const nextVal = gearMain({ ...i, r: next })[1];
-  const rate = enhanceRate(i);
-  const risk = enhanceRisk(i);
-  const needPhu = next > REN.anToan;
-  const phuActive = needPhu && usePhu && prog.mat.hoPhu > 0;
-  const mayBreak = risk == 'vo' && !phuActive;
-
-  const rateCls = rate >= 100 ? 'cao' : rate <= 40 ? 'thap' : '';
-  let riskText = 'An toàn, luôn thành công.';
-  let riskCls = 'an';
-  if (phuActive) {
-    riskText = `Đã bật ${HO_KHI_PHU.n}: xịt thì giữ nguyên đồ và bậc, chỉ mất 1 lá phù.`;
-    riskCls = 'phu-on';
-  } else if (risk == 'tut') {
-    riskText = 'Xịt thì tụt một bậc, mất yêu cốt và linh thạch.';
-    riskCls = 'tut';
-  } else if (risk == 'bm7') {
-    riskText = `Vũ khí bản mệnh không vỡ, xịt thì rơi về +${REN.tutBac}.`;
-    riskCls = 'tut';
-  } else if (risk == 'vo') {
-    riskText = 'Xịt thì vỡ, mất hẳn món này';
-    riskCls = 'nguy';
-  }
-
-  const addNow = Math.round(renBonus(i.r) * 100);
-  const addNext = Math.round(renBonus(next) * 100);
-  const addStep = addNext - addNow;
-
-  const swingingRisky = anim?.phase == 'bua' && !anim.quick && anim.res.from >= REN.anToan;
-  const canDo = canEnhance(i, phuActive) && !swingingRisky;
-  const btnCls = confirmBreak && mayBreak ? 's-nut ch-nguy-nut' : 's-nut son';
-  const btnText = swingingRisky ? 'Đang rèn...' : confirmBreak && mayBreak ? 'Đập, chấp nhận vỡ' : `Cường hóa +${next}`;
-
-  const phuToggleDisabled = !needPhu || prog.mat.hoPhu < 1;
-  const phuToggleText = !needPhu ? 'Chưa cần' : prog.mat.hoPhu < 1 ? 'Hết phù' : phuActive ? 'Đang bật' : 'Bật dùng';
-
-  return `${banner}${ladder}<div class="s-truocSau"><div><small>Đang có +${i.r} (+${addNow}%)</small><b>${statName(
-    s,
-  )} +${pct1(v)}</b></div><i>➜</i><div class="sau"><small>Lên +${next} (+${addNext}%, thêm +${addStep}%)</small><b>${statName(
-    s,
-  )} +${pct1(nextVal)}</b></div></div><div class="ch-ti-le-hop${mayBreak ? ' nguy' : ''}"><div class="ch-ti-le-so ${rateCls}"><b>${rate}%</b><small>Thành công</small></div><p class="ch-hau-qua ${riskCls}">${esc(
-    riskText,
-  )}</p></div><div class="ch-phu-hang${phuActive ? ' bat' : ''}"><div class="ch-phu-ten">${art(
-    HO_KHI_PHU.ic,
-    1,
-  )}<div><b>${HO_KHI_PHU.n}</b><small>Đang có ${vnd(prog.mat.hoPhu)} lá · chỉ mất khi xịt</small></div></div><button type="button" class="s-nut ch-phu-nut" role="switch" aria-checked="${phuActive}" data-do="phu"${
-    phuToggleDisabled ? ' disabled' : ''
-  }>${phuToggleText}</button><button type="button" class="s-nut ch-phu-mua" data-do="muaphu"${
-    canBuyHoPhu(1) ? '' : ' disabled'
-  } title="Đang có ${vnd(prog.pl.ngoc)} ${DUYEN_NGOC.n}">Mua 1 (${HO_KHI_PHU.giaNgoc}${art(
-    DUYEN_NGOC.ic,
-    1,
-  )})</button></div><div class="s-gias">${cost(YEU_COT.ic, YEU_COT.n, prog.mat.yeuCot, c.yeuCot ?? 0)}${coinCost(
-    c.coin,
-  )}</div><div class="s-day giua"><button type="button" class="${btnCls}" data-do="cuong"${
-    canDo ? '' : ' disabled'
-  }>${btnText}</button></div>`;
 }
 
 function hopBox(i: GearItem): string {
@@ -435,12 +179,12 @@ function left(): string {
         ? salvageBox()
         : job == 'menh'
           ? fateBox(i)
-          : job == 'cuong' && !i && anim?.res.status == 'vo'
-            ? brokenAnvil(anim)
+          : job == 'cuong' && (i || dangVo())
+            ? cuongBox(i)
             : i
-              ? anvil(i) + (job == 'cuong' ? enhanceBox(i) : hopBox(i))
+              ? anvil(i) + hopBox(i)
               : '<p class="s-trong">Chọn một món ở trang bên phải để đặt lên đe.</p>';
-  return `${say}${tabs}<div class="s-cuon s-than" data-cuon="ren">${body}</div>`;
+  return `${job == 'cuong' ? '' : say}${tabs}<div class="s-cuon s-than" data-cuon="ren">${body}</div>`;
 }
 
 function right(): string {
@@ -495,20 +239,7 @@ function autoPick() {
 export const forgePage: BookPage = {
   tab: 'Lò rèn',
   title: 'Lò rèn',
-  sig: () => [
-    job,
-    one,
-    many,
-    sure,
-    usePhu,
-    confirmBreak,
-    anim ? [anim.id, anim.phase] : null,
-    prog.gear,
-    prog.mat,
-    prog.coin,
-    prog.pl.ngoc,
-    build.root,
-  ],
+  sig: () => [job, one, many, sure, cuongSig(), prog.gear, prog.mat, prog.coin, prog.pl.ngoc, build.root],
   left,
   right,
   tip(k) {
@@ -530,8 +261,7 @@ export const forgePage: BookPage = {
     } else {
       one = k;
       sure = false;
-      confirmBreak = false;
-      clearAnim();
+      cuongNghi();
     }
     return true;
   },
@@ -542,43 +272,9 @@ export const forgePage: BookPage = {
       job = arg as Job;
       many = [];
       sure = false;
-      confirmBreak = false;
-      clearAnim();
-    } else if (name == 'phu') {
-      usePhu = !usePhu;
-      confirmBreak = false;
-    } else if (name == 'muaphu') {
-      if (buyHoPhu(1)) {
-        playSound('unlock', 1.25, 0.45);
-      }
-    } else if (name == 'cuong' && a) {
-      const cur = gearAt(a);
-      if (!cur) {
-        return;
-      }
-      const needPhu = cur.r + 1 > REN.anToan;
-      const phuActive = needPhu && usePhu && prog.mat.hoPhu > 0;
-      const mayBreak = enhanceRisk(cur) == 'vo' && !phuActive;
-      if (mayBreak && !confirmBreak) {
-        confirmBreak = true;
-        playSound('parry', 0.72, 0.3);
-        return;
-      }
-      confirmBreak = false;
-      const nowMs = performance.now();
-      const quick = cur.r < REN.anToan && (anim !== null || nowMs - lastHitAt < 1400);
-      lastHitAt = nowMs;
-      const res = cuongHoa(a, phuActive);
-      if (!res.ok) {
-        return;
-      }
-      if (res.status == 'vo') {
-        one = '';
-      }
-      if (prog.mat.hoPhu < 1) {
-        usePhu = false;
-      }
-      playEnhanceAnim(res, quick);
+      cuongNghi();
+    } else if (cuongAct(name, a, () => (one = ''))) {
+      return;
     } else if (name == 'hop' && a) {
       good(openHop(a, arg as ElementId));
     } else if (name == 'menh' && a) {
@@ -616,8 +312,7 @@ export const forgePage: BookPage = {
   open() {
     many = [];
     sure = false;
-    confirmBreak = false;
-    clearAnim();
+    cuongNghi();
     one = prog.gear.eq.wp ? 'mac:wp' : prog.gear.eq.wp2 ? 'mac:wp2' : prog.gear.bag.length ? 'tui:0' : '';
   },
 };

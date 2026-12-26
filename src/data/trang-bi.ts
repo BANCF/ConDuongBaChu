@@ -683,7 +683,6 @@ export const WP2_STAGE = 3;
 export const REN = {
   /** cường hóa tối đa +15; cong là tỉ lệ cộng dồn vào chỉ số chính ở từng bậc 1..15 */
   max: 15,
-  step: 0.08,
   cong: [0.08, 0.16, 0.24, 0.32, 0.4, 0.47, 0.54, 0.61, 0.68, 0.75, 0.84, 0.93, 1.02, 1.11, 1.2] as readonly number[],
   /** tỉ lệ thành công (%) khi đập lên bậc 1..15 */
   tiLe: [100, 100, 100, 100, 100, 90, 80, 70, 60, 50, 40, 32, 25, 20, 15] as readonly number[],

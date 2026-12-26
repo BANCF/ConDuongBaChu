@@ -22,12 +22,14 @@ test.describe('lò rèn và Tàng Kinh Các trên máy tính', () => {
     await page.keyboard.press('KeyE');
     await expect(page.locator('#sachTen')).toHaveText('Lò rèn');
     // đe sẵn vũ khí đang cầm
-    await expect(page.locator('.s-de')).toContainText('Sương Hoa Kiếm +3');
+    await expect(page.locator('.dr-ten')).toContainText('Sương Hoa Kiếm +3');
+    // búa nện ba nhát rồi mới gieo kết quả (T82)
     await page.locator('[data-do="cuong"]').click();
+    await expect(page.locator('.ch-kq-dai')).toContainText('+4');
     expect(await T(page, '[T.prog.gear.eq.wp.r, T.prog.mat.yeuCot, T.prog.coin]')).toEqual([4, 13, 11840]);
     await page.locator('[data-do="viec"][data-arg="hop"]').click();
     await page.locator('[data-tip="tui:0"]').click();
-    await expect(page.locator('.s-de')).toContainText('Lôi Văn Cổ Kiếm');
+    await expect(page.locator('.ch-de-khung')).toContainText('Lôi Văn Cổ Kiếm');
     await expect(page.locator('[data-do="hop"][data-arg="hoa"]')).toBeDisabled();
     await page.locator('[data-do="hop"][data-arg="bang"]').click();
     expect(await T(page, '[T.prog.gear.bag[0].el, T.prog.mat.tinhThach.bang]')).toEqual(['bang', 1]);

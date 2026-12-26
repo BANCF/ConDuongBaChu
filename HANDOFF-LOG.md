@@ -17,6 +17,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T82 (Cường hóa tới +15, vỡ đồ), Anti làm luật, Claude làm cảnh rèn và kiểm, Chờ duyệt
+- Đã làm: +1 tới +5 chắc chắn, +6 và +7 xịt tụt bậc, từ +8 xịt vỡ mất hẳn món; bản mệnh rơi về +7; Hộ Khí Phù giữ đồ; vũ khí tỏa sáng ở +7, +10, +13, +15. Bản lưu lên 22.
+- Claude thêm: cảnh rèn SVG có lò, đe, búa; kết quả chỉ gieo khi nhát búa cuối chạm đe nên túi đồ không lộ trước; trên điện thoại trang tự cuộn về cảnh rèn.
+- Kiểm: luật, quy chuẩn, csdl 1340 bài xanh; hình cuong-hoa và lo-ren 12 bài xanh; trọn bộ hình chạy chung cho T79, T81, T82.
+- Lưu ý: phần cường hóa nằm ở `src/ui/lo-ren-cuong.ts`, nhịp búa trong đó phải khớp keyframes `dr-bua`.
+
 ## 2026-12-26, T81 (Kinh mạch đồ và 36 thiên phú), Claude làm, Chờ duyệt
 - Đã làm: mỗi tầng mạch là một huyệt, huyệt thứ mười phải xung theo tỉ lệ, hỏng mất nguyên liệu và 20% sinh lực; thông được thì có khiếu học một trong 36 thiên phú; trang Kinh mạch đồ mở từ trang Nhân vật. Bản lưu lên 21.
 - Sửa kèm: hàng thẻ sách trên điện thoại ngang chỉ còn thẻ đang mở viết chữ, các thẻ khác là hình to.

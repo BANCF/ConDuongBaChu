@@ -83,6 +83,9 @@ for (const [ten, w, h] of [
         await playFor(page, 120);
       }
       await btn.click();
+      // búa đang nện thì chưa mất gì, cảnh rèn phải nằm trong tầm mắt
+      expect(await T<number>(page, 'T.prog.gear.bag.length')).toBe(bagTruoc);
+      await expect(page.locator('#book .dr-khung')).toBeInViewport({ ratio: 0.8 });
       await playFor(page, 950);
       const lenNow = await T<number>(page, 'T.prog.gear.bag.length');
       if (lenNow < bagTruoc) {
