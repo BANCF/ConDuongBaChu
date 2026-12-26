@@ -1,6 +1,6 @@
 # 63. Việc T56: Trang bị Địa, Thiên, Linh cấp
 
-**Trạng thái: đợt 1 chờ thầy duyệt (26/12/2026), Antigravity làm, Claude giao và kiểm. Đợt 2, 3 chưa làm.** Thầy giao: "các trang bị, vũ khí, vũ kỹ, công pháp đều đang là hoàng cấp luyện khí, bán thêm các thể loại của các cấp đi, càng nhiều càng đặc sắc. Sức mạnh và tiêu hao cũng phải phù hợp với cấp độ."
+**Trạng thái: đợt 1 chờ thầy duyệt (26/12/2026), Antigravity làm, Claude giao và kiểm. Đợt 2 ở [77](77-viec-T56-dot-2-vu-ky.md), [78](78-viec-T56-cong-phap-cao.md); đợt 3 ở [85](85-viec-T56-ky-tran.md).** Thầy giao: "các trang bị, vũ khí, vũ kỹ, công pháp đều đang là hoàng cấp luyện khí, bán thêm các thể loại của các cấp đi, càng nhiều càng đặc sắc. Sức mạnh và tiêu hao cũng phải phù hợp với cấp độ."
 
 Ba đợt: (1) trang bị, (2) vũ kỹ và công pháp, (3) kỳ trân cho vòng quay. File này nói đợt 1.
 
@@ -69,6 +69,4 @@ Tranh nét cao vẽ theo tờ (h1 tới h6), `cong-cu/hinh/dong_vat.py` đóng v
 
 ## 6. Còn lại
 
-- Đợt 2: vũ kỹ và công pháp Địa, Thiên, Linh cấp.
-- Đợt 3: kỳ trân Địa, Thiên, Linh cấp cho vòng quay.
-- Thay dần các hình ô đồ và hình mặc tạm mượn từ Huyền cấp bằng tranh riêng khi có đủ tờ vẽ.
+Không còn. Vũ kỹ, công pháp ở đợt 2; kỳ trân và tranh riêng cho 48 món Thiên, Linh cấp ở đợt 3 (26/12/2026).

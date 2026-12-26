@@ -138,8 +138,9 @@ for (const s of VIEWPORTS) {
     await tap('.vq-o[data-o="0"]');
     const tip = page.locator('#tips .s-tip').first();
     await expect(tip).toBeVisible();
-    await expect(tip).toContainText('Tinh Lạc Kiếm');
-    await expect(tip).toContainText('Huyền cấp');
+    await expect(tip).toContainText('Dạ Vũ Kiếm');
+    await expect(tip).toContainText('Địa cấp');
+    await expect(tip).toContainText('Mang đủ đôi');
     await expect(tip).toContainText('Nội tại');
     expect(await bookLayout(page), 'mở thẻ món').toEqual(GOOD_LAYOUT);
 

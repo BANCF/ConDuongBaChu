@@ -37,6 +37,9 @@ const taoSo = (of: unknown): SoCap => ({ of, tang: new Map(), nhanh: new Map(), 
 let soCap = taoSo(null);
 const so = (): SoCap => (soCap.of === game ? soCap : (soCap = taoSo(game)));
 
+/** Như `later`, nhưng 0 giây thì chạy ngay: việc hẹn 0 giây do một việc hẹn khác gọi ra sẽ bị bỏ mất ở cuối nhịp (nhịp sau của kỳ trân) */
+const henSau = (d: number, f: () => void): void => void (d > 0 ? later(d, f) : f());
+
 /** Áp trạng thái phụ (choáng, chậm, đốt, đẩy) và đánh một con quái theo khuôn */
 function danhCon(e: Foe, v: number, tt?: KhuonTrangThai, a?: number): void {
   if (!song(e)) return;
@@ -168,7 +171,7 @@ function kXich(k: KhuonNoiTai, v: number, when: PassiveWhen, e?: Foe): boolean |
 
   for (let i = 0; i < chain.length; i++) {
     const seg = chain[i];
-    later(i * 0.07, () => {
+    henSau(i * 0.07, () => {
       const x0 = seg.from.x;
       const y0 = seg.from.y;
       const x1 = seg.to.x;
@@ -235,7 +238,7 @@ function kSong(k: KhuonNoiTai, v: number, when: PassiveWhen, e?: Foe): void {
   const col = mauHe(he);
 
   for (let i = 0; i < n; i++) {
-    later(i * 0.17, () => {
+    henSau(i * 0.17, () => {
       const da = new Set<Foe>();
       const dur = 0.44;
       playSound(tiengHe(he), 0.95 + i * 0.16, 0.32);

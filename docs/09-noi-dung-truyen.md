@@ -462,6 +462,17 @@ Hai mươi bảy vũ kỹ bán ở Tàng Kinh Các, tên ở `src/data/skills-ca
 - **Thiên cấp:** Vạn Kiếm Quy Khư (kiếm), Nhất Đao Khai Thiên (đao), Quán Nhật Thần Thương (thương), Kim Thân Vạn Ấn (quyền), Nguyệt Hoa Trầm Tinh (cung), Quy Khư Thôn Thiên (trượng), Ngũ Long Tỏa Thiên (chung), Tam Trùng Hải Khiếu (chung).
 - **Linh cấp:** Tinh Hà Nhất Kiếm (kiếm), Huyết Hải Vô Nhai (đao), Thái Cổ Long Hồn Thương (thương), Cửu Sơn Trấn Thế (quyền), Cửu Nhật Phần Không (cung), Tứ Tượng Hồng Hoang (trượng), Kỳ Lân Đạp Thiên (chung).
 
+## Kỳ trân của Vòng quay (T56 đợt 3, Tự đặt)
+
+Mười hai món ở `src/data/ky-tran.ts`, đã dò không trùng vật có chủ trong truyện, đều Tự đặt. Trong ngoặc là nội tại:
+
+- **Dạ Vũ Thính Phong:** Dạ Vũ Kiếm (Tinh Vũ Dạ Lạc), Thính Vũ Tán (Lưu Ly Giá Vũ).
+- **Tàn Dương Bất Tắt:** Vãn Chiếu Đao (Vãn Chiếu Tàn Hồng), Trường Minh Đăng (Trường Minh Bất Tắt).
+- **Kinh Trập Xuân Lôi:** Kinh Trập Thương (Kinh Trập Long Minh), Xuân Lôi Cổ (Tiếng Sấm Đầu Xuân).
+- **Lạc Nguyệt Đảo Dược:** Lạc Nguyệt Cung (Lạc Nguyệt Thành Sương), Đảo Dược Thố (Nguyệt Thố Đảo Dược).
+- **Di Sơn Trấn Nhạc:** Di Sơn Thủ (Nhất Quyền Di Sơn), Trấn Nhạc Ấn (Ngũ Nhạc Quy Ấn).
+- **Sinh Diệt Âm Dương:** Sinh Diệt Trượng (Nhất Niệm Sinh Diệt), Âm Dương Ngư (Song Ngư Hí Thủy).
+
 ## Chờ tác giả hoặc thầy
 
 1. Hệ Thống của người chơi có quan hệ gì với Hệ Thống Bá Chủ của Lạc Nam.

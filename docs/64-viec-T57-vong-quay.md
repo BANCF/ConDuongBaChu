@@ -40,6 +40,8 @@ Trao thưởng dùng hàm sẵn có: `giveQua` (gói quà), `makeGear` và `addG
 
 Bốn ô thường: `{ coin: 220 }`, `{ dan: { hoi_xuan: 4, bao_linh: 1 } }`, `{ cot: 14, tinh: 2 }`, `{ ngoc: 30 }`.
 
+> Từ 26/12/2026 danh sách kỳ là sáu đôi kỳ trân ở [85](85-viec-T56-ky-tran.md), thay cho sáu kỳ tạm dưới đây.
+
 Danh sách kỳ: **món hiếm thật do Claude viết ở T56**. Bản này dùng tạm sáu kỳ, mỗi kỳ hai món Huyền cấp Cực phẩm đang có trong `src/data/trang-bi-huyen.ts` (vũ khí và pháp bảo khác nhau), tên kỳ tạm "Kỳ 1" tới "Kỳ 6". Viết sao cho Claude chỉ phải thay dữ liệu trong `src/data/vong-quay.ts`.
 
 Thẻ tên và chữ: tiếng Việt có dấu, không gạch dài, không quá 140 ký tự một câu. Giọng Hệ Thống ngắn, lạnh, gọi "ký chủ". Không dùng chữ "gacha", "cược", "đặt cược".

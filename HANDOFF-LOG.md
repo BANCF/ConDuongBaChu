@@ -17,6 +17,14 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T56 đợt 3 (12 kỳ trân cho Vòng quay), Claude làm, bộ tạo ảnh của Antigravity vẽ, Chờ duyệt
+
+- Đã làm: sáu đôi kỳ trân thay sáu kỳ tạm, chỉ có ở Vòng quay; nội tại hai nhịp; mang đủ đôi thì sát thương +6%. Chi tiết ở docs/85.
+- Tranh: 12 kỳ trân, 27 biểu tượng vũ kỹ cấp cao, 48 món Thiên và Linh cấp trước đây mượn hình. Không còn món cấp cao nào mượn hình.
+- Kiểm: luật và quy chuẩn 1251 bài, 1250 xanh, một bài lễ hội quá giờ vì máy đang chạy nhiều việc, chạy riêng thì xanh. Cân bằng chạy trọn, xanh. Bài hình chỉ chạy `ky-tran` và `vong-quay` (6 xanh); chưa chạy lại trọn bộ bài hình.
+- Bài kiểm sửa: `hinh/vong-quay` đổi tên món ở ô đầu, vì danh sách kỳ đã đổi thật.
+- Biết rồi, để đó: hàm `later` bỏ mất việc hẹn 0 giây lồng nhau, xem docs/85 mục 6.
+
 ## 2026-12-26, T78 (trùm khó hẳn, thắng nhờ né chứ không nhờ đồ), Claude, Chờ duyệt
 
 - Thầy giao: mọi trùm khó hẳn, khả năng thắng tầm 4/8, phải nhờ kỹ năng chứ không lấy đồ đè.

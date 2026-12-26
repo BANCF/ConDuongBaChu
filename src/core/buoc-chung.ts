@@ -198,8 +198,7 @@ export function stepFxList(dt: number) {
     }
     setSkillCtx(was);
   }
-  // việc hẹn 0 giây do một việc khác vừa gọi ra thì chưa kịp chạy: giữ lại cho nhịp sau, đừng bỏ mất
-  game.fx = game.fx.filter((o) => o.t < o.l || o.end);
+  game.fx = game.fx.filter((o) => o.t < o.l);
 }
 
 export function stepParticles(dt: number) {
