@@ -48,6 +48,19 @@ function evictGroundUntil(maxCount: number, protectedKey: string): void {
   }
 }
 
+/** Khu đã nạp ảnh gốc. Có khu làm nét dở thì bị bỏ (người đi hướng khác), ảnh của nó phải dọn riêng */
+const daNap = new Set<string>();
+
+/** Vừa sang khu mới: ảnh gốc của khu không còn giữ nền, không đang làm nét, không đang chờ thì bỏ */
+function donAnh(): void {
+  for (const k of daNap) {
+    if (k !== activeGroundKey && k !== viec?.key && k !== sau?.key && !loadedGroundKeys.includes(k)) {
+      evictZoneImage(k);
+      daNap.delete(k);
+    }
+  }
+}
+
 interface Viec {
   key: string;
   img: HTMLImageElement;
@@ -184,6 +197,7 @@ export function ensureGroundTexture(key: string, img?: HTMLImageElement, makeCur
     return false;
   }
   const texKey = 'g_' + key;
+  daNap.add(key);
   if (!scene.textures.exists(texKey)) {
     const src = img ?? IMAGES[key];
     if (!src) {
@@ -197,6 +211,7 @@ export function ensureGroundTexture(key: string, img?: HTMLImageElement, makeCur
         // màn đang che: khỏi đưa tấm gốc lên card, chờ thẳng tấm nét
         ground.setVisible(false);
         activeGroundKey = key;
+        donAnh();
         return true;
       }
     }
@@ -207,6 +222,7 @@ export function ensureGroundTexture(key: string, img?: HTMLImageElement, makeCur
     gan(key);
     activeGroundKey = key;
     evictGroundUntil(MAX_GROUND_TEXTURES, key);
+    donAnh();
   }
   return true;
 }
@@ -216,6 +232,7 @@ export function preloadGroundTexture(key: string, img: HTMLImageElement): void {
   if (!scene || scene.textures.exists('g_' + key)) {
     return;
   }
+  daNap.add(key);
   if (dangNet()) {
     // nền đang đứng còn làm dở thì để nó xong đã
     if (viec?.key === activeGroundKey) {

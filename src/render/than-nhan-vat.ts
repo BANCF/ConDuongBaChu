@@ -100,22 +100,33 @@ interface Tam {
 }
 const tam: Record<string, Tam> = {};
 
+/** Gom cả một ô cầm vào đây rồi đưa lên canvas một lượt, nhanh hơn đưa từng khung */
+let gom: [Pix, Pix] | null = null;
+
+function chep(vao: Pix, p: Pix, x0: number, y0: number): void {
+  for (let y = 0; y < p.h; y++) {
+    vao.d.set(p.d.subarray(y * p.w, (y + 1) * p.w), (y0 + y) * vao.w + x0);
+  }
+}
+
 function ghep(mk: HeroMaker, t: Tam, o: Outfit, s: number): void {
-  const g = t.sheet.getContext('2d')!;
-  const gr = t.rim.getContext('2d')!;
-  g.clearRect(0, s * DIRS * CH, t.sheet.width, DIRS * CH);
-  gr.clearRect(0, s * DIRS * CH, t.rim.width, DIRS * CH);
+  gom ??= [newPix(CW * HERO_FRAMES, CH * DIRS), newPix(CW * HERO_FRAMES, CH * DIRS)];
+  const [than, vien] = gom;
+  than.d.fill(0);
+  vien.d.fill(0);
   const clean = stripNewWings(o);
   for (let r = 0; r < DIRS; r++) {
     for (let i = 0; i < HERO_FRAMES; i++) {
       // hai khung ngã chỉ vẽ một hướng
       if (i < 12 || !r) {
         const pix = crisp(mk.frame(clean, clean.hold[s], r, i));
-        g.putImageData(toImage(pix), i * CW, (s * DIRS + r) * CH);
-        gr.putImageData(toImage(makeRimPix(pix)), i * CW, (s * DIRS + r) * CH);
+        chep(than, pix, i * CW, r * CH);
+        chep(vien, makeRimPix(pix), i * CW, r * CH);
       }
     }
   }
+  t.sheet.getContext('2d')!.putImageData(toImage(than), 0, s * DIRS * CH);
+  t.rim.getContext('2d')!.putImageData(toImage(vien), 0, s * DIRS * CH);
   t.xong[s] = true;
 }
 

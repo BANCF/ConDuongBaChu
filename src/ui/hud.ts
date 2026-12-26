@@ -136,6 +136,9 @@ export function placePads() {
       ar[2] = [222, 0];
     }
   }
+  // thẻ mặc nhanh nằm bên trái cụm nút: cụm rộng ra thì thẻ co lại
+  const rong = Math.max(...ar.map((o) => o[0])) > 200 ? 280 * nut + 23 : 242;
+  document.body.style.setProperty('--cum-nut', `${Math.ceil(rong)}px`);
   padButtons.forEach((b) => {
     const q = at[b.id] || ar[+b.id[1]];
     b.el.style.right = q[0] + 'px';

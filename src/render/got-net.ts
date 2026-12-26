@@ -49,9 +49,17 @@ export function crisp(p: Pix): Pix {
       }
     }
   }
+  // điểm liền nhau hay cùng màu: nhớ màu vừa tra, khỏi tra lại bảng
+  let vao = 0;
+  let ra = 0;
   for (let i = 0; i < d.length; i++) {
-    if (d[i]) {
-      d[i] = tone(d[i]);
+    const c = d[i];
+    if (c) {
+      if (c !== vao) {
+        vao = c;
+        ra = tone(c);
+      }
+      d[i] = ra;
     }
   }
   for (const i of edge) {
