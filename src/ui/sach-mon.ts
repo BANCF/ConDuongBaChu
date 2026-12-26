@@ -14,6 +14,7 @@ import {
   PASSIVES,
   PHAP_BAO_NHOM,
   REN,
+  REN_HAO,
   TRAI_DAO_MUL,
   type GearStat,
 } from '../data/trang-bi';
@@ -44,6 +45,7 @@ import {
   passiveAwake,
   passivePower,
   pct1,
+  renTier,
   statName,
 } from '../core/trang-bi';
 import { needsBook, offPath, skillGrade, skillNeedTier, skillOpen, skillRankInfo } from '../core/vu-ky';
@@ -102,18 +104,21 @@ export interface CellOpts {
   drop?: string;
 }
 
-/** Ô đồ. Không có key thì chỉ là ô trống nằm im. */
+/** Ô đồ. Không có key thì chỉ là ô trống nằm im. Món từ +7 trở lên tự hiện viền và thẻ cường hóa tương ứng (T82). */
 export function cell(o: CellOpts): string {
   const src = o.src ?? (o.ic ? cutIcon(o.ic, o.tone) : '');
   const full = !!src && !/ghost/.test(o.cls ?? '');
   const c = o.g !== undefined ? gradeColor(o.g) : (o.c ?? '');
   const pham = o.g !== undefined && full ? ` p${phamOf(o.g)}` : '';
+  const renNum = o.g !== undefined && full && typeof o.n == 'string' && /^\+\d+$/.test(o.n) ? +o.n.slice(1) : 0;
+  const tier = renTier(renNum);
+  const chCls = tier ? ` ch-b${tier}` : '';
   const studs = o.g !== undefined && capOf(o.g) ? `<s>${'◆'.repeat(capOf(o.g))}</s>` : '';
   const attr =
     (o.key ? ` role="button" tabindex="0" data-tip="${esc(o.key)}"` : '') +
     (o.drag ? ` draggable="true" data-drag="${esc(o.drag)}"` : '') +
     (o.drop ? ` data-drop="${esc(o.drop)}"` : '');
-  return `<div class="o${full ? ' co' : ''}${pham} ${o.cls ?? ''}"${c ? ` style="--c:${c}"` : ''}${attr} aria-label="${esc(o.label)}">${
+  return `<div class="o${full ? ' co' : ''}${pham}${chCls} ${o.cls ?? ''}"${c ? ` style="--c:${c}"` : ''}${attr} aria-label="${esc(o.label)}">${
     src ? `<img alt="" draggable="false" src="${src}">` : ''
   }${o.n !== undefined && o.n !== '' ? `<i>${o.n}</i>` : ''}${o.k !== undefined ? `<em>${o.k}</em>` : ''}${studs}</div>`;
 }
@@ -282,7 +287,9 @@ export function gearTip(i: GearItem, old?: GearItem | null, worn = false, mac = 
       bmSection(i) +
       (d.mon ? tranSection(d.mon, TRUYEN_THUA.binh, 'Cầm món này') : '') +
       (d.ky ? doiSection(d.ky) : '') +
-      `<section><span class="sao">${'◆'.repeat(i.r)}<s>${'◆'.repeat(REN.max - i.r)}</s></span> <span class="mo">Cường hóa ${i.r}/${REN.max}</span><br>${
+      `<section><span class="sao">${'◆'.repeat(i.r)}<s>${'◆'.repeat(REN.max - i.r)}</s></span> <span class="mo">Cường hóa ${i.r}/${REN.max}${
+        renTier(i.r) ? ` · <b style="color:${REN_HAO[renTier(i.r) - 1].c}">${REN_HAO[renTier(i.r) - 1].ten}</b>` : ''
+      }</span><br>${
         cCap < meCap
           ? `<span class="dn">Thấp cấp hơn cảnh giới, chỉ còn ${Math.round(fit * 100)}% tác dụng</span>`
           : cCap > meCap

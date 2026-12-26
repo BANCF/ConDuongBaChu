@@ -223,7 +223,7 @@ export const richSave = () =>
           },
         },
       },
-      mat: { yeuCot: 21, tinhThach: { bang: 4, hoa: 1 } },
+      mat: { yeuCot: 21, tinhThach: { bang: 4, hoa: 1 }, hoPhu: 0 },
       books: [],
       sets: {},
       junk: { 'nanh.0': 6, 'da.1': 2, 'tan_hon.2': 1 },

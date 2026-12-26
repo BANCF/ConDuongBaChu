@@ -129,7 +129,7 @@ function finish(r: KnRun): void {
   noteDay('kn');
   const ngoc = pl.knNgay < KN_NGOC.lan ? KN_NGOC.n : 0;
   pl.knNgay++;
-  giveQua({ ...KN_QUA, ngoc }, K.n);
+  giveQua({ ...KN_QUA, ngoc, ...(r.id == 'vuong' ? { hoPhu: 1 } : {}) }, K.n);
   // hai việc phải đánh thì có thêm rương trang bị
   if (r.id == 'vuong' || r.id == 'thu') {
     chestLoot(p.x, p.y);

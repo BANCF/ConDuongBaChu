@@ -5,6 +5,7 @@ import {
   GEAR_DROP,
   GRADE_RATE,
   GRADE_RATE_BOSS,
+  HO_KHI_PHU,
   TINH_THACH,
   TINH_THACH_DROP,
   TINH_THACH_ROOT,
@@ -175,6 +176,30 @@ export function addTinhThach(el: ElementId, n = 1) {
   emit('progress');
 }
 
+export function addHoPhu(n = 1) {
+  prog.mat.hoPhu += n;
+  emit('progress');
+}
+
+export function dropHoPhu(x: number, y: number, n = 1) {
+  dropThing({
+    x,
+    y,
+    c: HO_KHI_PHU.c,
+    ic: HO_KHI_PHU.ic,
+    s: 0.46,
+    l: 240,
+    beam: true,
+    pham: 3,
+    onPick() {
+      addHoPhu(n);
+      cheer(`+${n} ${HO_KHI_PHU.n}`, HO_KHI_PHU.c, 60);
+      pushNews(`Nhặt ${n > 1 ? n + ' ' : ''}${HO_KHI_PHU.n}`, HO_KHI_PHU.c, HO_KHI_PHU.ic);
+      playSound('level_up', 1.25, 0.35);
+    },
+  });
+}
+
 export function dropMat(x: number, y: number, el: ElementId | null, n = 1) {
   const name = el ? `${TINH_THACH.n} ${ELEMENTS[el].n}` : YEU_COT.n;
   const c = el ? ELEMENTS[el].c : YEU_COT.c;
@@ -264,6 +289,10 @@ export function dropLoot(x: number, y: number, cls: FoeClass, realm: number, mul
       const id = kinds[Math.floor(rand(kinds.length)) % kinds.length];
       dropJunk(...at(), id, rollPham(boss ? GRADE_RATE_BOSS : GRADE_RATE));
     }
+  }
+  // Trùm thường có 8% rơi một lá Hộ Khí Phù (T82), gieo sau cùng để không đổi thứ tự ngẫu nhiên cũ
+  if (boss && rand() < HO_KHI_PHU.trumRate) {
+    dropHoPhu(...at(), 1);
   }
 }
 

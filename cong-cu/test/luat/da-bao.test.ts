@@ -95,9 +95,13 @@ describe('quy chuẩn giá không có vòng sinh lời', () => {
         for (const r of [0, REN.max])
           expect(salvageGain(plain(b, base, r)) * cot).toBeLessThan(banTrangBi(plain(b, base, r)) + r * 60);
         if (g < 3) {
-          for (const r of [0, REN.max]) {
+          for (const r of [0, REN.anToan, REN.max]) {
             const five = banTrangBi(plain(b, base, r)) + 4 * banTrangBi(plain(b, base));
-            expect(banTrangBi(plain(b, base + 1, r)), `luyện ${b} ${g}`).toBeLessThanOrEqual(five + giaLuyen(plain(b, base)));
+            const spent =
+              r > REN.anToan ? Array.from({ length: r }, (_, k) => giaCuong(plain(b, base, k))).reduce((a, x) => a + x, 0) : 0;
+            expect(banTrangBi(plain(b, base + 1, r)), `luyện ${b} ${g} +${r}`).toBeLessThanOrEqual(
+              five + giaLuyen(plain(b, base)) + spent,
+            );
           }
         }
       }

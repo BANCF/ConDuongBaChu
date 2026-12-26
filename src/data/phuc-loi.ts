@@ -9,6 +9,7 @@ export interface Qua {
   lenh?: number;
   cot?: number;
   tinh?: number;
+  hoPhu?: number;
   mon?: 1 | 2;
   /** vật của lễ đang mở */
   le?: number;

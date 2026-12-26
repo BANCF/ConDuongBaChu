@@ -165,6 +165,17 @@ export const MIGRATORS: Record<number, Migrator> = {
     version: 21,
     progress: isRecord(data.progress) ? { ...data.progress, km: kmMoi() } : data.progress,
   }),
+  // Cường hóa tới +15 và Hộ Khí Phù từ bản 22 (T82). Bản cũ giữ nguyên đồ và nguyên liệu, thêm hoPhu bằng 0.
+  21: (data) => ({
+    ...data,
+    version: 22,
+    progress: isRecord(data.progress)
+      ? {
+          ...data.progress,
+          mat: isRecord(data.progress.mat) ? { ...data.progress.mat, hoPhu: 0 } : { yeuCot: 0, tinhThach: {}, hoPhu: 0 },
+        }
+      : data.progress,
+  }),
 };
 
 export function migrateSave(

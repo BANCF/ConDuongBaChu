@@ -292,7 +292,7 @@ describe('tiến độ, nhận thưởng và luật không mất', () => {
 
 describe('bản lưu 20', () => {
   it('bản 19 lên bản 20 thêm sổ công tích trống và giữ nguyên phần cũ', () => {
-    expect(SAVE_VERSION).toBe(21);
+    expect(SAVE_VERSION).toBe(22);
     const s = createNewSave(1700000000000, build, 'Tô Diệp');
     s.progress.coin = 543;
     s.progress.quai = { 'tuyet.da': 120 };

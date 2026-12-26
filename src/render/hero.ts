@@ -8,6 +8,7 @@ import { game, running } from '../core/state';
 import { ELEMENTS } from '../data/elements';
 import { BEASTS } from '../data/ngoai-hinh';
 import { beastFrame, heroFrame, heroPose } from './hero-pose';
+import { veHaoCuongHoa } from './cuong-hoa';
 import { GIO_CAO, gioCao } from '../core/cot-gio';
 import { shownNt } from '../core/ngoai-trang';
 import { CANH_NT } from '../data/nguoi-net';
@@ -162,6 +163,7 @@ export function drawWeaponAura(p, h, z) {
     y = p.y - BODY_Y + Math.sin(a) * 13;
   }
   y -= z / UNIT;
+  veHaoCuongHoa(x, y, 0, b ? (s < 0 ? Math.PI * 0.72 : Math.PI * 0.28) : a, 16, 1, false);
   gfx.glow(x, y, b ? 9 : 15, c, (b ? 0.28 : 0.5) + 0.06 * Math.sin(T * 6));
   if (!running) {
     return;

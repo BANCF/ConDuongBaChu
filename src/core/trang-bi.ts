@@ -32,10 +32,16 @@ export const gearLabel = (i: GearItem) => gearDef(i).n + (i.r ? ` +${i.r}` : '')
 /** Tương hợp đã khai và người mặc có đúng linh căn */
 export const gearHop = (i: GearItem) => !!i.el && build.root.includes(i.el);
 
-/** Chỉ số chính: theo phẩm, cường hóa, và cấp của món so với cảnh giới */
+/** Mức hào quang cường hóa: 0 (dưới +7), 1 (+7..+9), 2 (+10..+12), 3 (+13..+14), 4 (+15) */
+export const renTier = (r: number): 0 | 1 | 2 | 3 | 4 => (r >= 15 ? 4 : r >= 13 ? 3 : r >= 10 ? 2 : r >= 7 ? 1 : 0);
+
+/** Tỉ lệ cộng dồn vào chỉ số chính ở bậc cường hóa r (0..15) */
+export const renBonus = (r: number): number => (r > 0 ? (REN.cong[Math.min(r, REN.max) - 1] ?? 0) : 0);
+
+/** Chỉ số chính: theo phẩm, cường hóa (bảng REN.cong), và cấp của món so với cảnh giới */
 export function gearMain(i: GearItem): [GearStat, number] {
   const [s, v] = gearDef(i).main;
-  return [s, v * PHAM[phamOf(i.g)].share * (1 + REN.step * i.r) * capFit(i.g, prog.realm)];
+  return [s, v * PHAM[phamOf(i.g)].share * (1 + renBonus(i.r)) * capFit(i.g, prog.realm)];
 }
 
 export const gearAffix = (i: GearItem): [GearStat, number][] => i.af.map(([s, v]) => [s, v * capFit(i.g, prog.realm)]);

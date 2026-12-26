@@ -98,6 +98,8 @@ export interface GearState {
 export interface ForgeMat {
   yeuCot: number;
   tinhThach: Partial<Record<ElementId, number>>;
+  /** Hộ Khí Phù bảo vệ món khi cường hóa xịt từ +6 trở đi (T82) */
+  hoPhu: number;
 }
 
 /** Quầy quý của Đa Bảo Các (T34): còn bấy nhiêu yêu thú nữa thì đổi hàng, các món đang bày, số Bí cảnh lệnh còn bán */
@@ -227,7 +229,7 @@ export function defaultProgress(): Progress {
     arts: defaultArts(),
     coin: 0,
     gear: { bag: [], eq: {} },
-    mat: { yeuCot: 0, tinhThach: {} },
+    mat: { yeuCot: 0, tinhThach: {}, hoPhu: 0 },
     books: [],
     sets: {},
     junk: {},
@@ -261,7 +263,7 @@ export function cloneProgress(p: Progress): Progress {
     arts: cloneArts(p.arts ?? defaultArts()),
     coin: p.coin ?? 0,
     gear: cloneGear(p.gear ?? { bag: [], eq: {} }),
-    mat: { yeuCot: p.mat?.yeuCot ?? 0, tinhThach: { ...(p.mat?.tinhThach ?? {}) } },
+    mat: { yeuCot: p.mat?.yeuCot ?? 0, tinhThach: { ...(p.mat?.tinhThach ?? {}) }, hoPhu: p.mat?.hoPhu ?? 0 },
     books: [...(p.books ?? [])],
     sets: Object.fromEntries(Object.entries(p.sets ?? {}).map(([k, v]) => [k, [...v!]])),
     junk: { ...(p.junk ?? {}) },

@@ -295,10 +295,10 @@ export const CONG_TICH_SAU: readonly CtDef[] = [
     do: 'renMax',
     dv: 'cấp',
     moc: [
-      { can: 3, diem: 5, ngoc: 2, coin: 50 },
-      { can: 6, diem: 10, ngoc: 3, coin: 100 },
-      { can: 9, diem: 15, ngoc: 4, coin: 160 },
-      { can: 12, diem: 25, ngoc: 7, coin: 240 },
+      { can: 5, diem: 5, ngoc: 2, coin: 50 },
+      { can: 10, diem: 10, ngoc: 3, coin: 100 },
+      { can: 13, diem: 15, ngoc: 4, coin: 160 },
+      { can: 15, diem: 25, ngoc: 7, coin: 240 },
     ],
   },
   {

@@ -10,6 +10,7 @@ import { CAM, CANH, DANG } from '../data/nguoi-net';
 import type { Hero, SpriteOptions, WeaponId } from '../types';
 import type { heroPose } from './hero-pose';
 import { weaponAway } from './hero-pose';
+import { veHaoCuongHoa } from './cuong-hoa';
 import { coCanh, khungCam } from './nguoi-net';
 import { UNIT, drawSprite, gfx, net, toPxY } from './view';
 
@@ -213,6 +214,7 @@ function veCam(p: Hero, h: Dang, t: TuThe, z: number, a: number): void {
     cao = 19 - Math.sin(ngam) * xa * 0.72 - t.y;
     truoc = Math.sin(ngam) > -0.35;
   } else if (w === 'quyen') {
+    veHaoCuongHoa(p.x, p.y, z + t.z + 18, 0, 10, a, true);
     return;
   } else {
     const kieu = w === 'cung' ? 'cung' : w === 'thuong' || w === 'truong' ? 'can' : 'luoi';
@@ -240,6 +242,8 @@ function veCam(p: Hero, h: Dang, t: TuThe, z: number, a: number): void {
   const mau = ELEMENTS[el].c;
   const tho = 0.07 + 0.05 * Math.sin(T * 5);
   drawSprite(f, p.x + x / UNIT, p.y, { ...o, lit: 0, add: 1, t: mau, a: a * (act ? 0.26 : tho), d: o.d! + 0.05 });
+  // Hào quang cường hóa bốn mức (+7, +10, +13, +15) vẽ ở lớp nét cao (T82)
+  veHaoCuongHoa(p.x + x / UNIT, p.y, z + t.z + cao, goc, (24 * c.s) / UNIT, a, w === 'quyen');
   if (w !== 'quyen' && w !== 'cung' && !reducedMotion && net.bat() && Math.random() < (act ? 0.5 : 0.1)) {
     const l = (10 + Math.random() * 20) * c.s;
     net.hat({

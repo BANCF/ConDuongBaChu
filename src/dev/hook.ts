@@ -24,7 +24,8 @@ import { acceptQuest, bumpGoal, isDone, noteFeat, questStep, turnIn } from '../c
 import { trackLines } from '../core/chi-duong';
 import { playScene, talkNext, talkTo } from '../core/thoai';
 import { equipArt, learnArt } from '../core/cong-phap';
-import { addCoin, addTinhThach, addYeuCot, dropGear } from '../core/roi';
+import { addCoin, addHoPhu, addTinhThach, addYeuCot, dropGear } from '../core/roi';
+import { buyHoPhu, cuongHoa } from '../core/ren';
 import { pushNews } from '../core/tin';
 import { addGear, equipGear, grantStarterGear, makeGear, unequipGear } from '../core/trang-bi';
 import { gainMastery, setLink } from '../core/vu-ky';
@@ -188,6 +189,9 @@ export function expose() {
     addCoin,
     addYeuCot,
     addTinhThach,
+    addHoPhu,
+    cuongHoa,
+    buyHoPhu,
     dropGear,
     /** gọi nội tại trang bị đúng lúc nó chạy (T46) */
     noiTai: {

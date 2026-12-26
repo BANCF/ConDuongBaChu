@@ -16,7 +16,7 @@ import {
 } from '../data/phuc-loi';
 import { LINH_THACH } from '../data/gia';
 import { PHAM } from '../data/pham-cap';
-import { TINH_THACH, YEU_COT } from '../data/trang-bi';
+import { HO_KHI_PHU, TINH_THACH, YEU_COT } from '../data/trang-bi';
 import { playSound } from './audio';
 import { realmName } from './char-sheet';
 import { addDan } from './dan-duoc';
@@ -29,7 +29,7 @@ import { rand } from './math';
 import { ownNt } from './ngoai-trang';
 import { dayDone, syncDay } from './nhat-khoa';
 import { addLenh, lenhName, prog } from './progress';
-import { addCoin, addTinhThach, addYeuCot } from './roi';
+import { addCoin, addHoPhu, addTinhThach, addYeuCot } from './roi';
 import { build, game } from './state';
 import { pushNews } from './tin';
 import { addGear, dropPool, gearNews, makeGear } from './trang-bi';
@@ -73,6 +73,9 @@ export function quaList(q: Qua): MonQua[] {
       c: ELEMENTS[build.root[0]].c,
     });
   }
+  if (q.hoPhu) {
+    out.push({ ic: HO_KHI_PHU.ic, n: HO_KHI_PHU.n, so: String(q.hoPhu), c: HO_KHI_PHU.c });
+  }
   if (q.mon) {
     out.push({ ic: 'i/ao_giap', n: `Trang bị ${PHAM[q.mon].n}`, so: '1', c: PHAM[q.mon].c });
   }
@@ -106,6 +109,9 @@ export function giveQua(q: Qua, ten: string): void {
   }
   if (q.tinh) {
     addTinhThach(build.root[0], q.tinh);
+  }
+  if (q.hoPhu) {
+    addHoPhu(q.hoPhu);
   }
   const named = quaList({ ...q, mon: undefined, nt: undefined }).map((m) => `${m.so} ${m.n.toLowerCase()}`);
   if (named.length) {

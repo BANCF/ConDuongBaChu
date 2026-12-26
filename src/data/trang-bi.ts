@@ -664,17 +664,36 @@ export const TINH_THACH = {
   d: 'Đá kết tinh linh khí một hệ. Mang tới lò rèn để khai tương hợp cho trang bị.',
 };
 
+/** Hộ Khí Phù (T82): bật khi cường hóa từ +6 trở đi để giữ đồ và bậc nếu xịt; chỉ mất lá phù khi xịt */
+export const HO_KHI_PHU = {
+  n: 'Hộ Khí Phù',
+  ic: 'i/charm',
+  c: '#ffd670',
+  giaNgoc: 40,
+  trumRate: 0.08,
+  d: 'Bùa hộ khí của thợ rèn. Bật khi cường hóa từ +6 trở đi: nếu xịt sẽ giữ nguyên đồ và bậc, chỉ mất lá phù cùng yêu cốt và linh thạch. Rơi từ trùm thường (8%), Thú Vương (chắc chắn 1 lá) hoặc đổi 40 Duyên Ngọc tại lò rèn.',
+} as const;
+
 /** Túi trang bị chứa bấy nhiêu món; đầy thì món mới tự thành yêu cốt */
 export const GEAR_BAG_CAP = 60;
 /** Ô vũ khí phụ mở ở kỳ thứ mấy của Luyện Khí (T34) */
 export const WP2_STAGE = 3;
 
-/** Lò rèn. Linh thạch cho mỗi việc tính theo giá món, ở GIA_REN trong data/gia.ts */
+/** Lò rèn (T31, T82). Linh thạch cho mỗi việc tính theo giá món, ở GIA_REN trong data/gia.ts */
 export const REN = {
-  /** cường hóa tối đa, mỗi bậc cộng chừng này vào chỉ số chính */
-  max: 5,
+  /** cường hóa tối đa +15; cong là tỉ lệ cộng dồn vào chỉ số chính ở từng bậc 1..15 */
+  max: 15,
   step: 0.08,
-  cot: [2, 3, 5, 8, 12],
+  cong: [0.08, 0.16, 0.24, 0.32, 0.4, 0.47, 0.54, 0.61, 0.68, 0.75, 0.84, 0.93, 1.02, 1.11, 1.2] as readonly number[],
+  /** tỉ lệ thành công (%) khi đập lên bậc 1..15 */
+  tiLe: [100, 100, 100, 100, 100, 90, 80, 70, 60, 50, 40, 32, 25, 20, 15] as readonly number[],
+  /** số yêu cốt mỗi lần đập lên bậc 1..15 */
+  cot: [2, 3, 5, 8, 12, 15, 18, 22, 26, 30, 35, 40, 46, 52, 60] as readonly number[],
+  /** mốc phân vùng: tới +5 an toàn, +6 và +7 xịt tụt bậc, từ +8 xịt vỡ đồ (bản mệnh rơi về +7) */
+  anToan: 5,
+  tutBac: 7,
+  /** món từ bậc này trở lên không tự chọn vào phân giải hoặc tinh luyện hàng loạt */
+  khoaNhanh: 10,
   /** khai tương hợp: tinh thạch cùng hệ; cần từ Trung phẩm */
   hop: { tinhThach: 3, pham: 1 },
   /** tinh luyện: số món cùng phẩm gộp thành một món phẩm trên */
@@ -682,6 +701,14 @@ export const REN = {
   /** phân giải ra yêu cốt theo phẩm */
   phanGiai: [1, 3, 8, 20],
 };
+
+/** Bốn mức hào quang cường hóa trên vũ khí đang cầm và viền ô đồ (T82): +7, +10, +13, +15 */
+export const REN_HAO = [
+  { bac: 1, min: 7, ten: 'Lam quang', c: '#8fd8ff', c2: '#d8f4ff' },
+  { bac: 2, min: 10, ten: 'Tử quang', c: '#c884ff', c2: '#f0d4ff' },
+  { bac: 3, min: 13, ten: 'Kim quang', c: '#ffd458', c2: '#fff3b8' },
+  { bac: 4, min: 15, ten: 'Xích kim', c: '#ff6a2b', c2: '#ffd966' },
+] as const;
 
 /** Phẩm của vũ kỹ theo loại chiêu */
 export const VU_KY_PHAM = { k: 0, noi: 1, xt: 1, h: 2 };

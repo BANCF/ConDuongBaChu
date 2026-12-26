@@ -27,7 +27,7 @@ export interface SaveGearItem {
 export interface SaveTrove {
   coin: number;
   gear: { bag: SaveGearItem[]; eq: Partial<Record<GearSlot, SaveGearItem>> };
-  mat: { yeuCot: number; tinhThach: Partial<Record<ElementId, number>> };
+  mat: { yeuCot: number; tinhThach: Partial<Record<ElementId, number>>; hoPhu: number };
   /** sách chiêu trái đạo đã học */
   books: string[];
   /** bộ chiêu nối đang đặt cho từng vũ khí, chỉ ghi khi khác đại đạo */
@@ -45,7 +45,7 @@ export interface SaveTrove {
 export const createTrove = (): SaveTrove => ({
   coin: 0,
   gear: { bag: [], eq: {} },
-  mat: { yeuCot: 0, tinhThach: {} },
+  mat: { yeuCot: 0, tinhThach: {}, hoPhu: 0 },
   books: [],
   sets: {},
   junk: {},
@@ -82,7 +82,7 @@ export const cloneTrove = (p: SaveTrove): SaveTrove => ({
     bag: p.gear.bag.map(cloneItem),
     eq: Object.fromEntries(Object.entries(p.gear.eq).map(([k, v]) => [k, cloneItem(v!)])),
   },
-  mat: { yeuCot: p.mat.yeuCot, tinhThach: { ...p.mat.tinhThach } },
+  mat: { yeuCot: p.mat.yeuCot, tinhThach: { ...p.mat.tinhThach }, hoPhu: p.mat.hoPhu },
   books: [...p.books],
   sets: Object.fromEntries(Object.entries(p.sets).map(([k, v]) => [k, [...v!]])),
   junk: { ...p.junk },
@@ -224,6 +224,10 @@ export function validateTrove(raw: Record<string, unknown>): ValidationResult<Sa
   if (!isRecord(mat) || !isNonNegInt(mat.yeuCot) || !isRecord(mat.tinhThach)) {
     return bad('Nguyên liệu rèn trong bản lưu không hợp lệ.');
   }
+  const hoPhu = mat.hoPhu === undefined ? 0 : mat.hoPhu;
+  if (!isNonNegInt(hoPhu)) {
+    return bad('Số Hộ Khí Phù trong bản lưu không hợp lệ.');
+  }
   const tinhThach: SaveTrove['mat']['tinhThach'] = {};
   for (const [el, n] of Object.entries(mat.tinhThach)) {
     if (!isNonNegInt(n)) {
@@ -275,7 +279,7 @@ export function validateTrove(raw: Record<string, unknown>): ValidationResult<Sa
       ...shop.value,
       coin,
       gear: { bag, eq },
-      mat: { yeuCot: mat.yeuCot, tinhThach },
+      mat: { yeuCot: mat.yeuCot, tinhThach, hoPhu },
       books: [...new Set(books.filter((k): k is string => typeof k == 'string' && Object.hasOwn(SKILLS, k)))],
       sets: st,
       junk: jk,

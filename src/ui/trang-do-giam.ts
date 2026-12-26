@@ -8,6 +8,7 @@ import { BEAST_NOTES } from '../data/do-giam';
 import { ELEMENTS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { TAP_VAT } from '../data/tap-vat';
+import { HO_KHI_PHU } from '../data/trang-bi';
 import { LANDS } from '../data/the-gioi/dai-luc';
 import { lamNetDuoc } from '../render/lam-net';
 import type { RegionId } from '../types';
@@ -78,7 +79,7 @@ function right(): string {
     [
       ['Cảnh giới', b.band[0] === b.band[1] ? name(b.band[0]) : `${name(b.band[0])} tới ${name(b.band[1])}`],
       ['Thường ở', b.places.join(', ')],
-      ['Để lại', b.drops.map((k) => TAP_VAT[k].n).join(', ') || 'Không có gì'],
+      ['Để lại', [...b.drops.map((k) => TAP_VAT[k].n), ...(b.boss ? [`${HO_KHI_PHU.n} (8%)`] : [])].join(', ') || 'Không có gì'],
     ],
   )}${bar(next ? kills / next : 1, next ? '#c9862c' : '#4f8a3a', next ? `Đã hạ ${kills}/${next}` : `Đã hạ ${kills}, chép đủ`)}<ul class="d-ghi">${notes}</ul></div>`;
 }

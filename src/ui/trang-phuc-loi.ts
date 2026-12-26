@@ -170,9 +170,10 @@ function eventHtml(): string {
     )
     .join('');
   const ngoc = prog.pl.knNgay < KN_NGOC.lan ? KN_NGOC.n : 0;
+  const qua = { ...KN_QUA, ngoc, ...(l.id == 'vuong' ? { hoPhu: 1 } : {}) };
   return `<h3>${K.n}<small>${hourText(l.tu)} tới ${hourText(l.den)}</small></h3><div class="s-cuon d-chi" data-cuon="plChi"><p class="q-noi">${esc(knPlaceName(l))}<b>${
     xong ? 'Đã dự' : mo ? `Đang mở, còn ${clockText(l.den - now())}` : `Mở sau ${clockText(l.tu - now())}`
-  }</b></p><p class="g-chu">${esc(K.chu)}</p>${chips({ ...KN_QUA, ngoc }, 'to')}<p class="s-ghi trai">${
+  }</b></p><p class="g-chu">${esc(K.chu)}</p>${chips(qua, 'to')}<p class="s-ghi trai">${
     ngoc
       ? `Còn ${KN_NGOC.lan - prog.pl.knNgay} lần có ${DUYEN_NGOC.n} hôm nay.`
       : `Hôm nay đã nhận đủ ${DUYEN_NGOC.n}, các phần khác vẫn có.`

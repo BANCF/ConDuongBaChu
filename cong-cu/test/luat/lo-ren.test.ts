@@ -21,19 +21,21 @@ function world(over = {}) {
 afterEach(() => setProgress(defaultProgress()));
 
 describe('lò rèn', () => {
-  it('cường hóa luôn thành công, trừ đúng nguyên liệu, tối đa +5, mỗi bậc thêm 8% chỉ số chính', () => {
+  it('cường hóa +1 tới +5 luôn thành công, trừ đúng nguyên liệu, tối đa +15 theo bảng REN.cong', () => {
     world();
     prog.gear.eq.wp = plain('kiem_dau', 0);
     expect(enhance({ slot: 'wp' })).toBe(false);
     prog.coin = 1000;
     prog.mat.yeuCot = 100;
     const base = gearMain(prog.gear.eq.wp)[1];
-    for (let k = 0; k < REN.max; k++) {
+    for (let k = 0; k < REN.anToan; k++) {
       const [c, y, cost] = [prog.coin, prog.mat.yeuCot, giaCuong(prog.gear.eq.wp)];
       expect(enhance({ slot: 'wp' })).toBe(true);
       expect([c - prog.coin, y - prog.mat.yeuCot]).toEqual([cost, REN.cot[k]]);
     }
-    expect(gearMain(prog.gear.eq.wp)[1] / base).toBeCloseTo(1 + REN.step * REN.max, 6);
+    expect(gearMain(prog.gear.eq.wp)[1] / base).toBeCloseTo(1 + REN.cong[REN.anToan - 1], 6);
+    prog.gear.eq.wp.r = REN.max;
+    expect(gearMain(prog.gear.eq.wp)[1] / base).toBeCloseTo(1 + REN.cong[REN.max - 1], 6);
     expect(enhanceCost(prog.gear.eq.wp)).toBeNull();
     expect(canEnhance(prog.gear.eq.wp)).toBe(false);
     expect(enhance({ slot: 'wp' })).toBe(false);
@@ -178,7 +180,7 @@ describe('hành trang trong bản lưu', () => {
           },
         },
       },
-      mat: { yeuCot: 9, tinhThach: { bang: 2 } },
+      mat: { yeuCot: 9, tinhThach: { bang: 2 }, hoPhu: 0 },
       books: ['kiem_the'],
       sets: { kiem: ['the', 'hon'] },
       junk: { 'nanh.0': 4, 'tan_hon.3': 1 },
@@ -199,7 +201,7 @@ describe('hành trang trong bản lưu', () => {
     for (const i of [
       { b: 'han_ngoc_boi', g: -1, r: 0, af: [] },
       { b: 'han_ngoc_boi', g: 99, r: 0, af: [] },
-      { b: 'han_ngoc_boi', g: 0, r: 9, af: [] },
+      { b: 'han_ngoc_boi', g: 0, r: REN.max + 1, af: [] },
       { b: 'han_ngoc_boi', g: 0, r: 0, af: [['atk', 50]] },
       { b: 'han_ngoc_boi', g: 0, r: 0 },
     ])

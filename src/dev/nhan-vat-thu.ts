@@ -28,7 +28,7 @@ import type { BeastId, ElementId, OriginId, PathId, RegionId, WeaponId } from '.
 /** Mức đồ: mở hết, đúng tầm người chơi thường, mới tới cảnh giới đó còn đồ xấu */
 export type MucThu = 'full' | 'vua' | 'moi';
 export const MUC_THU: Record<MucThu, { n: string; pham: number; ren: number; mach: number; tang: number }> = {
-  full: { n: 'Mở hết: đồ Cực phẩm +5, mạch và công pháp tối đa', pham: 3, ren: REN.max, mach: 1, tang: 1 },
+  full: { n: 'Mở hết: đồ Cực phẩm +15, mạch và công pháp tối đa', pham: 3, ren: REN.max, mach: 1, tang: 1 },
   vua: { n: 'Người chơi thường: đồ Trung phẩm +2, mạch và công pháp nửa chừng', pham: 1, ren: 2, mach: 0.5, tang: 0.5 },
   moi: { n: 'Vừa lên cảnh giới: đồ Hạ phẩm, chưa luyện mạch', pham: 0, ren: 0, mach: 0, tang: 0 },
 };
@@ -159,7 +159,7 @@ export function nhanVatThu(c: ChonThu = CHON_DAU, now = Date.now(), cho?: SaveWo
     },
     coin: 9_999_999,
     gear: sam({ ...c, wp: [wp[0], wp[1] ?? wp[0]] }),
-    mat: { yeuCot: 9999, tinhThach: nhieu(els, 999) },
+    mat: { yeuCot: 99999, tinhThach: nhieu(els, 999), hoPhu: 50 },
     books: Object.keys(SKILLS).filter((k) => SKILLS[k].g !== undefined || /_(linh|the|hon)$/.test(k)),
     junk: nhieu(
       Object.keys(TAP_VAT).flatMap((k) => TAP_VAT_PHAM.map((_, i) => `${k}.${i}`)),
