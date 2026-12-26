@@ -27,6 +27,7 @@ import { stepKiep } from './thien-kiep';
 import { autoAim, game, napLinh } from './state';
 import { settle, walkTo, world } from './world';
 import { khiDanh, khiHoi } from './linh-khi';
+import { cuongHoi } from './linh-luc';
 import { formMul } from './yeu-than';
 import { HOI_LINH } from '../data/canh-gioi';
 import { WAVE_SUC, WAVES } from '../data/foes';
@@ -72,7 +73,12 @@ export function stepGame(dt: number) {
       : game.mode == 'fight'
         ? 11
         : 26;
-  napLinh(dt * hoi * (p.mpMul ?? 1));
+  napLinh(dt * hoi * (p.mpMul ?? 1) * cuongHoi());
+  if (p.cho !== null && p.cho !== undefined && !(p.nghiT > 0)) {
+    const i = p.cho;
+    p.cho = null;
+    castSlot(i);
+  }
   if (game.mode != 'fight' && game.mode != 'world') {
     p.hp = Math.min(p.max, p.hp + dt * 4);
   }

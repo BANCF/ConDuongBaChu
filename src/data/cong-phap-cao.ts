@@ -3,14 +3,14 @@
 import type { ArtDef } from './cong-phap';
 
 export const CAO_ARTS: Record<string, ArtDef> = {
-  // ===== Địa cấp (g 8 tới 11), cần Nguyên Anh =====
+  // ===== Địa cấp (g 8 tới 11) =====
   ngoc_lo: {
     n: 'Huyền Sương Ngọc Lộ Kinh',
     g: 8,
     el: 'bang',
     fx: { df: 0.07, mp: 0.11, el: 0.12 },
     d: 'Sương lạnh đọng trên đài ngọc, chạm xuống đất liền nở thành hoa băng giữa đêm tuyết.',
-    src: 'Tàng Kinh Các Băng Thiên, cần Nguyên Anh',
+    src: 'Tàng Kinh Các Băng Thiên',
     shop: 1,
     vung: 'tuyet',
   },
@@ -20,7 +20,7 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: 'kim',
     fx: { df: 0.06, pen: 0.065, el: 0.125 },
     d: 'Trăm lần rèn khí Canh Kim trong lò băng, mỗi nhát kết đều gọi tám kiếm hộ thân.',
-    src: 'Tàng Kinh Các Băng Thiên, cần Nguyên Anh',
+    src: 'Tàng Kinh Các Băng Thiên',
     shop: 1,
     vung: 'tuyet',
   },
@@ -30,7 +30,7 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: 'tho',
     fx: { df: 0.095, thien: 0.14, el: 0.1 },
     d: 'Gửi hơi thở xuống lòng đất U Nguyên, mạch đá trồi lên giữ thân khi gặp hiểm.',
-    src: 'Tàng Kinh Các U Nguyên, cần Nguyên Anh',
+    src: 'Tàng Kinh Các U Nguyên',
     shop: 1,
     vung: 'truc',
   },
@@ -40,7 +40,7 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: 'moc',
     fx: { atk: 0.06, ls: 0.01, el: 0.11 },
     d: 'Rừng sâu giữ gốc cổ thụ nghìn năm, yêu thú vừa ngã xuống rễ cây đã thức giấc.',
-    src: 'Tàng Kinh Các U Nguyên, cần Nguyên Anh',
+    src: 'Tàng Kinh Các U Nguyên',
     shop: 1,
     vung: 'truc',
   },
@@ -50,7 +50,7 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: 'hoa',
     fx: { atk: 0.07, combo: 0.06, el: 0.125 },
     d: 'Nắng gắt trên biển cát đỏ nung ba vầng dương, đánh đủ nhịp liền nối nhau ép xuống.',
-    src: 'Tàng Kinh Các Hoàng Sa, cần Nguyên Anh',
+    src: 'Tàng Kinh Các Hoàng Sa',
     shop: 1,
     vung: 'viem',
   },
@@ -60,7 +60,7 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: 'phong',
     fx: { spd: 0.085, crit: 0.045, el: 0.14 },
     d: 'Gió độc giữa đại mạc cuốn cát thành tường, thân vừa lướt qua bão đã kéo thành hàng.',
-    src: 'Tàng Kinh Các Hoàng Sa, cần Nguyên Anh',
+    src: 'Tàng Kinh Các Hoàng Sa',
     shop: 1,
     vung: 'viem',
   },
@@ -70,7 +70,7 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: 'thuy',
     fx: { mp: 0.145, thien: 0.14, el: 0.105 },
     d: 'Triều dâng muôn dặm dưới bóng trăng Hải Châu, cá rồng theo sóng nhảy qua bầy địch.',
-    src: 'Tàng Kinh Các Hải Châu, cần Nguyên Anh',
+    src: 'Tàng Kinh Các Hải Châu',
     shop: 1,
     vung: 'dao',
   },
@@ -80,19 +80,19 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: 'loi',
     fx: { crit: 0.05, cd: 0.035, el: 0.145 },
     d: 'Mây đen ủ sấm trên mặt biển động, một đòn bạo kích liền kéo cả màn chớp giăng ngang.',
-    src: 'Tàng Kinh Các Hải Châu, cần Nguyên Anh',
+    src: 'Tàng Kinh Các Hải Châu',
     shop: 1,
     vung: 'dao',
   },
 
-  // ===== Thiên cấp (g 12 tới 15), cần Luyện Hư =====
+  // ===== Thiên cấp (g 12 tới 15) =====
   huyet_lien: {
     n: 'Huyết Liên Hóa Sinh Kinh',
     g: 12,
     el: null,
     fx: { max: 0.125, ls: 0.015, atk: 0.075 },
     d: 'Lấy huyết khí làm bùn nuôi một đóa sen đỏ, địch ngã xuống thì cánh sen bay về dưỡng thân.',
-    src: 'Tàng Kinh Các, cần Luyện Hư',
+    src: 'Tàng Kinh Các',
     shop: 1,
   },
   bang_phach: {
@@ -101,7 +101,7 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: 'bang',
     fx: { df: 0.095, cd: 0.04, skill: 0.075, el: 0.14 },
     d: 'Gom cái lạnh muôn thuở đóng thành cỗ băng quan, khóa chặt kẻ mạnh nhất rồi nghiền nát.',
-    src: 'Tàng Kinh Các, cần Luyện Hư',
+    src: 'Tàng Kinh Các',
     shop: 1,
   },
   dung_duong: {
@@ -110,7 +110,7 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: 'hoa',
     fx: { atk: 0.085, crit: 0.045, pen: 0.065, el: 0.155 },
     d: 'Nung mặt trời thành dòng lửa chảy, mỗi đòn kết lại kéo một vầng dương rơi nát mặt đất.',
-    src: 'Tàng Kinh Các, cần Luyện Hư',
+    src: 'Tàng Kinh Các',
     shop: 1,
   },
   ngu_phong: {
@@ -119,7 +119,7 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: 'phong',
     fx: { spd: 0.095, combo: 0.075, cd: 0.045, el: 0.15 },
     d: 'Gió không hình nên không gì cản được, vừa lướt bước đôi cánh lông gió đã xòe sau lưng.',
-    src: 'Tàng Kinh Các, cần Luyện Hư',
+    src: 'Tàng Kinh Các',
     shop: 1,
   },
   loi_the: {
@@ -128,7 +128,7 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: 'loi',
     fx: { crit: 0.055, max: 0.105, df: 0.08, el: 0.165 },
     d: 'Mượn vạn kiếp thiên lôi tôi luyện thân xác, kẻ nào chạm vào liền bị sét đánh ngược lại.',
-    src: 'Tàng Kinh Các, cần Luyện Hư',
+    src: 'Tàng Kinh Các',
     shop: 1,
   },
   kiem_tam: {
@@ -137,7 +137,7 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: 'kim',
     fx: { atk: 0.08, pen: 0.075, combo: 0.08, el: 0.165 },
     d: 'Gột sạch bụi trần trong một niệm, sáu đòn liền tay liền hiện thanh cự kiếm chém ngang.',
-    src: 'Tàng Kinh Các, cần Luyện Hư',
+    src: 'Tàng Kinh Các',
     shop: 1,
   },
   nhat_nguyet: {
@@ -146,18 +146,18 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: null,
     fx: { skill: 0.09, mp: 0.16, cd: 0.05, exp: 0.085 },
     d: 'Mặt trời và vầng trăng cùng xoay quanh thân, thay phiên rọi ánh xuống đốt sạch bầy địch.',
-    src: 'Tàng Kinh Các, cần Luyện Hư',
+    src: 'Tàng Kinh Các',
     shop: 1,
   },
 
-  // ===== Linh cấp (g 16 tới 19), cần Hợp Thể =====
+  // ===== Linh cấp (g 16 tới 19) =====
   kien_moc: {
     n: 'Kiến Mộc Thông Thiên Kinh',
     g: 16,
     el: 'moc',
     fx: { max: 0.15, ls: 0.015, thien: 0.19, el: 0.16 },
     d: 'Bóng thần thụ chống trời dựng sau lưng, lá rơi chữa thương còn rễ cổ trói chặt tứ phương.',
-    src: 'Tàng Kinh Các, cần Hợp Thể',
+    src: 'Tàng Kinh Các',
     shop: 1,
   },
   van_thuy: {
@@ -166,7 +166,7 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: 'thuy',
     fx: { mp: 0.195, skill: 0.095, cd: 0.055, el: 0.175 },
     d: 'Muôn dòng nước đều đổ về hố Quy Khư, hút cạn trận địch rồi phun ngược thành cột sóng trời.',
-    src: 'Tàng Kinh Các, cần Hợp Thể',
+    src: 'Tàng Kinh Các',
     shop: 1,
   },
   hau_tho_c: {
@@ -175,7 +175,7 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: 'tho',
     fx: { df: 0.13, max: 0.135, pen: 0.08, el: 0.175 },
     d: 'Đất dày chở muôn vật từ thuở sơ khai, một đòn kết dựng vòng núi nhốt địch rồi sập xuống.',
-    src: 'Tàng Kinh Các, cần Hợp Thể',
+    src: 'Tàng Kinh Các',
     shop: 1,
   },
   tinh_ha: {
@@ -184,7 +184,7 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: null,
     fx: { crit: 0.065, skill: 0.1, exp: 0.11, spd: 0.09 },
     d: 'Mượn ánh bảy vì sao giữa ngân hà hộ mệnh, từng ngôi sao lần lượt rơi xuống diệt địch.',
-    src: 'Tàng Kinh Các, cần Hợp Thể',
+    src: 'Tàng Kinh Các',
     shop: 1,
   },
   khai_thien: {
@@ -193,7 +193,7 @@ export const CAO_ARTS: Record<string, ArtDef> = {
     el: null,
     fx: { atk: 0.105, pen: 0.09, combo: 0.095, cd: 0.06 },
     d: 'Một niệm mở đường giữa cõi hỗn mang, rạch ngang bầu trời tách đôi sáng tối.',
-    src: 'Tàng Kinh Các, cần Hợp Thể',
+    src: 'Tàng Kinh Các',
     shop: 1,
   },
 };

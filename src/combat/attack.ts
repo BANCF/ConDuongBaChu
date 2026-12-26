@@ -10,10 +10,11 @@ import { DONG, NHIP_LUOT, ghiDong } from '../core/ghi-dong';
 import { hitArea } from '../core/damage';
 import { later, shakeScreen } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
+import { napKhi } from '../core/linh-luc';
 import { angleTo, dist } from '../core/math';
 import { noteFeat } from '../core/nhiem-vu';
 import { heldWeapon, rootAt } from '../core/rules';
-import { autoAim, game, napLinh } from '../core/state';
+import { autoAim, game } from '../core/state';
 import { COMBOS } from '../data/combos';
 import { ELEMENTS } from '../data/elements';
 import { beastAttack } from './yeu-hinh';
@@ -96,7 +97,7 @@ export function heroAttack() {
           });
         }
       }
-      napLinh(6);
+      napKhi('ket');
       firePowers('ket', { a });
       if (nearestFoe(p, 90)) {
         noteFeat('don_ket');

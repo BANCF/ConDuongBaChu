@@ -968,6 +968,19 @@
   border: 3px dashed #624f32;
   cursor: default;
 }
+.s-van.ep .s-bia {
+  filter: drop-shadow(0 0 9px #ff5a3c);
+}
+.s-van em {
+  margin-top: 3px;
+  padding: 1px 8px;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 800;
+  color: #ffd9c8;
+  background: #7c2416e0;
+  border-radius: 8px;
+}
 .s-van.khoa {
   opacity: 0.72;
 }

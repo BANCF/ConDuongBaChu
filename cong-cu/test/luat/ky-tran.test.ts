@@ -130,11 +130,13 @@ describe('nội tại hai nhịp', () => {
         // tắt nhịp sau bằng cách cho độ lớn gần như bằng không
         PASSIVES[id].phu!.v = w0 * phu;
         try {
-          Object.assign(p, { hp: p.max * 0.4, mp: 0, shieldHp: 0 });
+          // nội tại đánh ra cần khí hải còn dày mới chạy (T85)
+          const mp0 = p.mpMax * 0.6;
+          Object.assign(p, { hp: p.max * 0.4, mp: mp0, shieldHp: 0 });
           s.dmg = damageDuring(() => {
             KICH[def.when](e);
             s.khien = p.shieldHp;
-            s.mp = p.mp;
+            s.mp = p.mp - mp0;
             run(0.5, () => void Object.assign(p, { invulnT: 1 }));
             const daHoi = p.hp - p.max * 0.4;
             s.tang = passiveDmg(e) - 1;

@@ -16,6 +16,7 @@ import { POWERS, POWER_FIT, POWER_SIDE, POWER_TIER } from '../data/than-thong';
 import type { ElementId } from '../types';
 import { diHe } from './di-vat-luc';
 import { emit } from './events';
+import { cuongSuc, thieuKy } from './linh-luc';
 import { kyIndex, prog } from './progress';
 import { refreshHeroStats } from './rules';
 import { build } from './state';
@@ -52,7 +53,7 @@ export function artPower(id: string, slot: ArtSlot): number {
   if (!k) {
     return 0;
   }
-  const tier = 1 + ART_TIER_STEP * (k.t - 1);
+  const tier = (1 + ART_TIER_STEP * (k.t - 1)) * cuongSuc(ARTS[id].g);
   return slot == 'chu' ? tier * (artFitsRoot(id) ? 1 + ART_ROOT_BONUS : 1) : tier * ART_SIDE_SHARE;
 }
 
@@ -76,7 +77,9 @@ export function activeArts(): [string, ArtSlot][] {
 export function powerValue(id: string, slot: ArtSlot | null): number {
   const t = prog.arts.known[id]?.t ?? 1;
   const side = slot === 0 || slot === 1;
-  return POWERS[id].v * (1 + POWER_TIER * (t - 1)) * (side ? POWER_SIDE : artFitsRoot(id) ? 1 + POWER_FIT : 1);
+  return (
+    POWERS[id].v * cuongSuc(ARTS[id].g) * (1 + POWER_TIER * (t - 1)) * (side ? POWER_SIDE : artFitsRoot(id) ? 1 + POWER_FIT : 1)
+  );
 }
 
 export interface ArtBonus {
@@ -129,6 +132,10 @@ function changed() {
 
 function levelUp(id: string) {
   const k = prog.arts.known[id];
+  // chưa đủ tu vi thì chỉ cưỡng vận được, không lên tầng (T85)
+  if (thieuKy(ARTS[id].g)) {
+    return;
+  }
   let up = false;
   while (k.t < artMaxTier(id) && k.x >= artNeed(id, k.t)) {
     k.x -= artNeed(id, k.t);
@@ -149,7 +156,7 @@ export function trainArts(n: number) {
   const a = prog.arts;
   const feed = (id: string | null, share: number) => {
     const k = id ? a.known[id] : null;
-    if (!id || !k || k.t >= artMaxTier(id)) {
+    if (!id || !k || k.t >= artMaxTier(id) || thieuKy(ARTS[id].g)) {
       return;
     }
     k.x += n * share * (artFitsRoot(id) ? 1 + ART_TRAIN.root : 1);

@@ -12,6 +12,7 @@ import { NOI_TAI_HUYEN, damHuyen } from './noi-tai-huyen';
 import { congHuong } from './ky-tran';
 import { diDung, diSuc } from './di-vat-luc';
 import { tpBao, tpChieu, tpCuoi, tpHa, tpLuot, tpToc, tpTrungDon } from './kinh-mach-luc';
+import { traNoiTai } from './linh-luc';
 import { game, napLinh } from './state';
 import { activeGear, gearDef, passiveAwake, passivePower } from './trang-bi';
 
@@ -51,6 +52,11 @@ export function activePassives(): Map<PassiveId, number> {
   return out;
 }
 
+/** Khuôn nội tại đánh ra ngoài, phải tốn linh lực; khuôn giữ mình (khiên, hồi, nạp) thì không */
+const DANH_RA = new Set(['roi', 'xich', 'vung', 'song', 'lao', 'bay', 'quay', 'no', 'hut']);
+/** Bậc của món đang cho nội tại này; dị vật thì không tốn */
+const bacCua = (id: PassiveId): number => activeGear().reduce((g, i) => (gearDef(i).p == id ? Math.max(g, i.g) : g), 0);
+
 /** Nội tại của bộ Huyền cấp tự lo phần đánh và vẽ (T46); f là phần của các nội tại còn lại. e là con quái vừa trúng hay vừa ngã. */
 function run(when: PassiveWhen, f: (id: PassiveId, v: number) => void, e?: Foe) {
   if (!game || game.mode != 'world') {
@@ -66,9 +72,16 @@ function run(when: PassiveWhen, f: (id: PassiveId, v: number) => void, e?: Foe) 
       s.ready[id] = game.t + d.cd;
     }
     if (d.khuon) {
-      if (chayKhuonCap(id, d.khuon, v, when, e) === false) {
-        // chưa có mục tiêu thì lần này không tính giây nghỉ
+      // nội tại đánh ra từ Địa cấp trở lên cũng rút linh lực; cạn khí thì nằm yên (T85)
+      const mp = game.p.mp;
+      if (DANH_RA.has(d.khuon.k) && !traNoiTai(bacCua(id), d.cd ?? 0)) {
         s.ready[id] = -1;
+        continue;
+      }
+      if (chayKhuonCap(id, d.khuon, v, when, e) === false) {
+        // chưa có mục tiêu thì lần này không tính giây nghỉ, trả lại linh lực
+        s.ready[id] = -1;
+        game.p.mp = mp;
       } else if (d.phu) {
         // nhịp thứ hai của kỳ trân: cùng tỉ lệ tương hợp, cấp với nhịp đầu
         const { phu } = d;

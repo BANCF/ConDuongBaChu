@@ -15,6 +15,7 @@ import { setLink, skillDmgMul, skillOpen } from '../../../src/core/vu-ky';
 import { ARTS } from '../../../src/data/cong-phap';
 import { SKILL_ICON } from '../../../src/data/icons';
 import { WEAR } from '../../../src/data/ngoai-hinh';
+import { SUC_CHIEU } from '../../../src/data/linh-luc';
 import { SKILLS } from '../../../src/data/skills';
 import { MON_BAC, MON_PHAI } from '../../../src/data/tong-mon';
 import { GEAR_TRAN, SKILLS_TRAN, TRAN_PHAI, TRUYEN_THUA } from '../../../src/data/tran-phai';
@@ -163,7 +164,7 @@ describe('truyền thừa', () => {
     expect(truyenThuaMul(k), 'biết mà chưa vận').toBeCloseTo(1 + TRUYEN_THUA.binh);
     equipArt(art, 'chu');
     expect(truyenThuaMul(k)).toBeCloseTo(1 + TRUYEN_THUA.binh + TRUYEN_THUA.art);
-    expect(skillDmgMul(k)).toBeCloseTo(1 + TRUYEN_THUA.binh + TRUYEN_THUA.art);
+    expect(skillDmgMul(k)).toBeCloseTo(SUC_CHIEU * (1 + TRUYEN_THUA.binh + TRUYEN_THUA.art));
     expect(truyenThua('cung_linh')).toBeNull();
     expect(truyenThuaMul('cung_linh')).toBe(1);
   });

@@ -26,6 +26,8 @@ export interface PowerDef {
   every?: number;
   /** độ mạnh tầng 1 ở ô chủ tu: phần lực công, hoặc phần sinh lực, linh lực tối đa như câu mô tả ghi */
   v: number;
+  /** thần thông nạp khí về thân: không tốn linh lực, cạn khí vẫn chạy (T85) */
+  nap?: 1;
   /** câu mô tả, {v} là độ mạnh hiện dạng phần trăm */
   d: string;
 }
@@ -44,6 +46,7 @@ export const POWERS: Record<string, PowerDef> = {
     when: 'ha',
     cd: 0,
     v: 0.08,
+    nap: 1,
     d: 'Hạ quái thì ba đốm linh khí bay về thân, hồi {v} linh lực.',
   },
   thiet_cot: {
@@ -95,7 +98,7 @@ export const POWERS: Record<string, PowerDef> = {
     when: 'chieu',
     cd: 4,
     v: 0.5,
-    d: 'Tung chiêu thì trăng nước tỏa hai lớp sóng, mỗi lớp {v} công, hồi 6 linh lực.',
+    d: 'Tung chiêu thì trăng nước tỏa hai lớp sóng, mỗi lớp {v} công, hồi 8% linh lực.',
   },
   canh_kim: {
     n: 'Canh Kim Kiếm Khí',

@@ -1,7 +1,7 @@
 // Quy chuẩn tên gọi, chữ và số liệu: docs/02-chuan-my-thuat.md, docs/04-he-chieu-thuc.md, docs/05-can-bang.md
 import { capOf } from '../../../src/core/pham-cap';
 import { LINH_LUC } from '../../../src/data/canh-gioi';
-import { SACH_REALM } from '../../../src/data/trang-bi';
+import { TU_VI_CAN } from '../../../src/data/linh-luc';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ATLAS, SOUND_IDS } from '../../../src/assets';
@@ -89,7 +89,8 @@ describe('số liệu trong khung cho phép', () => {
       const r = range[k.split('_')[1]];
       if (r) expect(s.cd >= r[0] && s.cd <= r[1], k).toBe(true);
       const cap = capOf(s.g ?? 0);
-      const day = LINH_LUC.goc + LINH_LUC.dai * (SACH_REALM[cap] - 1);
+      const [bac, ky] = TU_VI_CAN[s.g ?? 0];
+      const day = LINH_LUC.goc + LINH_LUC.dai * (bac - 1) + LINH_LUC.ky * (ky - 1);
       expect(s.mp, k).toBeLessThanOrEqual(cap ? day * 0.55 : 50);
     }
   });

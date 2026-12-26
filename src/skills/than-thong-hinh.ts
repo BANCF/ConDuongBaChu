@@ -238,7 +238,7 @@ export const POWER_RUN: Record<string, (v: number, q: PowerCtx) => boolean | voi
   thuy_nguyet(v) {
     const p = game.p;
     const c = color('thuy');
-    napLinh(6);
+    napLinh(game.p.mpMax * 0.08);
     addFx({
       l: 0.9,
       draw() {

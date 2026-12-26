@@ -717,5 +717,5 @@ export const TRAI_DAO_MUL = 0.8;
 export const TRAI_DAO_TIER = 3;
 /** Vũ kỹ từ sách theo phẩm Sơ, Trung, Thượng, Cực: cần tầng thuần thục nào mới dùng được (T33) */
 export const SACH_TIER = [1, 2, 3, 4, 4, 5, 5, 6, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6];
-/** Sách mỗi cấp phải tới đại cảnh giới nào mới chép được: sớm hơn dải của cấp đó một bậc (T36, T56) */
-export const SACH_REALM = [1, 2, 4, 6, 7] as const;
+/** Sách mỗi cấp phải tới đại cảnh giới nào mới chép được: khớp bậc thấp nhất của cấp trong TU_VI_CAN (T36, T56, T85) */
+export const SACH_REALM = [1, 2, 3, 4, 6] as const;

@@ -3,6 +3,7 @@ import type { Target } from '../types';
 import { sealCount } from '../combat/seals';
 import { castCircle, playVfx, screenFlash } from '../combat/vfx';
 import { DONG, ghiDong } from '../core/ghi-dong';
+import { addShield } from '../core/damage';
 import { floatText, setSkillCtx, shakeScreen } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
 import { angleTo } from '../core/math';
@@ -10,8 +11,10 @@ import { castSlots, heldWeapon, rootAt, skillElement } from '../core/rules';
 import { autoAim, build, game } from '../core/state';
 import { BODY_Y } from '../core/constants';
 import { ELEMENTS } from '../data/elements';
+import { HO_THE, NHIP_CHIEU } from '../data/linh-luc';
 import { SKILLS } from '../data/skills';
 import { MASTERY_TIERS, SKILL_XP_RANGE } from '../data/cong-phap';
+import { phanChieu, tonChieu, xetPhanPhe } from '../core/linh-luc';
 import { prog } from '../core/progress';
 import { onCastPassive, onUltPassive } from '../core/noi-tai';
 import { gainSkillXp, needsBook, skillCdMul, skillMpMul, skillNeedTier, skillOpen } from '../core/vu-ky';
@@ -145,15 +148,25 @@ export function castSlot(i: number) {
   if (w != 'tay' && k.endsWith('_h') && sealCount(w) < 3) {
     return say('cần 3 ' + SEAL_INFO[w].n.toLowerCase());
   }
-  const mp = D.mp * skillMpMul(k);
+  const mp = tonChieu(k) * skillMpMul(k);
   if (p.mp < mp) {
-    return say('thiếu linh lực');
+    return say(mp > p.mpMax ? `khí hải quá nông: cần ${Math.ceil(mp)} linh lực` : 'thiếu linh lực');
+  }
+  // chiêu trước chưa thu thế xong: bấm sớm một chút thì nhớ lại, tới lượt tự ra (T85)
+  if (p.nghiT > 0) {
+    p.cho = p.nghiT <= NHIP_CHIEU.nho ? i : null;
+    return;
   }
   const T = pickTarget(SKILL_XP_RANGE);
   if (autoAim && !T.none) {
     p.aim = angleTo(p, T);
   }
   p.mp -= mp;
+  p.nghiT = game.mode == 'world' ? NHIP_CHIEU.nghi : 0;
+  if (game.mode == 'world') {
+    addShield(p.max * phanChieu(k) * HO_THE.phan, HO_THE.giay);
+  }
+  p.cho = null;
   p.cd[k] = D.cd * (1 - p.cooldownCut) * skillCdMul(k) * (game.mode == 'train' ? 0.5 : 1);
   if (game.mode == 'world' && !T.none) {
     gainSkillXp(k);
@@ -193,4 +206,5 @@ export function castSlot(i: number) {
   if (k != 'leap') {
     firePowers('chieu', { a: p.aim });
   }
+  xetPhanPhe();
 }

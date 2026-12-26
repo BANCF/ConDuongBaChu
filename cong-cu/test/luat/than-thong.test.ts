@@ -6,14 +6,14 @@ import { pickPoolArt } from '../../../src/core/bi-kip';
 import { artShelf, bookShelf, buy } from '../../../src/core/cua-hang';
 import { giaSach } from '../../../src/core/gia';
 import { capOf } from '../../../src/core/pham-cap';
-import { LINH_LUC } from '../../../src/data/canh-gioi';
+import { SUC_CHIEU, TU_VI_CAN } from '../../../src/data/linh-luc';
 import { SACH_REALM } from '../../../src/data/trang-bi';
 import { hurtHero } from '../../../src/core/damage';
 import { dodgeRoll } from '../../../src/core/hero-actions';
 import { guideText } from '../../../src/core/chi-dan';
 import { keys } from '../../../src/core/input';
-import { defaultProgress, prog, setProgress } from '../../../src/core/progress';
-import { isCommon, linkPaths, linkSkill, skillSlots, skillsOf } from '../../../src/core/rules';
+import { defaultProgress, linhLucMax, prog, setProgress } from '../../../src/core/progress';
+import { isCommon, linkPaths, linkSkill, refreshHeroStats, skillSlots, skillsOf } from '../../../src/core/rules';
 import { spawnFoe } from '../../../src/core/foes';
 import { game } from '../../../src/core/state';
 import { needsBook, setLink, skillDmgMul, skillOpen } from '../../../src/core/vu-ky';
@@ -46,6 +46,12 @@ function field(ids: string[] = [], wp: WeaponId[] = ['kiem', 'dao'], n = 5) {
   dummies(RING);
   prog.realm = 1;
   prog.stage = 4;
+  // vận đúng tu vi (T85): quyển cao cấp thì người vận cũng đủ cảnh giới, khí hải đầy
+  const cao = Math.max(0, ...ids.map((id) => ARTS[id].g));
+  if (cao > 3) {
+    [prog.realm, prog.stage] = TU_VI_CAN[cao];
+    refreshHeroStats(true);
+  }
   for (const id of ids) prog.arts.known[id] = { t: 1, x: 0 };
   ids.forEach((id, i) => equipArt(id, i ? ((i - 1) as 0 | 1) : 'chu'));
 }
@@ -98,7 +104,7 @@ const DO: Record<PowerWhen, () => void> = {
     tick(1);
   },
   chieu: () => {
-    game.p.mp = 100;
+    game.p.mp = game.p.mpMax;
     castSlot(0);
     tick(3);
   },
@@ -284,8 +290,8 @@ describe('vũ kỹ học từ sách', () => {
     expect(linkPaths('kiem')).toEqual(['vu', 'chung_an', 'hon']);
     expect(skillsOf('kiem').slice(1, 4)).toEqual(['kiem_vu', 'chung_an', 'kiem_hon']);
     expect(skillSlots()[1]).toBe('kiem_vu');
-    expect(needsBook('kiem_vu') && skillDmgMul('kiem_vu')).toBe(1);
-    game.p.mp = 100;
+    expect(needsBook('kiem_vu') && skillDmgMul('kiem_vu')).toBe(SUC_CHIEU);
+    game.p.mp = game.p.mpMax;
     dummies(RING);
     const d = damageDuring(() => {
       castSlot(1);
@@ -334,9 +340,10 @@ describe('sách Huyền cấp (T36)', () => {
     prog.coin = 1e6;
     const art = (id: string) => artShelf().find((i) => i.id == id)!;
     expect(art('cuu_han').xa).toBeUndefined();
-    expect(art('cuu_han').cao).toBe(2);
+    expect(art('cuu_han').cao).toBe(1);
     expect(buy(art('cuu_han'))).toBe(false);
     prog.realm = 2;
+    prog.stage = 1;
     expect(art('viem_long').xa).toBe('viem');
     expect(buy(art('viem_long'))).toBe(false);
     expect(buy(art('cuu_han'))).toBe(true);
@@ -362,9 +369,12 @@ describe('sách Huyền cấp (T36)', () => {
       expect(Math.min(...cap(c).map((k) => SKILLS[k].mp)), `cấp ${c}`).toBeGreaterThan(duoi);
       expect(giaSach(c * 4)).toBeGreaterThan(giaSach(c * 4 - 3));
       expect(SACH_REALM[c]).toBeGreaterThan(SACH_REALM[c - 1]);
-      // người vừa đủ cảnh giới chép sách thì linh lực đầy đủ cho ít nhất hai chiêu mạnh nhất của cấp đó
-      const day = LINH_LUC.goc + LINH_LUC.dai * (SACH_REALM[c] - 1);
-      expect(day / Math.max(...cap(c).map((k) => SKILLS[k].mp)), `cấp ${c}`).toBeGreaterThanOrEqual(1.8);
+      // người vừa đủ tu vi (TU_VI_CAN, T85) thì khí hải đầy chỉ đủ hai tới bốn chiêu cấp đó, như truyện
+      for (const k of cap(c)) {
+        const lan = linhLucMax(...TU_VI_CAN[SKILLS[k].g!]) / SKILLS[k].mp;
+        expect(lan, k).toBeGreaterThanOrEqual(1.8);
+        expect(lan, k).toBeLessThan(4.8);
+      }
     }
   });
 

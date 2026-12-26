@@ -2,12 +2,14 @@
 // Thay chiêu (T31, docs/37): ô nối nhận mọi chiêu nối đã học, chiêu trái đại đạo cần sách và yếu hơn.
 import { MASTERY_TIERS, SKILL_RANKS } from '../data/cong-phap';
 import { ORIGINS } from '../data/builds';
+import { SUC_CHIEU } from '../data/linh-luc';
 import { SKILLS } from '../data/skills';
 import { SACH_TIER, TRAI_DAO_MUL, TRAI_DAO_TIER, VU_KY_PHAM } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
 import type { PathId, WeaponId } from '../types';
 import { playSound } from './audio';
 import { emit } from './events';
+import { sucChieu } from './linh-luc';
 import { prog } from './progress';
 import { defaultSkills, heldWeapon, isCommon, linkPaths, linkSkill } from './rules';
 import { build, game } from './state';
@@ -191,9 +193,11 @@ export function gainSkillXp(k: string) {
 
 /** Sát thương thêm của chiêu theo cảnh giới vũ kỹ, chỉ tính trong thế giới */
 export const skillDmgMul = (k: string | null) =>
-  k && game?.mode == 'world' ? (1 + SKILL_RANKS[skillRank(k)].dmg) * (offPath(k) ? TRAI_DAO_MUL : 1) * truyenThuaMul(k) : 1;
+  k && game?.mode == 'world'
+    ? SUC_CHIEU * (1 + SKILL_RANKS[skillRank(k)].dmg) * (offPath(k) ? TRAI_DAO_MUL : 1) * truyenThuaMul(k)
+    : 1;
 /** Hệ số sát thương riêng của vũ kỹ cấp cao (T56), tính ở mọi nơi kể cả sân tập */
-export const skillLuc = (k: string | null): number => (k && SKILLS[k]?.luc) || 1;
+export const skillLuc = (k: string | null): number => ((k && SKILLS[k]?.luc) || 1) * sucChieu(k);
 export const skillCdMul = (k: string) => (game?.mode == 'world' ? SKILL_RANKS[skillRank(k)].cd : 1);
 export const skillMpMul = (k: string) => (game?.mode == 'world' ? SKILL_RANKS[skillRank(k)].mp : 1);
 

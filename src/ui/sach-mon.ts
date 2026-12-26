@@ -29,7 +29,8 @@ import { monName } from '../core/tong-mon';
 import { doiKy } from '../core/ky-tran';
 import { binhTran, truyenThua, vuTran } from '../core/truyen-thua';
 import { capFit, capForRealm, capOf, gradeColor, gradeName, phamOf } from '../core/pham-cap';
-import { prog, type GearItem } from '../core/progress';
+import { cuongSuc, thieuKy, tonChieu, tonCuong, tonThan, tuViCan } from '../core/linh-luc';
+import { linhLucMax, prog, type GearItem } from '../core/progress';
 import { beastKit, beastNeed, beastOpen, isBeastSkill, isBeastUlt } from '../core/yeu-than';
 import { ORIGINS } from '../data/builds';
 import { build, game } from '../core/state';
@@ -48,7 +49,7 @@ import {
   renTier,
   statName,
 } from '../core/trang-bi';
-import { needsBook, offPath, skillGrade, skillNeedTier, skillOpen, skillRankInfo } from '../core/vu-ky';
+import { needsBook, offPath, skillGrade, skillNeedTier, skillOpen, skillMpMul, skillRankInfo } from '../core/vu-ky';
 import { isCommon, skillElement } from '../core/rules';
 import { POWERS, POWER_SIDE, POWER_WHEN } from '../data/than-thong';
 import { CONG_HUONG, KY_DOI, type KyDoi } from '../data/ky-tran';
@@ -347,6 +348,12 @@ const beastSection = () =>
     )
     .join('')}</section>`;
 
+/** "42 (28% khí hải)" */
+export const linhLucChieu = (k: string): string => {
+  const v = tonChieu(k) * skillMpMul(k);
+  return `${Math.ceil(v)} (${Math.round((v / linhLucMax(prog.realm, prog.stage)) * 100)}% khí hải)`;
+};
+
 export function skillTip(k: string, w: WeaponId): string {
   const D = SKILLS[k];
   const g = skillGrade(k);
@@ -367,7 +374,7 @@ export function skillTip(k: string, w: WeaponId): string {
     ) +
       `<section>${esc(D.d)}</section>` +
       (k == 'yeu' ? beastSection() : '') +
-      `<section>${line('Hồi chiêu', `${num1(D.cd * (1 - cut) * S.cd)} giây`)}${line('Linh lực', num1(D.mp * S.mp))}${
+      `<section>${line('Hồi chiêu', `${num1(D.cd * (1 - cut) * S.cd)} giây`)}${line('Linh lực', linhLucChieu(k))}${D.g === undefined ? '' : line('Tu vi cần', tuViCan(D.g), thieuKy(D.g) ? 'dn' : '')}${
         el ? line('Hệ', `<span style="color:${ELEMENTS[el].c}">${ELEMENTS[el].n}</span>`) : ''
       }${S.dmg ? line('Sát thương thêm', `+${Math.round(S.dmg * 100)}%`) : ''}${
         offPath(k) ? line('Trái đại đạo', `còn ${Math.round(TRAI_DAO_MUL * 100)}% sát thương`, 'dn') : ''
@@ -390,7 +397,12 @@ export const powerText = (id: string) => POWERS[id].d.replaceAll('{v}', pct1(pow
 /** Lúc chạy và giờ hồi của thần thông */
 export const powerWhen = (id: string) => {
   const d = POWERS[id];
-  return POWER_WHEN[d.when] + (d.every ? ` lần thứ ${d.every}` : '') + (d.cd ? ` · hồi ${num1(d.cd)} giây` : '');
+  return (
+    POWER_WHEN[d.when] +
+    (d.every ? ` lần thứ ${d.every}` : '') +
+    (d.cd ? ` · hồi ${num1(d.cd)} giây` : '') +
+    (d.nap ? '' : ` · tốn ${Math.ceil(tonThan(ARTS[id].g, d.cd))} linh lực`)
+  );
 };
 
 /** Khối thần thông trong bảng thuộc tính và trang sách */
@@ -400,6 +412,16 @@ export function powerHtml(id: string): string {
   return `<section class="nt than" style="--h:${el ? ELEMENTS[el].c : '#ffe6a0'}"><b>Thần thông: ${esc(POWERS[id].n)}</b><br>${esc(powerText(id))}<br><span class="mo">${esc(
     powerWhen(id),
   )}${slot === 0 || slot === 1 ? ` · phụ tu còn ${Math.round(POWER_SIDE * 100)}% lực` : ''}</span></section>`;
+}
+
+/** Tu vi cần của công pháp; chưa đủ thì nói rõ cái giá của việc cưỡng vận (T85) */
+export function tuViSection(g: number): string {
+  const d = thieuKy(g);
+  return `<section class="${d ? 'dn' : ''}">${line('Tu vi cần', tuViCan(g))}${
+    d
+      ? `Còn thiếu ${d} kỳ. Cưỡng vận thì chỉ ra ${Math.round(cuongSuc(g) * 100)}% sức, mọi chiêu tốn thêm ${Math.round(tonCuong(g) * 100)}% linh lực, không lên tầng, cạn khí thì phản phệ.`
+      : ''
+  }</section>`;
 }
 
 export function artTip(id: string, note = ''): string {
@@ -429,6 +451,7 @@ export function artTip(id: string, note = ''): string {
           return line(s.slice(0, j), s.slice(j + 1));
         })
         .join('')}<span class="mo">${k && slot !== null ? 'Đang vận' : 'Tính khi làm chủ tu'}</span></section>` +
+      tuViSection(d.g) +
       powerHtml(id) +
       (d.mon ? tranSection(d.mon, TRUYEN_THUA.art, 'Đang vận') : '') +
       (el

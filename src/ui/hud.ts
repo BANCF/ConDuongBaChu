@@ -11,6 +11,7 @@ import { $ } from '../core/env';
 import { foeDisplayName } from '../core/foes';
 import { dodgeRoll, drinkPotion, swapWeapon } from '../core/hero-actions';
 import { heldPads, setHeldPads } from '../core/input';
+import { tonChieu } from '../core/linh-luc';
 import { clamp } from '../core/math';
 import { inSafeZone } from '../core/packs';
 import { castSlots, heldWeapon, rootAt, skillElement, spareWeapon } from '../core/rules';
@@ -253,7 +254,7 @@ export function drawHud() {
         }
       }
       q.el.dataset.k = k;
-      no = !open || p.mp < SKILLS[k].mp * skillMpMul(k) || (k.endsWith('_h') && sealCount(heldWeapon() as WeaponId) < 3);
+      no = !open || p.mp < tonChieu(k) * skillMpMul(k) || (k.endsWith('_h') && sealCount(heldWeapon() as WeaponId) < 3);
     } else if (q.id == 'dash') {
       t = p.dodgeT;
       m = dodgeCd();

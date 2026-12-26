@@ -229,6 +229,9 @@ export interface Hero extends Point {
   /** liên hoàn: số lần nối chiêu khác nhau, tối đa 3 */
   link: number;
   linkT: number;
+  /** còn mấy giây mới ra chiêu kế được, và ô chiêu bấm sớm đang chờ tới lượt (T85) */
+  nghiT: number;
+  cho: number | null;
   lastSkill: string;
   /** hồi chiêu còn lại theo mã chiêu */
   cd: Record<string, number>;

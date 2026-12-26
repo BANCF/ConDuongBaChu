@@ -8,8 +8,9 @@ import { secretFoes, spawnGroup, type FireVent, type SecretRun } from './bi-canh
 import { BODY_Y } from './constants';
 import { healHero, smiteHero } from './damage';
 import { addSparks, floatText, shakeScreen } from './effects';
+import { napKhi } from './linh-luc';
 import { TAU, dist, rand } from './math';
-import { game, napLinh } from './state';
+import { game } from './state';
 import { isPointInDangerZone, registerDanger, removeDanger } from './vung-do';
 import { mapObstacles, world } from './world';
 
@@ -227,7 +228,7 @@ function stepTide(r: SecretRun, l: Rule<'trieu'>, dt: number) {
     if (dist(p, b) < BUBBLE_R && b.t > 0.5) {
       b.t = 99;
       healHero(p.max * l.hoi);
-      napLinh(8);
+      napKhi('ha', 1.6);
       ringFx(b.x, b.y - 10, 24, '#c8f4ff', 0.4);
       addSparks(b.x, b.y - 12, '#e4fbff', 12, 80, { up: 30 });
       playSound('level_up', 1.6, 0.25);

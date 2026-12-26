@@ -9,6 +9,7 @@ import { keys } from '../../../src/core/input';
 import { enterZone } from '../../../src/core/packs';
 import { capOf } from '../../../src/core/pham-cap';
 import { defaultProgress, prog, setProgress } from '../../../src/core/progress';
+import { refreshHeroStats } from '../../../src/core/rules';
 import { game } from '../../../src/core/state';
 import { ARTS, ART_GRADES, type ArtStat } from '../../../src/data/cong-phap';
 import { CAO_ARTS } from '../../../src/data/cong-phap-cao';
@@ -61,6 +62,7 @@ function field(ids: string[] = []) {
   dummies(RING);
   prog.realm = 8;
   prog.stage = 1;
+  refreshHeroStats(true);
   for (const id of ids) {
     prog.arts.known[id] = { t: 1, x: 0 };
   }
@@ -123,7 +125,7 @@ const DO: Record<PowerWhen, () => void> = {
     tick(1.3);
   },
   chieu: () => {
-    game.p.mp = 200;
+    game.p.mp = game.p.mpMax;
     castSlot(0);
     tick(2.4);
   },
@@ -153,15 +155,15 @@ describe('dữ liệu 20 công pháp Địa, Thiên, Linh cấp', () => {
       ).toHaveLength(2);
     }
     for (const id of dia) {
-      expect(CAO_ARTS[id].src, id).toMatch(/^Tàng Kinh Các .+, cần Nguyên Anh$/);
+      expect(CAO_ARTS[id].src, id).toMatch(/^Tàng Kinh Các [^,]+$/);
     }
     for (const id of thien) {
       expect(CAO_ARTS[id].vung, id).toBeUndefined();
-      expect(CAO_ARTS[id].src, id).toBe('Tàng Kinh Các, cần Luyện Hư');
+      expect(CAO_ARTS[id].src, id).toBe('Tàng Kinh Các');
     }
     for (const id of linh) {
       expect(CAO_ARTS[id].vung, id).toBeUndefined();
-      expect(CAO_ARTS[id].src, id).toBe('Tàng Kinh Các, cần Hợp Thể');
+      expect(CAO_ARTS[id].src, id).toBe('Tàng Kinh Các');
     }
 
     for (const id of IDS) {
@@ -313,21 +315,21 @@ describe('20 thần thông Địa, Thiên, Linh cấp chạy đúng luật và c
   it('Tàng Kinh Các bán đúng cảnh giới và đúng đại lục cho 20 quyển mới', () => {
     field();
     prog.coin = 1e12;
-    prog.realm = 3; // Kim Đan chưa mua được Địa cấp
-    expect(artShelf().find((i) => i.id == 'ngoc_lo')?.cao).toBe(4);
+    [prog.realm, prog.stage] = [3, 2]; // Địa cấp Hạ phẩm cần Kim Đan Hậu kỳ (T85), còn thiếu một kỳ
+    expect(artShelf().find((i) => i.id == 'ngoc_lo')?.cao).toBe(1);
     expect(buy(artShelf().find((i) => i.id == 'ngoc_lo')!)).toBe(false);
 
-    prog.realm = 4; // Nguyên Anh mua được Địa cấp của đại lục đang đứng (Băng Thiên)
+    prog.stage = 3; // đủ tu vi thì mua được Địa cấp của đại lục đang đứng (Băng Thiên)
     expect(buy(artShelf().find((i) => i.id == 'ngoc_lo')!)).toBe(true);
     expect(artShelf().find((i) => i.id == 'xich_sa')?.xa).toBe('viem');
     expect(buy(artShelf().find((i) => i.id == 'xich_sa')!)).toBe(false);
     expect(buy(artShelf().find((i) => i.id == 'huyet_lien')!)).toBe(false);
 
-    prog.realm = 6; // Luyện Hư mua được Thiên cấp, chưa mua được Linh cấp
+    [prog.realm, prog.stage] = [6, 1]; // Luyện Hư mua được Thiên cấp, chưa mua được Linh cấp
     expect(buy(artShelf().find((i) => i.id == 'huyet_lien')!)).toBe(true);
     expect(buy(artShelf().find((i) => i.id == 'khai_thien')!)).toBe(false);
 
-    prog.realm = 7; // Hợp Thể mua được Linh cấp
+    prog.realm = 8; // Độ Kiếp mua được Linh cấp Cực phẩm
     expect(buy(artShelf().find((i) => i.id == 'khai_thien')!)).toBe(true);
   });
 });
