@@ -382,6 +382,8 @@ export const TAN_DIA_POWER: Record<string, (v: number, q: PowerCtx) => boolean |
   xich_linh_quyet(v, q) {
     const p = game.p;
     if (p.moving || !foesIn(p.x, p.y, 160).length) return false;
+    // Ghi nhận những quái đang cháy ngay lúc ra chiêu, tránh phần bay đầu đốt rồi tự kích thưởng
+    const dangChay = new Set<Foe>(game.foes.filter((e) => !e.dead && e.burn > 0));
     const T = aim(q.a, 82);
     const { x: x0, y: y0 } = p;
     const a = angleTo(p, T);
@@ -414,7 +416,7 @@ export const TAN_DIA_POWER: Record<string, (v: number, q: PowerCtx) => boolean |
       },
       (X, Y) => {
         for (const e of foesIn(X, Y, 62)) {
-          hurt(e, v * 0.65 * (e.burn > 0 ? 1.45 : 1), 'hoa', { stun: 0.22 });
+          hurt(e, v * 0.65 * (dangChay.has(e) ? 1.45 : 1), 'hoa', { stun: 0.22 });
           e.burn = Math.max(e.burn, 3.5);
         }
         shakeScreen(8);

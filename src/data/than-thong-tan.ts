@@ -73,7 +73,7 @@ export const TAN_POWERS: Record<string, PowerDef> = {
     n: 'Phong Diên Đoạn Tuyến',
     when: 'luot',
     cd: 7,
-    v: 5.2,
+    v: 4.68,
     d: 'Lướt sát quái căng sáu sợi chỉ gió giật cắt {v} công; vừa né xuyên đòn địch thì chỉ nổ thêm một nhịp mạnh 45%.',
   },
   tu_cuc_bang_dien: {
@@ -87,7 +87,7 @@ export const TAN_POWERS: Record<string, PowerDef> = {
     n: 'Tứ Phương Kim Tỏa',
     when: 'ket',
     cd: 6.5,
-    v: 3.8,
+    v: 2.28,
     d: 'Áp sát trong tầm 62 ra đòn kết gọi bốn đao vàng cắt chéo {v} công và phá giáp; mục tiêu mang ấn thì bạo kích.',
   },
 
@@ -125,7 +125,7 @@ export const TAN_POWERS: Record<string, PowerDef> = {
     n: 'Bạch Hổ Trảm Cương',
     when: 'bao',
     cd: 8,
-    v: 5.4,
+    v: 4.32,
     d: 'Bạo kích trong tầm 78 gọi bóng Bạch Hổ vồ ngang chém {v} công và phá giáp; đánh sau lưng hay quái có ấn tăng 45%.',
   },
   han_quy_ngung_dien: {
@@ -139,7 +139,7 @@ export const TAN_POWERS: Record<string, PowerDef> = {
     n: 'Tử Lôi Liệt Giới',
     when: 'chieu',
     cd: 9,
-    v: 4.2,
+    v: 5.4,
     d: 'Tung chiêu khi có hai quái thẳng hàng rạch tia sét chữ Z nổ ba điểm {v} công; có hai khí ấn hay nối chiêu tăng 40%.',
   },
 
@@ -148,7 +148,7 @@ export const TAN_POWERS: Record<string, PowerDef> = {
     n: 'Hạo Kim Lưỡng Chưởng',
     when: 'ket',
     cd: 10,
-    v: 7.2,
+    v: 6.12,
     d: 'Đòn kết khi dồn hai quái trước mặt gọi Kim Thân giáng đôi chưởng {v} công; còn khiên hay dưới 65% máu tăng 45%.',
   },
   chu_diem_liet_kinh: {
@@ -156,7 +156,7 @@ export const TAN_POWERS: Record<string, PowerDef> = {
     when: 'danh',
     cd: 10,
     every: 8,
-    v: 5.2,
+    v: 6.8,
     d: 'Đứng yên đánh đủ tám đòn thường gọi hỏa Kỳ Lân phi vòng cung nổ {v} công; quái cháy hay mang ấn chịu thêm 45%.',
   },
   van_loi_uyen_dien: {

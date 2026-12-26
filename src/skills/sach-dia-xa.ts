@@ -27,6 +27,7 @@ import {
   vongTron,
   vung,
 } from './dai-chieu';
+import { SACH_TAN } from './sach-tan';
 
 export const SACH_DIA_XA: Record<string, SkillCast> = {
   // ===== CUNG =====
@@ -406,4 +407,5 @@ export const SACH_DIA_XA: Record<string, SkillCast> = {
       ),
     );
   },
+  ...SACH_TAN,
 };
