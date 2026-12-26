@@ -101,6 +101,7 @@ export const setTouch = () => {
   $('#stick').hidden = false;
   setAutoAim(true);
   placePads();
+  window.addEventListener('resize', placePads);
 };
 
 /**

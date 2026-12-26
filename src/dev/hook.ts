@@ -60,6 +60,7 @@ import {
   zoom,
 } from '../render/view';
 import { syncHero } from '../render/than-nhan-vat';
+import { opts } from '../core/tuy-chon';
 import { castNow, castSlot } from '../skills';
 import { closeBigMap, getBigMapState, isBigMapOpen, openBigMap } from '../ui/ban-do';
 import { getZoneMapStats } from '../ui/ban-do-nen';
@@ -150,6 +151,7 @@ export function expose() {
     syncHero,
     stepGame,
     castNow,
+    opts,
     castSlot,
     playVfx,
     setFxLite,

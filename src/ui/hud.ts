@@ -26,7 +26,7 @@ import { SKILLS } from '../data/skills';
 import { HEAVY_TEXT, SEAL_INFO, WEAPONS } from '../data/weapons';
 import type { BeastId, ElementId, WeaponId } from '../types';
 import { heroBeast } from '../core/ngoai-hinh';
-import { inChuPhim, keyLabel } from '../core/tuy-chon';
+import { inChuPhim, keyLabel, opts } from '../core/tuy-chon';
 import { bareIcon, oChieu, oSkill } from './icons';
 import { skillTip } from './sach-mon';
 import { catNhan } from './nhan-nut';
@@ -122,6 +122,20 @@ export function placePads() {
     [98, 186],
     [160, 186],
   ];
+  // màn thấp (điện thoại ngang còn thanh địa chỉ): bản đồ nhỏ chiếm 160 điểm từ mép trên, ô nào với tới thì dời sang cột trái
+  const ngang = window.innerWidth > window.innerHeight;
+  // cầm ngang thì hàng ô trên cùng (cao 244 điểm) không được chạm hàng nút menu
+  const nut = ngang ? Math.min(opts.nut, (window.innerHeight - 74) / 244) : opts.nut;
+  document.body.style.setProperty('--nut', String(nut));
+  if (ngang) {
+    const cao = (window.innerHeight - 172) / nut;
+    if (ar[3][1] + 58 > cao) {
+      ar[3] = [222, 62];
+    }
+    if (ar[2][1] + 58 > cao) {
+      ar[2] = [222, 0];
+    }
+  }
   padButtons.forEach((b) => {
     const q = at[b.id] || ar[+b.id[1]];
     b.el.style.right = q[0] + 'px';
