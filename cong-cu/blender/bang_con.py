@@ -436,7 +436,7 @@ def main():
         vt = chup(ob, l_vt, tep, 1, False)
         ph = chup(ob, l_ph, tep, 4, False)
         ghe = song(than(0.10, 0.0, 0.10), t)
-        chot = song(np.array([-3.9, 0, 1.5]), t)
+        chot = song(np.array([-3.4, 0, 0.95]), t)
         np.savez(os.path.join(ra, f"k{i:02d}.npz"), mau=mau.astype("f2"), ma=ma[..., :2].astype("f2"), vt=vt[..., :3].astype("f4"), ph=ph[..., :3].astype("f2"), ghe=may.diem(ghe), chot=may.diem(chot), sau_ghe=may.sau(ghe), ra=may.ra, tam=may.tam)
         print("KHUNG", i, so, "đỉnh", flush=True)
 

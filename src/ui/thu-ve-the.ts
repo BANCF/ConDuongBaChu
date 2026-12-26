@@ -2,11 +2,13 @@
 import { taiHinh } from '../assets';
 import { reducedMotion } from '../core/env';
 import { heroOutfit } from '../core/ngoai-hinh';
+import { HAO_THU } from '../data/hao-thu';
 import { THU, type ThuId } from '../data/thu-cuoi';
 import { BAY_DUOI, BAY_NHIP } from '../data/thu-bay';
 import { THU_GHE, THU_TAM } from '../data/thu-tam';
 import { NGUOI, NGUOI_CAO } from '../data/nguoi-net';
 import { thanNet } from '../render/nguoi-net';
+import { boi } from '../render/hao-thu';
 import { DAI_GIAY, laBay, mauCucQuang, uon } from '../render/thu-bay';
 import { moTam, nhipThu, thuHuong } from '../render/tam-thu';
 import { canhDem } from './canh-dem';
@@ -103,6 +105,13 @@ function veCon(
     g.globalAlpha = 1;
   }
   const manh = (hang: number) => g.drawImage(img, i * w, hang * h, w, h, -ax, -ay, w, h);
+  if (nguoi) {
+    // quầng sáng ôm sát hình, thở nhẹ
+    g.shadowColor = HAO_THU[id].c;
+    g.shadowBlur = (22 + 8 * Math.sin(T * 2.4)) * HAO_THU[id].m;
+    manh(q);
+    g.shadowBlur = 0;
+  }
   manh(q);
   const ghe = THU_GHE[id];
   const than = nguoi && ghe ? thanNet(heroOutfit()) : null;
@@ -120,6 +129,40 @@ function veCon(
       NGUOI.h * NGUOI_K,
     );
     manh(q + n);
+  }
+  g.restore();
+}
+
+/** Sao lấp lánh quanh con thú trên sân khấu, cùng màu với ngoài cảnh */
+function saoSan(g: CanvasRenderingContext2D, id: ThuId, t: number, cx: number, dat: number, k: number): void {
+  if (reducedMotion) {
+    return;
+  }
+  const [w, h, ax, ay] = THU_TAM[id];
+  const { h: c, m } = HAO_THU[id];
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  for (let j = 0; j < 12; j++) {
+    const tt = t * 0.62 + j * 0.618;
+    const v = Math.floor(tt);
+    const s = Math.sin((tt - v) * Math.PI);
+    const x = cx + (boi(v, j + 1) * 1.1 - 0.05) * w * k - ax * k;
+    const y = dat - ay * k + boi(v + 7, j + 3) * h * k;
+    const r = (9 + 9 * boi(v, j + 5)) * s * m;
+    g.globalAlpha = 0.95 * s;
+    for (const [mau, day] of [
+      [c, 0.16],
+      ['#ffffff', 0.08],
+    ] as const) {
+      g.fillStyle = mau;
+      g.beginPath();
+      for (let q = 0; q < 8; q++) {
+        const a = (q * Math.PI) / 4;
+        const R = q % 2 ? r * day : r;
+        g.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R);
+      }
+      g.fill();
+    }
   }
   g.restore();
 }
@@ -160,7 +203,9 @@ function nhip(now: number): void {
     g.clearRect(0, 0, cv.width, cv.height);
     g.drawImage(nen, 0, 0);
     const ky = THU[san.id].loai === 'ky';
-    veCon(g, san.id, san.huong, san.chay, t, cv.width / 2, cv.height * 0.84, laBay(san.id) ? 1.42 : ky ? 1.72 : 2.7, ky);
+    const k = laBay(san.id) ? 1.3 : ky ? 1.72 : 2.7;
+    veCon(g, san.id, san.huong, san.chay, t, cv.width / 2, cv.height * 0.84, k, ky);
+    saoSan(g, san.id, t, cv.width / 2, cv.height * 0.84, k);
   }
   for (const c of the) {
     const id = c.dataset.thu as ThuId;

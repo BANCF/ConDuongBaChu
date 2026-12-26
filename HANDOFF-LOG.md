@@ -17,6 +17,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-27, T88 và T90 (vẽ lại Băng Côn bằng Blender, hào quang thú và cánh), Claude, Chờ duyệt
+
+- Đã làm: Bắc Minh Băng Côn dựng lại bằng Blender (thầy đã xem ảnh, duyệt), bỏ bản vẽ công thức; hào quang lấp lánh cho mọi thú và cánh; bộ dựng binh khí `cong-cu/blender/binh_khi.py`, `mon.py` (hình mẫu, chưa vào game).
+- Đã kiểm: luật và quy chuẩn xanh, bài hình thú và ngoại trang xanh, đã xem ảnh. Chưa chạy bộ cân bằng (không đổi số).
+- Còn dở: 80 hình binh khí T87 dựng bằng Blender; biểu tượng nhỏ `m/thu_bang_con` còn là bản cũ, thay cùng lúc với binh khí.
+
 ## 2026-12-26, T88 (Bắc Minh Băng Côn, tọa kỵ bay), Claude, Chờ duyệt
 - Đã làm: cá côn băng vây lông vũ, nhìn ngang (hai hướng trước, sau thầy chê xấu, đã bỏ), 12 nhịp nối vòng, tự vẽ bằng `cong-cu/hinh/ve_con.py`; dải cực quang, bóng mờ vây, sao, cảnh lên xuống lưng; độc quyền nạp (cửa nạp chưa mở), nhân vật thử có sẵn.
 - Kiểm: luật và quy chuẩn xanh, `thu-cuoi.spec.ts` 4 bài xanh, đã xem ảnh trong game và trang Thú.

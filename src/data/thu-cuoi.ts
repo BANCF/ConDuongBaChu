@@ -123,7 +123,7 @@ export const THU: Record<ThuId, ThuDef> = {
     loai: 'ky',
     n: 'Bắc Minh Băng Côn',
     ic: 'm/thu_bang_con',
-    d: 'Cá côn ngủ dưới biển Bắc Minh, lưng kết giáp băng in hình Bắc Đẩu, vây đã mọc lông vũ, chờ ngày hóa đại bằng.',
+    d: 'Cá côn ngủ dưới biển Bắc Minh, đầu mọc sừng băng, lưng phủ sương, vây đã mọc lông vũ, chờ ngày hóa đại bằng.',
     ph: 4,
     gia: 0,
     can: 0,

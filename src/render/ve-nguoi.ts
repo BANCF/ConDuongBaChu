@@ -6,11 +6,13 @@ import { rootAt } from '../core/rules';
 import { game } from '../core/state';
 import { ELEMENTS } from '../data/elements';
 import { WEAPON_ART } from '../data/ngoai-hinh';
+import { HAO_CANH } from '../data/hao-thu';
 import { CAM, CANH, DANG } from '../data/nguoi-net';
 import type { Hero, SpriteOptions, WeaponId } from '../types';
 import type { heroPose } from './hero-pose';
 import { weaponAway } from './hero-pose';
 import { veHaoCuongHoa } from './cuong-hoa';
+import { lapLanh, quangOm } from './hao-thu';
 import { coCanh, khungCam } from './nguoi-net';
 import { UNIT, drawSprite, gfx, net, toPxY } from './view';
 
@@ -112,6 +114,9 @@ function mot(
   sang: number,
 ) {
   const o: SpriteOptions = { fx: ben < 0, sx: sx * s, sy: s, r: ben * r, z, d, a, lit: 1 };
+  if (HAO_CANH[k]) {
+    quangOm(`C/${k}`, p.x + x / UNIT, p.y, o, HAO_CANH[k], a, d - 0.02);
+  }
   drawSprite(`C/${k}`, p.x + x / UNIT, p.y, o);
   if (sang > 0.02) {
     drawSprite(`C/${k}`, p.x + x / UNIT, p.y, { ...o, lit: 0, add: 1, a: a * sang, d: d + 0.05 });
@@ -134,7 +139,8 @@ export function veCanh(p: Hero, h: Dang, z: number, k: string): boolean {
   const dir = h.fx ? -1 : 1;
   const nen = 100 + toPxY(p.y);
   const sau = h.r === 2 ? nen + 1.2 : nen - 1.4;
-  const sang = def.sang * (0.7 + 0.3 * Math.sin(T * 3.1));
+  // quầng viền đã lo phần sáng (hao-thu.ts): lớp cộng sáng trên mặt cánh để nhẹ, kẻo cánh trắng cháy mất lông
+  const sang = def.sang * 0.4 * (0.7 + 0.3 * Math.sin(T * 3.1));
   const vai = z + 26;
   if (h.r === 1) {
     // nhìn ngang: hai cánh cùng mọc ở lưng, cánh xa hẹp và mờ hơn
@@ -144,7 +150,15 @@ export function veCanh(p: Hero, h: Dang, z: number, k: string): boolean {
     mot(k, p, 1, 2, vai, sx, 1, r, sau, 1, sang);
     mot(k, p, -1, -2, vai, sx, 1, r, sau, 1, sang);
   }
-  gfx.light(p.x, p.y - 14, 62, def.c, def.sang * 0.7);
+  gfx.light(p.x, p.y - 14, 62, def.c, def.sang * 0.35);
+  if (HAO_CANH[k]) {
+    const rx = h.r === 1 ? 24 : 38;
+    lapLanh(
+      { x: p.x - (h.r === 1 ? dir * 16 : 0) / UNIT, y: p.y, z: vai + 8, rx, rz: 24, d: nen, n: game.khung ? 3 : 8, hat: 0.9 },
+      HAO_CANH[k],
+      p.dead ? 0 : 1,
+    );
+  }
   return true;
 }
 

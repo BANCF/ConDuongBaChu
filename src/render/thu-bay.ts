@@ -1,11 +1,11 @@
-// Phần sáng của tọa kỵ bay (T88, docs/96): dải cực quang mọc từ chót đuôi, bóng mờ của nhịp vây trước, vệt sáng dưới bụng, sao bốn cánh.
+// Phần sáng của tọa kỵ bay (T88, docs/96): dải cực quang mọc từ chót đuôi, bóng mờ của nhịp vây trước, vệt sáng dưới bụng.
 import { reducedMotion } from '../core/env';
 import { game } from '../core/state';
 import { BAY_DUOI, BAY_NHIP } from '../data/thu-bay';
 import type { ThuId } from '../data/thu-cuoi';
 import type { Hero } from '../types';
 import { net } from './net';
-import { DEPTH_TOP, UNIT, drawSprite } from './view';
+import { UNIT, drawSprite } from './view';
 
 export const laBay = (id: ThuId): boolean => !!BAY_NHIP[id];
 
@@ -112,33 +112,5 @@ export function veSauBay(p: Hero, id: ThuId, l: boolean, i: number, x0: number, 
     }
     px = qx;
     py = qy;
-  }
-}
-
-/** Sao bốn cánh lấp lánh quanh mình, vẽ trên cùng. Vị trí theo nhịp thời gian nên không giữ gì trong bộ nhớ */
-export function veSaoBay(p: Hero, a: number): void {
-  if (reducedMotion || a < 0.4) {
-    return;
-  }
-  for (let j = 0; j < 5; j++) {
-    const T = game.t * 0.9 + j * 0.37;
-    const k = Math.floor(T);
-    const u = T - k;
-    const h = Math.abs(Math.sin(k * 127.1 + j * 311.7) * 43758.5) % 1;
-    const h2 = Math.abs(Math.sin(k * 269.5 + j * 183.3) * 28001.8) % 1;
-    const s = Math.sin(u * Math.PI) ** 2;
-    const x = p.x + (h - 0.5) * 92;
-    const y = p.y - 8 - h2 * 62 + u * 7;
-    for (const q of [0, Math.PI / 2]) {
-      drawSprite('px', x, y, {
-        sx: 1.7 * s,
-        sy: 0.24,
-        r: q,
-        t: j % 2 ? '#ffffff' : '#a8fff0',
-        a: 0.95 * s * a,
-        add: 1,
-        d: DEPTH_TOP + 8,
-      });
-    }
   }
 }
