@@ -25,6 +25,7 @@ import {
   type WearLevel,
 } from '../core/tuy-chon';
 import { dangVeNhe, datVeNhe } from '../render/view';
+import { placePads } from './hud';
 
 const KEY = 'lkk.tuyChon';
 
@@ -45,6 +46,7 @@ export function nhanMayCham(): void {
 
 function apply() {
   document.body.style.setProperty('--nut', String(opts.nut));
+  placePads();
   const nhe = opts.net === 'nhe' || (opts.net === 'tu' && cham) || location.search.includes('venhe');
   if (nhe !== dangVeNhe()) {
     datVeNhe(nhe);

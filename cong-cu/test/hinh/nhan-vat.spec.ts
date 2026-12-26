@@ -147,6 +147,33 @@ test.describe('bảng nhân vật trên máy tính', () => {
   });
 });
 
+for (const [width, height] of [
+  [863, 360],
+  [780, 335],
+]) {
+  test.describe(`điện thoại ngang còn thanh địa chỉ ${width}x${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
+
+    test('bản đồ nhỏ và nút menu không đè ô chiêu nào, ở mọi cỡ nút', async ({ page }, info) => {
+      const errors = await openWorld(page);
+      await page.touchscreen.tap(60, height / 2);
+      await playFor(page, 200);
+      for (const nut of ['0.88', '1', '1.15']) {
+        await page.evaluate((n) => {
+          const T = (window as any).T;
+          T.opts.nut = +n;
+          window.dispatchEvent(new Event('resize'));
+        }, nut);
+        await playFor(page, 60);
+        expect(await overlaps(page, '#top button, .sk .ic, #minimapBox'), `cỡ nút ${nut}`).toEqual([]);
+        expect(await outside(page, '.sk .ic'), `cỡ nút ${nut}`).toEqual([]);
+      }
+      await page.screenshot({ path: info.outputPath('hud-thap.png') });
+      expect(errors).toEqual([]);
+    });
+  });
+}
+
 for (const s of SCREENS) {
   test.describe(`bố cục ${s.name}`, () => {
     test.use({ viewport: { width: s.width, height: s.height }, hasTouch: s.touch, isMobile: s.touch });
