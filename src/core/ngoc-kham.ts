@@ -1,4 +1,4 @@
-// Luật khảm ngọc, tháo ngọc, ghép ngọc và chỉ số ngọc (T83, docs/91). Không dùng Math.random hay đồng hồ máy.
+// Luật khảm ngọc, tháo ngọc, ghép ngọc và chỉ số ngọc (T83, docs/91). Số ngẫu nhiên luôn do nơi gọi đưa vào.
 import {
   NGOC_GHEP_AN_TOAN,
   NGOC_GHEP_CAN,
