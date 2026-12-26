@@ -1,10 +1,13 @@
 // Trọng kích: giữ để tụ, thả để đánh, mang linh căn thứ hai.
 import type { Foe, Target } from '../types';
+import { DANG_CAN_HEAVY } from './dang-can';
+import { DANG_XA_HEAVY } from './dang-xa';
 import { elementVerb } from './element-verbs';
 import { boomFx, burstFx, ringFx, slashFx, thrustFX } from './fx';
 import { heroBodyY, hitArc, lunge, onHitFeel } from './hits';
 import { addSeal } from './seals';
 import { playSound } from '../core/audio';
+import { dangCam } from '../core/dang-binh';
 import { DONG, ghiDong } from '../core/ghi-dong';
 import { hitArea, hitFoe } from '../core/damage';
 import { addFx, addShot, later, shakeScreen } from '../core/effects';
@@ -93,7 +96,12 @@ export function releaseHeavy(lv: 1 | 2, a: number, T: Target) {
     a,
     fr: [7],
   };
-  HEAVY_ATTACK[w](a, el, ELEMENTS[el].c, lv, T);
+  const dang = dangCam();
+  if (dang) {
+    DANG_HEAVY[dang](a, el, ELEMENTS[el].c, lv, T);
+  } else {
+    HEAVY_ATTACK[w](a, el, ELEMENTS[el].c, lv, T);
+  }
   game.heavies = (game.heavies || 0) + 1;
   if (lv > 1) {
     later(0.4, () => {
@@ -110,6 +118,8 @@ export function releaseHeavy(lv: 1 | 2, a: number, T: Target) {
     });
   }
 }
+
+const DANG_HEAVY = { ...DANG_CAN_HEAVY, ...DANG_XA_HEAVY };
 
 export const HEAVY_ATTACK = {
   kiem(a, el, c, lv) {

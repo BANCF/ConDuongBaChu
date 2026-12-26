@@ -9,7 +9,7 @@ import { DANG_CU } from '../data/nguoi-net';
 import { nguoiNet } from './nguoi-net';
 import { tamYeu } from './tam-yeu';
 
-export const weaponAway = () => game.shots.some((o) => o.k == 'spr') || game.whirl > game.t;
+export const weaponAway = () => game.shots.some((o) => o.k == 'spr' || o.k == 'axe') || game.whirl > game.t;
 
 /** Khung của nhân vật: h/<ô cầm>/<hướng>/<khung>, ô cầm 0 là tay không (render/than-nhan-vat.ts). Trong ván của người khác thì là hA/... */
 export const heroFrame = (p, r, i) => {

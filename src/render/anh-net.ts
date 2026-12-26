@@ -126,7 +126,7 @@ function veCam2d(g: CanvasRenderingContext2D, o: Outfit, hold: number, r: number
   const cam = o.hold[hold];
   const w = cam?.kind as WeaponId;
   const c = CAM[w];
-  if (!c || !IMAGES.vat || w === 'quyen' || (hold === 0 && !cam.art)) {
+  if (!c || !IMAGES.vat || (w === 'quyen' && !cam.art) || (hold === 0 && !cam.art)) {
     return;
   }
   const [x, z, ng, tr] = NGHI[w === 'cung' ? 'cung' : w === 'thuong' || w === 'truong' ? 'can' : 'luoi'][r];
@@ -143,7 +143,7 @@ function veCam2d(g: CanvasRenderingContext2D, o: Outfit, hold: number, r: number
   const goc = ((dir < 0 ? 180 - ng : ng) * Math.PI) / 180;
   const lat = Math.cos(goc) < 0;
   const goc0 = (c.goc * Math.PI) / 180;
-  const s = c.s / 3;
+  const s = (w === 'quyen' && cam.art ? 0.74 : c.s) / 3;
   g.save();
   g.translate(x * dir, -z);
   g.rotate(goc - (lat ? -goc0 : goc0));

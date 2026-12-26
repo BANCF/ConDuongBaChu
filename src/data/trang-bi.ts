@@ -1,9 +1,11 @@
 // Trang bị (T31, docs/37): ô mặc, món gốc, dòng phụ, nội tại, tỉ lệ rơi, bảng giá lò rèn. Chỉ dữ liệu.
 import type { ArtStat } from './cong-phap';
 import type { ElementId, WeaponId } from '../types';
+import type { DangId } from './dang-binh';
 import { PASSIVES_BO } from './do-bo';
 import { PASSIVES_DI } from './di-vat';
 import { GEAR_KY, PASSIVES_KY, type KyDoi } from './ky-tran';
+import { GEAR_DANG, PASSIVES_DANG } from './trang-bi-dang';
 import { GEAR_DIA, PASSIVES_DIA } from './trang-bi-dia';
 import { GEAR_HUYEN, PASSIVES_HUYEN } from './trang-bi-huyen';
 import { GEAR_LINH, PASSIVES_LINH } from './trang-bi-linh';
@@ -142,6 +144,7 @@ export const PASSIVES: Record<string, PassiveDef> = {
   ...PASSIVES_DIA,
   ...PASSIVES_THIEN,
   ...PASSIVES_LINH,
+  ...PASSIVES_DANG,
   ...PASSIVES_KY,
   ...PASSIVES_DI,
   ...PASSIVES_BO,
@@ -152,6 +155,8 @@ export interface GearDef {
   n: string;
   k: GearKind;
   w?: WeaponId;
+  /** dạng binh khí riêng (T87): chuỗi đòn thường, trọng kích và hình cầm riêng */
+  dang?: DangId;
   /** nhóm pháp bảo */
   nhom?: keyof typeof PHAP_BAO_NHOM;
   /** cấp của món gốc, chỉ số trong CAP */
@@ -612,6 +617,7 @@ export const GEAR: Record<string, GearDef> = {
   ...GEAR_DIA,
   ...GEAR_THIEN,
   ...GEAR_LINH,
+  ...GEAR_DANG,
   ...GEAR_TRAN,
   ...GEAR_KY,
 };

@@ -24,7 +24,7 @@ function holdOf(w: WeaponId | undefined, i?: GearItem): Hold {
   }
   const def = i && GEAR[i.b]?.w == w ? GEAR[i.b] : undefined;
   return w == 'quyen'
-    ? { kind: w, art: '', look: def?.look ?? 'quyen_thep' }
+    ? { kind: w, art: def?.dang === 'trao' ? def.ic.slice(2) : '', look: def?.look ?? 'quyen_thep' }
     : { kind: w, art: def ? def.ic.slice(2) : WEAPON_ART[w] };
 }
 

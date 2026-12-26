@@ -1,4 +1,5 @@
 // Vẽ nhân vật nét cao (T66, docs/72): thân có nhịp thở, bước chân, lấy đà, lao tới; binh khí thật cầm trên tay vung theo đòn; cánh hai bên vỗ.
+import { dangCam } from '../core/dang-binh';
 import { reducedMotion } from '../core/env';
 import { TAU, clamp } from '../core/math';
 import { heroOutfit } from '../core/ngoai-hinh';
@@ -185,11 +186,12 @@ export const NGHI: Record<string, [number, number, number, boolean][]> = {
 function veCam(p: Hero, h: Dang, t: TuThe, z: number, a: number): void {
   const cam = heroOutfit().hold[game.p.weaponIdx + 1];
   const w = cam?.kind as WeaponId;
+  const dang = dangCam();
   const c = CAM[w];
   if (!c || weaponAway() || p.dead) {
     return;
   }
-  const f = khungCam(w, w === 'quyen' ? 'bracer' : cam.art, w === 'quyen' ? 'bracer' : WEAPON_ART[w]);
+  const f = khungCam(w, w === 'quyen' ? cam.art || 'bracer' : cam.art, w === 'quyen' ? 'bracer' : WEAPON_ART[w]);
   if (!f) {
     return;
   }
@@ -227,12 +229,37 @@ function veCam(p: Hero, h: Dang, t: TuThe, z: number, a: number): void {
     x = Math.cos(ngam) * xa + t.x;
     cao = 19 - Math.sin(ngam) * xa * 0.72 - t.y;
     truoc = Math.sin(ngam) > -0.35;
-  } else if (w === 'quyen') {
+  } else if (w === 'quyen' && !cam.art) {
     veHaoCuongHoa(p.x, p.y, z + t.z + 18, 0, 10, a, true);
     return;
   } else {
     const kieu = w === 'cung' ? 'cung' : w === 'thuong' || w === 'truong' ? 'can' : 'luoi';
-    const [nx, nz, ng, nt] = NGHI[kieu][h.r];
+    let [nx, nz, ng, nt] = NGHI[kieu][h.r];
+    if (dang === 'phien') {
+      [nx, nz, ng, nt] = (
+        [
+          [-11, 12, 35, true],
+          [8, 12, 24, true],
+          [11, 13, 35, false],
+        ] as [number, number, number, boolean][]
+      )[h.r];
+    } else if (dang === 'trao') {
+      [nx, nz, ng, nt] = (
+        [
+          [-9, 13, 72, true],
+          [9, 14, 14, true],
+          [9, 13, 72, false],
+        ] as [number, number, number, boolean][]
+      )[h.r];
+    } else if (dang === 'con') {
+      [nx, nz, ng, nt] = (
+        [
+          [-12, 15, -96, true],
+          [9, 13, -52, true],
+          [12, 15, -84, false],
+        ] as [number, number, number, boolean][]
+      )[h.r];
+    }
     const lac = p.moving && !game.cuoi ? Math.sin(T * 17.3) * 0.07 : Math.sin(T * 2.3) * 0.02;
     x = nx * dir;
     cao = nz + (p.castT > 0 ? 9 : 0);
@@ -242,8 +269,9 @@ function veCam(p: Hero, h: Dang, t: TuThe, z: number, a: number): void {
   // mũi quay sang trái thì lật hình để lưỡi và tua không lộn ngược
   const lat = Math.cos(goc) < 0;
   const goc0 = (c.goc * Math.PI) / 180;
+  const sc = dang === 'phien' ? 0.72 : dang === 'trao' ? 0.68 : dang === 'con' ? 1.24 : w === 'quyen' && cam.art ? 0.74 : c.s;
   const o: SpriteOptions = {
-    s: c.s,
+    s: sc,
     fy: lat,
     r: goc - (lat ? -goc0 : goc0),
     z: z + t.z + cao,
@@ -257,7 +285,7 @@ function veCam(p: Hero, h: Dang, t: TuThe, z: number, a: number): void {
   const tho = 0.07 + 0.05 * Math.sin(T * 5);
   drawSprite(f, p.x + x / UNIT, p.y, { ...o, lit: 0, add: 1, t: mau, a: a * (act ? 0.26 : tho), d: o.d! + 0.05 });
   // Hào quang cường hóa bốn mức (+7, +10, +13, +15) vẽ ở lớp nét cao (T82)
-  veHaoCuongHoa(p.x + x / UNIT, p.y, z + t.z + cao, goc, (24 * c.s) / UNIT, a, w === 'quyen');
+  veHaoCuongHoa(p.x + x / UNIT, p.y, z + t.z + cao, goc, (24 * sc) / UNIT, a, w === 'quyen');
   if (w !== 'quyen' && w !== 'cung' && !reducedMotion && net.bat() && Math.random() < (act ? 0.5 : 0.1)) {
     const l = (10 + Math.random() * 20) * c.s;
     net.hat({

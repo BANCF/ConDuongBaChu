@@ -2,6 +2,8 @@
 import type { Shot } from '../types';
 import { addSparks } from '../core/effects';
 import { clamp, rand } from '../core/math';
+import { prog } from '../core/progress';
+import { game } from '../core/state';
 import { currentRegion } from '../core/world';
 import { ELEMENTS } from '../data/elements';
 import { REGIONS } from '../data/regions';
@@ -31,7 +33,7 @@ export function drawShot(o: Shot) {
     return;
   }
   gfx.light(x, y, o.k == 'orb' ? 44 : 26, o.c, 0.9);
-  const e = o.el;
+  const e = o.ve || o.el;
   if (net.bat()) {
     const age = clamp(o.t / Math.max(0.1, o.l), 0, 1);
     if (o.k == 'orb') {
@@ -92,6 +94,33 @@ export function drawShot(o: Shot) {
         });
         net.hat({ x, y: y + 4, el: 'thuy', loai: LoaiHat.GIOT_NUOC, soLuong: 2, tocDo: 55, co: 3, doi: 0.3 });
       }
+      return;
+    }
+    if (o.k == 'axe') {
+      const b = o.big || 1;
+      const rot = o.t * 24;
+      const mon = prog.gear.eq[game.p.weaponIdx ? 'wp2' : 'wp']?.b;
+      gfx.light(x, y, 64 * b, o.c, 1.15);
+      net.chem(x, y, 22 * b, rot, 0.28, { el: e, cung: 4.5, day: 1.15 });
+      net.song(x, y, 18 * b, (o.t * 4) % 1, { el: e, alpha: 0.7 });
+      drawSprite(mon ? 'i/' + mon : 'daoh', x, y, { r: rot, s: (mon ? 1.12 : 1) * b, d });
+      return;
+    }
+    if (o.k == 'fan') {
+      const b = o.big || 1;
+      const lat = o.fanDir || 1;
+      net.chem(x - Math.cos(o.a) * 5, y - Math.sin(o.a) * 5, 28 * b, o.a, 0.3, {
+        el: e,
+        cung: 2.6,
+        lat,
+        day: 1.12,
+      });
+      net.chem(x - Math.cos(o.a) * 14, y - Math.sin(o.a) * 14, 22 * b, o.a, 0.5, {
+        el: e,
+        cung: 2.2,
+        lat: -lat,
+        alpha: 0.65,
+      });
       return;
     }
     if (o.k == 'spr') {
@@ -192,6 +221,21 @@ export function drawShot(o: Shot) {
         g: 200,
       });
     }
+  } else if (o.k == 'axe') {
+    const b = o.big || 1;
+    const mon = prog.gear.eq[game.p.weaponIdx ? 'wp2' : 'wp']?.b;
+    gfx.glow(x, y, 22 * b, o.c, 0.55);
+    gfx.ring(1, o.c, x, y, 18 * b, 18 * b, 2.2, 0.75);
+    drawSprite(mon ? 'i/' + mon : 'daoh', x, y, { r: o.t * 24, s: (mon ? 1.12 : 1) * b, d });
+  } else if (o.k == 'fan') {
+    const b = o.big || 1;
+    gfx.glow(x, y, 22 * b, o.c, 0.4);
+    drawSprite('sl/' + e + '/2', x - Math.cos(o.a) * 6, y - Math.sin(o.a) * 6, {
+      r: o.a,
+      fy: (o.fanDir || 1) < 0,
+      s: 0.9 * b,
+      d,
+    });
   } else if (o.k == 'spr') {
     gfx.glow(x, y, 24, o.c, 0.55);
     gfx.light(x, y, 70, o.c, 1.2);

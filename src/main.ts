@@ -508,7 +508,7 @@ on('levelup', () => {
 });
 on('mach', () => persistActiveSave(true));
 on('arts', () => persistActiveSave(true));
-on('gear', () => persistActiveSave(true));
+on('gear', () => (persistActiveSave(true), game && game.mode != 'menu' && buildPads()));
 on('phucLoi', () => persistActiveSave(true));
 on('ngoaiTrang', () => persistActiveSave(true));
 on('tran', () => persistActiveSave(true));

@@ -1,8 +1,11 @@
 // Cửa sổ window.T cho bài test hình ảnh và để thử nhanh trong Console khi chạy npm run dev.
 import { IMAGES, WATER_MASK } from '../assets';
+import { heroAttack } from '../combat/attack';
+import { releaseHeavy } from '../combat/heavy-attacks';
 import { seedSeals } from '../combat/seals';
 import { fxLite, playVfx, setFxLite } from '../combat/vfx';
 import { secretRun } from '../core/bi-canh';
+import { dangCam } from '../core/dang-binh';
 import { dongDao, gapDongDao, nhanLo } from '../core/dong-dao';
 import { emit } from '../core/events';
 import { fixNow, now } from '../core/gio';
@@ -33,6 +36,7 @@ import { pushNews } from '../core/tin';
 import { addGear, equipGear, grantStarterGear, makeGear, unequipGear } from '../core/trang-bi';
 import { gainMastery, setLink } from '../core/vu-ky';
 import { firePowers, powerState } from '../skills/than-thong';
+import { DANG_BINH } from '../data/dang-binh';
 import { NGOAI_TRANG, NT_BO } from '../data/ngoai-trang';
 import { ntStats } from '../render/ngoai-trang';
 import { POWERS } from '../data/than-thong';
@@ -169,6 +173,10 @@ export function expose() {
     setRunning,
     syncHero,
     stepGame,
+    heroAttack,
+    releaseHeavy,
+    dangCam,
+    DANG_BINH,
     castNow,
     opts,
     castSlot,

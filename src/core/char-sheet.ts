@@ -1,5 +1,6 @@
 // Số liệu cho bảng nhân vật (docs/31). Lấy đúng giá trị trận đang dùng, làm tròn một lần khi hiện.
 import { ORIGINS, PATHS, PATH_SHARE } from '../data/builds';
+import { DANG_BINH } from '../data/dang-binh';
 import { ELEMENTS } from '../data/elements';
 import { REALM_NAMES, STAGE_NAMES } from '../data/realms';
 import { REGIONS } from '../data/regions';
@@ -7,6 +8,7 @@ import { SKILLS } from '../data/skills';
 import { HO_THE, WEAPONS } from '../data/weapons';
 import { ITEM_NAMES, MACH_ITEM, MACH_STEP } from '../data/tu-vi';
 import type { HeldId, Hero, PathId, RegionId } from '../types';
+import { dangO } from './dang-binh';
 import { khiLine } from './linh-khi';
 import {
   canRefine,
@@ -172,6 +174,8 @@ export function charSheet(p: Hero, rec: SheetRecord): CharSheet {
   };
   const w = heldWeapon();
   const spare = spareWeapon();
+  const dHeld = dangO(p.weaponIdx === 1 ? 'wp2' : 'wp');
+  const dSpare = dangO(p.weaponIdx === 1 ? 'wp' : 'wp2');
   return {
     name: heroName || 'Vô danh',
     realm: realmName(build.path[0], prog.realm, prog.stage),
@@ -210,8 +214,8 @@ export function charSheet(p: Hero, rec: SheetRecord): CharSheet {
       },
     ],
     weapon: {
-      held: w == 'tay' ? 'Tay không' : WEAPONS[w].n,
-      spare: spare ? WEAPONS[spare].n : null,
+      held: w == 'tay' ? 'Tay không' : dHeld ? DANG_BINH[dHeld].n : WEAPONS[w].n,
+      spare: spare ? (dSpare ? DANG_BINH[dSpare].n : WEAPONS[spare].n) : null,
       skills: skillSlots().map((k) => SKILLS[k].n),
       bare: w == 'tay',
     },

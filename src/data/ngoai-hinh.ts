@@ -220,6 +220,12 @@ export const WEAR: Record<string, WearDef> = {
   quyen_ho: { mau: { tay: ['#8a3f62', '#e088b0', '#ffd6ec'] } },
   quyen_giao: { mau: { tay: ['#125048', '#2fa08c', '#b4f4dc'] } },
   quyen_da: { mau: { tay: ['#5c4428', '#a8875a', '#f0dcae'] } },
+  // năm bộ trảo Đợt A (T87): hộ oản nhuộm tay theo hệ
+  trao_hoang: { mau: { tay: ['#4a2580', '#9a6cf2', '#e6d4ff'] } },
+  trao_huyen: { mau: { tay: ['#8a4a14', '#e8a834', '#fff0a0'] } },
+  trao_dia: { mau: { tay: ['#1c522c', '#58b86a', '#c6f6c4'] } },
+  trao_thien: { mau: { tay: ['#1a4878', '#4ea4e4', '#c4ecff'] } },
+  trao_linh: { mau: { tay: ['#8c2618', '#eb6436', '#ffd296'] } },
 };
 
 /** Hình cầm mặc định của từng loại vũ khí khi món đang cầm không có hình riêng (đánh thử ở lò rèn) */

@@ -2,6 +2,7 @@
 import { fold } from '../core/bag';
 import { charSheet, pct, realmName, type SheetRecord } from '../core/char-sheet';
 import { danWares, junkWares, matWares } from '../core/da-bao';
+import { dangCam } from '../core/dang-binh';
 import { activeSets } from '../core/do-bo';
 import { eatDan } from '../core/dan-duoc';
 import { $ } from '../core/env';
@@ -11,6 +12,7 @@ import { build, game, heroName } from '../core/state';
 import { isMeditating, refiningPath, requestRefine } from '../core/thien';
 import { equipGear, gearBonus, gearDef, pct1, slotsFor, sortGear, totalScore, unequipGear, wp2Open } from '../core/trang-bi';
 import { DAN } from '../data/dan-duoc';
+import { DANG_BINH } from '../data/dang-binh';
 import { ELEMENTS } from '../data/elements';
 import { GEAR_BAG_CAP, GEAR_SLOTS, type GearSlot } from '../data/trang-bi';
 import { HO_THE, WEAPONS } from '../data/weapons';
@@ -86,6 +88,8 @@ export const rootChips = () =>
 export function heroLeft(): string {
   const s = charSheet(game.p, getRecord());
   const p = game.p;
+  const w = heldWeapon();
+  const dang = dangCam();
   const g = gearBonus().stat;
   const plus = (v: number) => (v > 0.0004 ? '+' + pct1(v) : '');
   const sets = activeSets().filter((x) => x.on3);
@@ -103,8 +107,9 @@ export function heroLeft(): string {
     ['Sinh lực', vnd(Math.round(p.max)), plus(g.max)],
     ['Bạo kích', pct(p.crit), plus(g.crit)],
     ['Thủ', vnd(Math.round(p.df)), plus(g.df)],
+    ['Vũ khí', w == 'tay' ? 'Tay không' : dang ? DANG_BINH[dang].n : WEAPONS[w].t],
     // đang cầm món gì thì chịu đòn theo món đó, bấm Q đổi món là số này đổi (T45)
-    ['Đòn phải chịu', pct(HO_THE[heldWeapon()])],
+    ['Đòn phải chịu', pct(HO_THE[w])],
     ['Xuyên giáp', pct(p.pen), plus(g.pen)],
     ['Hút sinh lực', pct(p.lifesteal), plus(g.ls)],
     ['Giảm hồi chiêu', pct(p.cooldownCut), plus(g.cd)],

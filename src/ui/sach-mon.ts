@@ -1,6 +1,7 @@
 // Mảnh ghép dùng chung của cuốn sách (T31): ô đồ, quyển sách trên kệ, thanh, bảng thuộc tính của từng loại món.
 import { HO_CHU, KHI_LINH } from '../data/ban-menh';
 import { ARTS, ART_GRADES, SKILL_RANKS, MASTERY_TIERS } from '../data/cong-phap';
+import { DANG_BINH } from '../data/dang-binh';
 import { ELEMENTS } from '../data/elements';
 import { LINH_THACH } from '../data/gia';
 import { NGOC_KHAM, type NgocId } from '../data/ngoc-kham';
@@ -308,7 +309,14 @@ function boSection(b: string): string {
 export function gearTip(i: GearItem, old?: GearItem | null, worn = false, mac = 'Đang mặc'): string {
   const d = gearDef(i);
   const c = gradeColor(i.g);
-  const kind = d.w ? WEAPONS[d.w].t : d.nhom ? `Pháp bảo · ${PHAP_BAO_NHOM[d.nhom]}` : GEAR_KIND_NAME[d.k];
+  const dang = d.dang ? DANG_BINH[d.dang] : null;
+  const kind = d.w
+    ? dang
+      ? `${dang.n} (${WEAPONS[d.w].t})`
+      : WEAPONS[d.w].t
+    : d.nhom
+      ? `Pháp bảo · ${PHAP_BAO_NHOM[d.nhom]}`
+      : GEAR_KIND_NAME[d.k];
   const prev: Partial<Record<GearStat, number>> = {};
   for (const [s, v] of old ? [gearMain(old), ...gearAffix(old)] : []) {
     prev[s] = (prev[s] ?? 0) + v;
@@ -329,6 +337,7 @@ export function gearTip(i: GearItem, old?: GearItem | null, worn = false, mac = 
       `<section>${`<div class="chinh"><span>${statName(ms)}</span><span>+${pct1(mv)}${cmp(ms, mv)}</span></div>`}${gearAffix(i)
         .map(([s, v]) => line(statName(s), `+${pct1(v)}${cmp(s, v)}`))
         .join('')}${d.w ? `<div class="mo">${takenText(d.w)}</div>` : ''}</section>` +
+      (dang ? `<section class="dang"><b>Dạng: ${esc(dang.n)}</b><br>${esc(dang.d)}</section>` : '') +
       (passiveAwake(i)
         ? `<section class="nt"><b>Nội tại: ${esc(PASSIVES[d.p].n)}</b><br>${esc(passiveText(i))}</section>`
         : `<section class="mo"><b>Nội tại: ${esc(PASSIVES[d.p].n)}</b><br>Thức tỉnh từ Thượng phẩm.</section>`) +
@@ -368,10 +377,14 @@ export function gearRows(i: GearItem, old?: GearItem | null): string {
   for (const [s, v] of old ? [gearMain(old), ...gearAffix(old)] : []) {
     prev[s] = (prev[s] ?? 0) + v;
   }
-  const P = PASSIVES[gearDef(i).p];
+  const d = gearDef(i);
+  const dang = d.dang ? DANG_BINH[d.dang] : null;
+  const P = PASSIVES[d.p];
   return `<dl class="s-so">${[gearMain(i), ...gearAffix(i)]
     .map(([s, v]) => `<div><dt>${statName(s)}</dt><dd><b>+${pct1(v)}</b>${old ? diff(v, prev[s] ?? 0) : ''}</dd></div>`)
-    .join('')}</dl><p class="s-ghi trai"><b>Nội tại ${esc(P.n)}:</b> ${
+    .join(
+      '',
+    )}</dl>${dang ? `<p class="s-ghi trai"><b>Dạng ${esc(dang.n)}:</b> ${esc(dang.d)}</p>` : ''}<p class="s-ghi trai"><b>Nội tại ${esc(P.n)}:</b> ${
     passiveAwake(i) ? esc(passiveText(i)) : 'thức tỉnh từ Thượng phẩm.'
   }${old ? `<br>So với ${esc(gearDef(old).n)} đang mặc.` : ''}</p>`;
 }
