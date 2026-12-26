@@ -17,12 +17,16 @@ Tranh gốc chưa cắt và tờ mẫu để ngoài kho, ở `BUILD/Conduongbach
 
 | Nhóm | Số khung |
 | --- | --- |
-| Yêu thú (tờ `qu-1` tới `qu-7`) | toàn bộ |
+| Yêu thú (tờ `qu-1` tới `qu-7`) | toàn bộ, trừ sứa (`m/sua`) thêm sau |
 | Năm trùm: Hổ Vương, Chu Tước cũ, Long, Quỷ, A Tu La (tờ `tr-nam`) | 25 |
 | Người trong thôn và nhân vật có tên (`dan-1`) | 17 |
 | Cây (`cay-1`), đồ vật ngoài trời (`vat-1`) cùng các bản đổi màu | 16 và 36, cộng bản đổi màu |
+| Bốn trùm Tứ Tượng (`tr-bachho`, `tr-chutuoc`, `tr-thuonglong`, `tr-huyenvu`) | mỗi con 5 dáng |
+| Nhà cửa, sạp, cổng (`nha-1` tới `nha-3`) cùng các bản đổi màu theo vùng | toàn bộ |
+| Linh thú theo người (`thu-2`), đồ vật thêm (`vat-2`) | toàn bộ |
+| Công trình: cột đá, thuyền, lưu ly, khe trời, cổng ngọc... (`to-1`, `to-2`) | 21, cộng bản đổi màu |
 
-Chưa vẽ, còn dùng hình cũ làm trơn: nhà cửa, sạp, linh thú theo người, bốn trùm Tứ Tượng, các công trình lớn. Mẫu đã xếp sẵn, chờ lượt vẽ.
+Chưa vẽ, còn dùng hình cũ làm trơn: bốn vật cao lớn ở tờ mẫu `to-3` (cổ thụ, hải đăng, trụ Kim Ô, cột rồng) và vài vật lẻ của bí cảnh. Bốn vật này cần ô to mới đủ nét nên tách khỏi `to-1`, `to-2`. Khung nào vẽ ra không hơn 1,35 lần hình cũ thì `dong_ve.py` bỏ, giữ hình cũ.
 
 ## Nhân vật chính
 

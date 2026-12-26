@@ -57,8 +57,10 @@ TO = {
             'ruins buddha vboard vmill sunflower steps gravel daisy iris shoots moc_duong moc_duong_gay manh_ngoc_nho cot_trang_gay cot_ngoc_gay bia_tam tru_loi lua_hai'
         ),
     ),
-    'to-1': (4, 4, vat('cot_da suon cot_bang nam_to thap_bang luu_ly xac_thuyen thuyen_buom thuyen thuyen_mui luoi cot_rong cot_rong_gay den_gio hai_dang tru_kim_o')),
+    'to-1': (4, 4, vat('cot_da suon cot_bang nam_to thap_bang luu_ly xac_thuyen thuyen_buom thuyen thuyen_mui luoi cot_rong_gay den_gio')),
     'to-2': (3, 3, vat('co_thu khe_troi dau_kinh to_nga van_tam_thap so_rong cong_ngoc tuong_vua thuyen_may')),
+    # vật cao lớn cần ô to thì nét mới đủ; co_thu ở to-2 quá nhỏ, có to-3 thì dùng to-3
+    'to-3': (2, 2, vat('co_thu hai_dang tru_kim_o cot_rong')),
 }
 
 

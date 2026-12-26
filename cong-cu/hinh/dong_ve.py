@@ -14,6 +14,7 @@ from mau_ve import con_cua  # noqa: E402
 from tach_nen import cat_o, khoa  # noqa: E402
 
 GOC = Path(__file__).resolve().parents[2]
+NET_IT = 1.35
 # bản đổi màu không theo quy ước tên <gốc>_<đuôi>
 DOI_MAU = {'p/tdabao': 'p/ttavern'}
 
@@ -134,6 +135,9 @@ def main(ve, mau):
     atlas = Image.open(GOC / 'public/assets/hinh/atlas.webp').convert('RGBA')
     ra = GOC / 'public/assets/hinh/ve'
     ra.mkdir(exist_ok=True)
+    # khung có ở nhiều tờ thì lấy tờ sau cùng đã vẽ; khung vẽ quá nhỏ (không hơn NET_IT lần hình cũ) thì bỏ, giữ hình cũ
+    co_to = {t for t in so if any((ve / f'{t}{d}').exists() for d in ('.webp', '.png'))}
+    o_to = {f: t for t, v in so.items() if t in co_to for f in v['o']}
     da_ve = {f for v in so.values() for f in v['o']}
     dong, to = [], []
     for ten, v in so.items():
@@ -159,6 +163,8 @@ def main(ve, mau):
             nhom.setdefault(con_cua(kh), []).append(c[1])
         manh = []
         for kh, (m, q, dx, dy, iou, px, py, k) in con.items():
+            if o_to[kh] != ten:
+                continue
             gx, gy = khung[kh][4], khung[kh][5]
             tv = float(np.median(nhom[con_cua(kh)]))
             if abs(q / tv - 1) > 0.12:
@@ -166,6 +172,9 @@ def main(ve, mau):
             nx, ny = (px + gx * k) * q + dx, (py + gy * k) * q + dy  # điểm neo trên tờ vẽ
             ys, xs = np.nonzero(m[..., 3] > 0.1)
             x0, y0, x1, y1 = max(0, xs.min() - 1), max(0, ys.min() - 1), xs.max() + 2, ys.max() + 2
+            if k * q < NET_IT:
+                print('  nét ít, giữ hình cũ', kh, round(k * q, 2))
+                continue
             manh.append((kh, Image.fromarray((np.clip(m[y0:y1, x0:x1], 0, 1) * 255 + 0.5).astype(np.uint8), 'RGBA'), nx - x0, ny - y0, k * q, iou))
             if iou < 0.75:
                 print('  lệch', kh, round(iou, 2))
