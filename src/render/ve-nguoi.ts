@@ -251,12 +251,44 @@ function veCam(p: Hero, h: Dang, t: TuThe, z: number, a: number): void {
           [9, 13, 72, false],
         ] as [number, number, number, boolean][]
       )[h.r];
-    } else if (dang === 'con') {
+    } else if (dang === 'con' || dang === 'kich') {
       [nx, nz, ng, nt] = (
         [
-          [-12, 15, -96, true],
-          [9, 13, -52, true],
-          [12, 15, -84, false],
+          [-12, 14, -96, true],
+          [10, 12, -48, true],
+          [12, 14, -84, false],
+        ] as [number, number, number, boolean][]
+      )[h.r];
+    } else if (dang === 'hoan') {
+      [nx, nz, ng, nt] = (
+        [
+          [-10, 13, 60, true],
+          [8, 13, 18, true],
+          [10, 13, 60, false],
+        ] as [number, number, number, boolean][]
+      )[h.r];
+    } else if (dang === 'cam') {
+      [nx, nz, ng, nt] = (
+        [
+          [-4, 12, 8, true],
+          [7, 12, 10, true],
+          [6, 13, 8, false],
+        ] as [number, number, number, boolean][]
+      )[h.r];
+    } else if (dang === 'phat_tran') {
+      [nx, nz, ng, nt] = (
+        [
+          [-11, 14, -42, true],
+          [8, 13, -24, true],
+          [11, 14, -42, false],
+        ] as [number, number, number, boolean][]
+      )[h.r];
+    } else if (dang === 'phi_dao') {
+      [nx, nz, ng, nt] = (
+        [
+          [-10, 14, 24, true],
+          [8, 14, -12, true],
+          [10, 14, 24, false],
         ] as [number, number, number, boolean][]
       )[h.r];
     }
@@ -269,7 +301,26 @@ function veCam(p: Hero, h: Dang, t: TuThe, z: number, a: number): void {
   // mũi quay sang trái thì lật hình để lưỡi và tua không lộn ngược
   const lat = Math.cos(goc) < 0;
   const goc0 = (c.goc * Math.PI) / 180;
-  const sc = dang === 'phien' ? 0.72 : dang === 'trao' ? 0.68 : dang === 'con' ? 1.24 : w === 'quyen' && cam.art ? 0.74 : c.s;
+  const sc =
+    dang === 'phien'
+      ? 0.72
+      : dang === 'trao'
+        ? 0.68
+        : dang === 'hoan'
+          ? 0.66
+          : dang === 'cam'
+            ? 0.78
+            : dang === 'phat_tran'
+              ? 0.92
+              : dang === 'phi_dao'
+                ? 0.74
+                : dang === 'con'
+                  ? 1.24
+                  : dang === 'kich'
+                    ? 1.16
+                    : w === 'quyen' && cam.art
+                      ? 0.74
+                      : c.s;
   const o: SpriteOptions = {
     s: sc,
     fy: lat,

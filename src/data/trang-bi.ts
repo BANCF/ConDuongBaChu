@@ -6,6 +6,7 @@ import { PASSIVES_BO } from './do-bo';
 import { PASSIVES_DI } from './di-vat';
 import { GEAR_KY, PASSIVES_KY, type KyDoi } from './ky-tran';
 import { GEAR_DANG, PASSIVES_DANG } from './trang-bi-dang';
+import { GEAR_DANG_B, PASSIVES_DANG_B } from './trang-bi-dang-b';
 import { GEAR_DIA, PASSIVES_DIA } from './trang-bi-dia';
 import { GEAR_HUYEN, PASSIVES_HUYEN } from './trang-bi-huyen';
 import { GEAR_LINH, PASSIVES_LINH } from './trang-bi-linh';
@@ -145,6 +146,7 @@ export const PASSIVES: Record<string, PassiveDef> = {
   ...PASSIVES_THIEN,
   ...PASSIVES_LINH,
   ...PASSIVES_DANG,
+  ...PASSIVES_DANG_B,
   ...PASSIVES_KY,
   ...PASSIVES_DI,
   ...PASSIVES_BO,
@@ -618,6 +620,7 @@ export const GEAR: Record<string, GearDef> = {
   ...GEAR_THIEN,
   ...GEAR_LINH,
   ...GEAR_DANG,
+  ...GEAR_DANG_B,
   ...GEAR_TRAN,
   ...GEAR_KY,
 };

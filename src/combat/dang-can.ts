@@ -371,8 +371,10 @@ export const DANG_CAN_MOVES: Record<'song_kiem' | 'trong_kiem' | 'phu' | 'liem' 
       later(0.12, () => {
         const h = hitScythe(a, 58, 9, co, el, 68, { stop: 0.075, quake: 5 });
         spinFX(58, ve, 0.36, 1.25);
+        vetSac(game.p.x, heroBodyY(), 60, a, 1, ve, 3.6, 1.15);
+        vetSac(game.p.x, heroBodyY(), 54, a + Math.PI, -1, ve, 3.2, 1.05);
         playSound('slash', 0.7, 0.55);
-        elementVerb(el, { t: 'fan', x: game.p.x, y: game.p.y, a, r: 74, w: 'dao' }, h);
+        elementVerb(el, { t: 'arc', x: game.p.x, y: game.p.y, a, r: 58, arc: 3.0, w: 'dao' }, h);
       });
     },
   ],

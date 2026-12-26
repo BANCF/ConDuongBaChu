@@ -226,6 +226,12 @@ export const WEAR: Record<string, WearDef> = {
   trao_dia: { mau: { tay: ['#1c522c', '#58b86a', '#c6f6c4'] } },
   trao_thien: { mau: { tay: ['#1a4878', '#4ea4e4', '#c4ecff'] } },
   trao_linh: { mau: { tay: ['#8c2618', '#eb6436', '#ffd296'] } },
+  // năm cặp hoàn Đợt B (T87): vòng kim cương nhuộm cổ tay theo hệ
+  hoan_hoang: { mau: { tay: ['#8a4a14', '#e8a834', '#fff0a0'] } },
+  hoan_huyen: { mau: { tay: ['#4a2580', '#9a6cf2', '#e6d4ff'] } },
+  hoan_dia: { mau: { tay: ['#6b4a24', '#c2934e', '#f8dca6'] } },
+  hoan_thien: { mau: { tay: ['#1c522c', '#58b86a', '#c6f6c4'] } },
+  hoan_linh: { mau: { tay: ['#1f5678', '#78c8ea', '#e4fbff'] } },
 };
 
 /** Hình cầm mặc định của từng loại vũ khí khi món đang cầm không có hình riêng (đánh thử ở lò rèn) */

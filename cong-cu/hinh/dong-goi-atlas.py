@@ -46,6 +46,7 @@ import ve_mo_rong
 import ve_buoc_hai
 import ve_cap
 import ve_dang
+import ve_dang_b
 import ve_hao
 import ve_hiem_dia
 import ve_huyen
@@ -467,8 +468,8 @@ for n, im, ax, ay in ve_huyen.sprites(L):
 # trang bị Địa, Thiên, Linh cấp (T56): thu từ tranh nét cao
 for n, im, ax, ay in ve_cap.sprites(lambda k: F["i/" + k][0].crop(F["i/" + k][0].getbbox())):
     add(n, im, ax, ay)
-# 8 dạng binh khí Đợt A (T87): 40 món tự vẽ ở cỡ gấp 8 rồi thu LANCZOS
-for n, im, ax, ay in ve_dang.sprites():
+# 8 dạng binh khí Đợt A và 8 dạng Đợt B (T87): 80 món tự vẽ ở cỡ gấp 8 rồi thu LANCZOS
+for n, im, ax, ay in ve_dang.sprites() + ve_dang_b.sprites():
     add(n, im, ax, ay)
 # vũ kỹ trấn phái (T47): thiết kỵ, cánh hoa lớn, nanh
 for n, (im, ax, ay) in ve_tran.SPR.items():

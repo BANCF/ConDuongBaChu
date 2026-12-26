@@ -7,7 +7,19 @@ import { game } from '../core/state';
 import { currentRegion } from '../core/world';
 import { ELEMENTS } from '../data/elements';
 import { REGIONS } from '../data/regions';
+import { khungBay } from './nguoi-net';
 import { DEPTH_TOP, LoaiHat, OAnh, drawSprite, gfx, net } from './view';
+
+const KHAC_HE_VE: Record<string, string> = {
+  kim: 'hoa',
+  moc: 'bang',
+  thuy: 'loi',
+  hoa: 'kim',
+  tho: 'phong',
+  bang: 'loi',
+  phong: 'kim',
+  loi: 'bang',
+};
 
 export function drawShot(o: Shot) {
   const x = o.x;
@@ -100,10 +112,88 @@ export function drawShot(o: Shot) {
       const b = o.big || 1;
       const rot = o.t * 24;
       const mon = prog.gear.eq[game.p.weaponIdx ? 'wp2' : 'wp']?.b;
-      gfx.light(x, y, 64 * b, o.c, 1.15);
-      net.chem(x, y, 22 * b, rot, 0.28, { el: e, cung: 4.5, day: 1.15 });
-      net.song(x, y, 18 * b, (o.t * 4) % 1, { el: e, alpha: 0.7 });
-      drawSprite(mon ? 'i/' + mon : 'daoh', x, y, { r: rot, s: (mon ? 1.12 : 1) * b, d });
+      const hd = mon ? khungBay(mon) : null;
+      const e2 = KHAC_HE_VE[e] ?? 'kim';
+      gfx.light(x, y, 66 * b, o.c, 1.15);
+      net.chem(x, y, 25 * b, rot, 0.26, { el: e, el2: e2, cung: 4.6, day: 1.25 });
+      net.chem(x, y, 22 * b, rot + 0.15, 0.22, { el: '#ffffff', cung: 3.6, day: 0.36, alpha: 0.9 });
+      net.song(x, y, 20 * b, (o.t * 4) % 1, { el: e2, alpha: 0.65 });
+      if (hd) {
+        drawSprite(hd, x, y, { r: rot, s: 1.12 * b, lit: 1, d });
+      } else {
+        drawSprite(mon ? 'i/' + mon : 'daoh', x, y, { r: rot, s: (mon ? 1.12 : 1) * b, d });
+      }
+      return;
+    }
+    if (o.k == 'ring') {
+      const b = o.big || 1;
+      const rot = o.t * 28;
+      const mon = prog.gear.eq[game.p.weaponIdx ? 'wp2' : 'wp']?.b;
+      const hd = mon ? khungBay(mon) : null;
+      const e2 = KHAC_HE_VE[e] ?? 'kim';
+      gfx.light(x, y, 52 * b, o.c, 1.05);
+      net.chem(x, y, 20 * b, rot, 0.25, { el: e, el2: e2, cung: 4.8, day: 1.1 });
+      net.chem(x, y, 17 * b, rot + 0.2, 0.22, { el: '#ffffff', cung: 3.8, day: 0.34, alpha: 0.92 });
+      if (hd) {
+        drawSprite(hd, x, y, { r: rot, s: 0.88 * b, lit: 1, d });
+      } else {
+        drawSprite(mon ? 'i/' + mon : 'daoh', x, y, { r: rot, s: 0.88 * b, d });
+      }
+      return;
+    }
+    if (o.k == 'knf') {
+      const b = o.big || 1;
+      const e2 = KHAC_HE_VE[e] ?? 'kim';
+      const len = 46 * b;
+      net.tia(x - Math.cos(o.a) * len * 0.88, y - Math.sin(o.a) * len * 0.88, len, 11 * b, o.a, 0.22, {
+        el: e,
+        el2: e2,
+        day: 1.15,
+      });
+      net.tia(x - Math.cos(o.a) * len * 0.65, y - Math.sin(o.a) * len * 0.65, len * 0.7, 4.2 * b, o.a, 0.18, {
+        el: '#ffffff',
+        day: 0.78,
+        alpha: 0.98,
+      });
+      return;
+    }
+    if (o.k == 'note') {
+      const b = o.big || 1;
+      const e2 = KHAC_HE_VE[e] ?? 'kim';
+      net.chem(x - Math.cos(o.a) * 4, y - Math.sin(o.a) * 4, 28 * b, o.a, 0.26, {
+        el: e,
+        el2: e2,
+        cung: 2.5,
+        day: 1.15,
+      });
+      net.chem(x - Math.cos(o.a) * 4, y - Math.sin(o.a) * 4, 24 * b, o.a, 0.22, {
+        el: '#ffffff',
+        cung: 2.1,
+        day: 0.35,
+        alpha: 0.95,
+      });
+      net.chem(x - Math.cos(o.a) * 14, y - Math.sin(o.a) * 14, 22 * b, o.a, 0.44, {
+        el: e2,
+        cung: 2.1,
+        day: 0.65,
+        alpha: 0.75,
+      });
+      return;
+    }
+    if (o.k == 'trident') {
+      const b = o.big || 1;
+      const e2 = KHAC_HE_VE[e] ?? 'kim';
+      const len = 62 * b;
+      net.tia(x - Math.cos(o.a) * len * 0.85, y - Math.sin(o.a) * len * 0.85, len, 14 * b, o.a, 0.24, {
+        el: e,
+        el2: e2,
+        day: 1.2,
+      });
+      net.tia(x - Math.cos(o.a) * len * 0.68, y - Math.sin(o.a) * len * 0.68, len * 0.72, 5 * b, o.a, 0.2, {
+        el: '#ffffff',
+        day: 0.75,
+        alpha: 0.95,
+      });
       return;
     }
     if (o.k == 'fan') {
@@ -221,12 +311,21 @@ export function drawShot(o: Shot) {
         g: 200,
       });
     }
-  } else if (o.k == 'axe') {
+  } else if (o.k == 'axe' || o.k == 'ring') {
     const b = o.big || 1;
     const mon = prog.gear.eq[game.p.weaponIdx ? 'wp2' : 'wp']?.b;
+    const hd = mon ? khungBay(mon) : null;
     gfx.glow(x, y, 22 * b, o.c, 0.55);
     gfx.ring(1, o.c, x, y, 18 * b, 18 * b, 2.2, 0.75);
-    drawSprite(mon ? 'i/' + mon : 'daoh', x, y, { r: o.t * 24, s: (mon ? 1.12 : 1) * b, d });
+    drawSprite(hd ?? (mon ? 'i/' + mon : 'daoh'), x, y, { r: o.t * 24, s: (o.k == 'ring' ? 0.88 : 1.12) * b, d });
+  } else if (o.k == 'knf' || o.k == 'trident') {
+    const b = o.big || 1;
+    gfx.line(1, o.c, x - Math.cos(o.a) * 26 * b, y - Math.sin(o.a) * 26 * b, x, y, o.k == 'trident' ? 5 : 3, 0.95);
+    gfx.line(1, '#ffffff', x - Math.cos(o.a) * 18 * b, y - Math.sin(o.a) * 18 * b, x, y, 1.6, 0.95);
+  } else if (o.k == 'note') {
+    const b = o.big || 1;
+    gfx.ring(1, o.c, x, y, 18 * b, 14 * b, 2.4, 0.85);
+    gfx.ring(1, '#ffffff', x, y, 14 * b, 10 * b, 1.2, 0.9);
   } else if (o.k == 'fan') {
     const b = o.big || 1;
     gfx.glow(x, y, 22 * b, o.c, 0.4);

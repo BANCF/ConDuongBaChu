@@ -1,7 +1,9 @@
 // Chọn nhịp kế tiếp của chuỗi đòn thường.
 import { COMBO_MOVES } from './combos';
 import { DANG_CAN_MOVES, songKiemDash } from './dang-can';
+import { DANG_CAN_B_MOVES } from './dang-can-b';
 import { DANG_XA_MOVES } from './dang-xa';
+import { DANG_XA_B_MOVES } from './dang-xa-b';
 import { DASH_ATTACK } from './dash-attacks';
 import { elementVerb } from './element-verbs';
 import { clawFx, ringFx } from './fx';
@@ -23,7 +25,7 @@ import { ELEMENTS } from '../data/elements';
 import { beastAttack } from './yeu-hinh';
 import { firePowers, onAttackPower } from '../skills/than-thong';
 
-const DANG_MOVES = { ...DANG_CAN_MOVES, ...DANG_XA_MOVES };
+const DANG_MOVES = { ...DANG_CAN_MOVES, ...DANG_XA_MOVES, ...DANG_CAN_B_MOVES, ...DANG_XA_B_MOVES };
 let lastDang: DangId | null = null;
 
 export function heroAttack() {

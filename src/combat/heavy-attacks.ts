@@ -1,7 +1,9 @@
 // Trọng kích: giữ để tụ, thả để đánh, mang linh căn thứ hai.
 import type { Foe, Target } from '../types';
 import { DANG_CAN_HEAVY } from './dang-can';
+import { DANG_CAN_B_HEAVY } from './dang-can-b';
 import { DANG_XA_HEAVY } from './dang-xa';
+import { DANG_XA_B_HEAVY } from './dang-xa-b';
 import { elementVerb } from './element-verbs';
 import { boomFx, burstFx, ringFx, slashFx, thrustFX } from './fx';
 import { heroBodyY, hitArc, lunge, onHitFeel } from './hits';
@@ -119,7 +121,7 @@ export function releaseHeavy(lv: 1 | 2, a: number, T: Target) {
   }
 }
 
-const DANG_HEAVY = { ...DANG_CAN_HEAVY, ...DANG_XA_HEAVY };
+const DANG_HEAVY = { ...DANG_CAN_HEAVY, ...DANG_XA_HEAVY, ...DANG_CAN_B_HEAVY, ...DANG_XA_B_HEAVY };
 
 export const HEAVY_ATTACK = {
   kiem(a, el, c, lv) {

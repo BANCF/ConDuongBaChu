@@ -27,7 +27,7 @@ import { plainStock } from '../../../src/core/quay-quy';
 import { build, game } from '../../../src/core/state';
 import { addGear, dropPool, equipGear, unequipGear } from '../../../src/core/trang-bi';
 import { COMBOS } from '../../../src/data/combos';
-import { DANG_BINH, DANG_IDS } from '../../../src/data/dang-binh';
+import { DANG_BINH, DANG_IDS_A } from '../../../src/data/dang-binh';
 import { CAP } from '../../../src/data/pham-cap';
 import { GEAR, PASSIVES, type KhuonNoiTai, type PassiveCapDef } from '../../../src/data/trang-bi';
 import { GEAR_DANG, PASSIVES_DANG } from '../../../src/data/trang-bi-dang';
@@ -97,11 +97,11 @@ function macDang(b: string, mode: 'train' | 'world' = 'train'): GearItem {
 describe('chỉ tiêu dữ liệu 8 dạng và 40 món Đợt A', () => {
   it('đủ 8 dạng, mỗi dạng 5 cấp (40 món), rải đều hệ (không hệ nào quá 6), nội tại đúng luật cấp', () => {
     const entries = Object.entries(GEAR_DANG);
-    expect(DANG_IDS).toHaveLength(8);
+    expect(DANG_IDS_A).toHaveLength(8);
     expect(entries).toHaveLength(40);
 
     // Mỗi dạng đủ đúng 5 cấp 0..4
-    for (const dang of DANG_IDS) {
+    for (const dang of DANG_IDS_A) {
       const caps = entries
         .filter(([, d]) => d.dang === dang)
         .map(([, d]) => d.cap)
@@ -183,7 +183,7 @@ describe('chỉ tiêu dữ liệu 8 dạng và 40 món Đợt A', () => {
   it('Đa Bảo Các, rơi đồ, thẻ món và trang Nhân vật tự nhận đủ món và hiện đúng tên dạng', () => {
     for (let cap = 0; cap < 5; cap++) {
       const ban = plainStock(true, cap).map((i) => i.b);
-      for (const dang of DANG_IDS) {
+      for (const dang of DANG_IDS_A) {
         const ma = Object.keys(GEAR_DANG).find((k) => GEAR_DANG[k].dang === dang && GEAR_DANG[k].cap === cap)!;
         expect(ban, `Đa Bảo Các cấp ${cap} thiếu ${ma}`).toContain(ma);
       }
@@ -204,7 +204,7 @@ describe('chỉ tiêu dữ liệu 8 dạng và 40 món Đợt A', () => {
 });
 
 describe('chuỗi nhịp, trọng kích và nét riêng của từng dạng', () => {
-  for (const dang of DANG_IDS) {
+  for (const dang of DANG_IDS_A) {
     it(`${DANG_BINH[dang].n}: chạy hết chuỗi nhịp đều trúng đòn, có trọng kích riêng, tháo ra về đòn cũ`, () => {
       const ma = `${dang}_linh`;
       macDang(ma, 'train');
