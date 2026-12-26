@@ -46,8 +46,8 @@ let veNhe = typeof location !== 'undefined' && location.search.includes('venhe')
 let lamNet = false;
 export const dangNet = (): boolean => lamNet;
 
-/** Tấm vẽ tay cỡ lớn (render/nguoi-net.ts): thân N, cánh C, binh khí V; mỗi điểm ảnh của cảnh ứng với mấy điểm trong tranh */
-const VE_SAN: Record<string, number> = { N: NGUOI.cao / NGUOI_CAO, C: CANH_O / CANH_CAO, V: 3 };
+/** Tấm vẽ tay cỡ lớn (render/nguoi-net.ts): thân N, cánh C, binh khí V, hư ảnh U (render/hu-anh-nhe.ts); mỗi điểm ảnh của cảnh ứng với mấy điểm trong tranh */
+const VE_SAN: Record<string, number> = { N: NGUOI.cao / NGUOI_CAO, C: CANH_O / CANH_CAO, V: 3, U: 1 };
 
 export let hasWebGL = false;
 
@@ -372,10 +372,12 @@ export const gfx = {
       });
       return;
     }
+    // mức Gọn không hạ sáng cảnh được, nên quầng chiêu càng rộng càng phải dịu, không thì cháy trắng cả hình lẫn đất (T74)
+    const diu = typeof c === 'string' ? Math.min(1, 30 / r) : 1;
     drawSprite('glow', x, y, {
       s: (r * UNIT) / 64,
       t: c,
-      a: a * 0.72,
+      a: a * 0.72 * diu,
       add: 1,
       d: DEPTH_TOP + 200,
       z,
@@ -386,12 +388,13 @@ export const gfx = {
     if (!hasWebGL || lightCount >= lightPool.length - (mo < 1 ? 6 : 0)) {
       return;
     }
+    const diu = typeof c === 'string' && !net.bat() ? Math.min(1, 60 / r) : 1; // xem glow
     const l = lightPool[lightCount++];
     l.x = toPxX(x);
     l.y = toPxY(y);
     l.radius = r * UNIT;
     l.z = r * UNIT * 0.45;
-    l.setColor(hexToInt(c)).setIntensity(i * 0.36 * mo);
+    l.setColor(hexToInt(c)).setIntensity(i * 0.36 * mo * diu);
     l.setVisible(true);
   },
 };
