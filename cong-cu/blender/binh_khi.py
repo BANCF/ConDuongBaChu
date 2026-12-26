@@ -57,7 +57,8 @@ def bang(tam, rong):
     T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-9
     N = np.stack([T[:, 1], -T[:, 0]], 1)
     a, b = rong if isinstance(rong, tuple) else (rong, rong)
-    return np.vstack([tam + N * np.asarray(b)[:, None], (tam - N * np.asarray(a)[:, None])[::-1]])
+    a, b = (np.broadcast_to(np.asarray(k, float), len(tam))[:, None] for k in (a, b))
+    return np.vstack([tam + N * b, (tam - N * a)[::-1]])
 
 
 def xoan(x, y, r, vong=1.6, goc=0.0, chieu=1, n=60):
@@ -233,6 +234,16 @@ class Vat:
             lech = q * (5 + xoe * l * t**0.7) + 0.05 * l * np.sin(t * 4 + h.random() * 2) * t
             d = np.stack([x + v[0] * l * t + ng[0] * lech, y + v[1] * l * t + ng[1] * lech, z + 5 * h.random() + 4 * np.sin(np.pi * t)], 1)
             self.day_ong(d, r * (1 - 0.55 * t), tron(a, b, np.clip(h.uniform(0.1, 1.0) * (1 - 0.3 * t), 0, 1)), 0.0, 0.7, 6, ma=0.3 + 0.05 * (i % 3))
+
+    def dau(self):
+        """Mốc để lát nữa xoay cả nhóm mảnh vừa dựng"""
+        return len(self.K.v)
+
+    def nhom(self, tu, goc=0.0, dx=0.0, dy=0.0, dz=0.0, k=1.0):
+        a = np.radians(goc)
+        M = np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]]) * k
+        for i in range(tu, len(self.K.v)):
+            self.K.v[i] = self.K.v[i] @ M.T + [dx, dy, dz]
 
     def luu(self, tep, goc=-45, nghieng=16, khung=0.95, beo=1.0):
         """beo: nở ngang cho món dài khỏi gầy ở ô nhỏ"""
