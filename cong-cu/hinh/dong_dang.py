@@ -2,6 +2,7 @@
 
 Dựng hình: cong-cu/blender/mon.py -> chup_vat.py -> xuat_vat.py, ra mỗi món một ô 96 điểm.
 Chạy: python cong-cu/hinh/dong_dang.py <thư mục ô 96 điểm> [mã nút khác, ví dụ m/thu_bang_con=tệp.png]
+Biểu tượng vũ kỹ: python cong-cu/hinh/dong_dang.py --chieu <thư mục ghep_chieu.py ghi ra>
 dong-goi-atlas.py gọi sprites() để lấy lại khung nhỏ từ vat.webp, không cần thư mục hình gốc.
 """
 
@@ -172,6 +173,10 @@ def sprites():
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--chieu":
+        # biểu tượng vũ kỹ ghép từ kho hình của dự án (ghep_chieu.py): chỉ nối vào vat.webp
+        cap_nhat_vat([("k/" + t.stem, Image.open(t).convert("RGBA")) for t in sorted(Path(sys.argv[2]).glob("*.png"))])
+        sys.exit()
     nguon = Path(sys.argv[1])
     mon = doc_mon()
     o = [(ma, Image.open(nguon / f"{ma}.png").convert("RGBA")) for ma in mon]

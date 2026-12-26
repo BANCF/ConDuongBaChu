@@ -3,7 +3,6 @@ import type { ElementId } from '../types';
 import { ATLAS, IMAGES } from '../assets';
 import { clamp } from '../core/math';
 import { ELEMENTS } from '../data/elements';
-import { ICON_MUON } from '../data/icon-muon';
 import { SKILL_ICON } from '../data/icons';
 import { BEASTS } from '../data/ngoai-hinh';
 import { HU_TONE } from '../data/vfx';
@@ -139,22 +138,21 @@ export function makeIcon(f: string, el?: ElementId | null, sc0 = 1, rot = 0, rep
   return (iconCache[K] = c.toDataURL());
 }
 
-/** Hình của chiêu; chiêu hóa hình thì lấy hình bản thể của người chơi (T19), chiêu mới mượn icon cũ (T91) */
+/** Hình của chiêu; chiêu hóa hình thì lấy hình bản thể của người chơi (T19) */
 const artOf = (k: string): [string, number, number, number?] => {
   if (k != 'yeu') {
-    const goc = ICON_MUON[k] ?? k;
-    return SKILL_ICON[goc];
+    // vũ kỹ T91 có hình riêng trong vat.webp, chưa tải xong thì mượn tạm một nét kiếm
+    return SKILL_ICON[k] ?? SKILL_ICON.kiem_linh;
   }
   return [`${BEASTS[heroBeast()].art}/0/0`, 0, 0];
 };
 
 /** Hình chiêu không khung, 40 điểm, để đặt vào ô của cuốn sách (T31) */
 export function skillArt(k: string, el?: ElementId | null): string {
-  const goc = ICON_MUON[k] ?? k;
-  if (coNet('k/' + goc)) {
-    return hinhNet('k/' + goc);
+  if (coNet('k/' + k)) {
+    return hinhNet('k/' + k);
   }
-  const [f, sc0, rot, rep = 1] = artOf(goc);
+  const [f, sc0, rot, rep = 1] = artOf(k);
   const key = ['chieu', f, sc0, rot, rep, el].join('.');
   if (iconCache[key] || !IMAGES.atlas) {
     return iconCache[key] ?? '';
@@ -290,9 +288,8 @@ export function oChieu(ma: string, f: string, el?: ElementId | null, sc0 = 1, ro
 
 /** Hình ô chiêu của một vũ kỹ */
 export const oSkill = (k: string, el?: ElementId | null) => {
-  const goc = ICON_MUON[k] ?? k;
-  const [f, s, r, n] = artOf(goc);
-  return oChieu('k/' + goc, f, el, s, r, n || 1);
+  const [f, s, r, n] = artOf(k);
+  return oChieu('k/' + k, f, el, s, r, n || 1);
 };
 
 export function cropArt(w, h, f) {

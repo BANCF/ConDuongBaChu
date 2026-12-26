@@ -9,6 +9,7 @@ import { enterZone } from '../../../src/core/packs';
 import { defaultProgress, prog, setProgress } from '../../../src/core/progress';
 import { game } from '../../../src/core/state';
 import { ARTS } from '../../../src/data/cong-phap';
+import { TU_VI_CAN } from '../../../src/data/linh-luc';
 import { SKILLS } from '../../../src/data/skills';
 import { POWERS } from '../../../src/data/than-thong';
 import { castNow, castSlot } from '../../../src/skills';
@@ -25,12 +26,13 @@ const SEEDS = [1, 2, 3, 4];
 const mean = (l: number[]) => l.reduce((a, b) => a + b, 0) / l.length;
 
 /** Đánh cọc 24 giây trong thế giới: đánh thường liên tục, ra ba chiêu, thỉnh thoảng lướt và bị đánh */
-function worldDamage(art: string | null, w: WeaponId, n: number) {
+function worldDamage(art: string | null, w: WeaponId, n: number, [realm, stage]: readonly [number, number] = [1, 4]) {
   setProgress(defaultProgress());
+  prog.realm = realm;
   open({ wp: [w], path: ['linh', 'the'], root: ['phong'], org: 'tien' }, 'world', n);
   enterZone('bt_nguyen', null);
   dummies(RING);
-  prog.stage = 4;
+  prog.stage = stage;
   if (art) {
     prog.arts.known[art] = { t: 1, x: 0 };
     equipArt(art, 'chu');
@@ -77,8 +79,14 @@ function castPower(k: string, w: WeaponId) {
 describe('thần thông', () => {
   it('cộng thêm 2% tới 45% sát thương, phẩm cao hơn thì trung bình mạnh hơn', () => {
     const gain: Record<string, number> = {};
-    const base = mean(SEEDS.slice(0, 3).map((n) => worldDamage(null, 'kiem', n)));
-    for (const id of Object.keys(POWERS)) gain[id] = mean(SEEDS.slice(0, 3).map((n) => worldDamage(id, 'kiem', n))) / base - 1;
+    // người đo phải đủ tu vi luyện công pháp (T85): chưa đủ thì là đo cưỡng vận, không phải đo thần thông
+    const tuVi = (g: number) => (TU_VI_CAN[g][0] > 1 ? TU_VI_CAN[g] : ([1, 4] as const));
+    const nen: Record<string, number> = {};
+    for (const id of Object.keys(POWERS)) {
+      const tv = tuVi(ARTS[id].g);
+      const base = (nen[tv.join('.')] ??= mean(SEEDS.slice(0, 3).map((n) => worldDamage(null, 'kiem', n, tv))));
+      gain[id] = mean(SEEDS.slice(0, 3).map((n) => worldDamage(id, 'kiem', n, tv))) / base - 1;
+    }
     if (process.env.THU)
       console.log(
         Object.entries(gain)

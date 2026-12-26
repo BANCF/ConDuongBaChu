@@ -4,8 +4,7 @@ import { seedSeals } from '../../../src/combat/seals';
 import { capOf } from '../../../src/core/pham-cap';
 import { isCommon } from '../../../src/core/rules';
 import { game } from '../../../src/core/state';
-import { ICON_MUON } from '../../../src/data/icon-muon';
-import { SKILL_ICON } from '../../../src/data/icons';
+import { HINH_NET } from '../../../src/data/hinh-net';
 import { SKILLS } from '../../../src/data/skills';
 import { SKILLS_TAN } from '../../../src/data/skills-tan';
 import { castNow } from '../../../src/skills';
@@ -65,9 +64,7 @@ describe('dữ liệu và chỉ tiêu vũ kỹ mới (T91)', () => {
       expect(s.mp, `${k} mp`).toBeLessThanOrEqual(mHi);
       expect(s.cd, `${k} cd`).toBeGreaterThanOrEqual(cLo);
       expect(s.cd, `${k} cd`).toBeLessThanOrEqual(cHi);
-      const goc = ICON_MUON[k];
-      expect(goc, `${k} thiếu ICON_MUON`).toBeTruthy();
-      expect(SKILL_ICON[goc], `${k} mượn ${goc} không có trong SKILL_ICON`).toBeTruthy();
+      expect(HINH_NET, `${k} thiếu hình riêng`).toContain(`k/${k}`);
       if (cap >= 3) {
         expect(s.vung, `${k} Thiên/Linh bán mọi nơi`).toBeUndefined();
       }
