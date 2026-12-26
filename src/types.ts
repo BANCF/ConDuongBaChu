@@ -695,6 +695,8 @@ export interface SkillInfo {
   /** hồi chiêu (giây) và linh lực */
   cd: number;
   mp: number;
+  /** hệ số sát thương của chiêu cấp cao, chỉnh theo số đo ở can-bang/than-thong (T56). Không ghi là 1 */
+  luc?: number;
   d: string;
 }
 

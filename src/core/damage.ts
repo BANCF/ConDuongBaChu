@@ -20,7 +20,7 @@ import { chiuHuyen } from './noi-tai-huyen';
 import { uyAp } from './progress';
 import { inSafeZone, notifyFoeDied, promoteChaserOnHit, respawnAtVillage } from './packs';
 import { heldWeapon } from './rules';
-import { masteryHitMul, skillDmgMul } from './vu-ky';
+import { masteryHitMul, skillDmgMul, skillLuc } from './vu-ky';
 import { build, game, napLinh } from './state';
 import { currentRegion, world } from './world';
 import { beastCrit, dodgeCd, formMul, phanDon } from './yeu-than';
@@ -183,7 +183,7 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   if (o.sk) {
     d *= p.rootBonus * (1 + 0.1 * p.link);
     // cảnh giới vũ kỹ của chiêu sinh ra đòn này, công pháp tăng chiêu (T29)
-    d *= skillDmgMul(skillCtx) * (p.skillMul ?? 1);
+    d *= skillDmgMul(skillCtx) * skillLuc(skillCtx) * (p.skillMul ?? 1);
   } else {
     d *= masteryHitMul(heldWeapon()) * (p.comboMul ?? 1);
   }

@@ -14,14 +14,14 @@ export const CAO_POWERS: Record<string, PowerDef> = {
     n: 'Kiếm Trận Hộ Pháp',
     when: 'ket',
     cd: 5.5,
-    v: 3.4,
+    v: 3.9,
     d: 'Đòn kết dựng tám kim kiếm quanh mục tiêu rồi khép lại nghiền nát, gây {v} công.',
   },
   dia_mach_c: {
     n: 'Thạch Long Hộ Mạch',
     when: 'biDanh',
     cd: 10.5,
-    v: 4.5,
+    v: 5.2,
     d: 'Bị đánh thì rồng đá trồi quanh người thành khiên rồi lao xuyên bầy quái, gây {v} công và choáng.',
   },
   u_lam: {
@@ -73,7 +73,7 @@ export const CAO_POWERS: Record<string, PowerDef> = {
     n: 'Băng Quan Phong Ma',
     when: 'chieu',
     cd: 8,
-    v: 5.8,
+    v: 8.2,
     d: 'Tung chiêu gọi băng quan đóng chặt con quái mạnh nhất rồi nổ tan, gây {v} công và đóng băng.',
   },
   dung_duong: {
@@ -87,7 +87,7 @@ export const CAO_POWERS: Record<string, PowerDef> = {
     n: 'Thiên Phong Vũ Dực',
     when: 'luot',
     cd: 6.5,
-    v: 6.2,
+    v: 3.3,
     d: 'Lướt né xòe đôi cánh gió sau lưng, bắn loạt lông gió xuyên bầy quái, tổng gây {v} công.',
   },
   loi_the: {
@@ -102,7 +102,7 @@ export const CAO_POWERS: Record<string, PowerDef> = {
     when: 'danh',
     cd: 0,
     every: 6,
-    v: 1.75,
+    v: 2.25,
     d: 'Cứ sáu đòn thường, một thanh cự kiếm hiện sau lưng chém ngang quét bầy, gây {v} công.',
   },
   nhat_nguyet: {
@@ -132,21 +132,21 @@ export const CAO_POWERS: Record<string, PowerDef> = {
     n: 'Hậu Thổ Phong Thiên',
     when: 'ket',
     cd: 6.5,
-    v: 5.2,
+    v: 5.8,
     d: 'Đòn kết dựng vòng núi nhốt kín bầy quái rồi sập xuống nghiền nát, gây {v} công và choáng.',
   },
   tinh_ha: {
     n: 'Quần Tinh Hộ Mệnh',
     when: 'nhip',
     cd: 6,
-    v: 5.1,
+    v: 7.2,
     d: 'Bảy vì sao xoay quanh người, có quái gần liền lần lượt rơi xuống nổ tung, tổng gây {v} công.',
   },
   khai_thien: {
     n: 'Nhất Niệm Khai Thiên',
     when: 'chieu',
     cd: 12,
-    v: 9.2,
+    v: 9.8,
     d: 'Tung chiêu làm trời tối sầm, một điểm sáng rạch ngang tách đôi trời đất, gây {v} công.',
   },
 };

@@ -6,6 +6,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   kiem_hai: {
     n: 'Kiếm Hải Phiên Đào',
     cd: 10,
+    luc: 1.19,
     mp: 95,
     g: 8,
     vung: 'tuyet',
@@ -14,6 +15,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   kiem_sen: {
     n: 'Liên Đài Kiếm Vực',
     cd: 11.5,
+    luc: 0.88,
     mp: 112,
     g: 10,
     vung: 'dao',
@@ -22,6 +24,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   dao_nolong: {
     n: 'Cuồng Long Nộ Trảm',
     cd: 10,
+    luc: 3.02,
     mp: 98,
     g: 8,
     vung: 'viem',
@@ -30,6 +33,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   dao_mathan: {
     n: 'Ma Thần Đoạn Ngục',
     cd: 12,
+    luc: 1.74,
     mp: 118,
     g: 10,
     vung: 'truc',
@@ -38,6 +42,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   thuong_mua: {
     n: 'Bạo Vũ Lê Hoa Thương',
     cd: 10,
+    luc: 0.75,
     mp: 98,
     g: 8,
     vung: 'dao',
@@ -46,6 +51,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   thuong_giao: {
     n: 'Giao Long Hồi Thủ',
     cd: 11.5,
+    luc: 1.37,
     mp: 115,
     g: 10,
     vung: 'viem',
@@ -54,6 +60,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   quyen_ap: {
     n: 'Tam Điệp Kim Chưởng',
     cd: 11,
+    luc: 0.93,
     mp: 104,
     g: 9,
     vung: 'tuyet',
@@ -62,6 +69,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   quyen_cach: {
     n: 'Bách Bộ Thần Quyền',
     cd: 11.5,
+    luc: 1.43,
     mp: 120,
     g: 11,
     vung: 'truc',
@@ -70,6 +78,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   cung_phung: {
     n: 'Phụng Vũ Thiêu Thiên',
     cd: 11,
+    luc: 0.96,
     mp: 106,
     g: 9,
     vung: 'viem',
@@ -78,6 +87,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   cung_vong: {
     n: 'Cửu Thiên Lôi Võng',
     cd: 12,
+    luc: 1.07,
     mp: 124,
     g: 11,
     vung: 'truc',
@@ -86,6 +96,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   truong_bang: {
     n: 'Thiên Lý Băng Phong',
     cd: 11,
+    luc: 1.33,
     mp: 106,
     g: 9,
     vung: 'dao',
@@ -94,6 +105,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   truong_sao: {
     n: 'Lưu Tinh Truy Nguyệt',
     cd: 12,
+    luc: 0.89,
     mp: 128,
     g: 11,
     vung: 'tuyet',
@@ -102,6 +114,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   kiem_luan: {
     n: 'Vạn Kiếm Quy Khư',
     cd: 14,
+    luc: 1.11,
     mp: 175,
     g: 13,
     d: 'Kiếm luân quay trên trời trút kiếm xuống như mưa, rồi cả vòng nhập thành một cự kiếm.',
@@ -109,6 +122,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   dao_khai: {
     n: 'Nhất Đao Khai Thiên',
     cd: 15,
+    luc: 1.95,
     mp: 190,
     g: 14,
     d: 'Trời đất lặng đi một nhịp, một đường chém vắt ngang trời, rồi đường ấy nổ tung.',
@@ -116,6 +130,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   thuong_nhat: {
     n: 'Quán Nhật Thần Thương',
     cd: 14,
+    luc: 1.77,
     mp: 178,
     g: 13,
     d: 'Vầng dương mọc sau lưng, ngọn thương hóa tia nắng xuyên cả hàng, để lại ba mặt trời nổ.',
@@ -123,6 +138,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   quyen_kim: {
     n: 'Kim Thân Vạn Ấn',
     cd: 15.5,
+    luc: 0.96,
     mp: 195,
     g: 14,
     d: 'Kim thân nhiều tay hiện ra, quyền ấn mưa xuống, kết bằng hai bàn tay khép lại. Được khiên.',
@@ -130,6 +146,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   cung_trang: {
     n: 'Nguyệt Hoa Trầm Tinh',
     cd: 14.5,
+    luc: 1.18,
     mp: 182,
     g: 13,
     d: 'Trăng mọc trên đầu bầy quái, tên ánh trăng rơi không dứt, sau cùng cả vầng trăng hạ xuống.',
@@ -137,6 +154,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   truong_khu: {
     n: 'Quy Khư Thôn Thiên',
     cd: 15.5,
+    luc: 0.96,
     mp: 198,
     g: 14,
     d: 'Một điểm tối nuốt hết ánh sáng, kéo cả bầy vào tâm rồi sụp xuống và bung ra.',
@@ -144,6 +162,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   chung_ngulong: {
     n: 'Ngũ Long Tỏa Thiên',
     cd: 16,
+    luc: 1.18,
     mp: 205,
     g: 15,
     d: 'Năm con rồng ngũ hành trồi lên quanh trận, xoắn vào giữa rồi cùng ngoạm. Vũ khí nào cũng dùng được.',
@@ -151,6 +170,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   chung_hai: {
     n: 'Tam Trùng Hải Khiếu',
     cd: 14,
+    luc: 1.15,
     mp: 165,
     g: 12,
     d: 'Ba lớp sóng thần đổ ập, cuốn quái dạt về cuối bờ. Vũ khí nào cũng dùng được.',
@@ -158,6 +178,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   kiem_sao: {
     n: 'Tinh Hà Nhất Kiếm',
     cd: 20,
+    luc: 1.52,
     mp: 270,
     g: 18,
     d: 'Tinh vân mở ra trên trời, muôn sao dồn lại kết thành thanh kiếm rơi xuống.',
@@ -165,6 +186,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   dao_huyethai: {
     n: 'Huyết Hải Vô Nhai',
     cd: 20,
+    luc: 1.37,
     mp: 275,
     g: 18,
     d: 'Biển máu dâng ngập chân, quỷ thủ giữ bầy quái, năm lưỡi đao từ đáy biển đâm ngược. Hút sinh lực.',
@@ -172,6 +194,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   thuong_co: {
     n: 'Thái Cổ Long Hồn Thương',
     cd: 19,
+    luc: 1.01,
     mp: 260,
     g: 17,
     d: 'Hồn rồng cổ đại lượn quanh bầy quái một vòng rồi ba lần bổ xuyên qua giữa.',
@@ -179,6 +202,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   quyen_son: {
     n: 'Cửu Sơn Trấn Thế',
     cd: 20,
+    luc: 1.36,
     mp: 280,
     g: 18,
     d: 'Tám ngọn núi rơi thành vòng nhốt bầy quái, ngọn thứ chín đè xuống giữa.',
@@ -186,6 +210,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   cung_cuunhat: {
     n: 'Cửu Nhật Phần Không',
     cd: 21,
+    luc: 1.41,
     mp: 290,
     g: 19,
     d: 'Chín mặt trời xếp thành cung trên trời, rơi lần lượt, chiếc cuối gom hết ánh sáng.',
@@ -193,6 +218,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   truong_tutuong: {
     n: 'Tứ Tượng Hồng Hoang',
     cd: 21,
+    luc: 1.09,
     mp: 300,
     g: 19,
     d: 'Rồng, hổ, phượng, rùa từ bốn phương lao vào giữa trận bát quái rồi cùng nổ.',
@@ -200,6 +226,7 @@ export const SKILLS_CAO: Record<string, SkillInfo> = {
   chung_kylan: {
     n: 'Kỳ Lân Đạp Thiên',
     cd: 18,
+    luc: 1.12,
     mp: 245,
     g: 16,
     d: 'Kỳ lân phi ba lượt ngang trận, mỗi vó nở một đóa sen, rồi dậm nát mặt đất. Vũ khí nào cũng dùng được.',
