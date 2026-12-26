@@ -62,6 +62,12 @@ describe('tùy chọn của người chơi (T04)', () => {
     expect(opts.chuPhim).toBe('tu');
   });
 
+  it('phím người chơi đã gán trúng phím của việc thêm sau thì giữ phím của họ, việc mới lấy phím trống (T59)', () => {
+    loadOptions({ phim: { KeyB: 'KeyX', KeyE: 'KeyF' } });
+    expect(opts.phim).toEqual({ KeyB: 'KeyX', KeyE: 'KeyF', KeyX: 'KeyB' });
+    expect([actionOf('KeyX'), actionOf('KeyB')]).toEqual(['KeyB', 'KeyX']);
+  });
+
   it('dữ liệu hỏng hay trùng phím thì về mặc định', () => {
     loadOptions({ am: 7, rung: 'x', khi: 'la', nut: 0.1, phim: { KeyE: 'KeyJ', la: 'KeyF' } });
     expect([opts.am, opts.rung, opts.khi, opts.nut]).toEqual([1, 1, 'gon', 0.88]);

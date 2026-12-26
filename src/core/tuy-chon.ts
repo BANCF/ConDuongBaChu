@@ -127,6 +127,9 @@ export const ACTIONS: [string, string][] = [
   ['KeyI', 'Trang thú: tọa kỵ, linh thú'],
 ];
 
+/** Phím gốc của các việc thêm sau khi đã có bản đổi phím (T59) */
+const PHIM_THEM = ['KeyI', 'KeyX'];
+
 const IDS = new Set(ACTIONS.map(([id]) => id));
 
 /** Phím nhận gán: chữ, số, dấu cách, Shift, vài dấu câu. Esc, mũi tên, - và = giữ nguyên việc của chúng. */
@@ -212,6 +215,13 @@ export function loadOptions(raw: unknown): void {
   for (const [id, code] of Object.entries(o.phim ?? {})) {
     if (IDS.has(id) && typeof code == 'string' && canBind(code) && id !== code) {
       opts.phim[id] = code;
+    }
+  }
+  // phím mới thêm sau này có thể trúng phím người chơi đã gán: việc mới nhường, lấy phím người ta vừa bỏ trống
+  for (const moi of PHIM_THEM) {
+    const cu = Object.keys(opts.phim).find((id) => opts.phim[id] === moi);
+    if (cu && !opts.phim[moi]) {
+      opts.phim[moi] = cu;
     }
   }
   const used = ACTIONS.map(([id]) => keyOf(id));
