@@ -83,6 +83,7 @@ export function capNhatKhongKhiCanh(
   rt: number,
   still: boolean,
   wind: number,
+  nuocMoi = false,
 ): void {
   const cfg = net.khongKhi();
   if (!cfg) {
@@ -104,7 +105,7 @@ export function capNhatKhongKhiCanh(
     cfg.waterMode = 3;
     cfg.kiepMidX = toPxX(KIEP_DAI.x);
     cfg.kiepMidY = toPxY(KIEP_DAI.y);
-  } else if (!onCloud && bgKey && WATER_MASK[bgKey]) {
+  } else if (!nuocMoi && !onCloud && bgKey && WATER_MASK[bgKey]) {
     net.napMatNaNuoc(bgKey, WATER_MASK[bgKey], worldPxW(world.w), worldPxH(world.h));
     const isLava = r.pk === 'ember' || LAVA_ZONES.has(zId);
     cfg.waterMode = isLava ? 2 : 1;
@@ -113,7 +114,7 @@ export function capNhatKhongKhiCanh(
   }
 
   // 2. Sương và mây trôi sát đất (cứng <= 0.22 để không che quái) + bóng mây ngoài trời ban ngày
-  const hasWater = cfg.waterMode === 1;
+  const hasWater = cfg.waterMode === 1 || nuocMoi;
   const isSnow = r.pk === 'snow' && !darkZone;
   let fogAmt = 0.055;
   let fogHex = 0xc8d8e8;

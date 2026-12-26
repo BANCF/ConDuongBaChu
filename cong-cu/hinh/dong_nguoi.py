@@ -17,7 +17,10 @@ O_W, O_H, O_X, O_Y, CAO = 176, 184, 88, 172, 150
 HANG = [0, 2, 1]
 # dáng: (tờ, số cột, cột nào cho năm dáng)
 TO = {
-    'hiep_khach': ('nv-1', 4, [0, 1, 3, 1, 0]),
+    # tờ tô sẵn theo mã; tờ vẽ điểm ảnh to thì đã cho qua bộ làm nét của game trước (docs/79)
+    'hiep_khach': ('nv-hiep', 4, [0, 1, 3, 1, 0]),
+    'tuyet_nu': ('nv-tuyetnu', 4, [0, 1, 2, 3, 3]),
+    'vo_tang': ('nv-votang', 4, [0, 1, 2, 3, 3]),
 }
 
 

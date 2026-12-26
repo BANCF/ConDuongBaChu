@@ -156,11 +156,11 @@ for (const s of SCREENS) {
           expect(await nhan(page, sel), sel).toEqual({ chu: [ten, phim], loi: [] });
         }
         await page.screenshot({ path: info.outputPath('re-nut.png') });
-        // ô chiêu: tên hiện ngay, nán lại thì bảng chiêu mở và nhãn nhường chỗ
+        // ô chiêu: tên và phím hiện ngay (T76: trên ô không in chữ phím nữa), nán lại thì bảng chiêu mở và nhãn nhường chỗ
         await page.locator('#s0').hover();
         await expect(page.locator('#nhan')).toBeVisible();
         const ten = await page.locator('#s0').getAttribute('aria-label');
-        expect(await nhan(page, '#s0')).toEqual({ chu: [ten], loi: [] });
+        expect(await nhan(page, '#s0')).toEqual({ chu: [ten, '1'], loi: [] });
         await expect(page.locator('#tips .s-tip')).toBeVisible();
         await expect(page.locator('#nhan')).toBeHidden();
         await page.mouse.move(s.width / 2, s.height / 2);

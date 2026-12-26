@@ -8,6 +8,7 @@ import { build, game, running } from '../core/state';
 import { currentRegion, world } from '../core/world';
 import { REGIONS } from '../data/regions';
 import type { SpriteOptions } from '../types';
+import { moBong } from './bong-do';
 import { drawAura } from './aura';
 import { drawSpirit } from './ban-menh';
 import { drawSecret } from './bi-canh';
@@ -27,6 +28,7 @@ import { drawThap } from './thap';
 import { drawKiep } from './thien-kiep';
 import { drawText } from './text';
 import { drawSky, houseLight, stepSky } from './troi';
+import { veNuoc } from './nuoc';
 import { gocLacCay, gocRungCo, net } from './net';
 import { CO_HOA_SPRITES, capNhatKhongKhiCanh, tinhGioCanh, veDenVatNet, veKhoiBepNet } from './net/canh-khong-khi';
 import { buocNhipTheGioi, veCongKhuNet } from './net/nhip';
@@ -206,6 +208,7 @@ export function drawFrame() {
   const nen = !darkZone && r.pk !== 'leaf' ? 0.55 : 1;
   const menu = game.mode == 'menu';
   beginFrame();
+  moBong(scene, sky.sky?.h ?? 9.5, nd, sky.sky?.k ?? 0, darkZone);
   let tx = toPxX(p.x);
   let ty = toPxY(p.y) - 18;
   let sx = viewW / 2;
@@ -267,12 +270,21 @@ export function drawFrame() {
   const onCloud = game.mode === 'world' && (!!world.zone?.kiep || !!world.zone?.lang);
   const wind = tinhGioCanh(sky, darkZone, onCloud, RT);
   const netOn = net.bat();
+  // mặt nước, dung nham, biển mây sống ngay trên nền (T73)
+  const nuocMoi = veNuoc(
+    game.mode === 'world' && world.zone?.kiep ? '' : (world.bg ?? currentRegion()),
+    worldPxW(world.w),
+    worldPxH(world.h),
+    reducedMotion ? 40 : RT,
+    sky.sky?.tiet.k === 'mua' ? sky.sky.k : 0,
+    darkZone ? 0.5 : nd,
+  );
   if (netOn) {
-    capNhatKhongKhiCanh(sky, nd, darkZone, onCloud, RT, reducedMotion, wind);
+    capNhatKhongKhiCanh(sky, nd, darkZone, onCloud, RT, reducedMotion, wind, nuocMoi);
   }
 
   // nước lấp lánh, dung nham sáng (chế độ cũ khi tắt lớp nét cao)
-  if (!netOn) {
+  if (!netOn && !nuocMoi) {
     for (let i = onCloud ? world.sp.length : 0; i < world.sp.length; i++) {
       const [a, b, ph, w] = world.sp[i];
       const q = Math.sin(RT * 1.6 + ph * 7);
