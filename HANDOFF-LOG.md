@@ -17,6 +17,28 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-27, T87 (Mười sáu dạng binh khí, 80 món), Anti làm luật và số, Claude vẽ và kiểm, Chờ duyệt
+- Đã làm: song kiếm, trọng kiếm, phủ, liêm, côn, trảo, nỏ, phiến, nhuyễn kiếm, loan đao, kích, đinh ba, hoàn, phi đao, cầm, phất trần; mỗi dạng đủ năm cấp, có chuỗi đòn và trọng kích riêng.
+- Hình 80 món dựng bằng Blender theo mẫu thầy đã chọn; hình vẽ bằng công thức bỏ hẳn. Nút Bắc Minh Băng Côn trong trang Thú thay bằng hình con mới.
+- Cách thêm món mới: viết hàm trong `cong-cu/blender/mon_a.py` hoặc `mon_b.py`, chạy theo thứ tự ghi ở docs/95 mục 5.
+
+## 2026-12-27, T83 (Tẩy luyện, khảm ngọc, thưởng đủ bộ), Anti làm luật và số, Claude kiểm, Chờ duyệt
+- Đã làm: tẩy luyện dòng phụ có khóa dòng và chọn giữ cũ hay lấy mới; sáu loại ngọc tám bậc, khảm, tháo, ghép; mười lăm bộ trang bị thưởng ở 3 món và 5 món. Bản lưu lên 23. Chi tiết và bảng số ở docs/91.
+- Claude sửa: hàng bảy nút lò rèn vừa một hàng trên máy tính; bài kiểm số bản lưu.
+- Kiểm: luật, quy chuẩn, csdl xanh; cân bằng 92 bài xanh; bài hình lò rèn, cường hóa xanh.
+- Lưu ý: đồ vỡ thì ngọc khảm trên đồ mất theo.
+
+## 2026-12-27, T88 và T90 (vẽ lại Băng Côn bằng Blender, hào quang thú và cánh), Claude, Chờ duyệt
+
+- Đã làm: Bắc Minh Băng Côn dựng lại bằng Blender (thầy đã xem ảnh, duyệt), bỏ bản vẽ công thức; hào quang lấp lánh cho mọi thú và cánh; bộ dựng binh khí `cong-cu/blender/binh_khi.py`, `mon.py` (hình mẫu, chưa vào game).
+- Đã kiểm: luật và quy chuẩn xanh, bài hình thú và ngoại trang xanh, đã xem ảnh. Chưa chạy bộ cân bằng (không đổi số).
+- Còn dở: 80 hình binh khí T87 dựng bằng Blender; biểu tượng nhỏ `m/thu_bang_con` còn là bản cũ, thay cùng lúc với binh khí.
+
+## 2026-12-26, T88 (Bắc Minh Băng Côn, tọa kỵ bay), Claude, Chờ duyệt
+- Đã làm: cá côn băng vây lông vũ, nhìn ngang (hai hướng trước, sau thầy chê xấu, đã bỏ), 12 nhịp nối vòng, tự vẽ bằng `cong-cu/hinh/ve_con.py`; dải cực quang, bóng mờ vây, sao, cảnh lên xuống lưng; độc quyền nạp (cửa nạp chưa mở), nhân vật thử có sẵn.
+- Kiểm: luật và quy chuẩn xanh, `thu-cuoi.spec.ts` 4 bài xanh, đã xem ảnh trong game và trang Thú.
+- Lưu ý: `public/assets` còn chưa tới 200 KB là chạm trần 50 triệu byte.
+
 ## 2026-12-26, T82 (Cường hóa tới +15, vỡ đồ), Anti làm luật, Claude làm cảnh rèn và kiểm, Chờ duyệt
 - Đã làm: +1 tới +5 chắc chắn, +6 và +7 xịt tụt bậc, từ +8 xịt vỡ mất hẳn món; bản mệnh rơi về +7; Hộ Khí Phù giữ đồ; vũ khí tỏa sáng ở +7, +10, +13, +15. Bản lưu lên 22.
 - Claude thêm: cảnh rèn SVG có lò, đe, búa; kết quả chỉ gieo khi nhát búa cuối chạm đe nên túi đồ không lộ trước; trên điện thoại trang tự cuộn về cảnh rèn.

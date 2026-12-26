@@ -13,6 +13,7 @@ import {
   YEU_COT_DROP,
 } from '../data/trang-bi';
 import { ELEMENTS } from '../data/elements';
+import { NGOC_IDS, NGOC_KHAM, NGOC_MAX, NGOC_TINH_ANH_RATE, type NgocId } from '../data/ngoc-kham';
 import { REGIONS } from '../data/regions';
 import { DROP_MAGNET_R } from '../data/tu-vi';
 import { DEPTH_TOP, drawSprite, gfx, net } from '../render/view';
@@ -24,6 +25,7 @@ import { chuLinhThach, tachLinhThach } from './gia';
 import { TAU, dist, rand } from './math';
 import { capOf, gradeColor, phamOf } from './pham-cap';
 import { prog, type FoeClass, type GearItem } from './progress';
+import { addNgoc } from './ngoc-kham';
 import { phucThu } from './phuc-thu';
 import { build, game } from './state';
 import { pushNews } from './tin';
@@ -200,6 +202,26 @@ export function dropHoPhu(x: number, y: number, n = 1) {
   });
 }
 
+export function dropNgoc(x: number, y: number, id: NgocId, bac: number) {
+  const d = NGOC_KHAM[id];
+  dropThing({
+    x,
+    y,
+    c: d.c,
+    ic: d.ic,
+    s: 0.46,
+    l: 240,
+    beam: bac >= 4,
+    pham: Math.min(4, Math.ceil(bac / 2)),
+    onPick() {
+      addNgoc(id, bac, 1);
+      cheer(`+1 ${d.n} bậc ${bac}`, d.c, 60);
+      pushNews(`Nhặt ${d.n} bậc ${bac}`, d.c, d.ic);
+      playSound(bac >= 4 ? 'level_up' : 'unlock', 1.25, 0.35);
+    },
+  });
+}
+
 export function dropMat(x: number, y: number, el: ElementId | null, n = 1) {
   const name = el ? `${TINH_THACH.n} ${ELEMENTS[el].n}` : YEU_COT.n;
   const c = el ? ELEMENTS[el].c : YEU_COT.c;
@@ -294,9 +316,17 @@ export function dropLoot(x: number, y: number, cls: FoeClass, realm: number, mul
   if (boss && rand() < HO_KHI_PHU.trumRate) {
     dropHoPhu(...at(), 1);
   }
+  // Ngọc khảm (T83), gieo sau cùng: tinh anh 10% bậc 1, trùm 1 viên bậc max(1, realm - 1)
+  if (boss) {
+    const id = NGOC_IDS[Math.floor(rand(NGOC_IDS.length)) % NGOC_IDS.length];
+    dropNgoc(...at(), id, Math.max(1, Math.min(NGOC_MAX, realm - 1)));
+  } else if (cls == 'tinhAnh' && rand() < NGOC_TINH_ANH_RATE * Math.min(1, mul)) {
+    const id = NGOC_IDS[Math.floor(rand(NGOC_IDS.length)) % NGOC_IDS.length];
+    dropNgoc(...at(), id, 1);
+  }
 }
 
-/** Rương bí cảnh: linh thạch, một hai món trang bị, tinh thạch. realm là cảnh giới của trùm giữ rương */
+/** Rương bí cảnh: linh thạch, một hai món trang bị, tinh thạch, một viên ngọc khảm. realm là cảnh giới của trùm giữ rương */
 export function chestLoot(x: number, y: number, realm = prog.realm) {
   dropCoin(x + rand(-20, 20), y + 14, between(COIN_CHEST));
   const n = between(GEAR_DROP.ruong);
@@ -304,4 +334,6 @@ export function chestLoot(x: number, y: number, realm = prog.realm) {
     dropGear(x + rand(-34, 34), y + rand(6, 22), rollGear(GRADE_RATE_BOSS, realm));
   }
   dropMat(x + rand(-30, 30), y + 18, rollStoneEl());
+  const id = NGOC_IDS[Math.floor(rand(NGOC_IDS.length)) % NGOC_IDS.length];
+  dropNgoc(x + rand(-24, 24), y + 20, id, Math.max(1, Math.min(NGOC_MAX, realm - 1)));
 }

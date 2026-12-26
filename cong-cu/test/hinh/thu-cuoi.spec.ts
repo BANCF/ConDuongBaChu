@@ -18,7 +18,7 @@ const cuoi = (page: Page, ky: string, linh: string | null) =>
     [ky, linh] as const,
   );
 
-test('cưỡi sáu con: tự lên lưng khi yên, đủ ba hướng, đánh thì xuống', async ({ page }, info) => {
+test('cưỡi đủ các con: tự lên lưng khi yên, đủ ba hướng, đánh thì xuống', async ({ page }, info) => {
   test.setTimeout(200_000 * SLOW);
   const errors = await openWorld(page, fullSave());
   await page.evaluate(() => (window as any).T.enterZone('bt_nguyen', null));

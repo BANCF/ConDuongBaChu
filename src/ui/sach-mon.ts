@@ -1,8 +1,10 @@
 // Mảnh ghép dùng chung của cuốn sách (T31): ô đồ, quyển sách trên kệ, thanh, bảng thuộc tính của từng loại món.
 import { HO_CHU, KHI_LINH } from '../data/ban-menh';
 import { ARTS, ART_GRADES, SKILL_RANKS, MASTERY_TIERS } from '../data/cong-phap';
+import { DANG_BINH } from '../data/dang-binh';
 import { ELEMENTS } from '../data/elements';
 import { LINH_THACH } from '../data/gia';
+import { NGOC_KHAM, type NgocId } from '../data/ngoc-kham';
 import { CAP } from '../data/pham-cap';
 import { REALM_NAMES } from '../data/realms';
 import { SKILLS } from '../data/skills';
@@ -24,6 +26,8 @@ import { bmStep, trongName } from '../core/ban-menh';
 import { takenText } from '../core/char-sheet';
 import { artFitsRoot, artLines, artMaxTier, artNeed, artSlotOf, powerValue } from '../core/cong-phap';
 import { banTrangBi, ghiGia } from '../core/gia';
+import { boCuaMon, setFiveVal, setThreeVal, wornSetIds } from '../core/do-bo';
+import { ngocCapTran, ngocEffBac, ngocSlots, ngocVal } from '../core/ngoc-kham';
 import { monPhai } from '../core/tong-mon-bac';
 import { monName } from '../core/tong-mon';
 import { doiKy } from '../core/ky-tran';
@@ -97,6 +101,8 @@ export interface CellOpts {
   n?: string | number;
   /** phím ở góc trên */
   k?: string | number;
+  /** chấm màu ngọc đã khảm (T83) */
+  ng?: [NgocId, number][];
   /** mã để mở bảng thuộc tính và làm việc khi bấm */
   key?: string;
   label: string;
@@ -115,13 +121,17 @@ export function cell(o: CellOpts): string {
   const tier = renTier(renNum);
   const chCls = tier ? ` ch-b${tier}` : '';
   const studs = o.g !== undefined && capOf(o.g) ? `<s>${'◆'.repeat(capOf(o.g))}</s>` : '';
+  const gems =
+    full && o.ng?.length
+      ? `<span class="o-ngoc" aria-hidden="true">${o.ng.map(([id]) => `<b style="--gc:${NGOC_KHAM[id].c}"></b>`).join('')}</span>`
+      : '';
   const attr =
     (o.key ? ` role="button" tabindex="0" data-tip="${esc(o.key)}"` : '') +
     (o.drag ? ` draggable="true" data-drag="${esc(o.drag)}"` : '') +
     (o.drop ? ` data-drop="${esc(o.drop)}"` : '');
   return `<div class="o${full ? ' co' : ''}${pham}${chCls} ${o.cls ?? ''}"${c ? ` style="--c:${c}"` : ''}${attr} aria-label="${esc(o.label)}">${
     src ? `<img alt="" draggable="false" src="${src}">` : ''
-  }${o.n !== undefined && o.n !== '' ? `<i>${o.n}</i>` : ''}${o.k !== undefined ? `<em>${o.k}</em>` : ''}${studs}</div>`;
+  }${gems}${o.n !== undefined && o.n !== '' ? `<i>${o.n}</i>` : ''}${o.k !== undefined ? `<em>${o.k}</em>` : ''}${studs}</div>`;
 }
 
 export const bar = (v: number, c = '#e0a03c', label = '') =>
@@ -250,11 +260,64 @@ function bmSection(i: GearItem): string {
   }${lv >= HO_CHU.trong ? ', khí linh hộ chủ' : ''}. ${s ? `Tu vi ${vnd(Math.floor(s[0]))}/${vnd(s[1])}` : 'Đã tới Cửu trọng'}</section>`;
 }
 
+/** Khối ngọc đã khảm trên món (T83) */
+function ngocSection(i: GearItem): string {
+  const slots = ngocSlots(i);
+  const cur = i.ng ?? [];
+  if (!slots && !cur.length) {
+    return '';
+  }
+  if (!cur.length) {
+    return `<section class="mo">Ngọc khảm: 0/${slots} lỗ trống. Mang tới lò rèn để khảm.</section>`;
+  }
+  const tran = ngocCapTran();
+  const rows = cur
+    .map(([id, bac]) => {
+      const gd = NGOC_KHAM[id];
+      const capped = bac > tran;
+      const val = ngocVal(id, bac);
+      return `<div class="ng-tip-dong" style="--gc:${gd.c}"><span>${esc(gd.n)} bậc ${bac}${
+        capped ? ` (tính bậc ${ngocEffBac(bac)})` : ''
+      }</span><span>${esc(statName(gd.s))} +${pct1(val)}</span></div>`;
+    })
+    .join('');
+  return `<section class="ng-tip"><b>Ngọc khảm (${cur.length}/${slots})</b>${rows}</section>`;
+}
+
+/** Khối thưởng đủ bộ trong thẻ món (T83): tên bộ, 5 món (món đang mặc sáng), hai nấc 3/5 (nấc đang chạy sáng) */
+function boSection(b: string): string {
+  const bo = boCuaMon(b);
+  if (!bo) {
+    return '';
+  }
+  const worn = wornSetIds();
+  const count = bo.mon.filter((m) => worn.has(m)).length;
+  const p5 = PASSIVES[bo.nam];
+  const v3 = setThreeVal(bo);
+  const v5 = setFiveVal(bo);
+  const desc5 = p5.d.replace('{v}', pct1(v5));
+  const items = bo.mon
+    .map((m) => `<div class="${worn.has(m) ? 'co' : 'mo'}">${worn.has(m) ? '✓' : '✗'} ${esc(GEAR[m].n)}</div>`)
+    .join('');
+  return `<section class="bo-tip"><b>Bộ: ${esc(bo.n)} (${count}/5)</b><div class="bo-mon">${items}</div><div class="bo-nac ${
+    count >= 3 ? 'on' : 'mo'
+  }">(3 món) ${esc(statName(bo.ba[0]))} +${pct1(v3)}</div><div class="bo-nac ${count >= 5 ? 'on' : 'mo'}">(5 món) ${esc(
+    p5.n,
+  )}: ${esc(desc5)}</div></section>`;
+}
+
 /** worn: đang mặc, hoặc chưa phải của mình (mac là chữ trên thẻ), nên không ghi giá bán */
 export function gearTip(i: GearItem, old?: GearItem | null, worn = false, mac = 'Đang mặc'): string {
   const d = gearDef(i);
   const c = gradeColor(i.g);
-  const kind = d.w ? WEAPONS[d.w].t : d.nhom ? `Pháp bảo · ${PHAP_BAO_NHOM[d.nhom]}` : GEAR_KIND_NAME[d.k];
+  const dang = d.dang ? DANG_BINH[d.dang] : null;
+  const kind = d.w
+    ? dang
+      ? `${dang.n} (${WEAPONS[d.w].t})`
+      : WEAPONS[d.w].t
+    : d.nhom
+      ? `Pháp bảo · ${PHAP_BAO_NHOM[d.nhom]}`
+      : GEAR_KIND_NAME[d.k];
   const prev: Partial<Record<GearStat, number>> = {};
   for (const [s, v] of old ? [gearMain(old), ...gearAffix(old)] : []) {
     prev[s] = (prev[s] ?? 0) + v;
@@ -275,6 +338,7 @@ export function gearTip(i: GearItem, old?: GearItem | null, worn = false, mac = 
       `<section>${`<div class="chinh"><span>${statName(ms)}</span><span>+${pct1(mv)}${cmp(ms, mv)}</span></div>`}${gearAffix(i)
         .map(([s, v]) => line(statName(s), `+${pct1(v)}${cmp(s, v)}`))
         .join('')}${d.w ? `<div class="mo">${takenText(d.w)}</div>` : ''}</section>` +
+      (dang ? `<section class="dang"><b>Dạng: ${esc(dang.n)}</b><br>${esc(dang.d)}</section>` : '') +
       (passiveAwake(i)
         ? `<section class="nt"><b>Nội tại: ${esc(PASSIVES[d.p].n)}</b><br>${esc(passiveText(i))}</section>`
         : `<section class="mo"><b>Nội tại: ${esc(PASSIVES[d.p].n)}</b><br>Thức tỉnh từ Thượng phẩm.</section>`) +
@@ -286,6 +350,8 @@ export function gearTip(i: GearItem, old?: GearItem | null, worn = false, mac = 
             phamOf(i.g) >= REN.hop.pham ? `Mang ${REN.hop.tinhThach} tinh thạch tới lò rèn.` : 'Cần từ Trung phẩm.'
           }${d.el ? ` Hợp nhất với hệ ${elName(d.el)}.` : ''}</section>`) +
       bmSection(i) +
+      ngocSection(i) +
+      boSection(i.b) +
       (d.mon ? tranSection(d.mon, TRUYEN_THUA.binh, 'Cầm món này') : '') +
       (d.ky ? doiSection(d.ky) : '') +
       `<section><span class="sao">${'◆'.repeat(i.r)}<s>${'◆'.repeat(REN.max - i.r)}</s></span> <span class="mo">Cường hóa ${i.r}/${REN.max}${
@@ -312,10 +378,14 @@ export function gearRows(i: GearItem, old?: GearItem | null): string {
   for (const [s, v] of old ? [gearMain(old), ...gearAffix(old)] : []) {
     prev[s] = (prev[s] ?? 0) + v;
   }
-  const P = PASSIVES[gearDef(i).p];
+  const d = gearDef(i);
+  const dang = d.dang ? DANG_BINH[d.dang] : null;
+  const P = PASSIVES[d.p];
   return `<dl class="s-so">${[gearMain(i), ...gearAffix(i)]
     .map(([s, v]) => `<div><dt>${statName(s)}</dt><dd><b>+${pct1(v)}</b>${old ? diff(v, prev[s] ?? 0) : ''}</dd></div>`)
-    .join('')}</dl><p class="s-ghi trai"><b>Nội tại ${esc(P.n)}:</b> ${
+    .join(
+      '',
+    )}</dl>${dang ? `<p class="s-ghi trai"><b>Dạng ${esc(dang.n)}:</b> ${esc(dang.d)}</p>` : ''}<p class="s-ghi trai"><b>Nội tại ${esc(P.n)}:</b> ${
     passiveAwake(i) ? esc(passiveText(i)) : 'thức tỉnh từ Thượng phẩm.'
   }${old ? `<br>So với ${esc(gearDef(old).n)} đang mặc.` : ''}</p>`;
 }

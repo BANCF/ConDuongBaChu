@@ -9,6 +9,7 @@ import { THU, THU_IDS, THU_KY_IDS } from '../data/thu-cuoi';
 import { DI_IDS, DI_SAN, DI_VAT } from '../data/di-vat';
 import { ELEMENTS } from '../data/elements';
 import { NGOAI_TRANG } from '../data/ngoai-trang';
+import { NGOC_IDS } from '../data/ngoc-kham';
 import { DEFAULT_LOOK, ORIGIN_CLOTH } from '../data/ngoai-hinh';
 import { QUEST_LIST } from '../data/nhiem-vu';
 import { PHAM } from '../data/pham-cap';
@@ -160,6 +161,15 @@ export function nhanVatThu(c: ChonThu = CHON_DAU, now = Date.now(), cho?: SaveWo
     coin: 9_999_999,
     gear: sam({ ...c, wp: [wp[0], wp[1] ?? wp[0]] }),
     mat: { yeuCot: 99999, tinhThach: nhieu(els, 999), hoPhu: 50 },
+    ngoc:
+      c.muc == 'full'
+        ? Object.fromEntries(
+            NGOC_IDS.flatMap((id) => [
+              [`${id}.5`, 60],
+              [`${id}.7`, 12],
+            ]),
+          )
+        : {},
     books: Object.keys(SKILLS).filter((k) => SKILLS[k].g !== undefined || /_(linh|the|hon)$/.test(k)),
     junk: nhieu(
       Object.keys(TAP_VAT).flatMap((k) => TAP_VAT_PHAM.map((_, i) => `${k}.${i}`)),

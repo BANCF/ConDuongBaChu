@@ -1,4 +1,5 @@
 // Sinh ra bởi cong-cu/hinh/yeu3d/dong_ky.py (T59), không sửa tay. Tấm hình tọa kỵ và linh thú: 5 cột nhịp, 3 hàng hướng, tranh gấp đôi cỡ cảnh.
+import { BAY_GHE, BAY_TAM } from './thu-bay';
 import type { ThuId } from './thu-cuoi';
 
 /** Mỗi tấm: rộng, cao một ô; điểm đặt chân trong ô (điểm của tranh) */
@@ -13,10 +14,21 @@ export const THU_TAM: Record<ThuId, [number, number, number, number]> = {
   ngan_ho: [116, 78, 60, 71],
   kim_dieu: [94, 86, 61, 74],
   lam_ho: [122, 84, 79, 75],
+  ...BAY_TAM,
 };
 
 /** Con mới có tranh nhìn nghiêng: tấm chỉ có một hàng, đi hướng nào cũng nhìn ngang */
-export const THU_MOT: ThuId[] = ['o_van', 'bach_kiem', 'tuyet_ung', 'thien_ma', 'giap_quy', 'ngan_ho', 'kim_dieu', 'lam_ho'];
+export const THU_MOT: ThuId[] = [
+  'o_van',
+  'bach_kiem',
+  'tuyet_ung',
+  'thien_ma',
+  'giap_quy',
+  'ngan_ho',
+  'kim_dieu',
+  'lam_ho',
+  'bang_con',
+];
 
 /** Chỗ ngồi trên lưng theo hướng rồi theo nhịp: lệch ngang, cao hơn chân (điểm của cảnh, lúc con thú chưa lật) */
 export const THU_GHE: Partial<Record<ThuId, [number, number][][]>> = {
@@ -102,4 +114,5 @@ export const THU_GHE: Partial<Record<ThuId, [number, number][][]>> = {
       [1.7, 40.1],
     ],
   ],
+  ...BAY_GHE,
 };

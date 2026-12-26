@@ -121,11 +121,11 @@ def main(ve, mau):
     s.save(os.path.join(ve, "thu-ic.png"))
     with open(os.path.join(GOC, "src", "data", "thu-tam.ts"), "w", encoding="utf-8", newline="\n") as f:
         f.write("// Sinh ra bởi cong-cu/hinh/yeu3d/dong_ky.py (T59), không sửa tay. Tấm hình tọa kỵ và linh thú: 5 cột nhịp, 3 hàng hướng, tranh gấp đôi cỡ cảnh.\n")
-        f.write("import type { ThuId } from './thu-cuoi';\n\n/** Mỗi tấm: rộng, cao một ô; điểm đặt chân trong ô (điểm của tranh) */\n")
+        f.write("import { BAY_GHE, BAY_TAM } from './thu-bay';\nimport type { ThuId } from './thu-cuoi';\n\n/** Mỗi tấm: rộng, cao một ô; điểm đặt chân trong ô (điểm của tranh) */\n")
         f.write("export const THU_TAM: Record<ThuId, [number, number, number, number]> = {\n")
         for t, v, *_ in ds:
             f.write(f"  {t}: [{', '.join(map(str, v))}],\n")
-        f.write("};\n\n/** Con mới có tranh nhìn nghiêng: tấm chỉ có một hàng, đi hướng nào cũng nhìn ngang */\n")
+        f.write("  ...BAY_TAM,\n};\n\n/** Con mới có tranh nhìn nghiêng: tấm chỉ có một hàng, đi hướng nào cũng nhìn ngang */\n")
         mot = [t for t in KY + LINH if not os.path.exists(os.path.join(ve, f"ky-{t}.webp"))]
         f.write(f"export const THU_MOT: ThuId[] = [{', '.join(repr(t) for t in mot)}];\n")
         f.write("\n/** Chỗ ngồi trên lưng theo hướng rồi theo nhịp: lệch ngang, cao hơn chân (điểm của cảnh, lúc con thú chưa lật) */\n")
@@ -136,7 +136,7 @@ def main(ve, mau):
                 for r in g:
                     f.write("    [\n" + "".join(f"      [{a:g}, {b:g}],\n" for a, b in r) + "    ],\n")
                 f.write("  ],\n")
-        f.write("};\n")
+        f.write("  ...BAY_GHE,\n};\n")
 
 
 if __name__ == "__main__":

@@ -39,6 +39,7 @@ import type {
 } from '../types';
 import { REGIONS } from '../data/regions';
 import type { GearSlot, GearStat } from '../data/trang-bi';
+import type { NgocId } from '../data/ngoc-kham';
 import type { SoDiVat } from '../data/di-vat';
 import type { SoCongTich } from '../data/cong-tich';
 import { HUYET_MOI_KINH, XUNG, type SoKinhMach } from '../data/kinh-mach';
@@ -87,6 +88,8 @@ export interface GearItem {
   bm?: number;
   /** đã thăng phẩm mấy lần nhờ linh tính */
   bmP?: number;
+  /** ngọc đã khảm [loại, bậc 1..8] (T83, docs/91) */
+  ng?: [NgocId, number][];
 }
 
 export interface GearState {
@@ -117,6 +120,7 @@ export const cloneGearItem = (i: GearItem): GearItem => ({
   ...(i.el ? { el: i.el } : {}),
   ...(i.bm !== undefined ? { bm: i.bm } : {}),
   ...(i.bmP ? { bmP: i.bmP } : {}),
+  ...(i.ng?.length ? { ng: i.ng.map(([id, b]) => [id, b] as [NgocId, number]) } : {}),
 });
 
 export const cloneGear = (s: GearState): GearState => ({
@@ -208,6 +212,8 @@ export interface Progress {
   ct: SoCongTich;
   /** Kinh mạch: thiên phú đã học, số lần xung hỏng đang dồn (T81) */
   km: SoKinhMach;
+  /** Kho ngọc khảm (T83): khóa "loai.bac" -> số viên */
+  ngoc: Record<string, number>;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -248,6 +254,7 @@ export function defaultProgress(): Progress {
     thu: thuMoi(),
     ct: ctMoi(),
     km: kmMoi(),
+    ngoc: {},
   };
 }
 
@@ -282,6 +289,7 @@ export function cloneProgress(p: Progress): Progress {
     thu: chepThu(p.thu ?? thuMoi()),
     ct: chepCt(p.ct ?? ctMoi()),
     km: chepKm(p.km ?? kmMoi()),
+    ngoc: { ...(p.ngoc ?? {}) },
   };
 }
 

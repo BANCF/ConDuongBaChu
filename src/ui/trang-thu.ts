@@ -34,6 +34,9 @@ function nutChinh(id: ThuId): string {
       dung ? 'Cho nghỉ' : d.loai == 'ky' ? 'Cưỡi' : 'Cho theo'
     }</button>`;
   }
+  if (d.nap) {
+    return '<div class="thu-duong"><small>Độc quyền nạp</small><button type="button" class="s-nut" disabled>Cửa nạp chưa mở</button></div>';
+  }
   const n = duyenThu(id);
   const du = n >= d.can;
   return `<div class="thu-duong"><small>Hạ yêu thú ở ${esc(datTen(id))} để gom duyên</small>${bar(n / d.can, mauThu(id), `Duyên ${vnd(n)}/${vnd(d.can)}`)}<button type="button" class="s-nut${
@@ -68,9 +71,11 @@ function the(id: ThuId): string {
       : 'Đang theo'
     : co
       ? 'Đã ký khế ước'
-      : n >= d.can
-        ? 'Chờ ký khế ước'
-        : `Duyên ${vnd(n)}/${vnd(d.can)}`;
+      : d.nap
+        ? 'Độc quyền nạp'
+        : n >= d.can
+          ? 'Chờ ký khế ước'
+          : `Duyên ${vnd(n)}/${vnd(d.can)}`;
   return `<li class="nt-the thu-the${d.ph >= 4 ? ' bac4' : d.ph === 3 ? ' bac3' : ''}${dung ? ' on' : ''}${xem === id ? ' thu' : ''}${co ? '' : ' chuaco'}" style="--c:${ph.c}"><button type="button" class="nt-xem" data-do="xem" data-arg="${id}" aria-pressed="${xem === id}"><span class="nt-anh"><canvas class="nt-o-cv thu-cv" width="248" height="208" data-thu="${id}"></canvas><i class="nt-bac">${ph.n}</i></span><b>${esc(d.n)}</b><span class="thu-tt">${chu}</span></button></li>`;
 }
 

@@ -15,13 +15,17 @@ import { GEAR_SLOTS, HO_KHI_PHU, REN, TINH_THACH, YEU_COT, type GearSlot } from 
 import type { ElementId } from '../types';
 import { chanDung } from './chan-dung';
 import { cuongAct, cuongBox, cuongNghi, cuongSig, dangVo } from './lo-ren-cuong';
+import { ngocAct, ngocBox, ngocSig, resetNgocUi } from './lo-ren-ngoc';
+import { resetTay, tayAct, tayBox, taySig } from './lo-ren-tay';
 import type { BookPage } from './sach';
 import { art, cell, esc, gearTip, rowsHtml, tien, vnd } from './sach-mon';
 import { bagCell, bagTip, purse, wornTip } from './trang-nhan-vat';
 
-type Job = 'cuong' | 'hop' | 'menh' | 'luyen' | 'giai';
+type Job = 'cuong' | 'tay' | 'ngoc' | 'hop' | 'menh' | 'luyen' | 'giai';
 const JOBS: [Job, string][] = [
   ['cuong', 'Cường hóa'],
+  ['tay', 'Tẩy luyện'],
+  ['ngoc', 'Khảm ngọc'],
   ['hop', 'Tương hợp'],
   ['menh', 'Bản mệnh'],
   ['luyen', 'Tinh luyện'],
@@ -136,6 +140,7 @@ function refineBox(): string {
           ic: gearDef(list[k]).ic,
           g: list[k].g,
           n: list[k].r ? '+' + list[k].r : '',
+          ng: list[k].ng,
           key: 'chon:' + many[k],
           label: gearDef(list[k]).n,
         })
@@ -167,7 +172,7 @@ function salvageBox(): string {
 function left(): string {
   const me = keeperOf('ren');
   const i = oneItem();
-  const tabs = `<div class="s-loc">${JOBS.map(
+  const tabs = `<div class="lr-viec">${JOBS.map(
     ([id, n]) =>
       `<button type="button" data-do="viec" data-arg="${id}" class="${job == id ? 'on' : ''}" aria-pressed="${job == id}">${n}</button>`,
   ).join('')}</div>`;
@@ -179,12 +184,16 @@ function left(): string {
         ? salvageBox()
         : job == 'menh'
           ? fateBox(i)
-          : job == 'cuong' && (i || dangVo())
-            ? cuongBox(i)
-            : i
-              ? anvil(i) + hopBox(i)
-              : '<p class="s-trong">Chọn một món ở trang bên phải để đặt lên đe.</p>';
-  return `${job == 'cuong' ? '' : say}${tabs}<div class="s-cuon s-than" data-cuon="ren">${body}</div>`;
+          : job == 'tay'
+            ? tayBox(i)
+            : job == 'ngoc'
+              ? ngocBox(i)
+              : job == 'cuong' && (i || dangVo())
+                ? cuongBox(i)
+                : i
+                  ? anvil(i) + hopBox(i)
+                  : '<p class="s-trong">Chọn một món ở trang bên phải để đặt lên đe.</p>';
+  return `${job == 'cuong' || job == 'tay' || job == 'ngoc' ? '' : say}${tabs}<div class="s-cuon s-than" data-cuon="ren">${body}</div>`;
 }
 
 function right(): string {
@@ -198,6 +207,7 @@ function right(): string {
             ic: gearDef(i).ic,
             g: i.g,
             n: i.r ? '+' + i.r : '',
+            ng: i.ng,
             key: 'mac:' + s.id,
             label: gearDef(i).n,
             cls: mark('mac:' + s.id, -1),
@@ -239,7 +249,7 @@ function autoPick() {
 export const forgePage: BookPage = {
   tab: 'Lò rèn',
   title: 'Lò rèn',
-  sig: () => [job, one, many, sure, cuongSig(), prog.gear, prog.mat, prog.coin, prog.pl.ngoc, build.root],
+  sig: () => [job, one, many, sure, cuongSig(), prog.gear, prog.mat, prog.coin, prog.pl.ngoc, build.root, taySig(), ngocSig()],
   left,
   right,
   tip(k) {
@@ -262,6 +272,7 @@ export const forgePage: BookPage = {
       one = k;
       sure = false;
       cuongNghi();
+      resetTay();
     }
     return true;
   },
@@ -273,7 +284,8 @@ export const forgePage: BookPage = {
       many = [];
       sure = false;
       cuongNghi();
-    } else if (cuongAct(name, a, () => (one = ''))) {
+      resetTay();
+    } else if (cuongAct(name, a, () => (one = '')) || tayAct(name, arg, a, oneItem()) || ngocAct(name, arg, a)) {
       return;
     } else if (name == 'hop' && a) {
       good(openHop(a, arg as ElementId));
@@ -313,6 +325,12 @@ export const forgePage: BookPage = {
     many = [];
     sure = false;
     cuongNghi();
+    resetTay();
+    resetNgocUi();
     one = prog.gear.eq.wp ? 'mac:wp' : prog.gear.eq.wp2 ? 'mac:wp2' : prog.gear.bag.length ? 'tui:0' : '';
+  },
+  close() {
+    resetTay();
+    resetNgocUi();
   },
 };

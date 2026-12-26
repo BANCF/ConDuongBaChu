@@ -221,3 +221,25 @@ export function khungCam(w: WeaponId, art: string, goc: string): string | null {
   }
   return ten;
 }
+
+/** Khung binh khí bay nét cao V/bay/<i> trong vat.webp, tâm xoay ở chính giữa (0.5, 0.5) */
+export function khungBay(art: string): string | null {
+  if (!dangNet() || !IMAGES.vat) {
+    return null;
+  }
+  const i = HINH_NET.indexOf('i/' + art);
+  if (i < 0) {
+    return null;
+  }
+  const T = scene.textures;
+  const t = T.exists('V') ? T.get('V') : T.addImage('V', IMAGES.vat);
+  const ten = `V/bay/${i}`;
+  if (!t.has(ten)) {
+    t.setFilter(LINEAR);
+    const f = t.add(ten, 0, (i % 16) * 96, Math.floor(i / 16) * 96, 96, 96);
+    f.customPivot = true;
+    f.pivotX = 0.5;
+    f.pivotY = 0.5;
+  }
+  return ten;
+}

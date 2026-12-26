@@ -23,6 +23,7 @@ import {
   type NguyenLieu,
 } from './gia';
 import { phamOf } from './pham-cap';
+import { traNgocCua } from './ngoc-kham';
 import { prog, type GearItem, type ItemKind } from './progress';
 import { build } from './state';
 import { pushNews } from './tin';
@@ -254,6 +255,7 @@ export function sellGear(idx: number[]): number {
   let got = 0;
   for (const k of list) {
     const i = prog.gear.bag[k];
+    traNgocCua(i);
     const price = banTrangBi(i);
     got += price;
     sold.unshift({ i, price });

@@ -176,6 +176,12 @@ export const MIGRATORS: Record<number, Migrator> = {
         }
       : data.progress,
   }),
+  // Tẩy luyện, khảm ngọc và thưởng đủ bộ từ bản 23 (T83). Bản cũ giữ nguyên đồ và nguyên liệu, thêm kho ngọc rỗng.
+  22: (data) => ({
+    ...data,
+    version: 23,
+    progress: isRecord(data.progress) ? { ...data.progress, ngoc: {} } : data.progress,
+  }),
 };
 
 export function migrateSave(

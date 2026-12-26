@@ -7,6 +7,7 @@ import { thapBossHp, thapStatus } from '../core/thap';
 import { kiepStatus } from '../core/thien-kiep';
 import { wakeAudio } from '../core/audio';
 import { spareHeal } from '../core/dan-duoc';
+import { dangCam } from '../core/dang-binh';
 import { $ } from '../core/env';
 import { foeDisplayName } from '../core/foes';
 import { dodgeRoll, drinkPotion, swapWeapon } from '../core/hero-actions';
@@ -19,6 +20,7 @@ import { beastKit, beastNeedShort, dodgeCd, isBeastSkill } from '../core/yeu-tha
 import { build, game } from '../core/state';
 import { currentRegion, world } from '../core/world';
 import { COMBOS } from '../data/combos';
+import { DANG_BINH } from '../data/dang-binh';
 import { ELEMENTS } from '../data/elements';
 import { WAVES } from '../data/foes';
 import { HEAVY_ICON, WEAPON_ICON } from '../data/icons';
@@ -50,6 +52,7 @@ export function buildPads() {
   const ks = castSlots();
   const w = heldWeapon();
   const w2 = spareWeapon();
+  const dang = dangCam();
   const goc = rootAt(0);
   const L: any[] = [
     [
@@ -64,7 +67,7 @@ export function buildPads() {
             beastKit().doc ? -0.6 : 0,
           )
         : oChieu('k/atk_' + (w == 'tay' ? 'quyen' : w), WEAPON_ICON[w == 'tay' ? 'quyen' : w], w == 'tay' ? null : goc),
-      f ? beastKit().don : w == 'tay' ? 'Tay không' : WEAPONS[w].t,
+      f ? beastKit().don : w == 'tay' ? 'Tay không' : dang ? DANG_BINH[dang].n : WEAPONS[w].t,
       goc,
     ],
     ...(f || w == 'tay'
@@ -74,7 +77,7 @@ export function buildPads() {
             'hv',
             'KeyK',
             oChieu('k/hv_' + w, HEAVY_ICON[w][0], rootAt(1), HEAVY_ICON[w][1], HEAVY_ICON[w][2]),
-            HEAVY_TEXT[w][0],
+            dang ? DANG_BINH[dang].trongTen : HEAVY_TEXT[w][0],
             rootAt(1),
           ],
         ]),
@@ -83,9 +86,10 @@ export function buildPads() {
     ...(w2 ? [['swap', 'KeyQ', oChieu('k/atk_' + w2, WEAPON_ICON[w2], null), 'Đổi: ' + WEAPONS[w2].t, null]] : []),
     ['pot', 'KeyH', oChieu('k/pot', 'i/potion', 'moc'), 'Hồi sinh lực', 'moc'],
   ];
+  const steps = dang ? DANG_BINH[dang].buoc : COMBOS[w];
   $('#pad').innerHTML = L.map(
     ([id, k, h, n, el]) =>
-      `<button class="sk" id="${id}" aria-label="${n}" data-nhan="${n}" data-nhan-phim="${k}"${el ? ` style="--c:${ELEMENTS[el as ElementId].c}"` : ''}><kbd>${keyLabel(k)}</kbd><div class="ic"><img src="${h}" alt=""><s></s><q></q>${id == 'atk' && !f ? `<u>${COMBOS[w].map(() => '<i></i>').join('')}</u>` : ''}${id[0] == 's' && id != 'swap' ? '<b class="lk" hidden></b>' : ''}</div></button>`,
+      `<button class="sk" id="${id}" aria-label="${n}" data-nhan="${n}" data-nhan-phim="${k}"${el ? ` style="--c:${ELEMENTS[el as ElementId].c}"` : ''}><kbd>${keyLabel(k)}</kbd><div class="ic"><img src="${h}" alt=""><s></s><q></q>${id == 'atk' && !f ? `<u>${steps.map(() => '<i></i>').join('')}</u>` : ''}${id[0] == 's' && id != 'swap' ? '<b class="lk" hidden></b>' : ''}</div></button>`,
   ).join('');
   padButtons = L.map(([id]) => ({
     id,

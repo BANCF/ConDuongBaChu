@@ -4,10 +4,13 @@ import { taiHinh } from '../assets';
 import { reducedMotion } from '../core/env';
 import { prog } from '../core/progress';
 import { game } from '../core/state';
+import { HAO_THU } from '../data/hao-thu';
 import type { ThuId } from '../data/thu-cuoi';
 import { THU_GHE, THU_TAM } from '../data/thu-tam';
 import type { Hero, SpriteOptions } from '../types';
-import { moTam, nhipThu, THU_COT, thuHuong } from './tam-thu';
+import { lapLanh, quangOm } from './hao-thu';
+import { moTam, nhipThu, thuCot, thuHuong } from './tam-thu';
+import { laBay, veSauBay } from './thu-bay';
 import { UNIT, drawSprite, scene, toPxY } from './view';
 
 const LINEAR = 0;
@@ -27,7 +30,7 @@ function gan(id: ThuId, img: HTMLImageElement): void {
   const t = tam instanceof HTMLCanvasElement ? T.addCanvas('K' + id, tam)! : T.addImage('K' + id, tam)!;
   t.setFilter(LINEAR);
   for (let r = 0; r < Math.round(tam.height / h); r++) {
-    for (let i = 0; i < THU_COT; i++) {
+    for (let i = 0; i < thuCot(id); i++) {
       const f = t.add(`K/${id}/${r}/${i}`, 0, i * w, r * h, w, h)!;
       f.customPivot = true;
       f.pivotX = ax / w;
@@ -78,10 +81,21 @@ export interface TheCuoi {
   truoc: () => void;
 }
 
+/** Hạt lấp lánh quanh con thú, tâm và cỡ lấy từ ô tranh của nó */
+function haoQuanh(id: ThuId, x: number, y: number, fx: boolean, a: number, d: number, n: number, hat: number): void {
+  const [w, h, ax, ay] = THU_TAM[id];
+  const lech = (w / 2 - ax) / THU_PHONG;
+  lapLanh(
+    { x: x + ((fx ? -1 : 1) * lech) / UNIT, y, z: (ay - h * 0.54) / THU_PHONG, rx: w * 0.23, rz: h * 0.21, d, n, hat },
+    HAO_THU[id],
+    a,
+  );
+}
+
 /** Vẽ con thú dưới người. r: hướng nhìn của người (0 trước, 1 ngang, 2 sau). */
 export function veToaKy(p: Hero, id: ThuId, r: number, a: number): TheCuoi {
   const T = reducedMotion ? 0 : game.t;
-  const [i, tho] = nhipThu(!!p.moving, T);
+  const [i, tho] = nhipThu(id, !!p.moving, T);
   const l = trai(p);
   const n = thuHuong(id);
   const mot = n === 1;
@@ -92,11 +106,19 @@ export function veToaKy(p: Hero, id: ThuId, r: number, a: number): TheCuoi {
   const nen = 100 + toPxY(p.y);
   const o: SpriteOptions = { fx, a, lit: 1, bong: 1, sy: tho, d: nen - 2.2 };
   drawSprite('sh', p.x, p.y, { d: 21, a: 0.4 * a, sx: 1.5, sy: 0.95 });
+  const bay = laBay(id);
+  if (bay) {
+    veSauBay(p, id, fx, i, x, a, nen);
+  }
+  quangOm(`K/${id}/${r}/${i}`, x, p.y, o, HAO_THU[id], a, nen - 2.25);
   drawSprite(`K/${id}/${r}/${i}`, x, p.y, o);
+  haoQuanh(id, x, p.y, fx, a, nen, game.khung ? 3 : 11, 0);
   return {
     z: gz * tho - LUN,
     huong: mot ? { r: 1, fx: l } : null,
-    truoc: () => drawSprite(`K/${id}/${r + n}/${i}`, x, p.y, { fx, a, lit: 1, sy: tho, d: nen + 1.7 }),
+    truoc: () => {
+      drawSprite(`K/${id}/${r + n}/${i}`, x, p.y, { fx, a, lit: 1, sy: tho, d: nen + 1.7 });
+    },
   };
 }
 
@@ -152,8 +174,13 @@ export function veLinhThu(p: Hero): void {
     s.r = 0;
   }
   const T = reducedMotion ? 0 : game.t;
-  const [i, tho] = nhipThu(s.di, T);
+  const [i, tho] = nhipThu(id, s.di, T);
   drawSprite('sh', s.x, s.y, { d: 21, a: 0.32, sx: 0.55, sy: 0.4 });
   const mot = thuHuong(id) === 1;
-  drawSprite(`K/${id}/${mot ? 0 : s.r}/${i}`, s.x, s.y, { fx: s.r === 2 && !mot ? !s.trai : s.trai, sy: tho, lit: 1 });
+  const f = `K/${id}/${mot ? 0 : s.r}/${i}`;
+  const o: SpriteOptions = { fx: s.r === 2 && !mot ? !s.trai : s.trai, sy: tho, lit: 1 };
+  const nen = 100 + toPxY(s.y);
+  quangOm(f, s.x, s.y, o, HAO_THU[id], 1, nen - 0.05);
+  drawSprite(f, s.x, s.y, o);
+  haoQuanh(id, s.x, s.y, !!o.fx, 1, nen, game.khung ? 2 : 6, 1.7);
 }

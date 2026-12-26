@@ -1,11 +1,16 @@
 // Chọn nhịp kế tiếp của chuỗi đòn thường.
 import { COMBO_MOVES } from './combos';
+import { DANG_CAN_MOVES, songKiemDash } from './dang-can';
+import { DANG_CAN_B_MOVES } from './dang-can-b';
+import { DANG_XA_MOVES } from './dang-xa';
+import { DANG_XA_B_MOVES } from './dang-xa-b';
 import { DASH_ATTACK } from './dash-attacks';
 import { elementVerb } from './element-verbs';
 import { clawFx, ringFx } from './fx';
 import { foxStrike, lunge } from './hits';
 import { addSeal } from './seals';
 import { playSound } from '../core/audio';
+import { dangCam } from '../core/dang-binh';
 import { DONG, NHIP_LUOT, ghiDong } from '../core/ghi-dong';
 import { hitArea } from '../core/damage';
 import { later, shakeScreen } from '../core/effects';
@@ -16,9 +21,13 @@ import { noteFeat } from '../core/nhiem-vu';
 import { heldWeapon, rootAt } from '../core/rules';
 import { autoAim, game } from '../core/state';
 import { COMBOS } from '../data/combos';
+import { DANG_BINH, type DangId } from '../data/dang-binh';
 import { ELEMENTS } from '../data/elements';
 import { beastAttack } from './yeu-hinh';
 import { firePowers, onAttackPower } from '../skills/than-thong';
+
+const DANG_MOVES = { ...DANG_CAN_MOVES, ...DANG_XA_MOVES, ...DANG_CAN_B_MOVES, ...DANG_XA_B_MOVES };
+let lastDang: DangId | null = null;
 
 export function heroAttack() {
   const p = game.p;
@@ -39,12 +48,31 @@ export function heroAttack() {
     beastAttack(a, el);
     return;
   }
-  const C = COMBOS[w];
-  if (p.comboWeapon != w || game.t > (p.last || 0) + 0.75) {
+  const dang = dangCam();
+  const C = dang ? DANG_BINH[dang].buoc : COMBOS[w];
+  if (p.comboWeapon != w || lastDang != dang || p.step >= C.length || game.t > (p.last || 0) + 0.75) {
     p.step = 0;
   }
   p.comboWeapon = w;
+  lastDang = dang;
   if (p.after > 0 && w != 'tay') {
+    if (dang === 'song_kiem') {
+      p.after = 0;
+      p.step = 2;
+      p.attackT = 0.28;
+      p.last = game.t + 0.42;
+      p.swing = {
+        t: 0,
+        d: 0.26,
+        a,
+        fr: [5, 6, 7, 8],
+      };
+      ghiDong(DONG.danh, NHIP_LUOT, a, T);
+      songKiemDash(a, el, c, C[0].coef, C[1].coef);
+      onAttackPower(a);
+      game.dashAttacks = (game.dashAttacks || 0) + 1;
+      return;
+    }
     p.after = 0;
     p.step = 1;
     p.attackT = 0.38;
@@ -73,10 +101,10 @@ export function heroAttack() {
     jump: s.jump,
   };
   ghiDong(DONG.danh, p.step, a, T);
-  COMBO_MOVES[w][p.step](a, el, c, s.coef);
+  (dang ? DANG_MOVES[dang] : COMBO_MOVES[w])[p.step](a, el, c, s.coef);
   onAttackPower(a);
   if (p.step == C.length - 1 && w != 'tay') {
-    later(w == 'dao' ? 0.34 : w == 'truong' ? 0.28 : w == 'cung' ? 0.3 : 0.2, () => {
+    later(dang ? DANG_BINH[dang].anTre : w == 'dao' ? 0.34 : w == 'truong' ? 0.28 : w == 'cung' ? 0.3 : 0.2, () => {
       const X = w == 'truong' || w == 'cung' ? T.x : p.x + Math.cos(a) * (w == 'thuong' ? 66 : 32);
       const Y = w == 'truong' || w == 'cung' ? T.y : p.y + Math.sin(a) * (w == 'thuong' ? 66 : 32);
       if (w != 'cung') {

@@ -2,6 +2,8 @@
 import { fold } from '../core/bag';
 import { charSheet, pct, realmName, type SheetRecord } from '../core/char-sheet';
 import { danWares, junkWares, matWares } from '../core/da-bao';
+import { dangCam } from '../core/dang-binh';
+import { activeSets } from '../core/do-bo';
 import { eatDan } from '../core/dan-duoc';
 import { $ } from '../core/env';
 import { prog, type GearItem } from '../core/progress';
@@ -10,6 +12,7 @@ import { build, game, heroName } from '../core/state';
 import { isMeditating, refiningPath, requestRefine } from '../core/thien';
 import { equipGear, gearBonus, gearDef, pct1, slotsFor, sortGear, totalScore, unequipGear, wp2Open } from '../core/trang-bi';
 import { DAN } from '../data/dan-duoc';
+import { DANG_BINH } from '../data/dang-binh';
 import { ELEMENTS } from '../data/elements';
 import { GEAR_BAG_CAP, GEAR_SLOTS, type GearSlot } from '../data/trang-bi';
 import { HO_THE, WEAPONS } from '../data/weapons';
@@ -62,6 +65,7 @@ export function wornCell(id: GearSlot, cls = ''): string {
       ic: d.ic,
       g: i.g,
       n: i.r ? '+' + i.r : '',
+      ng: i.ng,
       key: 'mac:' + id,
       drag: 'mac:' + id,
       drop,
@@ -84,21 +88,28 @@ export const rootChips = () =>
 export function heroLeft(): string {
   const s = charSheet(game.p, getRecord());
   const p = game.p;
+  const w = heldWeapon();
+  const dang = dangCam();
   const g = gearBonus().stat;
   const plus = (v: number) => (v > 0.0004 ? '+' + pct1(v) : '');
+  const sets = activeSets().filter((x) => x.on3);
+  const setLine = sets.length
+    ? `<p class="bo-dong">Đủ bộ: ${sets.map((x) => `<b>${esc(x.def.n)}</b> (${x.count}/5)`).join(' · ')}</p>`
+    : '';
   return `<div class="s-danh"><b>${esc(s.name)}</b><p>${esc(s.realm)} · ${esc(s.origin)} · ${esc(s.paths)}</p></div>
 <div class="s-nguoi"><div class="s-cot">${(['wp', 'wp2', 'gang', 'phapBao'] as GearSlot[]).map((q) => wornCell(q, 'lon')).join('')}</div>
 <div class="s-tranh" style="background-image:url(${mountainUrl()})">${heroFigure()}${wornCell('ngoc', 'vua')}<div class="s-an" title="Lực chiến của bộ trang bị đang mặc"><small>Lực chiến</small><b>${vnd(
     totalScore(),
   )}</b></div><div class="s-can">${rootChips()}</div></div>
 <div class="s-cot">${(['mu', 'ao', 'dai', 'giay'] as GearSlot[]).map((q) => wornCell(q, 'lon')).join('')}</div></div>
-<h3>Thuộc tính</h3><div data-cuon="so" class="s-cuon s-soBox">${rowsHtml([
+<h3>Thuộc tính</h3>${setLine}<div data-cuon="so" class="s-cuon s-soBox">${rowsHtml([
     ['Công', vnd(Math.round(p.atk)), plus(g.atk)],
     ['Sinh lực', vnd(Math.round(p.max)), plus(g.max)],
     ['Bạo kích', pct(p.crit), plus(g.crit)],
     ['Thủ', vnd(Math.round(p.df)), plus(g.df)],
+    ['Vũ khí', w == 'tay' ? 'Tay không' : dang ? DANG_BINH[dang].n : WEAPONS[w].t],
     // đang cầm món gì thì chịu đòn theo món đó, bấm Q đổi món là số này đổi (T45)
-    ['Đòn phải chịu', pct(HO_THE[heldWeapon()])],
+    ['Đòn phải chịu', pct(HO_THE[w])],
     ['Xuyên giáp', pct(p.pen), plus(g.pen)],
     ['Hút sinh lực', pct(p.lifesteal), plus(g.ls)],
     ['Giảm hồi chiêu', pct(p.cooldownCut), plus(g.cd)],
@@ -270,6 +281,7 @@ export const bagCell = (i: GearItem, k: number, o: { drag?: boolean; cls?: strin
     ic: d.ic,
     g: i.g,
     n: i.r ? '+' + i.r : '',
+    ng: i.ng,
     key: 'tui:' + k,
     drag: o.drag ? 'tui:' + k : undefined,
     label: d.n,
