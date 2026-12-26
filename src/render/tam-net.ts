@@ -107,7 +107,7 @@ export function quenNet(key: string): void {
 /** Nền khu: mở việc làm nét từng dải, có phủ vân mặt đất (T68). Trống là máy không làm được */
 export function moNen(bgKey: string, img: HTMLImageElement | ImageBitmap): TamDan | null {
   const mau = MAU_NEN[bgKey];
-  const chat = mau && IMAGES.chatDat ? { hinh: IMAGES.chatDat, mau } : undefined;
+  const chat = mau && IMAGES.chatDat ? { hinh: IMAGES.chatDat, mau, san: IMAGES['da/' + bgKey] } : undefined;
   return moTamDan(img, img.width, img.height, CACH_NEN, chat);
 }
 

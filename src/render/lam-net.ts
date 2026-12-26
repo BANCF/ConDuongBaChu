@@ -100,9 +100,15 @@ void bo(ivec2 c, ivec2 o, vec2 f, vec2 l, float q, float r, inout VC tot, inout 
 void main(){
   ivec2 c = ivec2(floor(vP));
   vec4 kq = lay(c), lo = kq, hi = kq;
+#ifdef NEN
+  vec3 nen = vec3(0.0);
+#endif
   for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
     vec4 n = lay(c + ivec2(x, y));
     lo = min(lo, n); hi = max(hi, n);
+#ifdef NEN
+    nen += n.rgb * 0.04;
+#endif
   }
   if (any(greaterThanEqual(hi - lo, vec4(0.004)))) {
     float q = -0.5 / (uTol * uTol), r = -0.5 / (vSig * vSig);
@@ -129,7 +135,11 @@ void main(){
 #ifdef NEN
   {
     float v = van(vP * vec2(0.11, 0.16)) * 0.5 + van(vP * vec2(0.37, 0.5) + 7.0) * 0.3 + van(vP * vec2(1.1, 1.5) + 3.0) * 0.2;
+    /* nét viền sẫm mảnh quanh đường, quanh mép tuyết: kéo về gần màu chung để mép đất mềm như tô tay (T77) */
+    float sam = dot(kq.rgb, vec3(0.3, 0.59, 0.11)) / max(dot(nen, vec3(0.3, 0.59, 0.11)), 0.01);
+    kq.rgb = mix(kq.rgb, nen * 0.86, (1.0 - smoothstep(0.5, 0.74, sam)) * 0.8 * uCoChat);
     if (uCoChat > 0.5) kq.rgb = phuChat(kq.rgb, vP, uK, van(vP * 0.013 + 11.0) * 0.7 + van(vP * 0.041 + 5.0) * 0.3);
+    if (uCoDa > 0.5) kq.rgb = latDa(kq.rgb, vP, uK);
     kq.rgb *= 1.0 + (v - 0.5) * 0.13;
   }
 #endif
@@ -141,7 +151,7 @@ interface ChuongTrinh {
   u: Record<string, WebGLUniformLocation | null>;
 }
 
-type Chat = { hinh: TexImageSource; mau: MauNen };
+type Chat = { hinh: TexImageSource; mau: MauNen; san?: TexImageSource };
 
 let cv: HTMLCanvasElement | null = null;
 let gl: WebGL2RenderingContext | null = null;
@@ -268,7 +278,7 @@ function ve(g: WebGL2RenderingContext, w: number, h: number, o: readonly OHinh[]
   g.uniform1f(u.uSig, c.sig);
   g.uniform1f(u.uTol, c.tol);
   if (c.nen) {
-    datChat(g, chat?.hinh, chat?.mau);
+    datChat(g, chat?.hinh, chat?.mau, chat?.san);
   }
   g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, o.length);
 }
