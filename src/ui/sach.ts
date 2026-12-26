@@ -193,8 +193,9 @@ export function openBook(id: PageId) {
   trang(id).open?.();
   root().hidden = false;
   $('#sachNen').hidden = false;
-  for (const [p, b] of Object.entries(BUTTON)) {
-    $('#' + b)?.setAttribute('aria-expanded', String(p == id || (b == 'bArts' && (id == 'vk' || id == 'cp'))));
+  // một nút mở nhiều trang: nút sáng khi trang đang mở thuộc về nó
+  for (const b of new Set(Object.values(BUTTON))) {
+    $('#' + b)?.setAttribute('aria-expanded', String(BUTTON[id] == b));
   }
   drawTabs();
   renderBook(true);
@@ -212,7 +213,7 @@ export function closeBook() {
   hideTip();
   root().hidden = true;
   $('#sachNen').hidden = true;
-  for (const b of ['bChar', 'bBag', 'bArts', 'bQuest']) {
+  for (const b of new Set(Object.values(BUTTON))) {
     $('#' + b)?.setAttribute('aria-expanded', 'false');
   }
 }

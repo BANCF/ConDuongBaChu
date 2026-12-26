@@ -58,6 +58,10 @@ for (const s of SCREENS) {
     }
     for (const trang of ['db', 'tk', 'ren', 'viec']) {
       await T(page, `T.openBook('${trang}')`);
+      if (trang == 'ren') {
+        // việc Cường hóa nhường chỗ cho cảnh rèn (T82), người thợ đứng ở các việc còn lại
+        await page.locator('[data-do="viec"][data-arg="hop"]').click();
+      }
       await playFor(page, 250);
       const m = (await mat(page, '.s-loi .mat-nguoi'))!;
       expect(m?.hinh, trang).toBe(true);

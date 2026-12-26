@@ -84,6 +84,13 @@
   margin-top: 8px;
 }
 /* màn chạm: giữa cột chỉ dẫn bên trái và cụm nút chiêu */
+/* thẻ nằm đè lên vùng cần điều khiển: chỉ nút mới nhận chạm, phần còn lại cho ngón tay đi xuyên qua */
+body.touch #theNhanh {
+  pointer-events: none;
+}
+body.touch #theNhanh button {
+  pointer-events: auto;
+}
 body.touch #theNhanh {
   left: calc(env(safe-area-inset-left, 0px) + 284px);
   right: calc(env(safe-area-inset-right, 0px) + var(--cum-nut, 242px));
