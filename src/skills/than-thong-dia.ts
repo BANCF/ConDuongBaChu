@@ -191,7 +191,9 @@ export const DIA_POWER: Record<string, (v: number, q: PowerCtx) => boolean | voi
     const DAT_DAM = '#6e3204';
     const DAT_VANG = '#b85c08';
     const veRongDat = (X: number, Y: number, r: number, rot: number, phai: boolean, k: number) => {
-      gfx.ell(0, '#3a1f08', X, Y + 4, r * 0.58, r * 0.42, 0.65 * k);
+      if (net.bat()) {
+        gfx.ell(0, '#3a1f08', X, Y + 4, r * 0.58, r * 0.42, 0.65 * k);
+      }
       bongMem(X, Y + r * 0.22, r * 0.9, 0.74 * k, 0.5);
       if (net.bat()) {
         net.toiNen(X, Y, r * 0.96, 0.34, 0.92 * k);
@@ -287,7 +289,7 @@ export const DIA_POWER: Record<string, (v: number, q: PowerCtx) => boolean | voi
               }
               net.hat({ x: X, y: Y, el: 'tho', loai: LoaiHat.BUI_DA, soLuong: 4, tocDo: 110, co: 5.0, doi: 0.55 });
             } else {
-              gfx.glow(X, Y - 8, 28, c, 0.75 * k);
+              gfx.glow(X, Y - 8, 24, c, 0.36 * k);
             }
             const phai = Math.cos(r) >= 0;
             const rot = clamp(Math.atan2(Math.sin(phai ? r : r - Math.PI), Math.cos(phai ? r : r - Math.PI)), -0.65, 0.65);
@@ -498,7 +500,7 @@ export const DIA_POWER: Record<string, (v: number, q: PowerCtx) => boolean | voi
               net.cot(X, Y + 4, 40, 102, 0.25 + 0.5 * (t / L), { el: 'tho', el2: 'bui', manh: 1.15, alpha: 0.72 * k });
               net.hat({ x: X, y: Y - 18, el: 'bui', loai: LoaiHat.BUI_DA, soLuong: 4, tocDo: 130, co: 4.5, doi: 0.55 });
             } else {
-              gfx.glow(X, Y - 24, 34, c, 0.75 * k);
+              gfx.glow(X, Y - 24, 28, c, 0.32 * k);
             }
           },
           (X, Y) => {
@@ -542,7 +544,10 @@ export const DIA_POWER: Record<string, (v: number, q: PowerCtx) => boolean | voi
         if (net.bat()) {
           net.tia(T.x, my + 20, 62, 34, Math.PI / 2, 0.3, { el: 'thuy', el2: 'trang', alpha: 0.28 * k });
         } else {
-          gfx.ell(0, '#bfeaff', T.x, T.y + 2, 32 * moc, 14 * moc, 0.32 * k);
+          for (let i = 0; i < 3; i++) {
+            const w = (22 - i * 5) * moc;
+            gfx.line(0, '#bfeaff', T.x - w, T.y - 2 + i * 5, T.x + w, T.y - 2 + i * 5, 1.8, (0.42 - i * 0.1) * k);
+          }
         }
         gfx.light(T.x, T.y - 26, 190, '#9be0ff', 0.88 * k);
       },
@@ -581,7 +586,7 @@ export const DIA_POWER: Record<string, (v: number, q: PowerCtx) => boolean | voi
             }
             net.hat({ x: X, y: Y, el: 'thuy', loai: LoaiHat.GIOT_NUOC, soLuong: 3, tocDo: 100, co: 4.2, doi: 0.55 });
           } else {
-            gfx.glow(X, Y, 30, c, 0.8 * k);
+            gfx.glow(X, Y, 24, c, 0.35 * k);
           }
           veThu(OAnh.RONG_NUOC, 'thuy', X, Y - 6, 62 * quaDa(clamp(t / 0.18, 0, 1)), r, k, 0.08, 0.48);
         },
@@ -664,6 +669,10 @@ export const DIA_POWER: Record<string, (v: number, q: PowerCtx) => boolean | voi
           ? { x: list[1].x, y: list[1].y }
           : { x: T.x - Math.cos(n * 1.9) * 28, y: T.y - Math.sin(n * 1.9) * 18 };
         const dur = cuoi ? 0.5 : 0.34;
+        if (!net.bat()) {
+          boltFx({ x: p1.x, y: p1.y - 66 }, p1, c);
+          pillarFx(p1.x, p1.y, 'loi', cuoi ? 1.2 : 0.8);
+        }
         addFx({
           l: dur,
           draw() {
@@ -676,9 +685,6 @@ export const DIA_POWER: Record<string, (v: number, q: PowerCtx) => boolean | voi
               net.set(p1.x - 10, p1.y - 72, p1.x, p1.y, u, { el: 'loi', day: cuoi ? 2.8 : 1.7, seed: n * 0.19 });
               net.set(p2.x + 12, p2.y - 68, p2.x, p2.y, u, { el: 'loi', day: 1.35, seed: n * 0.31 });
               net.song(p1.x, p1.y, cuoi ? 86 : 48, u, { el: 'loi', manh: cuoi ? 1.4 : 1 });
-            } else {
-              boltFx({ x: p1.x, y: p1.y - 66 }, p1, c);
-              pillarFx(p1.x, p1.y, 'loi', cuoi ? 1.3 : 0.85);
             }
             veAnhDac(OAnh.SET_TIM, 'loi', cuoi ? T.x : p1.x, (cuoi ? T.y : p1.y) - (cuoi ? 42 : 28), cuoi ? 92 : 54, fade, {
               tuoi: tuoi(this.t, dur, dur * 0.45),

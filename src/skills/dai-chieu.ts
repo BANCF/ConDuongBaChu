@@ -69,8 +69,12 @@ export function veBinh(w: WeaponId, el: ElementId, x: number, y: number, rot: nu
   if (net.hinh(tenBinh(w, el), toPxX(x), toPxY(y), dai * UNIT, rot, { el, alpha: a, quang })) {
     return;
   }
+  if (w === 'quyen') {
+    veAnh(OAnh.CHUONG_VANG, el, x, y, dai * 0.48, a, { rot, nhuom: 0.16 });
+    return;
+  }
   drawSprite(KHUNG_CU[w] ?? 'fly', x, y, { r: rot, s: dai / 15, a, d: DEPTH_TOP + 8 });
-  gfx.glow(x, y, dai * 0.4, ELEMENTS[el].c, 0.5 * a);
+  gfx.glow(x, y, dai * 0.34, ELEMENTS[el].c, 0.18 * a);
 }
 
 export interface TuyChonAnh {
@@ -125,9 +129,16 @@ export function bongMem(x: number, y: number, r: number, a = 0.55, det = 0.52) {
     }
     return;
   }
-  gfx.ell(0, '#090604', x, y, r, r * det, 0.16 * a);
-  gfx.ell(0, '#090604', x, y, r * 0.72, r * det * 0.72, 0.22 * a);
-  gfx.ell(0, '#090604', x, y, r * 0.46, r * det * 0.46, 0.26 * a);
+  const buoc: [number, number][] = [
+    [1, 0.06],
+    [0.84, 0.08],
+    [0.68, 0.1],
+    [0.52, 0.12],
+    [0.36, 0.14],
+  ];
+  for (const [ty, dam] of buoc) {
+    gfx.ell(0, '#090604', x, y, r * ty, r * det * ty, dam * a);
+  }
 }
 
 /** Hư ảnh đặc khối và nặng (núi, ma thần, chưởng ấn, hố đen, trăng, tinh vân): lót nền tối chắc để không mờ như ma */
@@ -154,8 +165,23 @@ export function veTran(x: number, y: number, r: number, el: ElementId, k: number
   if (net.bat()) {
     net.tran(x, y, r, 0.14 + 0.28 * (0.5 + 0.5 * Math.sin(t * 2)), { el, alpha: a * k, kieu, rot: t * 0.45 });
   } else {
-    gfx.ring(0, c, x, y, r, r * 0.68, 2, 0.68 * k);
-    gfx.ell(0, c, x, y, r, r * 0.68, 0.11 * k);
+    bongMem(x, y, r * 0.94, 0.26 * k, 0.68);
+    const dam = Math.max(0.5, a) * k;
+    gfx.ring(0, c, x, y, r, r * 0.68, 1.8, 0.62 * dam);
+    gfx.ring(0, c, x, y, r * 0.72, r * 0.49, 1.2, 0.42 * dam);
+    for (let i = 0; i < 6; i++) {
+      const z = (i * TAU) / 6 + t * 0.45;
+      gfx.line(
+        0,
+        c,
+        x + Math.cos(z) * r * 0.72,
+        y + Math.sin(z) * r * 0.49,
+        x + Math.cos(z) * r,
+        y + Math.sin(z) * r * 0.68,
+        1.4,
+        0.48 * dam,
+      );
+    }
   }
   gfx.light(x, y, r * 1.8, c, 0.52 * k);
 }
@@ -185,14 +211,25 @@ export function dauDat(x: number, y: number, R: number, el: ElementId, kieu?: Ki
           });
           net.khoi(x, y, R * 0.72, t / l, { el: 'bang', alpha: 0.32 * k });
         } else {
-          gfx.ell(0, '#7fe6ff', x, y, R * 0.85 * mo, R * 0.55 * mo, 0.28 * k);
+          bongMem(x, y, R * 0.82 * mo, 0.28 * k, 0.62);
+          for (let i = 0; i < 6; i++) {
+            const z = (i * TAU) / 6 + 0.3;
+            const d = R * 0.78 * mo;
+            gfx.line(0, '#8fe8ff', x, y, x + Math.cos(z) * d, y + Math.sin(z) * d * 0.64, 2, 0.46 * k);
+          }
+          gfx.ring(0, '#c8f5ff', x, y, R * 0.64 * mo, R * 0.42 * mo, 1.4, 0.36 * k);
         }
       } else if (loai === 'nuoc') {
         if (net.bat()) {
           net.toiNen(x, y, R * 0.95, 0.34, 0.32 * k);
           net.song(x, y, R * (0.4 + 0.75 * ((t * 0.9) % 1)), (t * 0.9) % 1, { el: 'thuy', alpha: 0.58 * k });
         } else {
-          gfx.ell(0, '#144480', x, y, R * 0.9 * mo, R * 0.6 * mo, 0.35 * k);
+          bongMem(x, y, R * 0.88 * mo, 0.34 * k, 0.62);
+          for (let i = 0; i < 2; i++) {
+            const u = (t * 0.85 + i * 0.5) % 1;
+            const rr = R * (0.3 + 0.68 * u) * mo;
+            gfx.ring(0, '#74d2ff', x, y, rr, rr * 0.64, 1.8, 0.48 * k * (1 - u));
+          }
         }
       } else if (loai === 'chay') {
         if (net.bat()) {
@@ -206,7 +243,8 @@ export function dauDat(x: number, y: number, R: number, el: ElementId, kieu?: Ki
             sang: 1.05,
           });
         } else {
-          gfx.ell(0, '#441208', x, y, R * 0.85 * mo, R * 0.55 * mo, 0.4 * k);
+          bongMem(x, y, R * 0.88 * mo, 0.48 * k, 0.62);
+          gfx.ring(0, '#ff7832', x, y, R * 0.54 * mo, R * 0.35 * mo, 1.6, 0.34 * k);
         }
       } else if (loai === 'mau') {
         bongMem(x, y + 2, R * 1.05 * mo, 0.52 * k, 0.62);
@@ -214,8 +252,8 @@ export function dauDat(x: number, y: number, R: number, el: ElementId, kieu?: Ki
           net.khoi(x, y + 2, R * 0.92 * mo, t / l, { el: 'huyet', alpha: 0.44 * k });
           net.song(x, y, R * (0.35 + 0.65 * ((t * 0.8) % 1)), (t * 0.8) % 1, { el: 'huyet', alpha: 0.48 * k });
         } else {
-          gfx.ell(0, '#3a0610', x, y, R * 0.88 * mo, R * 0.56 * mo, 0.28 * k);
-          gfx.ell(0, '#240309', x, y, R * 0.62 * mo, R * 0.4 * mo, 0.34 * k);
+          const u = (t * 0.8) % 1;
+          gfx.ring(0, '#b81a38', x, y, R * (0.35 + 0.55 * u) * mo, R * (0.22 + 0.36 * u) * mo, 2, 0.48 * k * (1 - u));
         }
       } else if (loai === 'an') {
         bongMem(x, y + 3, R * 1.18 * mo, 0.68 * k, 0.58);
@@ -230,15 +268,14 @@ export function dauDat(x: number, y: number, R: number, el: ElementId, kieu?: Ki
             sang: 1.14,
           });
         } else {
-          gfx.ell(0, '#4a2e0a', x, y + 2, R * 0.82 * mo, R * 0.5 * mo, 0.42 * k);
-          gfx.ring(0, ELEMENTS[el].c, x, y + 2, R * 0.78 * mo, R * 0.48 * mo, 2, 0.55 * k);
+          gfx.ring(0, ELEMENTS[el].c, x, y + 2, R * 0.76 * mo, R * 0.46 * mo, 1.8, 0.48 * k);
         }
       } else if (loai === 'dat') {
         if (net.bat()) {
           net.toiNen(x, y, R * 0.92, 0.34, 0.46 * k);
           net.khoi(x, y, R * 0.88, t / l, { el: 'bui', alpha: 0.55 * k });
         } else {
-          gfx.ell(0, '#2a1a0d', x, y, R * 0.88 * mo, R * 0.58 * mo, 0.42 * k);
+          bongMem(x, y, R * 0.88 * mo, 0.48 * k, 0.62);
         }
       } else if (net.bat()) {
         net.toiNen(x, y, R * 0.82, 0.34, 0.32 * k);
@@ -293,8 +330,23 @@ export function noLon(x: number, y: number, r: number, el: ElementId, co: number
   }
   if (!net.bat()) {
     boomFx(x, y, r, el);
-    ringFx(x, y, r * 1.35, '#ffffff', 0.35, 0);
+    ringFx(x, y, r * 1.25, c, 0.35, 0);
     addSparks(x, y, c, 18, 195, { up: 85, g: 300 });
+    if (o.anh !== undefined) {
+      const L = 0.58;
+      addFx({
+        l: L,
+        draw() {
+          const t = this.t;
+          const tan = clamp((L - t) / 0.3, 0, 1);
+          const s = quaDa(clamp(t / 0.18, 0, 1));
+          veAnh(o.anh!, el, x, y - r * 0.24, r * (0.8 + 0.22 * s), 0.82 * tan, {
+            tuoi: tuoi(t, L, 0.32),
+            nhuom: o.nhuomAnh ?? 0.14,
+          });
+        },
+      });
+    }
     return trung;
   }
   const L = 0.88;

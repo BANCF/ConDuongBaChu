@@ -211,7 +211,13 @@ export const LINH_POWER: Record<string, (v: number, q: PowerCtx) => boolean | vo
             net.song(X, Y, 30 + 96 * u, 0.35, { el: 'thuy', alpha: 0.58 * k * (1 - u) });
           }
         }
-        gfx.ell(1, '#030814', X, Y - 4, co * 0.34, co * 0.28, 0.92 * k);
+        if (net.bat()) {
+          gfx.ell(1, '#030814', X, Y - 4, co * 0.34, co * 0.28, 0.92 * k);
+        } else {
+          gfx.ell(1, '#030814', X, Y - 4, co * 0.36, co * 0.3, 0.26 * k);
+          gfx.ell(1, '#030814', X, Y - 4, co * 0.26, co * 0.22, 0.52 * k);
+          gfx.ell(1, '#030814', X, Y - 4, co * 0.17, co * 0.14, 0.82 * k);
+        }
         veAnhDac(OAnh.HO_DEN, 'thuy', X, Y - 6, co * 1.32, k, {
           rot: -t * 2.6,
           det: 0.76,
@@ -238,7 +244,7 @@ export const LINH_POWER: Record<string, (v: number, q: PowerCtx) => boolean | vo
         gfx.light(X, Y, 200, c, 0.88 * k);
       },
       () => {
-        screenFlash('#9be0ff', 0.24);
+        screenFlash('#9be0ff', net.bat() ? 0.24 : 0.14);
         noLon(T.x, T.y, 98, 'thuy', v * 0.55, {
           noReact: true,
           stun: 0.75,
@@ -271,8 +277,8 @@ export const LINH_POWER: Record<string, (v: number, q: PowerCtx) => boolean | vo
                 bayLen: 155,
               });
             } else {
-              gfx.line(1, c, T.x, T.y, T.x, T.y - 210, 44 * k, 0.75 * k);
-              gfx.line(1, '#e6fbff', T.x, T.y, T.x, T.y - 210, 16 * k, 0.9 * k);
+              gfx.line(1, c, T.x, T.y, T.x, T.y - 190, 26 * k, 0.42 * k);
+              gfx.line(1, '#e6fbff', T.x, T.y, T.x, T.y - 190, 8 * k, 0.48 * k);
             }
             for (const s of [-1, 1]) {
               veAnhDac(OAnh.SONG_THAN, 'thuy', T.x + s * (16 + 38 * muot(u)), T.y - 26 - 24 * u, 82 * pop, k, {
@@ -340,7 +346,7 @@ export const LINH_POWER: Record<string, (v: number, q: PowerCtx) => boolean | vo
         gfx.light(T.x, T.y, 190, c, 0.84 * Math.min(1, pop));
       },
       end() {
-        screenFlash('#ffe0a8', 0.2);
+        screenFlash('#ffe0a8', net.bat() ? 0.2 : 0.14);
         noLon(T.x, T.y, 96, 'tho', v * 0.75, {
           noReact: true,
           stun: 0.9,
@@ -419,11 +425,14 @@ export const LINH_POWER: Record<string, (v: number, q: PowerCtx) => boolean | vo
             continue;
           }
           const rr = i == 6 ? 15 : 9.5;
-          gfx.glow(a0.x, a0.y, rr * 2.2, i == 6 ? '#ffe48a' : '#bfe0ff', 0.8 * k);
-          gfx.ell(1, '#ffffff', a0.x, a0.y, rr * 0.45, rr * 0.45, 0.98 * k);
           if (net.bat()) {
+            gfx.glow(a0.x, a0.y, rr * 2.2, i == 6 ? '#ffe48a' : '#bfe0ff', 0.8 * k);
+            gfx.ell(1, '#ffffff', a0.x, a0.y, rr * 0.45, rr * 0.45, 0.98 * k);
             net.doanTia(a0.x - rr * 1.45, a0.y, a0.x + rr * 1.45, a0.y, 2.4, { el: 'trang', alpha: 0.92 * k });
             net.doanTia(a0.x, a0.y - rr * 1.45, a0.x, a0.y + rr * 1.45, 2.4, { el: 'trang', alpha: 0.92 * k });
+          } else {
+            gfx.glow(a0.x, a0.y, rr * 1.35, i == 6 ? '#ffe48a' : '#bfe0ff', 0.3 * k);
+            gfx.ell(1, '#ffffff', a0.x, a0.y, rr * 0.28, rr * 0.28, 0.75 * k);
           }
         }
         gfx.light(p.x, p.y - 60, 225, '#b5c8ff', 0.85 * k);
@@ -453,7 +462,7 @@ export const LINH_POWER: Record<string, (v: number, q: PowerCtx) => boolean | vo
             if (net.bat()) {
               net.cau(bx, by - 6, cuoi ? 24 : 12, Math.atan2(1, -0.32), { el: elMau, el2: 'trang', alpha: 0.94 * k, duoi: 3.4 });
             } else {
-              gfx.glow(bx, by - 6, rr * 0.8, '#ffffff', 0.9 * k);
+              gfx.glow(bx, by - 6, rr * 0.55, color(elMau), 0.32 * k);
             }
           },
           () => {
@@ -469,7 +478,7 @@ export const LINH_POWER: Record<string, (v: number, q: PowerCtx) => boolean | vo
               nhuomAnh: 0.08,
             });
             if (cuoi) {
-              screenFlash('#e6e0ff', 0.22);
+              screenFlash('#e6e0ff', net.bat() ? 0.22 : 0.14);
             }
           },
         );
@@ -562,8 +571,8 @@ export const LINH_POWER: Record<string, (v: number, q: PowerCtx) => boolean | vo
           net.toiNen(T.x, T.y - 12, 128, 0.35, 0.48 * Math.min(1, u * 2.4));
           net.cau(T.x, T.y - 14, 9 + 18 * u * u, 0, { el: 'trang', alpha: 0.96, duoi: 1.1 });
         } else {
-          gfx.ell(0, '#070610', T.x, T.y, 110 * u, 74 * u, 0.42);
-          gfx.glow(T.x, T.y - 14, 12 + 22 * u, '#ffffff', 0.92);
+          bongMem(T.x, T.y, 92 * u, 0.42, 0.62);
+          gfx.glow(T.x, T.y - 14, 10 + 16 * u, '#ffe6a8', 0.34);
         }
         veAnhDac(OAnh.HO_DEN, 'loi', T.x, T.y - 14, 72 * (0.28 + 0.72 * thu) * Math.min(1.08, pop), Math.min(1, u * 4), {
           rot: -t * 3.6,
@@ -581,7 +590,7 @@ export const LINH_POWER: Record<string, (v: number, q: PowerCtx) => boolean | vo
       },
       end() {
         // Cao trào 1 (0.54..1.38s): một nhát kiếm khí khổng lồ kèm khe nứt sáng mảnh tách hai mép, mờ dần hai đầu
-        screenFlash('#ffffff', 0.32);
+        screenFlash('#ffffff', net.bat() ? 0.32 : 0.1);
         game.stop = Math.max(game.stop ?? 0, 0.1);
         shakeScreen(14);
         playSound('slash', 0.38, 0.9);
@@ -626,7 +635,7 @@ export const LINH_POWER: Record<string, (v: number, q: PowerCtx) => boolean | vo
           },
           end() {
             // Cao trào 2 (1.38..2.06s): khai thiên bộc phát gọn tại tâm khe nứt, tan chậm không che người
-            screenFlash('#fff6d6', 0.24);
+            screenFlash('#fff6d6', net.bat() ? 0.24 : 0.12);
             noLon(T.x, T.y, 114, 'kim', v * 0.55, {
               noReact: true,
               hitEl: null,

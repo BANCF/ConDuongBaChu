@@ -87,7 +87,7 @@ export const SACH_DIA_XA: Record<string, SkillCast> = {
                   sang: 1.18,
                 });
               } else {
-                gfx.glow(gx, gy - 4, 18, c, 0.6 * fade);
+                gfx.glow(gx, gy - 4, 16, c, 0.32 * fade);
               }
             },
           });
@@ -142,7 +142,16 @@ export const SACH_DIA_XA: Record<string, SkillCast> = {
               net.set(X + 14, Y - 140, X, Y, u, { el, day: 1.8, seed: i * 0.1 });
               net.cot(X, Y + 4, 22, 74, u, { el, bienThe: 6, manh: 1.25 });
             } else {
-              gfx.line(1, c, X + 14, Y - 140, X, Y, 4, 1 - u);
+              const mx1 = X + 9 + (i % 2 ? -6 : 6);
+              const my1 = Y - 92;
+              const mx2 = X + 4 + (i % 2 ? 5 : -5);
+              const my2 = Y - 44;
+              gfx.line(1, c, X + 14, Y - 140, mx1, my1, 4.5, 0.8 * (1 - u));
+              gfx.line(1, c, mx1, my1, mx2, my2, 4.5, 0.8 * (1 - u));
+              gfx.line(1, c, mx2, my2, X, Y, 4, 0.85 * (1 - u));
+              gfx.line(1, '#f0e6ff', X + 14, Y - 140, mx1, my1, 1.6, 0.75 * (1 - u));
+              gfx.line(1, '#f0e6ff', mx1, my1, mx2, my2, 1.6, 0.75 * (1 - u));
+              gfx.line(1, '#f0e6ff', mx2, my2, X, Y, 1.4, 0.8 * (1 - u));
             }
             gfx.light(X, Y, 80, c, 1 - u);
           },
@@ -189,7 +198,22 @@ export const SACH_DIA_XA: Record<string, SkillCast> = {
                 net.set(ax, ay - 10, bx, by - 10, 0.4, { el, alpha: 0.68 * k, day: 0.9, seed: nhay });
               }
             } else {
-              gfx.line(1, c, ax, ay - 8, cx, cy - 8, 2.2, 0.8 * k);
+              if (i % 3 == 0) {
+                gfx.line(1, c, ax, ay + 2, ax + (nhay - 0.5) * 8, ay - 46, 3.6, 0.55 * k);
+                gfx.line(1, '#efe4ff', ax, ay + 2, ax + (nhay - 0.5) * 8, ay - 46, 1.3, 0.55 * k);
+              }
+              const mx = (ax + cx) * 0.5 + (nhay - 0.5) * 10;
+              const my = (ay + cy) * 0.5 - 8 + (nhay - 0.5) * 7;
+              gfx.line(1, c, ax, ay - 8, mx, my, 2.4, 0.75 * k);
+              gfx.line(1, c, mx, my, cx, cy - 8, 2.4, 0.75 * k);
+              if (i % 2 == Math.floor(t * 9) % 2) {
+                const jx = (ax + bx) * 0.5 + (nhay - 0.5) * 14;
+                const jy = (ay + by) * 0.5 - 10 + (nhay - 0.5) * 10;
+                gfx.line(1, c, ax, ay - 10, jx, jy, 2.2, 0.62 * k);
+                gfx.line(1, c, jx, jy, bx, by - 10, 2.2, 0.62 * k);
+                gfx.line(1, '#efe4ff', ax, ay - 10, jx, jy, 1, 0.58 * k);
+                gfx.line(1, '#efe4ff', jx, jy, bx, by - 10, 1, 0.58 * k);
+              }
             }
           }
         },
@@ -288,8 +312,11 @@ export const SACH_DIA_XA: Record<string, SkillCast> = {
               seed: (X * 0.017 + 9) % 1,
             });
           } else {
-            gfx.line(1, '#ffffff', X, Y, X, Y - cao * u * 0.7, 3, 0.9);
-            gfx.line(1, c, X, Y, X, Y - cao * u * 0.6, 7, 0.6);
+            const ch = cao * Math.min(1.06, u) * 0.62;
+            const nghieng = ((idx % 3) - 1) * 3.5;
+            gfx.line(1, c, X, Y, X + nghieng * 0.4, Y - ch * 0.55, 5.2, 0.58 * k);
+            gfx.line(1, c, X + nghieng * 0.4, Y - ch * 0.55, X + nghieng, Y - ch, 2.4, 0.62 * k);
+            gfx.line(1, '#d8f6ff', X, Y - ch * 0.1, X + nghieng, Y - ch, 1.3, 0.72 * k);
           }
         }
       },

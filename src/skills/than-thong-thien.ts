@@ -105,7 +105,7 @@ export const THIEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
             if (net.bat()) {
               net.cau(cx, cy, 9.5, dir, { el: 'huyet', el2: 'hong', alpha: 0.95, duoi: 2.6 });
             } else {
-              gfx.glow(cx, cy, 11, '#ff3858', 0.85);
+              gfx.glow(cx, cy, 10, '#ff3858', 0.52);
             }
             gfx.light(cx, cy, 42, '#ff3858', 0.5);
           },
@@ -175,13 +175,15 @@ export const THIEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
             net.set(T.x + 18, T.y - h * 0.85, T.x - 14, T.y - 12, 0.25, { el: 'bang', day: 1.1 + nut });
           }
         } else {
-          gfx.ell(1, '#bfefff', T.x, T.y - h * 0.5, 26, h * 0.5, 0.5);
-          gfx.ring(1, '#ffffff', T.x, T.y - h * 0.5, 26, h * 0.5, 2.5, 0.9);
+          for (let i = 0; i < 6; i++) {
+            const [vx, vy] = vach[i];
+            gfx.line(1, '#8ce8ff', vx, vy, vx + (T.x - vx) * 0.35, vy - h * 0.72, 3, 0.55);
+          }
         }
         gfx.light(T.x, T.y - 30, 175, c, 0.88 + 0.35 * nut);
       },
       end() {
-        screenFlash('#d8f6ff', 0.18);
+        screenFlash('#d8f6ff', net.bat() ? 0.18 : 0.12);
         const trung = noLon(T.x, T.y, 84, 'bang', v * 0.75, {
           noReact: true,
           stun: 0.65,
@@ -256,7 +258,7 @@ export const THIEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
         }
       },
       () => {
-        screenFlash('#ffd8a0', 0.18);
+        screenFlash('#ffd8a0', net.bat() ? 0.18 : 0.12);
         const trung = noLon(T.x, T.y, 80, 'hoa', v * 0.55, {
           noReact: true,
           stun: 0.45,
@@ -389,7 +391,7 @@ export const THIEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
           const z = t * 11;
           net.set(p.x + Math.cos(z) * 28, p.y - 46, p.x - Math.cos(z) * 28, p.y - 34, 0.3, { el: 'loi', day: 1.3 });
         } else {
-          gfx.glow(p.x, p.y - 36, 32, c, 0.65 * k);
+          gfx.glow(p.x, p.y - 36, 26, c, 0.3 * k);
         }
         gfx.light(p.x, p.y - 38, 165, c, 0.8 * k);
       },
@@ -397,6 +399,10 @@ export const THIEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
     const dau = q.e && !q.e.dead ? q.e : nearestFoe(p, 210);
     const T: Point = dau ? { x: dau.x, y: dau.y } : aim(q.a, 86);
     later(0.14, () => {
+      if (!net.bat()) {
+        boltFx(p, T, c);
+        pillarFx(T.x, T.y, 'loi', 1.2);
+      }
       addFx({
         l: 0.54,
         draw() {
@@ -405,9 +411,6 @@ export const THIEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
           if (net.bat()) {
             net.set(p.x, p.y - 22, T.x, T.y - 12, u, { el: 'loi', day: 2.8, seed: 0.2 });
             net.set(T.x - 16, T.y - 180, T.x, T.y, u, { el: 'loi', day: 2.6, seed: 0.6 });
-          } else {
-            boltFx(p, T, c);
-            pillarFx(T.x, T.y, 'loi', 1.4);
           }
           veAnhDac(OAnh.SET_TIM, 'loi', T.x, T.y - 44, 92 * quaDa(clamp(u * 4, 0, 1)), fade, {
             tuoi: tuoi(this.t, 0.54, 0.26),
@@ -432,6 +435,9 @@ export const THIEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
       lan.forEach((f, i) => {
         const tu = truoc;
         later(0.18 + i * 0.14, () => {
+          if (!net.bat()) {
+            boltFx(tu, f, c);
+          }
           addFx({
             l: 0.4,
             draw() {
@@ -440,8 +446,6 @@ export const THIEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
               if (net.bat()) {
                 net.set(tu.x, tu.y - 12, f.x, f.y - 12, u, { el: 'loi', day: 2.0, seed: i * 0.21 });
                 net.no(f.x, f.y - 8, 34, u, { el: 'loi', manh: 1.25 });
-              } else {
-                boltFx(tu, f, c);
               }
               veAnhDac(OAnh.SET_TIM, 'loi', f.x, f.y - 24, 46, fade, { nhuom: 0.12, sang: 1.28, nen: 0.38 });
             },
@@ -508,6 +512,9 @@ export const THIEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
             bayLen: 95,
           });
         }
+        if (!net.bat()) {
+          slashFx(a, 110, 1, 'kim', 2);
+        }
         addFx({
           l: 0.66,
           draw() {
@@ -524,8 +531,8 @@ export const THIEN_POWER: Record<string, (v: number, q: PowerCtx) => boolean | v
               net.chem(x0 + Math.cos(a) * 24, y0 - 12 + Math.sin(a) * 24, 138, a, u, { el: 'kim', cung: 2.6, day: 2.2 });
               net.tia(x0, y0 - 12, LEN, 46 * (1 - u * 0.5), a, 0.2 + u * 0.7, { el: 'kim', alpha: 0.82 * k });
             } else {
-              slashFx(a, 120, 1, 'kim', 0.1);
-              gfx.line(1, '#fff6d0', x0, y0 - 12, x0 + Math.cos(a) * LEN, y0 - 12 + Math.sin(a) * LEN, 8 * k, 0.9 * k);
+              gfx.line(1, c, x0, y0 - 12, x0 + Math.cos(a) * LEN, y0 - 12 + Math.sin(a) * LEN, 6 * k, 0.55 * k);
+              gfx.line(1, '#fff6d0', x0, y0 - 12, x0 + Math.cos(a) * LEN, y0 - 12 + Math.sin(a) * LEN, 2.2 * k, 0.7 * k);
             }
             veAnhDac(OAnh.KIEM_KHI, 'kim', kx, ky, 102 * quaDa(clamp(u * 4, 0, 1)), 0.96 * k, {
               rot: a,

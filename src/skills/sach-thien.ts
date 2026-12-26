@@ -150,7 +150,8 @@ export const SACH_THIEN: Record<string, SkillCast> = {
           net.doanTia(ax, ay, bx, by, day * dau + 1.2, { el, alpha: 0.92 * k * dau * ne });
           net.doanTia(ax, ay, bx, by, day * 0.38 * dau + 0.6, { el: 'trang', alpha: 0.86 * k * dau * ne });
         } else {
-          gfx.line(1, '#ffffff', ax, ay, bx, by, Math.max(1.5, day * 0.5 * dau), 0.9 * k * dau * ne);
+          gfx.line(1, c, ax, ay, bx, by, Math.max(2.6, day * 0.9 * dau), 0.72 * k * dau * ne);
+          gfx.line(1, '#ffffff', ax, ay, bx, by, Math.max(1.2, day * 0.36 * dau), 0.68 * k * dau * ne);
         }
       }
     };
@@ -164,13 +165,15 @@ export const SACH_THIEN: Record<string, SkillCast> = {
         if (net.bat()) {
           net.toiNen(T.x, T.y - 8, 128, u, 0.44 * Math.min(1, u * 2.5));
           veAnh(OAnh.HO_DEN, el, T.x, T.y - 10, 54 * (1 - u * 0.65), 0.72 * u, { rot: -this.t * 4, nhuom: 0.2 });
+        } else {
+          veAnhDac(OAnh.HO_DEN, el, T.x, T.y - 10, 54 * (1 - u * 0.65), 0.72 * u, { rot: -this.t * 4, nhuom: 0.2 });
         }
         veVetDao(2.4, 0.85, muot(u));
         gfx.light(p.x, p.y, 100 * u, c, u);
       },
     });
     later(0.42, () => {
-      screenFlash('#ffffff', 0.34);
+      screenFlash('#ffffff', net.bat() ? 0.34 : 0.14);
       game.stop = 0.12;
       shakeScreen(14);
       playSound('slash', 0.42, 0.9);
@@ -243,7 +246,7 @@ export const SACH_THIEN: Record<string, SkillCast> = {
       const x0 = p.x;
       const y0 = p.y - 8;
       playSound('swing', 0.42, 0.8);
-      screenFlash(c, 0.2);
+      screenFlash(c, net.bat() ? 0.2 : 0.14);
       shakeScreen(10);
       ranhDat(x0 + Math.cos(a) * 20, y0 + 8 + Math.sin(a) * 20, a, el, 1.35, 1.6);
       bay(
@@ -457,7 +460,13 @@ export const SACH_THIEN: Record<string, SkillCast> = {
           }
           net.chem(X, Y, co * 1.32, -t * 5, 0.32, { el, cung: 4.4, alpha: 0.72 * k });
         }
-        gfx.ell(1, '#05030a', X, Y - 6, co * 0.4, co * 0.36, 0.96 * k);
+        if (net.bat()) {
+          gfx.ell(1, '#05030a', X, Y - 6, co * 0.4, co * 0.36, 0.96 * k);
+        } else {
+          gfx.ell(1, '#05030a', X, Y - 6, co * 0.42, co * 0.38, 0.28 * k);
+          gfx.ell(1, '#05030a', X, Y - 6, co * 0.32, co * 0.28, 0.55 * k);
+          gfx.ell(1, '#05030a', X, Y - 6, co * 0.22, co * 0.2, 0.85 * k);
+        }
         veAnh(OAnh.HO_DEN, el, X, Y - 6, co * 1.25, k, { rot: -t * 2.3, nhuom: 0.16, sang: 1.28 });
         for (let i = 0; i < 14; i++) {
           const v = (t * 1.1 + i * 0.37) % 1;
@@ -476,7 +485,7 @@ export const SACH_THIEN: Record<string, SkillCast> = {
         }
       },
       () => {
-        screenFlash(c, 0.24);
+        screenFlash(c, net.bat() ? 0.24 : 0.14);
         noLon(x, y, 88, el, 4.7 + 0.2 * n, {
           stun: 0.6,
           knock: 120,
@@ -612,7 +621,7 @@ export const SACH_THIEN: Record<string, SkillCast> = {
                   seed: (i + 3) * 0.13,
                 });
               } else {
-                gfx.glow(bx, by - 12, 26, c, 0.6 * k);
+                gfx.glow(bx, by - 12, 22, c, 0.26 * k);
               }
             }
             veAnhDac(OAnh.SONG_THAN, el, X, Y - 24 - w * 5, (64 + w * 14) * quaDa(clamp(t / 0.18, 0, 1)), k, {

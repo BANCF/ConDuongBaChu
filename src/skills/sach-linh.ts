@@ -63,7 +63,13 @@ export const SACH_LINH: Record<string, SkillCast> = {
           const v = (t * 0.8 + i * 0.31) % 1;
           const z = i * 2.4 + t * 2;
           const r = 112 * (1 - v);
-          gfx.glow(x + Math.cos(z) * r, y - CAO + Math.sin(z) * r * 0.48, 3.8 + (i % 3) * 1.8, i % 2 ? '#ffffff' : c, v * k);
+          gfx.glow(
+            x + Math.cos(z) * r,
+            y - CAO + Math.sin(z) * r * 0.48,
+            3.8 + (i % 3) * 1.8,
+            i % 2 ? '#ffffff' : c,
+            (net.bat() ? 1 : 0.45) * v * k,
+          );
         }
         veTran(x, y, 88, el, k, t, 3, 0.3);
         gfx.light(x, y - 48, 250, c, k);
@@ -84,7 +90,7 @@ export const SACH_LINH: Record<string, SkillCast> = {
           veAnh(OAnh.KIEM_KHI, el, X, Y - 20, 74, 0.85 * k, { rot: Math.PI / 2, nhuom: 0.1, sang: 1.3 });
         },
         () => {
-          screenFlash('#ffffff', 0.4);
+          screenFlash('#ffffff', net.bat() ? 0.4 : 0.14);
           noLon(x, y, 100, el, 8.4 + 0.3 * n, {
             stun: 0.9,
             cot: 260,
@@ -110,7 +116,14 @@ export const SACH_LINH: Record<string, SkillCast> = {
             0.5,
             el,
             { t: 0.3, h: 128, nghieng: 0.4, no: 22 },
-            (X, Y, k) => net.cau(X, Y, 11, Math.atan2(1, 0.4), { el, alpha: k, duoi: 3.4 }),
+            (X, Y, k) => {
+              if (net.bat()) {
+                net.cau(X, Y, 11, Math.atan2(1, 0.4), { el, alpha: k, duoi: 3.4 });
+              } else {
+                gfx.line(1, c, X - 12, Y - 30, X, Y, 4, 0.72 * k);
+                gfx.line(1, '#ffffff', X - 8, Y - 20, X, Y, 1.8, 0.75 * k);
+              }
+            },
           );
         },
       ),
@@ -145,8 +158,11 @@ export const SACH_LINH: Record<string, SkillCast> = {
             net.song(X, Y, R * v + 10, 0.35, { el: 'huyet', alpha: 0.58 * k * (1 - v) });
           }
         } else {
-          gfx.ell(0, '#5a0918', X, Y, R * 0.92, R * 0.6, 0.24 * k);
-          gfx.ell(0, '#2a030a', X, Y, R * 0.64, R * 0.42, 0.3 * k);
+          for (let i = 0; i < 2; i++) {
+            const v = (t * 0.75 + i * 0.5) % 1;
+            const rr = R * v + 10;
+            gfx.ring(0, '#b81a38', X, Y, rr, rr * 0.64, 2, 0.52 * k * (1 - v));
+          }
         }
         veTran(X, Y, R, el, k, t, 2, 0.26);
       },
@@ -294,7 +310,7 @@ export const SACH_LINH: Record<string, SkillCast> = {
       });
     }
     later(2.5, () => {
-      screenFlash(c, 0.26);
+      screenFlash(c, net.bat() ? 0.26 : 0.14);
       noLon(x, y, 94, el, 4.9 + 0.22 * n, {
         stun: 0.8,
         cot: 235,
@@ -377,7 +393,7 @@ export const SACH_LINH: Record<string, SkillCast> = {
             net.hat({ x, y, el: 'tho', loai: LoaiHat.BUI_DA, soLuong: 32, tocDo: 245, co: 6, doi: 0.85, bayLen: 145 });
           }
           NUI.push([x, y, 104, 0]);
-          screenFlash(c, 0.3);
+          screenFlash(c, net.bat() ? 0.3 : 0.14);
           ketHe(el, 'quyen', x, y, a, 70);
           addSeal('quyen', x, y);
         },
@@ -441,7 +457,7 @@ export const SACH_LINH: Record<string, SkillCast> = {
             nhuomAnh: 0.08,
           });
           if (cuoi) {
-            screenFlash('#fff2c8', 0.38);
+            screenFlash('#fff2c8', net.bat() ? 0.38 : 0.14);
             ketHe(el, 'cung', x, y, a, 70);
             addSeal('cung', x, y);
           }
@@ -516,7 +532,7 @@ export const SACH_LINH: Record<string, SkillCast> = {
       });
     });
     later(L, () => {
-      screenFlash('#ffffff', 0.34);
+      screenFlash('#ffffff', net.bat() ? 0.34 : 0.14);
       noLon(x, y, 102, el, 6 + 0.25 * n, {
         stun: 0.9,
         cot: 250,
@@ -605,7 +621,7 @@ export const SACH_LINH: Record<string, SkillCast> = {
         { t: 0.42, h: 104, tran: false },
         (X, Y, k, u) => veThu(OAnh.KY_LAN, el, X, Y - 34, (84 + 14 * u) * quaDa(clamp(u * 3, 0, 1)), a, k, 0.06, 0.68),
         () => {
-          screenFlash(c, 0.28);
+          screenFlash(c, net.bat() ? 0.28 : 0.14);
           noLon(x, y, 94, el, 5.6, {
             stun: 0.9,
             cot: 220,

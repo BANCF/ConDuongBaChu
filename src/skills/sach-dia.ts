@@ -287,6 +287,9 @@ export const SACH_DIA: Record<string, SkillCast> = {
       const qx = p.x + Math.cos(a) * 38;
       const qy = p.y + Math.sin(a) * 38;
       const f = i % 2 ? -1 : 1;
+      if (!net.bat()) {
+        slashFx(a, 84, f, el, 1.8);
+      }
       addFx({
         l: 0.48,
         draw() {
@@ -313,8 +316,6 @@ export const SACH_DIA: Record<string, SkillCast> = {
                 alpha: 0.85,
               });
             }
-          } else {
-            slashFx(a, 84, f, el, 0.1);
           }
           // dùng kiếm khí sắc lẹm thay CHEM_VANG để không còn vòng tròn vàng thừa trước mặt ma thần
           veAnhDac(OAnh.KIEM_KHI, el, qx + Math.cos(a) * 36, qy - 12 + Math.sin(a) * 36, cuoi ? 88 : 66, 0.92 * k, {
