@@ -17,6 +17,11 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-27, T87 (Mười sáu dạng binh khí, 80 món), Anti làm luật và số, Claude vẽ và kiểm, Chờ duyệt
+- Đã làm: song kiếm, trọng kiếm, phủ, liêm, côn, trảo, nỏ, phiến, nhuyễn kiếm, loan đao, kích, đinh ba, hoàn, phi đao, cầm, phất trần; mỗi dạng đủ năm cấp, có chuỗi đòn và trọng kích riêng.
+- Hình 80 món dựng bằng Blender theo mẫu thầy đã chọn; hình vẽ bằng công thức bỏ hẳn. Nút Bắc Minh Băng Côn trong trang Thú thay bằng hình con mới.
+- Cách thêm món mới: viết hàm trong `cong-cu/blender/mon_a.py` hoặc `mon_b.py`, chạy theo thứ tự ghi ở docs/95 mục 5.
+
 ## 2026-12-27, T83 (Tẩy luyện, khảm ngọc, thưởng đủ bộ), Anti làm luật và số, Claude kiểm, Chờ duyệt
 - Đã làm: tẩy luyện dòng phụ có khóa dòng và chọn giữ cũ hay lấy mới; sáu loại ngọc tám bậc, khảm, tháo, ghép; mười lăm bộ trang bị thưởng ở 3 món và 5 món. Bản lưu lên 23. Chi tiết và bảng số ở docs/91.
 - Claude sửa: hàng bảy nút lò rèn vừa một hàng trên máy tính; bài kiểm số bản lưu.

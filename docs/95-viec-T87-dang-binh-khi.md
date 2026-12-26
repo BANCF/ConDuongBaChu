@@ -1,6 +1,6 @@
 # 95. Việc T87: Mười sáu dạng binh khí (Đợt A và Đợt B, 80 món)
 
-**Trạng thái: Đợt A đạt, Đợt B chờ duyệt.** Mở rộng 16 dạng binh khí mới thuộc 6 loại vũ khí sẵn có (dùng chung bộ chiêu, khí ấn và thuần thục với loại mẹ), mỗi dạng có chuỗi đòn thường, trọng kích, hình cầm và cảm giác đánh riêng.
+**Trạng thái: chờ duyệt (27/12/2026).** Mở rộng 16 dạng binh khí mới thuộc 6 loại vũ khí sẵn có (dùng chung bộ chiêu, khí ấn và thuần thục với loại mẹ), mỗi dạng có chuỗi đòn thường, trọng kích, hình cầm và cảm giác đánh riêng.
 
 ## 1. Bảng 8 dạng binh khí Đợt A
 
@@ -128,5 +128,6 @@ Tất cả 40 món Đợt B đều rải vào `GEAR`, bán Hạ phẩm ở Đa B
 - Lõi và chiến đấu: `src/core/dang-binh.ts`, `src/combat/dang-can.ts`, `src/combat/dang-xa.ts`, `src/combat/dang-can-b.ts`, `src/combat/dang-xa-b.ts`, nhánh rẽ ở `src/combat/attack.ts` và `src/combat/heavy-attacks.ts`.
 - Sửa Đợt A: `khungBay()` trong `src/render/nguoi-net.ts` giúp rìu bay (Phủ) và vòng bay (Hoàn) xoay hình nét cao 96px từ `vat.webp` kèm vệt trăng khuyết hai màu; nhịp cuối Liêm đổi `elementVerb` sang vòng cung `arc` kèm lưỡi liềm đôi để bỏ mảng bầu dục phẳng dưới đất.
 - Vẽ và giao diện: `src/render/shots.ts`, `src/render/hero-pose.ts`, `src/render/ve-nguoi.ts`, `src/render/anh-net.ts`, `src/core/ngoai-hinh.ts`, `src/ui/sach-mon.ts`, `src/core/char-sheet.ts`, `src/ui/trang-nhan-vat.ts`, `src/ui/hud.ts`, `src/main.ts`, `src/dev/hook.ts`.
-- Vẽ hình 80 món: `cong-cu/hinh/ve_dang.py` (Đợt A ~120 KB / trần 220 KB, bảng kiểm `cong-cu/hinh/ra/dang-40.png`) và `cong-cu/hinh/ve_dang_b.py` (Đợt B ~141,6 KB / trần 160 KB, bảng kiểm `cong-cu/hinh/ra/dang-b-40.png`), đều nối vào `cong-cu/hinh/dong-goi-atlas.py`.
+- Hình 80 món: dựng khối và chụp bằng Blender. `cong-cu/blender/trang_tri.py` giữ bảng màu theo hệ, chất theo cấp và các phần dùng chung; `mon_a.py`, `mon_b.py` mỗi dạng một hàm; chạy lần lượt `mon.py`, `chup_vat.py` (trong Blender), `xuat_vat.py`, rồi `cong-cu/hinh/dong_dang.py` đóng vào `vat.webp`, `atlas.webp`, `than/do.png`.
+- Cấp nhìn ra ngay: Hoàng sắt thô, cán gỗ; Huyền thép khâu đồng, có tua; Địa kim loại màu, chạm khắc, có cánh; Thiên khảm ngọc, khắc phát sáng, quầng mờ; Linh lưỡi tinh thể, dải khí, mảnh bay, quầng rực.
 - Bài kiểm: `cong-cu/test/luat/dang-binh.test.ts`, `cong-cu/test/luat/dang-binh-b.test.ts`, `cong-cu/test/can-bang/dang-binh.test.ts`, `cong-cu/test/can-bang/dang-binh-b.test.ts`, `cong-cu/test/hinh/dang-binh.spec.ts`, `cong-cu/test/hinh/dang-binh-b.spec.ts`.
