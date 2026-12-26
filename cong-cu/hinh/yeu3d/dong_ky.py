@@ -1,7 +1,7 @@
 """Đóng tọa kỵ và linh thú (T59, docs/87) từ tờ tranh đã vẽ đè lên tờ mẫu của mau_ky.py.
 
 Chạy: python cong-cu/hinh/yeu3d/dong_ky.py <thư mục tranh, có ky-<con>.webp> <thư mục mẫu, có ky-mau.json>
-Ra: public/assets/hinh/ky/<con>.webp: 5 cột nhịp (0 đứng, 1..4 chạy), 3 hàng hướng (trước, ngang, sau), tranh gấp đôi cỡ cảnh; tọa kỵ có thêm
+Ra: public/assets/hinh/ky/<con>.webp: 5 cột nhịp (0 đứng, 1..4 chạy), 3 hàng hướng (trước, ngang, sau; con chỉ có roi-<con>.webp thì một hàng ngang, xem roi_ky.py), tranh gấp đôi cỡ cảnh; tọa kỵ có thêm
     mặt nạ (chỉ có độ trong, nửa cỡ, nửa trái tấm) cho phần thân nằm trước người cưỡi; src/render/tam-thu.ts ghép lại lúc tải.
     src/data/thu-tam.ts: cỡ ô, chỗ đặt chân, chỗ ngồi từng nhịp. Kèm tờ biểu tượng thu-ic.png cho dong_vat.py.
 """
@@ -18,6 +18,7 @@ sys.path[:0] = [G, os.path.dirname(G)]
 from dong_ve import do_lech, tach, thu_nho  # noqa: E402
 from mau_ky import COT, HANG, KY, LINH, MH, RA  # noqa: E402
 from net import truoc  # noqa: E402
+import roi_ky  # noqa: E402
 from tach_nen import cat_o, hop, thu  # noqa: E402
 
 GOC = os.path.join(G, "..", "..", "..")
@@ -27,14 +28,29 @@ PHONG = 2
 def tach_nen(im, nen):
     """nền lục thì đảo màu cho thành nền hồng, tách xong đảo lại"""
     if nen[1] == 0:
-        return tach(im)
+        return tay_vet(tach(im), [0, 2], [1])
     t = tach(ImageChops.invert(im))
     t[..., :3] = 1 - t[..., :3]
+    return tay_vet(t, [1], [0, 2])
+
+
+def tay_vet(t, manh, yeu):
+    """vệt màu nền kẹt giữa chân, mép lông: ngả hẳn về màu nền thì cho trong, ngả ít thì trả về màu thường"""
+    k = t[..., manh].min(-1) - t[..., yeu].max(-1)
+    t[..., manh] -= np.maximum(k - 0.06, 0)[..., None]
+    t[..., 3] *= 1 - np.clip((k - 0.3) / 0.2, 0, 1)
     return t
 
 
 def con(viec):
     ten, ve, mau, v = viec
+    ra = os.path.join(GOC, "public", "assets", "hinh", "ky", ten + ".webp")
+    # chưa có tờ ba hướng thì cho bức nhìn nghiêng chạy theo khớp xương
+    roi = os.path.join(ve, f"roi-{ten}.webp")
+    if not os.path.exists(os.path.join(ve, f"ky-{ten}.webp")) and os.path.exists(roi):
+        tam, o, ghe, ic = roi_ky.dong(ten, roi, PHONG)
+        tam.save(ra, quality=86, alpha_quality=85, method=6)
+        return ten, o, ghe, ic, f"{ten} {o[0]}x{o[1]} một hướng {os.path.getsize(ra) // 1000} KB"
     to = Image.open(os.path.join(ve, f"ky-{ten}.webp")).convert("RGB")
     im_mau = Image.open(os.path.join(mau, f"ky-{ten}.png")).convert("RGB")
     ty = to.width / im_mau.width
@@ -75,13 +91,15 @@ def con(viec):
             n = v["o"][j]["chan"]
             o = Image.new("L", (w, h))
             o.paste(m, (ax - round(n[0] * PHONG), ay - round(n[1] * PHONG)))
+            g = v["o"][j]["ghe"]
+            if r == 1 and ten != "tu_su":
+                # nhìn ngang thì chân người buông ngoài yên, chỉ cổ và đầu thú che người (sư vương còn cánh che)
+                o.paste(0, (0, 0, ax + round((g[0] - n[0] + 9) * PHONG), h))
             o = o.resize((w // 2, h // 2), Image.BOX)
             z = Image.new("L", o.size)
             tam.paste(Image.merge("RGBA", (z, z, z, o)), (i * w // 2, h * HANG + r * h // 2))
-            g = v["o"][j]["ghe"]
             ghe[r].append((round(g[0] - n[0], 1), round(n[1] - g[1], 1)))
-    f = os.path.join(GOC, "public", "assets", "hinh", "ky", ten + ".webp")
-    os.makedirs(os.path.dirname(f), exist_ok=True)
+    f = ra
     tam.save(f, quality=84, alpha_quality=80, method=6)
     # biểu tượng: tọa kỵ lấy đầu và ngực nhìn nghiêng trước, linh thú cả con, cắt từ tranh gốc cho nét
     x0, y0, x1, y1 = hop(o_ve[0], 0.1)
@@ -107,7 +125,10 @@ def main(ve, mau):
         f.write("export const THU_TAM: Record<ThuId, [number, number, number, number]> = {\n")
         for t, v, *_ in ds:
             f.write(f"  {t}: [{', '.join(map(str, v))}],\n")
-        f.write("};\n\n/** Chỗ ngồi trên lưng theo hướng rồi theo nhịp: lệch ngang, cao hơn chân (điểm của cảnh, lúc con thú chưa lật) */\n")
+        f.write("};\n\n/** Con mới có tranh nhìn nghiêng: tấm chỉ có một hàng, đi hướng nào cũng nhìn ngang */\n")
+        mot = [t for t in KY + LINH if not os.path.exists(os.path.join(ve, f"ky-{t}.webp"))]
+        f.write(f"export const THU_MOT: ThuId[] = [{', '.join(repr(t) for t in mot)}];\n")
+        f.write("\n/** Chỗ ngồi trên lưng theo hướng rồi theo nhịp: lệch ngang, cao hơn chân (điểm của cảnh, lúc con thú chưa lật) */\n")
         f.write("export const THU_GHE: Partial<Record<ThuId, [number, number][][]>> = {\n")
         for t, _, g, *_ in ds:
             if g:

@@ -1,9 +1,12 @@
 // Đọc, ghi tùy chọn (T04) vào trình duyệt và áp lên trang; hai thẻ "Hình, tiếng" và "Phím" của Cài đặt.
 import { playSound } from '../core/audio';
-import { emit } from '../core/events';
+import { datChuyenDong, mayTatDong, type DongLevel } from '../core/env';
+import { emit, on } from '../core/events';
+import { pushNews } from '../core/tin';
 import {
   ACTIONS,
   CHU_PHIM_LEVELS,
+  DONG_LEVELS,
   KHI_LEVELS,
   MAC_LEVELS,
   NET_LEVELS,
@@ -47,9 +50,19 @@ export function nhanMayCham(): void {
 function apply() {
   document.body.style.setProperty('--nut', String(opts.nut));
   placePads();
+  datChuyenDong(opts.dong);
   const nhe = opts.net === 'nhe' || (opts.net === 'tu' && cham) || location.search.includes('venhe');
   if (nhe !== dangVeNhe()) {
     datVeNhe(nhe);
+  }
+}
+
+/** Máy tắt hoạt ảnh mà người chơi chưa chọn gì: nhắc một câu mỗi lần mở, kẻo tưởng hình bị đơ */
+let daNhac = false;
+function nhacChuyenDong(): void {
+  if (!daNhac && opts.dong === 'tu' && mayTatDong()) {
+    daNhac = true;
+    pushNews('Máy đang tắt hoạt ảnh nên cánh, nước đứng yên. Bật ở Cài đặt, Hình tiếng, Chuyển động.');
   }
 }
 
@@ -60,6 +73,8 @@ export function initOptions(): void {
   } catch {
     // không đọc được thì giữ mặc định
   }
+  // vào khu thì bảng tin mới bắt đầu, chờ nó dọn xong rồi mới nhắc
+  on('zone', () => setTimeout(nhacChuyenDong, 1200));
   apply();
 }
 
@@ -99,7 +114,15 @@ export function looksHtml(): string {
     TROI_LEVELS,
     opts.troi,
     'Một ngày dài 24 phút, trời đổi theo từng đại lục',
-  )}${picks('net', 'Nét hình', NET_LEVELS, opts.net, 'Nét: vẽ đúng từng điểm màn hình. Nhẹ: đỡ tốn máy, hình thô hơn')}${picks('mac', 'Đồ mặc hiện trên người', MAC_LEVELS, opts.mac, 'Tắt thì nhân vật giữ đúng màu áo đã chọn lúc tạo')}${picks(
+  )}${picks('net', 'Nét hình', NET_LEVELS, opts.net, 'Nét: vẽ đúng từng điểm màn hình. Nhẹ: đỡ tốn máy, hình thô hơn')}${picks(
+    'dong',
+    'Chuyển động',
+    DONG_LEVELS,
+    opts.dong,
+    mayTatDong()
+      ? 'Máy này đang tắt hoạt ảnh. Chọn Đủ thì cánh vỗ, nước chảy như thường'
+      : 'Giảm: cánh, nước đứng yên, màn hình không rung',
+  )}${picks('mac', 'Đồ mặc hiện trên người', MAC_LEVELS, opts.mac, 'Tắt thì nhân vật giữ đúng màu áo đã chọn lúc tạo')}${picks(
     'nguoi',
     'Người chơi khác',
     NGUOI_LEVELS,
@@ -136,6 +159,8 @@ function wirePicks(box: HTMLElement): void {
         opts.nguoi = v as NguoiLevel;
       } else if (tc == 'net') {
         opts.net = v as NetLevel;
+      } else if (tc == 'dong') {
+        opts.dong = v as DongLevel;
       } else if (tc == 'mac') {
         opts.mac = v as WearLevel;
       } else if (tc == 'chuPhim') {

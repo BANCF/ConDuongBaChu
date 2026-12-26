@@ -1,6 +1,8 @@
 // Tùy chọn của người chơi trên máy này (T04, T37): âm lượng, rung màn hình, khí tức quanh người, cỡ nút, phím.
 // Lõi chỉ giữ số; đọc ghi vào trình duyệt nằm ở ui/tuy-chon-nho.ts.
 
+import type { DongLevel } from './env';
+
 export type AuraLevel = 'tat' | 'gon' | 'day';
 export type SkyLevel = 'tat' | 'ngay' | 'day';
 /** hiện đồ mặc lên người (T13): đủ, ẩn mũ, chỉ vũ khí */
@@ -25,6 +27,8 @@ export interface Options {
   mac: WearLevel;
   nguoi: NguoiLevel;
   net: NetLevel;
+  /** chuyển động (T59): theo cài đặt của máy, luôn đủ, luôn giảm */
+  dong: DongLevel;
   chuPhim: ChuPhimLevel;
   /** hệ số cỡ cụm nút cảm ứng */
   nut: number;
@@ -40,6 +44,7 @@ export const DEFAULT_OPTIONS: Options = {
   mac: 'du',
   nguoi: 'du',
   net: 'tu',
+  dong: 'tu',
   chuPhim: 'tu',
   nut: 1,
   phim: {},
@@ -76,6 +81,11 @@ export const NET_LEVELS: [NetLevel, string][] = [
   ['tu', 'Tự chọn'],
   ['cao', 'Nét'],
   ['nhe', 'Nhẹ'],
+];
+export const DONG_LEVELS: [DongLevel, string][] = [
+  ['tu', 'Theo máy'],
+  ['du', 'Đủ'],
+  ['giam', 'Giảm'],
 ];
 export const CHU_PHIM_LEVELS: [ChuPhimLevel, string][] = [
   ['tu', 'Tự chọn'],
@@ -210,6 +220,7 @@ export function loadOptions(raw: unknown): void {
   opts.mac = MAC_LEVELS.some(([k]) => k === o.mac) ? o.mac! : DEFAULT_OPTIONS.mac;
   opts.nguoi = NGUOI_LEVELS.some(([k]) => k === o.nguoi) ? o.nguoi! : DEFAULT_OPTIONS.nguoi;
   opts.net = NET_LEVELS.some(([k]) => k === o.net) ? o.net! : DEFAULT_OPTIONS.net;
+  opts.dong = DONG_LEVELS.some(([k]) => k === o.dong) ? o.dong! : DEFAULT_OPTIONS.dong;
   opts.chuPhim = CHU_PHIM_LEVELS.some(([k]) => k === o.chuPhim) ? o.chuPhim! : DEFAULT_OPTIONS.chuPhim;
   opts.phim = {};
   for (const [id, code] of Object.entries(o.phim ?? {})) {

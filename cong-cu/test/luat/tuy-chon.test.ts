@@ -1,6 +1,7 @@
 // Luật T04: đổi phím, dọn tùy chọn đọc từ trình duyệt.
 import { afterEach, describe, expect, it } from 'vitest';
 import { shakeScreen } from '../../../src/core/effects';
+import { datChuyenDong, mayTatDong, reducedMotion } from '../../../src/core/env';
 import { game } from '../../../src/core/state';
 import {
   ACTIONS,
@@ -23,6 +24,20 @@ describe('tùy chọn của người chơi (T04)', () => {
     for (const [id] of ACTIONS) expect(actionOf(id)).toBe(id);
     expect(actionOf('Escape')).toBe('Escape');
     expect(actionOf('ArrowLeft')).toBe('ArrowLeft');
+  });
+
+  it('mức chuyển động (T59): mặc định theo máy, nhớ mức đã chọn, mã lạ về mặc định; chọn thì không theo máy nữa', () => {
+    expect(opts.dong).toBe('tu');
+    loadOptions({ dong: 'du' });
+    expect(opts.dong).toBe('du');
+    loadOptions({ dong: 'bay' });
+    expect(opts.dong).toBe('tu');
+    datChuyenDong('giam');
+    expect(reducedMotion).toBe(true);
+    datChuyenDong('du');
+    expect(reducedMotion).toBe(false);
+    datChuyenDong('tu');
+    expect(reducedMotion).toBe(mayTatDong());
   });
 
   it('gán phím mới thì phím cũ thành phím trống', () => {

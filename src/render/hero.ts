@@ -82,12 +82,12 @@ export function drawHero(p: Hero, thien = false) {
     }
     drawSprite(h.f, p.x, p.y, o);
   } else if (nguoiNet()) {
-    const h = heroPose(p);
+    const h = { ...heroPose(p), ...ngoi?.huong };
     const lung = shownNt('lung');
     veNguoi(nguoiNet()!, p, h, z, blink, lung ? CANH_NT[lung] : undefined);
     drawNt(p, z, h, thien);
   } else {
-    const h = heroPose(p);
+    const h = { ...heroPose(p), ...ngoi?.huong };
     const q = heroFrame(p, h.r, h.i);
     const bob = !p.moving && !p.swing && !(p.castT > 0) && !p.dead && T % 1.6 > 1.1 ? -1 : 0;
     const o: SpriteOptions = {

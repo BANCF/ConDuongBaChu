@@ -14,7 +14,7 @@ import { absorbRate } from '../../../src/core/thien';
 import { batCuoi, chonThu, coThu, cuoiToc, doiDuoc, doiThu, duyenThu, kyDuoc, kyThu } from '../../../src/core/thu-cuoi';
 import { ZONES } from '../../../src/data/the-gioi/dai-luc';
 import { CUOI_YEN, THU, THU_IDS, THU_KY_IDS, THU_LINH_IDS, THU_PHUC, type ThuId } from '../../../src/data/thu-cuoi';
-import { THU_GHE, THU_TAM } from '../../../src/data/thu-tam';
+import { THU_GHE, THU_MOT, THU_TAM } from '../../../src/data/thu-tam';
 import { migrateSave } from '../../../src/save/migrate';
 import { SAVE_VERSION, cloneProgressSave, createNewSave, validateSave } from '../../../src/save/schema';
 import { validateThu } from '../../../src/save/thu';
@@ -68,7 +68,8 @@ describe('dữ liệu thú', () => {
       expect(THU[id].toc, id).toBeGreaterThan(0);
       expect(THU[id].toc, id).toBeLessThanOrEqual(0.5);
       expect(THU[id].phuc, id).toBeUndefined();
-      expect(THU_GHE[id], id).toHaveLength(3);
+      // ba hướng, con chỉ có tranh nhìn nghiêng thì một
+      expect(THU_GHE[id], id).toHaveLength(THU_MOT.includes(id) ? 1 : 3);
       for (const r of THU_GHE[id]!) expect(r, id).toHaveLength(5);
     }
     expect(new Set(THU_LINH_IDS.map((id) => THU[id].phuc![0])).size).toBe(Object.keys(THU_PHUC).length);

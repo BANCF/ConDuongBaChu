@@ -7,7 +7,7 @@ import { game } from '../core/state';
 import type { ThuId } from '../data/thu-cuoi';
 import { THU_GHE, THU_TAM } from '../data/thu-tam';
 import type { Hero, SpriteOptions } from '../types';
-import { moTam, nhipThu, THU_COT } from './tam-thu';
+import { moTam, nhipThu, THU_COT, thuHuong } from './tam-thu';
 import { UNIT, drawSprite, scene, toPxY } from './view';
 
 const LINEAR = 0;
@@ -72,6 +72,8 @@ function trai(p: Hero): boolean {
 export interface TheCuoi {
   /** người nhấc lên bấy nhiêu điểm ảnh của cảnh */
   z: number;
+  /** người quay theo con thú: con chỉ có tranh nhìn nghiêng thì người luôn ngồi nghiêng */
+  huong: { r: number; fx: boolean } | null;
   /** vẽ phần thân thú nằm trước người */
   truoc: () => void;
 }
@@ -79,9 +81,12 @@ export interface TheCuoi {
 /** Vẽ con thú dưới người. r: hướng nhìn của người (0 trước, 1 ngang, 2 sau). */
 export function veToaKy(p: Hero, id: ThuId, r: number, a: number): TheCuoi {
   const T = reducedMotion ? 0 : game.t;
-  const [i, tho] = nhipThu(id, !!p.moving, T);
+  const [i, tho] = nhipThu(!!p.moving, T);
   const l = trai(p);
-  const fx = r === 2 ? !l : l;
+  const n = thuHuong(id);
+  const mot = n === 1;
+  r = mot ? 0 : r;
+  const fx = r === 2 && !mot ? !l : l;
   const [gx, gz] = THU_GHE[id]![r][i];
   const x = p.x - ((fx ? -1 : 1) * gx) / UNIT;
   const nen = 100 + toPxY(p.y);
@@ -90,14 +95,15 @@ export function veToaKy(p: Hero, id: ThuId, r: number, a: number): TheCuoi {
   drawSprite(`K/${id}/${r}/${i}`, x, p.y, o);
   return {
     z: gz * tho - LUN,
-    truoc: () => drawSprite(`K/${id}/${r + 3}/${i}`, x, p.y, { fx, a, lit: 1, sy: tho, d: nen + 1.7 }),
+    huong: mot ? { r: 1, fx: l } : null,
+    truoc: () => drawSprite(`K/${id}/${r + n}/${i}`, x, p.y, { fx, a, lit: 1, sy: tho, d: nen + 1.7 }),
   };
 }
 
 /** Tên trên đầu nhấc theo bấy nhiêu điểm ảnh khi đang cưỡi */
 export function cuoiCao(): number {
   const id = dangCuoi(game.p);
-  return id ? THU_GHE[id]![1][0][1] - LUN : 0;
+  return id ? THU_GHE[id]!.at(-1)![0][1] - LUN : 0;
 }
 
 interface Theo {
@@ -146,7 +152,8 @@ export function veLinhThu(p: Hero): void {
     s.r = 0;
   }
   const T = reducedMotion ? 0 : game.t;
-  const [i, tho] = nhipThu(id, s.di, T);
+  const [i, tho] = nhipThu(s.di, T);
   drawSprite('sh', s.x, s.y, { d: 21, a: 0.32, sx: 0.55, sy: 0.4 });
-  drawSprite(`K/${id}/${s.r}/${i}`, s.x, s.y, { fx: s.r === 2 ? !s.trai : s.trai, sy: tho, lit: 1 });
+  const mot = thuHuong(id) === 1;
+  drawSprite(`K/${id}/${mot ? 0 : s.r}/${i}`, s.x, s.y, { fx: s.r === 2 && !mot ? !s.trai : s.trai, sy: tho, lit: 1 });
 }

@@ -251,3 +251,30 @@ test('đổi phím trong Cài đặt thì nhãn ghi phím mới', async ({ page 
   expect(await T<string>(page, 'T.game.mode')).toBe('world');
   expect(errors).toEqual([]);
 });
+
+test('máy tắt hoạt ảnh: có câu nhắc; chọn Chuyển động Đủ thì hình và giao diện chuyển động lại, nhớ sau khi tải lại', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors = await openWorld(page, hero());
+  /** Số khối giảm chuyển động của giao diện đang có tác dụng */
+  const khoi = () =>
+    page.evaluate(() => {
+      let n = 0;
+      for (const to of [...document.styleSheets].filter((q) => !q.href || q.href.startsWith(location.origin)))
+        for (const r of to.cssRules)
+          if (r instanceof CSSMediaRule && r.media.mediaText.includes('reduced-motion') && matchMedia(r.media.mediaText).matches)
+            n++;
+      return n;
+    });
+  expect(await khoi()).toBeGreaterThan(5);
+  await expect(page.locator('#news')).toContainText('Máy đang tắt hoạt ảnh', { timeout: 8000 });
+  await page.locator('#bPause').click();
+  await page.getByRole('tab', { name: 'Hình, tiếng' }).click();
+  await page.getByRole('group', { name: 'Chuyển động' }).getByRole('button', { name: 'Đủ', exact: true }).click();
+  expect(await khoi()).toBe(0);
+  await page.reload();
+  await expect.poll(khoi).toBe(0);
+  expect(errors).toEqual([]);
+});

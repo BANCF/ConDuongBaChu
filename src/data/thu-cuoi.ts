@@ -49,7 +49,7 @@ export const THU: Record<ThuId, ThuDef> = {
   o_van: {
     loai: 'ky',
     n: 'Ô Vân Mã',
-    ic: 'i/thu_o_van',
+    ic: 'm/thu_o_van',
     d: 'Ngựa đen bờm tím, dai sức, quen đường núi.',
     ph: 0,
     gia: 160,
@@ -60,7 +60,7 @@ export const THU: Record<ThuId, ThuDef> = {
   bach_kiem: {
     loai: 'ky',
     n: 'Bạch Kiếm Mã',
-    ic: 'i/thu_bach_kiem',
+    ic: 'm/thu_bach_kiem',
     d: 'Ngựa trắng, trán mọc sừng sắc như kiếm.',
     ph: 1,
     gia: 380,
@@ -72,7 +72,7 @@ export const THU: Record<ThuId, ThuDef> = {
   tuyet_ung: {
     loai: 'ky',
     n: 'Phong Tuyết Ưng',
-    ic: 'i/thu_tuyet_ung',
+    ic: 'm/thu_tuyet_ung',
     d: 'Ưng lớn của xứ băng, đội tuần tra hay cưỡi.',
     ph: 2,
     gia: 680,
@@ -84,7 +84,7 @@ export const THU: Record<ThuId, ThuDef> = {
   viem_lan: {
     loai: 'ky',
     n: 'Viêm Lân Câu',
-    ic: 'i/thu_viem_lan',
+    ic: 'm/thu_viem_lan',
     d: 'Con lai giữa lân và ngựa, vảy đỏ, bờm cháy như lửa.',
     ph: 3,
     gia: 980,
@@ -96,7 +96,7 @@ export const THU: Record<ThuId, ThuDef> = {
   thien_ma: {
     loai: 'ky',
     n: 'Đạp Tuyết Thiên Mã',
-    ic: 'i/thu_thien_ma',
+    ic: 'm/thu_thien_ma',
     d: 'Thiên mã trắng như ngọc, cánh phủ lông vũ.',
     ph: 3,
     gia: 1080,
@@ -108,7 +108,7 @@ export const THU: Record<ThuId, ThuDef> = {
   tu_su: {
     loai: 'ky',
     n: 'Tử Dực Sư Vương',
-    ic: 'i/thu_tu_su',
+    ic: 'm/thu_tu_su',
     d: 'Sư vương bờm tím, lưng mọc đôi cánh đại bằng.',
     ph: 4,
     gia: 1680,
@@ -120,7 +120,7 @@ export const THU: Record<ThuId, ThuDef> = {
   giap_quy: {
     loai: 'linh',
     n: 'Bích Giáp Quy',
-    ic: 'i/thu_giap_quy',
+    ic: 'm/thu_giap_quy',
     d: 'Rùa con mai ngọc, đi chậm mà chưa lạc chủ bao giờ.',
     ph: 1,
     gia: 320,
@@ -132,7 +132,7 @@ export const THU: Record<ThuId, ThuDef> = {
   ngan_ho: {
     loai: 'linh',
     n: 'Ngân Vân Hổ',
-    ic: 'i/thu_ngan_ho',
+    ic: 'm/thu_ngan_ho',
     d: 'Hổ con lông bạc, thấy linh thạch là chạy tới tha về.',
     ph: 2,
     gia: 560,
@@ -144,7 +144,7 @@ export const THU: Record<ThuId, ThuDef> = {
   kim_dieu: {
     loai: 'linh',
     n: 'Tiểu Kim Điêu',
-    ic: 'i/thu_kim_dieu',
+    ic: 'm/thu_kim_dieu',
     d: 'Điêu con cánh vàng, mắt tinh, không bỏ sót món nào.',
     ph: 2,
     gia: 560,
@@ -156,7 +156,7 @@ export const THU: Record<ThuId, ThuDef> = {
   lam_ho: {
     loai: 'linh',
     n: 'Lam Vĩ Hồ',
-    ic: 'i/thu_lam_ho',
+    ic: 'm/thu_lam_ho',
     d: 'Hồ ba đuôi chót lam, nằm cạnh thì linh khí tự tụ về.',
     ph: 3,
     gia: 860,

@@ -52,9 +52,6 @@ let spin: SpinState | null = null;
 let shown: VqKetQua | null = null;
 let restAngle = 0;
 
-const isReduced = (): boolean =>
-  reducedMotion || (typeof matchMedia == 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-
 export const vqSpinning = (): boolean => spin !== null;
 export const vqUiSig = () => [spin ? 1 : 0, shown ? `${shown.idx}:${shown.buNgoc}` : '', Math.round(restAngle)];
 
@@ -324,7 +321,7 @@ function startSpin(mienPhi: boolean): void {
     return;
   }
   const target = kq.idx * SECTOR_DEG;
-  if (isReduced()) {
+  if (reducedMotion) {
     restAngle = target;
     shown = kq;
     playSound(kq.o.hiem ? 'level_up' : 'unlock', kq.o.hiem ? 1.1 : 1.25, kq.o.hiem ? 0.5 : 0.35);

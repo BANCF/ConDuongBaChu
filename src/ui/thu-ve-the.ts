@@ -6,7 +6,7 @@ import { THU, type ThuId } from '../data/thu-cuoi';
 import { THU_GHE, THU_TAM } from '../data/thu-tam';
 import { NGUOI, NGUOI_CAO } from '../data/nguoi-net';
 import { thanNet } from '../render/nguoi-net';
-import { moTam, nhipThu } from '../render/tam-thu';
+import { moTam, nhipThu, thuHuong } from '../render/tam-thu';
 import { canhDem } from './canh-dem';
 
 const anh: Partial<Record<ThuId, HTMLImageElement | HTMLCanvasElement>> = {};
@@ -43,20 +43,23 @@ function veCon(
   }
   const [w, h, ax, ay] = THU_TAM[id];
   const T = reducedMotion ? 0 : t;
-  const [i, tho] = nhipThu(id, chay, T);
+  const [i, tho] = nhipThu(chay, T);
+  const n = thuHuong(id);
+  const q = n === 1 ? 0 : r;
   g.save();
   g.translate(cx, dat);
-  g.scale(k, k * tho);
+  // một hướng thì xoay là lật lại
+  g.scale(n === 1 && r === 2 ? -k : k, k * tho);
   const manh = (hang: number) => g.drawImage(img, i * w, hang * h, w, h, -ax, -ay, w, h);
-  manh(r);
+  manh(q);
   const ghe = THU_GHE[id];
   const than = nguoi && ghe ? thanNet(heroOutfit()) : null;
   if (than && ghe) {
-    const [gx, gz] = ghe[r][i];
+    const [gx, gz] = ghe[q][i];
     g.drawImage(
       than,
       0,
-      r * NGUOI.h,
+      (n === 1 ? 1 : r) * NGUOI.h,
       NGUOI.w,
       NGUOI.h,
       gx * 2 - NGUOI.x * NGUOI_K,
@@ -64,7 +67,7 @@ function veCon(
       NGUOI.w * NGUOI_K,
       NGUOI.h * NGUOI_K,
     );
-    manh(r + 3);
+    manh(q + n);
   }
   g.restore();
 }

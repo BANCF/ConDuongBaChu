@@ -129,7 +129,11 @@ test('đợt 2: chấm dân làng theo vị trí thật, tên NPC vàng <= 160, 
     for (let i = 0; i < 20; i++) {
       const id = `giagiagia${String(i).padStart(3, '0')}`;
       const build = { ...T.build, look: { ...T.build.look, hair: i % 6, cloth: i % 6 } };
-      T.gapDongDao(id, { ten: `Đạo hữu ${i + 1}`, build, realm: 1, stage: 1, eq: {}, nt: {}, mon: null }, 1e6);
+      T.gapDongDao(
+        id,
+        { ten: `Đạo hữu ${i + 1}`, build, realm: 1, stage: 1, eq: {}, nt: {}, mon: null, thu: { ky: null, linh: null } },
+        1e6,
+      );
       T.nhanLo(
         id,
         { t: 1e6, moc: [{ t: 1e6, x: 550 + (i % 5) * 44, y: 470 + Math.floor(i / 5) * 34, a: i, co: 0 }], dong: [] },

@@ -1,6 +1,6 @@
 # 87. Việc T59: Tọa kỵ và linh thú
 
-**Trạng thái: đang làm (26/12/2026).** Mã và bài kiểm xong. **Hình đang dùng là hình tạm cắt từ mô hình 3D, thầy chê xấu, chưa được gộp vào `main`.** Phải thay bằng tranh vẽ rồi mới gộp.
+**Trạng thái: chờ duyệt (26/12/2026).**
 
 Thầy giao: "Thú cưỡi, linh thú hiếm bán giá cao, tiền quý: món nào cũng có hai đường, nạp hoặc cày lâu".
 
@@ -53,19 +53,27 @@ Thầy giao: "Thú cưỡi, linh thú hiếm bán giá cao, tiền quý: món n�
 | `src/net/tin-khu.ts` | khuôn tin số 2: thêm con đang cưỡi, con đang theo |
 | `cong-cu/hinh/yeu3d/` | `ngua.mjs`, `canh.mjs`, `toa-ky.mjs` là mô hình; `dung-ky.mjs` dựng dáng, `mau_ky.py` ghép tờ mẫu, `dong_ky.py` cắt tranh |
 
-**Hình.** Mô hình 3D (`dung-ky.mjs`, tự làm, không theo hình nào) chỉ làm mẫu dáng: mỗi con 15 dáng, ba hướng, một dáng đứng và bốn nhịp chạy. `mau_ky.py` ghép thành tờ mẫu, bộ tạo ảnh vẽ đè lên thành tranh cùng kiểu với yêu thú trong game, `dong_ky.py` cắt ra. Phần thân nằm gần người xem hơn chỗ ngồi lấy theo độ sâu của mô hình, cất thành mặt nạ nửa cỡ trong tấm hình, `src/render/tam-thu.ts` ghép lại lúc tải: nhìn từ trước thì đầu thú che người, nhìn từ sau thì mông và đuôi che.
+**Hình.** Cả mười con đều là tranh vẽ, tranh gốc ở `nguon-hinh-T65/` ngoài kho. Có hai kiểu tấm:
+
+- **Ba hướng** (`ky-<con>.webp`, nay có Viêm Lân Câu và Tử Dực Sư Vương): 15 dáng vẽ đè lên tờ mẫu dựng từ mô hình 3D. Phần thân nằm gần người xem hơn chỗ ngồi lấy theo độ sâu của mô hình, cất thành mặt nạ nửa cỡ trong tấm hình.
+- **Một hướng** (`roi-<con>.webp`, tám con còn lại): một bức nhìn nghiêng, `cong-cu/hinh/roi_ky.py` uốn từng chân, đuôi, cánh, đầu theo khớp xương ghi trong `roi_ky.json` ra năm nhịp. Đi hướng nào con thú và người cưỡi cũng nhìn nghiêng (`THU_MOT` trong `thu-tam.ts`). Có tranh ba hướng thì bỏ `ky-<con>.webp` vào thư mục tranh gốc rồi đóng lại, mã không phải sửa.
+
+`src/render/tam-thu.ts` ghép mặt nạ lại lúc tải: đầu, cổ, cánh gần thì che người; nhìn ngang thì chân người buông ngoài yên.
 
 Các bước thay tranh:
 
-1. `node cong-cu/hinh/yeu3d/dung-ky.mjs` (khoảng 7 phút, cần Chrome), rồi `python cong-cu/hinh/yeu3d/mau_ky.py <mẫu>`.
-2. Vẽ đè từng tờ `ky-<con>.png`, cất thành `ky-<con>.webp` ở thư mục tranh gốc.
-3. `git checkout origin/main -- public/assets/hinh/vat.webp src/data/hinh-net.ts`, kẻo mười biểu tượng tạm nằm lại.
+1. Dáng ba hướng mới: `node cong-cu/hinh/yeu3d/dung-ky.mjs` (khoảng 7 phút, cần Chrome), rồi `python cong-cu/hinh/yeu3d/mau_ky.py <mẫu>`; vẽ đè từng tờ `ky-<con>.png`, cất thành `ky-<con>.webp`.
+2. Chỉnh khớp của con một hướng: sửa `roi_ky.json`, xem thử bằng `python cong-cu/hinh/roi_ky.py <tranh gốc> xem.png <con>`.
+3. `git checkout origin/main -- public/assets/hinh/vat.webp src/data/hinh-net.ts` nếu biểu tượng đổi.
 4. `python cong-cu/hinh/yeu3d/dong_ky.py <tranh gốc> <mẫu>`, rồi `python cong-cu/hinh/dong_vat.py <tranh gốc> --noi`, rồi Prettier hai file `src/data/thu-tam.ts`, `hinh-net.ts`.
-5. Cả `public/assets` phải dưới 50 triệu byte (hình tạm đang 49,88 triệu). Quá thì hạ `quality` trong `dong_ky.py`.
+5. Cả `public/assets` phải dưới 50 triệu byte (nay 49,49 triệu). Quá thì hạ `quality` trong `dong_ky.py`.
+
+**Mức chuyển động.** Thầy thấy cánh vỗ ở máy trường mà đứng yên ở máy nhà: Windows máy nhà tắt "Hiệu ứng hoạt ảnh", trò chơi theo đó mà giảm chuyển động. Nay Cài đặt, thẻ Hình, tiếng có mục **Chuyển động**: Theo máy, Đủ, Giảm (`datChuyenDong` trong `src/core/env.ts`, áp cho cả hình trong trận và các khối giảm chuyển động của CSS). Máy đang tắt hoạt ảnh mà người chơi chưa chọn thì có một câu nhắc ở bảng tin.
 
 ## 5. Nghiệm thu
 
 - [x] `luat/thu-cuoi`: hai đường có được, gom duyên theo đại lục, lên xuống đúng lúc, tốc chạy, công năng, bản lưu 18 lên 19, dữ liệu hỏng.
 - [x] `hinh/thu-cuoi`: cưỡi đủ sáu con ba hướng, trang Thú trên máy tính và điện thoại ngang.
-- [ ] Thay mười tờ tranh vẽ, mở ảnh xem cạnh yêu thú trong game.
+- [x] Thay mười con bằng tranh vẽ, mở ảnh xem trong game.
+- [x] `it-chu`: máy tắt hoạt ảnh thì có câu nhắc, chọn Đủ thì hình và giao diện chuyển động lại.
 - [ ] Chạy trọn `luat`, `quy-chuan`, `can-bang`, và các bài hình đụng tới sách, bản lưu, người chơi khác.
