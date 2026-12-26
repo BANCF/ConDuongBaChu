@@ -199,6 +199,8 @@ Ngoại trang mở rộng từ việc T63 ([69](69-viec-T63-ngoai-trang-ruc-ro.m
 - Vết chân: Bộ Bộ Sinh Liên, Lôi Ấn, Băng Hoa, Hỏa Ấn, Tinh Trần.
 - Trọn bộ: Niết Bàn, Đế Quân, Băng Phách, Lôi Đình, Huyết Nguyệt, Tinh Hà, Kiếm Tiên.
 
+**Sổ công tích** (T79, [88](88-viec-T79-cong-tich.md)), đều Tự đặt. Danh hiệu: Tiểu Danh Đạo Giả, Thanh Danh Tu Sĩ, Tứ Hải Hành Giả, Tứ Lục Kiêu Hùng, Hiển Hách Tôn Giả, Vạn Cổ Lưu Danh, Bất Bại Trảm Vương, Vạn Lý Độc Hành, Bách Nghệ Đại Sư. Sáu bậc: Nhất Phương Tiểu Danh, Thanh Danh Viễn Bá, Tứ Hải Văn Danh, Danh Chấn Tứ Lục, Uy Danh Hiển Hách, Bá Nghiệp Lưu Danh. Tên 54 công tích ghi ở `src/data/cong-tich.ts`, `cong-tich-sau.ts`.
+
 **Trang bị Huyền cấp** (T46, [51](51-viec-T46-trang-bi-huyen-cap.md)), Tự đặt, đã dò cả truyện không trùng: 32 tên món và 21 tên nội tại ghi đủ ở docs/51.
 
 **Binh khí và vũ kỹ trấn phái** (T47, [52](52-viec-T47-tran-phai.md)), Tự đặt, đã dò cả truyện không trùng: 22 tên binh khí và 22 tên vũ kỹ ghi đủ ở docs/52. Tên 22 nơi thì theo truyện như ở T39.

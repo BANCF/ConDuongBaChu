@@ -17,6 +17,11 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T79 (Sổ công tích), Anti làm, Claude kiểm, Chờ duyệt
+- Đã làm: trang Công tích trong sách, 54 công tích sáu nhóm, sáu bậc xếp hạng, chín danh hiệu mới; thưởng Duyên Ngọc trong trần 900, không thêm sức đánh. Bản lưu lên 20.
+- Claude sửa khi kiểm: gộp việc tính lại sổ về nửa giây một lần (`choBao`, `stepCt`) cho khỏi giật lúc đánh đông.
+- Kiểm: luật cong-tich 9 bài xanh, bài hình cong-tich 2 bài xanh, đã xem hình; trọn bộ chạy chung với T81 và T82.
+
 ## 2026-12-26, T80 (chiêu thức nét hơn), Claude làm, Chờ duyệt
 - Đã làm: hư ảnh (rồng, sen, băng, núi...) vẽ đặc thay vì chỉ cộng sáng; vòng, vệt, tia có lõi sắc mép; ánh tỏa giảm; độ nét tự nâng lại khi máy hết khựng (trước đây tụt xuống rồi ở luôn tới khi tải lại trang). Chi tiết docs/70, mục "Làm nét".
 - Kiểm: kiểu và định dạng sạch; luật, quy chuẩn, csdl 1308 bài xanh; bài hình: trọn bộ 346 xanh, 2 bỏ qua, 8 đỏ lúc máy nặng tải; chạy riêng cả tám đều xanh.
