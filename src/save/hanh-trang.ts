@@ -4,6 +4,7 @@ import { BM, THANG_PHAM } from '../data/ban-menh';
 import { DAN } from '../data/dan-duoc';
 import { ELEMENTS } from '../data/elements';
 import { QUAY } from '../data/gia';
+import { NGOC_KHAM, NGOC_LO, NGOC_MAX, type NgocId } from '../data/ngoc-kham';
 import { CAP, PHAM } from '../data/pham-cap';
 import { SKILLS } from '../data/skills';
 import { TAP_VAT, TAP_VAT_PHAM } from '../data/tap-vat';
@@ -11,7 +12,7 @@ import { AFFIX, GEAR, GEAR_BAG_CAP, GEAR_SLOTS, REN, type GearSlot, type GearSta
 import { ZONES } from '../data/the-gioi/dai-luc';
 import { WEAPONS } from '../data/weapons';
 import type { ElementId, PathId, WeaponId } from '../types';
-import { isNonNegFinite, isNonNegInt, isRecord, type ValidationResult } from './kiem';
+import { isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult } from './kiem';
 
 export interface SaveGearItem {
   b: string;
@@ -22,6 +23,8 @@ export interface SaveGearItem {
   /** vũ khí bản mệnh (T10): tu vi và số lần đã thăng phẩm; bản lưu trước T10 không có thì là món thường */
   bm?: number;
   bmP?: number;
+  /** ngọc đã khảm trên món [loại, bậc 1..8] (T83) */
+  ng?: [NgocId, number][];
 }
 
 export interface SaveTrove {
@@ -40,6 +43,8 @@ export interface SaveTrove {
   dan: Record<string, number>;
   danT: Record<string, number>;
   quay: { left: number; hang: SaveGearItem[]; lenh: number };
+  /** kho ngọc khảm, khóa "loai.bac", từ bản 23 (T83) */
+  ngoc: Record<string, number>;
 }
 
 export const createTrove = (): SaveTrove => ({
@@ -53,6 +58,7 @@ export const createTrove = (): SaveTrove => ({
   dan: {},
   danT: {},
   quay: { left: 0, hang: [], lenh: 0 },
+  ngoc: {},
 });
 
 /** Vũ khí của nhân vật cũ thành món Hạ phẩm đang mặc */
@@ -74,6 +80,7 @@ const cloneItem = (i: SaveGearItem): SaveGearItem => ({
   ...(i.el ? { el: i.el } : {}),
   ...(i.bm !== undefined ? { bm: i.bm } : {}),
   ...(i.bmP ? { bmP: i.bmP } : {}),
+  ...(i.ng?.length ? { ng: i.ng.map(([id, b]) => [id, b] as [NgocId, number]) } : {}),
 });
 
 export const cloneTrove = (p: SaveTrove): SaveTrove => ({
@@ -90,6 +97,7 @@ export const cloneTrove = (p: SaveTrove): SaveTrove => ({
   dan: { ...p.dan },
   danT: { ...p.danT },
   quay: { left: p.quay.left, hang: p.quay.hang.map(cloneItem), lenh: p.quay.lenh },
+  ngoc: { ...p.ngoc },
 });
 
 const MAX_G = CAP.length * PHAM.length - 1;
@@ -125,6 +133,27 @@ function readItem(raw: unknown): SaveGearItem | null | undefined {
     out.bm = Math.min(raw.bm, BM.need[BM.need.length - 1]);
     if (p) {
       out.bmP = Math.min(p, THANG_PHAM.length);
+    }
+  }
+  if (raw.ng !== undefined) {
+    if (!Array.isArray(raw.ng)) {
+      return undefined;
+    }
+    const maxSlots = NGOC_LO[raw.g % PHAM.length] ?? 0;
+    const seen = new Set<string>();
+    const ng: [NgocId, number][] = [];
+    for (const q of raw.ng) {
+      if (!Array.isArray(q) || q.length != 2 || typeof q[0] != 'string' || !isPosInt(q[1]) || q[1] > NGOC_MAX) {
+        return undefined;
+      }
+      if (!Object.hasOwn(NGOC_KHAM, q[0]) || seen.has(q[0]) || ng.length >= maxSlots) {
+        continue;
+      }
+      seen.add(q[0]);
+      ng.push([q[0] as NgocId, q[1]]);
+    }
+    if (ng.length) {
+      out.ng = ng;
     }
   }
   return out;
@@ -179,7 +208,7 @@ function validateShop(raw: Record<string, unknown>): ValidationResult<Pick<SaveT
 
 export function validateTrove(raw: Record<string, unknown>): ValidationResult<SaveTrove> {
   const d = createTrove();
-  const { coin = 0, gear = d.gear, mat = d.mat, books = [], sets = {}, junk = {}, tran = [] } = raw;
+  const { coin = 0, gear = d.gear, mat = d.mat, books = [], sets = {}, junk = {}, tran = [], ngoc = {} } = raw;
   const bad = (error: string) => ({ ok: false as const, error });
   if (!isNonNegInt(coin)) {
     return bad('Số linh thạch không hợp lệ.');
@@ -269,6 +298,27 @@ export function validateTrove(raw: Record<string, unknown>): ValidationResult<Sa
   if (!Array.isArray(tran)) {
     return bad('Danh sách Truyền Tống Trận không hợp lệ.');
   }
+  if (!isRecord(ngoc)) {
+    return bad('Kho ngọc khảm trong bản lưu không hợp lệ.');
+  }
+  const ngOk: Record<string, number> = {};
+  for (const [k, n] of Object.entries(ngoc)) {
+    if (!isNonNegInt(n)) {
+      return bad('Số viên ngọc trong bản lưu không hợp lệ.');
+    }
+    const parts = k.split('.');
+    const id = parts[0];
+    if (!Object.hasOwn(NGOC_KHAM, id)) {
+      continue;
+    }
+    const bac = Number(parts[1]);
+    if (parts.length != 2 || !isPosInt(bac) || bac > NGOC_MAX) {
+      return bad('Bậc ngọc khảm trong bản lưu không hợp lệ.');
+    }
+    if (n > 0) {
+      ngOk[`${id}.${bac}`] = n;
+    }
+  }
   const shop = validateShop(raw);
   if ('error' in shop) {
     return shop;
@@ -284,6 +334,7 @@ export function validateTrove(raw: Record<string, unknown>): ValidationResult<Sa
       sets: st,
       junk: jk,
       tran: [...new Set(tran.filter((k): k is string => typeof k == 'string' && !!(Object.hasOwn(ZONES, k) && ZONES[k].tran)))],
+      ngoc: ngOk,
     },
   };
 }

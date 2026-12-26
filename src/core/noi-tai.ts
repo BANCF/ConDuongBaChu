@@ -11,6 +11,7 @@ import { chayKhuonCap, damCap, tocCap } from './noi-tai-cap';
 import { NOI_TAI_HUYEN, damHuyen } from './noi-tai-huyen';
 import { congHuong } from './ky-tran';
 import { diDung, diSuc } from './di-vat-luc';
+import { setPassives } from './do-bo';
 import { tpBao, tpChieu, tpCuoi, tpHa, tpLuot, tpToc, tpTrungDon } from './kinh-mach-luc';
 import { game, napLinh } from './state';
 import { activeGear, gearDef, passiveAwake, passivePower } from './trang-bi';
@@ -47,6 +48,10 @@ export function activePassives(): Map<PassiveId, number> {
   const di = diDung();
   if (di) {
     out.set(di, diSuc(di));
+  }
+  // thưởng đủ 5 món của bộ trang bị (T83)
+  for (const [id, v] of setPassives()) {
+    out.set(id, Math.max(out.get(id) ?? 0, v));
   }
   return out;
 }

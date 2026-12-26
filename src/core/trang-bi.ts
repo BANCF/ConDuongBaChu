@@ -19,7 +19,9 @@ import {
 } from '../data/trang-bi';
 import type { ElementId, WeaponId } from '../types';
 import { emit } from './events';
+import { setBonuses } from './do-bo';
 import { rand } from './math';
+import { ngocStats } from './ngoc-kham';
 import { capFit, capForRealm, gradeColor, phamOf } from './pham-cap';
 import { prog, type GearItem } from './progress';
 import { refreshHeroStats } from './rules';
@@ -79,13 +81,16 @@ export function gearBonus(): GearBonus {
   const stat = { atk: 0, max: 0, df: 0, crit: 0, pen: 0, cd: 0, ls: 0, mp: 0, spd: 0, exp: 0, thien: 0, skill: 0, combo: 0 };
   const el: Partial<Record<ElementId, number>> = {};
   for (const i of activeGear()) {
-    for (const [s, v] of [gearMain(i), ...gearAffix(i)]) {
+    for (const [s, v] of [gearMain(i), ...gearAffix(i), ...ngocStats(i)]) {
       stat[s] += v;
     }
     stat.atk += bmAtk(i);
     if (i.el && gearHop(i)) {
       el[i.el] = (el[i.el] ?? 0) + gearElBonus(i);
     }
+  }
+  for (const [s, v] of Object.entries(setBonuses()) as [GearStat, number][]) {
+    stat[s] += v;
   }
   return { stat, el };
 }
@@ -113,7 +118,7 @@ const WEIGHT: Record<GearStat, number> = {
 
 /** Lực chiến của món: số tròn để người chơi nhìn nhanh món nào hơn */
 export function gearScore(i: GearItem): number {
-  const sum = [gearMain(i), ...gearAffix(i)].reduce((a, [s, v]) => a + v * WEIGHT[s], 0);
+  const sum = [gearMain(i), ...gearAffix(i), ...ngocStats(i)].reduce((a, [s, v]) => a + v * WEIGHT[s], 0);
   const extra = (passiveAwake(i) ? 3 * capFit(i.g, prog.realm) : 0) + (gearHop(i) ? gearElBonus(i) * 60 : 0);
   return Math.round((sum + extra + bmAtk(i) * WEIGHT.atk) * 10);
 }

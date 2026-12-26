@@ -1,6 +1,7 @@
 // Trang bị (T31, docs/37): ô mặc, món gốc, dòng phụ, nội tại, tỉ lệ rơi, bảng giá lò rèn. Chỉ dữ liệu.
 import type { ArtStat } from './cong-phap';
 import type { ElementId, WeaponId } from '../types';
+import { PASSIVES_BO } from './do-bo';
 import { PASSIVES_DI } from './di-vat';
 import { GEAR_KY, PASSIVES_KY, type KyDoi } from './ky-tran';
 import { GEAR_DIA, PASSIVES_DIA } from './trang-bi-dia';
@@ -143,6 +144,7 @@ export const PASSIVES: Record<string, PassiveDef> = {
   ...PASSIVES_LINH,
   ...PASSIVES_KY,
   ...PASSIVES_DI,
+  ...PASSIVES_BO,
 };
 export type PassiveId = keyof typeof PASSIVES & string;
 

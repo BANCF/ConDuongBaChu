@@ -43,6 +43,8 @@ export interface BookPage {
   drop?(from: string, to: string): void;
   /** gọi mỗi lần mở trang */
   open?(): void;
+  /** gọi khi đóng sách hoặc chuyển sang trang khác */
+  close?(): void;
 }
 
 export type PageId =
@@ -187,6 +189,8 @@ export function openBook(id: PageId) {
   const fresh = open === null;
   if (fresh) {
     playSound('unlock', 1.5, 0.2);
+  } else if (open != id) {
+    trang(open).close?.();
   }
   open = id;
   hideTip();
@@ -208,6 +212,7 @@ export function closeBook() {
   if (!open) {
     return;
   }
+  trang(open).close?.();
   open = null;
   dragging = '';
   hideTip();

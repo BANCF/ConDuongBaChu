@@ -26,6 +26,9 @@ import { playScene, talkNext, talkTo } from '../core/thoai';
 import { equipArt, learnArt } from '../core/cong-phap';
 import { addCoin, addHoPhu, addTinhThach, addYeuCot, dropGear } from '../core/roi';
 import { buyHoPhu, cuongHoa } from '../core/ren';
+import { addNgoc, ghepHetNgoc, ghepNgoc, kham, thaoNgoc } from '../core/ngoc-kham';
+import { chonTayLuyen, tayLuyen } from '../core/tay-luyen';
+import { activeSets } from '../core/do-bo';
 import { pushNews } from '../core/tin';
 import { addGear, equipGear, grantStarterGear, makeGear, unequipGear } from '../core/trang-bi';
 import { gainMastery, setLink } from '../core/vu-ky';
@@ -192,6 +195,14 @@ export function expose() {
     addHoPhu,
     cuongHoa,
     buyHoPhu,
+    addNgoc,
+    kham,
+    thaoNgoc,
+    ghepNgoc,
+    ghepHetNgoc,
+    tayLuyen,
+    chonTayLuyen,
+    activeSets,
     dropGear,
     /** gọi nội tại trang bị đúng lúc nó chạy (T46) */
     noiTai: {

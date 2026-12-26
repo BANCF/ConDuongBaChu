@@ -350,8 +350,8 @@ describe('nguồn Hộ Khí Phù và công tích', () => {
 });
 
 describe('bản lưu 21 lên 22', () => {
-  it('bản 21 nâng lên bản 22 thêm mat.hoPhu = 0, giữ nguyên đồ cũ; lưu đồ +15 và Hộ Khí Phù đọc lại nguyên vẹn', () => {
-    expect(SAVE_VERSION).toBe(22);
+  it('bản 21 nâng lên bản hiện tại thêm mat.hoPhu = 0, giữ nguyên đồ cũ; lưu đồ +15 và Hộ Khí Phù đọc lại nguyên vẹn', () => {
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(22);
     const s = createNewSave(1700000000000, build, 'Tô Diệp');
     s.progress.coin = 888;
     s.progress.mat.yeuCot = 45;
@@ -359,11 +359,12 @@ describe('bản lưu 21 lên 22', () => {
     const old21 = JSON.parse(JSON.stringify(s));
     old21.version = 21;
     delete old21.progress.mat.hoPhu;
+    delete old21.progress.ngoc;
 
     const mig = migrateSave(old21);
     expect(mig.status).toBe('ok');
     if (mig.status === 'ok') {
-      expect(mig.save.version).toBe(22);
+      expect(mig.save.version).toBe(SAVE_VERSION);
       expect(mig.save.progress.coin).toBe(888);
       expect(mig.save.progress.mat).toEqual({ yeuCot: 45, tinhThach: {}, hoPhu: 0 });
       expect(mig.save.progress.gear.eq.wp?.r).toBe(5);

@@ -48,7 +48,7 @@ import { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type Valida
 
 export { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult };
 
-export const SAVE_VERSION = 22 as const;
+export const SAVE_VERSION = 23 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;

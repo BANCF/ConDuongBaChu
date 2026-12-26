@@ -7,6 +7,7 @@ import { giaCuong, giaHop, giaLuyen } from './gia';
 import { gradeColor, gradeName, phamOf } from './pham-cap';
 import { prog, type GearItem } from './progress';
 import { rand } from './math';
+import { traNgocCua } from './ngoc-kham';
 import { pushNews } from './tin';
 import { dropPool, gearChanged, gearDef, gearLabel, makeGear } from './trang-bi';
 import { noteDay } from './nhat-khoa';
@@ -124,14 +125,15 @@ export function cuongHoa(a: GearAt, dungPhu = false): EnhanceResult {
     return { ok: true, status: 'bm7', from, to: REN.tutBac, usedPhu: false, itemName: d.n, grade: i.g, ic: d.ic };
   }
 
-  // Từ +8 trở đi (đồ thường, không bật phù): vỡ tan, mất hẳn khỏi người hoặc túi
+  // Từ +8 trở đi (đồ thường, không bật phù): vỡ tan, mất hẳn khỏi người hoặc túi (ngọc khảm mất theo)
   const label = gearLabel(i);
+  const matNgoc = i.ng?.length ?? 0;
   if ('slot' in a) {
     delete prog.gear.eq[a.slot];
   } else {
     prog.gear.bag.splice(a.bag, 1);
   }
-  pushNews(`Cường hóa xịt! ${label} đã vỡ tan, mất hẳn`, '#ff6454', d.ic);
+  pushNews(`Cường hóa xịt! ${label} đã vỡ tan${matNgoc ? `, mất cả ${matNgoc} viên ngọc khảm` : ', mất hẳn'}`, '#ff6454', d.ic);
   gearChanged();
   return { ok: true, status: 'vo', from, to: 0, usedPhu: false, itemName: d.n, grade: i.g, ic: d.ic };
 }
@@ -215,6 +217,9 @@ export function refineUp(idx: number[]): GearItem | null {
   const pick = GEAR[list[0].b].dau || !pool.length ? pool[Math.floor(rand(pool.length)) % (pool.length || 1)] : list[0].b;
   const made = makeGear(pick ?? list[0].b, phamOf(list[0].g) + 1);
   made.r = Math.max(...list.map((i) => i.r));
+  for (const i of list) {
+    traNgocCua(i);
+  }
   prog.coin -= r.coin;
   prog.gear.bag = prog.gear.bag.filter((_, k) => !idx.includes(k));
   prog.gear.bag.unshift(made);
@@ -234,6 +239,9 @@ export function salvage(idx: number[]): number {
   const got = list.reduce((a, k) => a + salvageGain(prog.gear.bag[k]), 0);
   if (!got) {
     return 0;
+  }
+  for (const k of list) {
+    traNgocCua(prog.gear.bag[k]);
   }
   prog.gear.bag = prog.gear.bag.filter((_, k) => !list.includes(k));
   prog.mat.yeuCot += got;

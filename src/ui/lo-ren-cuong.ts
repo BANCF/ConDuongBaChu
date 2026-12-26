@@ -20,6 +20,7 @@ import { gearDef, gearLabel, gearMain, gearScore, pct1, statName } from '../core
 import { DUYEN_NGOC } from '../data/ngoai-trang';
 import { HO_KHI_PHU, REN, YEU_COT } from '../data/trang-bi';
 import { canhRen, type CanhRen } from './lo-ren-de';
+import { canhBaoNgoc } from './lo-ren-ngoc';
 import { bookPage, renderBook } from './sach';
 import { art, esc, tien, vnd } from './sach-mon';
 
@@ -215,7 +216,7 @@ export function cuongBox(i: GearItem | undefined): string {
   const ti = enhanceRate(i);
   const canPhu = toi > REN.anToan;
   const hoi = chapNhan && cls == 'nguy';
-  return `${dau}<div class="ch-ti-le-hop${cls == 'nguy' ? ' nguy' : ''}"><div class="ch-ti-le-so${ti >= 100 ? ' cao' : ti <= 40 ? ' thap' : ''}"><b>${ti}%</b></div><div class="ch-doi"><p>${statName(s)} <b>+${pct1(v)}</b> <i>➜</i> <b class="sau">+${pct1(gearMain({ ...i, r: toi })[1])}</b></p><p class="ch-hau-qua ${cls}">${esc(chu)}</p></div></div>${
+  return `${dau}<div class="ch-ti-le-hop${cls == 'nguy' ? ' nguy' : ''}"><div class="ch-ti-le-so${ti >= 100 ? ' cao' : ti <= 40 ? ' thap' : ''}"><b>${ti}%</b></div><div class="ch-doi"><p>${statName(s)} <b>+${pct1(v)}</b> <i>➜</i> <b class="sau">+${pct1(gearMain({ ...i, r: toi })[1])}</b></p><p class="ch-hau-qua ${cls}">${esc(chu)}</p></div></div>${cls == 'nguy' ? canhBaoNgoc(i) : ''}${
     canPhu
       ? `<div class="ch-phu-hang${phu ? ' bat' : ''}"><div class="ch-phu-ten">${art(HO_KHI_PHU.ic, 1)}<div><b>${HO_KHI_PHU.n}</b><small>Còn ${vnd(prog.mat.hoPhu)} lá</small></div></div><button type="button" class="s-nut ch-phu-nut" role="switch" aria-checked="${phu}" data-do="phu"${prog.mat.hoPhu < 1 || dangNen ? ' disabled' : ''}>${prog.mat.hoPhu < 1 ? 'Hết phù' : phu ? 'Đang bật' : 'Bật'}</button><button type="button" class="s-nut ch-phu-mua" data-do="muaphu"${canBuyHoPhu(1) ? '' : ' disabled'} title="Đang có ${vnd(prog.pl.ngoc)} ${DUYEN_NGOC.n}">Mua ${art(DUYEN_NGOC.ic, 1)} ${HO_KHI_PHU.giaNgoc}</button></div>`
       : ''

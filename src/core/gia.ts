@@ -57,6 +57,10 @@ export const giaBanMenh = (i: GearItem, cap: number) =>
 /** Tinh luyện: tính theo món phẩm trên sẽ ra lò */
 export const giaLuyen = (i: GearItem) =>
   viens(giaGoc('trangBi', GEAR[i.b].cap * 4 + Math.min(3, phamOf(i.g) + 1)) * GIA_REN.luyen);
+/** Tẩy luyện dòng phụ: 0,2 lần giá gốc của món, mỗi dòng khóa nhân đôi (T83) */
+export const giaTay = (i: GearItem, khoa = 0) => viens(gearBase(i) * GIA_REN.tay * 2 ** Math.max(0, khoa));
+/** Tháo một viên ngọc khảm: 0,05 lần giá gốc của món (T83) */
+export const giaThaoNgoc = (i: GearItem) => viens(gearBase(i) * GIA_REN.thao);
 
 /** Tách số viên Hạ phẩm thành [số viên, phẩm] từ phẩm cao xuống, bỏ phẩm nào không có viên */
 export function tachLinhThach(n: number): [number, number][] {
