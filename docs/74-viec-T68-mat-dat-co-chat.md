@@ -4,8 +4,8 @@
 
 ## 1. Mặt đất có chất
 
-1. **Bảy loại vân:** cỏ, tuyết, đất sỏi, đá lát, cát, đất rừng, băng. Mỗi loại một ô 512 điểm liền mép, nằm chung tấm `hinh/chat-dat.webp` (97 KB), vẽ hoàn toàn bằng thuật toán.
-2. **Tự biết chỗ nào phủ gì.** Bảng màu gốc của từng tấm nền nằm ở `src/data/chat-dat.ts`. Lúc làm nét, card đồ họa so màu từng điểm với bảng: gần màu cỏ thì phủ cỏ, gần màu đường thì phủ sỏi, đá lát phủ vân đá, nước và ván cầu để nguyên. Màu gốc của khu không đổi, vân chỉ làm đậm nhạt.
+1. **Tám loại vân:** cỏ, tuyết, đất sỏi, đá lát, cát, đất rừng, băng, ván gỗ (thêm ở T77, cho cầu ván). Mỗi loại một ô 512 điểm liền mép, nằm chung tấm `hinh/chat-dat.webp` (107 KB), vẽ hoàn toàn bằng thuật toán.
+2. **Tự biết chỗ nào phủ gì.** Bảng màu gốc của từng tấm nền nằm ở `src/data/chat-dat.ts`. Lúc làm nét, card đồ họa so màu từng điểm với bảng: gần màu cỏ thì phủ cỏ, gần màu đường thì phủ sỏi, đá lát phủ vân đá, ván cầu phủ thớ gỗ chạy dọc ván, nước để nguyên. Màu gốc của khu không đổi, vân chỉ làm đậm nhạt.
 3. **Không thấy ô lặp:** hai lượt lấy vân lệch nhau, đổi chỗ theo nhiễu lớn.
 4. Làm một lần lúc nạp khu, lúc chơi không tốn thêm.
 
@@ -34,7 +34,7 @@ Qua cổng thì màn che giữ thêm một nhịp (thường 0,2 tới 0,4 giây
 
 | File | Việc |
 | --- | --- |
-| `cong-cu/hinh/ve_chat_dat.py` | vẽ bảy ô vân |
+| `cong-cu/hinh/ve_chat_dat.py` | vẽ tám ô vân |
 | `cong-cu/hinh/xuat_chat_dat.py` | lấy bảng màu gốc từ các công cụ vẽ nền, ghi `src/data/chat-dat.ts` |
 | `src/render/chat-dat.ts` | mã phủ vân trên card đồ họa, độ đậm từng loại |
 | `src/render/nen-khu.ts` | giữ tối đa hai tấm nền, làm nét từng dải, tấm chờ |

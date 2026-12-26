@@ -1,5 +1,5 @@
 // Chất liệu mặt đất (T68, docs/74): lúc làm nét tấm nền, nhìn màu gốc để biết chỗ nào là cỏ, tuyết, đường, đá, nước rồi phủ vân của đúng chất ấy.
-// Chạy một lần lúc nạp khu, lúc chơi không tốn thêm. Vân nằm trong hinh/chat-dat.webp, bảy ô 512 điểm liền mép.
+// Chạy một lần lúc nạp khu, lúc chơi không tốn thêm. Vân nằm trong hinh/chat-dat.webp, tám ô 512 điểm liền mép.
 import type { LoaiDat, MauNen } from '../data/chat-dat';
 
 /** Thứ tự ô trong chat-dat.webp */
@@ -38,7 +38,7 @@ vec3 phuChat(vec3 c, vec2 vP, float k, float n1){
   float d = min(doan(c, uMau[4], uMau[5]), doan(c, uMau[5], uMau[6]));
   float s = min(min(doan(c, uMau[7], uMau[8]), doan(c, uMau[8], uMau[9])), doan(c, uMau[9], uMau[10]));
   float w = min(min(doan(c, uMau[11], uMau[12]), doan(c, uMau[12], uMau[13])), min(doan(c, uMau[13], uMau[14]), doan(c, uMau[14], uMau[15])));
-  /* ván cầu gỗ: có vân gỗ riêng, không rắc sỏi lên */
+  /* ván cầu gỗ: ô vân thứ tám, thớ chạy dọc theo ván (T77) */
   float go = min(doan(c, vec3(0.349, 0.227, 0.141), vec3(0.463, 0.306, 0.192)), doan(c, vec3(0.463, 0.306, 0.192), vec3(0.569, 0.388, 0.247)));
   float it = min(min(min(g, d), min(s, w)), go);
   vec4 t = exp(-(vec4(g, d, s, min(w, go)) - it) * 900.0);
@@ -51,6 +51,7 @@ vec3 phuChat(vec3 c, vec2 vP, float k, float n1){
   if (t.x > 0.02) v += t.x * uDam.x * vanChat(p, uO.x, doi);
   if (t.y > 0.02) v += t.y * uDam.y * vanChat(p, uO.y, doi);
   if (t.z > 0.02) v += t.z * uDam.z * vanChat(p, uO.z, 1.0 - doi);
+  if (go < w && t.w > 0.02) v += t.w * 1.15 * vanChat(p, 7.0, doi);
   return c * (1.0 + v);
 }`;
 

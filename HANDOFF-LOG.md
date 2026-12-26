@@ -17,6 +17,15 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T72 đợt 2 và T77 phần cầu ván, Claude làm, bộ tạo ảnh của Antigravity vẽ, Chờ duyệt
+
+- Đã làm (T72): vẽ lại bốn trùm Tứ Tượng, nhà cửa, sạp, cổng, linh thú theo người, công trình và đồ vật còn lại: thêm 10 tờ, cộng các bản đổi màu theo vùng. Tổng 482 khung nét cao.
+- Đã làm (T77): cầu ván có thớ gỗ, mắt gỗ, vết nứt; thêm ô vân thứ tám trong `chat-dat.webp`.
+- Chưa vẽ: cổ thụ, hải đăng, trụ Kim Ô, cột rồng (tờ mẫu `to-3`, hết lượt vẽ), sứa, vài vật lẻ của bí cảnh. Sân gạch lát bằng tranh cũng chờ lượt vẽ.
+- Luật mới trong `dong_ve.py`: khung nào vẽ ra không hơn 1,35 lần hình cũ thì bỏ, giữ hình cũ.
+- Bài kiểm sửa: `luat/chat-dat` đổi bảy ô thành tám ô, vì có thêm ván gỗ thật; trần 150 KB giữ nguyên.
+- Kiểm: luật 1205 và quy chuẩn 46 xanh, tsc và prettier sạch. Bài hình về khu, bí cảnh, trời, nước, cảnh vật: 58 xanh; về trùm, bóng đổ, không khí, thiên kiếp, Phù Châu, màn hình: 32 xanh, 2 bỏ qua sẵn. Chưa chạy lại trọn bộ bài hình.
+
 ## 2026-12-26, T56 đợt 3 (12 kỳ trân cho Vòng quay), Claude làm, bộ tạo ảnh của Antigravity vẽ, Chờ duyệt
 
 - Đã làm: sáu đôi kỳ trân thay sáu kỳ tạm, chỉ có ở Vòng quay; nội tại hai nhịp; mang đủ đôi thì sát thương +6%. Chi tiết ở docs/85.

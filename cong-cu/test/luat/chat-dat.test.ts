@@ -30,12 +30,12 @@ describe('vân mặt đất (T68)', () => {
     }
   });
 
-  it('tấm vân có bảy ô 512 điểm, dưới 150 KB', () => {
+  it('tấm vân có tám ô 512 điểm, dưới 150 KB', () => {
     const f = join(TS, 'hinh/chat-dat.webp');
     const b = readFileSync(f);
     // VP8: bề ngang và cao là hai số 14 bit sau mã khởi đầu
     expect(b.toString('latin1', 12, 16)).toBe('VP8 ');
-    expect([b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]).toEqual([512 * 7, 512]);
+    expect([b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]).toEqual([512 * 8, 512]);
     expect(statSync(f).size).toBeLessThan(150 * 1024);
   });
 });

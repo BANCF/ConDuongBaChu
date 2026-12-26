@@ -1,4 +1,4 @@
-"""Vẽ bảy ô chất liệu mặt đất (T68, docs/74) thành public/assets/hinh/chat-dat.webp: cỏ, tuyết, đất sỏi, đá lát, cát, đất rừng, băng.
+"""Vẽ tám ô chất liệu mặt đất (T68, docs/74) thành public/assets/hinh/chat-dat.webp: cỏ, tuyết, đất sỏi, đá lát, cát, đất rừng, băng, ván gỗ.
 
 Mỗi ô 512x512 điểm màn hình, liền mép bốn phía. Màu là hệ số nhân: xám 128 giữ nguyên màu nền, sáng hơn thì tôn lên, tối hơn thì dìm xuống.
 Chạy: python -X utf8 cong-cu/hinh/ve_chat_dat.py [ảnh kiểm.png]
@@ -248,6 +248,35 @@ def bang():
     return v.ra()
 
 
+def go():
+    """Ván gỗ (T77): thớ chạy dọc theo chiều dài ván, uốn quanh mắt gỗ, vết nứt mảnh, chỗ mòn sáng"""
+    yy, xx = np.mgrid[0:N, 0:N].astype(float)
+    lech = (nhieu(2.0, 1, 12, (1, 3)) - 0.5) * 26
+    mat = np.zeros((N, N))
+    for _ in range(26):  # mắt gỗ đẩy thớ dạt sang hai bên
+        x, y = rs.rand(2) * N
+        r = 3.5 + rs.rand() * 4
+        dx = (xx - x + N / 2) % N - N / 2
+        dy = ((yy - y + N / 2) % N - N / 2) / 2.3
+        d = np.hypot(dx, dy)
+        lech += np.sign(dx) * r * 1.5 * np.exp(-((d / (r * 2.1)) ** 2)) * np.clip(np.abs(dx) / 1.5, 0, 1)
+        mat = np.maximum(mat, np.clip(1.25 - d / (r * 0.62), 0, 1))
+    p = (xx - lech) / N * math.tau
+    s = np.sin(p * 46) * 0.5 + np.sin(p * 83 + 1.3) * 0.32 + np.sin(p * 131 + 0.4) * 0.2
+    tho = nhieu(0.9, 10, 170, (1, 60))
+    a = 0.5 + s * 0.07 + (tho - 0.5) * 0.24 + (nhieu(1.6, 2, 14, (1, 2.5)) - 0.5) * 0.16
+    a -= mat * 0.17
+    v = Ve(np.dstack([a * 1.02, a, a * 0.97]))
+    for _ in range(70):  # nứt dọc thớ, bên phải có gờ sáng
+        x, y = rs.rand(2) * N
+        for _ in range(rs.randint(2, 7)):
+            x2, y2 = x + rs.normal(0, 0.8), y + 7
+            v.hinh([(x - 0.6, y), (x + 0.5, y), (x2 + 0.5, y2), (x2 - 0.6, y2)], xam(0.22, 190))
+            v.hinh([(x + 0.6, y), (x + 1.3, y), (x2 + 1.3, y2), (x2 + 0.6, y2)], xam(0.66, 110, 0.04))
+            x, y = x2, y2
+    return v.ra()
+
+
 def can(a):
     """Bỏ chênh sáng tối cỡ lớn (đã có trong nền), đưa trung bình về 0,5"""
     a = a.astype(float)
@@ -256,13 +285,13 @@ def can(a):
     return np.clip(a - a.mean((0, 1)) + 0.5, 0.02, 0.98)
 
 
-O = [can(f()) for f in (co, tuyet, dat_soi, da_lat, cat, dat_rung, bang)]
+O = [can(f()) for f in (co, tuyet, dat_soi, da_lat, cat, dat_rung, bang, go)]
 im = Image.fromarray((np.concatenate(O, 1) * 255).round().astype(np.uint8))
 f = GOC / "public/assets/hinh/chat-dat.webp"
 im.save(f, quality=72, method=6)
 print(im.size, f.stat().st_size // 1000, "KB")
 if len(sys.argv) > 1:
-    MAU = ["#7aa562", "#b1c7d4", "#bd9d72", "#8596a8", "#c69861", "#414c50", "#2b4068"]
+    MAU = ["#7aa562", "#b1c7d4", "#bd9d72", "#8596a8", "#c69861", "#414c50", "#2b4068", "#91633f"]
     k = 420
     o = np.zeros((k * 2, k * 4, 3))
     q = np.asarray(Image.open(f)).astype(float) / 255
