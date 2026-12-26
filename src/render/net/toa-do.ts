@@ -56,28 +56,37 @@ export function tinhCoDem(cssW: number, cssH: number, dpr: number, qualityScale 
   };
 }
 
-/** Tự hạ độ phân giải 1 -> 0.75 -> 0.5 nếu khung hình chậm kéo dài */
+/**
+ * Tự hạ độ phân giải 1 -> 0.75 -> 0.5 nếu khung hình chậm kéo dài, và nâng lại từng bậc khi đã mượt.
+ * Nâng xong mà lại chậm thì lần sau chờ lâu gấp đôi, để không nhảy qua nhảy lại.
+ */
 export class BoDieuChinhChatLuong {
   scale = 1;
   private emaMs = 16;
   private slowCount = 0;
+  private muotMs = 0;
+  private choMs = 5000;
 
   datLai(): void {
     this.scale = 1;
     this.emaMs = 16;
     this.slowCount = 0;
+    this.muotMs = 0;
+    this.choMs = 5000;
   }
 
-  /** Ghi nhận thời gian giữa hai khung (ms). Trả về true nếu vừa hạ bậc độ phân giải */
+  /** Ghi nhận thời gian giữa hai khung (ms). Trả về true nếu vừa đổi bậc độ phân giải */
   ghiNhan(frameMs: number): boolean {
     if (frameMs <= 0 || frameMs > 250) {
       return false;
     }
     this.emaMs = this.emaMs * 0.92 + frameMs * 0.08;
     if (this.emaMs > 24) {
+      this.muotMs = 0;
       this.slowCount++;
       if (this.slowCount >= 45) {
         this.slowCount = 0;
+        this.choMs = Math.min(80000, this.choMs * 2);
         if (this.scale > 0.75) {
           this.scale = 0.75;
           this.emaMs = 17;
@@ -91,6 +100,15 @@ export class BoDieuChinhChatLuong {
       }
     } else if (this.slowCount > 0) {
       this.slowCount--;
+    }
+    // Máy 60 khung/giây chạy mượt thì trung bình khoảng 16,7ms
+    if (this.scale < 1 && this.emaMs < 19) {
+      this.muotMs += frameMs;
+      if (this.muotMs >= this.choMs) {
+        this.muotMs = 0;
+        this.scale = this.scale < 0.75 ? 0.75 : 1;
+        return true;
+      }
     }
     return false;
   }

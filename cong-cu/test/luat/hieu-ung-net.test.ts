@@ -109,6 +109,35 @@ describe('lớp hiệu ứng nét cao (T64)', () => {
     expect(scaler.scale).toBe(0.5);
   });
 
+  it('hết chậm thì nâng lại độ nét từng bậc; vừa nâng đã chậm lại thì lần sau chờ lâu hơn', () => {
+    const scaler = new BoDieuChinhChatLuong();
+    const chay = (ms: number, giay: number) => {
+      for (let t = 0; t < giay * 1000; t += ms) scaler.ghiNhan(ms);
+    };
+    const toiNet = () => {
+      let t = 0;
+      while (scaler.scale < 1 && t < 200000) {
+        scaler.ghiNhan(16.7);
+        t += 16.7;
+      }
+      return t;
+    };
+    chay(32, 2.5);
+    expect(scaler.scale).toBe(0.75);
+    const lan1 = toiNet();
+    expect(scaler.scale).toBe(1);
+    chay(32, 2.5);
+    expect(scaler.scale).toBe(0.75);
+    const lan2 = toiNet();
+    expect(scaler.scale).toBe(1);
+    expect(lan2).toBeGreaterThan(lan1 * 1.5);
+    // máy chậm đều thì ở nguyên bậc thấp
+    chay(32, 5);
+    expect(scaler.scale).toBe(0.5);
+    chay(22, 60);
+    expect(scaler.scale).toBe(0.5);
+  });
+
   it('nhận diện đúng GPU phần mềm để tự tắt', () => {
     expect(laGpuPhanMem('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device))')).toBe(true);
     expect(laGpuPhanMem('llvmpipe (LLVM 15.0.7, 256 bits)')).toBe(true);

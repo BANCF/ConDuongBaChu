@@ -141,6 +141,14 @@ vec3 triColor(float intensity, float boost) {
   return c * hdr;
 }
 
+// Nét mảnh cách tâm d: lõi hẹp sắc (mép khử răng cưa đúng một điểm ảnh), hai bên giữ màu hệ rồi tắt nhanh
+float vach(float d, float k) {
+  float a = abs(d);
+  float w = 0.16 / k;
+  float aa = clamp(fwidth(d), 0.0005, 0.06);
+  return max(1.0 - smoothstep(w, w + aa * 1.25, a), exp(-a * k * 1.3) * 0.74);
+}
+
 float sdSegment(vec2 p, vec2 a, vec2 b) {
   vec2 pa = p - a;
   vec2 ba = b - a;

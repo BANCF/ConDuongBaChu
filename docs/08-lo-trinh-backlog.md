@@ -76,6 +76,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T76 | Thanh chiêu bỏ chữ phím (rê chuột vẫn thấy, bật lại được trong Cài đặt), khử cú khựng ở chiêu đầu (Claude làm 26/12/2026) | T53, T69 | [83](83-viec-T76-thanh-chieu.md) | Chờ duyệt |
 | T77 | Cầu ván có thớ gỗ; sân gạch lát bằng tranh vẽ tay (Claude làm 26/12/2026; phần sân gạch chờ lượt vẽ) | T68 | [74](74-viec-T68-mat-dat-co-chat.md) | Đang làm |
 | T78 | Trùm khó hẳn, thắng nhờ né chứ không nhờ đồ; chuẩn bị đủ và né khá thắng tầm 4/8 (thầy giao, Claude làm 26/12/2026) | T54, T55 | [84](84-viec-T78-trum-kho.md) | Chờ duyệt |
+| T80 | Chiêu thức nét hơn: hư ảnh đặc, nét vòng và vệt sắc mép, độ nét tự nâng lại khi máy hết khựng (thầy giao 26/12/2026) | T64 | [70](70-viec-T64-hieu-ung-net.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |

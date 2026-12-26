@@ -86,6 +86,11 @@ vec3 softToneMap(vec3 hdr) {
 
 void main() {
   vec3 hdr = texture(uHdr, vUv).rgb;
+  // Làm nét lớp sáng trước khi cộng ánh tỏa: nét mảnh và mép chiêu bật khỏi nền
+  vec2 tx = 1.0 / vec2(textureSize(uHdr, 0));
+  vec3 quanh = (texture(uHdr, vUv + vec2(tx.x, 0.0)).rgb + texture(uHdr, vUv - vec2(tx.x, 0.0)).rgb +
+                texture(uHdr, vUv + vec2(0.0, tx.y)).rgb + texture(uHdr, vUv - vec2(0.0, tx.y)).rgb) * 0.25;
+  hdr = max(hdr + (hdr - quanh) * 0.45, vec3(0.0));
   vec3 bloom = texture(uBloom, vUv).rgb;
   vec4 solid = texture(uSolid, vUv);
 
@@ -97,6 +102,9 @@ void main() {
   emit = max(mix(vec3(lum), emit, 1.0 + 0.45 * uNen), vec3(0.0));
   float peak = max(emit.r, max(emit.g, emit.b));
   float emitA = clamp(peak * mix(0.72, 1.32, uNen), 0.0, mix(0.86, 0.95, uNen));
+
+  // Phần thân sáng rõ thì che hẳn cảnh phía sau, chỉ quầng mờ mới trong suốt
+  emitA = max(emitA, smoothstep(0.16, 0.72, peak) * 0.93);
 
   // Hạ sáng cảnh khi ra chiêu cuối: phủ một lớp lam đen dưới mọi hiệu ứng
   vec3 nenRgb = solid.rgb + vec3(0.012, 0.014, 0.045) * uToi * (1.0 - solid.a);

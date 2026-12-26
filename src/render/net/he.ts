@@ -220,7 +220,7 @@ export class HeNetWebGL {
         uTime: gl.getUniformLocation(prog, 'uTime'),
         uMotion: gl.getUniformLocation(prog, 'uMotion'),
         uSheet: i === KieuPhanTu.ANH || i === KieuPhanTu.HINH ? gl.getUniformLocation(prog, 'uSheet') : null,
-        uPass: i === KieuPhanTu.HINH ? gl.getUniformLocation(prog, 'uPass') : null,
+        uPass: i === KieuPhanTu.ANH || i === KieuPhanTu.HINH ? gl.getUniformLocation(prog, 'uPass') : null,
       };
     }
     this.hatProg = linkProgram(gl, VS_HAT, FS_HAT);
@@ -546,6 +546,9 @@ export class HeNetWebGL {
     }
     this.hamNong(vp, true);
     this.drawBatch(KieuPhanTu.KHOI, vp, timeSec, motion);
+    if (this.sheetReady) {
+      this.drawBatch(KieuPhanTu.ANH, vp, timeSec, motion, 0);
+    }
     this.drawBatch(KieuPhanTu.HINH, vp, timeSec, motion, 0);
     if (this.hat.solidCount > 0) {
       this.drawParticles(this.hat.solidBuf, this.hat.solidCount, vp);
@@ -576,14 +579,14 @@ export class HeNetWebGL {
     this.drawBatch(KieuPhanTu.CAU, vp, timeSec, motion);
     this.drawBatch(KieuPhanTu.SET, vp, timeSec, motion);
     if (this.sheetReady) {
-      this.drawBatch(KieuPhanTu.ANH, vp, timeSec, motion);
+      this.drawBatch(KieuPhanTu.ANH, vp, timeSec, motion, 1);
     }
     if (this.hat.addCount > 0) {
       this.drawParticles(this.hat.addBuf, this.hat.addCount, vp);
     }
 
     // 3. Lọc hào quang Dual-Kawase 5 tầng và tone mapping mềm ra canvas #hd
-    this.bloom.finish(reducedMotion ? 0.26 : 0.4, this.nenSang, this.toi);
+    this.bloom.finish(reducedMotion ? 0.2 : 0.3, this.nenSang, this.toi);
 
     this.xoaDanhSach();
     this.lastCpuMs = performance.now() - t0;

@@ -38,20 +38,21 @@ void main() {
   float rOut = 0.80 + 0.04 * sin(u * PI);
   float width = (0.14 + 0.16 * crescent) * thickMul;
   float distOut = rOut - r;
-  float edgeOut = smoothstep(-0.025, 0.022, distOut);
+  float px = clamp(fwidth(r), 0.0005, 0.03);
+  float edgeOut = smoothstep(-px, px, distOut);
   float innerCut = width * (0.72 + 0.55 * n1);
   float edgeIn = smoothstep(innerCut + 0.06, 0.02, distOut);
   float body = edgeOut * edgeIn * smoothstep(0.0, 0.08, u) * smoothstep(1.02, 0.86, u);
 
   // Lõi trắng mảnh sắc ngay đường sống lưỡi
-  float ridge = exp(-abs(distOut - width * 0.20) * 52.0 / thickMul) * pow(sin(u * PI), 0.9);
+  float ridge = vach(distOut - width * 0.20, 52.0 / thickMul) * pow(sin(u * PI), 0.9);
   // Đuôi tan rã thành sợi kiếm khí mảnh
   float dissolve = smoothstep(vAge * 0.95 - 0.15, vAge * 0.95 + 0.28, n2 + u * 0.68);
   body *= mix(1.0, dissolve, smoothstep(0.28, 0.95, vAge));
 
   // 2 vệt kiếm khí mảnh lệch pha (ngoài và trong)
-  float sub1 = exp(-abs(r - (rOut + 0.11)) * 78.0) * pow(sin(clamp((u - 0.06) / 0.88, 0.0, 1.0) * PI), 1.15) * (0.5 + 0.5 * n2);
-  float sub2 = exp(-abs(r - (rOut - width * 1.22)) * 64.0) * pow(sin(clamp((u + 0.05) / 0.92, 0.0, 1.0) * PI), 1.3) * (0.4 + 0.6 * n1);
+  float sub1 = vach(r - (rOut + 0.11), 78.0) * pow(sin(clamp((u - 0.06) / 0.88, 0.0, 1.0) * PI), 1.15) * (0.5 + 0.5 * n2);
+  float sub2 = vach(r - (rOut - width * 1.22), 64.0) * pow(sin(clamp((u + 0.05) / 0.92, 0.0, 1.0) * PI), 1.3) * (0.4 + 0.6 * n1);
 
   float energy = body * (0.58 + 0.48 * n2) + ridge * 0.92 + (sub1 + sub2) * 0.52;
   float fade = smoothstep(0.0, 0.06, vAge) * (1.0 - smoothstep(0.52, 1.0, vAge));
@@ -79,11 +80,11 @@ void main() {
 
   float d = rad - r;
   // Mép ngoài sắc nét, bên trong mờ có vân tia
-  float sharp = exp(-abs(d) * mix(44.0, 26.0, vAge));
-  float inner = smoothstep(0.36, 0.0, d) * smoothstep(-0.025, 0.015, d) * (0.28 + 0.72 * streaks);
+  float sharp = vach(d, mix(44.0, 26.0, vAge));
+  float inner = smoothstep(0.36, 0.0, d) * smoothstep(-0.012, 0.004, d) * (0.28 + 0.72 * streaks);
   // Vòng sóng phụ chạy theo sau
   float rad2 = max(0.08, rad - 0.14);
-  float ring2 = exp(-abs(rad2 - r) * 52.0) * 0.48 * (1.0 - vAge * 0.7);
+  float ring2 = vach(rad2 - r, 52.0) * 0.48 * (1.0 - vAge * 0.7);
 
   float dissolve = smoothstep(vAge * 0.85 - 0.1, vAge * 0.85 + 0.35, n + 0.45);
   float energy = (sharp * 0.92 + inner * 0.42 + ring2 * 0.75) * dissolve;
@@ -121,13 +122,13 @@ void main() {
     float cell = voronoiEdge(q * 7.2 - normalize(q + 1e-4) * vAge * 2.4 + vSeed * 9.0);
     float facet = smoothstep(0.18, 0.015, cell);
     float shards = smoothstep(1.02, 0.52, burst) * (0.28 + 0.72 * facet);
-    float rim = exp(-abs(burst - 0.90) * 26.0) * 0.82;
+    float rim = vach(burst - 0.90, 26.0) * 0.82;
     core = exp(-r * 10.5) * (1.0 - vAge * 0.75) * 0.85;
     energy = shards * 0.88 + rim + core;
   } else if (vr == 2) {
     // NUOC: vòng sóng nước văng kèm bọt trắng sắc nét và giọt bắn
     float wave = fbm(vec2(ang * 5.5 + vSeed * 11.0, r * 7.5 - vAge * 5.0));
-    float ring = exp(-abs(r - grow * 0.80) * 24.0) * (0.45 + 0.65 * wave);
+    float ring = vach(r - grow * 0.80, 24.0) * (0.45 + 0.65 * wave);
     float foam = smoothstep(0.60, 0.82, wave) * smoothstep(grow * 1.04, grow * 0.35, r) * 0.85;
     float drops = smoothstep(0.76, 0.93, vnoise(vec2(ang * 18.0, r * 14.0 - vAge * 8.5 + vSeed * 17.0))) * smoothstep(1.0, 0.35, r) * 0.95;
     core = exp(-r * 9.5) * (1.0 - vAge * 0.85) * 0.65;
@@ -147,7 +148,7 @@ void main() {
     float cell = voronoiEdge(q * 6.2 + vSeed * 15.0);
     float crack = smoothstep(0.11, 0.012, cell) * smoothstep(grow, 0.08, r);
     float chunks = smoothstep(0.16, 0.42, cell) * smoothstep(grow * 0.98, grow * 0.42, r) * 0.32;
-    float shock = exp(-abs(r - grow * 0.86) * 26.0) * 0.62;
+    float shock = vach(r - grow * 0.86, 26.0) * 0.62;
     core = exp(-r * 9.5) * (1.0 - vAge * 0.75) * 0.65;
     energy = crack * 1.15 + chunks + shock + core;
   } else if (vr == 6) {
@@ -155,15 +156,15 @@ void main() {
     float st = floor((t + vSeed * 10.0) / 0.04);
     float jag = (vnoise(vec2(r * 10.0, st * 3.7 + floor((ang + PI) * 1.91))) - 0.5) * 0.45;
     float rays = pow(abs(cos((ang + jag) * 3.0 + st * 0.7)), 18.0) * smoothstep(grow * 1.05, 0.06, r);
-    float ring = exp(-abs(r - grow * 0.76) * 28.0) * (0.45 + 0.55 * vnoise(vec2(ang * 8.0, st)));
+    float ring = vach(r - grow * 0.76, 28.0) * (0.45 + 0.55 * vnoise(vec2(ang * 8.0, st)));
     core = exp(-r * 9.5) * (1.0 - vAge * 0.7) * 0.9;
     energy = rays * 1.25 + ring * 0.7 + core;
   } else if (vr == 7) {
     // KIM: chữ thập kiếm quang sắc lẹm và vòng ánh kim
     vec2 q = rot2(vSeed * TAU + vAge * 0.8) * p;
-    float cross1 = exp(-abs(q.x) * 36.0) * smoothstep(grow, 0.0, abs(q.y));
-    float cross2 = exp(-abs(q.y) * 36.0) * smoothstep(grow, 0.0, abs(q.x));
-    float ring = exp(-abs(r - grow * 0.78) * 32.0);
+    float cross1 = vach(q.x, 36.0) * smoothstep(grow, 0.0, abs(q.y));
+    float cross2 = vach(q.y, 36.0) * smoothstep(grow, 0.0, abs(q.x));
+    float ring = vach(r - grow * 0.78, 32.0);
     core = exp(-r * 10.5) * (1.0 - vAge * 0.7) * 0.85;
     energy = (cross1 + cross2) * 1.05 + ring * 0.72 + core;
   } else if (vr == 8) {
@@ -177,7 +178,7 @@ void main() {
     // LUA & MAC_DINH: lửa cuộn vòng ngoài cam-đỏ rõ vân fbm, tia bắn ra, lõi trắng nhỏ không cháy trắng cả quả
     vec2 flow = p / max(0.18, grow) * 3.2 - normalize(p + 1e-4) * (vAge * 2.8 + t * 1.1);
     float n = fbm(flow + vSeed * 17.0);
-    float flameRing = smoothstep(grow + 0.04, grow * 0.25, r + (n - 0.5) * 0.42);
+    float flameRing = smoothstep(grow + 0.01, grow * 0.6, r + (n - 0.5) * 0.42);
     float hollow = smoothstep(0.05, 0.55, r + (1.0 - vAge) * 0.55);
     float streaks = pow(vnoise(vec2(ang * 12.0 + vSeed * 5.0, r * 5.0 - vAge * 7.0)), 3.2) * smoothstep(1.0, 0.28, r);
     float diss = smoothstep(vAge * 0.92 - 0.12, vAge * 0.92 + 0.28, n + (1.0 - r) * 0.35);
@@ -223,8 +224,8 @@ void main() {
     float shape = max(s1, max(s2, s3));
     float facet = voronoiEdge(vec2(vUv.x * 6.5, h * 7.5) + vSeed * 11.0);
     float edgeBright = smoothstep(0.18, 0.015, facet);
-    float ridge = exp(-abs(vUv.x) * 32.0) * s1 * 0.65;
-    float rim = exp(-abs(abs(vUv.x) - mix(0.44, 0.01, pow(h, 0.85))) * 40.0) * topCut * 0.78;
+    float ridge = vach(vUv.x, 32.0) * s1 * 0.65;
+    float rim = vach(abs(vUv.x) - mix(0.44, 0.01, pow(h, 0.85)), 40.0) * topCut * 0.78;
     body = shape * (0.34 + 0.68 * edgeBright) + rim;
     core = ridge * (vr == 3 ? 0.9 : 0.45);
   } else if (vr == 6) {
@@ -232,7 +233,7 @@ void main() {
     float st = floor((t + vSeed * 10.0) / 0.04);
     float offset = (vnoise(vec2(h * 11.0, st * 4.3)) - 0.5) * 0.24 + (vnoise(vec2(h * 26.0, st * 7.1)) - 0.5) * 0.09;
     float dx = abs(vUv.x - offset);
-    core = exp(-dx * 36.0) * topCut * 1.15;
+    core = vach(dx, 36.0) * topCut * 1.15;
     float halo = exp(-dx * 9.5) * topCut * 0.68;
     float rings = pow(0.5 + 0.5 * sin(h * 22.0 - t * 18.0), 7.0) * exp(-ax * 5.0) * topCut * 0.65;
     body = halo + rings;
@@ -242,14 +243,14 @@ void main() {
     float sway = sin(h * 5.0 - t * 7.0 + vSeed * TAU) * 0.08;
     float dx = abs(vUv.x - sway);
     float spiral = pow(0.5 + 0.5 * sin(h * 18.0 + vUv.x * 7.0 - t * 14.0), 3.5);
-    body = smoothstep(width + 0.08, width * 0.22, dx) * (0.38 + 0.8 * spiral) * topCut;
+    body = smoothstep(width + 0.03, width * 0.5, dx) * (0.38 + 0.8 * spiral) * topCut;
     core = exp(-dx * 16.0) * topCut * 0.45;
   } else {
     // LUA, NUOC, MOC, KIM: cột sáng có dải xoáy ốc 3D sắc nét, trục lõi mảnh không cháy bệt
     float n = fbm(vec2(vUv.x * 4.5 + vSeed * 13.0, h * 6.0 - t * 6.0));
     float width = mix(0.42, 0.22, h) * (0.78 + 0.42 * n);
     float spiral = pow(0.5 + 0.5 * sin(h * 18.0 - t * 11.0 + vUv.x * 7.5), 3.4);
-    float pillar = smoothstep(width + 0.12, width * 0.18, ax) * topCut;
+    float pillar = smoothstep(width + 0.03, width * 0.5, ax) * topCut;
     core = exp(-ax * 20.0) * topCut * (0.65 + 0.3 * n);
     body = pillar * (0.42 + 0.72 * spiral + 0.32 * n);
   }
@@ -304,7 +305,7 @@ void main() {
   }
 
   float thick = max(0.6, vP2);
-  float core = exp(-dMain * 42.0 / thick) * 1.45 + exp(-dBr * 46.0 / thick) * 0.85;
+  float core = vach(dMain, 42.0 / thick) * 1.45 + vach(dBr, 46.0 / thick) * 0.85;
   float glow = exp(-dMain * 8.5 / thick) * 0.85 + exp(-dBr * 12.0 / thick) * 0.42;
 
   float endPin = smoothstep(0.0, 0.05, u) * smoothstep(1.0, 0.95, u);
@@ -333,11 +334,11 @@ void main() {
   float halfW = (0.08 + 0.42 * tip * tail) * max(0.5, vP2);
 
   float flow = fbm(vec2(u * 5.0 - t * 14.0 + vSeed * 11.0, vUv.y * 4.5));
-  float body = smoothstep(halfW + 0.08, halfW * 0.15, ay) * smoothstep(0.0, 0.08, u) * smoothstep(1.0, 0.92, u);
+  float body = smoothstep(halfW + 0.015, halfW * 0.5, ay) * smoothstep(0.0, 0.08, u) * smoothstep(1.0, 0.92, u);
   float core = exp(-ay * (18.0 / max(0.08, halfW))) * smoothstep(0.08, 0.85, u) * smoothstep(1.0, 0.84, u);
 
   // Hai vệt phụ mảnh ôm hai bên cánh
-  float wing = exp(-abs(ay - halfW * 1.15) * 42.0) * smoothstep(0.15, 0.72, u) * smoothstep(0.95, 0.65, u) * (0.45 + 0.55 * flow);
+  float wing = vach(ay - halfW * 1.15, 42.0) * smoothstep(0.15, 0.72, u) * smoothstep(0.95, 0.65, u) * (0.45 + 0.55 * flow);
 
   float fade = smoothstep(0.0, 0.06, vAge) * (1.0 - smoothstep(0.45, 1.0, vAge));
   float energy = body * (0.65 + 0.6 * flow) + core * 1.35 + wing * 0.65;
@@ -376,14 +377,14 @@ void main() {
   vec2 p2 = rot2(-t * 0.35 * spd + vSeed * TAU) * vUv;
 
   // Vòng tròn đồng tâm sắc nét
-  float cOut = exp(-abs(r - 0.92) * 58.0);
-  float cMid = exp(-abs(r - 0.78) * 64.0);
-  float cIn  = exp(-abs(r - 0.46) * 56.0);
-  float cCore = exp(-abs(r - 0.18) * 52.0);
+  float cOut = vach(r - 0.92, 58.0);
+  float cMid = vach(r - 0.78, 64.0);
+  float cIn  = vach(r - 0.46, 56.0);
+  float cCore = vach(r - 0.18, 52.0);
 
   // Đa giác sao 6 cánh lồng trong vòng giữa
-  float tri1 = exp(-abs(sdRegPoly(p1, 0.56, 3.0)) * 52.0) * smoothstep(0.80, 0.72, r);
-  float tri2 = exp(-abs(sdRegPoly(rot2(PI) * p1, 0.56, 3.0)) * 52.0) * smoothstep(0.80, 0.72, r);
+  float tri1 = vach(sdRegPoly(p1, 0.56, 3.0), 52.0) * smoothstep(0.80, 0.72, r);
+  float tri2 = vach(sdRegPoly(rot2(PI) * p1, 0.56, 3.0), 52.0) * smoothstep(0.80, 0.72, r);
   float star = max(tri1, tri2);
 
   // Tám quẻ Bát Quái ở vành r trong [0.54, 0.72]
@@ -443,7 +444,7 @@ void main() {
   float ang = atan(headP.y, headP.x);
   float swirl = fbm(vec2(ang * 2.2 - t * 6.0, r * 4.5 - t * 4.0) + vSeed * 13.0);
   float core = exp(-r * 4.2) * 1.45;
-  float shell = smoothstep(0.98, 0.22, r + (swirl - 0.5) * 0.32) * (0.55 + 0.65 * swirl);
+  float shell = smoothstep(0.84, 0.5, r + (swirl - 0.5) * 0.32) * (0.55 + 0.65 * swirl);
   float halo = exp(-abs(r - 0.64) * 14.0) * 0.55;
 
   // Đuôi năng lượng vuốt nhọn về sau
@@ -451,7 +452,7 @@ void main() {
   float tailW = mix(0.36, 0.02, pow(tailU, 0.85));
   float wave = sin(tailU * 9.0 - t * 18.0 + vSeed * TAU) * 0.055 * tailU;
   float tn = fbm(vec2(tailU * 5.0 - t * 11.0, vUv.y * 5.0 + vSeed * 7.0));
-  float tail = smoothstep(tailW + 0.08, tailW * 0.1, abs(vUv.y - wave)) * smoothstep(0.0, 0.14, tailU) * (1.0 - tailU) * (0.5 + 0.7 * tn);
+  float tail = smoothstep(tailW + 0.02, tailW * 0.4, abs(vUv.y - wave)) * smoothstep(0.0, 0.14, tailU) * (1.0 - tailU) * (0.5 + 0.7 * tn);
 
   float energy = core + shell * 0.85 + halo + tail * 0.95;
   float a = energy * vAlpha;
@@ -499,45 +500,67 @@ const FS_ANH =
   `
 uniform sampler2D uSheet;
 
+uniform float uPass; // 0: thân tranh vẽ đặc, 1: phần sáng cộng lên trên
+
 void main() {
   vec2 p = vUv;
   float t = uTime * uMotion;
 
-  // Lay động nhẹ theo noise fbm cho hư ảnh sống động
-  float sway = (fbm(p * 3.2 + vec2(t * 1.2, -t * 1.6) + vSeed * 9.0) - 0.5) * 0.055 * uMotion;
+  // Lay động nhẹ theo noise fbm cho hư ảnh sống động, đủ nhỏ để nét vẽ không bị méo
+  float sway = (fbm(p * 2.2 + vec2(t * 1.2, -t * 1.6) + vSeed * 9.0) - 0.5) * 0.03 * uMotion;
   vec2 q = p + vec2(sway, sway * 0.7);
   if (abs(q.x) > 0.98 || abs(q.y) > 0.98) discard;
 
   // Lấy đúng ô trong lưới ba cột
   float cell = floor(vVar + 0.5);
-  float cx = mod(cell, 3.0);
-  float cy = floor(cell / 3.0);
-  vec2 localUv = q * 0.5 + 0.5;
+  vec2 o = vec2(mod(cell, 3.0), floor(cell / 3.0));
+  vec2 luoi = vec2(3.0, ${HANG_ANH}.0);
   // Lề an toàn tránh rò sang ô kề
-  vec2 inset = mix(vec2(0.015), vec2(0.985), localUv);
-  vec2 uv = (vec2(cx, cy) + inset) / vec2(3.0, ${HANG_ANH}.0);
+  vec2 uv = (o + mix(vec2(0.015), vec2(0.985), q * 0.5 + 0.5)) / luoi;
 
+  // Làm nét: cộng lại phần chênh giữa điểm ảnh và bốn điểm quanh nó
+  vec2 tx = max(1.0 / vec2(textureSize(uSheet, 0)), fwidth(uv) * 0.75);
   vec3 tex = texture(uSheet, uv).rgb;
+  vec3 quanh = (texture(uSheet, uv + vec2(tx.x, 0.0)).rgb + texture(uSheet, uv - vec2(tx.x, 0.0)).rgb +
+                texture(uSheet, uv + vec2(0.0, tx.y)).rgb + texture(uSheet, uv - vec2(0.0, tx.y)).rgb) * 0.25;
+  tex = clamp(tex + (tex - quanh) * 0.6, 0.0, 1.0);
   // Khử nền đen dư; càng ra rìa càng khử mạnh để ánh mờ quanh hình không lộ ra ô vuông, nét sáng vẫn còn
-  tex = max(tex - vec3(0.025 + 0.36 * smoothstep(0.5, 1.1, length(p))), vec3(0.0));
+  float khu = 0.025 + 0.36 * smoothstep(0.5, 1.1, length(p));
+  tex = max(tex - vec3(khu), vec3(0.0));
   float lum = max(tex.r, max(tex.g, tex.b));
-  if (lum < 0.015) discard;
+  // Bóng hình lấp cả nét tối nằm trong thân (lấy từ mức mip nhỏ), để cảnh sau không lọt qua kẽ
+  vec3 nho = textureLod(uSheet, uv, 2.5).rgb;
+  float than = max(lum, (max(nho.r, max(nho.g, nho.b)) - khu) * 0.85);
+  if (than < 0.015) discard;
 
   // Mép tan rã dissolve lúc mở và lúc kết thúc
   float n = fbm(p * 4.5 + vSeed * 15.0 + vec2(0.0, -t * 1.4));
   float inMask = smoothstep(0.0, 0.16, vAge);
-  float outDiss = smoothstep(vAge * 1.05 - 0.35, vAge * 1.05 + 0.15, n + lum * 0.55);
+  float outDiss = smoothstep(vAge * 1.05 - 0.35, vAge * 1.05 + 0.15, n + than * 0.55);
   float fade = inMask * mix(1.0, outDiss, smoothstep(0.50, 1.0, vAge));
 
-  // Bo mềm 4 cạnh của quad và tăng tương phản giữ nguyên chi tiết vẽ tay tuyệt đẹp của tấm ảnh
+  // Bo mềm 4 cạnh của quad và tăng tương phản giữ nguyên chi tiết vẽ tay của tấm ảnh
   float edge = smoothstep(1.0, 0.82, max(abs(p.x), abs(p.y)));
-  vec3 vivid = pow(tex, vec3(0.94)) * 1.25;
+  vec3 vivid = pow(tex, vec3(0.94)) * 1.16;
   vec3 tinted = mix(vivid, triColor(clamp(lum * 1.05, 0.0, 1.0), 0.25) * (0.3 + lum * 0.9), clamp(vP1, 0.0, 0.65));
-  float boost = 0.95 + max(0.0, vP2) * 0.28;
-  vec3 col = tinted * boost * fade * edge * vAlpha;
-  float a = lum * fade * edge * vAlpha;
-  if (a < 0.004) discard;
+  float k = fade * edge * clamp(vAlpha, 0.0, 1.0);
 
+  if (uPass < 0.5) {
+    float a = smoothstep(0.10, 0.42, than) * 0.94 * k;
+    if (a < 0.004) discard;
+    // Nén đỉnh sáng theo cả ba kênh rồi tăng sắc, để chỗ sáng giữ màu hệ chứ không ngả trắng
+    float dinhSang = max(tinted.r, max(tinted.g, tinted.b));
+    vec3 c = tinted * (1.0 / (1.0 + 0.28 * dinhSang * dinhSang));
+    c = clamp(mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 1.35), 0.0, 1.0);
+    fragColor = vec4(c * a, a);
+    return;
+  }
+  // Phần mờ quanh hình và đỉnh sáng: chỉ cộng nhẹ, để thân tranh vẫn là thứ mắt nhìn thấy
+  float ngoai = 1.0 - smoothstep(0.10, 0.42, than);
+  float dinh = smoothstep(0.72, 1.0, lum) * (0.22 + max(0.0, vP2) * 0.2);
+  vec3 col = tinted * (ngoai * 0.8 + dinh) * k;
+  float a = lum * k;
+  if (a < 0.004) discard;
   fragColor = vec4(col, a);
 }
 `;

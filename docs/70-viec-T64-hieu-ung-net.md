@@ -43,3 +43,13 @@ Trước đó chiêu cuối vẫn phóng to thanh kiếm điểm ảnh lên 4 t�
 ## Màu chiêu theo nền đất
 
 Ánh cộng sáng bị nuốt trên tuyết và cát. `showRegion` đo độ sáng trung bình của ảnh nền nhân ánh trời, báo cho lớp nét cao (`net.datNen`). Nền càng sáng thì chiêu càng bão hòa và che nền nhiều hơn. Chiêu cuối và thần thông hạ sáng cảnh khoảng 1,3 giây (`haSangCanh` trong `combat/vfx.ts`): nền sáng hạ nhiều nhất 46%, nền tối 16%, vào ra đều mượt, không chớp.
+
+## Làm nét (T80, 26/12/2026)
+
+Thầy chơi thử thấy chiêu vẽ được nhưng hơi mờ. Ba nguyên nhân và cách chữa:
+
+- **Hư ảnh trong suốt.** Rồng, sen, băng, núi chỉ cộng sáng lên cảnh nên thấy cả quái phía sau. Nay `FS_ANH` vẽ hai lượt như binh khí: lượt 0 là thân tranh đặc (có làm nét, bóng hình lấy thêm từ mip nhỏ để lấp kẽ tối), lượt 1 chỉ cộng quầng mờ và đỉnh sáng.
+- **Mép mềm.** Vòng, vệt, tia dùng `exp()` nên tắt dần 4 tới 5 điểm ảnh. Nay dùng `vach(d, k)` trong `shader-chung.ts`: lõi hẹp, mép khử răng cưa một điểm ảnh theo `fwidth`, hai bên giữ màu hệ. Nét mảnh mới nên dùng hàm này, đừng viết `exp(-abs(...))`. Lượt tổng hợp làm nét lớp sáng, ánh tỏa giảm từ 0,4 xuống 0,3 và phần thân sáng rõ che hẳn nền.
+- **Tụt độ nét rồi ở luôn đó.** `BoDieuChinhChatLuong` hạ 1, 0,75, 0,5 khi máy khựng mà không bao giờ nâng lại. Nay mượt liền 10 giây thì nâng một bậc; vừa nâng lại chậm thì lần sau chờ gấp đôi, nhiều nhất 80 giây.
+
+Đo trên RTX 2060 SUPER, 1920x1080, xả chiêu cuối liên tục: 144 khung/giây trước, 149 sau.
