@@ -18,6 +18,7 @@ import { noteCt, noteCtBiDanh } from './cong-tich';
 import { noteDodge, noteFeat, noteHurt } from './nhiem-vu';
 import { onCrit, onHurtPassive, passiveDmg } from './noi-tai';
 import { chiuHuyen } from './noi-tai-huyen';
+import { tpChiu, tpDmg } from './kinh-mach-luc';
 import { uyAp } from './progress';
 import { inSafeZone, notifyFoeDied, promoteChaserOnHit, respawnAtVillage } from './packs';
 import { heldWeapon } from './rules';
@@ -192,7 +193,7 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   if (el && p.elMul?.[el]) {
     d *= 1 + p.elMul[el]!;
   }
-  d *= passiveDmg(e);
+  d *= passiveDmg(e) * tpDmg(e);
   // cảnh giới ép nhau: kẻ hơn bậc thì đòn mình như gãi ngứa (T55)
   if (e.k != 'coc') {
     const ap = uyAp(e)[0];
@@ -472,6 +473,7 @@ export function hurtHero(d: number, nang = 1) {
       ((d * d) / (d + p.df * formMul('df') * (p.steel > 0 ? 1.8 : 1))) *
         HO_THE[heldWeapon()] *
         chiuHuyen() *
+        tpChiu() *
         nangTruocTrum(d) *
         nang,
     );

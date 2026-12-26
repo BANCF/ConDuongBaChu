@@ -9,6 +9,7 @@ import { artBonus } from './cong-phap';
 import { gearBonus } from './trang-bi';
 import { danBonus } from './dan-duoc';
 import { thapBonus } from './thap-phuc';
+import { tpStat } from './kinh-mach';
 import { monBonus } from './tong-mon-bac';
 import { beastElement, beastKit, inBeast, isBeastSkill } from './yeu-than';
 
@@ -26,6 +27,10 @@ export function heroStats(goc = false) {
   const elMul = { ...A.el };
   // trang bị đang mặc cộng chung chỗ với công pháp (T31): không mặc gì thì mọi số là 0
   const G = gearBonus();
+  // thiên phú kinh mạch (T81): chưa học gì thì mọi số là 0
+  for (const [k, v] of Object.entries(tpStat())) {
+    a[k] += v;
+  }
   const tay = { ...a };
   for (const k of Object.keys(a)) {
     a[k] += G.stat[k];

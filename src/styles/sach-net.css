@@ -514,13 +514,24 @@
   #sachThe button,
   #sachThe button.on {
     grid-auto-flow: column;
-    gap: 3px;
+    align-content: center;
+    gap: 5px;
+    min-width: 46px;
     padding: 4px 7px;
-    font-size: 13px;
+    font-size: 14px;
+    white-space: nowrap;
   }
   #sachThe img {
-    width: 24px;
-    height: 24px;
+    width: 32px;
+    height: 32px;
+  }
+  /* mười một thẻ một hàng: chỉ thẻ đang mở viết chữ, các thẻ khác là hình, chữ vẫn còn cho trình đọc màn hình */
+  #sachThe button:not(.on) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 @media (max-width: 860px) and (orientation: portrait) {

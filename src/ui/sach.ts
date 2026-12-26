@@ -21,6 +21,8 @@ import { giftPage } from './trang-phuc-loi';
 import { wardrobePage } from './trang-ngoai-trang';
 import { thuPage } from './trang-thu';
 import { ctPage } from './trang-cong-tich';
+import { kinhMachPage } from './trang-kinh-mach';
+import { conKhieu } from '../core/kinh-mach';
 import { ctAny } from '../core/cong-tich';
 import { plAny } from '../core/phuc-loi';
 
@@ -43,29 +45,37 @@ export interface BookPage {
   open?(): void;
 }
 
-export type PageId = 'nv' | 'tui' | 'vk' | 'cp' | 'viec' | 'giam' | 'gh' | 'pl' | 'nt' | 'thu' | 'ct' | 'tk' | 'ren' | 'db';
+export type PageId =
+  'nv' | 'tui' | 'vk' | 'cp' | 'viec' | 'giam' | 'gh' | 'pl' | 'nt' | 'thu' | 'ct' | 'km' | 'tk' | 'ren' | 'db';
 
-const PAGES: Record<PageId, BookPage> = {
-  nv: heroPage,
-  tui: bagPage,
-  vk: skillPage,
-  cp: artPage,
-  viec: questPage,
-  giam: beastPage,
-  gh: talesPage,
-  pl: giftPage,
-  nt: wardrobePage,
-  thu: thuPage,
-  ct: ctPage,
-  tk: libraryPage,
-  ren: forgePage,
-  db: tradePage,
-};
+let bang: Record<PageId, BookPage> | null = null;
+// Dựng lúc mở sách lần đầu: trang con cũng nhập sách này, dựng ngay lúc nạp thì có trang chưa kịp có giá trị.
+const trang = (id: PageId): BookPage =>
+  (bang ??= {
+    nv: heroPage,
+    tui: bagPage,
+    vk: skillPage,
+    cp: artPage,
+    viec: questPage,
+    giam: beastPage,
+    gh: talesPage,
+    pl: giftPage,
+    nt: wardrobePage,
+    thu: thuPage,
+    ct: ctPage,
+    km: kinhMachPage,
+    tk: libraryPage,
+    ren: forgePage,
+    db: tradePage,
+  })[id];
 /** Ba trang này chỉ mở khi nói chuyện với người giữ */
 const SHOPS: PageId[] = ['tk', 'ren', 'db'];
+/** Kinh mạch đồ là trang con của Nhân vật: không thêm thẻ thứ mười hai, thẻ Nhân vật sáng thay */
+const theCua = (id: PageId): PageId => (id == 'km' ? 'nv' : id);
 const OWN: PageId[] = ['nv', 'tui', 'vk', 'cp', 'viec', 'giam', 'gh', 'pl', 'nt', 'thu', 'ct'];
 const BUTTON: Partial<Record<PageId, string>> = {
   nv: 'bChar',
+  km: 'bChar',
   tui: 'bBag',
   vk: 'bArts',
   cp: 'bArts',
@@ -99,6 +109,7 @@ const HINH_THE: Record<PageId, [string, string]> = {
   nt: ['m/ngoai_trang', 'i/ao_van'],
   thu: ['m/thu_o_van', 'i/trophies3'],
   ct: ['i/seal', 'i/seal'],
+  km: ['i/lotuslamp', 'i/lotuslamp'],
   tk: ['m/cong_phap', 'i/scroll'],
   ren: ['m/vu_ky', 'i/dao'],
   db: ['m/cua_hang', 'i/pearl'],
@@ -108,15 +119,16 @@ const iconThe = (id: PageId) => hinhNet(HINH_THE[id][0]) || cutIcon(HINH_THE[id]
 export const isBookOpen = () => open !== null;
 export const bookPage = () => open;
 
-const tabCham = (id: PageId) => (id == 'ct' && ctAny()) || (id == 'pl' && plAny());
+const tabCham = (id: PageId) => (id == 'ct' && ctAny()) || (id == 'pl' && plAny()) || (id == 'nv' && conKhieu());
 
 function drawTabs() {
   const list = SHOPS.includes(open!) ? [open!] : OWN;
   $('#sachThe').innerHTML = list
     .map((id) => {
-      const p = PAGES[id];
-      const cls = `${id == open ? 'on' : ''}${tabCham(id) ? ' cham' : ''}`.trim();
-      return `<button type="button" role="tab" data-page="${id}" class="${cls}" aria-selected="${id == open}"${
+      const p = trang(id);
+      const on = id == theCua(open!);
+      const cls = `${on ? 'on' : ''}${tabCham(id) ? ' cham' : ''}`.trim();
+      return `<button type="button" role="tab" data-page="${id}" class="${cls}" aria-selected="${on}"${
         p.key ? ` title="${p.tab} (${keyLabel('Key' + p.key)})"` : ''
       }><img alt="" src="${iconThe(id)}"><span>${p.tab}</span></button>`;
     })
@@ -127,7 +139,7 @@ function drawTabs() {
 
 function syncTabDots() {
   const tabs = $('#sachThe') as HTMLElement | null;
-  for (const id of ['pl', 'ct'] as PageId[]) {
+  for (const id of ['pl', 'ct', 'nv'] as PageId[]) {
     const b = tabs?.querySelector(`[data-page="${id}"]`);
     if (b) {
       b.classList.toggle('cham', tabCham(id));
@@ -140,7 +152,7 @@ export function renderBook(force = false) {
   if (!open || !game || ((dragging || held) && !force)) {
     return;
   }
-  const p = PAGES[open];
+  const p = trang(open);
   const sig = open + JSON.stringify(p.sig());
   if (!force && sig == lastSig) {
     return;
@@ -178,7 +190,7 @@ export function openBook(id: PageId) {
   }
   open = id;
   hideTip();
-  PAGES[id].open?.();
+  trang(id).open?.();
   root().hidden = false;
   $('#sachNen').hidden = false;
   for (const [p, b] of Object.entries(BUTTON)) {
@@ -226,7 +238,7 @@ const near = (e: Event, sel: string) => (e.target as HTMLElement).closest?.(sel)
 
 export function initBook() {
   const r = root();
-  const page = () => PAGES[open!];
+  const page = () => trang(open!);
   const tipAt = (el: HTMLElement, pin: boolean) => {
     const t = page().tip(el.dataset.tip!);
     if (t) {

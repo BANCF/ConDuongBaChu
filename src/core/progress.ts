@@ -22,6 +22,7 @@ import {
 import { chepPhucLoi, chepTu, chepVq, phucLoiMoi, tuMoi, vqMoi } from './so-phuc-loi';
 import { chepDi, diMoi } from './so-di-vat';
 import { chepCt, ctMoi } from './so-cong-tich';
+import { chepKm, kmMoi } from './so-kinh-mach';
 import { chepThu, thuMoi } from './so-thu';
 import { chepThap, thapMoi } from './so-thap';
 import type {
@@ -40,6 +41,7 @@ import { REGIONS } from '../data/regions';
 import type { GearSlot, GearStat } from '../data/trang-bi';
 import type { SoDiVat } from '../data/di-vat';
 import type { SoCongTich } from '../data/cong-tich';
+import { HUYET_MOI_KINH, XUNG, type SoKinhMach } from '../data/kinh-mach';
 import type { SoThu } from '../data/thu-cuoi';
 import type { ViecLoai } from '../data/tong-mon';
 import { trainArts } from './cong-phap';
@@ -202,6 +204,8 @@ export interface Progress {
   thu: SoThu;
   /** Sổ công tích (T79) */
   ct: SoCongTich;
+  /** Kinh mạch: thiên phú đã học, số lần xung hỏng đang dồn (T81) */
+  km: SoKinhMach;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -241,6 +245,7 @@ export function defaultProgress(): Progress {
     di: diMoi(),
     thu: thuMoi(),
     ct: ctMoi(),
+    km: kmMoi(),
   };
 }
 
@@ -274,6 +279,7 @@ export function cloneProgress(p: Progress): Progress {
     di: chepDi(p.di ?? diMoi()),
     thu: chepThu(p.thu ?? thuMoi()),
     ct: chepCt(p.ct ?? ctMoi()),
+    km: chepKm(p.km ?? kmMoi()),
   };
 }
 
@@ -445,17 +451,33 @@ export function canRefine(path: PathId, paths: PathId[]): boolean {
   return paths.includes(path) && machTotal() < machCap() && itemCount(MACH_ITEM[path]) >= refineCost();
 }
 
-/** Luyện một tầng (không kiểm thiền; thien.ts kiểm) */
-export function refineOnce(path: PathId, paths: PathId[]): boolean {
+/**
+ * Luyện một tầng (không kiểm thiền; thien.ts kiểm). Huyệt nhỏ luôn thông; đại huyệt (tầng tròn chục) có thể hỏng (T81, docs/89):
+ * hỏng thì mất nguyên liệu, lần sau dễ hơn. Trả về null khi chưa đủ điều kiện.
+ */
+export function luyenTang(path: PathId, paths: PathId[]): 'thong' | 'hong' | null {
   if (!canRefine(path, paths)) {
-    return false;
+    return null;
   }
   takeItems(MACH_ITEM[path], refineCost());
+  const n = prog.mach[path];
+  if (n % HUYET_MOI_KINH == HUYET_MOI_KINH - 1) {
+    const i = Math.min(Math.floor(n / HUYET_MOI_KINH), XUNG.tiLe.length - 1);
+    if (rand() >= XUNG.tiLe[i] + XUNG.them * prog.km.xit[path]) {
+      prog.km.xit[path]++;
+      emit('mach');
+      emit('progress');
+      return 'hong';
+    }
+    prog.km.xit[path] = 0;
+  }
   prog.mach[path]++;
   emit('mach');
   emit('progress');
-  return true;
+  return 'thong';
 }
+
+export const refineOnce = (path: PathId, paths: PathId[]): boolean => luyenTang(path, paths) == 'thong';
 
 /** Linh khí luyện hóa thành tu vi. Trả về phần đã dùng. */
 export function absorbLinhKhi(n: number): number {

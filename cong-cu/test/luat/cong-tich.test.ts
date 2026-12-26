@@ -292,7 +292,7 @@ describe('tiến độ, nhận thưởng và luật không mất', () => {
 
 describe('bản lưu 20', () => {
   it('bản 19 lên bản 20 thêm sổ công tích trống và giữ nguyên phần cũ', () => {
-    expect(SAVE_VERSION).toBe(20);
+    expect(SAVE_VERSION).toBe(21);
     const s = createNewSave(1700000000000, build, 'Tô Diệp');
     s.progress.coin = 543;
     s.progress.quai = { 'tuyet.da': 120 };
@@ -300,7 +300,7 @@ describe('bản lưu 20', () => {
     const m = migrateSave({ ...s, version: 19, progress: cu });
     expect(m.status).toBe('ok');
     if (m.status === 'ok') {
-      expect(m.save.version).toBe(20);
+      expect(m.save.version).toBe(SAVE_VERSION);
       expect(m.save.progress.ct).toEqual(ctMoi());
       expect(m.save.progress.coin).toBe(543);
       expect(m.save.progress.quai).toEqual({ 'tuyet.da': 120 });

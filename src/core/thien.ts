@@ -12,7 +12,9 @@ import { heldPads, joystick, keys, mouse, moveInput } from './input';
 import { resetFullNotice } from './loot';
 import { TAU, dist, rand } from './math';
 import { secretBusy } from './bi-canh';
-import { absorbLinhKhi, canRefine, danDienCap, prog, refineOnce, waitingBreakthrough } from './progress';
+import { absorbLinhKhi, canRefine, danDienCap, luyenTang, prog, waitingBreakthrough } from './progress';
+import { sapXung, tenDai, khieuTong } from './kinh-mach';
+import { KINH_MACH, XUNG } from '../data/kinh-mach';
 import { refreshHeroStats } from './rules';
 import { phucThu } from './phuc-thu';
 import { build, game, napLinh } from './state';
@@ -58,6 +60,8 @@ on('mode', () => {
   lastHurtT = -99;
 });
 on('levelup', () => levelUpFx());
+// học hay tẩy thiên phú: chỉ số đổi theo ngay
+on('mach', () => refreshHeroStats());
 
 /** Lý do không ngồi được; null là ngồi được */
 export function whyCannotMeditate(): string | null {
@@ -207,8 +211,10 @@ function stepRefine(dt: number) {
     return;
   }
   if (!st.refining && autoRefine) {
-    // ưu tiên mạch đang ít tầng nhất để người tu nhiều mạch lên đều
-    const next = (build.path as PathId[]).filter((q) => canRefine(q, build.path)).sort((a, b) => prog.mach[a] - prog.mach[b])[0];
+    // ưu tiên mạch đang ít tầng nhất để người tu nhiều mạch lên đều; đại huyệt có thể hỏng nên để người chơi tự bấm
+    const next = (build.path as PathId[])
+      .filter((q) => canRefine(q, build.path) && !sapXung(q))
+      .sort((a, b) => prog.mach[a] - prog.mach[b])[0];
     if (next) {
       st.refining = { path: next, t: REFINE_SEC };
     }
@@ -222,11 +228,30 @@ function stepRefine(dt: number) {
     return;
   }
   st.refining = null;
-  if (refineOnce(r.path, build.path)) {
+  const dai = sapXung(r.path);
+  const kq = luyenTang(r.path, build.path);
+  const p = game.p;
+  const c = KINH_MACH[r.path].c;
+  const name = r.path == 'linh' ? 'Linh' : r.path == 'the' ? 'Thể' : 'Hồn';
+  if (kq == 'hong') {
+    // khí huyết nghịch hành: mất nguyên liệu và một phần sinh lực, không gục
+    p.hp = Math.max(1, p.hp - p.max * XUNG.mau);
+    p.flash = 0.2;
+    addSparks(p.x, p.y - 16, '#ff5a42', 26, 130, { b: 1 });
+    ringFx(p.x, p.y, 46, '#ff5a42', 0.5);
+    floatText(p.x, p.y - 62, 'Khí huyết nghịch hành', '#ff8b78', 1.4);
+    pushNews(`Xung ${tenDai(r.path, khieuTong(r.path))} không thành, lần sau dễ hơn`, '#ff8b78', 'i/pearl');
+    playSound('hit_heavy', 0.7, 0.5);
+  } else if (kq == 'thong' && dai) {
     refreshHeroStats();
-    const p = game.p;
-    const c = r.path == 'linh' ? '#ffd36a' : r.path == 'the' ? '#ff5a5a' : '#b08cff';
-    const name = r.path == 'linh' ? 'Linh' : r.path == 'the' ? 'Thể' : 'Hồn';
+    ringFx(p.x, p.y, 90, c, 1, 0);
+    ringFx(p.x, p.y, 54, '#ffffff', 0.7, 0);
+    addSparks(p.x, p.y - 16, c, 60, 170, { up: 70 });
+    floatText(p.x, p.y - 66, `Thông ${tenDai(r.path, khieuTong(r.path) - 1)}`, c, 1.6);
+    pushNews(`Thông đại huyệt ${tenDai(r.path, khieuTong(r.path) - 1)}: được một khiếu để học thiên phú`, c, 'i/pearl');
+    playSound('level_up', 1.1, 0.6);
+  } else if (kq == 'thong') {
+    refreshHeroStats();
     ringFx(p.x, p.y, 40, c, 0.7, 0);
     addSparks(p.x, p.y - 16, c, 24, 110, { up: 40 });
     floatText(p.x, p.y - 62, `Mạch ${name} tầng ${prog.mach[r.path]}`, c, 1.2);

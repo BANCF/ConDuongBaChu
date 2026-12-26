@@ -14,7 +14,8 @@ import { ELEMENTS } from '../data/elements';
 import { GEAR_BAG_CAP, GEAR_SLOTS, type GearSlot } from '../data/trang-bi';
 import { HO_THE, WEAPONS } from '../data/weapons';
 import type { PathId } from '../types';
-import type { BookPage } from './sach';
+import { openBook, type BookPage } from './sach';
+import { conKhieu } from '../core/kinh-mach';
 import { monLine } from '../core/tong-mon';
 import { art, bar, cell, esc, gearTip, rowsHtml, thingTip, tien, vnd, type Tip } from './sach-mon';
 import { mountainUrl } from './sach-ve';
@@ -191,7 +192,7 @@ ${bar(t.exp / t.need, '#e0a03c', `Tu vi ${vnd(t.exp)} / ${vnd(t.need)}`)}<p clas
 ${bar(t.linhKhi / Math.max(1, t.cap), '#4d9db2', `Linh khí ${vnd(t.linhKhi)} / ${vnd(t.cap)}`)}<p class="s-ghi">${
     sit ? 'Đang thiền: linh khí đang hóa thành tu vi' : 'Ngồi thiền để hóa linh khí thành tu vi'
   }</p>
-<h3>Ba mạch <small>${t.machTotal} / ${t.machCap} tầng</small></h3><ul class="s-machs">${paths}</ul>
+<h3>Ba mạch <small>${t.machTotal} / ${t.machCap} tầng</small></h3><ul class="s-machs">${paths}</ul><button type="button" class="s-nut s-km${conKhieu() ? ' cham' : ''}" data-do="kinhmach">Mở kinh mạch đồ${conKhieu() ? ', có khiếu chưa dùng' : ''}</button>
 <h3>Thành tích</h3>${rowsHtml([...s.record, ['Quê nhà', s.region], ...(monLine() ? [['Tông môn', monLine()!] as [string, string]] : []), ...t.lenh.map((x) => x.split(': ') as [string, string])])}`;
 }
 
@@ -216,6 +217,8 @@ export const heroPage: BookPage = {
   act(name, arg) {
     if (name == 'luyen') {
       requestRefine(arg as PathId);
+    } else if (name == 'kinhmach') {
+      openBook('km');
     }
   },
 };

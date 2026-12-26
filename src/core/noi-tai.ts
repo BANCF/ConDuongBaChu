@@ -11,6 +11,7 @@ import { chayKhuonCap, damCap, tocCap } from './noi-tai-cap';
 import { NOI_TAI_HUYEN, damHuyen } from './noi-tai-huyen';
 import { congHuong } from './ky-tran';
 import { diDung, diSuc } from './di-vat-luc';
+import { tpBao, tpChieu, tpCuoi, tpHa, tpLuot, tpToc, tpTrungDon } from './kinh-mach-luc';
 import { game, napLinh } from './state';
 import { activeGear, gearDef, passiveAwake, passivePower } from './trang-bi';
 
@@ -102,6 +103,7 @@ const nearest = (e: Foe, r: number): Foe | null => {
 };
 
 export function onCrit(e: Foe) {
+  tpBao(e);
   const s = state();
   if (s.busy) {
     return;
@@ -139,6 +141,7 @@ export function onCrit(e: Foe) {
 }
 
 export function onKillPassive(e?: Foe) {
+  tpHa();
   const s = state();
   const p = game.p;
   run(
@@ -158,6 +161,7 @@ export function onKillPassive(e?: Foe) {
 }
 
 export function onHurtPassive() {
+  tpTrungDon();
   const p = game.p;
   run('biDanh', (id, v) => {
     if (id == 'ho_the') {
@@ -175,6 +179,7 @@ export function onHurtPassive() {
 }
 
 export function onDodgePassive() {
+  tpLuot();
   const s = state();
   run('luot', (id) => {
     if (id == 'phong_hanh') {
@@ -188,10 +193,12 @@ export function onDodgePassive() {
 
 /** Tung một chiêu bất kỳ, kể cả chiêu hợp (T46) */
 export function onCastPassive() {
+  tpChieu();
   run('chieu', () => {});
 }
 
 export function onUltPassive() {
+  tpCuoi();
   const p = game.p;
   run('hop', (id, v) => {
     if (id == 'hoi_nguyen') {
@@ -208,7 +215,7 @@ export function passiveSpeed(): number {
     return 1;
   }
   const phong = state().phongT > game.t ? (activePassives().get('phong_hanh') ?? 0) : 0;
-  return 1 + phong + tocCap();
+  return 1 + phong + tocCap() + tpToc();
 }
 
 /** Nhân sát thương của đòn vào quái e */
