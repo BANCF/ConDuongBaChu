@@ -18,7 +18,17 @@ export const THU_TAM: Record<ThuId, [number, number, number, number]> = {
 };
 
 /** Con mới có tranh nhìn nghiêng: tấm chỉ có một hàng, đi hướng nào cũng nhìn ngang */
-export const THU_MOT: ThuId[] = ['o_van', 'bach_kiem', 'tuyet_ung', 'thien_ma', 'giap_quy', 'ngan_ho', 'kim_dieu', 'lam_ho'];
+export const THU_MOT: ThuId[] = [
+  'o_van',
+  'bach_kiem',
+  'tuyet_ung',
+  'thien_ma',
+  'giap_quy',
+  'ngan_ho',
+  'kim_dieu',
+  'lam_ho',
+  'bang_con',
+];
 
 /** Chỗ ngồi trên lưng theo hướng rồi theo nhịp: lệch ngang, cao hơn chân (điểm của cảnh, lúc con thú chưa lật) */
 export const THU_GHE: Partial<Record<ThuId, [number, number][][]>> = {

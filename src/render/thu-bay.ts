@@ -5,7 +5,7 @@ import { BAY_DUOI, BAY_NHIP } from '../data/thu-bay';
 import type { ThuId } from '../data/thu-cuoi';
 import type { Hero } from '../types';
 import { net } from './net';
-import { DEPTH_TOP, UNIT, drawSprite, gfx } from './view';
+import { DEPTH_TOP, UNIT, drawSprite } from './view';
 
 export const laBay = (id: ThuId): boolean => !!BAY_NHIP[id];
 
@@ -25,7 +25,6 @@ interface Vet {
   z: number;
   t: number;
   vx: number;
-  vy: number;
   h: number;
 }
 interface Bay {
@@ -37,14 +36,13 @@ const so = new WeakMap<Hero, Bay>();
 /** Độ uốn của dải ở tuổi a: càng già càng lượn rộng */
 export const uon = (a: number, t0: number): number => Math.sin(t0 * 5.2 + a * 4.4) * a * 17;
 
-/** Phần nằm sau con thú. r: hướng; l: đang quay trái; i: nhịp; x0: chân con thú; nen: thứ tự vẽ của người */
-export function veSauBay(p: Hero, id: ThuId, r: number, l: boolean, i: number, x0: number, a: number, nen: number): void {
+/** Phần nằm sau con thú. l: đang quay trái; i: nhịp; x0: chân con thú; nen: thứ tự vẽ của người */
+export function veSauBay(p: Hero, id: ThuId, l: boolean, i: number, x0: number, a: number, nen: number): void {
   const n = BAY_NHIP[id]!;
   const T = game.t;
   // vệt sáng hắt xuống đất
   const tho = 0.8 + 0.2 * Math.sin(T * 2.2);
-  gfx.ell(0, '#2fd8c8', p.x, p.y + 1, 34, 13, 0.1 * a * tho);
-  gfx.ell(0, '#7af4e6', p.x, p.y + 1, 20, 7, 0.14 * a * tho);
+  drawSprite('glow', p.x, p.y + 1, { sx: 0.62, sy: 0.24, t: '#3fe6d2', a: 0.42 * a * tho, d: 21.2 });
   // bóng mờ của hai nhịp trước: vây quạt mạnh thì thấy nó kéo theo
   const fx = l;
   if (!reducedMotion) {
@@ -52,10 +50,10 @@ export function veSauBay(p: Hero, id: ThuId, r: number, l: boolean, i: number, x
       [1, 0.2],
       [2, 0.1],
     ]) {
-      drawSprite(`K/${id}/${r}/${(i + n - lui) % n}`, x0, p.y, { fx, a: a * mo, t: '#a8d8ff', d: nen - 2.3 - lui * 0.1 });
+      drawSprite(`K/${id}/0/${(i + n - lui) % n}`, x0, p.y, { fx, a: a * mo, t: '#a8d8ff', d: nen - 2.3 - lui * 0.1 });
     }
   }
-  const [dx, dz] = BAY_DUOI[id]![r][i];
+  const [dx, dz] = BAY_DUOI[id]![0][i];
   const x = x0 + ((fx ? -1 : 1) * dx) / UNIT;
   let s = so.get(p);
   if (!s || T < s.t || T - s.t > 0.6) {
@@ -68,14 +66,12 @@ export function veSauBay(p: Hero, id: ThuId, r: number, l: boolean, i: number, x
     s.ds.length = 0;
   }
   if (!cu || T - cu.t >= MOC) {
-    const ve = r === 1 ? (l ? 1 : -1) : 0;
     s.ds.unshift({
       x,
       y: p.y,
       z: dz,
       t: T,
-      vx: ve * TROI,
-      vy: r === 0 ? -TROI * 0.8 : r === 2 ? TROI * 0.8 : 0,
+      vx: (l ? 1 : -1) * TROI,
       h: 0.6 + 0.4 * Math.sin(T * 9.7) * Math.sin(T * 4.3),
     });
     while (s.ds.length && T - s.ds.at(-1)!.t > DAI_GIAY) {
@@ -88,7 +84,7 @@ export function veSauBay(p: Hero, id: ThuId, r: number, l: boolean, i: number, x
   // điểm đầu luôn dính vào đuôi
   let px = x;
   let py = p.y - dz / UNIT;
-  const sau = r === 2 ? nen + 1.9 : nen - 2.6;
+  const sau = nen - 2.6;
   for (const v of s.ds) {
     const g = T - v.t;
     const u = g / DAI_GIAY;
@@ -96,26 +92,23 @@ export function veSauBay(p: Hero, id: ThuId, r: number, l: boolean, i: number, x
       break;
     }
     const w = uon(g, v.t);
-    const qx = v.x + v.vx * g + (v.vy ? w : 0);
-    const qy = v.y + v.vy * g - v.z / UNIT + (v.vy ? 0 : w * 0.7);
+    const qx = v.x + v.vx * g;
+    const qy = v.y - v.z / UNIT + w * 0.7;
     const c = mauCucQuang(u);
     const k = (1 - u) ** 1.15 * a;
-    const dai = Math.hypot(qx - px, qy - py) * UNIT;
-    const goc = Math.atan2(qy - py, qx - px);
-    const giuaX = (px + qx) / 2;
-    const giuaY = (py + qy) / 2;
-    if (dai > 0.3) {
-      // tấm lụa đục vừa phải để nền tuyết vẫn thấy màu, rồi mới tới lõi sáng
-      const day = 13 * (0.45 + 0.75 * Math.sin(Math.min(1, u * 1.5 + 0.15) * Math.PI * 0.62));
-      drawSprite('px', giuaX, giuaY, { sx: dai / 4 + 0.3, sy: day / 4, r: goc, t: c, a: 0.42 * k, d: sau });
-      drawSprite('px', giuaX, giuaY, { sx: dai / 4 + 0.25, sy: (day * 0.52) / 4, r: goc, t: c, a: 0.6 * k, d: sau + 0.02 });
-      drawSprite('px', giuaX, giuaY, { sx: dai / 4 + 0.2, sy: 2.2 / 4, r: goc, t: '#f2fffb', a: 0.85 * k, d: sau + 0.04 });
-    }
-    // tia rèm dựng đứng, cao thấp khác nhau
-    const cao = 20 * (0.35 + 0.65 * Math.abs(Math.sin(g * 9 + v.t * 23))) * v.h * (1 - 0.6 * u);
-    drawSprite('px', qx, qy - cao / 2 / UNIT, { sx: 0.55, sy: cao / 4, t: c, a: 0.5 * k, d: sau + 0.03 });
+    // lụa mềm: chuỗi quầng tròn chồng lên nhau, phình ở giữa, tan dần ở ngọn; không có mép cứng
+    const phong = Math.sin(Math.min(1, u * 1.25 + 0.12) * Math.PI) ** 0.7;
+    const lat = 0.55 + 0.45 * Math.sin(g * 7 + v.t * 6);
+    drawSprite('glow', qx, qy - (5 * phong) / UNIT, {
+      sx: 0.3,
+      sy: 0.34 * phong * (0.6 + 0.4 * lat) + 0.05,
+      t: c,
+      a: 0.34 * k,
+      d: sau,
+    });
+    drawSprite('glow', qx, qy, { sx: 0.2, sy: 0.1 * phong + 0.04, t: c, a: 0.5 * k, d: sau + 0.02 });
     if (net.bat()) {
-      net.doanTia(px, py, qx, qy, 4.4 * (1 - 0.3 * u), { el: c, alpha: 0.5 * k, age: 0.28 });
+      net.doanTia(px, py, qx, qy, 1.2 + 2.6 * lat * phong, { el: c, alpha: 0.4 * k, age: 0.28 });
     }
     px = qx;
     py = qy;

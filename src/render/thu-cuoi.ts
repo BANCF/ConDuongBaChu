@@ -95,7 +95,7 @@ export function veToaKy(p: Hero, id: ThuId, r: number, a: number): TheCuoi {
   drawSprite('sh', p.x, p.y, { d: 21, a: 0.4 * a, sx: 1.5, sy: 0.95 });
   const bay = laBay(id);
   if (bay) {
-    veSauBay(p, id, r, fx, i, x, a, nen);
+    veSauBay(p, id, fx, i, x, a, nen);
   }
   drawSprite(`K/${id}/${r}/${i}`, x, p.y, o);
   return {

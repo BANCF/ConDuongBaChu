@@ -29,8 +29,8 @@ const NGUOI_K = (NGUOI_CAO * 2) / NGUOI.cao;
 const LUN = 22;
 
 /** Dải cực quang sau đuôi tọa kỵ bay, vẽ trong khung của trang (gốc tọa độ ở chân con thú, điểm của tranh) */
-function dai(g: CanvasRenderingContext2D, id: ThuId, q: number, i: number, t: number): void {
-  const [dx, dz] = BAY_DUOI[id]![q][i];
+function dai(g: CanvasRenderingContext2D, id: ThuId, i: number, t: number): void {
+  const [dx, dz] = BAY_DUOI[id]![0][i];
   let px = dx * 2;
   let py = -dz * 2;
   g.save();
@@ -39,8 +39,8 @@ function dai(g: CanvasRenderingContext2D, id: ThuId, q: number, i: number, t: nu
     const u = j / 24;
     const a = u * DAI_GIAY;
     const w = uon(a, t - a) * 2.2;
-    const x = dx * 2 + (q === 1 ? -230 * u : w);
-    const y = -dz * 2 + (q === 1 ? w * 0.8 - 26 * u : (q === 0 ? -1 : 1) * 130 * u);
+    const x = dx * 2 + -230 * u;
+    const y = -dz * 2 + w * 0.8 - 26 * u;
     g.strokeStyle = mauCucQuang(u);
     for (const [r, m] of [
       [17, 0.2],
@@ -95,8 +95,8 @@ function veCon(
   g.translate(cx, dat);
   // một hướng thì xoay là lật lại
   g.scale(n === 1 && r === 2 ? -k : k, k * tho);
-  if (nguoi && laBay(id) && q < 2) {
-    dai(g, id, q, i, T);
+  if (nguoi && laBay(id)) {
+    dai(g, id, i, T);
     // bóng mờ của nhịp vây trước
     g.globalAlpha = 0.16;
     g.drawImage(img, ((i + BAY_NHIP[id]! - 1) % BAY_NHIP[id]!) * w, q * h, w, h, -ax, -ay, w, h);
@@ -120,9 +120,6 @@ function veCon(
       NGUOI.h * NGUOI_K,
     );
     manh(q + n);
-    if (laBay(id) && q === 2) {
-      dai(g, id, q, i, T);
-    }
   }
   g.restore();
 }

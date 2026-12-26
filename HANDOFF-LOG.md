@@ -18,8 +18,8 @@ Mới nhất ở trên. Mẫu:
 ```
 
 ## 2026-12-26, T88 (Bắc Minh Băng Côn, tọa kỵ bay), Claude, Chờ duyệt
-- Đã làm: cá côn băng vây lông vũ, ba hướng, 12 nhịp nối vòng, tự vẽ bằng `cong-cu/hinh/ve_con.py`; dải cực quang, bóng mờ vây, sao, cảnh lên xuống lưng; độc quyền nạp (cửa nạp chưa mở), nhân vật thử có sẵn.
-- Kiểm: luật và quy chuẩn xanh, `thu-cuoi.spec.ts` 4 bài xanh, đã xem ảnh ba hướng và trang Thú.
+- Đã làm: cá côn băng vây lông vũ, nhìn ngang (hai hướng trước, sau thầy chê xấu, đã bỏ), 12 nhịp nối vòng, tự vẽ bằng `cong-cu/hinh/ve_con.py`; dải cực quang, bóng mờ vây, sao, cảnh lên xuống lưng; độc quyền nạp (cửa nạp chưa mở), nhân vật thử có sẵn.
+- Kiểm: luật và quy chuẩn xanh, `thu-cuoi.spec.ts` 4 bài xanh, đã xem ảnh trong game và trang Thú.
 - Lưu ý: `public/assets` còn chưa tới 200 KB là chạm trần 50 triệu byte.
 
 ## 2026-12-26, T82 (Cường hóa tới +15, vỡ đồ), Anti làm luật, Claude làm cảnh rèn và kiểm, Chờ duyệt

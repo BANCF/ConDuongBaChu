@@ -99,7 +99,7 @@ describe('Bắc Minh Băng Côn (T88): tọa kỵ bay, chỉ có qua cửa nạp
   });
   it('mười hai nhịp nối vòng: chót đuôi và chỗ ngồi không nhảy giữa hai nhịp liền nhau, kể cả từ nhịp cuối về nhịp đầu', () => {
     for (const bang of [BAY_DUOI.bang_con!, THU_GHE.bang_con!]) {
-      expect(bang).toHaveLength(3);
+      expect(bang).toHaveLength(1);
       for (const r of bang) {
         expect(r).toHaveLength(BAY_NHIP.bang_con!);
         r.forEach(([x, z], i) => {

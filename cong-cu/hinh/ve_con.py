@@ -16,7 +16,6 @@ NHIP = 12  # mười hai ô 300 điểm vẫn lọt tấm 4096 của điện tho
 MUI, DAI = 268.0, 206.0  # mũi ở hoành độ nào, thân dài bao nhiêu
 TIM = 108.0  # cao độ sống giữa thân
 CHAN = (158, 206)  # điểm đặt chân: bóng dưới bụng
-CHAN_DOC = CHAN
 
 rng = np.random.default_rng(20261226)
 
@@ -173,9 +172,9 @@ def tinh_the(L, x, y, goc, cao, rong, thang_mau=LUNG, sang=0.0):
 
 
 # ô tinh thể trên lưng: một lưới gieo lệch, cố định theo thân
-O_LUOI = 11.5
-GIEO = rng.random((40, 40, 2)) * 0.78 + 0.11
-NGHIENG = rng.normal(0, 1, (40, 40, 2))
+O_LUOI = 6.4
+GIEO = rng.random((64, 64, 2)) * 0.78 + 0.11
+NGHIENG = rng.normal(0, 1, (64, 64, 2))
 
 
 def o_bang(U, V):
@@ -188,13 +187,13 @@ def o_bang(U, V):
     for a in (-1, 0, 1):
         for b in (-1, 0, 1):
             cu, cv = iu + a, iv + b
-            g = GIEO[(cu + 8) % 40, (cv + 20) % 40]
+            g = GIEO[(cu + 8) % 64, (cv + 20) % 64]
             d = np.hypot((cu + g[..., 0]) * O_LUOI - U, (cv + g[..., 1]) * O_LUOI - V)
             gan = d < d1
             d2 = np.where(gan, d1, np.minimum(d2, d))
             ku, kv = np.where(gan, cu, ku), np.where(gan, cv, kv)
             d1 = np.minimum(d1, d)
-    g = GIEO[(ku + 8) % 40, (kv + 20) % 40]
+    g = GIEO[(ku + 8) % 64, (kv + 20) % 64]
     return ku, kv, d2 - d1, (kv + g[..., 1]) * O_LUOI, (ku + g[..., 0]) * O_LUOI
 
 
@@ -214,7 +213,7 @@ def than(L, ph):
     nx = 0.9 * np.clip((0.2 - s) / 0.2, 0, 1) ** 1.4 - 0.25 * np.clip((s - 0.5) / 0.5, 0, 1)
     U, V = s * DAI, th * 30
     ku, kv, ranh, tv, tu = o_bang(U, V)
-    ng = NGHIENG[(ku + 8) % 40, (kv + 20) % 40]
+    ng = NGHIENG[(ku + 8) % 64, (kv + 20) % 64]
     # ranh giáp lưng và bụng đi theo mép ô nên răng cưa như băng vỡ
     moc_v = 6 - 15 * np.clip(1 - tu / DAI / 0.16, 0, 1) + 5 * np.clip((tu / DAI - 0.55) / 0.3, 0, 1) * 2
     giap = tv < moc_v
@@ -222,13 +221,14 @@ def than(L, ph):
     lx, ly, lz = 0.34, -0.78, 0.52
     sang = nx * lx + vv * ly + nz * lz
     t = 0.34 + 0.4 * sang
-    tg = t + giap * (0.105 * ng[..., 0] + 0.03 * ng[..., 1])
-    tg = 0.35 * tg + 0.65 * (np.floor(tg * 8 + 0.5) / 8)
-    cl = LUNG(tg - 0.1 - 0.1 * np.clip((s - 0.25) / 0.75, 0, 1) - 0.07 * np.clip(-vv, 0, 1))
+    tg = t + giap * 0.03 * np.clip(ng[..., 0], -1.6, 1.6)
+    # lưng chàm thẫm chảy xuống hông lam ngọc, loang như sơn nước
+    loang = 0.05 * np.sin(U * 0.055 + np.sin(V * 0.11) * 1.4) + 0.03 * np.sin(U * 0.13 - V * 0.09)
+    cl = LUNG(tg - 0.46 + 0.5 * np.clip((V + 44) / 50, 0, 1) + loang)
     # ranh ô: một bên sáng như cạnh pha lê bắt nắng, bên kia tối
-    m = np.clip(1 - ranh / 1.1, 0, 1)
+    m = np.clip(1 - ranh / 0.7, 0, 1) * np.clip((V + 40) / 30, 0.25, 1)
     phia = np.clip((tv - V) / 6, -1, 1)
-    cl = cl + (m * np.where(phia > 0, 0.5, -0.16) * np.clip(0.55 + sang, 0.15, 1.2))[..., None] * np.array([0.7, 0.95, 1])
+    cl = cl + (m * np.where(phia > 0, 0.2, -0.07) * np.clip(0.55 + sang, 0.15, 1.2))[..., None] * np.array([0.7, 0.95, 1])
     # bụng: trắng ngà băng, có nếp họng chạy dọc
     tb = 0.5 + 0.42 * (nx * 0.25 + nz * 0.75 - vv * 0.3)
     cb = BUNG(tb)
@@ -245,7 +245,7 @@ def than(L, ph):
     mau_hat = mau("#39e6c4") * (1 - tim) + mau("#a07cff") * tim
     c = c * (1 - 0.55 * hat[..., None]) + mau_hat * 0.55 * hat[..., None]
     # sao li ti trong lớp giáp
-    li = ((ku * 73 + kv * 151) % 11 == 0) & giap
+    li = ((ku * 73 + kv * 151) % 31 == 0) & giap
     dd = np.hypot(U - tu, V - tv)
     c = c + (li * np.clip(1 - dd / 1.5, 0, 1) * 0.9)[..., None]
     # Bắc Đẩu bảy sao chạy dọc hông
@@ -392,151 +392,6 @@ def xong(L, truoc):
     return thu(anh), Image.fromarray((np.clip(truoc, 0, 1) * 255).astype("uint8")).resize((W, H), Image.LANCZOS)
 
 
-RONG = [0, 13, 22, 30, 34, 35, 31, 23, 14, 8, 5]
-DAI_DOC = 150.0
-
-
-def doc_y(s, ph, truoc):
-    """Cao độ trên tranh của điểm s dọc thân khi nhìn chếch từ trên: truoc thì mũi ở dưới, không thì mũi ở trên"""
-    u = np.clip(s, 0, 1.1)
-    nhun = (1.5 + 7 * u**2) * np.sin(2 * np.pi * (ph - 0.5 * u))
-    return (180 - DAI_DOC * u * (1 - 0.12 * u) + nhun) if truoc else (38 + DAI_DOC * u * (1 - 0.1 * u) + nhun)
-
-
-def than_doc(L, ph, truoc):
-    """Thân nhìn chếch từ trên, đối xứng hai bên sống lưng"""
-    cx = CHAN_DOC[0]
-    ss = np.linspace(0, 1, 400)
-    yy = doc_y(ss, ph, truoc)
-    y0, y1 = yy.min() - 20, yy.max() + 22
-    o = L.hop(cx - 46, y0, cx + 46, y1)
-    X, Y = L.x[o] - cx, L.y[o]
-    i = np.argsort(yy)
-    s = np.interp(Y, yy[i], ss[i])
-    # mũi tròn: chìa ra ngoài sống một đoạn
-    r = np.maximum(noi(MOC, RONG, s), 0.4)
-    v = X / r
-    ria = (yy[0] - Y) if truoc else (Y - yy[0])
-    d = np.minimum((1 - np.abs(v)) * r * np.clip(0.4 + s * 5, 0, 1), np.minimum(ria, abs(yy[0] - yy[-1]) - ria) + 0.2)
-    trong = mem(d)
-    vv = np.clip(v, -1, 1)
-    th = np.arcsin(vv)
-    nz = np.sqrt(1 - vv**2)
-    U, V = s * DAI * 0.93, th * 27
-    ku, kv, ranh, tv, tu = o_bang(U, V + 13)
-    tv = tv - 13
-    ng = NGHIENG[(ku + 8) % 40, (kv + 20) % 40]
-    # nhìn trước thấy cằm trắng ở mũi, hai bên hông lộ bụng
-    mep = np.clip((tu / 192 - 0.1) / 0.1, 0, 1)
-    giap = (tu / 192 > (0.12 if truoc else 0.02)) & (np.abs(tv) < 27 + 12 * mep)
-    doc = (np.clip(s / 0.2, 0, 1) - 1) * (1 if truoc else -0.6)
-    sang = nz * 0.62 + vv * -0.28 + 0.2 + doc * 0.42
-    t = 0.3 + 0.42 * sang
-    tg = t + giap * (0.105 * ng[..., 0] + 0.03 * ng[..., 1])
-    tg = 0.35 * tg + 0.65 * (np.floor(tg * 8 + 0.5) / 8)
-    cl = LUNG(tg - 0.06 - 0.1 * np.clip((s - 0.25) / 0.75, 0, 1))
-    m = np.clip(1 - ranh / 1.1, 0, 1)
-    phia = np.clip((tv - V) / 6, -1, 1)
-    cl = cl + (m * np.where(phia > 0, 0.5, -0.16) * np.clip(0.55 + sang, 0.15, 1.2))[..., None] * np.array([0.7, 0.95, 1])
-    cb = BUNG(0.42 + 0.5 * sang)
-    nep = (np.abs(np.sin(V * 0.62 + 0.6)) < 0.27) * np.clip((0.2 - s) / 0.05, 0, 1)
-    cb = cb * (1 - 0.32 * nep[..., None]) + mau("#4f7fd0") * 0.32 * nep[..., None]
-    c = np.where(giap[..., None], cl, cb)
-    hat = np.clip((np.abs(vv) - 0.7) / 0.3, 0, 1) ** 1.5
-    tim = np.clip(np.sin(s * 5 + 0.5), 0, 1)[..., None]
-    mh = mau("#39e6c4") * (1 - tim) + mau("#a07cff") * tim
-    c = c * (1 - 0.5 * hat[..., None]) + mh * 0.5 * hat[..., None]
-    li = ((ku * 73 + kv * 151) % 9 == 0) & giap
-    c = c + (li * np.clip(1 - np.hypot(U - tu, V - tv) / 1.5, 0, 1) * 0.9)[..., None]
-    # dải sáng dọc sống lưng
-    c = c + (np.clip(1 - np.abs(V) / 1.3, 0, 1) * giap * np.clip(np.abs(s - 0.42) / 0.05 - 1.4, 0, 1) * 0.5)[..., None] * np.array([0.6, 1, 0.95])
-    if truoc:
-        # hai mắt ở hai bên đầu
-        for ben in (-1, 1):
-            du, dv = V - ben * 27, (U - 31) * -1
-            ho = np.hypot(du / 5.4, dv / 6)
-            k = np.clip(1.3 - ho, 0, 0.8)[..., None]
-            c = c * (1 - k) + mau("#0f1c55") * k
-            k = np.clip((1 - np.hypot(du / 3.8, dv / 4.4)) * 5, 0, 1)[..., None]
-            c = c * (1 - k) + thang("#081040", "#1257b8", "#22c8f0", "#b8fff4")(np.clip(0.55 + dv / 8, 0, 1)) * k
-            k = np.clip((1 - np.hypot(du / 1.5, dv / 2.6)) * 4, 0, 1)[..., None]
-            c = c * (1 - k) + mau("#050a28") * k
-            k = np.clip((1.3 - np.hypot(du + 1.1, dv + 1.6)) * 2.5, 0, 1)[..., None]
-            c = c * (1 - k) + k
-        mg = np.clip(1.1 - np.abs(U - 13 - 0.012 * V**2) / 0.8, 0, 1) * (np.abs(V) < 30)
-        c = c * (1 - 0.75 * mg[..., None]) + mau("#1c2f78") * 0.75 * mg[..., None]
-    # yên gấm và đai
-    tr = np.abs(s - 0.42) * DAI * 0.93
-    dm = np.minimum(14 - tr - 0.006 * V**2, 25 - np.abs(V))
-    cy = thang("#1b1148", "#3a2486", "#6844c2", "#a48cf0")(0.3 + 0.5 * np.clip(sang, 0, 1) + 0.08 * np.sign(np.sin(U * 1.5) * np.sin(V * 1.5)))
-    cy = np.where((dm < 2.4)[..., None], VANG(0.35 + 0.6 * np.clip(sang + 0.25 * np.sin((U + V) * 1.9), 0, 1)), cy)
-    cy = np.where(((dm < 0.5) | (np.abs(dm - 2.6) < 0.35))[..., None], VIEN, cy)
-    c = np.where((dm > 0)[..., None], cy, c)
-    dai = np.abs(tr) < 2
-    c = np.where((dai & (np.abs(V) > 25))[..., None], np.where((np.abs(tr) > 1.4)[..., None], VIEN * 1.4, VANG(np.clip(0.3 + 0.6 * sang, 0, 1))), c)
-    vi = np.clip(1 - d / 1.15, 0, 1)[..., None]
-    c = c * (1 - 0.9 * vi) + VIEN * 0.9 * vi
-    L.phu(o, np.clip(c, 0, 1), trong)
-    return o, trong, s
-
-
-def khung_doc(ph, truoc):
-    vay = math.sin(2 * math.pi * ph)
-    tre = math.sin(2 * math.pi * (ph - 0.14))
-    duoi = math.sin(2 * math.pi * (ph - 0.62))
-    do = math.radians
-    cx = CHAN_DOC[0]
-    cao = lambda s: float(doc_y(np.array(float(s)), ph, truoc))
-    L = Lop()
-    xuoi = -90 if truoc else 90  # hướng đuôi trên tranh
-
-    def hai_vay(L):
-        gy = cao(0.36)
-        for b in (1, -1):
-            # quạt lên thì chót vây nhấc cao trên tranh, quạt xuống thì cụp về phía dưới
-            nga = -26 * vay + (4 if truoc else 10)
-            g = do(nga) if b > 0 else math.pi - do(nga)
-            d = 84 * (0.86 + 0.14 * abs(vay))
-            for so, dd, rr, mm, tt in ((9, d, 10.6, LONG, 0), (6, d * 0.56, 8.8, LONG_TIM, -0.04), (4, d * 0.32, 7.6, LUNG, -0.12)):
-                quat(L, cx + b * 29, gy, g + b * do(xuoi / 90 * 14), b * do(xuoi / 90 * 56), so, dd, rr, mm, b * (0.06 + 0.12 * tre) * (xuoi / 90), tt)
-
-    def duoi_quat(L):
-        ty = cao(0.985)
-        for b, mm in ((1, LONG_TIM), (-1, LONG_TIM)):
-            g = do(xuoi) + b * do((48 + 7 * duoi) * (-1 if truoc else -1) * (1 if truoc else -1) * -1)
-            quat(L, cx, ty, g, b * do(-40 if truoc else 40), 6, 47 * (0.85 + 0.15 * duoi), 8, mm, 0, 0.03, 0.5)
-
-    if truoc:
-        duoi_quat(L)
-    for b in (1, -1):
-        g = do(xuoi) - b * do(60 if truoc else -60)
-        quat(L, cx + b * 15, cao(0.68), g, b * do(-34 if truoc else 34), 4, 26, 6, LONG_XA, 0)
-    o, trong, s = than_doc(L, ph, truoc)
-    if not truoc:
-        duoi_quat(L)
-    gai = [(0.9, 7), (0.82, 10), (0.74, 13), (0.655, 16), (0.57, 17), (0.285, 15), (0.22, 16), (0.165, 12)]
-    for q, (ss, c) in enumerate(gai if truoc else gai[::-1]):
-        tinh_the(L, cx, cao(ss) + 2, do(-90), c * (0.95 if truoc else 1.05), 7.4 if c > 11 else 5.4, LUNG, 0.05 * (q % 3))
-    if truoc:
-        ny = cao(0.135) + 1
-        for r, h in ((4.4, "#0a1236"), (3.5, "#f0c45a"), (2.4, "#22c8f0")):
-            oo = L.hop(cx - 6, ny - 6, cx + 6, ny + 6)
-            L.phu(oo, np.broadcast_to(mau(h), L.x[oo].shape + (3,)), mem(r - np.hypot(L.x[oo] - cx, L.y[oo] - ny)))
-        for b in (1, -1):
-            for i in range(80):
-                u = i / 79
-                px = cx + b * (14 + 34 * u + 9 * math.sin(2.6 * u))
-                py = cao(0.045) - 6 * math.sin(math.pi * u) + 14 * u + 4 * u * math.sin(2 * math.pi * (ph - u))
-                r = 1.7 * (1 - u) ** 0.7 + 0.35
-                oo = L.hop(px - 3, py - 3, px + 3, py + 3)
-                L.phu(oo, thang("#2b6fd0", "#5fe0f0", "#ffffff")(np.clip(0.4 + 0.5 * u + 0.25 * (py - L.y[oo]), 0, 1)), mem(r - np.hypot(L.x[oo] - px, L.y[oo] - py)))
-    hai_vay(L)
-    # phần đè lên người ngồi: thân phía trước yên khi nhìn từ trước, sau yên khi nhìn từ sau
-    che = np.zeros((H * K, W * K))
-    che[o] = trong * mem(((0.385 - s) if truoc else (s - 0.455)) * 200, 2)
-    return xong(L, che)
-
-
 def thu(im):
     """Thu nhỏ đúng cách: nhân sẵn độ đặc, LANCZOS, rồi làm nét nhẹ"""
     a = np.asarray(im).astype(float) / 255
@@ -550,23 +405,16 @@ def thu(im):
     return Image.fromarray((np.dstack([c, al]) * 255 + 0.5).astype("uint8"), "RGBA")
 
 
-def ghe(ph, r):
+def ghe(ph):
     """Chỗ ngồi: lệch ngang và độ cao so với chân, điểm của cảnh"""
-    x, y = diem(0.415, -0.94, ph) if r == 1 else (CHAN[0], float(doc_y(np.array(0.42), ph, r == 0)))
+    x, y = diem(0.415, -0.94, ph)
     return [round((x - CHAN[0]) / 2, 1), round((CHAN[1] - y) / 2, 1)]
 
 
-def chot_duoi(ph, r):
+def chot_duoi(ph):
     """Chót đuôi, nơi dải cực quang mọc ra"""
-    if r == 1:
-        x, y = diem(1, 0, ph)
-        return [round((x - 22 - CHAN[0]) / 2, 1), round((CHAN[1] - y) / 2, 1)]
-    return [0, round((CHAN[1] - float(doc_y(np.array(1.0), ph, r == 0)) + (14 if r == 0 else -14)) / 2, 1)]
-
-
-def mot_nhip(a):
-    ph, r = a
-    return khung(ph) if r == 1 else khung_doc(ph, r == 0)
+    x, y = diem(1, 0, ph)
+    return [round((x - 22 - CHAN[0]) / 2, 1), round((CHAN[1] - y) / 2, 1)]
 
 
 def main():
@@ -576,26 +424,25 @@ def main():
         to = Image.new("RGBA", (W * 2 * 2, H * 2 * 2), (20, 18, 28, 255))
         to.paste((86, 110, 78, 255), (0, H * 2, W * 4, H * 4))
         with Pool(4) as p:
-            ds = p.starmap(khung_doc, [(0.25, True), (0.75, True), (0.25, False), (0.6, False)]) if len(sys.argv) > 3 else p.map(khung, [i / n for i in chon])
+            ds = p.map(khung, [i / n for i in chon])
         for j, (im, _) in enumerate(ds):
             im = im.resize((W * 2, H * 2), Image.LANCZOS)
             to.alpha_composite(im, ((j % 2) * W * 2, j // 2 * H * 2))
         to.convert("RGB").save(sys.argv[2])
         return
-    # ba hàng hướng (trước, ngang, sau), dưới là mặt nạ nửa cỡ của phần đè lên người cưỡi, như các tọa kỵ khác
-    tam = Image.new("RGBA", (W * n, H * 3 + H * 3 // 2))
+    # một hàng nhìn ngang, dưới là mặt nạ nửa cỡ của phần đè lên người cưỡi, như các tọa kỵ khác
+    tam = Image.new("RGBA", (W * n, H + H // 2))
     with Pool(6) as p:
-        ds = p.map(mot_nhip, [(i / n, r) for r in range(3) for i in range(n)])
-    for j, (im, tr) in enumerate(ds):
-        i, r = j % n, j // n
-        tam.paste(im, (i * W, r * H))
+        ds = p.map(khung, [i / n for i in range(n)])
+    for i, (im, tr) in enumerate(ds):
+        tam.paste(im, (i * W, 0))
         m = tr.resize((W // 2, H // 2), Image.LANCZOS)
         nho = Image.new("RGBA", m.size, (0, 0, 0, 255))
         nho.putalpha(m)
-        tam.paste(nho, (i * W // 2, H * 3 + r * H // 2))
+        tam.paste(nho, (i * W // 2, H))
     ra = os.path.join(GOC, "public", "assets", "hinh", "ky", "bang_con.webp")
-    tam.save(ra, quality=82, alpha_quality=80, method=6)
-    dong = lambda f: "".join("    [\n" + "".join(f"      [{a:g}, {b:g}],\n" for a, b in (f(i / n, r) for i in range(n))) + "    ],\n" for r in range(3))
+    tam.save(ra, quality=88, alpha_quality=88, method=6)
+    dong = lambda f: "".join("    [\n" + "".join(f"      [{a:g}, {b:g}],\n" for a, b in (f(i / n) for i in range(n))) + "    ],\n" for _ in range(1))
     with open(os.path.join(GOC, "src", "data", "thu-bay.ts"), "w", encoding="utf-8", newline="\n") as f:
         f.write(f"""// Sinh ra bởi cong-cu/hinh/ve_con.py (T88), không sửa tay. Tọa kỵ bay: tấm có {n} cột nhịp nối vòng, đứng yên cũng vỗ vây.
 import type {{ ThuId }} from './thu-cuoi';
