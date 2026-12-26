@@ -11,7 +11,9 @@ import { resize, stepZoomLevel, toWorld } from '../render/view';
 import { closeBigMap, isBigMapOpen, toggleBigMap } from './ban-do';
 import { placePads } from './hud';
 import { toggleThien } from '../core/thien';
+import { batCuoi } from '../core/thu-cuoi';
 import { initThienButton } from './thien-nut';
+import { initThuButton } from './thu-nut';
 import { initGuide } from './chi-dan-hud';
 import { initTalk, isTalkOpen, talkKey } from './hop-thoai';
 import { initNhan } from './nhan-nut';
@@ -36,6 +38,7 @@ const BOOK_KEYS: Record<string, PageId> = {
   KeyO: 'gh',
   KeyN: 'pl',
   KeyY: 'nt',
+  KeyI: 'thu',
 };
 
 const TAP_MS = 250;
@@ -214,6 +217,13 @@ export function initInput() {
         if (!e.repeat && game.mode === 'world') {
           e.preventDefault();
           toggleThien();
+        }
+        return;
+      }
+      if (code == 'KeyX') {
+        if (!e.repeat && game.mode === 'world') {
+          e.preventDefault();
+          batCuoi();
         }
         return;
       }
@@ -424,6 +434,7 @@ export function initInput() {
     who.blur();
   };
   initThienButton();
+  initThuButton();
   initWalkButton();
   initTrack();
   initGuide();

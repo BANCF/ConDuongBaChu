@@ -235,4 +235,5 @@ def ghi(to, dong):
     print(len(to), 'tờ', len(dong), 'khung')
 
 
-main(sys.argv[1], sys.argv[2])
+if __name__ == '__main__':
+    main(sys.argv[1], sys.argv[2])

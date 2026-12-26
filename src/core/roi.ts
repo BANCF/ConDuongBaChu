@@ -23,6 +23,7 @@ import { chuLinhThach, tachLinhThach } from './gia';
 import { TAU, dist, rand } from './math';
 import { capOf, gradeColor, phamOf } from './pham-cap';
 import { prog, type FoeClass, type GearItem } from './progress';
+import { phucThu } from './phuc-thu';
 import { build, game } from './state';
 import { pushNews } from './tin';
 import { addGear, gearDef, gearNews, rollGear } from './trang-bi';
@@ -54,7 +55,7 @@ export function dropThing(o: DropLook) {
   let ox = o.x;
   let oy = o.y;
   let pulled = false;
-  const R = o.r ?? DROP_MAGNET_R;
+  const R = (o.r ?? DROP_MAGNET_R) * phucThu('nhat');
   const pham = o.pham ?? (o.beam ? 3 : 1);
   addFx({
     l: o.l ?? 120,
@@ -242,7 +243,7 @@ export function dropLoot(x: number, y: number, cls: FoeClass, realm: number, mul
     return;
   }
   const at = () => [x + rand(-14, 14), y + rand(-8, 8)] as const;
-  const coin = Math.max(1, Math.round(between(COIN_DROP[cls]) * 2 ** (realm - 1) * Math.min(1, mul)));
+  const coin = Math.max(1, Math.round(between(COIN_DROP[cls]) * 2 ** (realm - 1) * Math.min(1, mul) * phucThu('thach')));
   dropCoin(...at(), coin);
   const boss = cls == 'trum';
   const n = cls == 'trum' ? between(GEAR_DROP.trum) : rand() < GEAR_DROP[cls] * mul ? 1 : 0;

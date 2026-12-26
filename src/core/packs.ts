@@ -14,6 +14,7 @@ import { WILD_CLOSED, wildClosed } from './giang-ho';
 import { spawnFoe } from './foes';
 import { TAU, clamp, dist, rand } from './math';
 import { inSpan, initPickups, isActive, isDone, potionCap, questOf } from './nhiem-vu';
+import { phucThu } from './phuc-thu';
 import { build, game } from './state';
 import { khiBaoKhu } from './linh-khi';
 import { kiepDeny, kiepRunning } from './thien-kiep';
@@ -703,7 +704,7 @@ export function stepPacks(dt: number): void {
   } else {
     const anyAggro = game.foes.some((e) => !e.dead && e.aggro);
     if (!anyAggro && game.t - (game.lastCombatT ?? -99) >= 5) {
-      p.hp = Math.min(p.max, p.hp + p.max * HOI_MAU.yen * dt);
+      p.hp = Math.min(p.max, p.hp + p.max * HOI_MAU.yen * phucThu('hoi') * dt);
     }
   }
 }

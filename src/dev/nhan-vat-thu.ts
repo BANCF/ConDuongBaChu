@@ -5,6 +5,7 @@ import { ARTS, ART_GRADES, MASTERY_TIERS, SKILL_RANKS } from '../data/cong-phap'
 import { BM } from '../data/ban-menh';
 import { SECRETS } from '../data/bi-canh';
 import { DAN } from '../data/dan-duoc';
+import { THU, THU_IDS, THU_KY_IDS } from '../data/thu-cuoi';
 import { DI_IDS, DI_SAN, DI_VAT } from '../data/di-vat';
 import { ELEMENTS } from '../data/elements';
 import { NGOAI_TRANG } from '../data/ngoai-trang';
@@ -177,6 +178,14 @@ export function nhanVatThu(c: ChonThu = CHON_DAU, now = Date.now(), cho?: SaveWo
       dung: DI_IDS.find((d) => DI_VAT[d].el == c.root[0]) ?? null,
     };
   }
+  // thú: mức đủ thì có hết trừ một con, để thử cả hai đường ký khế ước và đổi ngọc
+  p.thu = {
+    co: THU_IDS.filter((t) => (c.muc != 'full' ? t == 'o_van' : t != 'viem_lan')),
+    duyen: { viem_lan: THU.viem_lan.can - 1 },
+    ky: c.muc == 'full' ? THU_KY_IDS[THU_KY_IDS.length - 1] : 'o_van',
+    linh: c.muc == 'full' ? 'lam_ho' : null,
+    cuoi: true,
+  };
   p.nv.done = QUEST_LIST.map((q) => q.id);
   p.nv.diem = 999;
   p.pl.ngoc = 99_999;

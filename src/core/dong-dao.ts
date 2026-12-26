@@ -6,6 +6,7 @@ import { ringFx } from '../combat/fx';
 import { releaseHeavy } from '../combat/heavy-attacks';
 import { NGOAI_TRANG } from '../data/ngoai-trang';
 import type { NtSlot } from '../data/ngoai-trang';
+import type { ThuId } from '../data/thu-cuoi';
 import type { GearSlot } from '../data/trang-bi';
 import { castNow } from '../skills/index';
 import type { Build } from '../types';
@@ -29,10 +30,12 @@ export interface GioiThieu {
   /** ngoại trang đang hiện */
   nt: Partial<Record<NtSlot, string>>;
   mon: string | null;
+  /** tọa kỵ và linh thú đang chọn (T59) */
+  thu: { ky: ThuId | null; linh: ThuId | null };
 }
 
 /** Cờ kèm theo mỗi mốc */
-export const CO = { yeu: 1, thien: 2, phu: 4 } as const;
+export const CO = { yeu: 1, thien: 2, phu: 4, cuoi: 8 } as const;
 
 /** Một mốc trên đường đi */
 export interface Moc {
@@ -113,6 +116,8 @@ function tienTrinh(gt: GioiThieu) {
   p.nt.co = Object.values(gt.nt) as string[];
   p.nt.mac = { ...gt.nt } as Record<string, string>;
   p.mon.id = gt.mon;
+  p.thu.ky = gt.thu.ky;
+  p.thu.linh = gt.thu.linh;
   return p;
 }
 
@@ -305,6 +310,7 @@ function choDung(o: DongDao, dt: number): void {
     p.y = y;
   }
   p.weaponIdx = m.co & CO.phu && game.khung ? 1 : 0;
+  game.cuoi = !!(m.co & CO.cuoi) && !!o.gt.thu.ky;
   if (!p.moving && !p.swing && !(p.castT > 0)) {
     p.aim = m.a;
   }

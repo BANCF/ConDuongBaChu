@@ -113,6 +113,7 @@ export const ACTIONS: [string, string][] = [
   ['KeyR', 'Nói câu có sẵn với người trong khu'],
   ['KeyG', 'Tự đi tới nhiệm vụ đang theo dõi'],
   ['KeyV', 'Ngồi thiền hoặc đứng dậy'],
+  ['KeyX', 'Lên hoặc xuống lưng tọa kỵ'],
   ['KeyM', 'Bản đồ lớn'],
   ['KeyC', 'Trang nhân vật'],
   ['KeyB', 'Trang túi đồ'],
@@ -123,6 +124,7 @@ export const ACTIONS: [string, string][] = [
   ['KeyO', 'Chuyện giang hồ'],
   ['KeyN', 'Trang phúc lợi'],
   ['KeyY', 'Tủ ngoại trang'],
+  ['KeyI', 'Trang thú: tọa kỵ, linh thú'],
 ];
 
 const IDS = new Set(ACTIONS.map(([id]) => id));

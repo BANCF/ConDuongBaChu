@@ -7,6 +7,7 @@ import { createQuests } from './nhiem-vu';
 import { createMon } from './tong-mon';
 import { gieoHatVq, phucLoiMoi, tuMoi, vqMoi } from '../core/so-phuc-loi';
 import { diMoi } from '../core/so-di-vat';
+import { thuMoi } from '../core/so-thu';
 import { thapMoi } from '../core/so-thap';
 import { SAVE_VERSION, createDefaultProgress, createDefaultWorld, isRecord, validateSave, type SaveFile } from './schema';
 
@@ -143,6 +144,12 @@ export const MIGRATORS: Record<number, Migrator> = {
     ...data,
     version: 18,
     progress: isRecord(data.progress) ? { ...data.progress, di: diMoi() } : data.progress,
+  }),
+  // Tọa kỵ và linh thú từ bản 19 (T59). Nhân vật cũ chưa có con nào.
+  18: (data) => ({
+    ...data,
+    version: 19,
+    progress: isRecord(data.progress) ? { ...data.progress, thu: thuMoi() } : data.progress,
   }),
 };
 

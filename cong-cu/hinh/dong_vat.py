@@ -1,5 +1,5 @@
 # Đóng các tờ biểu tượng vẽ bằng bộ tạo ảnh (T65, docs/71) thành hinh/vat.webp, mỗi biểu tượng một ô 96 điểm.
-# python cong-cu/hinh/dong_vat.py <thư mục tờ gốc>. Tờ nền hồng: món đồ; tờ nền đen: hình chiêu vuông. Tờ nào chưa có thì bỏ qua.
+# python cong-cu/hinh/dong_vat.py <thư mục tờ gốc>. Tờ nền hồng: món đồ; tờ nền đen: hình chiêu vuông; tờ nền trong: đã tách sẵn. Tờ nào chưa có thì bỏ qua.
 # Thêm --noi: giữ nguyên mọi ô đang có trong vat.webp, chỉ cắt thêm những mã mới (dùng khi máy này không đủ tờ gốc cũ).
 import json
 import re
@@ -17,10 +17,10 @@ O, COT = 96, 16
 TO = json.loads((Path(__file__).parent / 'to_vat.json').read_text(encoding='utf-8'))
 
 
-def mo(t):
+def mo(t, kieu='RGB'):
     for d in ('.webp', '.png'):
         if (NGUON / (t + d)).exists():
-            return Image.open(NGUON / (t + d)).convert('RGB')
+            return Image.open(NGUON / (t + d)).convert(kieu)
 
 
 def vua(t, le=2):
@@ -68,13 +68,17 @@ if '--noi' in sys.argv:
 for t in TO:
     if all(not m or m in ten for m in t['ma']):
         continue
-    im = mo(t['to'])
+    im = mo(t['to'], 'RGBA' if t['nen'] == 'trong' else 'RGB')
     if im is None:
         print('chưa có', t['to'])
         continue
     c, h = t.get('luoi', [4, 4])
     if t['nen'] == 'den':
         o = vuong(im, c, h)
+    elif t['nen'] == 'trong':
+        # tờ đã tách nền sẵn (tọa kỵ, linh thú dựng khối: yeu3d/dong_ky.py)
+        a, w = np.asarray(im).astype(np.float32) / 255, im.width // c
+        o = [vua(a[j * w : (j + 1) * w, i * w : (i + 1) * w]) for j in range(h) for i in range(c)]
     elif t['nen'] == 'sang':
         o = [vua(q) for q in cat_o(nen_den(im), c, h)]
     elif 'hop' in t:

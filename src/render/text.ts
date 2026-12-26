@@ -12,6 +12,7 @@ import { getZone, world } from '../core/world';
 import { NPCS } from '../data/the-gioi/nguoi';
 import { getNpcLivePosition } from './dan-lang';
 import { beastTall } from './hero-pose';
+import { cuoiCao } from './thu-cuoi';
 import { drawFoeBarsAndMarks, drawQuestMarkerHiRes } from './quai-thanh';
 import { biaNames } from './thap';
 import { UNIT, cam, dpr, toPxX, toPxY, zoom } from './view';
@@ -109,7 +110,7 @@ function drawLoi(chu: string, wx: number, wy: number, a: number) {
 const nhac = () => {
   const hao = shownNt('hao');
   const nt = game.p.form > 0 ? 0 : hao === 'hao_trang_long' || hao === 'hao_huyet_nguyet' ? 12 : shownNt('dau') ? 9 : 0;
-  return (gioCao() * GIO_CAO) / UNIT + beastTall() + nt;
+  return (gioCao() * GIO_CAO + cuoiCao()) / UNIT + beastTall() + nt;
 };
 
 /** Tên người chơi khác: xanh nhạt cho khác tên nhân vật phụ; đứng gần thì thêm danh hiệu */

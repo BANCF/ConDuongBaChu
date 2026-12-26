@@ -14,6 +14,7 @@ import { TAU, dist, rand } from './math';
 import { secretBusy } from './bi-canh';
 import { absorbLinhKhi, canRefine, danDienCap, prog, refineOnce, waitingBreakthrough } from './progress';
 import { refreshHeroStats } from './rules';
+import { phucThu } from './phuc-thu';
 import { build, game, napLinh } from './state';
 import { kiepRunning } from './thien-kiep';
 import { pushNews } from './tin';
@@ -130,6 +131,7 @@ export function absorbRate(): number {
     (atLinhTuyen() ? LINH_TUYEN_MUL : 1) *
     (game.p.thienMul ?? 1) *
     knThienMul() *
+    phucThu('thien') *
     khiMul()
   );
 }

@@ -77,7 +77,8 @@ function gioiThieu(): GioiThieu {
       nt[o] = id;
     }
   }
-  return { ten: heroName, build: cloneBuild(build), realm: prog.realm, stage: prog.stage, eq, nt, mon: prog.mon.id };
+  const thu = { ky: prog.thu.ky, linh: prog.thu.linh };
+  return { ten: heroName, build: cloneBuild(build), realm: prog.realm, stage: prog.stage, eq, nt, mon: prog.mon.id, thu };
 }
 
 function dongKenh(): void {
@@ -151,7 +152,7 @@ const moc = (): Moc => {
     x: p.x,
     y: p.y,
     a: p.moving ? p.ma : p.aim,
-    co: (p.form > 0 ? CO.yeu : 0) | (isMeditating() ? CO.thien : 0) | (p.weaponIdx ? CO.phu : 0),
+    co: (p.form > 0 ? CO.yeu : 0) | (isMeditating() ? CO.thien : 0) | (p.weaponIdx ? CO.phu : 0) | (game.cuoi ? CO.cuoi : 0),
   };
 };
 

@@ -102,7 +102,7 @@ export function heroPose(p: Hero) {
     i = heldWeapon() == 'kiem' || heldWeapon() == 'dao' ? 6 : 5;
   } else if (p.dash || game.gio) {
     i = 2;
-  } else if (p.moving) {
+  } else if (p.moving && !game.cuoi) {
     i = 1 + (Math.floor(T * 11) % 4);
   }
   return {

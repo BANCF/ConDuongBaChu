@@ -58,7 +58,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T56 | Trang bị, vũ khí, vũ kỹ, công pháp đủ các cấp, càng nhiều càng riêng; sức mạnh và linh lực tiêu hao hợp với cấp (thầy giao 25/12/2026). Đợt 1 trang bị: chờ duyệt; đợt 2 vũ kỹ, công pháp: chờ duyệt ([77](77-viec-T56-dot-2-vu-ky.md), [78](78-viec-T56-cong-phap-cao.md)); đợt 3 kỳ trân: chờ duyệt ([85](85-viec-T56-ky-tran.md)) | T55 | [63](63-viec-T56-cap-do.md) | Chờ duyệt |
 | T57 | Vòng quay may mắn: khoảng hai tuần một kỳ, mỗi kỳ một tới hai món hiếm và mạnh (thầy giao 25/12/2026) | T55 | [64](64-viec-T57-vong-quay.md) | Chờ duyệt |
 | T58 | Săn dị thuộc tính theo truyện: chỗ săn, sự kiện, luyện hóa để bổ trợ và nâng chiêu, bán được (thầy giao 25/12/2026) | T55 | [86](86-viec-T58-di-vat.md) | Chờ duyệt |
-| T59 | Thú cưỡi, linh thú hiếm bán giá cao, tiền quý: món nào cũng có hai đường, nạp hoặc cày lâu (thầy giao 25/12/2026) | T57 | chưa viết gói | Chưa làm |
+| T59 | Thú cưỡi, linh thú hiếm bán giá cao, tiền quý: món nào cũng có hai đường, nạp hoặc cày lâu (thầy giao 25/12/2026) | T57 | [87](87-viec-T59-thu-cuoi.md) | Đang làm (mã xong, chờ tranh vẽ thay hình tạm) |
 | T60 | Chữ và ô không đè nhau trên điện thoại: tên khu, bản đồ Thế giới, bảng tin che ô lướt né (Claude thấy khi kiểm 25/12/2026, Anti làm) | T53 | [67](67-viec-T60-dien-thoai.md) | Chờ duyệt |
 | T61 | Nhân vật thử mở sẵn mọi thứ, chỉ có trên máy thầy (thầy giao 25/12/2026) | T53 | [68](68-viec-T61-nhan-vat-thu.md) | Chờ duyệt |
 | T63 | Ngoại trang làm lại cho rực rỡ: cánh, vầng hào quang, dấu chân, trang phục có ánh sáng, thêm nhiều bộ (thầy giao 26/12/2026: đồ cũ quá xấu; Anti làm, Claude kiểm) | T48 | [69](69-viec-T63-ngoai-trang-ruc-ro.md) | Chờ duyệt |

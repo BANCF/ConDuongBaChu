@@ -1,7 +1,9 @@
 // Kim Sí Đại Bằng: đại bàng lông nâu sẫm, đầu trắng, cánh vàng xếp ba lớp lông vũ, bay lơ lửng vỗ cánh.
 import { Than, V, khungRieng } from './dung.mjs';
-const NAU = '#7a4524', SAM = '#3a2030', VANG = '#e9a83c', KEM = '#fbe6b0', TR = '#fbf4ea', MO = '#f2a62a';
-export function ung({ huong = 1, b = {} } = {}) {
+const MAU = { NAU: '#7a4524', SAM: '#3a2030', VANG: '#e9a83c', KEM: '#fbe6b0', TR: '#fbf4ea', MO: '#f2a62a' };
+/** them(T, moc): vẽ thêm yên cho tọa kỵ (T59) */
+export function ung({ huong = 1, b = {}, mau = {}, them = null } = {}) {
+  const { NAU, SAM, VANG, KEM, TR, MO } = { ...MAU, ...mau };
   const T = new Than();
   // vai: góc nâng cánh (độ), co: gập cổ tay, cao: độ cao thân, ngua: thân ngửa ra sau
   // dung: dựng cả thân lẫn cánh lên, phô trọn mặt cánh về phía trước (hư ảnh đại bằng)
@@ -78,6 +80,7 @@ export function ung({ huong = 1, b = {} } = {}) {
     const h = V.nor(V.add(K.h(-1, -0.12, 0), [0, 0.02, 1], g * 0.5));
     T.non(K(-11, 0.4 - Math.abs(g) * 0.4, g * 2.4), V.add(K(-11, 0.4, g * 2.4), h, 21 - Math.abs(g) * 3), 2.7, 1.9, { c: NAU, c2: TR, kieu: 6, moc: 0.6, det: 4, n, tron: 0.3, nhom: 400 + i, u: [0, 1] });
   }
+  them?.(T, { K, dau, D, p });
   return T.k;
 }
 export function nhip(k) {

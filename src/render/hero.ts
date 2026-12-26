@@ -15,6 +15,7 @@ import { drawNt } from './ngoai-trang';
 import { nguoiNet } from './nguoi-net';
 import { veNguoi } from './ve-nguoi';
 import { syncHero } from './than-nhan-vat';
+import { dangCuoi, veLinhThu, veToaKy } from './thu-cuoi';
 import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from './view';
 
 export function drawHero(p: Hero, thien = false) {
@@ -23,6 +24,7 @@ export function drawHero(p: Hero, thien = false) {
   if (!game.khung) {
     syncHero();
   }
+  veLinhThu(p);
   const bong = p.form > 0 ? BEASTS[heroBeast()].bong : [0.62, 0.62];
   drawSprite('sh', p.x, p.y, {
     d: 21,
@@ -52,13 +54,17 @@ export function drawHero(p: Hero, thien = false) {
     p.invulnT > 0 && !p.dash && !game.gio && p.flash <= 0 && !game.over && game.mode != 'menu' && Math.floor(T * 20) % 2
       ? 0.5
       : 1;
-  const z = game.gio
-    ? gioCao() * GIO_CAO
-    : p.dash
-      ? 3
-      : p.swing && p.swing.jump
-        ? Math.sin(Math.min(1, (p.swing.t / p.swing.d) * 1.15) * Math.PI) * 20 * p.swing.jump
-        : 0;
+  const thu = dangCuoi(p);
+  const ngoi = thu ? veToaKy(p, thu, heroPose(p).r, blink) : null;
+  const z = ngoi
+    ? ngoi.z
+    : game.gio
+      ? gioCao() * GIO_CAO
+      : p.dash
+        ? 3
+        : p.swing && p.swing.jump
+          ? Math.sin(Math.min(1, (p.swing.t / p.swing.d) * 1.15) * Math.PI) * 20 * p.swing.jump
+          : 0;
   if (p.form > 0) {
     const h = beastFrame(p);
     const c = ELEMENTS[rootAt(0)].c;
@@ -97,6 +103,7 @@ export function drawHero(p: Hero, thien = false) {
     drawWeaponAura(p, h, z);
     drawNt(p, z - bob, h, thien);
   }
+  ngoi?.truoc();
   if (p.charging) {
     const k = Math.min(1, p.charging.t / 0.8);
     const c = ELEMENTS[rootAt(1)].c;

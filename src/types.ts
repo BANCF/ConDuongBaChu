@@ -561,6 +561,8 @@ export interface GameState {
   gio?: { x0: number; y0: number; x1: number; y1: number; t: number; d: number } | null;
   gioKhoa?: boolean;
   gioTold?: boolean;
+  /** đang ngồi trên lưng tọa kỵ (T59) */
+  cuoi?: boolean;
   /** ải của Vấn Tâm Tháp đang bày: tầm nhìn trong sương, sàn băng (T43) */
   suong?: number;
   truot?: boolean;

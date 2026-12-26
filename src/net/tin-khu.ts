@@ -5,6 +5,7 @@ import { DONG, type Dong } from '../core/ghi-dong';
 import { LOI_NOI } from '../data/loi-noi';
 import { NGOAI_TRANG, NT_SLOTS, type NtSlot } from '../data/ngoai-trang';
 import { SKILLS } from '../data/skills';
+import { THU, type ThuId } from '../data/thu-cuoi';
 import { MON_PHAI } from '../data/tong-mon';
 import { GEAR, GEAR_SLOTS, type GearSlot } from '../data/trang-bi';
 import { checkNameForm } from '../save/name';
@@ -12,7 +13,7 @@ import { validateBuild } from '../save/schema';
 import { SKILL_CAST } from '../skills/index';
 
 /** Đổi khuôn thì tăng số này: hai bản khác nhau không hiểu tin của nhau, coi như không thấy nhau */
-export const BAN_TIN = 1;
+export const BAN_TIN = 2;
 
 export type Tin =
   /** giới thiệu; hoi: hỏi lại xem ai đang ở đây */
@@ -90,6 +91,11 @@ function docGioiThieu(raw: unknown): GioiThieu | null {
       nt[o as NtSlot] = id;
     }
   }
+  const w = laRec(raw.thu) ? raw.thu : {};
+  const thu = (k: 'ky' | 'linh'): ThuId | null => {
+    const id = w[k];
+    return co(THU, id) && THU[id as ThuId].loai == k ? (id as ThuId) : null;
+  };
   return {
     ten: ten?.ok ? ten.name : 'Đạo hữu',
     build: b.value,
@@ -98,10 +104,11 @@ function docGioiThieu(raw: unknown): GioiThieu | null {
     eq,
     nt,
     mon: MON_PHAI.some((m) => m.id === raw.mon) ? (raw.mon as string) : null,
+    thu: { ky: thu('ky'), linh: thu('linh') },
   };
 }
 
-const CO_MAX = CO.yeu | CO.thien | CO.phu;
+const CO_MAX = CO.yeu | CO.thien | CO.phu | CO.cuoi;
 
 function docMoc(raw: unknown, t: number): Moc | null {
   if (!Array.isArray(raw) || raw.length < 5) {

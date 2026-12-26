@@ -46,8 +46,8 @@ let veNhe = typeof location !== 'undefined' && location.search.includes('venhe')
 let lamNet = false;
 export const dangNet = (): boolean => lamNet;
 
-/** Tấm vẽ tay cỡ lớn (render/nguoi-net.ts): thân N, cánh C, binh khí V, hư ảnh U (render/hu-anh-nhe.ts); mỗi điểm ảnh của cảnh ứng với mấy điểm trong tranh */
-const VE_SAN: Record<string, number> = { N: NGUOI.cao / NGUOI_CAO, C: CANH_O / CANH_CAO, V: 3, U: 1 };
+/** Tấm vẽ tay cỡ lớn (render/nguoi-net.ts): thân N, cánh C, binh khí V, hư ảnh U (render/hu-anh-nhe.ts), thú K (render/thu-cuoi.ts); mỗi điểm ảnh của cảnh ứng với mấy điểm trong tranh */
+const VE_SAN: Record<string, number> = { N: NGUOI.cao / NGUOI_CAO, C: CANH_O / CANH_CAO, V: 3, U: 1, K: 2 };
 
 export let hasWebGL = false;
 
@@ -243,9 +243,11 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
             ? 'n'
             : c0 === 89
               ? 'Y' + f.slice(2, f.indexOf('/', 2))
-              : VE_SAN[f[0]]
-                ? f[0]
-                : 'a'
+              : c0 === 75
+                ? 'K' + f.slice(2, f.indexOf('/', 2))
+                : VE_SAN[f[0]]
+                  ? f[0]
+                  : 'a'
         : f.charCodeAt(2) === 47 && (c0 === 104 || c0 === 78)
           ? (c0 === 78 ? 'N' : 'n') + f[1]
           : f === 'sh'

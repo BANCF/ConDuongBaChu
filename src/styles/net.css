@@ -2,6 +2,7 @@
    Khung là tranh trong public/assets/hinh/khung/, src/ui/hinh-net.ts đặt vào biến --k-<tên>. File này nạp sau cùng. */
 @import './sach-net.css';
 @import './di-vat.css';
+@import './trang-thu.css';
 @import './man-net.css';
 @import './goc-trai.css';
 

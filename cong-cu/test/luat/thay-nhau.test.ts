@@ -48,6 +48,7 @@ const gt = (over: Partial<GioiThieu> = {}, b: Partial<Build> = {}): GioiThieu =>
   eq: { wp: 'tinh_lac_kiem' },
   nt: {},
   mon: null,
+  thu: { ky: null, linh: null },
   ...over,
 });
 const moc = (t: number, x: number, y: number, co = 0, a = 0) => ({ t, x, y, a, co });
@@ -295,9 +296,14 @@ describe('khuôn tin', () => {
         eq: { wp: 'khong_co', mu: 'tinh_lac_kiem', ao: '__proto__' },
         nt: { ao: 'constructor' },
         mon: 'zz',
+        thu: { ky: 'lam_ho', linh: 'constructor' },
       },
     }) as any;
     expect([ban.gt.ten, ban.gt.eq, ban.gt.nt, ban.gt.mon]).toEqual(['Đạo hữu', {}, {}, null]);
+    // linh thú không cưỡi được, mã lạ thì bỏ (T59)
+    expect(ban.gt.thu).toEqual({ ky: null, linh: null });
+    const cuoi = docTin(goiGioiThieu(A, gt({ thu: { ky: 'tu_su', linh: 'lam_ho' } }), false)) as any;
+    expect(cuoi.gt.thu).toEqual({ ky: 'tu_su', linh: 'lam_ho' });
     const lo = docTin({
       v: BAN_TIN,
       k: 'd',
@@ -312,7 +318,7 @@ describe('khuôn tin', () => {
     }) as any;
     expect(lo.lo.moc.map((m: any) => [m.x, m.y, m.co])).toEqual([
       [4000, 5, 0],
-      [5, 5, CO.yeu | CO.thien | CO.phu],
+      [5, 5, CO.yeu | CO.thien | CO.phu | CO.cuoi],
     ]);
     expect(lo.lo.dong.map((d: any) => [d.v, d.x])[0]).toEqual(['kiem_h', 420]);
     expect(docTin({ v: BAN_TIN, k: 'd', i: A, t: 1, m: new Array(500).fill([0, 1, 1, 0, 0]), d: [] })).toBeNull();

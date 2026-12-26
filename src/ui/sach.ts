@@ -19,6 +19,7 @@ import { beastPage } from './trang-do-giam';
 import { talesPage } from './trang-giang-ho';
 import { giftPage } from './trang-phuc-loi';
 import { wardrobePage } from './trang-ngoai-trang';
+import { thuPage } from './trang-thu';
 
 export interface BookPage {
   /** tên trên thẻ và trên biển son */
@@ -39,7 +40,7 @@ export interface BookPage {
   open?(): void;
 }
 
-export type PageId = 'nv' | 'tui' | 'vk' | 'cp' | 'viec' | 'giam' | 'gh' | 'pl' | 'nt' | 'tk' | 'ren' | 'db';
+export type PageId = 'nv' | 'tui' | 'vk' | 'cp' | 'viec' | 'giam' | 'gh' | 'pl' | 'nt' | 'thu' | 'tk' | 'ren' | 'db';
 
 const PAGES: Record<PageId, BookPage> = {
   nv: heroPage,
@@ -51,13 +52,14 @@ const PAGES: Record<PageId, BookPage> = {
   gh: talesPage,
   pl: giftPage,
   nt: wardrobePage,
+  thu: thuPage,
   tk: libraryPage,
   ren: forgePage,
   db: tradePage,
 };
 /** Ba trang này chỉ mở khi nói chuyện với người giữ */
 const SHOPS: PageId[] = ['tk', 'ren', 'db'];
-const OWN: PageId[] = ['nv', 'tui', 'vk', 'cp', 'viec', 'giam', 'gh', 'pl', 'nt'];
+const OWN: PageId[] = ['nv', 'tui', 'vk', 'cp', 'viec', 'giam', 'gh', 'pl', 'nt', 'thu'];
 const BUTTON: Partial<Record<PageId, string>> = {
   nv: 'bChar',
   tui: 'bBag',
@@ -66,6 +68,7 @@ const BUTTON: Partial<Record<PageId, string>> = {
   viec: 'bQuest',
   pl: 'bQua',
   nt: 'bQua',
+  thu: 'bQua',
 };
 
 let open: PageId | null = null;
@@ -89,6 +92,7 @@ const HINH_THE: Record<PageId, [string, string]> = {
   gh: ['m/giang_ho', 'i/compass'],
   pl: ['m/phuc_loi', 'i/qua'],
   nt: ['m/ngoai_trang', 'i/ao_van'],
+  thu: ['i/thu_o_van', 'i/trophies3'],
   tk: ['m/cong_phap', 'i/scroll'],
   ren: ['m/vu_ky', 'i/dao'],
   db: ['m/cua_hang', 'i/pearl'],
@@ -108,7 +112,7 @@ function drawTabs() {
       }><img alt="" src="${iconThe(id)}"><span>${p.tab}</span></button>`;
     })
     .join('');
-  // điện thoại dọc không đủ chỗ cho chín thẻ, hàng thẻ kéo ngang được: đưa thẻ đang mở vào tầm mắt
+  // điện thoại dọc không đủ chỗ cho mười thẻ, hàng thẻ kéo ngang được: đưa thẻ đang mở vào tầm mắt
   $('#sachThe .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 

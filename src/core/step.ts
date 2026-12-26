@@ -16,6 +16,7 @@ import { angleTo, rand } from './math';
 import { passiveSpeed } from './noi-tai';
 import { stepPacks } from './packs';
 import { terrainSpeed } from './bay';
+import { cuoiToc, stepThu } from './thu-cuoi';
 import { stepGio, stepGioNhac } from './cot-gio';
 import { stepSecret } from './bi-canh';
 import { stepThap } from './thap';
@@ -91,11 +92,13 @@ export function stepGame(dt: number) {
   if (p.moving) {
     p.ma = Math.atan2(m.y, m.x);
   }
+  stepThu(dt);
   const sp =
     96 *
     (p.spdMul ?? 1) *
     passiveSpeed() *
     terrainSpeed() *
+    cuoiToc() *
     (p.haste > 0 ? 1.35 : 1) *
     formMul('spd') *
     (p.castT > 0 ? 0.55 : 1) *

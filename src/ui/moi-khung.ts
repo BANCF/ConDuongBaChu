@@ -10,6 +10,7 @@ import { drawBook } from './sach';
 import { drawNhan } from './nhan-nut';
 import { drawTheNhanh } from './the-nhanh';
 import { drawThienButton } from './thien-nut';
+import { drawThuButton } from './thu-nut';
 import { drawKiepPanel } from './thien-kiep';
 import { drawSmith } from './tho-ren';
 import { drawWalkButton } from './tu-di-nut';
@@ -30,5 +31,6 @@ export function drawUi(): void {
   drawTalk();
   drawBook();
   drawThienButton();
+  drawThuButton();
   drawNhan();
 }

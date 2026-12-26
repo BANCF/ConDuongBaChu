@@ -88,15 +88,17 @@
 
 /* thẻ trang: miếng sơn mài treo bên phải */
 #sachThe {
-  right: -106px;
+  /* mười thẻ xếp vừa chiều cao màn: màn thấp thì thẻ thấp lại, hình nhỏ theo */
+  --hang: clamp(54px, calc((100vh - 170px) / 10 - 5px), 80px);
+  right: -110px;
   top: 34px;
-  gap: 6px;
+  gap: 5px;
 }
 #sachThe button,
 #sachThe button.on {
-  width: 76px;
-  min-height: 70px;
-  padding: 5px 4px 6px;
+  width: 80px;
+  min-height: var(--hang);
+  padding: 4px 2px 5px;
   gap: 2px;
   color: #dcc8a2;
   text-shadow: 0 1px 2px #000;
@@ -109,7 +111,7 @@
     0 4px 8px #0008;
 }
 #sachThe button.on {
-  width: 84px;
+  width: 88px;
   color: #fff1c8;
   background: linear-gradient(90deg, #7c1812, #b9301d);
   box-shadow:
@@ -124,7 +126,7 @@
 }
 #sachThe img {
   width: 44px;
-  height: 44px;
+  height: min(44px, calc(var(--hang) - 28px));
   object-fit: contain;
   filter: drop-shadow(0 2px 2px #000a);
 }
@@ -469,10 +471,6 @@
   #sachThe {
     top: 26px;
     gap: 4px;
-  }
-  #sachThe button,
-  #sachThe button.on {
-    min-height: 60px;
   }
 }
 @media (max-height: 560px) and (orientation: landscape), (max-width: 860px) and (orientation: portrait) {

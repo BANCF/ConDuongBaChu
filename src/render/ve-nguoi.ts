@@ -77,7 +77,7 @@ export function tuThe(p: Hero, h: Dang): TuThe {
     o.sy = h.r === 1 ? 0.95 : 1.06;
     return o;
   }
-  if (p.moving) {
+  if (p.moving && !game.cuoi) {
     const k = T * 2.75;
     const n = Math.floor(k * 4) % 4;
     o.i = n === 1 ? DANG.trai : n === 3 ? DANG.phai : DANG.dung;
@@ -217,7 +217,7 @@ function veCam(p: Hero, h: Dang, t: TuThe, z: number, a: number): void {
   } else {
     const kieu = w === 'cung' ? 'cung' : w === 'thuong' || w === 'truong' ? 'can' : 'luoi';
     const [nx, nz, ng, nt] = NGHI[kieu][h.r];
-    const lac = p.moving ? Math.sin(T * 17.3) * 0.07 : Math.sin(T * 2.3) * 0.02;
+    const lac = p.moving && !game.cuoi ? Math.sin(T * 17.3) * 0.07 : Math.sin(T * 2.3) * 0.02;
     x = nx * dir;
     cao = nz + (p.castT > 0 ? 9 : 0);
     goc = ((dir < 0 ? 180 - ng : ng) * Math.PI) / 180 + lac;

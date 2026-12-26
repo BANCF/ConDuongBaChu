@@ -1,0 +1,95 @@
+/* Trang Thú và nút lên xuống tọa kỵ (T59, docs/87). Khung thẻ, sân khấu dùng chung với tủ ngoại trang (phuc-loi.css, ngoai-trang.css). */
+.nt-san-dem .thu-san,
+.thu-the .thu-cv {
+  image-rendering: auto;
+}
+.thu-ke {
+  flex: 0 1 auto;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding-top: 8px;
+}
+.thu-ke p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muc2);
+}
+.thu-ke .thu-nang {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muc);
+}
+.thu-ke > .s-nut,
+.thu-duong > .s-nut {
+  min-height: 44px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.thu-duong {
+  display: grid;
+  gap: 5px;
+}
+.thu-duong small {
+  font-size: 13px;
+  color: var(--muc2);
+}
+#book .thu-luoi {
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+}
+#book .thu-the {
+  padding: 0 6px 6px;
+}
+.thu-the.chuaco .thu-cv {
+  opacity: 0.8;
+}
+.thu-tt {
+  font-size: 13px;
+  color: var(--muc2);
+}
+.thu-the.on .thu-tt {
+  color: var(--c);
+  font-weight: 700;
+}
+#bThu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 1px);
+  width: 46px;
+  height: 46px;
+  padding: 1px;
+  background: none;
+  box-shadow: none;
+  pointer-events: auto;
+}
+#bThu img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  opacity: 0.72;
+  filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 3px #0009);
+  transition: transform 0.14s ease-out;
+}
+#bThu:hover img {
+  transform: scale(1.12);
+}
+#bThu[aria-pressed='true'] img {
+  opacity: 1;
+  filter: drop-shadow(0 0 3px #ffe6a0) drop-shadow(0 0 7px var(--gold));
+}
+#book .thu-the .thu-cv {
+  position: absolute;
+  inset: 0;
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .nt-san-dem:has(.thu-san) {
+    min-height: 150px;
+  }
+  .nt-san-dem:has(.thu-san) .nt-ten {
+    left: 10px;
+    justify-items: start;
+  }
+}

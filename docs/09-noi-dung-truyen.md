@@ -481,6 +481,10 @@ Vạn Cổ Hàn Tủy (Hàn Tủy Ngưng Uyên, Hàn Tủy Hóa Hình), Xích T�
 
 Dị Hỏa Bảng trong thẻ Dị vật **theo truyện**: mười hai tên và hạng, đặc tính viết lại bằng lời của mình.
 
+## Tọa kỵ và linh thú (T59)
+
+Mười con ở `src/data/thu-cuoi.ts`. **Theo truyện** (tên giống loài và nét tả, không phải con riêng của nhân vật nào): Bạch Kiếm Mã, Phong Tuyết Ưng, Đạp Tuyết Thiên Mã, Tử Dực Sư Vương. **Tự đặt**, đã dò không có trong truyện: Ô Vân Mã, Viêm Lân Câu, Bích Giáp Quy, Ngân Vân Hổ, Tiểu Kim Điêu, Lam Vĩ Hồ. "Duyên" với thú và lễ ký khế ước là luật của game; khế ước chủ tớ thì truyện có.
+
 ## Chờ tác giả hoặc thầy
 
 1. Hệ Thống của người chơi có quan hệ gì với Hệ Thống Bá Chủ của Lạc Nam.
