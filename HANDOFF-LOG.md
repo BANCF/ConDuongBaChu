@@ -17,6 +17,11 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T88 (Bắc Minh Băng Côn, tọa kỵ bay), Claude, Chờ duyệt
+- Đã làm: cá côn băng vây lông vũ, ba hướng, 12 nhịp nối vòng, tự vẽ bằng `cong-cu/hinh/ve_con.py`; dải cực quang, bóng mờ vây, sao, cảnh lên xuống lưng; độc quyền nạp (cửa nạp chưa mở), nhân vật thử có sẵn.
+- Kiểm: luật và quy chuẩn xanh, `thu-cuoi.spec.ts` 4 bài xanh, đã xem ảnh ba hướng và trang Thú.
+- Lưu ý: `public/assets` còn chưa tới 200 KB là chạm trần 50 triệu byte.
+
 ## 2026-12-26, T82 (Cường hóa tới +15, vỡ đồ), Anti làm luật, Claude làm cảnh rèn và kiểm, Chờ duyệt
 - Đã làm: +1 tới +5 chắc chắn, +6 và +7 xịt tụt bậc, từ +8 xịt vỡ mất hẳn món; bản mệnh rơi về +7; Hộ Khí Phù giữ đồ; vũ khí tỏa sáng ở +7, +10, +13, +15. Bản lưu lên 22.
 - Claude thêm: cảnh rèn SVG có lò, đe, búa; kết quả chỉ gieo khi nhát búa cuối chạm đe nên túi đồ không lộ trước; trên điện thoại trang tự cuộn về cảnh rèn.

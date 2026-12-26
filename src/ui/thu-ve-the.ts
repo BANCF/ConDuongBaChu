@@ -3,9 +3,11 @@ import { taiHinh } from '../assets';
 import { reducedMotion } from '../core/env';
 import { heroOutfit } from '../core/ngoai-hinh';
 import { THU, type ThuId } from '../data/thu-cuoi';
+import { BAY_DUOI, BAY_NHIP } from '../data/thu-bay';
 import { THU_GHE, THU_TAM } from '../data/thu-tam';
 import { NGUOI, NGUOI_CAO } from '../data/nguoi-net';
 import { thanNet } from '../render/nguoi-net';
+import { DAI_GIAY, laBay, mauCucQuang, uon } from '../render/thu-bay';
 import { moTam, nhipThu, thuHuong } from '../render/tam-thu';
 import { canhDem } from './canh-dem';
 
@@ -26,6 +28,49 @@ let nen: HTMLCanvasElement | null = null;
 const NGUOI_K = (NGUOI_CAO * 2) / NGUOI.cao;
 const LUN = 22;
 
+/** Dải cực quang sau đuôi tọa kỵ bay, vẽ trong khung của trang (gốc tọa độ ở chân con thú, điểm của tranh) */
+function dai(g: CanvasRenderingContext2D, id: ThuId, q: number, i: number, t: number): void {
+  const [dx, dz] = BAY_DUOI[id]![q][i];
+  let px = dx * 2;
+  let py = -dz * 2;
+  g.save();
+  g.lineCap = 'round';
+  for (let j = 1; j <= 24; j++) {
+    const u = j / 24;
+    const a = u * DAI_GIAY;
+    const w = uon(a, t - a) * 2.2;
+    const x = dx * 2 + (q === 1 ? -230 * u : w);
+    const y = -dz * 2 + (q === 1 ? w * 0.8 - 26 * u : (q === 0 ? -1 : 1) * 130 * u);
+    g.strokeStyle = mauCucQuang(u);
+    for (const [r, m] of [
+      [17, 0.2],
+      [8, 0.42],
+    ]) {
+      g.globalAlpha = m * (1 - u);
+      g.lineWidth = r * (1 - 0.4 * u);
+      g.beginPath();
+      g.moveTo(px, py);
+      g.lineTo(x, y);
+      g.stroke();
+    }
+    g.lineWidth = 1.8;
+    g.globalAlpha = 0.5 * (1 - u);
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x, y - 26 * Math.abs(Math.sin(j * 1.9 + t * 5)) * (1 - 0.5 * u));
+    g.stroke();
+    g.strokeStyle = '#f2fffb';
+    g.globalAlpha = 0.8 * (1 - u);
+    g.beginPath();
+    g.moveTo(px, py);
+    g.lineTo(x, y);
+    g.stroke();
+    px = x;
+    py = y;
+  }
+  g.restore();
+}
+
 function veCon(
   g: CanvasRenderingContext2D,
   id: ThuId,
@@ -43,13 +88,20 @@ function veCon(
   }
   const [w, h, ax, ay] = THU_TAM[id];
   const T = reducedMotion ? 0 : t;
-  const [i, tho] = nhipThu(chay, T);
+  const [i, tho] = nhipThu(id, chay, T);
   const n = thuHuong(id);
   const q = n === 1 ? 0 : r;
   g.save();
   g.translate(cx, dat);
   // một hướng thì xoay là lật lại
   g.scale(n === 1 && r === 2 ? -k : k, k * tho);
+  if (nguoi && laBay(id) && q < 2) {
+    dai(g, id, q, i, T);
+    // bóng mờ của nhịp vây trước
+    g.globalAlpha = 0.16;
+    g.drawImage(img, ((i + BAY_NHIP[id]! - 1) % BAY_NHIP[id]!) * w, q * h, w, h, -ax, -ay, w, h);
+    g.globalAlpha = 1;
+  }
   const manh = (hang: number) => g.drawImage(img, i * w, hang * h, w, h, -ax, -ay, w, h);
   manh(q);
   const ghe = THU_GHE[id];
@@ -68,6 +120,9 @@ function veCon(
       NGUOI.h * NGUOI_K,
     );
     manh(q + n);
+    if (laBay(id) && q === 2) {
+      dai(g, id, q, i, T);
+    }
   }
   g.restore();
 }
@@ -108,7 +163,7 @@ function nhip(now: number): void {
     g.clearRect(0, 0, cv.width, cv.height);
     g.drawImage(nen, 0, 0);
     const ky = THU[san.id].loai === 'ky';
-    veCon(g, san.id, san.huong, san.chay, t, cv.width / 2, cv.height * 0.84, ky ? 1.72 : 2.7, ky);
+    veCon(g, san.id, san.huong, san.chay, t, cv.width / 2, cv.height * 0.84, laBay(san.id) ? 1.42 : ky ? 1.72 : 2.7, ky);
   }
   for (const c of the) {
     const id = c.dataset.thu as ThuId;

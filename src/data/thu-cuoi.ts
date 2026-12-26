@@ -2,7 +2,7 @@
 // Không con nào thêm sức đánh hay sức đỡ. Bậc và màu bậc dùng chung với ngoại trang (NT_PHAM).
 import type { RegionId } from '../types';
 
-export const THU_KY_IDS = ['o_van', 'bach_kiem', 'tuyet_ung', 'viem_lan', 'thien_ma', 'tu_su'] as const;
+export const THU_KY_IDS = ['o_van', 'bach_kiem', 'tuyet_ung', 'viem_lan', 'thien_ma', 'tu_su', 'bang_con'] as const;
 export const THU_LINH_IDS = ['giap_quy', 'ngan_ho', 'kim_dieu', 'lam_ho'] as const;
 export const THU_IDS = [...THU_KY_IDS, ...THU_LINH_IDS] as const;
 export type ThuId = (typeof THU_IDS)[number];
@@ -36,6 +36,8 @@ export interface ThuDef {
   dat?: RegionId;
   /** tọa kỵ: chạy nhanh thêm bao nhiêu phần */
   toc?: number;
+  /** chỉ có qua cửa nạp: không gom duyên, không đổi ngọc (giá, duyên, lễ để 0) */
+  nap?: true;
   /** linh thú: công năng và mức */
   phuc?: [ThuPhuc, number];
 }
@@ -116,6 +118,18 @@ export const THU: Record<ThuId, ThuDef> = {
     le: 20000,
     dat: 'troi',
     toc: 0.45,
+  },
+  bang_con: {
+    loai: 'ky',
+    n: 'Bắc Minh Băng Côn',
+    ic: 'm/thu_bang_con',
+    d: 'Cá côn ngủ dưới biển Bắc Minh, lưng kết giáp băng in hình Bắc Đẩu, vây đã mọc lông vũ, chờ ngày hóa đại bằng.',
+    ph: 4,
+    gia: 0,
+    can: 0,
+    le: 0,
+    nap: true,
+    toc: 0.5,
   },
   giap_quy: {
     loai: 'linh',

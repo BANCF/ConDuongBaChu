@@ -262,4 +262,5 @@ export const HINH_NET: string[] = [
   'm/thu_ngan_ho',
   'm/thu_kim_dieu',
   'm/thu_lam_ho',
+  'm/thu_bang_con',
 ];

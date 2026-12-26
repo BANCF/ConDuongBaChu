@@ -1,7 +1,9 @@
 // Tọa kỵ và linh thú (T59, docs/87): gom duyên khi hạ yêu thú, ký khế ước hoặc đổi Duyên Ngọc, lên xuống lưng thú.
 // Muốn cưỡi thì bật một lần: ngoài trận tự lên, vào trận tự xuống. Phần vẽ ở render/thu-cuoi.ts.
 import { ringFx } from '../combat/fx';
+import { hienBay, tanBay } from '../combat/thu-bay';
 import { DUYEN_NGOC, NT_PHAM } from '../data/ngoai-trang';
+import { BAY_NHIP } from '../data/thu-bay';
 import { CUOI_YEN, THU, THU_DUYEN, THU_IDS, type ThuId } from '../data/thu-cuoi';
 import type { Foe } from '../types';
 import { playSound } from './audio';
@@ -23,7 +25,7 @@ export function noteThu(cls: FoeClass): void {
   for (const id of THU_IDS) {
     const d = THU[id];
     const cu = duyenThu(id);
-    if (coThu(id) || cu >= d.can || (d.dat && d.dat !== dat)) {
+    if (d.nap || coThu(id) || cu >= d.can || (d.dat && d.dat !== dat)) {
       continue;
     }
     const moi = Math.min(d.can, cu + THU_DUYEN.diem[cls]);
@@ -55,7 +57,8 @@ function nhanThu(id: ThuId): void {
 }
 
 /** Đường cày: đủ duyên và đủ linh thạch làm lễ */
-export const kyDuoc = (id: ThuId): boolean => !coThu(id) && duyenThu(id) >= THU[id].can && prog.coin >= THU[id].le;
+export const kyDuoc = (id: ThuId): boolean =>
+  !THU[id].nap && !coThu(id) && duyenThu(id) >= THU[id].can && prog.coin >= THU[id].le;
 export function kyThu(id: ThuId): boolean {
   if (!kyDuoc(id)) {
     return false;
@@ -66,7 +69,7 @@ export function kyThu(id: ThuId): boolean {
 }
 
 /** Đường đổi: Duyên Ngọc */
-export const doiDuoc = (id: ThuId): boolean => !coThu(id) && prog.pl.ngoc >= THU[id].gia;
+export const doiDuoc = (id: ThuId): boolean => !THU[id].nap && !coThu(id) && prog.pl.ngoc >= THU[id].gia;
 export function doiThu(id: ThuId): boolean {
   if (!doiDuoc(id)) {
     return false;
@@ -116,12 +119,20 @@ export function saoKhongCuoi(): string | null {
 function len(): void {
   game.cuoi = true;
   const p = game.p;
+  if (BAY_NHIP[prog.thu.ky!]) {
+    hienBay();
+    return;
+  }
   ringFx(p.x, p.y, 34, mauThu(prog.thu.ky!), 0.45, 0);
   addSparks(p.x, p.y, '#cdbfa6', 10, 60, { up: 24, b: 1 });
   playSound('dash', 0.7, 0.4);
 }
 function xuong(): void {
   game.cuoi = false;
+  if (prog.thu.ky && BAY_NHIP[prog.thu.ky]) {
+    tanBay();
+    return;
+  }
   addSparks(game.p.x, game.p.y, '#cdbfa6', 8, 50, { up: 18, b: 1 });
 }
 

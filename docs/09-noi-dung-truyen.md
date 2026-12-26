@@ -205,6 +205,8 @@ Ngoại trang mở rộng từ việc T63 ([69](69-viec-T63-ngoai-trang-ruc-ro.m
 
 **Cường hóa +15** (T82, [90](90-viec-T82-cuong-hoa-15.md)), Tự đặt: Hộ Khí Phù; bốn mức sáng Lam quang, Tử quang, Kim quang, Xích kim.
 
+**Bắc Minh Băng Côn** (T88, [96](96-viec-T88-bang-con.md)): côn ở biển Bắc hóa đại bằng là điển tích trong Trang Tử; hình dáng, tên ghép và câu giới thiệu tự đặt.
+
 **Trang bị Huyền cấp** (T46, [51](51-viec-T46-trang-bi-huyen-cap.md)), Tự đặt, đã dò cả truyện không trùng: 32 tên món và 21 tên nội tại ghi đủ ở docs/51.
 
 **Binh khí và vũ kỹ trấn phái** (T47, [52](52-viec-T47-tran-phai.md)), Tự đặt, đã dò cả truyện không trùng: 22 tên binh khí và 22 tên vũ kỹ ghi đủ ở docs/52. Tên 22 nơi thì theo truyện như ở T39.

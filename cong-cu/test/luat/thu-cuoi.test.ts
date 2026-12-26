@@ -11,8 +11,9 @@ import { thuMoi } from '../../../src/core/so-thu';
 import { keys } from '../../../src/core/input';
 import { game } from '../../../src/core/state';
 import { absorbRate } from '../../../src/core/thien';
-import { batCuoi, chonThu, coThu, cuoiToc, doiDuoc, doiThu, duyenThu, kyDuoc, kyThu } from '../../../src/core/thu-cuoi';
+import { batCuoi, chonThu, coThu, cuoiToc, doiDuoc, doiThu, duyenThu, kyDuoc, kyThu, noteThu } from '../../../src/core/thu-cuoi';
 import { ZONES } from '../../../src/data/the-gioi/dai-luc';
+import { BAY_DUOI, BAY_NHIP } from '../../../src/data/thu-bay';
 import { CUOI_YEN, THU, THU_IDS, THU_KY_IDS, THU_LINH_IDS, THU_PHUC, type ThuId } from '../../../src/data/thu-cuoi';
 import { THU_GHE, THU_MOT, THU_TAM } from '../../../src/data/thu-tam';
 import { migrateSave } from '../../../src/save/migrate';
@@ -46,10 +47,13 @@ afterEach(() => {
 });
 
 describe('dữ liệu thú', () => {
-  it('con nào cũng có đủ hai đường; bậc cao hơn thì đắt hơn, lâu hơn; tọa kỵ bậc cao chạy nhanh hơn', () => {
+  it('con nào cũng có đủ hai đường, trừ con độc quyền nạp; bậc cao hơn thì đắt hơn, lâu hơn; tọa kỵ bậc cao chạy nhanh hơn', () => {
     expect(THU_IDS).toHaveLength(THU_KY_IDS.length + THU_LINH_IDS.length);
     for (const loai of [THU_KY_IDS, THU_LINH_IDS]) {
-      const l = loai.map((id) => THU[id]).sort((a, b) => a.ph - b.ph || a.gia - b.gia);
+      const l = loai
+        .map((id) => THU[id])
+        .filter((d) => !d.nap)
+        .sort((a, b) => a.ph - b.ph || a.gia - b.gia);
       l.forEach((d, i) => {
         expect(d.gia, d.n).toBeGreaterThan(0);
         expect(d.can, d.n).toBeGreaterThan(0);
@@ -70,10 +74,40 @@ describe('dữ liệu thú', () => {
       expect(THU[id].phuc, id).toBeUndefined();
       // ba hướng, con chỉ có tranh nhìn nghiêng thì một
       expect(THU_GHE[id], id).toHaveLength(THU_MOT.includes(id) ? 1 : 3);
-      for (const r of THU_GHE[id]!) expect(r, id).toHaveLength(5);
+      for (const r of THU_GHE[id]!) expect(r, id).toHaveLength(BAY_NHIP[id] ?? 5);
     }
     expect(new Set(THU_LINH_IDS.map((id) => THU[id].phuc![0])).size).toBe(Object.keys(THU_PHUC).length);
     for (const id of THU_IDS) expect(THU_TAM[id], id).toHaveLength(4);
+  });
+});
+
+describe('Bắc Minh Băng Côn (T88): tọa kỵ bay, chỉ có qua cửa nạp', () => {
+  it('không gom được duyên, không ký, không đổi bằng Duyên Ngọc; có sẵn thì vẫn chọn cưỡi được', () => {
+    setProgress(defaultProgress());
+    prog.pl.ngoc = 1e6;
+    prog.coin = 1e6;
+    noteThu('trum');
+    expect(duyenThu('bang_con')).toBe(0);
+    expect(kyDuoc('bang_con')).toBe(false);
+    expect(kyThu('bang_con')).toBe(false);
+    expect(doiDuoc('bang_con')).toBe(false);
+    expect(doiThu('bang_con')).toBe(false);
+    expect(prog.pl.ngoc).toBe(1e6);
+    co('bang_con');
+    expect(chonThu('bang_con')).toBe(true);
+    expect(prog.thu.ky).toBe('bang_con');
+  });
+  it('mười hai nhịp nối vòng: chót đuôi và chỗ ngồi không nhảy giữa hai nhịp liền nhau, kể cả từ nhịp cuối về nhịp đầu', () => {
+    for (const bang of [BAY_DUOI.bang_con!, THU_GHE.bang_con!]) {
+      expect(bang).toHaveLength(3);
+      for (const r of bang) {
+        expect(r).toHaveLength(BAY_NHIP.bang_con!);
+        r.forEach(([x, z], i) => {
+          const [x2, z2] = r[(i + 1) % r.length];
+          expect(Math.hypot(x2 - x, z2 - z)).toBeLessThan(5);
+        });
+      }
+    }
   });
 });
 
