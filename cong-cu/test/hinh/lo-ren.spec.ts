@@ -142,7 +142,7 @@ test.describe('lò rèn và Tàng Kinh Các trên máy tính', () => {
     await page.evaluate(() => (window as any).T.openBook('db'));
     await page.locator('[data-do="the"][data-arg="mua"]').click();
     // quầy vũ khí mở đầu tiên: đủ mười hai món Hạ phẩm, giá 40
-    await expect(page.locator('.s-luoi [data-tip^="so:"]')).toHaveCount(12);
+    await expect(page.locator('.s-luoi [data-tip^="so:"]')).toHaveCount(28);
     await page.locator('[data-tip="so:tuyet_linh_thuong"]').click();
     await page.locator('[data-do="muamon"]').click();
     expect(await T(page, '[T.prog.coin, T.prog.gear.bag[0].b, T.build.wp]')).toEqual([12440, 'tuyet_linh_thuong', ['kiem']]);
