@@ -1,5 +1,6 @@
 """Lưu ảnh game dạng WebP không mất chất lượng (O03): nhẹ hơn PNG mà giống hệt từng điểm ảnh.
-Nền khu dùng luu_nen(): làm tròn mỗi kênh màu về bội số của 3 trước khi lưu (T51), lệch nhiều nhất 1/255, nhẹ thêm 3 tới 14%.
+Nền khu dùng luu_nen(): làm tròn mỗi kênh màu về bội số của BUOC trước khi lưu. T51 dùng 3 (lệch nhiều nhất 1/255, nhẹ thêm 3 tới 14%);
+T91 lên 6 (lệch nhiều nhất 3/255, mắt không thấy, nhẹ thêm 8 tới 14% nữa) để lấy chỗ cho hình vũ khí và vũ kỹ mới.
 Chạy thẳng: python cong-cu/hinh/luu_anh.py <tên nền>... để làm nhẹ lại nền đã có trong public/assets/nen/.
 
 Mọi ảnh trong public/assets/hinh/ và nen/ dùng hàm này. Riêng hinh/than/ vẫn là PNG vì bài kiểm đọc từng điểm ảnh.
@@ -21,10 +22,13 @@ def luu_webp(im, duong_dan):
     return os.path.getsize(duong_dan)
 
 
+BUOC = 6
+
+
 def tron(im):
-    """mỗi kênh màu về bội số gần nhất của 3; độ trong giữ nguyên"""
+    """mỗi kênh màu về bội số gần nhất của BUOC; độ trong giữ nguyên"""
     a = np.asarray(im).copy()
-    a[..., :3] = (a[..., :3].astype(np.int16) + 1) // 3 * 3
+    a[..., :3] = np.minimum((a[..., :3].astype(np.int16) + BUOC // 2) // BUOC * BUOC, 255)
     return Image.fromarray(a)
 
 
@@ -33,17 +37,21 @@ def luu_nen(im, duong_dan):
     return luu_webp(tron(im.convert("RGBA")), duong_dan)
 
 
+NEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "public", "assets", "nen")
+
+
+def _lai(ten):
+    f = os.path.join(NEN, ten + ".webp")
+    cu = os.path.getsize(f)
+    with Image.open(f) as im:
+        im.load()
+    return ten, cu, luu_nen(im, f)
+
+
 if __name__ == "__main__":
     import sys
     from concurrent.futures import ProcessPoolExecutor
 
-    NEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "public", "assets", "nen")
-
-    def _lai(ten):
-        f = os.path.join(NEN, ten + ".webp")
-        cu = os.path.getsize(f)
-        return ten, cu, luu_nen(Image.open(f), f)
-
-    with ProcessPoolExecutor(5) as p:
+    with ProcessPoolExecutor(4) as p:
         for ten, cu, moi in p.map(_lai, sys.argv[1:]):
             print(ten, cu, "->", moi)

@@ -60,12 +60,15 @@ function field(ids: string[] = [], pts: [number, number][] = RING) {
   game.shots = [];
   game.seals = [];
   dummies(pts);
+  // Độ Kiếp, khí hải đầy: đủ tu vi cho mọi bậc và đủ khí cho thần thông tự vận (T85)
   prog.realm = 8;
   prog.stage = 1;
   for (const id of ids) {
     prog.arts.known[id] = { t: 1, x: 0 };
   }
   ids.forEach((id, i) => equipArt(id, i ? ((i - 1) as 0 | 1) : 'chu'));
+  game.p.mpMax = 50000;
+  game.p.mp = 50000;
 }
 
 function rest() {
@@ -124,7 +127,7 @@ const DO: Record<PowerWhen, () => void> = {
     tick(1.2);
   },
   chieu: () => {
-    game.p.mp = 200;
+    game.p.mp = game.p.mpMax;
     castSlot(0);
     tick(2);
   },

@@ -161,7 +161,7 @@ export const QUYEN_SKILLS: Record<string, SkillCast> = {
   quyen_the(el, c, a) {
     const p = game.p;
     const n = sealCount('quyen');
-    addShield(p.max * (0.24 + 0.03 * n), 6);
+    addShield(p.max * (0.17 + 0.03 * n), 6);
     p.steel = 5 + 0.4 * n;
     hitArea(p.x, p.y, 56, 1.4 + 0.1 * n, el, {
       sk: 1,

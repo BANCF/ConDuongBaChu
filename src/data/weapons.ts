@@ -39,16 +39,16 @@ export const WEAPONS = {
  * thì độ khó cả game không đổi. Đổi số ở đây phải chạy lại can-bang/sau-vu-khi. */
 export const HO_THE: Record<HeldId, number> = {
   tay: 1,
-  kiem: 0.68,
+  kiem: 0.7,
   dao: 0.77,
   thuong: 0.7,
-  quyen: 1.36,
+  quyen: 1.25,
   cung: 1.12,
   truong: 1.12,
 };
 
 /** Nhịp phát kình của quyền trúng đích thì được khiên bằng chừng này của sinh lực đầy (T45, trước là 2,5%) */
-export const KHIEN_KINH = { phan: 0.014 };
+export const KHIEN_KINH = { phan: 0.011 };
 
 /** Tinh ấn của cung: quái có dấu nhận thêm chừng này, mỗi dấu chồng lên cùng con đó thêm một chút (T45, trước là 6% mỗi dấu, nhân dồn tới 42%) */
 export const TINH_AN = { dau: 0.06, chong: 0.01 };
