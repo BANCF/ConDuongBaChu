@@ -73,5 +73,5 @@ Tàng Kinh Các có hàng thẻ cấp như Đa Bảo Các, mở ra ở cấp h�
 ## 6. Còn lại
 
 - Hư ảnh mặt trăng, sóng thần, kim thân, mặt trời, núi... đang mượn tranh gần giống, chờ tờ `fx-2`, `fx-3`.
-- Biểu tượng riêng cho 27 chiêu (đang mượn hình có sẵn).
+- Biểu tượng riêng cho 27 chiêu: xong 26/12/2026, tờ `vk-1`, `vk-2` ([85](85-viec-T56-ky-tran.md)).
 - Công pháp Địa, Thiên, Linh cấp: docs/78.

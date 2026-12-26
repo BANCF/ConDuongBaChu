@@ -21,7 +21,7 @@ Mới nhất ở trên. Mẫu:
 
 - Đã làm: sáu đôi kỳ trân thay sáu kỳ tạm, chỉ có ở Vòng quay; nội tại hai nhịp; mang đủ đôi thì sát thương +6%. Chi tiết ở docs/85.
 - Tranh: 12 kỳ trân, 27 biểu tượng vũ kỹ cấp cao, 48 món Thiên và Linh cấp trước đây mượn hình. Không còn món cấp cao nào mượn hình.
-- Kiểm: luật và quy chuẩn 1251 bài, 1250 xanh, một bài lễ hội quá giờ vì máy đang chạy nhiều việc, chạy riêng thì xanh. Cân bằng chạy trọn, xanh. Bài hình chỉ chạy `ky-tran` và `vong-quay` (6 xanh); chưa chạy lại trọn bộ bài hình.
+- Kiểm: luật và quy chuẩn 1251 bài, 1250 xanh, một bài lễ hội quá giờ vì máy đang chạy nhiều việc, chạy riêng thì xanh. Cân bằng chạy trọn, xanh. Bài hình: chạy 71 bài về đồ, vũ kỹ, vòng quay, hình nhân vật; một bài đo tốc độ ghép hình đỏ khi máy bận, chạy riêng thì xanh. Chưa chạy lại trọn bộ bài hình.
 - Bài kiểm sửa: `hinh/vong-quay` đổi tên món ở ô đầu, vì danh sách kỳ đã đổi thật.
 - Biết rồi, để đó: hàm `later` bỏ mất việc hẹn 0 giây lồng nhau, xem docs/85 mục 6.
 
