@@ -25,6 +25,7 @@ import { artFitsRoot, artLines, artMaxTier, artNeed, artSlotOf, powerValue } fro
 import { banTrangBi, ghiGia } from '../core/gia';
 import { monPhai } from '../core/tong-mon-bac';
 import { monName } from '../core/tong-mon';
+import { doiKy } from '../core/ky-tran';
 import { binhTran, truyenThua, vuTran } from '../core/truyen-thua';
 import { capFit, capForRealm, capOf, gradeColor, gradeName, phamOf } from '../core/pham-cap';
 import { prog, type GearItem } from '../core/progress';
@@ -48,6 +49,7 @@ import {
 import { needsBook, offPath, skillGrade, skillNeedTier, skillOpen, skillRankInfo } from '../core/vu-ky';
 import { isCommon, skillElement } from '../core/rules';
 import { POWERS, POWER_SIDE, POWER_WHEN } from '../data/than-thong';
+import { CONG_HUONG, KY_DOI, type KyDoi } from '../data/ky-tran';
 import { TRUYEN_THUA } from '../data/tran-phai';
 import { skillArt } from './icons';
 import { cutIcon, iconSize } from './sach-ve';
@@ -176,7 +178,22 @@ const diff = (v: number, old: number) => {
   return k ? ` <span class="${k > 0 ? 'up' : 'dn'}">${k > 0 ? '▲' : '▼'}${pct1(Math.abs(k))}</span>` : '';
 };
 
-export const passiveText = (i: GearItem, hop?: boolean) => PASSIVES[gearDef(i).p].d.replace('{v}', pct1(passivePower(i, hop)));
+export function passiveText(i: GearItem, hop?: boolean): string {
+  const p = PASSIVES[gearDef(i).p];
+  const v = passivePower(i, hop);
+  return p.d.replace('{v}', pct1(v)).replace('{w}', pct1(((p.phu?.v ?? 0) * v) / p.v));
+}
+
+/** Đôi kỳ trân: hai món cần mang, đủ thì cộng hưởng (T56 đợt 3) */
+function doiSection(ky: KyDoi): string {
+  const doi = doiKy(ky);
+  const du = doi.every((m) => m.co);
+  return `<section class="tran"><b>Kỳ trân: ${KY_DOI[ky]}</b>${doi
+    .map((m) => line(`${m.co ? '✓' : '✗'} ${GEAR[m.b].n}`, '', m.co ? '' : 'mo'))
+    .join(
+      '',
+    )}<span class="${du ? 'up' : 'mo'}">${du ? 'Đang cộng hưởng' : 'Mang đủ đôi'}: mọi sát thương +${pct1(CONG_HUONG)}</span></section>`;
+}
 
 const elName = (e: ElementId) => ELEMENTS[e].n;
 
@@ -260,6 +277,7 @@ export function gearTip(i: GearItem, old?: GearItem | null, worn = false, mac = 
           }${d.el ? ` Hợp nhất với hệ ${elName(d.el)}.` : ''}</section>`) +
       bmSection(i) +
       (d.mon ? tranSection(d.mon, TRUYEN_THUA.binh, 'Cầm món này') : '') +
+      (d.ky ? doiSection(d.ky) : '') +
       `<section><span class="sao">${'◆'.repeat(i.r)}<s>${'◆'.repeat(REN.max - i.r)}</s></span> <span class="mo">Cường hóa ${i.r}/${REN.max}</span><br>${
         cCap < meCap
           ? `<span class="dn">Thấp cấp hơn cảnh giới, chỉ còn ${Math.round(fit * 100)}% tác dụng</span>`

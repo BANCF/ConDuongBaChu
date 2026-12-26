@@ -24,9 +24,10 @@ MUON = dict(
 
 
 def _mon():
-    """(mã, ô, hệ) của mọi món trong ba file dữ liệu, đúng thứ tự"""
-    for t in ("dia", "thien", "linh"):
-        s = (GOC / f"src/data/trang-bi-{t}.ts").read_text(encoding="utf-8").split("export const GEAR_")[1]
+    """(mã, ô, hệ) của mọi món trong bốn file dữ liệu, đúng thứ tự (kỳ trân đứng sau cùng)"""
+    for t in ("dia", "thien", "linh", "ky"):
+        f = "ky-tran" if t == "ky" else f"trang-bi-{t}"
+        s = (GOC / f"src/data/{f}.ts").read_text(encoding="utf-8").split("export const GEAR_")[1]
         for m in re.finditer(r"\n  (\w+): \{(.*?)\n  \},", s, re.S):
             b = m[2]
             w = re.search(r"\bw: '(\w+)'", b)

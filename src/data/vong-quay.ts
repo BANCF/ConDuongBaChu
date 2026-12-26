@@ -1,11 +1,12 @@
 // Dữ liệu Vòng quay cơ duyên (T57, docs/64): độ dài kỳ, giá sáu lượt, trọng số, bốn ô thường và danh sách kỳ. Chỉ dữ liệu.
+import { KY_DOI } from './ky-tran';
 import type { Qua } from './phuc-loi';
 
 /** Một món hiếm trong kỳ quay: trang bị, công pháp hoặc vũ kỹ */
 export interface VqMon {
   loai: 'gear' | 'art' | 'skill';
   id: string;
-  /** bậc phẩm trang bị (mặc định 7 = Huyền cấp Cực phẩm) */
+  /** bậc phẩm trang bị (mặc định Cực phẩm của cấp món đó) */
   g?: number;
 }
 
@@ -38,48 +39,48 @@ export const VQ_THUONG: readonly { ten: string; qua: Qua }[] = [
   { ten: 'Duyên Ngọc', qua: { ngoc: 30 } },
 ];
 
-/** Sáu kỳ tạm dùng trang bị Huyền cấp Cực phẩm (vũ khí và pháp bảo khác nhau). Thay món hiếm của T56 tại đây. */
+/** Kỳ nào cũng có một đôi kỳ trân Cực phẩm (docs/85): vũ khí ở ô đỉnh, pháp bảo ở ô đáy */
 export const VQ_KY: readonly VqKyDef[] = [
   {
-    ten: 'Kỳ 1',
+    ten: KY_DOI.da_vu,
     hiem: [
-      { loai: 'gear', id: 'tinh_lac_kiem', g: 7 },
-      { loai: 'gear', id: 'linh_lung_cac', g: 7 },
+      { loai: 'gear', id: 'da_vu_kiem' },
+      { loai: 'gear', id: 'thinh_vu_tan' },
     ],
   },
   {
-    ten: 'Kỳ 2',
+    ten: KY_DOI.tan_duong,
     hiem: [
-      { loai: 'gear', id: 'xich_viem_dao', g: 7 },
-      { loai: 'gear', id: 'tu_kim_ho_lo', g: 7 },
+      { loai: 'gear', id: 'van_chieu_dao' },
+      { loai: 'gear', id: 'truong_minh_dang' },
     ],
   },
   {
-    ten: 'Kỳ 3',
+    ten: KY_DOI.kinh_trap,
     hiem: [
-      { loai: 'gear', id: 'ban_long_thuong', g: 7 },
-      { loai: 'gear', id: 'vo_tuong_dien', g: 7 },
+      { loai: 'gear', id: 'kinh_trap_thuong' },
+      { loai: 'gear', id: 'xuan_loi_co' },
     ],
   },
   {
-    ten: 'Kỳ 4',
+    ten: KY_DOI.lac_nguyet,
     hiem: [
-      { loai: 'gear', id: 'phong_loi_quyen', g: 7 },
-      { loai: 'gear', id: 'pha_vong_nhan', g: 7 },
+      { loai: 'gear', id: 'lac_nguyet_cung' },
+      { loai: 'gear', id: 'dao_duoc_tho' },
     ],
   },
   {
-    ten: 'Kỳ 5',
+    ten: KY_DOI.di_son,
     hiem: [
-      { loai: 'gear', id: 'xa_nhat_cung', g: 7 },
-      { loai: 'gear', id: 'nhiep_hon_cam', g: 7 },
+      { loai: 'gear', id: 'di_son_thu' },
+      { loai: 'gear', id: 'tran_nhac_an' },
     ],
   },
   {
-    ten: 'Kỳ 6',
+    ten: KY_DOI.sinh_diet,
     hiem: [
-      { loai: 'gear', id: 'bich_lien_truong', g: 7 },
-      { loai: 'gear', id: 'chieu_yeu_kinh', g: 7 },
+      { loai: 'gear', id: 'sinh_diet_truong' },
+      { loai: 'gear', id: 'am_duong_ngu' },
     ],
   },
 ];

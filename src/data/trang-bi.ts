@@ -1,6 +1,7 @@
 // Trang bị (T31, docs/37): ô mặc, món gốc, dòng phụ, nội tại, tỉ lệ rơi, bảng giá lò rèn. Chỉ dữ liệu.
 import type { ArtStat } from './cong-phap';
 import type { ElementId, WeaponId } from '../types';
+import { GEAR_KY, PASSIVES_KY, type KyDoi } from './ky-tran';
 import { GEAR_DIA, PASSIVES_DIA } from './trang-bi-dia';
 import { GEAR_HUYEN, PASSIVES_HUYEN } from './trang-bi-huyen';
 import { GEAR_LINH, PASSIVES_LINH } from './trang-bi-linh';
@@ -88,7 +89,14 @@ export interface KhuonNoiTai {
   tt?: KhuonTrangThai;
 }
 
-/** Nội tại: lúc nào chạy, số liệu, giây nghỉ. Câu mô tả có {v} là phần trăm đã tính cả tương hợp. */
+/** Nhịp thứ hai của nội tại kỳ trân: chạy sau nhịp đầu `cho` giây, độ lớn riêng (docs/85) */
+export interface PhuNoiTai {
+  v: number;
+  cho?: number;
+  khuon: KhuonNoiTai & { k: Exclude<KhuonLoai, 'neu'> };
+}
+
+/** Nội tại: lúc nào chạy, số liệu, giây nghỉ. Câu mô tả có {v} là phần trăm đã tính cả tương hợp, {w} là của nhịp thứ hai. */
 export type PassiveWhen = 'bao' | 'ha' | 'biDanh' | 'luot' | 'chieu' | 'hop' | 'satThuong';
 export interface PassiveDef {
   n: string;
@@ -97,6 +105,7 @@ export interface PassiveDef {
   cd: number;
   d: string;
   khuon?: KhuonNoiTai;
+  phu?: PhuNoiTai;
 }
 export type PassiveCapDef = PassiveDef & { khuon: KhuonNoiTai };
 
@@ -131,6 +140,7 @@ export const PASSIVES: Record<string, PassiveDef> = {
   ...PASSIVES_DIA,
   ...PASSIVES_THIEN,
   ...PASSIVES_LINH,
+  ...PASSIVES_KY,
 };
 export type PassiveId = keyof typeof PASSIVES & string;
 
@@ -156,6 +166,8 @@ export interface GearDef {
   dau?: boolean;
   /** binh khí trấn phái của nơi này: không rơi, không bán, không rèn ra (T47) */
   mon?: string;
+  /** kỳ trân thuộc đôi nào: chỉ có ở Vòng quay, không rơi, không bán, không rèn ra (T56 đợt 3) */
+  ky?: KyDoi;
 }
 
 /** Chỉ số chính ở Cực phẩm theo loại đồ */
@@ -597,6 +609,7 @@ export const GEAR: Record<string, GearDef> = {
   ...GEAR_THIEN,
   ...GEAR_LINH,
   ...GEAR_TRAN,
+  ...GEAR_KY,
 };
 
 /** Dòng phụ: giá trị ở Cực phẩm, trọng số chọn; không trùng chỉ số chính của món */

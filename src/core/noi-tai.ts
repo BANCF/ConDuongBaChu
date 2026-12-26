@@ -5,10 +5,11 @@ import { PASSIVES, type PassiveId, type PassiveWhen } from '../data/trang-bi';
 import type { Foe } from '../types';
 import { BODY_Y } from './constants';
 import { addShield, healHero, hitFoe } from './damage';
-import { addSparks } from './effects';
+import { addSparks, later } from './effects';
 import { dist } from './math';
 import { chayKhuonCap, damCap, tocCap } from './noi-tai-cap';
 import { NOI_TAI_HUYEN, damHuyen } from './noi-tai-huyen';
+import { congHuong } from './ky-tran';
 import { game, napLinh } from './state';
 import { activeGear, gearDef, passiveAwake, passivePower } from './trang-bi';
 
@@ -61,6 +62,16 @@ function run(when: PassiveWhen, f: (id: PassiveId, v: number) => void, e?: Foe) 
       if (chayKhuonCap(id, d.khuon, v, when, e) === false) {
         // chưa có mục tiêu thì lần này không tính giây nghỉ
         s.ready[id] = -1;
+      } else if (d.phu) {
+        // nhịp thứ hai của kỳ trân: cùng tỉ lệ tương hợp, cấp với nhịp đầu
+        const { phu } = d;
+        const w = d.v ? (phu.v * v) / d.v : 0;
+        const danh = () => void chayKhuonCap(id + '+', phu.khuon, w, when, e);
+        if (phu.cho) {
+          later(phu.cho, danh);
+        } else {
+          danh();
+        }
       }
       continue;
     }
@@ -204,7 +215,7 @@ export function passiveDmg(e: Foe): number {
   if (!on.size) {
     return 1;
   }
-  let k = 1;
+  let k = 1 + congHuong();
   const hp = e.max > 0 ? e.hp / e.max : 1;
   if (hp > 0.7) {
     k += on.get('khai_phong') ?? 0;

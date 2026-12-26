@@ -21,7 +21,7 @@ import { capFit, capForRealm, capOf, gradeColor, gradeName } from '../core/pham-
 import { lenhCount, lenhName, prog, type GearItem } from '../core/progress';
 import { buyLenh, buyPlain, buyRare, isTranQuay, lenhOnSale, plainStock, rarePrice, rareStock } from '../core/quay-quy';
 import { build } from '../core/state';
-import { gearCapAt, gearDef, gearLabel, gearScore, slotsFor } from '../core/trang-bi';
+import { gearCapAt, gearDef, gearLabel, gearScore, monThuong, slotsFor } from '../core/trang-bi';
 import { keeperOf } from '../core/vai-tro';
 import { CAP } from '../data/pham-cap';
 import { GEAR, GEAR_BAG_CAP } from '../data/trang-bi';
@@ -62,7 +62,7 @@ const plainAt = (k: string): GearItem | undefined => {
   }
   const b = k.slice(3);
   const d = GEAR[b];
-  return d && !d.dau && !d.mon ? { b, g: d.cap * 4, r: 0, af: [] } : undefined;
+  return monThuong(b) ? { b, g: d.cap * 4, r: 0, af: [] } : undefined;
 };
 /** Món trang bị trên quầy, thường hoặc quý */
 const saleGear = (k: string): GearItem | undefined => plainAt(k) ?? (k.startsWith('quy:') ? rareStock()[+k.slice(4)] : undefined);

@@ -13,6 +13,7 @@ import { PHAM } from '../data/pham-cap';
 import { REGIONS } from '../data/regions';
 import { SKILLS } from '../data/skills';
 import { TAP_VAT, TAP_VAT_PHAM } from '../data/tap-vat';
+import { monThuong } from '../core/trang-bi';
 import { AFFIX, GEAR, GEAR_BAG_CAP, GEAR_SLOTS, REN, type GearKind } from '../data/trang-bi';
 import { ZONES } from '../data/the-gioi/dai-luc';
 import { DAN_DIEN_SHARE, EXP_NEED, MACH_CAP_PER_KY, MACH_CAP_PER_REALM } from '../data/tu-vi';
@@ -70,11 +71,11 @@ function mon(b: string, pham: number, r: number, el?: ElementId): SaveGearItem {
   return { b, g: GEAR[b].cap * 4 + pham, r, af, ...(el && pham >= REN.hop.pham ? { el } : {}) };
 }
 
-/** Các món gốc của một loại đồ ở một cấp; binh khí trấn phái xếp cuối */
+/** Các món gốc của một loại đồ ở một cấp; binh khí trấn phái, kỳ trân xếp cuối */
 const goc = (k: GearKind, cap: number, w?: WeaponId) =>
   Object.keys(GEAR)
     .filter((b) => GEAR[b].k == k && GEAR[b].cap == cap && !GEAR[b].dau && (!w || GEAR[b].w == w))
-    .sort((a, b) => Number(!!GEAR[a].mon) - Number(!!GEAR[b].mon));
+    .sort((a, b) => Number(!monThuong(a)) - Number(!monThuong(b)));
 
 /** Đồ mặc đủ chín ô đúng cấp của cảnh giới, túi có thêm món khác loại để thay thử */
 function sam(c: ChonThu): SaveFile['progress']['gear'] {
@@ -95,7 +96,10 @@ function sam(c: ChonThu): SaveFile['progress']['gear'] {
   // chừa 12 ô trống để còn nhặt đồ
   const bag = Object.keys(GEAR)
     .filter((b) => !GEAR[b].dau && !dung.has(b))
-    .sort((a, b) => GEAR[b].cap - GEAR[a].cap || Number(!!GEAR[b].w) - Number(!!GEAR[a].w))
+    .sort(
+      (a, b) =>
+        Number(!!GEAR[b].ky) - Number(!!GEAR[a].ky) || GEAR[b].cap - GEAR[a].cap || Number(!!GEAR[b].w) - Number(!!GEAR[a].w),
+    )
     .slice(0, GEAR_BAG_CAP - 12)
     .map((b) => mon(b, m.pham, 0));
   return { bag, eq };

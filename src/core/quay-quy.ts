@@ -11,12 +11,12 @@ import { rand } from './math';
 import { capOf, gradeColor } from './pham-cap';
 import { addLenh, lenhName, prog, type GearItem } from './progress';
 import { pushNews } from './tin';
-import { addGear, gearCapAt, gearDef, makeGear } from './trang-bi';
+import { addGear, gearCapAt, gearDef, makeGear, monThuong } from './trang-bi';
 import { landRegion, world } from './world';
 
 /** Món gốc bán được ở cấp cap (mặc định cấp hợp với người mua), trừ vũ khí thợ rèn tặng và binh khí trấn phái */
 const goods = (weapon: boolean, cap = gearCapAt(prog.realm)) =>
-  Object.keys(GEAR).filter((b) => !GEAR[b].dau && !GEAR[b].mon && GEAR[b].cap == cap && (GEAR[b].k == 'vuKhi') == weapon);
+  Object.keys(GEAR).filter((b) => monThuong(b) && GEAR[b].cap == cap && (GEAR[b].k == 'vuKhi') == weapon);
 
 /** Hàng Hạ phẩm luôn có của một cấp (mặc định cấp hợp với người mua), không dòng phụ */
 export const plainStock = (weapon: boolean, cap = gearCapAt(prog.realm)): GearItem[] =>
@@ -96,10 +96,10 @@ function takeGear(i: GearItem, price: number): boolean {
   return true;
 }
 
-/** Mua món Hạ phẩm ở mọi cấp (trừ món thợ rèn tặng và binh khí trấn phái) */
+/** Mua món Hạ phẩm ở mọi cấp (trừ món thợ rèn tặng, binh khí trấn phái, kỳ trân) */
 export const buyPlain = (b: string): boolean => {
   const d = GEAR[b];
-  if (!d || d.dau || d.mon) {
+  if (!monThuong(b)) {
     return false;
   }
   const i: GearItem = { b, g: d.cap * 4, r: 0, af: [] };

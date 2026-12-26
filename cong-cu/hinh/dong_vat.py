@@ -1,5 +1,6 @@
 # Đóng các tờ biểu tượng vẽ bằng bộ tạo ảnh (T65, docs/71) thành hinh/vat.webp, mỗi biểu tượng một ô 96 điểm.
 # python cong-cu/hinh/dong_vat.py <thư mục tờ gốc>. Tờ nền hồng: món đồ; tờ nền đen: hình chiêu vuông. Tờ nào chưa có thì bỏ qua.
+# Thêm --noi: giữ nguyên mọi ô đang có trong vat.webp, chỉ cắt thêm những mã mới (dùng khi máy này không đủ tờ gốc cũ).
 import json
 import re
 import sys
@@ -35,6 +36,13 @@ def vua(t, le=2):
     return o
 
 
+def bo_quang(t):
+    """Tờ nền hồng mà món có quầng sáng: quầng lẫn nền nên tách ra bị ám xanh, bỏ quầng, chỉ giữ phần đặc"""
+    a = np.clip((t[..., 3:] - 0.82) / 0.17, 0, 1)
+    a = a * a * (3 - 2 * a)
+    return np.dstack([t[..., :3], a])
+
+
 def vuong(im, cot, hang):
     """Tờ hình chiêu: các ô vuông cách đều trên nền đen, tìm lề chung rồi cắt"""
     a = np.asarray(im).max(-1)
@@ -53,7 +61,13 @@ def vuong(im, cot, hang):
 
 
 ten, hinh = [], []
+if '--noi' in sys.argv:
+    ten = re.findall(r"'([^']+)'", (GOC / 'src/data/hinh-net.ts').read_text(encoding='utf-8').split('[] = [')[1])
+    cu = np.asarray(Image.open(GOC / 'public/assets/hinh/vat.webp').convert('RGBA')).astype(np.float32) / 255
+    hinh = [cu[i // COT * O : (i // COT + 1) * O, i % COT * O : (i % COT + 1) * O] for i in range(len(ten))]
 for t in TO:
+    if all(not m or m in ten for m in t['ma']):
+        continue
     im = mo(t['to'])
     if im is None:
         print('chưa có', t['to'])
@@ -67,7 +81,7 @@ for t in TO:
         k = khoa(im)
         o = [vua(k[y:n, x:m]) for x, y, m, n in t['hop']]
     else:
-        o = [vua(q) for q in cat_o(khoa(im), c, h)]
+        o = [vua(bo_quang(q) if t.get('quang') else q) for q in cat_o(khoa(im), c, h)]
     for ma, q in zip(t['ma'], o):
         if not ma or ma in ten:
             continue
