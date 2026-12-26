@@ -16,7 +16,7 @@ import { tinhThuc } from './thap';
 import { onFoeKilled } from './loot';
 import { noteCt, noteCtBiDanh } from './cong-tich';
 import { noteDodge, noteFeat, noteHurt } from './nhiem-vu';
-import { onCrit, onHurtPassive, passiveDmg } from './noi-tai';
+import { onCrit, onHurtPassive, onPerfectDodge, passiveDmg, passiveTakeMul } from './noi-tai';
 import { chiuHuyen } from './noi-tai-huyen';
 import { tpChiu, tpDmg } from './kinh-mach-luc';
 import { uyAp } from './progress';
@@ -459,6 +459,7 @@ function canBeHurt(): boolean {
   if (p.invulnT > 0 || game.over || game.talk || (game.mode == 'world' && inSafeZone(p, world.zone))) {
     if (p.invulnT > 0 && dodging()) {
       noteDodge();
+      onPerfectDodge();
     }
     return false;
   }
@@ -473,6 +474,7 @@ export function hurtHero(d: number, nang = 1) {
       ((d * d) / (d + p.df * formMul('df') * (p.steel > 0 ? 1.8 : 1))) *
         HO_THE[heldWeapon()] *
         chiuHuyen() *
+        passiveTakeMul() *
         tpChiu() *
         nangTruocTrum(d) *
         nang,

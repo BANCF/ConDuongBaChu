@@ -13,7 +13,7 @@ import { emit } from './events';
 import { nearestFoe, spawnFoe, stepFoe } from './foes';
 import { heldPads, keys, mouse, moveInput } from './input';
 import { angleTo, rand } from './math';
-import { passiveSpeed } from './noi-tai';
+import { passiveSpeed, stepPassives } from './noi-tai';
 import { stepPacks } from './packs';
 import { terrainSpeed } from './bay';
 import { noteCtBuoc, stepCt } from './cong-tich';
@@ -281,6 +281,7 @@ export function stepGame(dt: number) {
     stepDi(dt);
     stepKiep(dt);
     stepDan(dt);
+    stepPassives(dt);
     stepPowers();
     stepWeaponSpirit();
     stepQuests(dt);

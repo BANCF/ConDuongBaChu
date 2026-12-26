@@ -11,7 +11,17 @@ import { emit } from '../core/events';
 import { fixNow, now } from '../core/gio';
 import { knRun, knZoneOf, luotAt } from '../core/ky-ngo-lich';
 import { ownNt, wearNt } from '../core/ngoai-trang';
-import { onCastPassive, onCrit, onDodgePassive, onHurtPassive, onKillPassive, onUltPassive, passiveDmg } from '../core/noi-tai';
+import {
+  onCastPassive,
+  onCrit,
+  onDodgePassive,
+  onHurtPassive,
+  onKillPassive,
+  onPerfectDodge,
+  onSwapPassive,
+  onUltPassive,
+  passiveDmg,
+} from '../core/noi-tai';
 import { giveQua } from '../core/phuc-loi';
 import { hocTp, khieuCon, tayTp, tpStat, xungTi } from '../core/kinh-mach';
 import { ctAny, ctTinhLai, ctTongHop, nhanBacCt, nhanCongTich, nhanHetCt } from '../core/cong-tich';
@@ -221,6 +231,8 @@ export function expose() {
       chieu: onCastPassive,
       hop: onUltPassive,
       satThuong: passiveDmg,
+      neDung: onPerfectDodge,
+      doiVuKhi: onSwapPassive,
     },
     addGear,
     makeGear,

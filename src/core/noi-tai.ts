@@ -8,6 +8,16 @@ import { addShield, healHero, hitFoe } from './damage';
 import { addSparks, later } from './effects';
 import { dist } from './math';
 import { chayKhuonCap, damCap, tocCap } from './noi-tai-cap';
+import {
+  chayKhuonMoi,
+  chiuThem,
+  damThem,
+  noteDoiVuKhiThem,
+  noteLuotThem,
+  noteNeDungThem,
+  stepPassiveThem,
+  tocThem,
+} from './noi-tai-them';
 import { NOI_TAI_HUYEN, damHuyen } from './noi-tai-huyen';
 import { congHuong } from './ky-tran';
 import { diDung, diSuc } from './di-vat-luc';
@@ -69,6 +79,12 @@ function run(when: PassiveWhen, f: (id: PassiveId, v: number) => void, e?: Foe) 
     }
     if (d.cd) {
       s.ready[id] = game.t + d.cd;
+    }
+    if (d.moi) {
+      if (chayKhuonMoi(id, d.moi, v, when, e) === false) {
+        s.ready[id] = -1;
+      }
+      continue;
     }
     if (d.khuon) {
       if (chayKhuonCap(id, d.khuon, v, when, e) === false) {
@@ -194,7 +210,33 @@ export function onDodgePassive() {
       s.anhT = game.t + 2;
     }
   });
+  noteLuotThem();
 }
+
+/** Né đúng lúc tránh đòn địch khi đang lướt (T92) */
+export function onPerfectDodge() {
+  if (!noteNeDungThem()) {
+    return;
+  }
+  run('neDung', () => {});
+}
+
+/** Đổi sang vũ khí khác trong chiến đấu (T92) */
+export function onSwapPassive() {
+  noteDoiVuKhiThem();
+  run('doiVuKhi', () => {});
+}
+
+/** Cập nhật trạng thái chiến thuật của nội tại T92 mỗi khung mô phỏng */
+export function stepPassives(dt: number) {
+  if (!game || game.mode != 'world') {
+    return;
+  }
+  stepPassiveThem(dt, activePassives());
+}
+
+/** Phần sát thương còn chịu thêm từ khuôn giảm thương mới */
+export const passiveTakeMul = (): number => (game && game.mode == 'world' ? chiuThem() : 1);
 
 /** Tung một chiêu bất kỳ, kể cả chiêu hợp (T46) */
 export function onCastPassive() {
@@ -220,7 +262,7 @@ export function passiveSpeed(): number {
     return 1;
   }
   const phong = state().phongT > game.t ? (activePassives().get('phong_hanh') ?? 0) : 0;
-  return 1 + phong + tocCap() + tpToc();
+  return 1 + phong + tocCap() + tocThem() + tpToc();
 }
 
 /** Nhân sát thương của đòn vào quái e */
@@ -246,5 +288,5 @@ export function passiveDmg(e: Foe): number {
   if (s.anhT > game.t) {
     k += on.get('tan_anh') ?? 0;
   }
-  return k + damHuyen(e, on) + damCap(e, on);
+  return k + damHuyen(e, on) + damCap(e, on) + damThem(e, on);
 }

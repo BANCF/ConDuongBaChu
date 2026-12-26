@@ -1,5 +1,6 @@
 // Dữ liệu trang bị đủ bộ và nội tại bộ (T83, docs/91): 15 bộ chia đều năm cấp Hoàng, Huyền, Địa, Thiên, Linh. Chỉ dữ liệu.
 import type { GearStat, PassiveCapDef } from './trang-bi';
+import { DO_BO_THEM, PASSIVES_BO_THEM } from './do-bo-them';
 
 export interface DoBoDef {
   id: string;
@@ -136,6 +137,7 @@ export const PASSIVES_BO = {
     d: 'Lướt để lại tàn phách, một nhịp sau nổ gây {v} công và làm chậm. Nghỉ 4 giây.',
     khuon: { k: 'no', he: 'bang', r: 52, cho: 0.4, h: 'hon', tt: { cham: 1.8 } },
   },
+  ...PASSIVES_BO_THEM,
 } satisfies Record<string, PassiveCapDef>;
 
 /** Mười lăm bộ trang bị chia đều cho năm cấp Hoàng, Huyền, Địa, Thiên, Linh */
@@ -269,4 +271,5 @@ export const DO_BO: readonly DoBoDef[] = [
     ba: ['crit', 0.044],
     nam: 'bo_hu_khong_no',
   },
+  ...DO_BO_THEM,
 ];
