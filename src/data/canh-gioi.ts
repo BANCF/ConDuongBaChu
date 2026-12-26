@@ -47,6 +47,28 @@ export const SUC_QUAI: Record<'thuong' | 'tinhAnh' | 'trum', [number, number, nu
   ],
 };
 
+/**
+ * Đánh trùm bằng tay nghề, không lấy đồ đè (T78, docs/84). giuDo: phần tác dụng của đồ và đan còn lại (số mũ, 1 là còn đủ);
+ * tran: một đòn nặng nhất lấy mấy phần sinh lực đầy; tam: trùm ở gần chừng này thì tính là đang đấu; duoc: một bình hồi mấy phần sinh lực, uống tiếp thì mỗi bình bớt duocGiam, đáy là duocDay;
+ * quenDuoc: nghỉ uống bấy nhiêu giây thì dược lực về như cũ;
+ * lien: trúng đòn báo trước liền nhau trong quenTrung giây thì mỗi lần nặng thêm bấy nhiêu, tối đa lienMax lần, và không đòn nào quá tranLien sinh lực đầy;
+ * tranBong: trần một đòn của bóng trong Vấn Tâm Tháp, giữ như cũ vì bóng đã tính theo sức người leo.
+ */
+export const TRUM = {
+  giuDo: 0.25,
+  tran: 0.42,
+  tam: 460,
+  duoc: 0.3,
+  duocGiam: 0.2,
+  duocDay: 0.2,
+  quenDuoc: 90,
+  lien: 0.25,
+  lienMax: 3,
+  quenTrung: 12,
+  tranLien: 0.8,
+  tranBong: 0.345,
+} as const;
+
 /** Hai con sói Bạch Hổ gọi ra, so với sói ngoài bãi cùng cảnh giới */
 export const SOI_TRIEU = { hp: 0.4, at: 0.6 } as const;
 

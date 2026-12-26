@@ -251,7 +251,7 @@ export const KING_CALL = 8;
 export const KING_MINIONS = 4;
 /** Hỏa Linh: tách mấy đốm, bao lâu thì hợp lại, còn mấy phần máu sau mỗi lần hợp */
 export const EMBERS = 3;
-export const EMBER_SEC = 10;
+export const EMBER_SEC = 13;
 export const EMBER_BACK = [0.35, 0.22, 0.14, 0.1];
 export const FLAME_EVERY = 5.2;
 /** Ảnh Long: giây mờ, giây hiện rõ, vạch lao */
@@ -261,9 +261,11 @@ export const SHADE_LEN = 380;
 export const SHADE_HALF = 26;
 export const SHADE_WARN = 0.95;
 /** Cốt Kình Hồn: giây rượt, giây báo làn, tốc lao, giây choáng ở cuối hang, hở sườn nhận thêm bấy nhiêu lần */
-export const WHALE_CHASE = 3.6;
+export const WHALE_CHASE = 2.6;
 export const WHALE_WARN = 1.4;
 export const WHALE_SPEED = 950;
-export const WHALE_HALF = 34;
-export const WHALE_STUN = 3;
+export const WHALE_HALF = 42;
+export const WHALE_STUN = 2.4;
+/** Cú cắn quét khi người đứng sát lúc nó đang rượt: tầm, nửa góc, giây báo trước, sát thương nhân với công */
+export const WHALE_BITE = { r: 150, arc: 1, warn: 0.85, dmg: 2.4 };
 export const WEAK_BONUS = 1.3;

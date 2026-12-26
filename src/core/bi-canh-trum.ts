@@ -20,6 +20,7 @@ import {
   VINE_LEN,
   VINE_RING,
   VINE_WARN,
+  WHALE_BITE,
   WHALE_CHASE,
   WHALE_HALF,
   WHALE_SPEED,
@@ -32,12 +33,12 @@ import type { Foe } from '../types';
 import { playSound } from './audio';
 import { hold, low, pose, secretFoes, spawnGroup, type SecretRun } from './bi-canh-goi';
 import { stepGuard, stepLord } from './bi-canh-trum-tuyet';
-import { hurtHero, killFoe } from './damage';
+import { killFoe } from './damage';
 import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
 import { TAU, angleTo, clamp, dist } from './math';
 import { game } from './state';
 import { world } from './world';
-import { capBossRawAt, registerDanger, removeDanger, warnStrike } from './vung-do';
+import { danTrum, registerDanger, removeDanger, warnStrike } from './vung-do';
 
 /** Đằng Yêu: mọc rễ giữa sân, không đi đâu được. Rễ trồi thành hàng, quất vòng quanh gốc, đâm lên dưới chân người đứng xa. */
 function stepVine(e: Foe, dt: number) {
@@ -156,7 +157,7 @@ function stepCorpseKing(e: Foe, r: SecretRun, dt: number) {
       hold(e, 0.1, { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k });
     },
   });
-  warnStrike(e, { kind: 'circle', x: to.x, y: to.y, r: KING_R }, KING_LEAP, 2, () => {
+  warnStrike(e, { kind: 'circle', x: to.x, y: to.y, r: KING_R }, KING_LEAP, 2.7, () => {
     e.pha = undefined;
     e.cao = 0;
     e.strikeT = 0.35;
@@ -179,12 +180,13 @@ function stepFlame(e: Foe, r: SecretRun, dt: number) {
     e.tach = 2;
     e.phaT = EMBER_SEC;
     const at = { x: e.x, y: e.y };
+    const so = e.conDom ?? EMBERS;
     hold(e, 0.1, at);
-    spawnGroup(r.def, { k: 'den', loai: 'dom_lua', n: EMBERS, realm: e.realm ?? 1, stage: e.stage ?? 4 }, false, at);
+    spawnGroup(r.def, { k: 'den', loai: 'dom_lua', n: so, realm: e.realm ?? 1, stage: e.stage ?? 4 }, false, at);
     burstFx(e.x, e.y - 24, 60, 'hoa');
     shakeScreen(9);
     playSound('explosion', 1, 0.6);
-    game.zoneBanner = { name: 'Hỏa Linh tách lửa', sub: `Dập ${EMBERS} đốm lửa trong ${EMBER_SEC} giây`, t: 1.8 };
+    game.zoneBanner = { name: 'Hỏa Linh tách lửa', sub: `Dập ${so} đốm lửa trong ${EMBER_SEC} giây`, t: 1.8 };
   }
   if (e.tach === 2) {
     // đang tan: không ai đánh trúng, không tính là mục tiêu
@@ -202,6 +204,7 @@ function stepFlame(e: Foe, r: SecretRun, dt: number) {
       return;
     }
     if (e.phaT <= 0) {
+      e.conDom = left.length;
       for (const m of left) {
         m.dead = true;
         addSparks(m.x, m.y - 10, '#ff9a4e', 10, 120, { up: 60 });
@@ -238,7 +241,7 @@ function stepFlame(e: Foe, r: SecretRun, dt: number) {
       }
       const x = p.x;
       const y = p.y;
-      warnStrike(e, { kind: 'circle', x, y, r: 38 }, 0.85, 1.5, () => {
+      warnStrike(e, { kind: 'circle', x, y, r: 38 }, 0.85, 2.2, () => {
         pose(e, 3, 0.3);
         boomFx(x, y, 40, 'hoa');
         playSound('fireball', 0.8, 0.45);
@@ -342,8 +345,27 @@ function stepWhale(e: Foe, r: SecretRun, dt: number) {
     e.slamT = (e.slamT ?? 1.4) - dt;
     if (e.slamT <= 0) {
       e.slamT = 1.8;
-      pose(e, 3, 0.35);
       const a = angleTo(e, p);
+      e.n = (e.n ?? 0) + 1;
+      if (dist(e, p) < WHALE_BITE.r && e.n % 2 == 1) {
+        // người đứng sát: há miệng quét một quạt trước mặt (T78)
+        pose(e, 2, WHALE_BITE.warn);
+        hold(e, WHALE_BITE.warn + 0.1);
+        warnStrike(
+          e,
+          { kind: 'fan', x: e.x, y: e.y, r: WHALE_BITE.r, a, arc: WHALE_BITE.arc },
+          WHALE_BITE.warn,
+          WHALE_BITE.dmg,
+          () => {
+            pose(e, 3, 0.35);
+            ringFx(e.x + Math.cos(a) * 70, e.y + Math.sin(a) * 70, 60, '#bfe8f8', 0.45, 0);
+            shakeScreen(5);
+            playSound('hit_heavy', 0.7, 0.45);
+          },
+        );
+        return;
+      }
+      pose(e, 3, 0.35);
       const n = low(e) ? 2 : 1;
       for (let i = -n; i <= n; i++) {
         game.shots.push({
@@ -355,7 +377,7 @@ function stepWhale(e: Foe, r: SecretRun, dt: number) {
           t: 0,
           l: 3,
           r: 5,
-          at: Math.round(e.at * 0.7),
+          at: Math.round(e.at * 0.5),
           k: 'stone',
         } as any);
       }
@@ -430,7 +452,7 @@ function charge(e: Foe, x0: number, x1: number, lanes: number[]) {
   pose(e, 3, l);
   shakeScreen(6);
   playSound('swing', 0.45, 0.6);
-  // làn còn báo cho bot né tới khi cá qua hẳn
+  // làn còn báo cho bot né tới khi cá qua hẳn; tính tiếp từ lúc ngắm, không phải vùng mới hiện
   const zs = lanes.map((y) =>
     registerDanger({
       kind: 'line',
@@ -440,7 +462,7 @@ function charge(e: Foe, x0: number, x1: number, lanes: number[]) {
       a: dir > 0 ? 0 : Math.PI,
       len: Math.abs(x1 - x0),
       halfW: WHALE_HALF,
-      createdAt: game.t,
+      createdAt: game.t - WHALE_WARN,
       endAt: game.t + l,
     }),
   );
@@ -453,7 +475,7 @@ function charge(e: Foe, x0: number, x1: number, lanes: number[]) {
       const p = game.p;
       if (!e.dead && !hit && Math.abs(p.x - x) < 52 && lanes.some((y) => Math.abs(p.y - y) < WHALE_HALF)) {
         hit = true;
-        hurtHero(capBossRawAt(e.at * 2.1, e.ap));
+        danTrum(e, e.at * 3);
       }
       addSparks(x - dir * 40, lanes[0] - 10, '#bfe8f8', 2, 60);
     },

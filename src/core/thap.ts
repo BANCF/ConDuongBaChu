@@ -1,5 +1,6 @@
 // Vấn Tâm Tháp (T43, docs/48): một lượt leo. Hạ hết bóng của tầng thì chọn một phúc rồi lên tầng kế; mỗi năm tầng một mốc được ghi lại tới hết tuần.
 // Dựng tầng ở thap-tang.ts, phúc đang mang ở thap-phuc.ts, số đo ở data/van-tam-thap.ts, vẽ ở render/thap.ts, thẻ chọn ở ui/thap.ts.
+import { TRUM } from '../data/canh-gioi';
 import { ringFx } from '../combat/fx';
 import { LORDS } from '../data/chua-vung';
 import { FOES } from '../data/foes';
@@ -116,7 +117,7 @@ function goiBong(loai: string, at: Point, mau: number, danh: number, tuVi: numbe
   const e = spawnFoe(QUAI[loai].base, at.x, at.y, loai, [prog.realm, prog.stage]);
   e.max = e.hp = Math.max(1, Math.round(mau));
   // từ đỉnh trở xuống, đòn của bóng thường cũng theo trần 35% sinh lực như đòn trùm (T45). Chúa vùng, Tâm Ảnh đã kẹp lúc ra đòn.
-  e.at = Math.max(1, Math.floor(chua || run!.tang > THAP_DINH ? danh : capBossRawAt(danh)));
+  e.at = Math.max(1, Math.floor(chua || run!.tang > THAP_DINH ? danh : capBossRawAt(danh, 1, TRUM.tranBong)));
   e.bong = true;
   e.aggro = true;
   e.born = e.bornDur = 0.8;

@@ -149,10 +149,12 @@ export const SECRET_EXIT_SEC = 4;
 /** Thủ Vệ đập sàn: bán kính vòng báo, giây báo trước, giây nghỉ giữa hai lần */
 export const GUARD_SLAM_R = 110;
 export const GUARD_SLAM_WARN = 1.1;
-export const GUARD_SLAM_EVERY = 5;
+export const GUARD_SLAM_EVERY = 3.8;
+/** Đứng ngoài tầm đập thì băng trồi dưới chân: bán kính, giây báo trước, số chỗ (thường, nửa máu sau) */
+export const GUARD_SPIKE = { r: 38, warn: 0.9, so: [2, 3], cach: 0.45, dmg: 2.2 };
 /** Kiếm Hồn cổ phóng kiếm theo hàng: dài, nửa bề rộng vạch, giây báo trước, giây nghỉ; dưới nửa máu phóng ba hàng tỏa */
 export const LORD_VOLLEY_LEN = 560;
 export const LORD_VOLLEY_HALF_W = 24;
 export const LORD_VOLLEY_WARN = 1;
-export const LORD_VOLLEY_EVERY = 4.2;
+export const LORD_VOLLEY_EVERY = 3.2;
 export const LORD_VOLLEY_SPREAD = 0.42;

@@ -1,4 +1,5 @@
-// Đo sức ba linh thú T24 (docs/40) bằng đúng con bot của bài Bạch Hổ: bot không né, tay trơn thua gần hết; bot biết né trễ 0,25s và có chuẩn bị thắng phần lớn (T55, docs/62).
+// Đo sức ba linh thú T24 (docs/40) bằng đúng con bot của bài Bạch Hổ: bot không né, tay trơn thua gần hết; bot biết né trễ 0,25s và có chuẩn bị thắng tầm bốn trên tám.
+// Khung cũ 45–95% (T55). Thầy chốt trùm khó hẳn, chuẩn bị đủ mà biết né cũng chỉ tầm 4/8, nên khung là 25–75% (T78, docs/84).
 import { afterAll, describe, expect, it } from 'vitest';
 import { defaultProgress, setProgress } from '../../../src/core/progress';
 import { BEASTS } from '../../../src/data/linh-thu';
@@ -17,7 +18,7 @@ const median = (nums: number[]) => {
 describe('cân bằng linh thú các đại lục', () => {
   afterAll(() => setProgress(defaultProgress()));
   for (const id of Object.keys(BEASTS))
-    it(`${QUAI[id].name}: bot không né thắng < 20%, bot biết né và có chuẩn bị thắng 45–95%, trung vị 1,5–5 phút`, () => {
+    it(`${QUAI[id].name}: bot không né thắng < 20%, bot biết né và có chuẩn bị thắng 25–75%, trung vị 1,5–5 phút`, () => {
       const zone = beastZone(id);
       const orgs: OriginId[] = ['tien', 'ma', 'yeu'];
       const roots: ElementId[][] = [['hoa', 'loi'], ['bang', 'thuy'], ['kim', 'phong', 'tho'], ['moc']];
@@ -51,8 +52,8 @@ describe('cân bằng linh thú các đại lục', () => {
         `${QUAI[id].name} (hp ${QUAI[id].hp}, at ${QUAI[id].at}): không né ${(no * 100).toFixed(0)}%, biết né ${((yes.length / rows.length) * 100).toFixed(0)}%, trung vị ${med}s`,
       );
       expect(no).toBeLessThan(0.2);
-      expect(yes.length / rows.length).toBeGreaterThanOrEqual(0.45);
-      expect(yes.length / rows.length).toBeLessThanOrEqual(0.95);
+      expect(yes.length / rows.length).toBeGreaterThanOrEqual(0.25);
+      expect(yes.length / rows.length).toBeLessThanOrEqual(0.75);
       expect(med).toBeGreaterThanOrEqual(90);
       expect(med).toBeLessThanOrEqual(300);
     });

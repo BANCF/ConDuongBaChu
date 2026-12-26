@@ -20,6 +20,7 @@ import { chiuHuyen } from './noi-tai-huyen';
 import { uyAp } from './progress';
 import { inSafeZone, notifyFoeDied, promoteChaserOnHit, respawnAtVillage } from './packs';
 import { heldWeapon } from './rules';
+import { congLen, nangTruocTrum } from './uy-trum';
 import { masteryHitMul, skillDmgMul, skillLuc } from './vu-ky';
 import { build, game, napLinh } from './state';
 import { currentRegion, world } from './world';
@@ -167,7 +168,7 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   if (e.home && !inSafeZone(p, world.zone)) {
     promoteChaserOnHit(e);
   }
-  const a = p.atk * (p.rage > 0 ? 1.35 : 1) * formMul('atk');
+  const a = congLen(e) * (p.rage > 0 ? 1.35 : 1) * formMul('atk');
   const pen = Math.min(0.85, p.pen + (e.sunder > 0 ? 0.5 : 0) + (el == 'kim' ? 0.12 : 0));
   let d = (a * co * a) / (a + e.df * (1 - pen));
   if (e.loai === 'bach_ho' && (e.pillarStun ?? 0) > 0) {
@@ -461,10 +462,17 @@ function canBeHurt(): boolean {
   return true;
 }
 
-export function hurtHero(d: number) {
+/** d: công của đòn; nang: nhân thêm vào phần sinh lực mất */
+export function hurtHero(d: number, nang = 1) {
   if (canBeHurt()) {
     const p = game.p;
-    takeHit(((d * d) / (d + p.df * formMul('df') * (p.steel > 0 ? 1.8 : 1))) * HO_THE[heldWeapon()] * chiuHuyen());
+    takeHit(
+      ((d * d) / (d + p.df * formMul('df') * (p.steel > 0 ? 1.8 : 1))) *
+        HO_THE[heldWeapon()] *
+        chiuHuyen() *
+        nangTruocTrum(d) *
+        nang,
+    );
   }
 }
 

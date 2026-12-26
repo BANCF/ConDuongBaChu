@@ -79,8 +79,10 @@ export function fight(
     // lùi quá xa thì chúa vùng bỏ về hang và hồi đầy máu: đánh nó thì đứng lại quanh hang
     const xaHang = boss?.home && Math.hypot(p.x - boss.home.x, p.y - boss.home.y) > 150;
     const s = d > far ? 1 : d < far * 0.55 && !xaHang ? -1 : 0;
-    const dx = s * (near.x - p.x);
-    const dy = s * (near.y - p.y);
+    // bị đẩy xa hang quá thì kéo nó về, không thì dây xích giật nó về hồi đầy máu
+    const keo = !!boss?.home && Math.hypot(p.x - boss.home.x, p.y - boss.home.y) > 205;
+    const dx = keo ? boss.home!.x - p.x : s * (near.x - p.x);
+    const dy = keo ? boss.home!.y - p.y : s * (near.y - p.y);
     if (dx > 5) keys.KeyD = 1;
     if (dx < -5) keys.KeyA = 1;
     if (dy > 5) keys.KeyS = 1;

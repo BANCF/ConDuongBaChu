@@ -1,5 +1,5 @@
-// Thua là thua (T54, docs/61): linh thú không yếu đi, người đánh vụng phải chuẩn bị kỹ mới qua được.
-// Bot chỉ để ý sáu phần mười vùng đỏ, biết chờ nổ xong, biết uống bình. Tay trơn thì gần như chắc thua, cày kỹ thì qua được phần lớn.
+// Trùm thắng bằng tay nghề (T78, docs/84): thầy chốt trùm khó hẳn, chuẩn bị đủ và biết né cũng chỉ thắng tầm bốn trên tám, đồ xịn không đè được.
+// Bot biết chờ vùng đỏ nổ xong, biết uống bình. Người khá để ý tám phần mười vùng đỏ, người vụng sáu phần mười.
 import { afterAll, describe, expect, it } from 'vitest';
 import { defaultProgress, setProgress } from '../../../src/core/progress';
 import { BEASTS } from '../../../src/data/linh-thu';
@@ -16,37 +16,44 @@ const CAN: ElementId[][] = [['hoa', 'loi'], ['bang', 'thuy'], ['moc'], ['kim', '
 /** Mỗi vũ khí đánh bấy nhiêu trận; LUOT=6 để đo kỹ */
 const LUOT = Number(process.env.LUOT ?? 3);
 
-/** Phần trận thắng ở một mức chuẩn bị */
-function thang(id: string, muc: MucDo): number {
+/** Phần trận thắng: mức đồ, để ý mấy phần vùng đỏ (0 là đứng ì mà đánh) */
+function thang(id: string, muc: MucDo, y: number): number {
   let n = 0;
   const giay: number[] = [];
   WEAPONS_ALL.forEach((w, i) => {
     for (let k = 0; k < LUOT; k++) {
       const so = 300 + (k * 6 + i) * 7;
-      const them = { ky: 4, y: 0.6, cho: true, sam: samDo(muc, w) };
+      const them = { ky: 4, y, cho: true, sam: samDo(muc, w) };
       const [org, path, can] = [ORG[(i + k) % 3], [PATH[k % 3]], CAN[k % 4]];
       const r =
         id == 'bach_ho'
-          ? runBachHoTrial(org, path, can, [w], so, true, them)
-          : fightBeast(beastZone(id), org, path, can, [w], so, true, them);
+          ? runBachHoTrial(org, path, can, [w], so, y > 0, them)
+          : fightBeast(beastZone(id), org, path, can, [w], so, y > 0, them);
       n += +r.win;
       if (r.win) giay.push(r.sec);
     }
   });
   const phan = n / (LUOT * WEAPONS_ALL.length);
   const giua = giay.sort((a, b) => a - b)[giay.length >> 1] ?? 0;
-  console.log(`${QUAI[id].name}, ${TEN_MUC[muc]}: thắng ${Math.round(phan * 100)}%, trận thắng giữa ${giua} giây`);
+  console.log(`${QUAI[id].name}, ${TEN_MUC[muc]}, để ý ${y}: thắng ${Math.round(phan * 100)}%, trận thắng giữa ${giua} giây`);
   return phan;
 }
 
-describe('trùm và sự chuẩn bị', () => {
+describe('trùm thắng bằng tay nghề', () => {
   afterAll(() => setProgress(defaultProgress()));
-  for (const id of ['bach_ho', ...Object.keys(BEASTS)])
-    it(`${QUAI[id].name}: tay trơn thua, càng chuẩn bị càng dễ qua`, () => {
-      const [tron, chuanBi, cayKy] = [thang(id, 'tron'), thang(id, 'chuanBi'), thang(id, 'cayKy')];
-      expect(tron, 'tay trơn mà đánh vụng thì phải thua').toBeLessThan(0.3);
-      expect(chuanBi, 'chuẩn bị rồi thì phải có cửa').toBeGreaterThan(0.15);
-      expect(cayKy, 'cày kỹ thì phải qua được phần lớn').toBeGreaterThanOrEqual(0.65);
-      expect(cayKy - tron, 'công chuẩn bị phải thấy rõ').toBeGreaterThan(0.45);
-    }, 300000);
+  for (const id of ['bach_ho', ...Object.keys(BEASTS)]) {
+    const ten = QUAI[id].name;
+    it(`${ten}: chuẩn bị đủ và né khá thì thắng tầm bốn trên tám`, () => {
+      const r = thang(id, 'chuanBi', 0.8);
+      expect(r).toBeGreaterThanOrEqual(0.27);
+      expect(r).toBeLessThanOrEqual(0.67);
+    }, 400000);
+    it(`${ten}: đồ xịn mà đứng ì thì thua, né vụng thì thua nhiều hơn thắng`, () => {
+      expect(thang(id, 'cayKy', 0), 'đứng ì').toBeLessThanOrEqual(0.125);
+      expect(thang(id, 'cayKy', 0.6), 'né vụng').toBeLessThan(0.5);
+    }, 400000);
+    it(`${ten}: đồ xịn và né khá cũng không chắc thắng`, () => {
+      expect(thang(id, 'cayKy', 0.8)).toBeLessThanOrEqual(0.8);
+    }, 400000);
+  }
 });

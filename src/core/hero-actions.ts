@@ -6,13 +6,15 @@ import { playSound } from './audio';
 import { BODY_Y, DODGE_SAFE } from './constants';
 import { healHero } from './damage';
 import { addDan, spareHeal } from './dan-duoc';
-import { addSparks } from './effects';
+import { addSparks, floatText } from './effects';
 import { emit } from './events';
 import { DONG, ghiDong } from './ghi-dong';
 import { moveInput } from './input';
 import { onDodgePassive } from './noi-tai';
 import { heldWeapon, refreshHeroStats, spareWeapon } from './rules';
 import { game } from './state';
+import { TRUM } from '../data/canh-gioi';
+import { duocLuc } from './uy-trum';
 import { dodgeCd } from './yeu-than';
 import { firePowers } from '../skills/than-thong';
 
@@ -82,7 +84,11 @@ export const drinkPotion = () => {
     p.potions--;
   }
   p.potionT = 6;
-  healHero(p.max * 0.3);
+  const luc = duocLuc();
+  healHero(p.max * luc);
+  if (luc < TRUM.duoc) {
+    floatText(p.x, p.y - 44, `dược lực còn ${Math.round((luc / TRUM.duoc) * 100)}%`, '#cfe8a0', 0.95);
+  }
   ringFx(p.x, p.y, 24, '#9fe58a', 0.5);
   addSparks(p.x, p.y - 6, '#9fe58a', 14, 50, {
     up: 50,

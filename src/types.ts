@@ -186,6 +186,8 @@ export interface Hero extends Point {
   thienMul: number;
   skillMul: number;
   comboMul: number;
+  /** sinh lực, công, thủ khi chưa kể trang bị và đan dược (T78) */
+  nen?: { max: number; atk: number; df: number };
   /** sát thương thêm theo hệ của đòn */
   elMul: Partial<Record<ElementId, number>>;
   /** 0 hoặc 1: món đang cầm trong build.wp */
@@ -367,6 +369,8 @@ export interface Foe extends Point {
   yeuT?: number;
   /** Hỏa Linh: 0 còn tách được, 1 vừa bị đánh cạn, 2 đang tách thành đốm lửa */
   tach?: number;
+  /** Hỏa Linh: lần tách sau còn mấy đốm lửa, đốm đã dập thì mất hẳn (T78) */
+  conDom?: number;
 }
 
 /** Mục tiêu có thể là quái thật hoặc một điểm trước mặt (none = 1) */
@@ -537,6 +541,10 @@ export interface GameState {
   over: { win: boolean; t: number; shown?: number } | null;
   kills: number;
   bossKills: number;
+  /** số đòn báo trước của trùm vừa trúng liền nhau, và lúc trúng gần nhất (T78) */
+  lienTrung?: { n: number; t: number };
+  /** số bình đã uống trong trận trùm này và lần uống gần nhất (T78) */
+  uongTrum?: { n: number; t: number };
   /** trạng thái các bãi quái trong khu hiện tại (chế độ world) */
   packs?: PackRuntime[];
   /** trạng thái đứng cổng và tối màn chuyển khu */

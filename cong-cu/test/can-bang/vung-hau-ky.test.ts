@@ -37,18 +37,19 @@ describe('khu Trúc Cơ Hậu kỳ (T35 bước 2)', () => {
     }
   }, 240000);
 
-  it('chúa vùng Hậu kỳ trụ được 20 giây tới 2 phút 40 giây trước người Trúc Cơ Hậu kỳ, đứng yên 25 giây thì gục', () => {
+  it('chúa vùng Hậu kỳ trụ được 20 giây tới 4 phút 30 giây trước người Trúc Cơ Hậu kỳ, đứng yên 25 giây thì gục', () => {
     const rows: Record<string, any>[] = [];
     for (const c of CONTINENTS)
       for (const w of ['kiem', 'truong'] as const) {
-        const r = fight(c.region, c.far[3], 2, 3, w, 170, true, false, true);
+        const r = fight(c.region, c.far[3], 2, 3, w, 300, true, false, true);
         const s = fight(c.region, c.far[3], 2, 3, w, 25, true, true);
         rows.push({ dai: c.region, w, giay: +r.t.toFixed(0), matMau: +r.total.toFixed(1), dungYen25s: +s.total.toFixed(1) });
       }
     console.table(rows);
     for (const r of rows) {
       expect(r.giay, JSON.stringify(r)).toBeGreaterThan(20);
-      expect(r.giay, JSON.stringify(r)).toBeLessThan(160);
+      // T78: thầy chốt trùm khó hẳn nên máu chúa vùng dày lên, trần giờ nới theo (docs/84); tỉ lệ thắng thua đo ở trum-vung.test.ts
+      expect(r.giay, JSON.stringify(r)).toBeLessThan(270);
       expect(r.dungYen25s, `đứng yên trước chúa vùng thì phải gục ${JSON.stringify(r)}`).toBeGreaterThan(1);
     }
   }, 240000);

@@ -11,6 +11,7 @@ import { SOI_TRIEU } from '../data/canh-gioi';
 import { spawnFoe } from './foes';
 import {
   capBossRawAt,
+  danTrum,
   drawCircleDanger,
   drawFanDanger,
   drawLineDanger,
@@ -262,7 +263,7 @@ function castClawSweep(e: Foe, gen: number): void {
       addSparks(e.x + Math.cos(ang) * 44, e.y + Math.sin(ang) * 38, '#b2eef6', 16, 150);
       shakeScreen(6);
       playSound('slash', 0.7, 0.55);
-      if (isPointInDangerZone(p, dz)) hurtHero(capBossRawAt(e.at * 1.0, e.ap));
+      if (isPointInDangerZone(p, dz)) danTrum(e, e.at * 1.0);
     },
   });
 }
@@ -317,7 +318,7 @@ function castIceRingGap(e: Foe, gen: number): void {
       addSparks(cx, cy, '#b2eef6', 24, 170, { up: 70, g: 240 });
       shakeScreen(8);
       playSound('freeze', 0.85, 0.6);
-      if (isPointInDangerZone(p, dz)) hurtHero(capBossRawAt(e.at * 1.05, e.ap));
+      if (isPointInDangerZone(p, dz)) danTrum(e, e.at * 1.05);
     },
   });
 }
@@ -343,7 +344,7 @@ function castCircleStrike(e: Foe, gen: number, x: number, y: number, rad: number
       addSparks(x, y, '#b2eef6', 20, 165, { up: 65, g: 260 });
       shakeScreen(7);
       playSound('explosion', 0.84, 0.48);
-      if (isPointInDangerZone(p, dz)) hurtHero(capBossRawAt(e.at * atMul, e.ap));
+      if (isPointInDangerZone(p, dz)) danTrum(e, e.at * atMul);
     },
   });
 }
@@ -543,7 +544,7 @@ export function stepBachHo(e: Foe, dt: number): void {
     }
     if (!e.hit && d < BACH_HO_CHARGE_HALF_W) {
       e.hit = 1;
-      hurtHero(capBossRawAt(e.at * 1.1, e.ap));
+      danTrum(e, e.at * 1.1);
     }
     if (e.t <= 0) {
       e.chargeLeft = Math.max(0, (e.chargeLeft ?? 1) - 1);

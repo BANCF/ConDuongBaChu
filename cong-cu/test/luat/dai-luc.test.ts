@@ -1,5 +1,6 @@
 // Luật chung cho mọi đại lục dựng bằng khu_moi.py (T24, docs/40): khu nối thông, đủ dịch vụ, bãi quái đúng chỗ,
 // địa hình nguy hiểm, Truyền Tống Trận, tỉnh lại đúng khu 1, trùm linh thú. Thêm đại lục mới vào CONTINENTS là tự được kiểm.
+import { TRUM } from '../../../src/data/canh-gioi';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -504,7 +505,8 @@ describe('trùm linh thú T24', () => {
         }
       }
       expect(hits).toBeGreaterThan(20);
-      expect(most, 'một phát không quá 35% sinh lực').toBeLessThanOrEqual(0.36);
+      // T78: trùm khó hẳn, trần một đòn 42% (trước 35%), đứng yên ăn đòn liền nhau thì nặng dần tới 80%
+      expect(most, 'trúng liền nhau cũng không quá 80% sinh lực').toBeLessThanOrEqual(TRUM.tranLien + 0.01);
       expect(kinds.size, [...kinds].join()).toBeGreaterThanOrEqual(5);
     });
 

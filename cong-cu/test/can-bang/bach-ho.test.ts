@@ -1,5 +1,6 @@
-// Đo cân bằng Hàn Uyên Bạch Hổ 36 bộ nhân vật: bot không né, tay trơn (< 15%) và bot biết né trễ 0,25s, có chuẩn bị (50–95%, trung vị 2–5 phút).
+// Đo cân bằng Hàn Uyên Bạch Hổ 36 bộ nhân vật: bot không né, tay trơn (< 15%) và bot biết né trễ 0,25s, có chuẩn bị (25–75%, trung vị 2–5 phút).
 // Trước T55 bot né tay trơn cũng thắng 60–90%; thầy bảo trùm phải mạnh lên, nên giờ phải sắm đồ mới đạt mức ấy (docs/62).
+// T78: thầy chốt chuẩn bị đủ mà biết né cũng chỉ thắng tầm 4/8, nên khung 50–95% thành 25–75% (docs/84).
 import { afterAll, describe, expect, it } from 'vitest';
 import { defaultProgress, setProgress } from '../../../src/core/progress';
 import { QUAI } from '../../../src/data/quai';
@@ -17,7 +18,7 @@ function median(nums: number[]): number {
 
 describe('cân bằng Hàn Uyên Bạch Hổ', () => {
   afterAll(() => setProgress(defaultProgress()));
-  it('36 bộ nhân vật: bot không né thắng < 15%, bot biết né và có chuẩn bị thắng 50–95%, trung vị 2–5 phút', () => {
+  it('36 bộ nhân vật: bot không né thắng < 15%, bot biết né và có chuẩn bị thắng 25–75%, trung vị 2–5 phút', () => {
     const orgs: OriginId[] = ['tien', 'ma', 'yeu'];
     const roots: ElementId[][] = [['hoa', 'loi'], ['bang', 'thuy'], ['kim', 'phong', 'tho'], ['moc']];
     const paths: PathId[][] = [['linh'], ['the', 'hon'], ['linh', 'the', 'hon']];
@@ -82,8 +83,8 @@ describe('cân bằng Hàn Uyên Bạch Hổ', () => {
     );
 
     expect(noRate, 'bot không né phải thắng dưới 15%').toBeLessThan(0.15);
-    expect(dodgeRate, 'bot biết né phải thắng từ 50% trở lên').toBeGreaterThanOrEqual(0.5);
-    expect(dodgeRate, 'bot biết né phải thắng tối đa 95%').toBeLessThanOrEqual(0.95);
+    expect(dodgeRate, 'bot biết né phải thắng từ 25% trở lên').toBeGreaterThanOrEqual(0.25);
+    expect(dodgeRate, 'bot biết né phải thắng tối đa 75%').toBeLessThanOrEqual(0.75);
     expect(medSec, 'trận trung vị phải từ 120 giây (2 phút)').toBeGreaterThanOrEqual(120);
     expect(medSec, 'trận trung vị phải tối đa 300 giây (5 phút)').toBeLessThanOrEqual(300);
   }, 180000);

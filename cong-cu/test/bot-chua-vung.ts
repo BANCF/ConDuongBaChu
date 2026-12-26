@@ -1,0 +1,54 @@
+// Bot đấu chúa vùng (T78): người cùng cảnh giới với nó, biết chờ, để ý được loi.y phần vùng đỏ. Lối đi đứng ở bot-ne.ts.
+import { readFileSync } from 'node:fs';
+import { WATER_MASK } from '../../src/assets';
+import { spareHeal } from '../../src/core/dan-duoc';
+import { drinkPotion } from '../../src/core/hero-actions';
+import { enterZone } from '../../src/core/packs';
+import { defaultProgress, setProgress } from '../../src/core/progress';
+import { game } from '../../src/core/state';
+import { world } from '../../src/core/world';
+import { ZONES } from '../../src/data/the-gioi/dai-luc';
+import type { ElementId, OriginId, PathId, WeaponId } from '../../src/types';
+import { bamPhim, dongHo, type KetQua, type LoiDanh } from './bot-ne';
+import { ROOT, open, release, run, seed as gieo } from './san';
+
+const MAX_SEC = 330;
+
+export function dauChuaVung(
+  id: string,
+  org: OriginId,
+  path: PathId[],
+  root: ElementId[],
+  w: WeaponId,
+  seed: number,
+  ne: boolean,
+  loi: LoiDanh = {},
+): KetQua {
+  const zone = Object.values(ZONES).find((z) => z.packs.some((p) => p.loai === id))!;
+  const pack = zone.packs.find((p) => p.loai === id)!;
+  WATER_MASK[zone.id] ??= new Uint8Array(readFileSync(`${ROOT}public/assets/nen/${zone.bg ?? zone.id}.nuoc.bin`));
+  setProgress({ ...defaultProgress(), realm: pack.realm, stage: pack.stage });
+  gieo(seed);
+  loi.sam?.();
+  open({ reg: zone.region, org, path, root, wp: [w] }, 'world', seed);
+  enterZone(zone.id, zone.gates[0].id);
+  const boss = game.foes.find((e) => e.loai === id)!;
+  const p = game.p;
+  game.foes = [boss];
+  p.x = boss.x;
+  p.y = boss.y + 70;
+  const nha = boss.home ?? { x: boss.x, y: boss.y };
+  const do_ = dongHo();
+  for (let i = 0; i < 60 * MAX_SEC; i++) {
+    do_.nguoi();
+    release();
+    if (boss.dead || boss.hp <= 0) return do_.ket(true, Math.round(i / 60));
+    if (world.zone?.id !== zone.id) return do_.ket(false, Math.round(i / 60));
+    if (p.hp < p.max * 0.52 && p.potions + spareHeal() > 0 && p.potionT <= 0) drinkPotion();
+    bamPhim(boss, w, { x: nha.x, y: nha.y, r: 190 }, i, seed, ne, loi);
+    run(1 / 60);
+    do_.trum(boss);
+  }
+  release();
+  return do_.ket(false, MAX_SEC);
+}

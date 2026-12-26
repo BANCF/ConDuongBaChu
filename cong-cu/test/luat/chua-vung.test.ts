@@ -1,5 +1,6 @@
-// Chúa vùng (T35, docs/42): mỗi đại lục một con Trung kỳ, một con Hậu kỳ, Hiểm Địa Tứ Lục và Thượng Không Phù Châu mỗi khu một con; đòn nào cũng báo trước, một phát không quá 35% sinh lực, nổi giận khi còn nửa máu, bỏ chạy thì đòn hẹn không rơi.
+// Chúa vùng (T35, docs/42): mỗi đại lục một con Trung kỳ, một con Hậu kỳ, Hiểm Địa Tứ Lục và Thượng Không Phù Châu mỗi khu một con; đòn nào cũng báo trước, một phát không quá 42% sinh lực, trúng liền nhau thì nặng dần tới 80% (T78, trước là 35%), nổi giận khi còn nửa máu, bỏ chạy thì đòn hẹn không rơi.
 import { afterEach, describe, expect, it } from 'vitest';
+import { TRUM } from '../../../src/data/canh-gioi';
 import { applyDamage } from '../../../src/core/damage';
 import { LEASH_R, enterZone } from '../../../src/core/packs';
 import { defaultProgress, prog, setProgress } from '../../../src/core/progress';
@@ -103,11 +104,12 @@ describe('chúa vùng', () => {
   });
 
   for (const id of Object.keys(LORDS)) {
-    it(`${QUAI[id].name}: mất máu thì trước đó phải có vùng đỏ, một phát không quá 35%, xoay đủ các đòn, còn nửa máu thì nổi giận`, () => {
+    it(`${QUAI[id].name}: mất máu thì trước đó phải có vùng đỏ, đòn đầu không quá 42%, trúng liền không quá 80%, xoay đủ các đòn, còn nửa máu thì nổi giận`, () => {
       const e = enter(id);
       const p = game.p;
       let hits = 0;
       let most = 0;
+      let dau = 0;
       let warned = 0;
       const kinds = new Set<string>();
       for (let i = 0; i < 60 * 40; i++) {
@@ -124,6 +126,7 @@ describe('chúa vùng', () => {
         if (p.hp < p.max - 0.01) {
           hits++;
           most = Math.max(most, (p.max - p.hp) / p.max);
+          if (game.lienTrung?.n === 1) dau = Math.max(dau, (p.max - p.hp) / p.max);
           if (!game.trap) expect(warned, 'mất máu mà không có vùng đỏ').toBeGreaterThan(0);
         }
         // đứng yên một chỗ, không để bị đẩy
@@ -131,7 +134,8 @@ describe('chúa vùng', () => {
       }
       expect(e.rg).toBe(1);
       expect(hits).toBeGreaterThan(4);
-      expect(most).toBeLessThanOrEqual(0.36);
+      expect(dau, 'đòn đầu').toBeLessThanOrEqual(TRUM.tran + 0.02);
+      expect(most, 'trúng liền').toBeLessThanOrEqual(TRUM.tranLien + 0.01);
       expect(kinds.size, [...kinds].join()).toBeGreaterThanOrEqual(2);
     });
   }

@@ -1,6 +1,6 @@
-// Sáu vũ khí ngang sức (T45, docs/50): cùng một người né vụng, cầm món nào thì cơ hội qua linh thú cũng gần như nhau.
-// Bot biết đứng ngoài chờ vùng đỏ nổ xong, để ý được sáu phần mười vùng đỏ, Luyện Khí Viên mãn, sắm đồ mức "chuẩn bị" (bo-do.ts).
-// Trước T55 đo tay trơn; trùm mạnh lên thì tay trơn món nào cũng gần 0%, không còn so được.
+// Sáu vũ khí ngang sức (T45, docs/50): cùng một người né khá, cầm món nào thì cơ hội qua linh thú cũng gần như nhau.
+// Bot biết đứng ngoài chờ vùng đỏ nổ xong, để ý được tám phần mười vùng đỏ, Luyện Khí Viên mãn, sắm đồ mức "chuẩn bị" (bo-do.ts).
+// Trước T55 đo tay trơn; trùm mạnh lên thì tay trơn món nào cũng gần 0%, không còn so được. T78 cũng vậy: né vụng thì món nào cũng gần 0%, nên đo người né khá (y 0.8).
 // 36 trận một món thì riêng may rủi đã lệch được hơn 20 điểm, nên lệch quá CHAC là đánh thêm cho đủ rồi mới xét khung 30.
 import { afterAll, describe, expect, it } from 'vitest';
 import { defaultProgress, setProgress } from '../../../src/core/progress';
@@ -24,7 +24,7 @@ const CHAC = 20;
 const danh = (id: string, i: number, k: number): KetQua => {
   const [org, path, can, w] = [ORG[k % 3], [PATH[Math.floor(k / 3) % 3]], CAN[k % 6], WEAPONS_ALL[i]];
   const so = 700 + k * 13 + i;
-  const loi = { ky: 4, y: 0.6, cho: true, sam: samDo('chuanBi', w) };
+  const loi = { ky: 4, y: 0.8, cho: true, sam: samDo('chuanBi', w) };
   return id == 'bach_ho'
     ? runBachHoTrial(org, path, can, [w], so, true, loi)
     : fightBeast(beastZone(id), org, path, can, [w], so, true, loi);
@@ -34,7 +34,7 @@ const tong = (a: number[]) => a.reduce((x, y) => x + y, 0);
 describe('sáu vũ khí', () => {
   afterAll(() => setProgress(defaultProgress()));
 
-  it('người né vụng cầm món nào cũng gần như nhau: thắng lệch không quá 30 điểm, sức lệch không quá 30%', () => {
+  it('người né khá cầm món nào cũng gần như nhau: thắng lệch không quá 30 điểm, sức lệch không quá 30%', () => {
     /** [vũ khí][con] là các trận */
     const tran: KetQua[][][] = WEAPONS_ALL.map(() => THU.map(() => []));
     let thang: number[] = [];
@@ -55,7 +55,7 @@ describe('sáu vũ khí', () => {
     );
     expect(lech(), 'chênh lệch tỉ lệ thắng').toBeLessThanOrEqual(30);
     for (const [i, s] of suc.entries()) expect(Math.abs(s - 100), `sức của ${WEAPONS_ALL[i]}`).toBeLessThanOrEqual(30);
-    // vẫn là trận khó với người né vụng, mà không phải tường
+    // vẫn là trận khó với người né khá, mà không phải tường
     const chung = tong(thang) / WEAPONS_ALL.length;
     expect(chung).toBeGreaterThan(20);
     expect(chung).toBeLessThan(70);

@@ -1,4 +1,5 @@
 // Vùng đỏ báo trước đòn của linh thú: ghi vùng, vẽ vùng, tính trúng, kẹp sát thương. Dùng chung cho Bạch Hổ (T20) và ba linh thú T24.
+import { TRUM } from '../data/canh-gioi';
 import { HO_THE } from '../data/weapons';
 import type { DangerZone, Foe, Point } from '../types';
 import { hurtHero } from './damage';
@@ -6,6 +7,7 @@ import { addFx } from './effects';
 import { TAU, angleTo, clamp, dist } from './math';
 import { heldWeapon } from './rules';
 import { game } from './state';
+import { laTrum, lienTrung, nangTruocTrum } from './uy-trum';
 import { formMul } from './yeu-than';
 import { veDuong, veQuat, veVanh, veVung } from '../render/bao-don';
 
@@ -42,15 +44,26 @@ export function isPointInDangerZone(pt: Point, z: DangerZone): boolean {
   return Math.abs(wrapAngle(angleTo(z, pt) - (z.a ?? 0))) > (z.arc ?? 0.56);
 }
 
-/** Kẹp công của một đòn trùm sao cho một phát không bao giờ lấy quá 35% sinh lực đầy của người chơi, kể cả khi món đang cầm
+/** Kẹp công của một đòn trùm sao cho một phát không lấy quá TRUM.tran sinh lực đầy của người chơi, kể cả khi món đang cầm
  *  chịu đòn nặng hơn (HO_THE, T45). Món chịu nhẹ hơn thì vẫn được nhẹ hơn mức trần. */
-export function capBossRawAt(raw: number, ap = 1): number {
+export function capBossRawAt(raw: number, ap = 1, tran: number = TRUM.tran): number {
   const p = game.p;
   // trùm hơn bậc thì trần cũng cao hơn: hơn hai kỳ là một đòn mất sáu phần mười (T55)
-  const maxDmg = (p.max * 0.345 * Math.max(1, ap)) / Math.max(1, HO_THE[heldWeapon()]);
+  const maxDmg = (p.max * tran * Math.max(1, ap)) / Math.max(1, HO_THE[heldWeapon()]) / nangTruocTrum(raw);
   const effDf = Math.max(1, p.df * formMul('df') * (p.steel > 0 ? 1.8 : 1));
   const maxRaw = (maxDmg + Math.sqrt(maxDmg * maxDmg + 4 * maxDmg * effDf)) / 2;
   return Math.min(raw, maxRaw);
+}
+
+/** Đòn báo trước của trùm e trúng người: kẹp trần một đòn, rồi nặng thêm nếu vừa trúng mấy đòn liền (T78) */
+export function danTrum(e: Foe, raw: number): void {
+  if (!laTrum(e)) {
+    hurtHero(capBossRawAt(raw, e.ap, e.bong ? TRUM.tranBong : TRUM.tran));
+    return;
+  }
+  // đang đầy sinh lực thì không bao giờ gục vì đúng một đòn
+  const het = TRUM.tranLien / (TRUM.tran * Math.max(1, e.ap ?? 1));
+  hurtHero(capBossRawAt(raw, e.ap), Math.min(lienTrung(), Math.max(1, het)));
 }
 
 export function registerDanger(z: Omit<DangerZone, 'id'>): DangerZone {
@@ -130,7 +143,7 @@ export function warnStrike(
       removeDanger(dz.id);
       if (e.dead || (e.fightGen ?? 0) !== gen) return;
       onHit(dz);
-      if (dmgMul > 0 && isPointInDangerZone(game.p, dz)) hurtHero(capBossRawAt(e.at * dmgMul, e.ap));
+      if (dmgMul > 0 && isPointInDangerZone(game.p, dz)) danTrum(e, e.at * dmgMul);
     },
   });
 }

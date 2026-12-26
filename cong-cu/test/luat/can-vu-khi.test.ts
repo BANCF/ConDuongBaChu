@@ -1,4 +1,5 @@
 // Cân sáu vũ khí (T45, docs/50): hộ thể theo món đang cầm, tinh ấn của cung, khiên của quyền. Độ lệch thắng thua đo ở can-bang/sau-vu-khi.
+import { TRUM } from '../../../src/data/canh-gioi';
 import { describe, expect, it } from 'vitest';
 import { addSeal } from '../../../src/combat/seals';
 import { takenText } from '../../../src/core/char-sheet';
@@ -26,7 +27,7 @@ describe('hộ thể theo vũ khí', () => {
     for (const w of WEAPONS_ALL) expect(lostWith(w), w).toBeCloseTo(goc * HO_THE[w], 6);
   });
 
-  it('đòn trùm nặng tới đâu cũng không lấy quá 35% sinh lực, dù cầm món chịu đòn nặng hơn', () => {
+  it('đòn trùm nặng tới đâu cũng không lấy quá 42% sinh lực (T78, trước là 35%), dù cầm món chịu đòn nặng hơn', () => {
     for (const w of WEAPONS_ALL) {
       open({ wp: [w] }, 'fight');
       const p = game.p;
@@ -34,9 +35,9 @@ describe('hộ thể theo vũ khí', () => {
       p.invulnT = 0;
       hurtHero(capBossRawAt(1e6));
       const mat = (p.max - p.hp) / p.max;
-      expect(mat, w).toBeLessThanOrEqual(0.35);
+      expect(mat, w).toBeLessThanOrEqual(TRUM.tran + 1e-6);
       // món chịu nhẹ hơn thì vẫn được nhẹ hơn mức trần
-      expect(mat, w).toBeCloseTo(0.345 * Math.min(1, HO_THE[w]), 4);
+      expect(mat, w).toBeCloseTo(TRUM.tran * Math.min(1, HO_THE[w]), 4);
     }
   });
 

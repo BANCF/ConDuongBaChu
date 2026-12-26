@@ -26,6 +26,7 @@ export function heroStats(goc = false) {
   const elMul = { ...A.el };
   // trang bị đang mặc cộng chung chỗ với công pháp (T31): không mặc gì thì mọi số là 0
   const G = gearBonus();
+  const tay = { ...a };
   for (const k of Object.keys(a)) {
     a[k] += G.stat[k];
   }
@@ -46,7 +47,7 @@ export function heroStats(goc = false) {
   for (const [e, v] of Object.entries(M.el)) {
     elMul[e] = (elMul[e] ?? 0) + v;
   }
-  return {
+  const ben = (q: { max: number; atk: number; df: number }) => ({
     max:
       THAN_TRAN.max *
       rf *
@@ -56,11 +57,15 @@ export function heroStats(goc = false) {
         0.04 * h('hon') +
         (o == 'ma' ? -0.08 : o == 'yeu' ? 0.02 : 0) +
         MACH_STEP.the.max * m.the +
-        a.max),
-    mpMax: linhLucMax(prog.realm, prog.stage),
+        q.max),
     atk:
-      THAN_TRAN.atk * rf * (1 + 0.18 * h('linh') - 0.04 * h('the') + (o == 'ma' ? 0.1 : 0) + MACH_STEP.linh.atk * m.linh + a.atk),
-    df: THAN_TRAN.df * rf * (1 + 0.35 * h('the') + MACH_STEP.the.df * m.the + a.df),
+      THAN_TRAN.atk * rf * (1 + 0.18 * h('linh') - 0.04 * h('the') + (o == 'ma' ? 0.1 : 0) + MACH_STEP.linh.atk * m.linh + q.atk),
+    df: THAN_TRAN.df * rf * (1 + 0.35 * h('the') + MACH_STEP.the.df * m.the + q.df),
+  });
+  return {
+    ...ben(a),
+    nen: ben(tay),
+    mpMax: linhLucMax(prog.realm, prog.stage),
     crit: 0.1 + 0.15 * h('hon') + MACH_STEP.hon.crit * m.hon + a.crit,
     cooldownCut: Math.min(COOLDOWN_CAP, 0.2 * h('hon') + MACH_STEP.hon.cooldownCut * m.hon + a.cd),
     pen: 0.3 * h('hon') + MACH_STEP.hon.pen * m.hon + a.pen,
