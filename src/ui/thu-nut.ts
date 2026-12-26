@@ -10,7 +10,7 @@ import { cutIcon } from './sach-ve';
 
 /** Gọi mỗi khung */
 export function drawThuButton() {
-  const btn = $('#bThu') as HTMLButtonElement;
+  const btn = $('#bCuoi') as HTMLButtonElement;
   if (!btn) {
     return;
   }
@@ -34,7 +34,7 @@ export function drawThuButton() {
 }
 
 export function initThuButton() {
-  const btn = $('#bThu') as HTMLButtonElement;
+  const btn = $('#bCuoi') as HTMLButtonElement;
   btn.addEventListener('pointerdown', (e) => e.stopPropagation());
   btn.onclick = () => {
     batCuoi();

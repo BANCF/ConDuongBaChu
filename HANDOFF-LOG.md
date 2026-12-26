@@ -17,6 +17,13 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T59 (tọa kỵ, linh thú vẽ tranh; mục Chuyển động), Claude làm, Antigravity vẽ tranh, Chờ duyệt
+- Đã làm: mười tọa kỵ và linh thú đổi sang tranh vẽ (docs/87). Tử Sư và Viêm Lân có đủ ba hướng; tám con còn lại chạy theo khớp xương từ một tranh nhìn ngang (`cong-cu/hinh/roi_ky.py`), vì hết lượt tạo hình của tuần.
+- Cài đặt, thẻ Hình, tiếng có mục Chuyển động: Theo máy, Đủ, Giảm. Máy tắt "Hiệu ứng hoạt ảnh" của Windows thì trước đây cánh, áo đứng im mà không ai báo; nay có một dòng nhắc.
+- Kiểm: kiểu và định dạng sạch; luật, quy chuẩn, csdl xanh; `can-bang` 92 bài xanh. Trọn bộ bài hình: 346 xanh, 2 bỏ qua, 8 đỏ. Hai trong số đó do trùng mã nút, đã sửa; dựng lại rồi chạy riêng tám bài thì xanh cả (sáu bài kia đỏ lúc máy tải nặng).
+- Sửa kèm: nút cưỡi trùng mã với nút nhân vật thử, đổi thành `#bCuoi`.
+- Còn lại: tám con thiếu tranh ba hướng, vẽ tiếp khi có lượt tạo hình (từ 30/12).
+
 ## 2026-12-26, T58 (săn dị vật thiên địa), Claude, Chờ duyệt
 
 - Đã làm: tám dị vật, mỗi hệ một thứ ở một khu. Hạ quái lần dấu vết, đủ 60 thì dị tượng hiện, đấu hình hóa để lấy tinh hoa, luyện hóa năm tầng, mang một thứ trong người, thừa thì bán ở Đa Bảo Các. Thẻ Dị vật nằm trong trang Công pháp, có Dị Hỏa Bảng theo truyện. Gói việc: docs/86.

@@ -55,7 +55,7 @@ test('nút cạnh thanh tu vi: có tọa kỵ mới hiện, bấm hay phím X đ
   const errors = await openWorld(page, fullSave());
   await page.evaluate(() => ((window as any).T.prog.thu = { co: [], duyen: {}, ky: null, linh: null, cuoi: false }));
   await playFor(page, 200);
-  const b = page.locator('#bThu');
+  const b = page.locator('#bCuoi');
   await expect(b).toBeHidden();
   await cuoi(page, 'o_van', null);
   await expect(b).toBeVisible();
