@@ -12,7 +12,7 @@ import { game } from '../core/state';
 import { thapRun } from '../core/thap';
 import { ARTS } from '../data/cong-phap';
 import { POWERS, type PowerWhen } from '../data/than-thong';
-import { DEPTH_TOP, drawSprite, gfx, net } from '../render/view';
+import { DEPTH_TOP, OAnh, drawSprite, gfx, net } from '../render/view';
 import { color, type PowerCtx } from './than-thong-chung';
 import { FIVE, POWER_RUN } from './than-thong-hinh';
 import { thapPower } from './than-thong-thap';
@@ -201,17 +201,24 @@ export function stepPowers() {
     orbiting(
       'nhat_nguyet',
       2,
-      (i, x, y, front, k) => {
+      (i, x, y, _front, k) => {
         const c = i == 0 ? '#ffc84a' : '#bfe8ff';
         if (net.bat()) {
-          net.cau(x, y, 8 * k, game.t * 2 + i * Math.PI, { el: i == 0 ? 'hoa' : 'bang', alpha: 0.9 * k, duoi: 1.6 });
+          net.toiNen(x, y, 16 * k, 0.34, 0.38 * k);
+          net.anh(i == 0 ? OAnh.NHAT : OAnh.TRANG, x, y, (i == 0 ? 15 : 14) * k, 0.34, {
+            el: i == 0 ? 'hoa' : 'bang',
+            alpha: 0.94 * k,
+            nhuom: 0.06,
+            sang: 1.24,
+            rot: i == 0 ? game.t * 1.4 : 0,
+          });
         } else {
           gfx.ell(1, c, x, y, 5.5 * k, 5.5 * k, 0.95 * k);
           gfx.glow(x, y, 12, c, 0.6 * k);
         }
-        gfx.light(x, y, 26, c, 0.6 * k);
+        gfx.light(x, y, 28, c, 0.62 * k);
       },
-      31,
+      32,
       1.9,
     );
   }
@@ -222,14 +229,26 @@ export function stepPowers() {
       (i, x, y, _front, k) => {
         const c = i % 2 ? '#ffe6a0' : '#c6d8ff';
         if (net.bat()) {
-          net.cau(x, y, 5.5 * k, game.t * 2.4 + i, { el: i % 2 ? 'kim' : 'trang', alpha: 0.88 * k, duoi: 1.3 });
+          if (i == 0) {
+            const p = game.p;
+            net.toiNen(p.x, p.y - BODY_Y, 40 * k, 0.34, 0.26 * k);
+            net.anh(OAnh.TINH_VAN, p.x, p.y - BODY_Y, 36 * k, 0.34, {
+              el: 'loi',
+              det: 0.5,
+              alpha: 0.42 * k,
+              nhuom: 0.1,
+              sang: 1.2,
+              rot: game.t * 0.7,
+            });
+          }
+          net.cau(x, y, 5.8 * k, game.t * 2.4 + i, { el: i % 2 ? 'kim' : 'trang', alpha: 0.92 * k, duoi: 1.4 });
         } else {
           gfx.glow(x, y, 8, c, 0.85 * k);
           gfx.ell(1, '#ffffff', x, y, 2.5 * k, 2.5 * k, 0.95 * k);
         }
         gfx.light(x, y, 18, c, 0.45 * k);
       },
-      34,
+      35,
       1.5,
     );
   }

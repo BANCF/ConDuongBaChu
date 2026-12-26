@@ -16,6 +16,7 @@ import { drawKyNgo } from './ky-ngo';
 import { drawSteps } from './ngoai-trang';
 import { updateAndDrawZonePeople } from './dan-lang';
 import { drawFoe } from './foes';
+import { coAnhNhe } from './hu-anh-nhe';
 import { buocVaVeXacQuai, ghiQuaiCpuMs } from './quai-dong';
 import { drawDongDao } from './dong-dao';
 import { drawHero } from './hero';
@@ -270,6 +271,9 @@ export function drawFrame() {
   const onCloud = game.mode === 'world' && (!!world.zone?.kiep || !!world.zone?.lang);
   const wind = tinhGioCanh(sky, darkZone, onCloud, RT);
   const netOn = net.bat();
+  if (!netOn) {
+    coAnhNhe(); // tải sẵn tranh hư ảnh cho mức Gọn, để chiêu đầu tiên đã có hình
+  }
   // mặt nước, dung nham, biển mây sống ngay trên nền (T73)
   const nuocMoi = veNuoc(
     game.mode === 'world' && world.zone?.kiep ? '' : (world.bg ?? currentRegion()),

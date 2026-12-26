@@ -11,6 +11,7 @@ import { addFx, addSparks, shakeScreen } from '../core/effects';
 import { TAU, clamp } from '../core/math';
 import { game } from '../core/state';
 import { ELEMENTS } from '../data/elements';
+import { veAnhNhe } from '../render/hu-anh-nhe';
 import { DEPTH_TOP, LoaiHat, OAnh, UNIT, drawSprite, gfx, net, toPxX, toPxY, tenBinh } from '../render/view';
 import { foesIn } from './shared';
 
@@ -18,8 +19,7 @@ export type Huong = [x: number, y: number, a: number];
 export type KieuDat = 'nut' | 'chay' | 'bang' | 'nuoc' | 'mau' | 'an' | 'dat';
 
 /** Độ rõ của một cảnh dài l giây: hiện dần trong vao giây, tan chậm trong ra giây cuối */
-export const hien = (t: number, l: number, vao = 0.16, ra = 0.36) =>
-  clamp(t / vao, 0, 1) * clamp((l - t) / ra, 0, 1) ** 1.25;
+export const hien = (t: number, l: number, vao = 0.16, ra = 0.36) => clamp(t / vao, 0, 1) * clamp((l - t) / ra, 0, 1) ** 1.25;
 /** Tuổi của hư ảnh: đứng yên ở nấc rõ nhất, ra giây cuối mới tan rã */
 export const tuoi = (t: number, l: number, ra = 0.4) => (t < l - ra ? 0.34 : 0.34 + 0.66 * clamp((t - l + ra) / ra, 0, 1));
 export const muot = (u: number) => u * u * (3 - 2 * u);
@@ -35,15 +35,23 @@ export const bungNhanh = (u: number) => {
 };
 const gon = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const KHUNG_CU: Partial<Record<WeaponId, string>> = { kiem: 'fly', dao: 'daoh', thuong: 'spr' };
-const HAT_HE: Record<ElementId, LoaiHat> = {
-  hoa: LoaiHat.TIA_LUA,
-  bang: LoaiHat.MANH_BANG,
-  thuy: LoaiHat.GIOT_NUOC,
-  tho: LoaiHat.BUI_DA,
-  loi: LoaiHat.SET_CON,
-  kim: LoaiHat.TIA_LUA,
-  moc: LoaiHat.LA,
-  phong: LoaiHat.LA,
+/** Loại hạt theo linh căn, gọi khi vẽ để tránh đọc LoaiHat lúc nạp mô-đun trong bài kiểm giả lập view */
+const hatHe = (el: ElementId): LoaiHat => {
+  switch (el) {
+    case 'hoa':
+    case 'kim':
+      return LoaiHat.TIA_LUA;
+    case 'bang':
+      return LoaiHat.MANH_BANG;
+    case 'thuy':
+      return LoaiHat.GIOT_NUOC;
+    case 'tho':
+      return LoaiHat.BUI_DA;
+    case 'loi':
+      return LoaiHat.SET_CON;
+    default:
+      return LoaiHat.LA;
+  }
 };
 const DAT_MAC_DINH: Record<ElementId, KieuDat> = {
   hoa: 'chay',
@@ -98,8 +106,28 @@ export function veAnh(o: OAnh, el: string, x: number, y: number, r: number, a = 
     });
     return;
   }
-  gfx.glow(x, y, r * 0.78, c, 0.55 * a);
+  if (veAnhNhe(o, c, x, y, r, a, q)) {
+    return;
+  }
+  gfx.glow(x, y, r * 0.78, c, 0.4 * a);
   gfx.ring(1, c, x, y, r * 0.78, r * 0.78 * (q.det ?? 1), 2.4, 0.8 * a);
+}
+
+/** Bóng mềm mờ dần ra mép dưới chân vật nặng (núi, chưởng ấn, vật rơi), tránh hình bầu dục đen cứng */
+export function bongMem(x: number, y: number, r: number, a = 0.55, det = 0.52) {
+  if (a <= 0.01) {
+    return;
+  }
+  if (net.bat()) {
+    net.toiNen(x, y, r, 0.34, a);
+    if (a > 0.38) {
+      net.toiNen(x, y, r * 0.62, 0.34, a * 0.42);
+    }
+    return;
+  }
+  gfx.ell(0, '#090604', x, y, r, r * det, 0.16 * a);
+  gfx.ell(0, '#090604', x, y, r * 0.72, r * det * 0.72, 0.22 * a);
+  gfx.ell(0, '#090604', x, y, r * 0.46, r * det * 0.46, 0.26 * a);
 }
 
 /** Hư ảnh đặc khối và nặng (núi, ma thần, chưởng ấn, hố đen, trăng, tinh vân): lót nền tối chắc để không mờ như ma */
@@ -108,7 +136,7 @@ export function veAnhDac(o: OAnh, el: string, x: number, y: number, r: number, a
     const nen = q.nen ?? 0.62;
     net.toiNen(x, y, r * 0.92, q.tuoi ?? 0.34, nen * a);
   } else {
-    gfx.ell(1, '#120d10', x, y, r * 0.72, r * 0.72 * (q.det ?? 1), 0.45 * a);
+    bongMem(x, y, r * 0.76, 0.55 * a, q.det ?? 0.72);
   }
   veAnh(o, el, x, y, r, a, { nhuom: 0.08, sang: 1.25, ...q, nen: 0 });
 }
@@ -181,24 +209,29 @@ export function dauDat(x: number, y: number, R: number, el: ElementId, kieu?: Ki
           gfx.ell(0, '#441208', x, y, R * 0.85 * mo, R * 0.55 * mo, 0.4 * k);
         }
       } else if (loai === 'mau') {
-        gfx.ell(0, '#2c040c', x, y, R * 0.92 * mo, R * 0.6 * mo, 0.45 * k);
+        bongMem(x, y + 2, R * 1.05 * mo, 0.52 * k, 0.62);
         if (net.bat()) {
-          net.toiNen(x, y, R * 0.95, 0.34, 0.36 * k);
-          net.song(x, y, R * (0.35 + 0.65 * ((t * 0.8) % 1)), (t * 0.8) % 1, { el: 'huyet', alpha: 0.5 * k });
+          net.khoi(x, y + 2, R * 0.92 * mo, t / l, { el: 'huyet', alpha: 0.44 * k });
+          net.song(x, y, R * (0.35 + 0.65 * ((t * 0.8) % 1)), (t * 0.8) % 1, { el: 'huyet', alpha: 0.48 * k });
+        } else {
+          gfx.ell(0, '#3a0610', x, y, R * 0.88 * mo, R * 0.56 * mo, 0.28 * k);
+          gfx.ell(0, '#240309', x, y, R * 0.62 * mo, R * 0.4 * mo, 0.34 * k);
         }
       } else if (loai === 'an') {
+        bongMem(x, y + 3, R * 1.18 * mo, 0.68 * k, 0.58);
+        bongMem(x, y + 4, R * 0.74 * mo, 0.48 * k, 0.54);
         if (net.bat()) {
-          net.toiNen(x, y, R * 0.96, 0.34, 0.52 * k);
-          net.khoi(x, y, R * 0.85, t / l, { el: 'bui', alpha: 0.42 * k });
-          net.anh(OAnh.CHUONG_AP, x, y, R * 0.92 * mo, 0.34 + 0.5 * (t / l), {
+          net.khoi(x, y + 4, R * 0.95, t / l, { el: 'bui', alpha: 0.48 * k });
+          net.anh(OAnh.CHUONG_AP, x, y + 2, R * 1.08 * mo, 0.34 + 0.52 * (t / l), {
             el,
-            det: 0.66,
-            alpha: 0.85 * k,
+            det: 0.58,
+            alpha: 0.92 * k,
             nhuom: 0.14,
-            sang: 1.15,
+            sang: 1.14,
           });
         } else {
-          gfx.ell(0, '#3a2408', x, y, R * 0.85 * mo, R * 0.55 * mo, 0.45 * k);
+          gfx.ell(0, '#4a2e0a', x, y + 2, R * 0.82 * mo, R * 0.5 * mo, 0.42 * k);
+          gfx.ring(0, ELEMENTS[el].c, x, y + 2, R * 0.78 * mo, R * 0.48 * mo, 2, 0.55 * k);
         }
       } else if (loai === 'dat') {
         if (net.bat()) {
@@ -298,7 +331,7 @@ export function noLon(x: number, y: number, r: number, el: ElementId, co: number
       gfx.light(x, y - 10, r * 2.8, c, 1.35 * tan);
     },
   });
-  net.hat({ x, y, el, loai: HAT_HE[el], soLuong: 24, tocDo: 225, co: 4.8, doi: 0.65, bayLen: 120 });
+  net.hat({ x, y, el, loai: hatHe(el), soLuong: 24, tocDo: 225, co: 4.8, doi: 0.65, bayLen: 120 });
   net.hat({ x, y, el, loai: LoaiHat.DOM, soLuong: 14, tocDo: 95, co: 3.4, doi: 1.05, bayLen: 65, trongLuc: -30 });
   return trung;
 }
@@ -322,9 +355,9 @@ export function giang(
     draw() {
       const u = clamp(this.t / T, 0, 1);
       const roi = bungNhanh(u);
-      gfx.ell(0, '#000000', x, y, R * (0.35 + 0.62 * roi), R * (0.22 + 0.4 * roi), 0.44 * Math.min(1, u * 3));
+      bongMem(x, y + 2, R * (0.42 + 0.62 * roi), 0.48 * Math.min(1, u * 3), 0.56);
       if (o.tran !== false) {
-        veTran(x, y, R * (0.72 + 0.28 * muot(u)), el, Math.min(1, u * 4.5), this.t, 1, 0.58);
+        veTran(x, y, R * (0.72 + 0.28 * muot(u)), el, Math.min(1, u * 4.5), this.t, 1, 0.46);
       }
     },
   });
@@ -454,7 +487,7 @@ export function vung(
 }
 
 /** Pháp tướng khổng lồ hiện sau lưng người trong l giây: alpha tối đa 0,85, phóng to quá đà nhẹ, giữ trọn trong khung hình */
-export function phapTuong(anh: OAnh, el: ElementId, l: number, co = 64, cao = 50, nhuom = 0.1, nen = 0.48) {
+export function phapTuong(anh: OAnh, el: ElementId, l: number, co = 64, cao = 50, nhuom = 0.1, nen = 0.48, tran = false) {
   haSangCanh(Math.min(l * 0.85, 2.1));
   playSound('magic_cast', 0.55, 0.6);
   addFx({
@@ -464,13 +497,16 @@ export function phapTuong(anh: OAnh, el: ElementId, l: number, co = 64, cao = 50
       const k = hien(this.t, l, 0.22, 0.38);
       const phong = quaDa(clamp(this.t / 0.32, 0, 1));
       const y = p.y - cao - 2.5 * Math.sin(this.t * 2.4);
+      bongMem(p.x, p.y + 3, 40, 0.36 * k, 0.52);
       veAnh(anh, el, p.x, y, co * (0.45 + 0.55 * phong), 0.84 * k, {
         tuoi: tuoi(this.t, l, 0.4),
         nhuom,
         sang: 1.22,
         nen,
       });
-      veTran(p.x, p.y, 34, el, k, this.t, 2, 0.62);
+      if (tran) {
+        veTran(p.x, p.y, 34, el, k, this.t, 2, 0.45);
+      }
       gfx.light(p.x, y, co * 2.4, ELEMENTS[el].c, 0.85 * k);
     },
   });
@@ -512,13 +548,13 @@ export function muaRoi(
         const u = t / T;
         const z = (1 - u * u) * H;
         ve(x - (o.nghieng ?? 0) * z, y - z, Math.min(1, u * 5), i);
-        gfx.ell(0, '#000000', x, y, r * 0.55 * u, r * 0.36 * u, 0.28 * u);
+        bongMem(x, y + 2, r * 0.62 * u, 0.3 * u, 0.54);
       },
       end() {
         hitArea(x, y, r, co, dmgEl, o.noReact ? { noReact: 1, stun: o.stun } : { sk: 1, stun: o.stun });
         burstFx(x, y - 5, o.no ?? r * 0.75, el);
         if (net.bat()) {
-          net.hat({ x, y, el, loai: HAT_HE[el], soLuong: 5, tocDo: 130, co: 3.6, doi: 0.45, bayLen: 65 });
+          net.hat({ x, y, el, loai: hatHe(el), soLuong: 5, tocDo: 130, co: 3.6, doi: 0.45, bayLen: 65 });
         }
         if (i % 3 == 0) {
           shakeScreen(3);

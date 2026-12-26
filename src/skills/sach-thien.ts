@@ -61,16 +61,16 @@ export const SACH_THIEN: Record<string, SkillCast> = {
         veAnhDac(OAnh.KIEM_LUAN, el, x, y - CAO, 64 * thu * pop, k, {
           rot: t * 1.7,
           det: 0.56,
-          nhuom: 0.08,
-          sang: 1.28,
-          nen: 0.54,
+          nhuom: el === 'bang' || el === 'thuy' ? 0.08 : 0.52,
+          sang: 1.22,
+          nen: 0.6,
         });
         for (let i = 0; i < 10; i++) {
           const z = (i * TAU) / 10 + t * 2.6;
           const r = 56 * thu * Math.min(1.06, pop);
           veBinh('kiem', el, x + Math.cos(z) * r, y - CAO + Math.sin(z) * r * 0.52, z, 32, 0.92 * k, 1.15);
         }
-        veTran(x, y, 72, el, k, t, 2, 0.56);
+        veTran(x, y, 72, el, k, t, 2, 0.3);
         gfx.light(x, y - CAO, 185, c, 0.88 * k);
       },
     });
@@ -128,19 +128,44 @@ export const SACH_THIEN: Record<string, SkillCast> = {
     const LEN = 420;
     const x0 = T.x - Math.cos(a) * LEN * 0.5;
     const y0 = T.y - Math.sin(a) * LEN * 0.5;
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    // dải hình chỉ dài trong tầm chiêu quanh T (190 đơn vị), mờ dần hai đầu và né người chơi
+    const VLEN = 190;
+    const veVetDao = (day: number, k: number, tiLe = 1) => {
+      const SEG = 6;
+      for (let i = 0; i < SEG; i++) {
+        const s0 = (i / SEG - 0.5) * tiLe;
+        const s1 = ((i + 1) / SEG - 0.5) * tiLe;
+        const sm = (s0 + s1) * 0.5;
+        const dau = Math.sin(((i + 0.5) / SEG) * Math.PI) ** 1.25;
+        const mx = T.x + ca * sm * VLEN;
+        const my = T.y - 8 + sa * sm * VLEN;
+        const ne = clamp((Math.hypot(mx - p.x, my - (p.y - 14)) - 20) / 22, 0.14, 1);
+        const ax = T.x + ca * s0 * VLEN;
+        const ay = T.y - 8 + sa * s0 * VLEN;
+        const bx = T.x + ca * s1 * VLEN;
+        const by = T.y - 8 + sa * s1 * VLEN;
+        if (net.bat()) {
+          net.doanTia(ax, ay, bx, by, day * dau + 1.2, { el, alpha: 0.92 * k * dau * ne });
+          net.doanTia(ax, ay, bx, by, day * 0.38 * dau + 0.6, { el: 'trang', alpha: 0.86 * k * dau * ne });
+        } else {
+          gfx.line(1, '#ffffff', ax, ay, bx, by, Math.max(1.5, day * 0.5 * dau), 0.9 * k * dau * ne);
+        }
+      }
+    };
     p.swing = { t: 0, d: 0.55, a, fr: [5, 5, 5, 8] };
-    haSangCanh(1.6, 1.65);
+    haSangCanh(1.6, 1.4);
     playSound('magic_cast', 0.4, 0.5);
     addFx({
       l: 0.42,
       draw() {
         const u = this.t / 0.42;
         if (net.bat()) {
-          net.toiNen(T.x, T.y - 8, 165, u, 0.48 * Math.min(1, u * 2.5));
-          net.tia(x0, y0 - 8, LEN * muot(u), 7, a, 0.3, { el: 'trang', alpha: 0.85 });
-          veAnh(OAnh.HO_DEN, el, T.x, T.y - 10, 56 * (1 - u * 0.65), 0.72 * u, { rot: -this.t * 4, nhuom: 0.2 });
+          net.toiNen(T.x, T.y - 8, 128, u, 0.44 * Math.min(1, u * 2.5));
+          veAnh(OAnh.HO_DEN, el, T.x, T.y - 10, 54 * (1 - u * 0.65), 0.72 * u, { rot: -this.t * 4, nhuom: 0.2 });
         }
-        gfx.line(1, '#ffffff', x0, y0 - 8, x0 + Math.cos(a) * LEN * muot(u), y0 - 8 + Math.sin(a) * LEN * muot(u), 1.6, 0.85);
+        veVetDao(2.4, 0.85, muot(u));
         gfx.light(p.x, p.y, 100 * u, c, u);
       },
     });
@@ -159,21 +184,19 @@ export const SACH_THIEN: Record<string, SkillCast> = {
           const u = this.t / 0.54;
           const k = clamp((0.54 - this.t) / 0.32, 0, 1);
           if (net.bat()) {
-            net.toiNen(T.x, T.y - 8, 160, u, 0.4 * k);
-            net.tia(x0, y0 - 8, LEN, 68 * (1 - u * 0.55), a, 0.2 + u * 0.8, { el, day: 2.4 });
-            net.tia(x0, y0 - 8, LEN, 22 * k, a, 0.2 + u * 0.7, { el: 'trang', day: 1.5 });
+            net.toiNen(T.x, T.y - 8, 126, u, 0.38 * k);
           }
-          veAnhDac(OAnh.KIEM_KHI, el, T.x, T.y - 10, 108 * quaDa(clamp(u * 4, 0, 1)), k, {
+          veVetDao(10 * (1 - u * 0.45), k, 1);
+          veAnhDac(OAnh.KIEM_KHI, el, T.x, T.y - 10, 112 * quaDa(clamp(u * 4, 0, 1)), k, {
             rot: a,
-            nhuom: 0.14,
-            sang: 1.32,
-            nen: 0.42,
+            nhuom: el === 'bang' || el === 'thuy' ? 0.14 : 0.74,
+            sang: 1.22,
+            nen: 0.54,
             tuoi: 0.28 + u * 0.65,
           });
-          gfx.line(1, '#ffffff', x0, y0 - 8, x0 + Math.cos(a) * LEN, y0 - 8 + Math.sin(a) * LEN, 7 * k, 0.9 * k);
         },
       });
-      ranhDat(T.x - Math.cos(a) * 70, T.y - Math.sin(a) * 70, a, el, 1.5, 1.8);
+      ranhDat(T.x - ca * 70, T.y - sa * 70, a, el, 1.5, 1.8);
     });
     later(0.92, () => {
       for (let i = 0; i < 7; i++) {
@@ -213,7 +236,8 @@ export const SACH_THIEN: Record<string, SkillCast> = {
     const p = game.p;
     const n = sealCount('thuong');
     const LEN = 270;
-    phapTuong(OAnh.NHAT, el, 1.1, 60, 48, 0.06, 0.52);
+    // đẩy vầng dương cao hẳn trên đầu người (cao = 68, co = 44) để không che nhân vật
+    phapTuong(OAnh.NHAT, el, 1.1, 44, 68, 0.06, 0.44);
     later(0.62, () => {
       p.swing = { t: 0, d: 0.45, a, fr: [5, 6, 7, 7] };
       const x0 = p.x;
@@ -361,7 +385,7 @@ export const SACH_THIEN: Record<string, SkillCast> = {
             net.tia(x + s * 0.35, my + 24, CAO + 8, 18, Math.PI / 2 - s * 0.004, 0.3, { el, alpha: 0.24 * k });
           }
         }
-        veTran(x, y, 74, el, k, this.t, 2, 0.55);
+        veTran(x, y, 74, el, k, this.t, 2, 0.3);
         gfx.light(x, y - 34, 220, c, 0.82 * k);
       },
     });
@@ -389,8 +413,7 @@ export const SACH_THIEN: Record<string, SkillCast> = {
         84,
         el,
         { t: 0.42, h: CAO + 8, tran: false },
-        (X, Y, k, u) =>
-          veAnhDac(OAnh.TRANG, el, X, Y - 10 * (1 - u), 48 + 20 * u, 1, { nhuom: 0.06, sang: 1.32, nen: 0.56 }),
+        (X, Y, k, u) => veAnhDac(OAnh.TRANG, el, X, Y - 10 * (1 - u), 48 + 20 * u, 1, { nhuom: 0.06, sang: 1.32, nen: 0.56 }),
         () => {
           noLon(x, y, 84, el, 4.6 + 0.2 * n, {
             stun: 0.6,
@@ -509,7 +532,7 @@ export const SACH_THIEN: Record<string, SkillCast> = {
           }
         }
         const anhRong = he === 'thuy' ? OAnh.RONG_NUOC : OAnh.RONG_SET;
-        veThu(anhRong, he, X, Y - 14, 48, r, k, he === 'thuy' ? 0.1 : 0.48, 0.44);
+        veThu(anhRong, he, X, Y - 14, 48, r, k, he === 'thuy' ? 0.1 : 0.85, 0.64);
       });
     });
     addFx({

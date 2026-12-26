@@ -135,7 +135,7 @@ export const SACH_DIA: Record<string, SkillCast> = {
       { keo: true, lay: 1 },
       (X, Y, k, t) => {
         const no = quaDa(clamp(t / 0.34, 0, 1));
-        veTran(X, Y, R * (0.8 + 0.26 * Math.min(1, no)), el, k, t, 2, 0.62);
+        veTran(X, Y, R * (0.8 + 0.26 * Math.min(1, no)), el, k, t, 2, 0.42);
         veAnhDac(OAnh.SEN, el, X, Y - 12, 54 * no + 3.5 * Math.sin(t * 5), 0.96 * k, {
           det: 0.86,
           nhuom: 0.14,
@@ -232,7 +232,7 @@ export const SACH_DIA: Record<string, SkillCast> = {
               }
             }
           }
-          veThu(OAnh.RONG_SET, el, X, Y - 14, 62 * quaDa(clamp(t / 0.18, 0, 1)), r, k, el === 'loi' ? 0.08 : 0.38, 0.48);
+          veThu(OAnh.RONG_SET, el, X, Y - 14, 62 * quaDa(clamp(t / 0.18, 0, 1)), r, k, el === 'loi' ? 0.08 : 0.84, 0.66);
           if (net.bat() && Math.floor(t * 36) % 2 == 0) {
             net.hat({ x: X, y: Y, el, soLuong: 3, tocDo: 85, co: 4.4, doi: 0.55 });
           }
@@ -257,8 +257,8 @@ export const SACH_DIA: Record<string, SkillCast> = {
     ensureSeals('dao', 1, T);
     const p = game.p;
     const n = sealCount('dao');
-    // nhuom rất thấp (0.06) kèm lót tối để giữ trọn nét vẽ sừng tím áo giáp của tranh gốc, không bệt hồng
-    phapTuong(OAnh.MA_THAN, el, 1.65, 70, 52, 0.06, 0.58);
+    // nhuom rất thấp (0.06) kèm lót tối để giữ trọn nét vẽ sừng tím áo giáp của tranh gốc, bỏ vòng tròn vàng thừa dưới chân
+    phapTuong(OAnh.MA_THAN, el, 1.65, 70, 52, 0.06, 0.58, false);
     const { x, y } = T;
     dauDat(x, y, 48, el, 'mau', 1.7);
     addFx({
@@ -269,10 +269,10 @@ export const SACH_DIA: Record<string, SkillCast> = {
         const len = quaDa(clamp(this.t / 0.24, 0, 1));
         for (let i = 0; i < 3; i++) {
           const [X, Y] = vongTron(x, y, 28, i, 3, 0.5);
-          veAnhDac(OAnh.QUY_THU, el, X, Y - 14 * Math.min(1, len), (33 + 3 * Math.sin(this.t * 6 + i)) * len, 0.96 * k, {
-            nhuom: 0.06,
+          veAnhDac(OAnh.QUY_THU, 'huyet', X, Y - 14 * Math.min(1, len), (33 + 3 * Math.sin(this.t * 6 + i)) * len, 0.96 * k, {
+            nhuom: 0.08,
             sang: 1.28,
-            nen: 0.52,
+            nen: 0.56,
             tuoi: tuoi(this.t, 1.55, 0.36),
             seed: 0.2 + i * 0.2,
             lat: i == 1,
@@ -293,12 +293,18 @@ export const SACH_DIA: Record<string, SkillCast> = {
           const u = this.t / 0.48;
           const k = clamp((0.48 - this.t) / 0.24, 0, 1);
           if (net.bat()) {
-            net.toiNen(qx + Math.cos(a) * 20, qy - 10 + Math.sin(a) * 20, cuoi ? 84 : 68, u, 0.36 * k);
-            net.chem(qx, qy - 12, cuoi ? 104 : 88, a, u, { el, lat: f, cung: cuoi ? 2.4 : 3, day: cuoi ? 2.2 : 1.6 });
+            net.toiNen(qx + Math.cos(a) * 20, qy - 10 + Math.sin(a) * 20, cuoi ? 84 : 68, u, 0.38 * k);
+            net.chem(qx, qy - 12, cuoi ? 104 : 88, a, u, {
+              el,
+              el2: 'huyet',
+              lat: f,
+              cung: cuoi ? 2.3 : 2.1,
+              day: cuoi ? 2.3 : 1.8,
+            });
             net.chem(qx, qy - 12, cuoi ? 78 : 66, a, Math.min(1, u * 1.15), {
               el: 'trang',
               lat: f,
-              cung: 2.5,
+              cung: 2.0,
               alpha: 0.72 * k,
             });
             if (u < 0.16) {
@@ -310,15 +316,15 @@ export const SACH_DIA: Record<string, SkillCast> = {
           } else {
             slashFx(a, 84, f, el, 0.1);
           }
-          veAnh(
-            cuoi ? OAnh.KIEM_KHI : OAnh.CHEM_VANG,
-            el,
-            qx + Math.cos(a) * 32,
-            qy - 12 + Math.sin(a) * 32,
-            cuoi ? 84 : 62,
-            0.9 * k,
-            { rot: a, lat: f < 0, nhuom: 0.14, sang: 1.28, nen: 0.3 },
-          );
+          // dùng kiếm khí sắc lẹm thay CHEM_VANG để không còn vòng tròn vàng thừa trước mặt ma thần
+          veAnhDac(OAnh.KIEM_KHI, el, qx + Math.cos(a) * 36, qy - 12 + Math.sin(a) * 36, cuoi ? 88 : 66, 0.92 * k, {
+            el2: 'huyet',
+            rot: a,
+            lat: f < 0,
+            nhuom: 0.28,
+            sang: 1.3,
+            nen: 0.38,
+          });
           gfx.light(qx, qy, 165, c, k);
         },
       });
@@ -578,13 +584,14 @@ export const SACH_DIA: Record<string, SkillCast> = {
           y + dy,
           R,
           el,
-          { t: i == 2 ? 0.44 : 0.32, h: i == 2 ? 96 : 82, tran: false },
+          { t: i == 2 ? 0.44 : 0.32, h: i == 2 ? 104 : 82, tran: false },
           (X, Y, k, u) => {
             const pop = quaDa(clamp(u * 2.8, 0, 1));
-            veAnhDac(OAnh.CHUONG_AP, el, X, Y - R * 0.25, R * (0.9 + 0.28 * u) * Math.min(1.12, pop), k, {
+            const coVe = i == 2 ? R * (1.36 + 0.34 * u) : R * (0.94 + 0.28 * u);
+            veAnhDac(OAnh.CHUONG_AP, el, X, Y - coVe * 0.28, coVe * Math.min(1.12, pop), k, {
               nhuom: 0.08,
-              sang: 1.3,
-              nen: 0.52,
+              sang: 1.32,
+              nen: 0.56,
             });
           },
           () => {
@@ -592,9 +599,25 @@ export const SACH_DIA: Record<string, SkillCast> = {
               stun: i == 2 ? 0.7 : 0.3,
               rung: i == 2 ? 13 : 7,
               khung: i == 2 ? 0.08 : 0.03,
+              nut: i != 2,
               dat: 'an',
             });
             if (i == 2) {
+              // bàn chưởng cuối đè nặng thêm một nhịp rồi tan, để lại một dấu tay lõm lớn rõ sâu trên đất
+              dauDat(x, y, R * 1.24, el, 'an', 2.0);
+              addFx({
+                l: 0.32,
+                draw() {
+                  const u = this.t / 0.32;
+                  const fade = clamp((0.32 - this.t) / 0.18, 0, 1);
+                  veAnhDac(OAnh.CHUONG_AP, el, x, y - 24 - 8 * u, R * 1.48 * (1 + 0.06 * u), 0.92 * fade, {
+                    tuoi: 0.34 + 0.66 * u,
+                    nhuom: 0.08,
+                    sang: 1.32,
+                    nen: 0.52,
+                  });
+                },
+              });
               ketHe(el, 'quyen', x, y, a);
               addSeal('quyen', x, y);
             }
@@ -636,11 +659,18 @@ export const SACH_DIA: Record<string, SkillCast> = {
               net.cau(X, Y, co * 0.46, r, { el, alpha: 0.88 * k, duoi: 3 });
               if (cuoi) {
                 net.song(X, Y + 8, 34 + 62 * ((t * 3) % 1), (t * 3) % 1, { el, alpha: 0.72 * k });
-                veAnh(OAnh.CHUONG_VANG, el, X - Math.cos(r) * 18, Y - Math.sin(r) * 18, 56, 0.75 * k, {
+                veAnh(OAnh.CHUONG_VANG, el, X - Math.cos(r) * 18, Y - Math.sin(r) * 18, 60, 0.8 * k, {
                   rot: r,
                   nhuom: 0.14,
-                  sang: 1.25,
-                  nen: 0.36,
+                  sang: 1.28,
+                  nen: 0.38,
+                });
+              } else {
+                veAnh(OAnh.CHUONG_VANG, el, X - Math.cos(r) * 8, Y - Math.sin(r) * 8, co * 0.54, 0.56 * k, {
+                  rot: r,
+                  nhuom: 0.16,
+                  sang: 1.2,
+                  nen: 0.26,
                 });
               }
             }

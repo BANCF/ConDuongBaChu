@@ -168,7 +168,7 @@ export const SACH_DIA_XA: Record<string, SkillCast> = {
             net.toiNen(X, Y, R * 1.4, 0.35, 0.44 * k);
             net.khoi(X, Y - 42, R * 1.15, 0.35, { el: 'khoi', el2: el, alpha: 0.52 * k });
           }
-          veTran(X, Y, R + 6, el, k, t, 3, 0.62);
+          veTran(X, Y, R + 6, el, k, t, 3, 0.34);
           // lôi long và tia sét chớp rực bên trong lồng sét, không còn là mảng dây mảnh trơ trọi
           veAnh(OAnh.SET_TIM, el, X, Y - 24, 62 * quaDa(clamp(t / 0.25, 0, 1)), 0.76 * k, {
             nhuom: 0.14,
@@ -325,14 +325,14 @@ export const SACH_DIA_XA: Record<string, SkillCast> = {
       draw() {
         const k = hien(this.t, 1.9, 0.22, 0.32);
         const pop = quaDa(clamp(this.t / 0.32, 0, 1));
-        veAnhDac(OAnh.TINH_VAN, el, x + 36, y - 62, 68 * pop, 0.88 * k, {
+        veAnhDac(OAnh.TINH_VAN, el, x + 32, y - 52, 68 * pop, 0.9 * k, {
           rot: this.t * 1.1,
           det: 0.5,
           nhuom: 0.1,
           sang: 1.25,
-          nen: 0.55,
+          nen: 0.72,
         });
-        veTran(x, y, 78, el, k, this.t, 3, 0.56);
+        veTran(x, y, 78, el, k, this.t, 3, 0.3);
       },
     });
     const ve = (X: number, Y: number, k: number, r: number) => {

@@ -14,6 +14,7 @@ import { ELEMENTS } from '../data/elements';
 import { LoaiHat, OAnh, gfx, net } from '../render/view';
 import {
   bay,
+  bongMem,
   dauDat,
   giang,
   hien,
@@ -64,7 +65,7 @@ export const SACH_LINH: Record<string, SkillCast> = {
           const r = 112 * (1 - v);
           gfx.glow(x + Math.cos(z) * r, y - CAO + Math.sin(z) * r * 0.48, 3.8 + (i % 3) * 1.8, i % 2 ? '#ffffff' : c, v * k);
         }
-        veTran(x, y, 88, el, k, t, 3, 0.58);
+        veTran(x, y, 88, el, k, t, 3, 0.3);
         gfx.light(x, y - 48, 250, c, k);
       },
     });
@@ -136,20 +137,18 @@ export const SACH_LINH: Record<string, SkillCast> = {
       { hut: 0.03, stun: 0.12, lay: 0 },
       (X, Y, k, t) => {
         const R = 96 * quaDa(clamp(t / 0.4, 0, 1));
-        for (let i = 0; i < 4; i++) {
-          const v = 1.06 - i * 0.09 + 0.02 * Math.sin(t * 2.4 + i * 1.7);
-          gfx.ell(0, '#220309', X, Y + i * 0.6, R * v, R * v * 0.66, 0.24 * k);
-        }
+        bongMem(X, Y + 2, R * 1.08, 0.58 * k, 0.64);
         if (net.bat()) {
-          net.toiNen(X, Y, R * 1.15, 0.35, 0.48 * k);
+          net.khoi(X, Y + 2, R * 0.96, 0.35, { el: 'huyet', alpha: 0.46 * k });
           for (let i = 0; i < 2; i++) {
             const v = (t * 0.75 + i * 0.5) % 1;
-            net.song(X, Y, R * v + 10, 0.35, { el: 'huyet', alpha: 0.6 * k * (1 - v) });
+            net.song(X, Y, R * v + 10, 0.35, { el: 'huyet', alpha: 0.58 * k * (1 - v) });
           }
         } else {
-          gfx.ell(0, '#8a0e22', X, Y, R * 0.68, R * 0.44, 0.24 * k);
+          gfx.ell(0, '#5a0918', X, Y, R * 0.92, R * 0.6, 0.24 * k);
+          gfx.ell(0, '#2a030a', X, Y, R * 0.64, R * 0.42, 0.3 * k);
         }
-        veTran(X, Y, R, el, k, t, 2, 0.52);
+        veTran(X, Y, R, el, k, t, 2, 0.26);
       },
       () => {
         noLon(x, y, 98, el, 4.9 + 0.22 * n, {
@@ -176,10 +175,10 @@ export const SACH_LINH: Record<string, SkillCast> = {
           if (len <= 0.02) {
             continue;
           }
-          veAnhDac(OAnh.QUY_THU, el, X, Y - 14 * Math.min(1, len) + 3 * Math.sin(this.t * 5 + i), 32 * len, 0.94 * k, {
-            nhuom: 0.06,
-            sang: 1.26,
-            nen: 0.48,
+          veAnhDac(OAnh.QUY_THU, 'huyet', X, Y - 14 * Math.min(1, len) + 3 * Math.sin(this.t * 5 + i), 32 * len, 0.94 * k, {
+            nhuom: 0.08,
+            sang: 1.28,
+            nen: 0.54,
             tuoi: tuoi(this.t, L, 0.35),
             seed: 0.15 * i,
             lat: i % 2 == 1,
@@ -255,7 +254,7 @@ export const SACH_LINH: Record<string, SkillCast> = {
       lay: 0,
       l: 2.2,
       draw() {
-        veTran(x, y, 94, el, hien(this.t, 2.2), this.t, 3, 0.56);
+        veTran(x, y, 94, el, hien(this.t, 2.2), this.t, 3, 0.3);
       },
     });
     const vong = (u: number): [number, number, number] => {
@@ -321,9 +320,10 @@ export const SACH_LINH: Record<string, SkillCast> = {
     const NUI: [x: number, y: number, R: number, moc: number][] = [];
     const veNuiDac = (X: number, Y: number, R: number, tyLe: number, alpha: number) => {
       const r = R * tyLe;
-      gfx.ell(0, '#090604', X, Y + 4, r * 0.95, r * 0.44, 0.78 * alpha);
+      // bóng mềm mờ dần ra mép dưới chân núi thay hình bầu dục đen cứng
+      bongMem(X, Y + 4, r * 1.06, 0.66 * alpha, 0.5);
       if (net.bat()) {
-        net.toiNen(X, Y - r * 0.28, r * 1.04, 0.34, 0.78 * alpha);
+        net.toiNen(X, Y - r * 0.28, r * 1.04, 0.34, 0.74 * alpha);
         net.khoi(X, Y + 4, r * 0.85, 0.35, { el: 'bui', alpha: 0.62 * alpha });
       }
       veAnh(OAnh.NUI, el, X, Y - r * 0.42, r, alpha, { nhuom: 0.05, sang: 1.35, nen: 0 });
@@ -568,7 +568,7 @@ export const SACH_LINH: Record<string, SkillCast> = {
             if (net.bat()) {
               net.tia(X - Math.cos(r) * 84, Y - 12 - Math.sin(r) * 84, 92, 50, r, 0.32, { el, alpha: 0.72 * k });
             }
-            veThu(OAnh.KY_LAN, el, X, Y - 24 - nhun, 68, r, k, 0.06, 0.48);
+            veThu(OAnh.KY_LAN, el, X, Y - 24 - nhun, 68, r, k, 0.06, 0.62);
             if (t > sen) {
               sen = t + 0.11;
               const sx = X;
@@ -603,7 +603,7 @@ export const SACH_LINH: Record<string, SkillCast> = {
         92,
         el,
         { t: 0.42, h: 104, tran: false },
-        (X, Y, k, u) => veThu(OAnh.KY_LAN, el, X, Y - 34, (84 + 14 * u) * quaDa(clamp(u * 3, 0, 1)), a, k, 0.06, 0.54),
+        (X, Y, k, u) => veThu(OAnh.KY_LAN, el, X, Y - 34, (84 + 14 * u) * quaDa(clamp(u * 3, 0, 1)), a, k, 0.06, 0.68),
         () => {
           screenFlash(c, 0.28);
           noLon(x, y, 94, el, 5.6, {
