@@ -119,7 +119,15 @@ export function ranhDat(x: number, y: number, a: number, el: ElementId, s: numbe
     const ben = i % 2 ? 1 : -1;
     const xa = (3.5 + ngau(91 + i * 4) * 6.5) * s * Math.sin(v * Math.PI);
     const r = (2.2 + ngau(92 + i * 4) * 3.4) * s;
-    VUN.push([v, px + nx * ben * xa, py + ny * ben * xa, r, r * (0.55 + ngau(93 + i * 4) * 0.3), MAU_DAT[i % 4], 0.18 + ngau(94 + i * 4) * 0.2]);
+    VUN.push([
+      v,
+      px + nx * ben * xa,
+      py + ny * ben * xa,
+      r,
+      r * (0.55 + ngau(93 + i * 4) * 0.3),
+      MAU_DAT[i % 4],
+      0.18 + ngau(94 + i * 4) * 0.2,
+    ]);
   }
   addFx({
     lay: 0,

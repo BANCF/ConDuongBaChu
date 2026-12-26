@@ -43,25 +43,25 @@ Hai mã trong danh sách giao bị trùng với mã đã tồn tại trong `ARTS
 | Mã | Công pháp | Bậc | Hệ | Vùng | Chỉ số `fx` (tầng 1) | Thần thông | Lúc chạy | Hồi / Nhịp | Độ mạnh `v` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `ngoc_lo` | Huyền Sương Ngọc Lộ Kinh | 8 (Địa hạ) | Băng | Băng Thiên | Thủ +7%, Linh lực +11%, Hệ +12% | Sương Hoa Mãn Địa | Tự vận chuyển | 5 giây | 155% (x3 đóa) |
-| `bach_luyen` | Bách Luyện Canh Kim Điển | 10 (Địa thượng) | Kim | Băng Thiên | Thủ +6%, Xuyên giáp +6,5%, Hệ +12,5% | Kiếm Trận Hộ Pháp | Đòn kết | 5,5 giây | 340% |
-| `dia_mach_c` | Địa Mạch Quy Nguyên Công | 8 (Địa hạ) | Thổ | U Nguyên | Thủ +9,5%, Thiền +14%, Hệ +10% | Thạch Long Hộ Mạch | Bị đánh trúng | 10,5 giây | 450% + khiên 16% |
+| `bach_luyen` | Bách Luyện Canh Kim Điển | 10 (Địa thượng) | Kim | Băng Thiên | Thủ +6%, Xuyên giáp +6,5%, Hệ +12,5% | Kiếm Trận Hộ Pháp | Đòn kết | 5,5 giây | 390% |
+| `dia_mach_c` | Địa Mạch Quy Nguyên Công | 8 (Địa hạ) | Thổ | U Nguyên | Thủ +9,5%, Thiền +14%, Hệ +10% | Thạch Long Hộ Mạch | Bị đánh trúng | 10,5 giây | 520% + khiên 16% |
 | `u_lam` | U Lâm Vạn Đằng Kinh | 10 (Địa thượng) | Mộc | U Nguyên | Công +6%, Hút máu +1%, Hệ +11% | Cổ Mộc Thức Tỉnh | Hạ quái | 1,5 giây | 220% |
 | `xich_sa` | Xích Sa Liệt Dương Quyết | 9 (Địa trung) | Hỏa | Hoàng Sa | Công +7%, Đòn thường +6%, Hệ +12,5% | Liệt Dương Tam Luân | Đòn thường | Mỗi 7 đòn | 140% + thiêu đốt |
 | `dai_mac` | Đại Mạc Cô Phong Kinh | 11 (Địa cực) | Phong | Hoàng Sa | Tốc chạy +8,5%, Bạo kích +4,5%, Hệ +14% | Sa Bạo Liên Thành | Lướt né | 6 giây | 500% |
 | `trieu_sinh` | Triều Sinh Vạn Lý Kinh | 9 (Địa trung) | Thủy | Hải Châu | Linh lực +14,5%, Thiền +14%, Hệ +10,5% | Long Ngư Vọng Nguyệt | Tung chiêu | 7,5 giây | 460% |
 | `loi_truong` | Lôi Trướng Kinh Đào Quyết | 11 (Địa cực) | Lôi | Hải Châu | Bạo kích +5%, Giảm hồi +3,5%, Hệ +14,5% | Lôi Vân Trướng | Bạo kích | 4,5 giây | 250% (5 nhịp) |
 | `huyet_lien` | Huyết Liên Hóa Sinh Kinh | 12 (Thiên hạ) | Chung | Mọi nơi | Sinh lực +12,5%, Hút máu +1,5%, Công +7,5% | Huyết Liên Mãn Khai | Hạ quái | 1,6 giây | 270% + hồi 5% máu |
-| `bang_phach` | Vạn Cổ Băng Phách Điển | 12 (Thiên hạ) | Băng | Mọi nơi | Thủ +9,5%, Giảm hồi +4%, Chiêu +7,5%, Hệ +14% | Băng Quan Phong Ma | Tung chiêu | 8 giây | 580% + đóng băng |
+| `bang_phach` | Vạn Cổ Băng Phách Điển | 12 (Thiên hạ) | Băng | Mọi nơi | Thủ +9,5%, Giảm hồi +4%, Chiêu +7,5%, Hệ +14% | Băng Quan Phong Ma | Tung chiêu | 8 giây | 820% + đóng băng |
 | `dung_duong` | Thái Ất Dung Dương Kinh | 13 (Thiên trung) | Hỏa | Mọi nơi | Công +8,5%, Bạo kích +4,5%, Xuyên giáp +6,5%, Hệ +15,5% | Dung Dương Trụy Địa | Đòn kết | 6 giây | 420% + vũng lửa |
-| `ngu_phong` | Vô Tướng Ngự Phong Điển | 13 (Thiên trung) | Phong | Mọi nơi | Tốc chạy +9,5%, Đòn thường +7,5%, Giảm hồi +4,5%, Hệ +15% | Thiên Phong Vũ Dực | Lướt né | 6,5 giây | 620% |
+| `ngu_phong` | Vô Tướng Ngự Phong Điển | 13 (Thiên trung) | Phong | Mọi nơi | Tốc chạy +9,5%, Đòn thường +7,5%, Giảm hồi +4,5%, Hệ +15% | Thiên Phong Vũ Dực | Lướt né | 6,5 giây | 330% |
 | `loi_the` | Vạn Kiếp Lôi Thể Kinh | 14 (Thiên thượng) | Lôi | Mọi nơi | Bạo kích +5,5%, Sinh lực +10,5%, Thủ +8%, Hệ +16,5% | Lôi Thân Phản Phệ | Bị đánh trúng | 11,5 giây | 580% + khiên 15% |
-| `kiem_tam` | Vô Trần Kiếm Tâm Điển | 14 (Thiên thượng) | Kim | Mọi nơi | Công +8%, Xuyên giáp +7,5%, Đòn thường +8%, Hệ +16,5% | Kiếm Tâm Thông Minh | Đòn thường | Mỗi 6 đòn | 175% |
+| `kiem_tam` | Vô Trần Kiếm Tâm Điển | 14 (Thiên thượng) | Kim | Mọi nơi | Công +8%, Xuyên giáp +7,5%, Đòn thường +8%, Hệ +16,5% | Kiếm Tâm Thông Minh | Đòn thường | Mỗi 6 đòn | 225% |
 | `nhat_nguyet` | Nhật Nguyệt Đồng Huy Điển | 15 (Thiên cực) | Chung | Mọi nơi | Chiêu +9%, Linh lực +16%, Giảm hồi +5%, Tu vi +8,5% | Nhật Nguyệt Luân Chuyển | Tự vận chuyển | 5,5 giây | 410% (4 nhịp) |
 | `kien_moc` | Kiến Mộc Thông Thiên Kinh | 16 (Linh hạ) | Mộc | Mọi nơi | Sinh lực +15%, Hút máu +1,5%, Thiền +19%, Hệ +16% | Kiến Mộc Che Trời | Bị đánh trúng | 12 giây | 680% + khiên 22% + hồi 10% máu |
 | `van_thuy` | Quy Khư Vạn Thủy Kinh | 17 (Linh trung) | Thủy | Mọi nơi | Linh lực +19,5%, Chiêu +9,5%, Giảm hồi +5,5%, Hệ +17,5% | Vạn Thủy Quy Khư | Tung chiêu | 9,5 giây | 760% |
-| `hau_tho_c` | Thái Sơ Hậu Thổ Kinh | 17 (Linh trung) | Thổ | Mọi nơi | Thủ +13%, Sinh lực +13,5%, Xuyên giáp +8%, Hệ +17,5% | Hậu Thổ Phong Thiên | Đòn kết | 6,5 giây | 520% + choáng |
-| `tinh_ha` | Tinh Hà Vạn Tượng Kinh | 18 (Linh thượng) | Chung | Mọi nơi | Bạo kích +6,5%, Chiêu +10%, Tu vi +11%, Tốc chạy +9% | Quần Tinh Hộ Mệnh | Tự vận chuyển | 6 giây | 510% (7 sao) |
-| `khai_thien` | Khai Thiên Diễn Đạo Kinh | 19 (Linh cực) | Chung | Mọi nơi | Công +10,5%, Xuyên giáp +9%, Đòn thường +9,5%, Giảm hồi +6% | Nhất Niệm Khai Thiên | Tung chiêu | 12 giây | 920% (mạnh nhất, cảnh ~2 giây) |
+| `hau_tho_c` | Thái Sơ Hậu Thổ Kinh | 17 (Linh trung) | Thổ | Mọi nơi | Thủ +13%, Sinh lực +13,5%, Xuyên giáp +8%, Hệ +17,5% | Hậu Thổ Phong Thiên | Đòn kết | 6,5 giây | 580% + choáng |
+| `tinh_ha` | Tinh Hà Vạn Tượng Kinh | 18 (Linh thượng) | Chung | Mọi nơi | Bạo kích +6,5%, Chiêu +10%, Tu vi +11%, Tốc chạy +9% | Quần Tinh Hộ Mệnh | Tự vận chuyển | 6 giây | 720% (7 sao) |
+| `khai_thien` | Khai Thiên Diễn Đạo Kinh | 19 (Linh cực) | Chung | Mọi nơi | Công +10,5%, Xuyên giáp +9%, Đòn thường +9,5%, Giảm hồi +6% | Nhất Niệm Khai Thiên | Tung chiêu | 12 giây | 980% (mạnh nhất, cảnh ~2 giây) |
 
 ## 4. Thay đổi ở bài kiểm cũ
 
@@ -69,3 +69,5 @@ Hai mã trong danh sách giao bị trùng với mã đã tồn tại trong `ARTS
 - `cong-cu/test/hinh/than-thong.spec.ts`:
   - Đổi số lượng vũ kỹ mỗi vũ khí từ `8 / 4` thành `15 / 8` (tăng thêm 4 quyển Địa, Thiên, Linh mỗi vũ khí và 3 quyển dùng chung từ T56 đợt 2a).
   - Bấm thẻ cấp Huyền (`[data-do="cap"][data-arg="1"]`) trước khi chọn `cp:cuu_han` ở bài kiểm kệ Huyền cấp, vì Tàng Kinh Các đã chia thẻ theo từng cấp (mặc định mở thẻ Hoàng cấp khi nhân vật đang ở Luyện Khí).
+
+Cân lại 26/12/2026: tám thần thông đổi sát thương (Vô Tướng Ngự Phong giảm, bảy cái còn lại tăng) vì đo bằng bài `can-bang/than-thong` thì lệch nhau quá xa trong cùng một cấp. Bảng trên đã là số mới.

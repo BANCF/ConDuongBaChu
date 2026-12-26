@@ -404,7 +404,9 @@ test('1280x800: chấm bản đồ nhỏ/lớn đúng vị trí < 3px (kèm NPC/
   const coveredByLabel = (d: any) =>
     bigDots.labels.some((lb: any) => d.mx >= lb.x - 3 && d.mx <= lb.x + lb.w + 3 && d.my >= lb.y - 3 && d.my <= lb.y + lb.h + 3);
   const bigGate = bigDots.dots.find((d: any) => d.kind === 'gate');
-  const bigFoe = bigDots.dots.find((d: any) => d.kind === 'foe');
+  // sói đi lại, có lúc chui dưới nhãn tên bãi: lấy con không bị nhãn trùm, như dân làng và bạn ở dưới
+  const bigFoe =
+    bigDots.dots.find((d: any) => d.kind === 'foe' && !coveredByLabel(d)) ?? bigDots.dots.find((d: any) => d.kind === 'foe');
   const bigNpc = bigDots.dots.find((d: any) => d.kind === 'npc' && d.id === 'hanbatung');
   const bigFolk =
     bigDots.dots.find((d: any) => d.kind === 'folk' && !coveredByLabel(d)) ?? bigDots.dots.find((d: any) => d.kind === 'folk');

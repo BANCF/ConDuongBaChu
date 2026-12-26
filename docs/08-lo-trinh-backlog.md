@@ -73,6 +73,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T73 | Nước, dung nham, biển mây sống: sóng, vân nắng, bọt ôm bờ, vỏ đá trôi, mây cuộn; 56 khu (Claude làm 26/12/2026) | T67, T68 | [80](80-viec-T73-nuoc-dung-nham-bien-may.md) | Chờ duyệt |
 | T75 | Bóng đổ theo nắng: nhà, cây, người, quái in bóng đúng dáng, dài ngắn theo giờ trong ngày (Claude làm 26/12/2026) | T72 | [82](82-viec-T75-bong-do.md) | Chờ duyệt |
 | T76 | Thanh chiêu bỏ chữ phím (rê chuột vẫn thấy, bật lại được trong Cài đặt), khử cú khựng ở chiêu đầu (Claude làm 26/12/2026) | T53, T69 | [83](83-viec-T76-thanh-chieu.md) | Chờ duyệt |
+| T78 | Trùm khó hẳn, thắng nhờ né chứ không nhờ đồ; chuẩn bị đủ và né khá thắng tầm 4/8 (thầy giao, Claude làm 26/12/2026) | T54, T55 | [84](84-viec-T78-trum-kho.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |

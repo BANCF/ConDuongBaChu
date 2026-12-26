@@ -57,7 +57,13 @@ export const LORDS: Record<string, LordKit> = {
   dien_vuong: { el: 'phong', c: '#ffb8a0', moves: ['giat', 'theo', 'quet', 'giat'], every: 1.4, gian: 'trăm dải đuôi bung ra' },
   ngoc_tuong: { el: 'kim', c: '#c8f4e0', moves: ['tu', 'xoay', 'dam', 'quet'], every: 1.4, gian: 'vành ngọc quay nhanh dần' },
   loi_man: { el: 'loi', c: '#c0b0ff', moves: ['luoi', 'sao', 'gom', 'theo'], every: 1.3, gian: 'cả hồ sét trắng xóa' },
-  nga_mau: { el: 'bang', c: '#d0dcff', moves: ['sao', 'mua', 'giat', 'hoa'], every: 1.3, gian: 'phấn sao phủ kín vách' },
+  nga_mau: {
+    el: 'bang',
+    c: '#d0dcff',
+    moves: ['sao', 'lao', 'theo', 'mua', 'lao', 'theo', 'giat'],
+    every: 1.1,
+    gian: 'phấn sao phủ kín vách',
+  },
   // Vấn Tâm Tháp (T43): bóng của chính người chơi, hệ và màu lấy theo linh căn đầu
   tam_anh: {
     el: 'kim',

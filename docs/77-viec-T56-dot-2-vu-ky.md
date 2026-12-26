@@ -51,6 +51,8 @@ Tên tự đặt, đã dò không trùng chiêu nào trong truyện. Địa cấ
 - `GIA_SACH_BAC` từ 8 xuống 5: có thêm ba cấp, giữ 8 thì sách Linh cấp đắt gấp 512 lần sách Huyền cấp cùng phẩm, giữ 5 thì gấp 125 lần.
 - `SACH_TIER` kéo dài tới 20 bậc, cấp cao vẫn chỉ cần tầng thuần thục 5 và 6.
 
+- Mỗi vũ kỹ mới có hệ số `luc` riêng ở `skills-cao.ts`, nhân vào mọi nhịp sát thương của chiêu. Hệ số tính từ số đo của bài `can-bang/than-thong`, để chiêu cùng cấp thì mạnh ngang nhau, chiêu cấp trên thì hơn cấp dưới.
+
 ## 3. Hiệu ứng
 
 - `src/skills/dai-chieu.ts` là bộ khuôn dùng chung: vật khổng lồ giáng xuống, thú linh bay xuyên, vùng trận, pháp tướng, vụ nổ nhiều lớp. Mỗi chiêu ở `sach-dia.ts`, `sach-dia-xa.ts`, `sach-thien.ts`, `sach-linh.ts` ghép các khuôn theo cách riêng, có đủ ba nhịp: tụ, đánh, tan.

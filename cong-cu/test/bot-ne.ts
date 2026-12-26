@@ -61,10 +61,14 @@ function isShotThreat(pt: Point): boolean {
   return false;
 }
 
+/** Số riêng của một vùng, từ 0 tới 1: theo lúc hiện và chỗ hiện, nên chạy bài nào trước cũng ra cùng kết quả */
+const soVung = (z: DangerZone, seed: number): number =>
+  (((Math.round(z.createdAt * 60) * 0.618034 + z.x * 0.0731 + z.y * 0.0457 + (z.a ?? 0) * 0.31 + seed * 0.137) % 1) + 1) % 1;
+
 /** Vùng đỏ đã thấy. Mỗi vùng để ý được hay không là theo số của nó, không đổi giữa chừng */
 const thayVung = (seed: number, y: number): DangerZone[] =>
   (game.dangerZones ?? []).filter(
-    (z) => game.t - z.createdAt >= REACTION_DELAY && game.t <= z.endAt && (y >= 1 || (z.id * 0.618034 + seed * 0.137) % 1 < y),
+    (z) => game.t - z.createdAt >= REACTION_DELAY && game.t <= z.endAt && (y >= 1 || soVung(z, seed) < y),
   );
 
 function huongThoat(p: Point, dangers: DangerZone[], san: San, neLua: boolean) {

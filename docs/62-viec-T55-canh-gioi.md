@@ -1,5 +1,7 @@
 # 62. Việc T55: cảnh giới nặng ký, quái và trùm mạnh hơn
 
+> Phần trùm (mục 3, 5, 6) đã được T78 thay: xem [docs/84](84-viec-T78-trum-kho.md). Đồ và đan trước trùm nay chỉ còn một phần tác dụng, chuẩn bị đủ mà né khá thì thắng tầm 4/8.
+
 **Trạng thái: chờ duyệt (25/12/2026).** Thầy giao: "tăng sức mạnh quái các thứ lên, nhất là boss. Chứ t luyện khí trung kì mà đấm quái luyện khí hậu kì 1 lúc mấy con còn được. Khi tăng bậc tu luyện thì phải tăng máu, linh khí cơ bản lên chứ. Với tốc độ hấp thu để hồi linh khí cũng vừa phải, nhanh quá k giống truyện".
 
 Mọi con số nằm ở `src/data/canh-gioi.ts`, muốn chỉnh thì chỉnh ở đó.
