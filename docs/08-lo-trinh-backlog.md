@@ -78,6 +78,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T78 | Trùm khó hẳn, thắng nhờ né chứ không nhờ đồ; chuẩn bị đủ và né khá thắng tầm 4/8 (thầy giao, Claude làm 26/12/2026) | T54, T55 | [84](84-viec-T78-trum-kho.md) | Chờ duyệt |
 | T79 | Sổ công tích: 54 công tích, sáu bậc, chín danh hiệu (thầy giao tự thêm tính năng 26/12/2026) | T41, T42 | [88](88-viec-T79-so-cong-tich.md) | Chờ duyệt |
 | T80 | Chiêu thức nét hơn: hư ảnh đặc, nét vòng và vệt sắc mép, độ nét tự nâng lại khi máy hết khựng (thầy giao 26/12/2026) | T64 | [70](70-viec-T64-hieu-ung-net.md) | Chờ duyệt |
+| T81 | Kinh mạch đồ: xung đại huyệt theo tỉ lệ, 36 thiên phú ba mạch chín nhánh (thầy duyệt 26/12/2026) | T02 | [89](89-viec-T81-kinh-mach-do.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |

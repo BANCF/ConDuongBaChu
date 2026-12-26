@@ -17,6 +17,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T81 (Kinh mạch đồ và 36 thiên phú), Claude làm, Chờ duyệt
+- Đã làm: mỗi tầng mạch là một huyệt, huyệt thứ mười phải xung theo tỉ lệ, hỏng mất nguyên liệu và 20% sinh lực; thông được thì có khiếu học một trong 36 thiên phú; trang Kinh mạch đồ mở từ trang Nhân vật. Bản lưu lên 21.
+- Sửa kèm: hàng thẻ sách trên điện thoại ngang chỉ còn thẻ đang mở viết chữ, các thẻ khác là hình to.
+- Kiểm: luật kinh-mach 8 bài, hình kinh-mach 2 bài xanh; trọn bộ chạy chung với T79 và T82.
+- Lưu ý: `src/ui/sach.ts` dựng bảng trang qua `trang(id)` lúc mở sách; trang con được phép nhập `openBook` từ `sach.ts`.
+
 ## 2026-12-26, T79 (Sổ công tích), Anti làm, Claude kiểm, Chờ duyệt
 - Đã làm: trang Công tích trong sách, 54 công tích sáu nhóm, sáu bậc xếp hạng, chín danh hiệu mới; thưởng Duyên Ngọc trong trần 900, không thêm sức đánh. Bản lưu lên 20.
 - Claude sửa khi kiểm: gộp việc tính lại sổ về nửa giây một lần (`choBao`, `stepCt`) cho khỏi giật lúc đánh đông.

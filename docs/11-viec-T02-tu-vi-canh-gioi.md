@@ -104,7 +104,7 @@ Tu vi một con: `gốc(bậc của quái) × (1 + 0,12 × (kỳ của quái −
 - **Tầng cần:** mỗi tầng tốn 3 món nhân bậc cảnh giới (Luyện Khí 3 món, Trúc Cơ 6, ...).
 - **Tự luyện hóa** chọn mạch đang ít tầng nhất trong số mạch luyện được, để người tu nhiều mạch lên đều.
 - **Trần tầng:** tổng tầng của cả ba mạch không quá `3 × (kyIndex + 1) + 5 × (bậc − 1)`. Luyện Khí Sơ kỳ được 3 tầng, Trung kỳ 6, Viên mãn 12, Trúc Cơ Sơ kỳ 20. Món thừa giữ lại chờ lên kỳ.
-- **Thiên phú:** mỗi 10 tầng trong một mạch mở một thiên phú của mạch đó. Thiết kế thiên phú làm ở việc riêng sau T02; T02 chỉ hiện "Thiên phú: sắp có" khi chạm mốc.
+- **Thiên phú:** mỗi 10 tầng trong một mạch mở một thiên phú của mạch đó. Thiết kế thiên phú làm ở việc riêng sau T02; T02 chỉ hiện "Thiên phú: sắp có" khi chạm mốc. Đã làm ở T81, xem [89](89-viec-T81-kinh-mach-do.md): tầng thứ mười là đại huyệt phải xung theo tỉ lệ.
 - Yêu hồn có hệ ngũ hành. T02 chỉ đếm tổng; hệ dùng cho khảm hồn vào vũ khí (T10).
 
 Kiểm số (sửa sau khi đo bằng bot 23/12): Luyện Khí Sơ kỳ cần 600 tu vi, một con cùng kỳ cho 10/3 nên cần khoảng 180 con nếu chỉ đánh quái. Tỉ lệ 2,5% cộng đảm bảo rơi thành thực tế khoảng 3,5% mỗi con, ra khoảng 6 món mỗi kỳ, tức 2 tầng. Tinh anh và trùm bù phần còn lại cho đủ trần 3 tầng mỗi kỳ. Khi có nhiệm vụ (T08) thì cần ít con hơn, món dư giữ lại cho lúc lên kỳ.
