@@ -121,9 +121,7 @@ export function cell(o: CellOpts): string {
   const studs = o.g !== undefined && capOf(o.g) ? `<s>${'◆'.repeat(capOf(o.g))}</s>` : '';
   const gems =
     full && o.ng?.length
-      ? `<span class="o-ngoc" aria-hidden="true">${o.ng
-          .map(([id]) => `<b style="--gc:${NGOC_KHAM[id].c}"></b>`)
-          .join('')}</span>`
+      ? `<span class="o-ngoc" aria-hidden="true">${o.ng.map(([id]) => `<b style="--gc:${NGOC_KHAM[id].c}"></b>`).join('')}</span>`
       : '';
   const attr =
     (o.key ? ` role="button" tabindex="0" data-tip="${esc(o.key)}"` : '') +

@@ -42,13 +42,46 @@ for (const [ten, w, h] of [
           ],
           el: 'bang',
         },
-        mu: { b: 'huyen_vu_quan', g: 2, r: 0, af: [['atk', 0.015], ['df', 0.035]] },
-        ao: { b: 'han_to_bao', g: 2, r: 0, af: [['max', 0.018], ['mp', 0.035]] },
+        mu: {
+          b: 'huyen_vu_quan',
+          g: 2,
+          r: 0,
+          af: [
+            ['atk', 0.015],
+            ['df', 0.035],
+          ],
+        },
+        ao: {
+          b: 'han_to_bao',
+          g: 2,
+          r: 0,
+          af: [
+            ['max', 0.018],
+            ['mp', 0.035],
+          ],
+        },
         giay: { b: 'dap_tuyet_ngoa', g: 1, r: 0, af: [['spd', 0.01]] },
       };
       T.prog.gear.bag = [
-        { b: 'han_ngoc_boi', g: 3, r: 2, af: [['atk', 0.019], ['crit', 0.009], ['df', 0.046]] },
-        { b: 'tui_can_khon', g: 2, r: 0, af: [['max', 0.02], ['pen', 0.015]] },
+        {
+          b: 'han_ngoc_boi',
+          g: 3,
+          r: 2,
+          af: [
+            ['atk', 0.019],
+            ['crit', 0.009],
+            ['df', 0.046],
+          ],
+        },
+        {
+          b: 'tui_can_khon',
+          g: 2,
+          r: 0,
+          af: [
+            ['max', 0.02],
+            ['pen', 0.015],
+          ],
+        },
       ];
       T.addNgoc('cong', 3, 6);
       T.addNgoc('bao', 4, 4);

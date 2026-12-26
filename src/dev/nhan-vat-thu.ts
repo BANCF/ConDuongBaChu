@@ -163,7 +163,12 @@ export function nhanVatThu(c: ChonThu = CHON_DAU, now = Date.now(), cho?: SaveWo
     mat: { yeuCot: 99999, tinhThach: nhieu(els, 999), hoPhu: 50 },
     ngoc:
       c.muc == 'full'
-        ? Object.fromEntries(NGOC_IDS.flatMap((id) => [[`${id}.5`, 60], [`${id}.7`, 12]]))
+        ? Object.fromEntries(
+            NGOC_IDS.flatMap((id) => [
+              [`${id}.5`, 60],
+              [`${id}.7`, 12],
+            ]),
+          )
         : {},
     books: Object.keys(SKILLS).filter((k) => SKILLS[k].g !== undefined || /_(linh|the|hon)$/.test(k)),
     junk: nhieu(

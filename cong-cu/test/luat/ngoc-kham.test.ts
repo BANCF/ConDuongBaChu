@@ -234,7 +234,18 @@ describe('nguồn rơi ngọc và tương tác vỡ, phân giải, bán, tinh lu
       prog.coin = 500_000;
       prog.mat.yeuCot = 500;
       prog.ngoc = {};
-      prog.gear.bag = [{ b: 'loi_van_kiem', g: 2, r: 12, af: [], ng: [['cong', 5], ['bao', 4]] }];
+      prog.gear.bag = [
+        {
+          b: 'loi_van_kiem',
+          g: 2,
+          r: 12,
+          af: [],
+          ng: [
+            ['cong', 5],
+            ['bao', 4],
+          ],
+        },
+      ];
       const kq = cuongHoa({ bag: 0 }, false);
       if (kq.status == 'vo') {
         vo = true;
@@ -246,7 +257,18 @@ describe('nguồn rơi ngọc và tương tác vỡ, phân giải, bán, tinh lu
 
     // 2. Phân giải trả ngọc
     prog.ngoc = {};
-    prog.gear.bag = [{ b: 'han_ngoc_boi', g: 2, r: 0, af: [], ng: [['sinh', 3], ['linh', 4]] }];
+    prog.gear.bag = [
+      {
+        b: 'han_ngoc_boi',
+        g: 2,
+        r: 0,
+        af: [],
+        ng: [
+          ['sinh', 3],
+          ['linh', 4],
+        ],
+      },
+    ];
     expect(salvage([0])).toBeGreaterThan(0);
     expect(prog.ngoc).toEqual({ 'sinh.3': 1, 'linh.4': 1 });
 
@@ -305,7 +327,16 @@ describe('bản lưu 22 lên 23 và kiểm dữ liệu hỏng', () => {
     }
 
     s.progress.ngoc = { 'cong.5': 12, 'bao.7': 3 };
-    s.progress.gear.eq.wp = { b: 'suong_hoa_kiem', g: 3, r: 6, af: [['crit', 0.01]], ng: [['cong', 5], ['bao', 7]] };
+    s.progress.gear.eq.wp = {
+      b: 'suong_hoa_kiem',
+      g: 3,
+      r: 6,
+      af: [['crit', 0.01]],
+      ng: [
+        ['cong', 5],
+        ['bao', 7],
+      ],
+    };
     const back = validateSave(JSON.parse(JSON.stringify(s)));
     expect(back.ok).toBe(true);
     if (back.ok) {
@@ -363,12 +394,7 @@ describe('bản lưu 22 lên 23 và kiểm dữ liệu hỏng', () => {
     }
 
     // Bậc ngoài 1..8 hoặc sai kiểu -> báo hỏng
-    for (const badNg of [
-      [['cong', 0]],
-      [['cong', 9]],
-      [['cong', 1.5]],
-      'bad',
-    ]) {
+    for (const badNg of [[['cong', 0]], [['cong', 9]], [['cong', 1.5]], 'bad']) {
       expect(
         kiem((c) => {
           c.progress.gear.bag = [{ b: 'han_ngoc_boi', g: 2, r: 0, af: [], ng: badNg }];

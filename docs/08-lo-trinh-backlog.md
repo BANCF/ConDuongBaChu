@@ -80,6 +80,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T80 | Chiêu thức nét hơn: hư ảnh đặc, nét vòng và vệt sắc mép, độ nét tự nâng lại khi máy hết khựng (thầy giao 26/12/2026) | T64 | [70](70-viec-T64-hieu-ung-net.md) | Chờ duyệt |
 | T81 | Kinh mạch đồ: xung đại huyệt theo tỉ lệ, 36 thiên phú ba mạch chín nhánh (thầy duyệt 26/12/2026) | T02 | [89](89-viec-T81-kinh-mach-do.md) | Chờ duyệt |
 | T82 | Cường hóa tới +15: +6, +7 xịt tụt bậc, từ +8 xịt vỡ mất đồ; Hộ Khí Phù; cảnh rèn búa đập; vũ khí tỏa sáng bốn mức (thầy chốt 26/12/2026) | T31, T79 | [90](90-viec-T82-cuong-hoa-15.md) | Chờ duyệt |
+| T83 | Tẩy luyện dòng phụ, khảm ngọc sáu loại tám bậc, mười lăm bộ trang bị có thưởng (thầy chốt 26/12/2026) | T82 | [91](91-viec-T83-tay-luyen-ngoc-do-bo.md) | Chờ duyệt |
 | T88 | Tọa kỵ bay Bắc Minh Băng Côn: nhìn ngang, 12 nhịp vỗ vây, dải cực quang, cảnh lên xuống lưng; độc quyền nạp (thầy giao 26/12/2026) | T59 | [96](96-viec-T88-bang-con.md) | Chờ duyệt |
 | T90 | Hào quang lấp lánh quanh tọa kỵ, linh thú và cánh: quầng ôm sát hình, đốm sáng bay vòng, hạt riêng từng con (thầy giao 26/12/2026) | T59, T63, T88 | [98](98-viec-T90-hao-quang.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |

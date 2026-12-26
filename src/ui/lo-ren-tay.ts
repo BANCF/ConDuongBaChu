@@ -3,16 +3,7 @@ import { playSound } from '../core/audio';
 import { capFit, gradeColor, gradeName } from '../core/pham-cap';
 import { prog, type GearItem } from '../core/progress';
 import type { GearAt } from '../core/ren';
-import {
-  affixQuality,
-  canTay,
-  chonTayLuyen,
-  huyTayLuyen,
-  tayCost,
-  tayDraft,
-  tayLuyen,
-  totalTinhThach,
-} from '../core/tay-luyen';
+import { affixQuality, canTay, chonTayLuyen, huyTayLuyen, tayCost, tayDraft, tayLuyen, totalTinhThach } from '../core/tay-luyen';
 import { gearDef, gearLabel, gearScore, pct1, statName } from '../core/trang-bi';
 import { TINH_THACH, YEU_COT, type GearStat } from '../data/trang-bi';
 import { art, cell, esc, tien, vnd } from './sach-mon';

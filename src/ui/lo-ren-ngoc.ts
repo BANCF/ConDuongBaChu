@@ -115,14 +115,16 @@ function flowerHtml(i: GearItem): string {
 
   return `<div class="ng-hoa-khung n${slots}" style="--c:${gradeColor(i.g)}"><div class="ng-hoa-dau"><b>${esc(
     gearLabel(i),
-  )}</b><small>Lỗ ${cur.length}/${slots} · Trần cảnh giới bậc ${tran}</small></div><div class="ng-hoa-san"><div class="ng-vong" aria-hidden="true"></div><div class="ng-tam">${cell({
-    ic: d.ic,
-    g: i.g,
-    n: i.r ? '+' + i.r : '',
-    ng: i.ng,
-    label: d.n,
-    cls: 'vua',
-  })}</div>${petals}</div></div>${installedList}`;
+  )}</b><small>Lỗ ${cur.length}/${slots} · Trần cảnh giới bậc ${tran}</small></div><div class="ng-hoa-san"><div class="ng-vong" aria-hidden="true"></div><div class="ng-tam">${cell(
+    {
+      ic: d.ic,
+      g: i.g,
+      n: i.r ? '+' + i.r : '',
+      ng: i.ng,
+      label: d.n,
+      cls: 'vua',
+    },
+  )}</div>${petals}</div></div>${installedList}`;
 }
 
 /** Kho ngọc xếp theo 6 loại: bấm viên là khảm ngay vào lỗ trống của món đang chọn */
@@ -186,9 +188,7 @@ function mergeHtml(): string {
     }"><b>B${b}→${b + 1}</b><small>×${vnd(n)}</small></button>`;
   }).join('');
 
-  const msg = ghepMsg
-    ? `<p class="ng-ghep-kq ${ghepMsg.ok ? 'len' : 'hong'}" role="status">${esc(ghepMsg.text)}</p>`
-    : '';
+  const msg = ghepMsg ? `<p class="ng-ghep-kq ${ghepMsg.ok ? 'len' : 'hong'}" role="status">${esc(ghepMsg.text)}</p>` : '';
 
   return `<div class="ng-kho-dau"><b>Ghép ngọc · ${esc(gd.n)}</b><div class="ng-kho-nut"><button type="button" class="s-nut ng-nut-nho" data-do="ngocchedo" data-arg="kham">Về khảm</button></div></div><div class="ng-loai-hang">${kinds}</div><div class="ng-bac-hang">${tiers}</div>${msg}<div class="ng-ghep-hop" style="--gc:${gd.c}"><div class="ng-ghep-truoc">${art(
     gd.ic,

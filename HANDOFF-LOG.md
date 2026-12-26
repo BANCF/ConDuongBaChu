@@ -17,6 +17,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-27, T83 (Tẩy luyện, khảm ngọc, thưởng đủ bộ), Anti làm luật và số, Claude kiểm, Chờ duyệt
+- Đã làm: tẩy luyện dòng phụ có khóa dòng và chọn giữ cũ hay lấy mới; sáu loại ngọc tám bậc, khảm, tháo, ghép; mười lăm bộ trang bị thưởng ở 3 món và 5 món. Bản lưu lên 23. Chi tiết và bảng số ở docs/91.
+- Claude sửa: hàng bảy nút lò rèn vừa một hàng trên máy tính; bài kiểm số bản lưu.
+- Kiểm: luật, quy chuẩn, csdl xanh; cân bằng 92 bài xanh; bài hình lò rèn, cường hóa xanh.
+- Lưu ý: đồ vỡ thì ngọc khảm trên đồ mất theo.
+
 ## 2026-12-27, T88 và T90 (vẽ lại Băng Côn bằng Blender, hào quang thú và cánh), Claude, Chờ duyệt
 
 - Đã làm: Bắc Minh Băng Côn dựng lại bằng Blender (thầy đã xem ảnh, duyệt), bỏ bản vẽ công thức; hào quang lấp lánh cho mọi thú và cánh; bộ dựng binh khí `cong-cu/blender/binh_khi.py`, `mon.py` (hình mẫu, chưa vào game).
