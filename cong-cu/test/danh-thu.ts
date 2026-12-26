@@ -44,6 +44,7 @@ export function fight(
   let lost = 0;
   let t = 0;
   let last = game.p.hp;
+  let keo = false;
   const mark = { x: game.p.x, y: game.p.y };
   run(sec, (i) => {
     const p = game.p;
@@ -76,11 +77,13 @@ export function fight(
       mark.x = p.x;
       mark.y = p.y;
     }
-    // lùi quá xa thì chúa vùng bỏ về hang và hồi đầy máu: đánh nó thì đứng lại quanh hang
-    const xaHang = boss?.home && Math.hypot(p.x - boss.home.x, p.y - boss.home.y) > 150;
-    const s = d > far ? 1 : d < far * 0.55 && !xaHang ? -1 : 0;
-    // bị đẩy xa hang quá thì kéo nó về, không thì dây xích giật nó về hồi đầy máu
-    const keo = !!boss?.home && Math.hypot(p.x - boss.home.x, p.y - boss.home.y) > 205;
+    // chúa vùng ra khỏi hang quá xa thì bỏ về và hồi đầy máu. Như người chơi biết giữ bãi: thấy nó (hay mình) xa hang thì lùi về phía hang
+    // cho nó đuổi theo, vừa lùi vừa đánh, về gần rồi mới đứng lại đánh tiếp
+    const nha = boss?.home;
+    const xa = nha ? Math.max(Math.hypot(p.x - nha.x, p.y - nha.y), Math.hypot(boss!.x - nha.x, boss!.y - nha.y)) : 0;
+    if (xa > 170) keo = true;
+    else if (xa < 100) keo = false;
+    const s = d > far ? 1 : d < far * 0.55 && xa < 150 ? -1 : 0;
     const dx = keo ? boss.home!.x - p.x : s * (near.x - p.x);
     const dy = keo ? boss.home!.y - p.y : s * (near.y - p.y);
     if (dx > 5) keys.KeyD = 1;
