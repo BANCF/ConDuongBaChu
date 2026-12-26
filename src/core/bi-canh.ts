@@ -24,6 +24,7 @@ import { addItem, addLenh, addLinhKhi, danDienCap, lenhCount, lenhName, prog } f
 import { build, game } from './state';
 import { getZone, world } from './world';
 import { noteDay } from './nhat-khoa';
+import { noteCt } from './cong-tich';
 
 export { secretRun } from './bi-canh-goi';
 export type { SecretPhase, SecretRun } from './bi-canh-goi';
@@ -171,6 +172,7 @@ function openChest(r: SecretRun) {
   chestLoot(p.x, p.y, def.boss?.realm ?? def.band[0]);
   noteMonSecret();
   noteDay('bi');
+  noteCt('bi');
   const used = def.timeSec - r.t;
   const first = !(def.id in prog.secrets);
   if (r.paid && (first || used < prog.secrets[def.id])) {

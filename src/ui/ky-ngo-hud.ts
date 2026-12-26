@@ -5,6 +5,7 @@ import { clockText } from '../core/gio';
 import { goKyNgo, knTin, type KnTin } from '../core/ky-ngo';
 import { dist } from '../core/math';
 import { plAny } from '../core/phuc-loi';
+import { ctAny } from '../core/cong-tich';
 import { game } from '../core/state';
 import { setText } from './hud';
 import { bareIcon } from './icons';
@@ -36,7 +37,7 @@ export function drawKnHud(): void {
     return;
   }
   at = game.t;
-  const dot = plAny();
+  const dot = plAny() || ctAny();
   $('#bQua').classList.toggle('cham', dot);
   $('#bMenu').classList.toggle('cham', dot);
   tin = knTin();

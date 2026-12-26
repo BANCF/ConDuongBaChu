@@ -21,6 +21,7 @@ import {
 } from '../data/tu-vi';
 import { chepPhucLoi, chepTu, chepVq, phucLoiMoi, tuMoi, vqMoi } from './so-phuc-loi';
 import { chepDi, diMoi } from './so-di-vat';
+import { chepCt, ctMoi } from './so-cong-tich';
 import { chepThu, thuMoi } from './so-thu';
 import { chepThap, thapMoi } from './so-thap';
 import type {
@@ -38,6 +39,7 @@ import type {
 import { REGIONS } from '../data/regions';
 import type { GearSlot, GearStat } from '../data/trang-bi';
 import type { SoDiVat } from '../data/di-vat';
+import type { SoCongTich } from '../data/cong-tich';
 import type { SoThu } from '../data/thu-cuoi';
 import type { ViecLoai } from '../data/tong-mon';
 import { trainArts } from './cong-phap';
@@ -198,6 +200,8 @@ export interface Progress {
   di: SoDiVat;
   /** Tọa kỵ và linh thú (T59) */
   thu: SoThu;
+  /** Sổ công tích (T79) */
+  ct: SoCongTich;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -236,6 +240,7 @@ export function defaultProgress(): Progress {
     vq: vqMoi(),
     di: diMoi(),
     thu: thuMoi(),
+    ct: ctMoi(),
   };
 }
 
@@ -268,6 +273,7 @@ export function cloneProgress(p: Progress): Progress {
     vq: chepVq(p.vq ?? vqMoi()),
     di: chepDi(p.di ?? diMoi()),
     thu: chepThu(p.thu ?? thuMoi()),
+    ct: chepCt(p.ct ?? ctMoi()),
   };
 }
 

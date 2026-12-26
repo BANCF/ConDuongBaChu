@@ -10,6 +10,7 @@ import { knRun, knZoneOf, luotAt } from '../core/ky-ngo-lich';
 import { ownNt, wearNt } from '../core/ngoai-trang';
 import { onCastPassive, onCrit, onDodgePassive, onHurtPassive, onKillPassive, onUltPassive, passiveDmg } from '../core/noi-tai';
 import { giveQua } from '../core/phuc-loi';
+import { ctAny, ctTinhLai, ctTongHop, nhanBacCt, nhanCongTich, nhanHetCt } from '../core/cong-tich';
 import { syncVq, vqGia, vqKy, vqTiLe } from '../core/vong-quay';
 import { hurtHero, killFoe } from '../core/damage';
 import { spawnFoe } from '../core/foes';
@@ -123,6 +124,12 @@ export function expose() {
     NT_BO,
     ntStats,
     giveQua,
+    ctAny,
+    ctTinhLai,
+    ctTongHop,
+    nhanCongTich,
+    nhanBacCt,
+    nhanHetCt,
     syncVq,
     vqKy,
     vqTiLe,

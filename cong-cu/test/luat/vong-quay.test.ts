@@ -312,7 +312,7 @@ describe('lượt miễn phí, chấm đỏ, báo tin và điều kiện chặn'
 
 describe('bản lưu 17', () => {
   it('bản 16 lên 17 gieo hạt mới khác nhau theo nhân vật, các phần còn lại trống', () => {
-    expect(SAVE_VERSION).toBe(19);
+    expect(SAVE_VERSION).toBe(20);
     const makeOld16 = (createdAt: number, name: string) => {
       const s = JSON.parse(JSON.stringify(createNewSave(createdAt, build, name)));
       s.version = 16;

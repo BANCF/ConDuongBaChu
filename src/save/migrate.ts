@@ -7,6 +7,7 @@ import { createQuests } from './nhiem-vu';
 import { createMon } from './tong-mon';
 import { gieoHatVq, phucLoiMoi, tuMoi, vqMoi } from '../core/so-phuc-loi';
 import { diMoi } from '../core/so-di-vat';
+import { ctMoi } from '../core/so-cong-tich';
 import { thuMoi } from '../core/so-thu';
 import { thapMoi } from '../core/so-thap';
 import { SAVE_VERSION, createDefaultProgress, createDefaultWorld, isRecord, validateSave, type SaveFile } from './schema';
@@ -150,6 +151,12 @@ export const MIGRATORS: Record<number, Migrator> = {
     ...data,
     version: 19,
     progress: isRecord(data.progress) ? { ...data.progress, thu: thuMoi() } : data.progress,
+  }),
+  // Sổ công tích từ bản 20 (T79). Nhân vật cũ mở lên sẽ tự tính tiến độ từ đồ giám, cảnh giới, nhiệm vụ sẵn có.
+  19: (data) => ({
+    ...data,
+    version: 20,
+    progress: isRecord(data.progress) ? { ...data.progress, ct: ctMoi() } : data.progress,
   }),
 };
 

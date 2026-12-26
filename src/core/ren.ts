@@ -10,6 +10,7 @@ import { rand } from './math';
 import { pushNews } from './tin';
 import { dropPool, gearChanged, gearDef, gearLabel, makeGear } from './trang-bi';
 import { noteDay } from './nhat-khoa';
+import { noteCt } from './cong-tich';
 
 /** Chỗ để món: đang mặc ở ô nào, hay thứ mấy trong túi */
 export type GearAt = { slot: GearSlot } | { bag: number };
@@ -40,6 +41,7 @@ export function enhance(a: GearAt): boolean {
   prog.mat.yeuCot -= c.yeuCot ?? 0;
   i.r++;
   noteDay('ren');
+  noteCt('ren');
   pushNews(`Cường hóa ${gearLabel(i)}`, gradeColor(i.g), gearDef(i).ic);
   gearChanged();
   return true;
@@ -65,6 +67,7 @@ export function openHop(a: GearAt, el: ElementId): boolean {
   }
   i.el = el;
   noteDay('ren');
+  noteCt('ren');
   pushNews(`Khai tương hợp cho ${gearDef(i).n}`, gradeColor(i.g), gearDef(i).ic);
   gearChanged();
   return true;
@@ -109,6 +112,7 @@ export function refineUp(idx: number[]): GearItem | null {
   prog.gear.bag = prog.gear.bag.filter((_, k) => !idx.includes(k));
   prog.gear.bag.unshift(made);
   noteDay('ren');
+  noteCt('ren');
   pushNews(`Tinh luyện ra ${gearDef(made).n}, ${gradeName(made.g)}`, gradeColor(made.g), gearDef(made).ic);
   gearChanged();
   return made;
@@ -127,6 +131,7 @@ export function salvage(idx: number[]): number {
   prog.gear.bag = prog.gear.bag.filter((_, k) => !list.includes(k));
   prog.mat.yeuCot += got;
   noteDay('ren');
+  noteCt('ren');
   pushNews(`Phân giải ${list.length} món, được ${got} yêu cốt`, '#e6dcc2');
   emit('gear');
   emit('progress');

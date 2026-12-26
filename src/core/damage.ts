@@ -14,6 +14,7 @@ import { foeSpriteInfo, headHeight } from './foes';
 import { clamp, dist, rand, shortNum } from './math';
 import { tinhThuc } from './thap';
 import { onFoeKilled } from './loot';
+import { noteCt, noteCtBiDanh } from './cong-tich';
 import { noteDodge, noteFeat, noteHurt } from './nhiem-vu';
 import { onCrit, onHurtPassive, passiveDmg } from './noi-tai';
 import { chiuHuyen } from './noi-tai-huyen';
@@ -339,6 +340,7 @@ export function triggerReaction(e: Foe, k: string, a: number) {
   }
   game.reactions = (game.reactions || 0) + 1;
   noteFeat('phan_ung');
+  noteCt('phanUng');
   shakeScreen(4);
   // hai linh căn gặp nhau: sóng chấn pha màu hai hệ dưới đất và chớp sáng ở thân quái (T23)
   playVfx('song_chan', x, y, { tone: mixTone(eu as ElementId, ev as ElementId), rad: 52, v: 1.4, d: GROUND_D + 2 });
@@ -489,6 +491,7 @@ function takeHit(d: number) {
   const p = game.p;
   game.lastCombatT = game.t;
   emit('hurt');
+  noteCtBiDanh();
   phanDon();
   if (p.shieldHp > 0) {
     const u = Math.min(p.shieldHp, d);

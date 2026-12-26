@@ -10,6 +10,7 @@ import { refreshHeroStats } from './rules';
 import { game } from './state';
 import { pushNews } from './tin';
 import { noteDay } from './nhat-khoa';
+import { noteCt } from './cong-tich';
 
 export const danCount = (id: string) => prog.dan[id] ?? 0;
 
@@ -55,6 +56,7 @@ export function eatDan(id: string): boolean {
   playSound('unlock', 1.1, 0.4);
   pushNews(`Uống ${d.n}`, d.c);
   noteDay('dan');
+  noteCt('dan');
   return true;
 }
 

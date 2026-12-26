@@ -7,6 +7,7 @@ import type { Feat, Foe, Goal, Quest, QuestSpan, RegionId } from '../types';
 import { playSound } from './audio';
 import { realmName } from './char-sheet';
 import { addDan } from './dan-duoc';
+import { noteCt } from './cong-tich';
 import { addSparks, floatText } from './effects';
 import { emit, on } from './events';
 import { foeQuestCountKey } from './foes';
@@ -260,6 +261,7 @@ export function noteDodge() {
   }
   game.neLan = game.t;
   noteFeat('ne_don');
+  noteCt('ne');
 }
 
 /** Vừa mất sinh lực: chuỗi hạ liền về 0 */

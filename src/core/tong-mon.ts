@@ -39,6 +39,7 @@ import { kyNow } from './giang-ho';
 import { rand } from './math';
 import { isDone } from './nhiem-vu';
 import { noteDay } from './nhat-khoa';
+import { noteCt, noteCtMon } from './cong-tich';
 import { addLenh, defaultMon, lenhName, prog, type MonViec } from './progress';
 import { addTinhThach, addYeuCot } from './roi';
 import { refreshHeroStats } from './rules';
@@ -167,6 +168,7 @@ export function joinMon(id: string): boolean {
     game.zoneBanner = { name: monName(m), sub: `Từ hôm nay là ${monBacName(m, 0)}`, t: 3.2 };
   }
   pushNews(`Vào ${monName(m)}: ${monBacName(m, 0)}`, colorOf(m), 'i/scroll');
+  noteCtMon();
   changed();
   return true;
 }
@@ -313,6 +315,7 @@ export function addCong(n: number) {
   prog.mon.cong += n;
   prog.mon.tong += n;
   cheerRank(m, was);
+  noteCtMon();
 }
 
 function cheerRank(m: MonPhai, was: number) {
@@ -348,6 +351,7 @@ export function turnInJob(i: number): boolean {
   const pay = jobPay(v);
   prog.mon.viec.splice(i, 1);
   noteDay('mon');
+  noteCt('viecMon');
   prog.coin += pay.coin;
   addCong(pay.cong);
   pushNews(`Trả việc: ${pay.cong} công, ${chuLinhThach(pay.coin)} linh thạch`, MON_COLOR);

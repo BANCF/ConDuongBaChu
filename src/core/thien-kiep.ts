@@ -37,6 +37,7 @@ import { realmName } from './char-sheet';
 import { smiteHero } from './damage';
 import { addFx, addSparks, shakeScreen } from './effects';
 import { weaponAscend } from './ban-menh';
+import { noteCt } from './cong-tich';
 import { emit, on } from './events';
 import { TAU, clamp, dist, rand } from './math';
 import { chapterDone, mainId, questOf } from './nhiem-vu';
@@ -324,6 +325,7 @@ function passKiep(r: KiepRun) {
   prog.failStreak = 0;
   prog.linhKhi = Math.min(prog.linhKhi, danDienCap());
   weaponAscend();
+  noteCt('kiep');
   emit('levelup');
   emit('progress');
   r.sau = statLine();

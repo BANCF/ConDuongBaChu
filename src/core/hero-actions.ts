@@ -6,6 +6,7 @@ import { playSound } from './audio';
 import { BODY_Y, DODGE_SAFE } from './constants';
 import { healHero } from './damage';
 import { addDan, spareHeal } from './dan-duoc';
+import { noteCt } from './cong-tich';
 import { addSparks, floatText } from './effects';
 import { emit } from './events';
 import { DONG, ghiDong } from './ghi-dong';
@@ -80,6 +81,7 @@ export const drinkPotion = () => {
   }
   if (pill) {
     addDan(DAN_HOI, -1);
+    noteCt('dan');
   } else if (game.mode != 'train') {
     p.potions--;
   }

@@ -16,6 +16,7 @@ import { angleTo, rand } from './math';
 import { passiveSpeed } from './noi-tai';
 import { stepPacks } from './packs';
 import { terrainSpeed } from './bay';
+import { noteCtBuoc, stepCt } from './cong-tich';
 import { cuoiToc, stepThu } from './thu-cuoi';
 import { stepGio, stepGioNhac } from './cot-gio';
 import { stepSecret } from './bi-canh';
@@ -103,6 +104,8 @@ export function stepGame(dt: number) {
     formMul('spd') *
     (p.castT > 0 ? 0.55 : 1) *
     (p.charging ? 0.5 : 1);
+  const ox = p.x;
+  const oy = p.y;
   if (bay) {
     p.moving = false;
   } else if (p.dash) {
@@ -157,6 +160,10 @@ export function stepGame(dt: number) {
   }
   if (!bay) {
     settle(p, 7);
+    if (game.mode == 'world' && !fading) {
+      noteCtBuoc(Math.hypot(p.x - ox, p.y - oy));
+      stepCt();
+    }
   }
   if (!autoAim && mouse.on && game.mode != 'menu') {
     const w = toWorld(mouse.x, mouse.y);

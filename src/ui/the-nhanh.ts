@@ -1,6 +1,7 @@
 // Thẻ nhỏ trên màn chơi (T44, docs/49): nhặt được món hơn món đang mặc thì mặc ngay bằng một nút; vừa gục thì Hệ Thống nói vì sao.
 // Không chặn đường đi, không hiện lúc đang đánh, bấm bỏ thì không mời lại món đó.
 import { playSound } from '../core/audio';
+import { ctTinMoi, dongCtTin, type CtTinMoi } from '../core/cong-tich';
 import { betterGear, type DoHon } from '../core/do-hon';
 import { $ } from '../core/env';
 import { on } from '../core/events';
@@ -15,7 +16,7 @@ import { keeperOf } from '../core/vai-tro';
 import { world } from '../core/world';
 import { GUC_THE, MAC_NHANH } from '../data/loi-khuyen';
 import { isBigMapOpen } from './ban-do';
-import { isBookOpen } from './sach';
+import { isBookOpen, openBook } from './sach';
 import { art, esc, vnd } from './sach-mon';
 import { isSmithOpen } from './tho-ren';
 
@@ -38,6 +39,9 @@ const NUT: Record<NutGuc, string> = { mac: 'Mặc ngay', ren: 'Tới lò rèn', 
 
 const theGuc = (q: LanGuc, touch: boolean): string =>
   `<div class="tn-guc"><p><b>Hệ Thống:</b> ${esc(q.mo)}</p><ul>${q.meo.map((m) => `<li>${esc(m.chu(touch))}</li>`).join('')}</ul><div class="tn-nut">${q.meo.map((m) => (m.nut ? `<button type="button" data-n="${m.nut}" class="tn-chinh">${NUT[m.nut]}</button>` : '')).join('')}<button type="button" data-n="ro">Đã rõ</button></div></div>`;
+
+const theCt = (c: CtTinMoi): string =>
+  `<div class="tn-ct">${art(c.ic, 1)}<p><b>Công tích: ${esc(c.ten)}</b><small>Bậc ${c.bac}/${c.tongBac} · +${c.diem} điểm · +${c.ngoc} Duyên Ngọc</small></p><button type="button" data-n="ct" class="tn-chinh">Mở sổ</button><button type="button" data-n="boct" aria-label="Đóng">✕</button></div>`;
 
 const ranh = (): boolean => !isBookOpen() && !isSmithOpen() && !isBigMapOpen() && !game.talk && !game.over;
 
@@ -69,10 +73,18 @@ export function drawTheNhanh(): void {
   }
   let html = '';
   let k = '';
+  let ct = vao ? ctTinMoi() : null;
+  if (ct && (game.t - ct.t > 5 || game.t < ct.t)) {
+    dongCtTin();
+    ct = ctTinMoi();
+  }
   if (q && ranh()) {
     const touch = document.body.classList.contains('touch');
     k = `guc${gucTu}${touch}`;
     html = k == khoa ? '' : theGuc(q, touch);
+  } else if (ct && ranh() && !nhuong()) {
+    k = `ct${ct.id}${ct.bac}${ct.t}`;
+    html = k == khoa ? '' : theCt(ct);
   } else if (vao && !q && ranh() && !nhuong() && !world.zone?.thap && game.t - (game.lastCombatT ?? -9) > MAC_NHANH.nghi) {
     if (ban && (game.t - doAt > 0.5 || game.t < doAt)) {
       ban = false;
@@ -110,6 +122,11 @@ export function initTheNhanh(): void {
       walkToNpc(keeperOf('ren').id);
     } else if (b.dataset.n == 'san') {
       walkToHunt();
+    } else if (b.dataset.n == 'ct') {
+      dongCtTin();
+      openBook('ct');
+    } else if (b.dataset.n == 'boct') {
+      dongCtTin();
     } else if (b.dataset.n == 'bo' && mon) {
       bo.add(mon.item);
       ban = true;

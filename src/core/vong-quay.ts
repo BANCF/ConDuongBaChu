@@ -5,6 +5,7 @@ import { GEAR, GEAR_BAG_CAP } from '../data/trang-bi';
 import { VQ_BU_NGOC, VQ_GIA, VQ_KY, VQ_MIEN_MAX, VQ_MOC, VQ_NGAY, VQ_THUONG, VQ_TRONG_SO, type VqMon } from '../data/vong-quay';
 import type { Qua } from '../data/phuc-loi';
 import { learnArt } from './cong-phap';
+import { noteCt } from './cong-tich';
 import { emit } from './events';
 import { DAY, dayOf, dayStart, now } from './gio';
 import { rand } from './math';
@@ -318,6 +319,7 @@ export function vqQuay(mienPhi = false, t = now()): VqKetQua | null {
     prog.pl.ngoc -= VQ_GIA[luot];
   }
   prog.vq.o.push(idx);
+  noteCt('vq');
   const o = k.o[idx];
   let buNgoc = false;
   let gear: GearItem | undefined;

@@ -23,6 +23,7 @@ import { world } from './world';
 import { realmName } from './char-sheet';
 import { knThienMul } from './ky-ngo-lich';
 import { noteDay } from './nhat-khoa';
+import { noteCt } from './cong-tich';
 
 /** Đang luyện mạch nào và còn bao lâu */
 interface Refining {
@@ -182,6 +183,7 @@ export function stepThien(dt: number) {
   }
   if (Math.floor(st.t + dt) > Math.floor(st.t)) {
     noteDay('thien');
+    noteCt('thien');
   }
   st.t += dt;
   const p = game.p;

@@ -1,0 +1,545 @@
+/* Trang Sổ công tích và thẻ báo nhanh công tích mới (T79, docs/88).
+   Chữ nhỏ nhất 13px, nút tối thiểu 44px, @keyframes chỉ đổi transform và opacity, có khối prefers-reduced-motion. */
+
+/* ---- cột trái: khung bậc công tích và danh sách Sắp đạt ---- */
+.ct-trai-cuon {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 2px;
+}
+.ct-bac-box {
+  flex: none;
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  background: radial-gradient(120% 90% at 50% 0, color-mix(in srgb, var(--c) 22%, #24192b), #150f1c 75%);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--c) 72%, #624f32),
+    inset 0 0 18px color-mix(in srgb, var(--c) 18%, transparent);
+  border-radius: 5px;
+}
+.ct-bac-dau {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ct-bac-ic {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 40%, #1c1322), #120c18 72%);
+  box-shadow:
+    inset 0 0 0 2px var(--c),
+    0 0 10px color-mix(in srgb, var(--c) 35%, transparent);
+  border-radius: 4px;
+}
+.ct-bac-ic img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.ct-bac-ten {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.ct-bac-ten small {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muc2);
+}
+.ct-bac-ten b {
+  font:
+    700 22px/1.15 Charm,
+    'Be Vietnam Pro',
+    serif;
+  color: var(--c);
+  text-shadow: 0 1px 2px #000;
+}
+.ct-diem {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  min-width: 68px;
+  padding: 6px 10px;
+  background: rgba(16, 11, 22, 0.72);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 65%, #624f32);
+  border-radius: 4px;
+}
+.ct-diem b {
+  font-size: 20px;
+  line-height: 1.1;
+  color: #ffe39a;
+}
+.ct-diem small {
+  font-size: 13px;
+  color: var(--muc2);
+}
+.ct-bac-sau {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muc2);
+}
+.ct-bac-nhan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+}
+.ct-bac-qua {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ct-bac-nhan .s-nut {
+  min-height: 44px;
+  padding: 6px 14px;
+}
+
+/* ---- Sắp đạt: ba mốc gần xong nhất ---- */
+.ct-trai-cuon .g-vung {
+  margin: 2px 0 0;
+}
+#book .ct-sap-ds {
+  display: grid;
+  gap: 8px;
+}
+.ct-sap {
+  background: rgba(255, 226, 170, 0.07);
+  box-shadow:
+    inset 4px 0 0 var(--c),
+    inset 0 0 0 1px #624f32;
+  border-radius: 4px;
+}
+.ct-sap-nut {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 58px;
+  padding: 7px 10px 7px 12px;
+  color: var(--muc);
+  text-align: left;
+}
+.ct-sap-nut:hover {
+  background: rgba(255, 226, 170, 0.08);
+}
+.ct-sap-ic {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: rgba(18, 12, 24, 0.72);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 60%, #4b3928);
+  border-radius: 3px;
+}
+.ct-sap-ic img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.ct-sap-than {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.ct-sap-than b {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+.ct-sap-than em {
+  flex: none;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--c);
+}
+.ct-day-trai {
+  gap: 10px;
+}
+.ct-day-trai .s-nut {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 16px;
+}
+.ct-day-trai span {
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+/* ---- cột phải: sáu thẻ nhóm và danh sách công tích ---- */
+.ct-nhom-hang {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 2px;
+}
+.ct-nhom-hang .ct-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 46px;
+  padding: 4px 6px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.ct-nhom-hang .ct-tab small {
+  font-size: 13px;
+  font-weight: 600;
+  color: #dbc9a6;
+}
+.ct-nhom-hang .ct-tab.on {
+  color: #3d1403;
+  text-shadow:
+    0 0 3px #ffe9a8,
+    0 1px 0 #fff3b8;
+  border-image: var(--k-nut-vang) 34 fill / 17px;
+}
+.ct-nhom-hang .ct-tab.on small {
+  color: #5b2208;
+}
+.ct-nhom-hang .ct-tab.cham::after {
+  right: 4px;
+  top: 4px;
+}
+
+.ct-ds-cuon {
+  flex: 1 1 0;
+  min-height: 0;
+}
+#book .ct-ds {
+  display: grid;
+  gap: 9px;
+  padding: 2px;
+}
+.ct-the {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 11px;
+  background: rgba(255, 226, 170, 0.07);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, #624f32);
+  border-radius: 5px;
+}
+.ct-the.cho {
+  background: linear-gradient(90deg, rgba(255, 206, 108, 0.16), rgba(255, 226, 170, 0.08));
+  box-shadow:
+    inset 0 0 0 2px #ffcf70,
+    inset 0 0 16px rgba(255, 176, 64, 0.28);
+}
+.ct-the.xong {
+  background: rgba(110, 196, 104, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(110, 196, 104, 0.45);
+}
+.ct-ic-cot {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.ct-ic {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 34%, #1f1624), #130d18 75%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 75%, #4a3a2c);
+  border-radius: 4px;
+}
+.ct-ic img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.ct-hat {
+  display: flex;
+  gap: 4px;
+}
+.ct-hat i {
+  width: 8px;
+  height: 8px;
+  background: #2b2130;
+  box-shadow: inset 0 0 0 1px #7d6748;
+  transform: rotate(45deg);
+}
+.ct-hat i.mo {
+  background: #ffcf70;
+  box-shadow: 0 0 5px #ffcf70;
+  animation: ct-nhap-nhay 1.2s ease-in-out infinite alternate;
+}
+.ct-hat i.nhan {
+  background: #7cd876;
+  box-shadow: inset 0 0 0 1px #d6ffcf;
+}
+@keyframes ct-nhap-nhay {
+  from {
+    opacity: 0.72;
+    transform: rotate(45deg) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(45deg) scale(1.16);
+  }
+}
+
+.ct-than {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.ct-tieu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+.ct-tieu b {
+  font-size: 15px;
+  color: #f6ead4;
+}
+.ct-phu {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c);
+  white-space: nowrap;
+}
+.ct-mo {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muc2);
+}
+.ct-thuong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  margin-top: 2px;
+}
+.ct-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f6ebd6;
+  background: rgba(18, 12, 24, 0.72);
+  box-shadow: inset 0 0 0 1px #5d4a34;
+  border-radius: 3px;
+}
+.ct-chip.ngoc {
+  color: #ffadd4;
+  box-shadow: inset 0 0 0 1px #8c486c;
+}
+.ct-chip img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+.ct-chip .s-lt img {
+  height: 18px;
+  width: auto;
+}
+.ct-hieu-nhan {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--hc, #ffe29a);
+  background: rgba(24, 15, 34, 0.85);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hc, #ffe29a) 75%, #4a3520);
+  border-radius: 3px;
+}
+
+.ct-hanh {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 82px;
+}
+.ct-hanh .ct-nhan {
+  min-width: 82px;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.ct-trang {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muc2);
+  text-align: center;
+  white-space: nowrap;
+}
+.ct-trang.ok {
+  color: #9eda91;
+}
+
+/* ---- thẻ báo nhanh trên màn chơi khi vừa đạt công tích ---- */
+.tn-ct {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  box-shadow: inset 4px 0 0 #ffcf70;
+  animation: ct-the-hien 0.22s ease-out;
+}
+.tn-ct img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.tn-ct p {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+.tn-ct b {
+  display: block;
+  font-size: 14px;
+  line-height: 1.25;
+  color: #ffcf70;
+}
+.tn-ct small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.3;
+  color: #f4efff;
+}
+@keyframes ct-the-hien {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- màn thấp và điện thoại ngang (844x390) ---- */
+@media (max-height: 760px) {
+  .ct-bac-box {
+    gap: 7px;
+    padding: 9px 11px;
+  }
+  .ct-bac-ic {
+    width: 46px;
+    height: 46px;
+  }
+  .ct-bac-ic img {
+    width: 36px;
+    height: 36px;
+  }
+  .ct-bac-ten b {
+    font-size: 19px;
+  }
+  .ct-nhom-hang {
+    margin-bottom: 7px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .ct-bac-box {
+    gap: 6px;
+    padding: 7px 9px;
+  }
+  .ct-bac-ic {
+    width: 42px;
+    height: 42px;
+  }
+  .ct-bac-ic img {
+    width: 32px;
+    height: 32px;
+  }
+  .ct-bac-ten b {
+    font-size: 17px;
+  }
+  .ct-diem {
+    min-width: 56px;
+    padding: 4px 7px;
+  }
+  .ct-diem b {
+    font-size: 17px;
+  }
+  .ct-sap-nut {
+    min-height: 48px;
+    padding: 5px 8px;
+  }
+  .ct-nhom-hang {
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .ct-nhom-hang .ct-tab {
+    flex-direction: row;
+    gap: 5px;
+    min-height: 44px;
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+  .ct-the {
+    gap: 8px;
+    padding: 7px 8px;
+  }
+  .ct-ic {
+    width: 40px;
+    height: 40px;
+  }
+  .ct-ic img {
+    width: 30px;
+    height: 30px;
+  }
+  .ct-hanh {
+    min-width: 72px;
+  }
+  .ct-hanh .ct-nhan {
+    min-width: 72px;
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+  .ct-day-phai,
+  .ct-day-trai span {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .ct-nhom-hang {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ct-the {
+    flex-wrap: wrap;
+  }
+  .ct-hanh {
+    width: 100%;
+    margin-top: 2px;
+  }
+  .ct-hanh .ct-nhan {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-hat i.mo,
+  .tn-ct {
+    animation: none;
+  }
+}

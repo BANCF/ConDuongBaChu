@@ -88,11 +88,11 @@
 
 /* thẻ trang: miếng sơn mài treo bên phải */
 #sachThe {
-  /* mười thẻ xếp vừa chiều cao màn: màn thấp thì thẻ thấp lại, hình nhỏ theo */
-  --hang: clamp(54px, calc((100vh - 170px) / 10 - 5px), 80px);
+  /* mười một thẻ xếp vừa chiều cao màn: màn thấp thì thẻ thấp lại, hình nhỏ theo */
+  --hang: clamp(46px, calc((100vh - 150px) / 11 - 4px), 74px);
   right: -110px;
-  top: 34px;
-  gap: 5px;
+  top: 24px;
+  gap: 4px;
 }
 #sachThe button,
 #sachThe button.on {
@@ -469,8 +469,8 @@
     font-size: 21px;
   }
   #sachThe {
-    top: 26px;
-    gap: 4px;
+    top: 16px;
+    gap: 3px;
   }
 }
 @media (max-height: 560px) and (orientation: landscape), (max-width: 860px) and (orientation: portrait) {
