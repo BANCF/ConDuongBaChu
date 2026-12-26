@@ -17,6 +17,11 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T80 (chiêu thức nét hơn), Claude làm, Chờ duyệt
+- Đã làm: hư ảnh (rồng, sen, băng, núi...) vẽ đặc thay vì chỉ cộng sáng; vòng, vệt, tia có lõi sắc mép; ánh tỏa giảm; độ nét tự nâng lại khi máy hết khựng (trước đây tụt xuống rồi ở luôn tới khi tải lại trang). Chi tiết docs/70, mục "Làm nét".
+- Kiểm: kiểu và định dạng sạch; luật, quy chuẩn, csdl 1308 bài xanh; bài hình: trọn bộ 346 xanh, 2 bỏ qua, 8 đỏ lúc máy nặng tải; chạy riêng cả tám đều xanh.
+- Lưu ý: nét mảnh mới trong shader dùng `vach(d, k)`, đừng viết `exp(-abs(...))`.
+
 ## 2026-12-26, T59 (tọa kỵ, linh thú vẽ tranh; mục Chuyển động), Claude làm, Antigravity vẽ tranh, Chờ duyệt
 - Đã làm: mười tọa kỵ và linh thú đổi sang tranh vẽ (docs/87). Tử Sư và Viêm Lân có đủ ba hướng; tám con còn lại chạy theo khớp xương từ một tranh nhìn ngang (`cong-cu/hinh/roi_ky.py`), vì hết lượt tạo hình của tuần.
 - Cài đặt, thẻ Hình, tiếng có mục Chuyển động: Theo máy, Đủ, Giảm. Máy tắt "Hiệu ứng hoạt ảnh" của Windows thì trước đây cánh, áo đứng im mà không ai báo; nay có một dòng nhắc.
