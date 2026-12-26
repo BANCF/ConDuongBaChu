@@ -2,6 +2,7 @@
 import { homeName } from '../core/vai-tro';
 import { realmName } from '../core/char-sheet';
 import { artBonus, artMaxTier, artSlotOf, equipArt, sideOpen, unequipArt, type ArtSlot } from '../core/cong-phap';
+import { diRun } from '../core/di-vat';
 import { prog } from '../core/progress';
 import { build } from '../core/state';
 import { pct1 } from '../core/trang-bi';
@@ -11,6 +12,7 @@ import { ELEMENTS } from '../data/elements';
 import type { ElementId } from '../types';
 import type { BookPage } from './sach';
 import { art, artCover, artTip, bookOn, esc, rowsHtml, shelfRows } from './sach-mon';
+import { diAct, diList, diSlot, diTip } from './the-di-vat';
 import { mountainUrl } from './sach-ve';
 import { heroFigure } from './trang-nhan-vat';
 import { gradeColor, gradeName } from '../core/pham-cap';
@@ -20,7 +22,7 @@ const SLOTS: [ArtSlot, string, string][] = [
   [0, 'Phụ tu 1', 'phu0'],
   [1, 'Phụ tu 2', 'phu1'],
 ];
-let filter: 'co' | 'all' = 'co';
+let filter: 'co' | 'all' | 'di' = 'co';
 
 const locked = () => !!world.zone?.instance;
 
@@ -44,7 +46,7 @@ function left(): string {
   for (const [e, v] of Object.entries(b.el) as [ElementId, number][]) {
     rows.push([`Sát thương ${ELEMENTS[e].n}`, '+' + pct1(v)]);
   }
-  return `<h3>Vận công</h3><div class="s-dien" style="background-image:url(${mountainUrl()})">${heroFigure(5)}${SLOTS.map(slotBox).join('')}</div>
+  return `<h3>Vận công</h3><div class="s-dien" style="background-image:url(${mountainUrl()})">${heroFigure(5)}${SLOTS.map(slotBox).join('')}${diSlot()}</div>
 <h3>Đang được cộng</h3><div class="s-cuon" data-cuon="cong">${rows.length ? rowsHtml(rows) : '<p class="s-trong">Chưa vận công pháp nào.</p>'}</div>`;
 }
 
@@ -54,7 +56,11 @@ function right(): string {
   const list = filter == 'co' ? known : [...known, ...ids.filter((id) => !prog.arts.known[id])];
   const tab = (id: string, t: string) =>
     `<button type="button" data-do="loc" data-arg="${id}" class="${filter == id ? 'on' : ''}" aria-pressed="${filter == id}">${t}</button>`;
-  return `<h3>Kệ công pháp</h3><div class="s-loc">${tab('co', `Đã học ${known.length}`)}${tab('all', `Tất cả ${ids.length}`)}</div><div class="s-ke b4 s-cuon" data-cuon="kecp">${shelfRows(
+  const loc = `<div class="s-loc">${tab('co', `Đã học ${known.length}`)}${tab('all', `Tất cả ${ids.length}`)}${tab('di', 'Dị vật')}</div>`;
+  if (filter == 'di') {
+    return `<h3>Dị vật thiên địa</h3>${loc}${diList(locked())}`;
+  }
+  return `<h3>Kệ công pháp</h3>${loc}<div class="s-ke b4 s-cuon" data-cuon="kecp">${shelfRows(
     list.map((id) => {
       const k = prog.arts.known[id];
       const slot = artSlotOf(id);
@@ -80,10 +86,24 @@ export const artPage: BookPage = {
   tab: 'Công pháp',
   title: 'Công pháp',
   key: 'P',
-  sig: () => [prog.arts, prog.realm, prog.stage, world.zone?.id, filter, build.root],
+  sig: () => [
+    prog.arts,
+    prog.di,
+    prog.mat.tinhThach,
+    !!diRun()?.vua,
+    diRun()?.id,
+    prog.realm,
+    prog.stage,
+    world.zone?.id,
+    filter,
+    build.root,
+  ],
   left,
   right,
   tip(k) {
+    if (k.startsWith('dv:')) {
+      return diTip(k.slice(3), locked());
+    }
     const id = k.slice(3);
     if (!ARTS[id]) {
       return null;
@@ -105,6 +125,8 @@ export const artPage: BookPage = {
   act(name, arg) {
     if (name == 'loc') {
       filter = arg as 'co';
+    } else {
+      diAct(name, arg);
     }
   },
   drop(from, to) {

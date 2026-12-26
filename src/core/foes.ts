@@ -16,6 +16,7 @@ import { currentRegion, settle, walkTo } from './world';
 import { stepPoison } from './yeu-than';
 import { SUC_QUAI } from '../data/canh-gioi';
 import { LORDS } from '../data/chua-vung';
+import { LORDS_DI, type DiId } from '../data/di-vat';
 import { ELEMENTS } from '../data/elements';
 import { FOES } from '../data/foes';
 import { BEASTS } from '../data/linh-thu';
@@ -395,7 +396,7 @@ export function stepFoe(e: Foe, dt: number) {
     return;
   }
   // chúa vùng của khu Trúc Cơ (T35) có bộ đòn riêng ở src/core/chua-vung.ts
-  if (e.loai && LORDS[e.loai]) {
+  if (e.loai && (LORDS[e.loai] || LORDS_DI[e.loai as DiId])) {
     stepLordOfZone(e, dt);
     keepOutOfSanctuaries(e);
     return;

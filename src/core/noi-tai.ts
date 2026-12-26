@@ -10,6 +10,7 @@ import { dist } from './math';
 import { chayKhuonCap, damCap, tocCap } from './noi-tai-cap';
 import { NOI_TAI_HUYEN, damHuyen } from './noi-tai-huyen';
 import { congHuong } from './ky-tran';
+import { diDung, diSuc } from './di-vat-luc';
 import { game, napLinh } from './state';
 import { activeGear, gearDef, passiveAwake, passivePower } from './trang-bi';
 
@@ -40,6 +41,11 @@ export function activePassives(): Map<PassiveId, number> {
       const p = gearDef(i).p;
       out.set(p, Math.max(out.get(p) ?? 0, passivePower(i)));
     }
+  }
+  // dị vật đã luyện hóa cũng là một nội tại (T58)
+  const di = diDung();
+  if (di) {
+    out.set(di, diSuc(di));
   }
   return out;
 }

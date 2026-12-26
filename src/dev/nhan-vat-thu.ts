@@ -5,6 +5,7 @@ import { ARTS, ART_GRADES, MASTERY_TIERS, SKILL_RANKS } from '../data/cong-phap'
 import { BM } from '../data/ban-menh';
 import { SECRETS } from '../data/bi-canh';
 import { DAN } from '../data/dan-duoc';
+import { DI_IDS, DI_SAN, DI_VAT } from '../data/di-vat';
 import { ELEMENTS } from '../data/elements';
 import { NGOAI_TRANG } from '../data/ngoai-trang';
 import { DEFAULT_LOOK, ORIGIN_CLOTH } from '../data/ngoai-hinh';
@@ -167,6 +168,15 @@ export function nhanVatThu(c: ChonThu = CHON_DAU, now = Date.now(), cho?: SaveWo
     dan: nhieu(Object.keys(DAN), 99),
     quai: Object.fromEntries(beasts().map((b) => [b.id, b.boss ? 10 : 200])),
   });
+  // dị vật: mức đủ thì luyện trọn cả tám, còn thiếu một con nữa là dị tượng hiện để đấu thử ngay
+  if (m.tang) {
+    p.di = {
+      dau: nhieu([...DI_IDS], c.muc == 'full' ? DI_SAN.can - 1 : 20),
+      phan: nhieu([...DI_IDS], c.muc == 'full' ? 9 : 1),
+      tang: nhieu([...DI_IDS], Math.max(1, Math.round(5 * m.tang) - 1 + Number(c.muc == 'full'))),
+      dung: DI_IDS.find((d) => DI_VAT[d].el == c.root[0]) ?? null,
+    };
+  }
   p.nv.done = QUEST_LIST.map((q) => q.id);
   p.nv.diem = 999;
   p.pl.ngoc = 99_999;

@@ -3,6 +3,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { defaultProgress, setProgress } from '../../src/core/progress';
 import { LORDS } from '../../src/data/chua-vung';
+import { DI_IDS } from '../../src/data/di-vat';
 import { QUAI } from '../../src/data/quai';
 import type { ElementId, OriginId, PathId } from '../../src/types';
 import { samDo, type MucDo } from './bo-do';
@@ -13,6 +14,8 @@ const ORG: OriginId[] = ['tien', 'ma', 'yeu'];
 const PATH: PathId[] = ['linh', 'the', 'hon'];
 const CAN: ElementId[][] = [['hoa', 'loi'], ['bang', 'thuy'], ['moc'], ['kim', 'tho']];
 const LUOT = Number(process.env.LUOT ?? 4);
+/** Hình hóa của tám dị vật (T58) */
+export const DI_HOA_HINH: string[] = [...DI_IDS];
 /** Đủ mười sáu con, trừ Tâm Ảnh của Vấn Tâm Tháp */
 export const CHUA_VUNG = Object.keys(LORDS).filter((id) => id != 'tam_anh');
 

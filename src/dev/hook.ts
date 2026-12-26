@@ -14,6 +14,7 @@ import { syncVq, vqGia, vqKy, vqTiLe } from '../core/vong-quay';
 import { hurtHero, killFoe } from '../core/damage';
 import { spawnFoe } from '../core/foes';
 import { keys } from '../core/input';
+import { diRun } from '../core/di-vat';
 import { enterZone } from '../core/packs';
 import { addLinhKhi, prog } from '../core/progress';
 import { skillSlots } from '../core/rules';
@@ -142,6 +143,7 @@ export function expose() {
     nhanLo,
     emit,
     enterZone,
+    diRun,
     secretRun,
     PHUC: { ...PHUC, ...PHUC_HIEM },
     thapRun,

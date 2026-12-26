@@ -14,6 +14,7 @@ import {
 import { ELEMENTS } from '../data/elements';
 import { POWERS, POWER_FIT, POWER_SIDE, POWER_TIER } from '../data/than-thong';
 import type { ElementId } from '../types';
+import { diHe } from './di-vat-luc';
 import { emit } from './events';
 import { kyIndex, prog } from './progress';
 import { refreshHeroStats } from './rules';
@@ -99,6 +100,11 @@ export function artBonus(): ArtBonus {
         stat[k] += v * m;
       }
     }
+  }
+  // dị vật đang mang nâng mọi chiêu cùng hệ (T58)
+  const di = diHe();
+  if (di) {
+    el[di[0]] = (el[di[0]] ?? 0) + di[1];
   }
   return { stat, el };
 }

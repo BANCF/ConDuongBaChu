@@ -12,6 +12,7 @@ import { moBong } from './bong-do';
 import { drawAura } from './aura';
 import { drawSpirit } from './ban-menh';
 import { drawSecret } from './bi-canh';
+import { drawDi } from './di-vat';
 import { drawKyNgo } from './ky-ngo';
 import { drawSteps } from './ngoai-trang';
 import { updateAndDrawZonePeople } from './dan-lang';
@@ -407,6 +408,7 @@ export function drawFrame() {
     drawSecret(see, RT, dtFrame);
     drawThap(see, RT);
     drawKyNgo(see);
+    drawDi(see);
     drawSteps(game.p, dtFrame);
   }
 

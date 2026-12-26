@@ -171,7 +171,11 @@ export const shelfRows = (books: string[], cols: number, min = 1) =>
 const head = (c: string, name: string, sub: string, img: string, tag = '') =>
   `<header>${tag ? `<span class="s-mac">${tag}</span>` : ''}<div><h4>${esc(name)}</h4><p>${sub}</p></div><div class="s-tipIc">${img}</div></header>`;
 const wrap = (c: string, body: string) => `<div class="s-tip" style="--c:${c}">${body}</div>`;
-const line = (a: string, b: string, cls = '') => `<div class="dg ${cls}"><span>${esc(a)}</span><span>${b}</span></div>`;
+export const line = (a: string, b: string, cls = '') => `<div class="dg ${cls}"><span>${esc(a)}</span><span>${b}</span></div>`;
+
+/** Bảng chú thích đủ đầu và thân, cho các trang tự dựng nội dung (T58) */
+export const tipBox = (c: string, name: string, sub: string, img: string, body: string) =>
+  wrap(c, head(c, name, sub, img) + body);
 
 const diff = (v: number, old: number) => {
   const k = Math.round((v - old) * 1000) / 1000;

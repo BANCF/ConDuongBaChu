@@ -19,6 +19,7 @@ import { terrainSpeed } from './bay';
 import { stepGio, stepGioNhac } from './cot-gio';
 import { stepSecret } from './bi-canh';
 import { stepThap } from './thap';
+import { stepDi } from './di-vat';
 import { stepKyNgo } from './ky-ngo';
 import { stepKiep } from './thien-kiep';
 import { autoAim, game, napLinh } from './state';
@@ -267,6 +268,7 @@ export function stepGame(dt: number) {
     stepSecret(dt);
     stepThap(dt);
     stepKyNgo(dt);
+    stepDi(dt);
     stepKiep(dt);
     stepDan(dt);
     stepPowers();

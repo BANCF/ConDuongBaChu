@@ -1,5 +1,6 @@
 // Khuôn dữ liệu bản lưu và hàm kiểm chặt từng trường (không dùng any).
 import { ORIGINS, PATHS } from '../data/builds';
+import type { SoDiVat } from '../data/di-vat';
 import { ELEMENTS } from '../data/elements';
 import { BEASTS, BODIES, CLOTH_COLORS, DEFAULT_LOOK, HAIR_COLORS, SKIN_COLORS } from '../data/ngoai-hinh';
 import { REGIONS } from '../data/regions';
@@ -8,6 +9,7 @@ import { SKILLS } from '../data/skills';
 import { CONTINENTS, ZONES } from '../data/the-gioi/dai-luc';
 import { WEAPONS } from '../data/weapons';
 import { chepPhucLoi, chepTu, chepVq, gieoHatVq, phucLoiMoi, tuMoi, vqMoi } from '../core/so-phuc-loi';
+import { chepDi, diMoi } from '../core/so-di-vat';
 import { chepThap, thapMoi } from '../core/so-thap';
 import type {
   BeastId,
@@ -30,13 +32,14 @@ import { cloneTrove, createTrove, validateTrove, type SaveTrove } from './hanh-t
 import { cloneQuests, createQuests, validateQuests, type SaveQuests } from './nhiem-vu';
 import { cloneSaveMon, createMon, validateMon, type SaveMon } from './tong-mon';
 import { validatePhucLoi, validateTu } from './phuc-loi';
+import { validateDi } from './di-vat';
 import { validateThap } from './thap';
 import { validateVq } from './vong-quay';
 import { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult } from './kiem';
 
 export { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult };
 
-export const SAVE_VERSION = 17 as const;
+export const SAVE_VERSION = 18 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
@@ -71,6 +74,8 @@ export interface SaveProgress extends SaveTrove {
   thap: SoThap;
   /** Từ bản 17 (T57): vòng quay cơ duyên */
   vq: SoVongQuay;
+  /** Từ bản 18 (T58): dị vật thiên địa */
+  di: SoDiVat;
 }
 
 export interface SaveArts {
@@ -105,6 +110,7 @@ export function createDefaultProgress(): SaveProgress {
     nt: tuMoi(),
     thap: thapMoi(),
     vq: vqMoi(),
+    di: diMoi(),
   };
 }
 
@@ -136,6 +142,7 @@ export function cloneProgressSave(p: SaveProgress): SaveProgress {
     nt: chepTu(p.nt),
     thap: chepThap(p.thap),
     vq: chepVq(p.vq),
+    di: chepDi(p.di),
   };
 }
 
@@ -505,6 +512,10 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
   if ('error' in vq) {
     return vq;
   }
+  const di = validateDi(raw.di);
+  if ('error' in di) {
+    return di;
+  }
   return {
     ok: true,
     value: {
@@ -517,6 +528,7 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
       nt: nt.value,
       thap: thap.value,
       vq: vq.value,
+      di: di.value,
       realm,
       stage,
       exp,

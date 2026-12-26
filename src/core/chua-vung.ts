@@ -2,6 +2,7 @@
 // Trình tự và số đo ở src/data/chua-vung.ts.
 import { boomFx, burstFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
 import { LORDS, LORD_HIT, type LordKit, type LordMove } from '../data/chua-vung';
+import { LORDS_DI, type DiId } from '../data/di-vat';
 import { ELEMENTS } from '../data/elements';
 import { VFX_SPIKE } from '../data/vfx';
 import type { Foe } from '../types';
@@ -21,7 +22,7 @@ const rage = (e: Foe) => e.hp < e.max * 0.5;
 let anh: LordKit | null = null;
 export function kitOf(e: Foe): LordKit {
   if (e.loai != 'tam_anh') {
-    return LORDS[e.loai!];
+    return LORDS[e.loai!] ?? LORDS_DI[e.loai as DiId];
   }
   const el = build.root[0];
   return anh?.el == el ? anh : (anh = { ...LORDS.tam_anh, el, c: ELEMENTS[el].c });

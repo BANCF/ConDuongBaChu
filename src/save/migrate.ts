@@ -6,6 +6,7 @@ import { createTrove, starterTrove } from './hanh-trang';
 import { createQuests } from './nhiem-vu';
 import { createMon } from './tong-mon';
 import { gieoHatVq, phucLoiMoi, tuMoi, vqMoi } from '../core/so-phuc-loi';
+import { diMoi } from '../core/so-di-vat';
 import { thapMoi } from '../core/so-thap';
 import { SAVE_VERSION, createDefaultProgress, createDefaultWorld, isRecord, validateSave, type SaveFile } from './schema';
 
@@ -137,6 +138,12 @@ export const MIGRATORS: Record<number, Migrator> = {
       progress: isRecord(data.progress) ? { ...data.progress, vq: vqMoi(hat) } : data.progress,
     };
   },
+  // Dị vật thiên địa từ bản 18 (T58). Nhân vật cũ chưa lần dấu vết nào.
+  17: (data) => ({
+    ...data,
+    version: 18,
+    progress: isRecord(data.progress) ? { ...data.progress, di: diMoi() } : data.progress,
+  }),
 };
 
 export function migrateSave(

@@ -1,6 +1,7 @@
 /* Màn chơi nét cao (T65, docs/71): vòng chân dung, thanh máu có khung vẽ, ô chiêu sơn mài góc vàng, bản đồ nhỏ tròn, thanh máu trùm.
    Khung là tranh trong public/assets/hinh/khung/, src/ui/hinh-net.ts đặt vào biến --k-<tên>. File này nạp sau cùng. */
 @import './sach-net.css';
+@import './di-vat.css';
 @import './man-net.css';
 @import './goc-trai.css';
 

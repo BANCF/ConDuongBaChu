@@ -12,6 +12,7 @@ import {
   LINH_THACH,
   LINH_THACH_RATE,
 } from '../data/gia';
+import { DI_VAT, type DiId } from '../data/di-vat';
 import { GEAR } from '../data/trang-bi';
 import { capOf, phamOf } from './pham-cap';
 import type { GearItem } from './progress';
@@ -40,6 +41,9 @@ export const banTrangBi = (i: GearItem) => viens(gearBase(i) * (1 + GIA_BAC * i.
 export const banTapVat = (ph: number) => viens(GIA_GOC.tapVat[ph] * BAN_LAI.tapVat);
 export const muaNguyenLieu = (k: NguyenLieu) => GIA_NGUYEN_LIEU[k];
 export const banNguyenLieu = (k: NguyenLieu) => viens(GIA_NGUYEN_LIEU[k] * BAN_LAI.nguyenLieu);
+
+/** Một phần tinh hoa dị vật (T58): bán đúng giá, vì người ta tranh nhau mua */
+export const banDiVat = (id: DiId) => DI_VAT[id].gia;
 
 export const giaDan = (id: string) => GIA_DAN[id] ?? 0;
 export const banDan = (id: string) => viens(giaDan(id) * BAN_LAI.dan);

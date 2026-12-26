@@ -312,7 +312,7 @@ describe('lượt miễn phí, chấm đỏ, báo tin và điều kiện chặn'
 
 describe('bản lưu 17', () => {
   it('bản 16 lên 17 gieo hạt mới khác nhau theo nhân vật, các phần còn lại trống', () => {
-    expect(SAVE_VERSION).toBe(17);
+    expect(SAVE_VERSION).toBe(18);
     const makeOld16 = (createdAt: number, name: string) => {
       const s = JSON.parse(JSON.stringify(createNewSave(createdAt, build, name)));
       s.version = 16;
@@ -324,7 +324,7 @@ describe('bản lưu 17', () => {
     const m2 = migrateSave(makeOld16(1_700_000_000_002, 'Lạc Nam'));
     expect([m1.status, m2.status]).toEqual(['ok', 'ok']);
     if (m1.status == 'ok' && m2.status == 'ok') {
-      expect(m1.save.version).toBe(17);
+      expect(m1.save.version).toBe(SAVE_VERSION);
       expect(m1.save.progress.coin).toBe(888);
       expect(m1.save.progress.vq.hat).toBeGreaterThan(0);
       expect(m1.save.progress.vq.hat).not.toBe(m2.save.progress.vq.hat);

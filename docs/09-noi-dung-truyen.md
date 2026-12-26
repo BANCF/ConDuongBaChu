@@ -473,6 +473,14 @@ Mười hai món ở `src/data/ky-tran.ts`, đã dò không trùng vật có ch�
 - **Di Sơn Trấn Nhạc:** Di Sơn Thủ (Nhất Quyền Di Sơn), Trấn Nhạc Ấn (Ngũ Nhạc Quy Ấn).
 - **Sinh Diệt Âm Dương:** Sinh Diệt Trượng (Nhất Niệm Sinh Diệt), Âm Dương Ngư (Song Ngư Hí Thủy).
 
+## Dị vật thiên địa (T58, Tự đặt)
+
+Tám dị vật ở `src/data/di-vat.ts`, đã dò không có trong truyện, đều Tự đặt. Trong ngoặc là công năng, hình hóa:
+
+Vạn Cổ Hàn Tủy (Hàn Tủy Ngưng Uyên, Hàn Tủy Hóa Hình), Xích Tủy Địa Viêm (Địa Viêm Phún Trào, Địa Viêm Hóa Hình), Minh Hà Trọng Thủy (Trọng Thủy Trầm Thân, Trọng Thủy Hóa Hình), Khô Vinh Mộc Tâm (Khô Vinh Luân Chuyển, Mộc Tâm Hóa Hình), Táng Cốt Mẫu Thổ (Mẫu Thổ Hộ Cốt, Mẫu Thổ Hóa Hình), Thái Bạch Canh Kim (Canh Kim Liệt Giáp, Canh Kim Hóa Hình), Thanh Tiêu Lôi Tương (Lôi Tương Dẫn Mạch, Lôi Tương Hóa Hình), Vô Thanh Phong Tủy (Phong Tủy Vô Ngân, Phong Tủy Hóa Hình).
+
+Dị Hỏa Bảng trong thẻ Dị vật **theo truyện**: mười hai tên và hạng, đặc tính viết lại bằng lời của mình.
+
 ## Chờ tác giả hoặc thầy
 
 1. Hệ Thống của người chơi có quan hệ gì với Hệ Thống Bá Chủ của Lạc Nam.

@@ -1,0 +1,82 @@
+/* Thẻ Dị vật trong trang Công pháp (T58, docs/86) */
+.s-van.di {
+  right: 0;
+  top: 0;
+}
+.s-van.di .o {
+  width: 64px;
+  height: 64px;
+  margin: 6px 0;
+}
+.d-vats {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.d-vats > .s-ghi,
+.d-vats > .g-vung {
+  margin: 0;
+}
+.d-vat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  background: rgba(255, 226, 170, 0.06);
+  box-shadow: inset 0 0 0 1px #624f32;
+}
+.d-vat.mang {
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  box-shadow: inset 0 0 0 2px var(--c);
+}
+.d-vat > .o {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+}
+.d-vat:not(.co) > .o img {
+  opacity: 0.55;
+}
+.d-vat > div:nth-child(2) {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.d-vat b {
+  font-size: 15px;
+}
+.d-vat small {
+  font-size: 13px;
+  color: var(--muc2);
+}
+.d-vat .s-nut {
+  flex: 0 0 auto;
+  min-width: 104px;
+  min-height: 44px;
+}
+.d-bang {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.d-bang li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  padding: 5px 4px;
+  font-size: 14px;
+  border-bottom: 1px solid #624f3266;
+}
+.d-bang i {
+  font-style: normal;
+  font-weight: 800;
+  text-align: right;
+  color: #ffb46a;
+}
+.d-bang span {
+  font-size: 13px;
+  color: var(--muc2);
+}

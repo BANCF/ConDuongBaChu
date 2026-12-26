@@ -2,6 +2,7 @@
 import { TRUM } from '../data/canh-gioi';
 import { SECRETS } from '../data/bi-canh';
 import { LORDS } from '../data/chua-vung';
+import { LORDS_DI, type DiId } from '../data/di-vat';
 import { QUAI } from '../data/quai';
 import type { Foe } from '../types';
 import { game } from './state';
@@ -10,7 +11,9 @@ const trumBiCanh = new Set(Object.values(SECRETS).map((d) => d.boss?.loai));
 
 /** Linh thú, chúa vùng, trùm bí cảnh. Tinh anh ngoài bãi và bóng trong Vấn Tâm Tháp thì không (bóng đã tính theo sức người leo) */
 export const laTrum = (e: Foe): boolean =>
-  !e.bong && (e.k == 'boss' || (!!e.loai && (!!LORDS[e.loai] || trumBiCanh.has(e.loai) || QUAI[e.loai]?.base == 'boss')));
+  !e.bong &&
+  (e.k == 'boss' ||
+    (!!e.loai && (!!LORDS[e.loai] || !!LORDS_DI[e.loai as DiId] || trumBiCanh.has(e.loai) || QUAI[e.loai]?.base == 'boss')));
 
 /** Đang giao đấu với trùm: có trùm còn sống ở gần. Chỉ tính trong thế giới, sân đấu cũ giữ nguyên */
 export function dangDauTrum(): boolean {

@@ -1,6 +1,7 @@
 // Đa Bảo Các của Thiên Vạn Bảo (T32, docs/38): thu mua tạp vật, nguyên liệu, trang bị; bán nguyên liệu; cho mua lại món vừa bán.
 // Trang bị, quầy quý, Bí cảnh lệnh bán ở core/quay-quy.ts (T34).
 import { DAN } from '../data/dan-duoc';
+import { DI_IDS, DI_VAT, LORDS_DI, type DiId } from '../data/di-vat';
 import { ELEMENTS } from '../data/elements';
 import { LINH_THACH } from '../data/gia';
 import { BAG_ITEMS, ELEMENT_ORDER } from '../data/hanh-trang';
@@ -10,7 +11,17 @@ import { GEAR_BAG_CAP, TINH_THACH, YEU_COT } from '../data/trang-bi';
 import type { ElementId } from '../types';
 import { addDan, danCount } from './dan-duoc';
 import { emit } from './events';
-import { banDan, banNguyenLieu, banTapVat, banTrangBi, chuLinhThach, giaDan, muaNguyenLieu, type NguyenLieu } from './gia';
+import {
+  banDan,
+  banDiVat,
+  banNguyenLieu,
+  banTapVat,
+  banTrangBi,
+  chuLinhThach,
+  giaDan,
+  muaNguyenLieu,
+  type NguyenLieu,
+} from './gia';
 import { phamOf } from './pham-cap';
 import { prog, type GearItem, type ItemKind } from './progress';
 import { build } from './state';
@@ -18,7 +29,7 @@ import { pushNews } from './tin';
 import { addGear, gearLabel } from './trang-bi';
 import { noteDay } from './nhat-khoa';
 
-/** Một loại hàng xếp chồng được: tạp vật 'tv:nanh.0', nguyên liệu 'nl:tinhThach.bang', đan dược 'dn:tu_linh' (T34) */
+/** Một loại hàng xếp chồng được: tạp vật 'tv:nanh.0', nguyên liệu 'nl:tinhThach.bang', đan dược 'dn:tu_linh' (T34), tinh hoa dị vật 'dv:di_hoa' (T58) */
 export interface Ware {
   key: string;
   name: string;
@@ -119,6 +130,22 @@ export const danWares = (haveOnly = true): Ware[] =>
     .map(danWare)
     .filter((w) => !haveOnly || w.have > 0);
 
+export function diWare(id: DiId): Ware {
+  const d = DI_VAT[id];
+  return {
+    key: `dv:${id}`,
+    name: `Tinh hoa ${d.n}`,
+    sub: `Dị vật hệ ${ELEMENTS[d.el].n}`,
+    text: `${d.d} Luyện hóa ở trang Công pháp, thừa thì bán.`,
+    ic: d.ic,
+    tone: LORDS_DI[id].c,
+    c: LORDS_DI[id].c,
+    have: prog.di.phan[id] ?? 0,
+    sell: banDiVat(id),
+    buy: 0,
+  };
+}
+
 /** Nguyên liệu đang có, bán được */
 export function matWares(): Ware[] {
   const all = [
@@ -127,6 +154,7 @@ export function matWares(): Ware[] {
     ...ELEMENT_ORDER.map((e) => matWare('yeuHon', e)),
     matWare('yeuCot'),
     ...ELEMENT_ORDER.map((e) => matWare('tinhThach', e)),
+    ...DI_IDS.map(diWare),
   ];
   return all.filter((w) => w.have > 0);
 }
@@ -149,6 +177,9 @@ export function wareOf(key: string): Ware | null {
   if (key.startsWith('dn:')) {
     return DAN[id] ? danWare(id) : null;
   }
+  if (key.startsWith('dv:')) {
+    return Object.hasOwn(DI_VAT, id) ? diWare(id as DiId) : null;
+  }
   return key.startsWith('nl:') ? matWare(id as NguyenLieu, x as ElementId) : null;
 }
 
@@ -165,6 +196,8 @@ function put(key: string, n: number) {
     bump(prog.junk, `${id}.${x}`);
   } else if (key.startsWith('dn:')) {
     addDan(id, n);
+  } else if (key.startsWith('dv:')) {
+    bump(prog.di.phan, id);
   } else if (id == 'yeuCot') {
     prog.mat.yeuCot += n;
   } else if (id == 'tinhThach') {

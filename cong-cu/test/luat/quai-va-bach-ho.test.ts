@@ -32,6 +32,7 @@ import {
 import { game } from '../../../src/core/state';
 import { world } from '../../../src/core/world';
 import { QUAI } from '../../../src/data/quai';
+import { DI_IDS, QUAI_DI } from '../../../src/data/di-vat';
 import { QUAI_HAU_KY } from '../../../src/data/quai-hau-ky';
 import { QUAI_KIM_DAN } from '../../../src/data/quai-kim-dan';
 import { QUAI_NGUYEN_ANH } from '../../../src/data/quai-nguyen-anh';
@@ -173,10 +174,12 @@ describe('T20 đợt 3: dữ liệu quái mới, hình trong atlas và hàm đ�
       'nga_mau',
       // Vấn Tâm Tháp (T43)
       'tam_anh',
+      // hình hóa của tám dị vật (T58)
+      ...DI_IDS,
     ];
     expect(Object.keys(QUAI).sort()).toEqual([...keys].sort());
     // các bảng nhỏ trải chung vào QUAI: trùng mã thì con sau đè mất con trước mà không ai báo
-    const nho = [QUAI_TRUC_CO, QUAI_HAU_KY, QUAI_KIM_DAN, QUAI_NGUYEN_ANH].flatMap((b) => Object.keys(b));
+    const nho = [QUAI_TRUC_CO, QUAI_HAU_KY, QUAI_KIM_DAN, QUAI_NGUYEN_ANH, QUAI_DI].flatMap((b) => Object.keys(b));
     expect(nho.filter((id, i) => nho.indexOf(id) !== i)).toEqual([]);
 
     for (const id of keys) {

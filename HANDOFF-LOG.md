@@ -17,6 +17,15 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T58 (săn dị vật thiên địa), Claude, Chờ duyệt
+
+- Đã làm: tám dị vật, mỗi hệ một thứ ở một khu. Hạ quái lần dấu vết, đủ 60 thì dị tượng hiện, đấu hình hóa để lấy tinh hoa, luyện hóa năm tầng, mang một thứ trong người, thừa thì bán ở Đa Bảo Các. Thẻ Dị vật nằm trong trang Công pháp, có Dị Hỏa Bảng theo truyện. Gói việc: docs/86.
+- Bản lưu lên 18, nhân vật cũ có sổ trống.
+- Bài kiểm sửa theo luật mới: số bản lưu 17 thành 18 (ba bài), danh sách loài quái thêm tám hình hóa.
+- Kiểm: luật và quy chuẩn 1272 xanh, tsc và prettier sạch. Tám hình hóa thắng 46% tới 67% khi né khá, đứng ì thì thua. Bài hình `di-vat tu-luyen lo-ren nhan-vat nhan-vat-thu hanh-trang ban-do phuc-loi hiem-dia phu-chau dai-luc`: 90/90 xanh. Chưa chạy lại trọn bộ bài hình và trọn bộ cân bằng.
+- Chưa có: tranh riêng cho hình hóa và biểu tượng, đang mượn hình có sẵn.
+- Đề xuất, chờ thầy: giá bán một phần tinh hoa (3000, 7000, 14000 linh thạch Hạ phẩm) là ước lượng, chơi thấy dễ giàu quá thì hạ.
+
 ## 2026-12-26, T72 đợt 2 và T77 phần cầu ván, Claude làm, bộ tạo ảnh của Antigravity vẽ, Chờ duyệt
 
 - Đã làm (T72): vẽ lại bốn trùm Tứ Tượng, nhà cửa, sạp, cổng, linh thú theo người, công trình và đồ vật còn lại: thêm 10 tờ, cộng các bản đổi màu theo vùng. Tổng 482 khung nét cao.
