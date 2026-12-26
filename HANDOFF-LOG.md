@@ -17,6 +17,22 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-26, T66 sửa thêm (màn đen trên card đồ họa Intel), Claude, Chờ duyệt
+
+- Lỗi: trên máy chỉ có hoặc đang dùng card liền chip (đo ở Intel UHD 630), vào game là màn đen. `lamNet` vẽ cả tấm 4096x5304 trong một lệnh, chạy quá 2 giây nên Windows khởi động lại card, mất cả ba lớp vẽ. Có từ T66, `main` cũng dính.
+- Đã làm: chương trình làm nét đọc lại điểm ảnh, không giữ vào mảng (cùng một mẫu: hình 188 xuống 31 ms, nền 71 xuống 12 ms); tấm lớn vẽ từng dải, chờ card xong dải này mới giao dải sau.
+- So với bản cũ trên mẫu thử: hình lệch tối đa 1/255; nền lệch tối đa 11/255 ở khoảng 0,5% số giá trị màu.
+- Đo trên game: không còn mất card; lần đứng lâu nhất lúc vào còn 5,6 giây ở Intel. Lúc chơi: Intel 15 tới 27 khung mỗi giây, GTX 1650 60 khung.
+- Kiểm: `luat/lam-net` (mới), `luat/nguoi-net`, trọn `quy-chuan`, `tsc` xanh. Chưa chạy: trọn `luat`, `can-bang`, bài hình.
+- Còn lại: Intel vẫn giật; thầy bảo để sau.
+
+## 2026-12-26, T72, T73, T75, T76 (hình vẽ lại nét cao, nước sống, bóng đổ, thanh chiêu sạch chữ), Claude làm, Antigravity vẽ tranh, Chờ duyệt
+- Đã làm: vẽ lại yêu thú, năm trùm, dân làng, cây, đồ vật ở nét cao (docs/79); nước, dung nham, biển mây động ở 56 khu (docs/80); bóng đổ theo nắng (docs/82); ô chiêu bỏ chữ phím, bật lại được trong Cài đặt, thẻ Phím; khử cú khựng ở chiêu đầu (docs/83).
+- Kiểm: T72 riêng: `kiem-tra` 1192 bài xanh, 336 bài hình xanh, 1 đỏ là `ngoai-hinh` "ghép lại dưới 60 ms" (68 ms lúc máy đang bận), chạy riêng trên bản gộp thì xanh. Bản gộp cả bốn việc: luật và quy chuẩn xanh, `nuoc`, `bong-do`, `ngoai-hinh`, `trai-nghiem`, `it-chu` xanh; **bộ bài hình trọn mới chạy 65 bài đầu, chưa bài nào đỏ, rồi dừng theo lời thầy**. `can-bang` không chạy lại vì không đổi số.
+- Đo trên RTX 2060 SUPER, 1920x1080: đứng yên 165 khung hình mỗi giây, ra chiêu liên tục 150 tới 165; cú khựng ở chiêu đầu từ 106 và 173 ms còn 36 tới 40 ms, thỉnh thoảng còn một nhịp khoảng 95 ms chưa rõ nguyên nhân.
+- Bài kiểm sửa vì luật đổi: `it-chu`, nhãn ô chiêu nay có kèm phím.
+- Còn lại: chạy trọn bài hình trên nhánh `viec/T76-giao-dien` rồi mới gộp `main`.
+
 ## 2026-12-26, T70 (yêu thú và trùm có hồn), Antigravity làm, Claude giao và kiểm, Chờ duyệt
 - Đã làm: quái và trùm thở, nhún, lấy đà, giật lùi, để bóng mờ khi lao; bốn kiểu hiện ra theo vùng, xác tan thành linh khí; thanh máu, dấu nguyên tố, thanh trùm nét cao; dân làng và dấu nhiệm vụ cử động mềm. Claude làm trơn mạnh hơn cho hình trùm và quái (`src/render/tam-net.ts`). Chi tiết ở docs/75.
 - Kiểm: luật và quy chuẩn 1166 bài xanh; 83 bài hình (`quai-dong`, `hieu-ung`, `bi-canh`, `dai-luc`, `it-chu`, `man-hinh`, `van-tam-thap`, `thien-kiep`) xanh, 2 bài bỏ qua.

@@ -88,6 +88,8 @@ export class HeNetWebGL {
 
   private ready = false;
   private lost = false;
+  /** loại nào đã vẽ mồi: 1 ở lớp đè, 2 ở lớp phát sáng */
+  private readonly nong = new Uint8Array(SO_KIEU_PHAN_TU);
   private enabled = true;
   private disableReason = 'chua_khoi_tao';
   private visible = false;
@@ -275,6 +277,28 @@ export class HeNetWebGL {
     this.sheetReady = false;
     this.sheetLoading = false;
     this.binhReady = false;
+    this.nong.fill(0);
+  }
+
+  /**
+   * Hâm nóng: card đồ họa chỉ thật sự dựng chương trình và chép ảnh ở lần vẽ đầu tiên, làm khựng đúng lúc ra chiêu đầu.
+   * Vẽ trước mỗi loại một phần tử nằm ngoài màn hình, vào đúng khung đệm mà loại đó sẽ dùng.
+   */
+  private hamNong(vp: KhungNhin, solid: boolean): void {
+    for (let k: KieuPhanTu = 0; k < SO_KIEU_PHAN_TU; k++) {
+      const lop = k === KieuPhanTu.HINH ? 3 : k === KieuPhanTu.KHOI ? 1 : 2;
+      const viec = lop & (solid ? 1 : 2) & ~this.nong[k];
+      const cho = (k === KieuPhanTu.ANH && !this.sheetReady) || (k === KieuPhanTu.HINH && !this.binhReady);
+      if (!viec || cho || this.counts[k] > 0) {
+        continue;
+      }
+      this.nong[k] |= viec;
+      this.batches[k].fill(0, 0, INST_FLOATS);
+      this.batches[k].set([-9999, -9999, 4, 4, 0, 0.5, 1], 0);
+      this.counts[k] = 1;
+      this.drawBatch(k, vp, 0, 1, solid ? 0 : 1);
+      this.counts[k] = 0;
+    }
   }
 
   /** Nạp lười tấm hư ảnh và tấm binh khí sau khi đã vào chơi */
@@ -520,6 +544,7 @@ export class HeNetWebGL {
     if (coKk && this.kk) {
       this.kk.veVaoSolid(hasHalf, vp, timeSec, motion);
     }
+    this.hamNong(vp, true);
     this.drawBatch(KieuPhanTu.KHOI, vp, timeSec, motion);
     this.drawBatch(KieuPhanTu.HINH, vp, timeSec, motion, 0);
     if (this.hat.solidCount > 0) {
@@ -539,6 +564,7 @@ export class HeNetWebGL {
     const kkMs = coKk ? performance.now() - tk0 : 0;
     this.kkCpuAvgMs = this.kkCpuAvgMs === 0 ? kkMs : this.kkCpuAvgMs * 0.9 + kkMs * 0.1;
 
+    this.hamNong(vp, false);
     // Thứ tự vẽ: trận pháp -> sóng -> cột -> nổ -> chém -> tia -> cầu -> sét -> hư ảnh ANH -> hạt phát sáng
     this.drawBatch(KieuPhanTu.TRAN, vp, timeSec, motion);
     this.drawBatch(KieuPhanTu.SONG, vp, timeSec, motion);

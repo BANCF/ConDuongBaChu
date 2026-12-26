@@ -41,6 +41,11 @@ void main(){
   gl_Position = vec4(q.x, -q.y, 0.0, 1.0);
 }`;
 
+/**
+ * Mỗi điểm con (bốn cho hình, hai cho nền) chọn màu thắng phiếu trong các màu ứng cử quanh nó, rồi trộn những màu gần màu ấy.
+ * Cố ý đọc lại điểm ảnh mỗi lần cần, không giữ vào mảng: card liền chip (Intel) để mảng ra bộ nhớ ngoài, chậm gấp sáu lần,
+ * một tấm lớn chạy quá 2 giây là Windows khởi động lại card và mất hết hình.
+ */
 const FS = `precision highp float;
 uniform sampler2D uT;
 uniform float uK, uTol;
@@ -64,55 +69,62 @@ float van(vec2 p){
 #ifdef NEN
 ${GLSL_CHAT}
 /* tấm nền: năm màu ứng cử, hai điểm con. Rẻ bằng một phần ba mà nhìn không khác */
-#define UNG 5
-#define CON 2
-const int O[5] = int[5](12, 7, 11, 13, 17);
+#define VC vec2
+#define NX xy
+#define NY yx
+#define CHIA 2.0
+#define MOI(L) L(0, x) L(1, y)
 #else
-#define UNG 9
-#define CON 4
-const int O[9] = int[9](6, 7, 8, 11, 12, 13, 16, 17, 18);
+#define VC vec4
+#define NX xyxy
+#define NY xxyy
+#define CHIA 4.0
+#define MOI(L) L(0, x) L(1, y) L(2, z) L(3, w)
 #endif
+/* ứng cử viên ở ô c + o: đếm phiếu cho mọi điểm con, hơn thì thay */
+void bo(ivec2 c, ivec2 o, vec2 f, vec2 l, float q, float r, inout VC tot, inout mat4 T){
+  vec4 a = lay(c + o);
+  VC p = VC(0.0);
+  for (int y = -2; y <= 2; y++) {
+    vec2 h = vec2(0.0), gy = float(y) - f.y - l;
+    for (int x = -2; x <= 2; x++) {
+      vec4 d = lay(c + ivec2(x, y)) - a;
+      vec2 gx = float(x) - f.x - l;
+      h += exp(dot(d * d, W) * q + gx * gx * r);
+    }
+    p += h.NX * exp(gy * gy * r).NY;
+  }
+#define HON(K, M) if (p.M > tot.M) { tot.M = p.M; T[K] = a; }
+  MOI(HON)
+}
 void main(){
   ivec2 c = ivec2(floor(vP));
-  vec4 N[25];
-  vec4 lo = vec4(9.0), hi = vec4(-9.0);
-  for (int y = 0; y < 5; y++) for (int x = 0; x < 5; x++) {
-    vec4 t = lay(c + ivec2(x - 2, y - 2));
-    N[y * 5 + x] = t;
-    lo = min(lo, t); hi = max(hi, t);
+  vec4 kq = lay(c), lo = kq, hi = kq;
+  for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+    vec4 n = lay(c + ivec2(x, y));
+    lo = min(lo, n); hi = max(hi, n);
   }
-  vec4 kq;
-  if (all(lessThan(hi - lo, vec4(0.004)))) {
-    kq = N[12];
-  } else {
-    float s[UNG * 25];
-    float q = -0.5 / (uTol * uTol);
-    for (int j = 0; j < UNG; j++) {
-      vec4 a = N[O[j]];
-      for (int i = 0; i < 25; i++) { vec4 d = N[i] - a; s[j * 25 + i] = exp(dot(d * d, W) * q); }
+  if (any(greaterThanEqual(hi - lo, vec4(0.004)))) {
+    float q = -0.5 / (uTol * uTol), r = -0.5 / (vSig * vSig);
+    vec2 f = fract(vP) - 0.5, l = vec2(-0.25, 0.25) / uK;
+    VC tot = VC(-1.0);
+    mat4 T = mat4(0.0), k = mat4(0.0);
+#define BO(X, Y) bo(c, ivec2(X, Y), f, l, q, r, tot, T);
+#ifdef NEN
+    BO(0, 0) BO(0, -1) BO(-1, 0) BO(1, 0) BO(0, 1)
+#else
+    BO(-1, -1) BO(0, -1) BO(1, -1) BO(-1, 0) BO(0, 0) BO(1, 0) BO(-1, 1) BO(0, 1) BO(1, 1)
+#endif
+    for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+      vec4 n = lay(c + ivec2(x, y)), d;
+      vec2 gx = float(x) - f.x - l, gy = float(y) - f.y - l;
+      VC g = exp((gx * gx).NX * r + (gy * gy).NY * r);
+#define TRON(K, M) d = n - T[K]; k[K] += n * (exp(dot(d * d, W) * q) * g.M);
+      MOI(TRON)
     }
     kq = vec4(0.0);
-    vec2 f = fract(vP) - 0.5;
-    float r = -0.5 / (vSig * vSig);
-    for (int m = 0; m < CON; m++) {
-#ifdef NEN
-      vec2 o = f + vec2(float(m) - 0.5, 0.5 - float(m)) * 0.5 / uK;
-#else
-      vec2 o = f + (vec2(float(m & 1), float(m >> 1)) - 0.5) * 0.5 / uK;
-#endif
-      float gx[5], gy[5];
-      for (int i = 0; i < 5; i++) { float a = float(i - 2) - o.x, b = float(i - 2) - o.y; gx[i] = exp(a * a * r); gy[i] = exp(b * b * r); }
-      float tot = -1.0; int b = 0;
-      for (int j = 0; j < UNG; j++) {
-        float p = 0.0;
-        for (int i = 0; i < 25; i++) p += s[j * 25 + i] * gx[i % 5] * gy[i / 5];
-        if (p > tot) { tot = p; b = j; }
-      }
-      vec4 t = vec4(0.0);
-      for (int i = 0; i < 25; i++) t += N[i] * (s[b * 25 + i] * gx[i % 5] * gy[i / 5]);
-      kq += t / tot;
-    }
-    kq /= float(CON);
+#define GOP(K, M) kq += k[K] / (tot.M * CHIA);
+    MOI(GOP)
   }
 #ifdef NEN
   {
@@ -141,7 +153,7 @@ let ct: ChuongTrinh[] = [];
 /** Bộ đo giờ của card đồ họa, máy không có thì đoán theo số khung */
 let dongHo: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null = null;
 
-const MA: readonly CapMa[] = [
+export const MA: readonly CapMa[] = [
   [VS, `#version 300 es\n${FS}`],
   [VS, `#version 300 es\n#define NEN\n${FS}`],
 ];
@@ -261,6 +273,34 @@ function ve(g: WebGL2RenderingContext, w: number, h: number, o: readonly OHinh[]
   g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, o.length);
 }
 
+/** Một lệnh vẽ chỉ được chừng này mili giây: Windows khởi động lại card đồ họa khi một lệnh chạy quá 2 giây */
+const GIO_LENH = 120;
+/** Số điểm mỗi mili giây card này làm được, đo dần; khởi đầu theo máy yếu nhất */
+let toc = 3000;
+const motDiem = new Uint8Array(4);
+
+/** Dải tới vẽ mấy hàng của tấm gốc: còn `con` hàng, mỗi hàng `diem` điểm, card làm `nhanh` điểm mỗi mili giây */
+export const soHang = (con: number, diem: number, nhanh: number): number =>
+  Math.min(con, Math.max(4, Math.round((nhanh * GIO_LENH) / diem)));
+
+/** Vẽ các ô theo từng dải ngang, chờ card xong dải này mới giao dải sau. Tấm nhỏ thì đi một lệnh */
+function veTungPhan(g: WebGL2RenderingContext, w: number, h: number, o: readonly OHinh[], c: CachLam): void {
+  const hang = w * c.k * c.k;
+  g.enable(g.SCISSOR_TEST);
+  for (let y = 0; y < h;) {
+    const n = soHang(h - y, hang, toc);
+    g.scissor(0, (h - y - n) * c.k, w * c.k, n * c.k);
+    const luc = performance.now();
+    ve(g, w, h, o, c);
+    y += n;
+    if (y < h || n > 40) {
+      g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, motDiem);
+      toc = Math.min(toc * 4, Math.max(300, (n * hang) / Math.max(0.5, performance.now() - luc)));
+    }
+  }
+  g.disable(g.SCISSOR_TEST);
+}
+
 function datCo(g: WebGL2RenderingContext, w: number, h: number): boolean {
   cv!.width = w;
   cv!.height = h;
@@ -279,7 +319,7 @@ export function lamNet(src: TexImageSource, w: number, h: number, o: readonly OH
   const t = taiLen(g, src);
   g.clearColor(0, 0, 0, 0);
   g.clear(g.COLOR_BUFFER_BIT);
-  ve(g, w, h, o, c);
+  veTungPhan(g, w, h, o, c);
   g.deleteTexture(t);
   return cv;
 }

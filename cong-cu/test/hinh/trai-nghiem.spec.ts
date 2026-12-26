@@ -56,13 +56,25 @@ test('cài đặt: thẻ Hình, tiếng và đổi phím, nhớ sau khi tải l�
   await page.keyboard.press('n');
   await expect(page.locator('[data-phim="KeyM"]')).toHaveText('N');
   await page.screenshot({ path: info.outputPath('phim.png') });
-  await page.locator('#optResume').click();
+  // chữ phím trên ô chiêu: ẩn hay hiện theo ý người chơi (T76)
+  for (const [muc, thay] of [
+    ['an', false],
+    ['hien', true],
+  ] as const) {
+    await page.locator(`[data-tc="chuPhim"][data-v="${muc}"]`).click();
+    await page.locator('#optResume').click();
+    await playFor(page, 100);
+    await expect(page.locator('#atk kbd')).toBeVisible({ visible: thay });
+    if (!thay) {
+      await page.keyboard.press('Escape');
+    }
+  }
   await page.keyboard.press('m');
   await expect(page.locator('#bigMap')).toBeHidden();
   await page.keyboard.press('n');
   await expect(page.locator('#bigMap')).toBeVisible();
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('lkk.tuyChon')!));
-  expect(kept).toMatchObject({ am: 0.4, rung: 0, phim: { KeyM: 'KeyN' } });
+  expect(kept).toMatchObject({ am: 0.4, rung: 0, chuPhim: 'hien', phim: { KeyM: 'KeyN' } });
   expect(errors).toEqual([]);
 });
 

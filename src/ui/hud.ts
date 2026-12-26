@@ -26,7 +26,7 @@ import { SKILLS } from '../data/skills';
 import { HEAVY_TEXT, SEAL_INFO, WEAPONS } from '../data/weapons';
 import type { BeastId, ElementId, WeaponId } from '../types';
 import { heroBeast } from '../core/ngoai-hinh';
-import { keyLabel } from '../core/tuy-chon';
+import { inChuPhim, keyLabel } from '../core/tuy-chon';
 import { bareIcon, oChieu, oSkill } from './icons';
 import { skillTip } from './sach-mon';
 import { catNhan } from './nhan-nut';
@@ -34,11 +34,14 @@ import { hideTip, showTip, tipKey } from './sach-tip';
 import { glowUntil, skillCdMul, skillMpMul, skillNeedTier, skillOpen, skillRankInfo } from '../core/vu-ky';
 import { drawHudExtras } from './hud-phu';
 import { minimapOn } from './minimap';
+import { hinhNgoc, hinhVongO } from './ngoc';
 
 export let padButtons: any = [];
 
 /** Hình đòn thường lúc hóa hình, theo bản thể */
 const BEAST_HIT: Record<BeastId, string> = { ho_ly: 'ho', ho: 'ho', xa: 'ran', ung: 'ung', quy: 'quy' };
+
+let vongO = '';
 
 export function buildPads() {
   const p = game.p;
@@ -50,7 +53,7 @@ export function buildPads() {
   const L: any[] = [
     [
       'atk',
-      keyLabel('KeyJ'),
+      'KeyJ',
       f
         ? oChieu(
             'k/don_' + BEAST_HIT[heroBeast()],
@@ -68,20 +71,20 @@ export function buildPads() {
       : [
           [
             'hv',
-            keyLabel('KeyK'),
+            'KeyK',
             oChieu('k/hv_' + w, HEAVY_ICON[w][0], rootAt(1), HEAVY_ICON[w][1], HEAVY_ICON[w][2]),
             HEAVY_TEXT[w][0],
             rootAt(1),
           ],
         ]),
-    ...ks.map((k, i) => ['s' + i, keyLabel('Digit' + (i + 1)), oSkill(k, skillElement(k)), SKILLS[k].n, skillElement(k)]),
-    ['dash', keyLabel('Space'), oChieu('k/dash', 'i/boot', 'phong'), 'Lướt né', 'phong'],
-    ...(w2 ? [['swap', keyLabel('KeyQ'), oChieu('k/atk_' + w2, WEAPON_ICON[w2], null), 'Đổi: ' + WEAPONS[w2].t, null]] : []),
-    ['pot', keyLabel('KeyH'), oChieu('k/pot', 'i/potion', 'moc'), 'Hồi sinh lực', 'moc'],
+    ...ks.map((k, i) => ['s' + i, 'Digit' + (i + 1), oSkill(k, skillElement(k)), SKILLS[k].n, skillElement(k)]),
+    ['dash', 'Space', oChieu('k/dash', 'i/boot', 'phong'), 'Lướt né', 'phong'],
+    ...(w2 ? [['swap', 'KeyQ', oChieu('k/atk_' + w2, WEAPON_ICON[w2], null), 'Đổi: ' + WEAPONS[w2].t, null]] : []),
+    ['pot', 'KeyH', oChieu('k/pot', 'i/potion', 'moc'), 'Hồi sinh lực', 'moc'],
   ];
   $('#pad').innerHTML = L.map(
     ([id, k, h, n, el]) =>
-      `<button class="sk" id="${id}" aria-label="${n}" data-nhan="${n}"${el ? ` style="--c:${ELEMENTS[el as ElementId].c}"` : ''}><kbd>${k}</kbd><div class="ic"><img src="${h}" alt=""><s></s><q></q>${id == 'atk' && !f ? `<u>${COMBOS[w].map(() => '<i></i>').join('')}</u>` : ''}${id[0] == 's' && id != 'swap' ? '<b class="lk" hidden></b>' : ''}</div></button>`,
+      `<button class="sk" id="${id}" aria-label="${n}" data-nhan="${n}" data-nhan-phim="${k}"${el ? ` style="--c:${ELEMENTS[el as ElementId].c}"` : ''}><kbd>${keyLabel(k)}</kbd><div class="ic"><img src="${h}" alt=""><s></s><q></q>${id == 'atk' && !f ? `<u>${COMBOS[w].map(() => '<i></i>').join('')}</u>` : ''}${id[0] == 's' && id != 'swap' ? '<b class="lk" hidden></b>' : ''}</div></button>`,
   ).join('');
   padButtons = L.map(([id]) => ({
     id,
@@ -90,6 +93,10 @@ export function buildPads() {
     q: $('#' + id + ' q'),
     lk: $('#' + id + ' .lk'),
   }));
+  if (!vongO) {
+    vongO = hinhVongO();
+    $('#pad').style.setProperty('--vong-o', `url(${vongO})`);
+  }
   hideTip();
   padButtons.forEach((b) => b.id[0] == 's' && b.id != 'swap' && watchSkill(b.el));
   placePads();
@@ -199,6 +206,11 @@ export function drawHud() {
       mp.dataset.nhan = nhan;
     }
   }
+  // chữ phím chỉ cho người mới hoặc người tự bật (T76); rê chuột lên ô thì nhãn vẫn ghi phím
+  const anPhim = !inChuPhim(prog.realm, prog.stage);
+  if ($('#pad').classList.contains('an-phim') !== anPhim) {
+    $('#pad').classList.toggle('an-phim', anPhim);
+  }
   const ks = castSlots();
   for (const q of padButtons) {
     let t = 0;
@@ -251,6 +263,7 @@ export function drawHud() {
       }
       q.h = h;
       q.s.style.setProperty('--h', String(h));
+      q.s.style.visibility = h ? 'visible' : 'hidden';
     }
     setText(
       q.q,
@@ -280,7 +293,9 @@ export function drawHud() {
         },
         (_, i) => `<i class="${i < on ? 'on' : ''}${i < on && i >= cu ? ' moi' : ''}${i == 2 ? ' m' : ''}"></i>`,
       ).join('')}`;
-    $('#ob').style.setProperty('--c', ELEMENTS[rootAt(0)].c);
+    const mau = ELEMENTS[rootAt(0)].c;
+    $('#ob').style.setProperty('--tat', `url(${hinhNgoc('')})`);
+    $('#ob').style.setProperty('--sang', `url(${hinhNgoc(mau)})`);
   }
   const M = $('#mid');
   let s = '';

@@ -26,6 +26,18 @@ export const NGUOI_NET: Partial<Record<BodyId, NguoiDef>> = {
     ao: ['#14162c', '#465a86', '#9fb6d6', '#e6eff8'],
     vien: ['#2a1608', '#8a5a20', '#e0aa4a', '#fff0b8'],
   },
+  // tóc đen ánh lam, váy băng, viền bạc
+  tuyet_nu: {
+    toc: ['#0c1024', '#2a3560', '#5f79b8', '#b8d4f4'],
+    ao: ['#1a2c50', '#5a8cc4', '#b4dcf4', '#f4fcff'],
+    vien: ['#26385c', '#6f94c0', '#c4dcf0', '#ffffff'],
+  },
+  // cà sa vàng nghệ, chuỗi hạt gỗ đỏ
+  vo_tang: {
+    toc: ['#15152a', '#4a4c68', '#9aa2bc', '#e4e7f0'],
+    ao: ['#3a1a08', '#a85a14', '#f0a030', '#ffe49a'],
+    vien: ['#2c0808', '#7c1e14', '#c84a2c', '#ffb088'],
+  },
 };
 
 /** Ô cánh trong hinh/canh.webp: lưới 3x3, cạnh 208, vẽ bên phải; y: hàng điểm ảnh của gốc cánh */

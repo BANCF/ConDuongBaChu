@@ -9,6 +9,8 @@ import { currentRegion, world } from '../core/world';
 import { REGIONS } from '../data/regions';
 import { CANH_CAO, CANH_O, NGUOI, NGUOI_CAO } from '../data/nguoi-net';
 import { boNen, ensureGroundTexture } from './nen-khu';
+import { doBong, dongBong } from './bong-do';
+import { heSoVe, tamVe } from './khung-ve';
 import { heSoNet, lamNetDuoc, quenHet, tenNet } from './tam-net';
 import { BienTheHe, HU_ANH_CUA_HE, LoaiHat, OAnh, net, type KhungNhin } from './net';
 import { tenBinh } from './net/binh';
@@ -130,6 +132,7 @@ export const beginFrame = () => {
 };
 
 export const endFrame = () => {
+  dongBong();
   for (let i = spriteCount; i < spritePool.length; i++) {
     if (spritePool[i].visible) {
       spritePool[i].setVisible(false);
@@ -248,8 +251,9 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
           : f === 'sh'
             ? 'bong'
             : 'a';
-    s.hn = VE_SAN[k[0]] ?? (lamNet ? heSoNet(scene.textures, k, f) : 1);
-    const tk = s.hn > 1 && !VE_SAN[k[0]] ? tenNet(k) : k;
+    const q = lamNet && k === 'a' ? tamVe(scene.textures, f) : null;
+    s.hn = q ? heSoVe(f) : (VE_SAN[k[0]] ?? (lamNet ? heSoNet(scene.textures, k, f) : 1));
+    const tk = q ?? (s.hn > 1 && !VE_SAN[k[0]] ? tenNet(k) : k);
     if (k === 'bong') {
       s.setTexture(k);
       s.tk = k;
@@ -286,6 +290,10 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
   if (s.lt !== l) {
     s.setLighting(l);
     s.lt = l;
+  }
+  // vật đứng trên đất (sâu theo chân, ăn đèn) thì in bóng xuống nền
+  if (l && (o.d === undefined || o.bong)) {
+    doBong(s, X, Y, o);
   }
   if (!s.visible) {
     s.setVisible(true);

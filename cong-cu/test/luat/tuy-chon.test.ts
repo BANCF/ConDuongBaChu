@@ -2,7 +2,18 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { shakeScreen } from '../../../src/core/effects';
 import { game } from '../../../src/core/state';
-import { ACTIONS, actionOf, bindKey, canBind, keyLabel, keyOf, loadOptions, opts, resetKeys } from '../../../src/core/tuy-chon';
+import {
+  ACTIONS,
+  actionOf,
+  bindKey,
+  canBind,
+  inChuPhim,
+  keyLabel,
+  keyOf,
+  loadOptions,
+  opts,
+  resetKeys,
+} from '../../../src/core/tuy-chon';
 import { open } from '../san';
 
 describe('tùy chọn của người chơi (T04)', () => {
@@ -38,6 +49,17 @@ describe('tùy chọn của người chơi (T04)', () => {
       expect(canBind(k), k).toBe(false);
       expect(bindKey('KeyE', k)).toBe(false);
     }
+  });
+
+  it('chữ phím trên ô chiêu: để Tự chọn thì chỉ Luyện Khí sơ kỳ thấy, bật hay ẩn thì theo ý người chơi (T76)', () => {
+    expect(inChuPhim(1, 1)).toBe(true);
+    expect([inChuPhim(1, 2), inChuPhim(2, 1), inChuPhim(5, 4)]).toEqual([false, false, false]);
+    loadOptions({ chuPhim: 'hien' });
+    expect(inChuPhim(5, 4)).toBe(true);
+    loadOptions({ chuPhim: 'an' });
+    expect(inChuPhim(1, 1)).toBe(false);
+    loadOptions({ chuPhim: 'gì đó' });
+    expect(opts.chuPhim).toBe('tu');
   });
 
   it('dữ liệu hỏng hay trùng phím thì về mặc định', () => {
