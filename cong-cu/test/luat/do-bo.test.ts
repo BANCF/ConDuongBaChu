@@ -43,16 +43,16 @@ afterEach(() => {
   release();
 });
 
-describe('dữ liệu 15 bộ trang bị', () => {
-  it('mỗi cấp có 2 tới 3 bộ, mỗi bộ đúng 5 món ở 5 ô khác nhau không vũ khí, không trùng món và không trùng tên', () => {
+describe('dữ liệu bộ trang bị', () => {
+  it('mỗi cấp có 5 tới 6 bộ (T92 thêm 3 bộ mỗi cấp), mỗi bộ đúng 5 món ở 5 ô khác nhau không vũ khí, không trùng món và không trùng tên', () => {
     const usedGear = new Set<string>();
     const names = new Set<string>();
     const ids = new Set<string>();
 
     for (let cap = 0; cap < CAP.length; cap++) {
       const ofCap = DO_BO.filter((b) => b.cap == cap);
-      expect(ofCap.length, `cấp ${cap}`).toBeGreaterThanOrEqual(2);
-      expect(ofCap.length, `cấp ${cap}`).toBeLessThanOrEqual(3);
+      expect(ofCap.length, `cấp ${cap}`).toBeGreaterThanOrEqual(5);
+      expect(ofCap.length, `cấp ${cap}`).toBeLessThanOrEqual(6);
     }
 
     for (const bo of DO_BO) {

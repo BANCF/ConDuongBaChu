@@ -30,6 +30,7 @@ import { GEAR_THEM, PASSIVES_THEM } from '../../../src/data/trang-bi-them';
 import { gfx, spritePool } from '../../../src/render/view';
 import type { Foe } from '../../../src/types';
 import { damageDuring, ELEMENTS_ALL, open, release, run } from '../san';
+import { danhRaMoi } from '../../../src/core/noi-tai-them';
 
 /** Các cấp đã triển khai xong (tăng dần từ Mẻ 1 tới Mẻ 5) */
 const CAPS_DONE: readonly number[] = [0, 1, 2, 3, 4];
@@ -455,6 +456,41 @@ describe('từng nội tại mới chạy đúng mô tả (đủ điều kiện 
       expect(thay.size, `${g.p} phải có hình vẽ`).toBeGreaterThan(0);
     });
   }
+});
+
+describe('nội tại mới tốn linh lực đúng luật T85', () => {
+  const chay = (b: string, mp: number) => {
+    macMon(b);
+    const foes = quai([36, 0], [64, 16]);
+    const p = game.p;
+    const def = PASSIVES_THEM[GEAR_THEM[b].p];
+    if (def.moi?.dk) datDk(def.moi.dk, true, foes);
+    p.mp = p.mpMax * mp;
+    const truoc = p.mp;
+    let sau = truoc;
+    const dmg = damageDuring(() => {
+      kich(def.when, foes[0]);
+      sau = p.mp;
+      run(0.6);
+    });
+    return { dmg, ton: (truoc - sau) / p.mpMax };
+  };
+  it('Địa, Thiên, Linh cấp đánh ra thì rút khí hải, cạn khí thì nằm yên; Hoàng, Huyền cấp và nội tại giữ mình không tốn', () => {
+    let co = 0;
+    for (const [b, g] of Object.entries(GEAR_THEM)) {
+      const m = PASSIVES_THEM[g.p].moi;
+      if (!m || m.k === 'donThem' || m.luat === 'sauLungBao' || m.dk === 'linhCan') continue;
+      const { ton } = chay(b, 1);
+      if (g.cap < 2 || !danhRaMoi(m)) {
+        if (m.luat !== 'loiXaLinh') expect(ton, b).toBeLessThanOrEqual(0.0001);
+        continue;
+      }
+      if (ton <= 0) continue;
+      co++;
+      if (m.dk !== 'linhDay') expect(chay(b, 0.001).dmg, `${b} cạn khí`).toBe(0);
+    }
+    expect(co).toBeGreaterThan(20);
+  });
 });
 
 describe('đồ bộ mới: thưởng 3 món và nội tại 5 món', () => {

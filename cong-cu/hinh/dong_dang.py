@@ -2,6 +2,7 @@
 
 Dựng hình: cong-cu/blender/mon.py -> chup_vat.py -> xuat_vat.py, ra mỗi món một ô 96 điểm.
 Chạy: python cong-cu/hinh/dong_dang.py <thư mục ô 96 điểm> [mã nút khác, ví dụ m/thu_bang_con=tệp.png]
+Đồ mặc T92: python cong-cu/hinh/dong_dang.py --mac <thư mục dong_mac.py ghi ra>
 Biểu tượng vũ kỹ: python cong-cu/hinh/dong_dang.py --chieu <thư mục ghep_chieu.py ghi ra>
 dong-goi-atlas.py gọi sprites() để lấy lại khung nhỏ từ vat.webp, không cần thư mục hình gốc.
 """
@@ -27,6 +28,25 @@ def doc_mon():
         s = (GOC / "src/data" / f).read_text(encoding="utf-8").split(f"export const {h}")[1]
         ra += [m[1] for m in re.finditer(r"\n  (\w+): \{(.*?)\n  \},", s, re.S)]
     return ra
+
+
+def doc_mac():
+    """Mã 90 món mặc và pháp bảo của T92 theo thứ tự trong dữ liệu"""
+    ra = []
+    for x in "abc":
+        s = (GOC / f"src/data/trang-bi-them-{x}.ts").read_text(encoding="utf-8")
+        ra += re.findall(r"\n  (\w+): \{\n    n: '", s)
+    return ra
+
+
+def doi_ic(mon):
+    """Món nào có hình riêng thì trường ic trỏ về hình ấy"""
+    for x in "abc":
+        p = GOC / f"src/data/trang-bi-them-{x}.ts"
+        s = p.read_text(encoding="utf-8")
+        for ma in mon:
+            s = re.sub(r"(\n  " + ma + r": \{\n(?:    .*\n)*?    ic: ')[^']+'", r"\g<1>i/" + ma + "'", s)
+        p.write_text(s, encoding="utf-8", newline="\n")
 
 
 def doc_o():
@@ -163,10 +183,10 @@ def cap_nhat_cam_tay(pix_tiles):
 
 
 def sprites():
-    """Khung nhỏ của 80 món cho dong-goi-atlas.py"""
+    """Khung nhỏ của 80 binh khí và 90 món mặc cho dong-goi-atlas.py"""
     ten, arr = doc_o()
     ra = []
-    for ma in doc_mon():
+    for ma in doc_mon() + [q for q in doc_mac() if "i/" + q in ten]:
         im = thu_atlas(arr[ten.index("i/" + ma)])
         ra.append(("i/" + ma, im, None, im.height / 2))
     return ra
@@ -176,6 +196,14 @@ if __name__ == "__main__":
     if sys.argv[1] == "--chieu":
         # biểu tượng vũ kỹ ghép từ kho hình của dự án (ghep_chieu.py): chỉ nối vào vat.webp
         cap_nhat_vat([("k/" + t.stem, Image.open(t).convert("RGBA")) for t in sorted(Path(sys.argv[2]).glob("*.png"))])
+        sys.exit()
+    if sys.argv[1] == "--mac":
+        # đồ mặc và pháp bảo T92, cắt bằng dong_mac.py
+        co = [(ma, Path(sys.argv[2]) / f"{ma}.png") for ma in doc_mac()]
+        o = [(ma, Image.open(t).convert("RGBA")) for ma, t in co if t.exists()]
+        cap_nhat_vat([("i/" + ma, im) for ma, im in o])
+        cap_nhat_atlas([(ma, thu_atlas(im)) for ma, im in o])
+        doi_ic([ma for ma, _ in o])
         sys.exit()
     nguon = Path(sys.argv[1])
     mon = doc_mon()

@@ -141,7 +141,7 @@ Tài liệu cập nhật dần theo từng mẻ từ Hoàng cấp lên Linh cấ
 | 8 | Địa Lô Dẫn Hồn | Địa | Linh Văn Trúc Khôi, Địa Lô Huyền Giáp, Độc Đằng Trúc Đái, Dẫn Hồn Hỏa Bội, Cổ Đồng Đan Vạc | Sinh lực +6,4% | Hỏa Lô Mộc Tàn |
 | 9 | Thủy Kính Trận Mặc | Địa | Thủy Kính Tằm Bào, Hàn Kính Ngọc Oản, Phong Kỳ Bộ Ngoa, Băng Tinh Trụ Bội, Mặc Thủy Diện Cụ | Giảm hồi chiêu +3,2% | Trận Mặc Đóng Băng |
 | 10 | Tinh Hà Thiên Mặc | Thiên | Tinh Hà Lưu Ly Quan, Thiên Mặc Vân Bào, Băng Vân Tật Ngoa, Song Nguyệt Lưu Bội, Lưỡng Nghi Hư Diện | Sát thương chiêu +7,6% | Tinh Mặc Song Nhịp |
-| 11 | Tinh Lôi Thanh Tiêu | Thiên | Thiên Hư Bạch Khôi, Tinh Lôi Song Oản, Tinh Hoàn Lăng Ngoa, Thanh Linh Mộc Đái, Thanh Tiêu Phong Sáo | Bạo kích +3,8% | Phong Lôi Nhị Ứng |
+| 11 | Tinh Lôi Thanh Tiêu | Thiên | Thiên Hư Bạch Khôi, Tinh Lôi Song Oản, Tinh Hoàn Lăng Ngoa, Thanh Linh Mộc Đái, Thanh Tiêu Phong Sáo | Giảm hồi chiêu +3,8% | Phong Lôi Nhị Ứng |
 | 12 | Xích Tro Lưỡng Nghi | Thiên | Xích Tro Tinh Giáp, Nguyệt Xuyên Phong Oản, Địa Trầm Sơn Đái, Phượng Tàn Diễm Bội, Vạn Kiếm Tiêu Lâu | Sinh lực +7,6% | Lưỡng Nghi Tro Tàn |
 | 13 | Tàn Ảnh Phá Không | Linh | Thái Âm Hư Khôi, Phá Ảnh Linh Oản, Tàn Ảnh Linh Ngoa, Tụ Linh Nguyệt Bội, Song Binh Hư Diện | Bạo kích +4,4% | Tàn Ảnh Liên Trảm |
 | 14 | Lưỡng Nghi Khai Thiên | Linh | Vô Ngã Kim Quan, Lưỡng Nghi Mặc Bào, Bàn Thạch Ngự Ngoa, Thiên Lôi Tích Đái, Khai Thiên Thuẫn Điện | Công +8,8% | Thái Hư Âm Dương |
