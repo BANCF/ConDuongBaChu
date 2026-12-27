@@ -10,6 +10,7 @@ import { gearBonus } from './trang-bi';
 import { danBonus } from './dan-duoc';
 import { thapBonus } from './thap-phuc';
 import { tpStat } from './kinh-mach';
+import { thuStat } from './than-thu';
 import { monBonus } from './tong-mon-bac';
 import { beastElement, beastKit, inBeast, isBeastSkill } from './yeu-than';
 
@@ -29,6 +30,10 @@ export function heroStats(goc = false) {
   const G = gearBonus();
   // thiên phú kinh mạch (T81): chưa học gì thì mọi số là 0
   for (const [k, v] of Object.entries(tpStat())) {
+    a[k] += v;
+  }
+  // linh thú đang theo (T84): không nuôi con nào thì không thêm gì
+  for (const [k, v] of Object.entries(thuStat())) {
     a[k] += v;
   }
   const tay = { ...a };

@@ -18,6 +18,7 @@ import { stepPacks } from './packs';
 import { terrainSpeed } from './bay';
 import { noteCtBuoc, stepCt } from './cong-tich';
 import { cuoiToc, stepThu } from './thu-cuoi';
+import { stepLinhThu } from './than-thu-tran';
 import { stepGio, stepGioNhac } from './cot-gio';
 import { stepSecret } from './bi-canh';
 import { stepThap } from './thap';
@@ -100,6 +101,7 @@ export function stepGame(dt: number) {
     p.ma = Math.atan2(m.y, m.x);
   }
   stepThu(dt);
+  stepLinhThu(dt);
   const sp =
     96 *
     (p.spdMul ?? 1) *

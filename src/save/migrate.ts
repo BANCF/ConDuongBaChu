@@ -196,6 +196,15 @@ export const MIGRATORS: Record<number, Migrator> = {
     version: 25,
     progress: isRecord(data.progress) ? { ...data.progress, yc: ycMoi() } : data.progress,
   }),
+  // Bồi dưỡng linh thú từ bản 26 (T84). Con đang có giữ nguyên, bắt đầu nuôi từ cấp 1; chưa có phiến nào.
+  25: (data) => ({
+    ...data,
+    version: 26,
+    progress:
+      isRecord(data.progress) && isRecord(data.progress.thu)
+        ? { ...data.progress, thu: { ...data.progress.thu, nuoi: {}, phien: 0 } }
+        : data.progress,
+  }),
 };
 
 export function migrateSave(

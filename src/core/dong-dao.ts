@@ -6,7 +6,7 @@ import { ringFx } from '../combat/fx';
 import { releaseHeavy } from '../combat/heavy-attacks';
 import { NGOAI_TRANG } from '../data/ngoai-trang';
 import type { NtSlot } from '../data/ngoai-trang';
-import type { ThuId } from '../data/thu-cuoi';
+import type { LinhId, ThuId } from '../data/thu-cuoi';
 import type { GearSlot } from '../data/trang-bi';
 import { castNow } from '../skills/index';
 import type { Build } from '../types';
@@ -117,7 +117,7 @@ function tienTrinh(gt: GioiThieu) {
   p.nt.mac = { ...gt.nt } as Record<string, string>;
   p.mon.id = gt.mon;
   p.thu.ky = gt.thu.ky;
-  p.thu.linh = gt.thu.linh;
+  p.thu.linh = gt.thu.linh as LinhId | null;
   return p;
 }
 

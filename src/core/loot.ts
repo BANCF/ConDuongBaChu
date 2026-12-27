@@ -2,6 +2,7 @@
 import { growWeapon } from './ban-menh';
 import { noteDi } from './di-vat';
 import { noteCtHa } from './cong-tich';
+import { noteNuoi } from './than-thu';
 import { noteThu } from './thu-cuoi';
 import { noteBeastKill } from './do-giam';
 import { keyLabel } from './tuy-chon';
@@ -104,6 +105,7 @@ export function onFoeKilled(e: Foe) {
   // quái trong bí cảnh không rơi lẻ, phần thưởng nằm trong rương (T28)
   if (e.secret) {
     noteKill(e);
+    noteNuoi(foeClass(e), k.realm, false);
     noteBeastKill(e);
     noteMonKill(e);
     noteCtHa(e);
@@ -137,6 +139,7 @@ export function onFoeKilled(e: Foe) {
   noteMonKill(e);
   noteDi(e, cls);
   noteThu(cls);
+  noteNuoi(cls, k.realm, exp > 0);
   noteCtHa(e);
 }
 

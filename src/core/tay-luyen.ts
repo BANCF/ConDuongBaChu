@@ -112,7 +112,7 @@ export function canTay(i: GearItem, locks: number[] = []): boolean {
 }
 
 /** Trừ n viên tinh thạch hệ bất kỳ: ưu tiên hệ không thuộc linh căn trước, trong cùng nhóm lấy hệ nhiều nhất */
-function spendAnyTinhThach(n: number): void {
+export function spendAnyTinhThach(n: number): void {
   let left = n;
   const bag = prog.mat.tinhThach;
   while (left > 0) {
