@@ -83,7 +83,10 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T83 | Tẩy luyện dòng phụ, khảm ngọc sáu loại tám bậc, mười lăm bộ trang bị có thưởng (thầy chốt 26/12/2026) | T82 | [91](91-viec-T83-tay-luyen-ngoc-do-bo.md) | Chờ duyệt |
 | T87 | Mười sáu dạng binh khí mới, 80 món đủ năm cấp, hình dựng bằng Blender (thầy giao 26/12/2026) | T83 | [95](95-viec-T87-dang-binh-khi.md) | Chờ duyệt |
 | T88 | Tọa kỵ bay Bắc Minh Băng Côn: nhìn ngang, 12 nhịp vỗ vây, dải cực quang, cảnh lên xuống lưng; độc quyền nạp (thầy giao 26/12/2026) | T59 | [96](96-viec-T88-bang-con.md) | Chờ duyệt |
+| T85 | Tu vi cần để luyện từng phẩm, cưỡng vận và phản phệ, thứ gì mạnh cũng tốn linh lực, đánh có nhịp (thầy giao 26/12/2026) | T56, T55 | [94](94-viec-T85-linh-luc-tu-vi.md) | Chờ duyệt |
+| T86 | 24 công pháp và thần thông mới, Hoàng tới Linh cấp (thầy giao 26/12/2026) | T56, T85 | [93](93-viec-T86-cong-phap-dot-3.md) | Chờ duyệt |
 | T90 | Hào quang lấp lánh quanh tọa kỵ, linh thú và cánh: quầng ôm sát hình, đốm sáng bay vòng, hạt riêng từng con (thầy giao 26/12/2026) | T59, T63, T88 | [98](98-viec-T90-hao-quang.md) | Chờ duyệt |
+| T91 | 60 vũ kỹ và 16 công pháp mới, chia rõ năm cấp (thầy giao 27/12/2026) | T85, T86 | [97](97-viec-T91-vu-ky-tan.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |
