@@ -1,6 +1,6 @@
 // Người máy đánh thử một khu, dùng chung cho các bài đo cân bằng khu Trúc Cơ (T35): đuổi con gần nhất, ra chiêu khi hồi, không né,
 // máu đầy lại mỗi nhịp; đo số con hạ mỗi phút và sinh lực mất.
-import { readFileSync } from 'node:fs';
+
 import { WATER_MASK } from '../../src/assets';
 import { keys } from '../../src/core/input';
 import { enterZone } from '../../src/core/packs';
@@ -12,6 +12,7 @@ import { ZONES } from '../../src/data/the-gioi/dai-luc';
 import { castSlot } from '../../src/skills';
 import type { RegionId, WeaponId } from '../../src/types';
 import { ROOT, open, release, run } from './san';
+import { docNuoc } from './doc-nuoc';
 
 const FAR: Partial<Record<WeaponId, number>> = { cung: 110, truong: 100 };
 
@@ -28,7 +29,7 @@ export function fight(
   still = false,
   free = false,
 ) {
-  WATER_MASK[zone] = new Uint8Array(readFileSync(`${ROOT}public/assets/nen/${ZONES[zone].bg ?? zone}.nuoc.bin`));
+  WATER_MASK[zone] = docNuoc(`${ROOT}public/assets/nen/${ZONES[zone].bg ?? zone}.nuoc`);
   setProgress({ ...defaultProgress(), realm, stage });
   open({ reg, org: 'tien', path: ['linh', 'the'], root: ['hoa', 'loi'], wp: [w] }, 'world', 7);
   enterZone(zone, ZONES[zone].gates[0].id);

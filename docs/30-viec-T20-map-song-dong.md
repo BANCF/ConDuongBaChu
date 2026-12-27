@@ -79,7 +79,7 @@ Hình lấy từ `cong-cu/hinh/nguon/jade-pass/` (`town`, `village`, `locals`, `
 - **Độ dày:** thôn từ 150 vật, Tuyết Nguyên từ 130, động từ 70. Ở mức vừa trên màn 1920 × 1080, đứng bất kỳ đâu đi tới được cũng thấy ít nhất 6 vật, trừ mặt hồ.
 - **Không rải đều.** Vật đi thành cụm có lý do: quầy có người bán, lửa có người ngồi. Giữa các cụm có khoảng trống để đi và đánh nhau.
 - Lối đi giữa các cổng rộng từ 60 đơn vị, không vật cản. Quanh cổng 150 đơn vị không có quái, như cũ.
-- **Nền đất** sửa trong `tao-nen.py`: lối mòn nối các cụm, ruộng phủ tuyết cạnh kho lúa, gờ tuyết, vết xe, dấu chân. Mặt nạ nước `*.nuoc.bin` phải giữ y nguyên từng byte.
+- **Nền đất** sửa trong `tao-nen.py`: lối mòn nối các cụm, ruộng phủ tuyết cạnh kho lúa, gờ tuyết, vết xe, dấu chân. Mặt nạ nước `*.nuoc` phải giữ y nguyên từng byte.
 - **Chuyển động nhỏ:** khói bếp từ nóc nhà, lửa trại, cờ và đèn lồng đung đưa, tuyết rơi, chân để lại dấu trên tuyết 4 giây. Máy bật "giảm chuyển động" thì tắt đung đưa và tuyết rơi. Đèn động vẫn tối đa 22, lấy 22 cái gần khung nhất.
 - Vật ngoài khung thì không vẽ.
 

@@ -1,5 +1,5 @@
 // Bài kiểm luật T20 đợt 2 & đợt 2 bổ sung: cảnh vật 4 khu, sầm uất (>= 4 nhà, >= 6 người), ngõ >= 44, không khoảng trống > 200, Bạch Hổ Nhai mới, tắt rồng/khí tức và lưới ô không gian.
-import { readFileSync } from 'node:fs';
+
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ATLAS, WATER_MASK } from '../../../src/assets';
@@ -15,6 +15,7 @@ import { PAD_X, PAD_Y, UNIT, gfx, lightCount, spriteCount, toPxX, toPxY, worldPx
 import type { Zone } from '../../../src/types';
 import { drawMapDots } from '../../../src/ui/ban-do-nen';
 import { ROOT, open } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
 const HOUSE_FRAMES = new Set([
   'p/thall',
@@ -58,7 +59,7 @@ function makeWetCheck(z: Zone) {
   const imgW = worldPxW(z.w);
   const imgH = worldPxH(z.h);
   const cols = imgW >> 3;
-  const wb = readFileSync(join(ROOT, 'public/assets/nen', `${key}.nuoc.bin`));
+  const wb = docNuoc(join(ROOT, 'public/assets/nen', `${key}.nuoc`));
   return (x: number, y: number) => {
     const X = Math.floor(toPxX(x));
     const Y = Math.floor(toPxY(y));
@@ -513,7 +514,7 @@ describe('T20 đợt 2 bổ sung: sầm uất thôn, ngõ >= 44, không khoảng
 
 describe('T20 đợt 2 bổ sung: bản lưu cũ rơi xuống vực Bạch Hổ Nhai và cờ tắt rồng/khí tức', () => {
   it('bản lưu cũ ở Bạch Hổ Nhai có tọa độ rơi xuống vực thì tự đưa về đầu đường (spawn)', () => {
-    WATER_MASK.bt_nhai = new Uint8Array(readFileSync(join(ROOT, 'public/assets/nen/bt_nhai.nuoc.bin')));
+    WATER_MASK.bt_nhai = docNuoc(join(ROOT, 'public/assets/nen/bt_nhai.nuoc'));
     open({ reg: 'tuyet' }, 'world', 43);
     const nhai = BANG_THIEN_ZONES.bt_nhai;
     // Tọa độ cũ (180, 220) nằm ngoài mỏm đá, rơi xuống vực

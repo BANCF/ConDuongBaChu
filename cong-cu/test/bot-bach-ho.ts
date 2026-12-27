@@ -1,5 +1,5 @@
 // Bot đánh Hàn Uyên Bạch Hổ, dùng chung cho bài đo cân bằng (T20), bài đo người né vụng (T54) và bài đo sáu vũ khí (T45). Lối đi đứng ở bot-ne.ts.
-import { readFileSync } from 'node:fs';
+
 import { join } from 'node:path';
 import { WATER_MASK } from '../../src/assets';
 import { BACH_HO_ARENA_CX, BACH_HO_ARENA_CY } from '../../src/core/bach-ho';
@@ -12,13 +12,14 @@ import { world } from '../../src/core/world';
 import type { ElementId, OriginId, PathId, WeaponId } from '../../src/types';
 import { bamPhim, dongHo, type KetQua, type LoiDanh } from './bot-ne';
 import { ROOT, open, release, run } from './san';
+import { docNuoc } from './doc-nuoc';
 
 const MAX_FIGHT_SEC = 360;
 const SAN = { x: BACH_HO_ARENA_CX, y: BACH_HO_ARENA_CY, r: 188 };
 
 function ensureNhaiMask() {
   if (!WATER_MASK.bt_nhai) {
-    WATER_MASK.bt_nhai = new Uint8Array(readFileSync(join(ROOT, 'public/assets/nen/bt_nhai.nuoc.bin')));
+    WATER_MASK.bt_nhai = docNuoc(join(ROOT, 'public/assets/nen/bt_nhai.nuoc'));
   }
 }
 

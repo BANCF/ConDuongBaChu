@@ -1,6 +1,6 @@
 // Đo bãi yêu thú đầu tiên của bốn đại lục (docs/27, docs/11): bot tay không, không né, hạ 3 con trong 20–45 giây và mất dưới 60% sinh lực.
 // Mỗi bộ xuất thân × đại đạo đánh 8 lượt khác hạt giống rồi lấy trung vị: đo một lượt thì hên xui, thêm một cái cây trong thôn là đổi kết quả.
-import { readFileSync } from 'node:fs';
+
 import { afterAll, describe, expect, it } from 'vitest';
 import { WATER_MASK } from '../../../src/assets';
 import { keys } from '../../../src/core/input';
@@ -9,6 +9,7 @@ import { defaultProgress, setProgress } from '../../../src/core/progress';
 import { game } from '../../../src/core/state';
 import type { OriginId, PathId, RegionId } from '../../../src/types';
 import { ROOT, open, release, run, seed } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
 /** khu 1, bãi đầu tiên, chỗ đứng cạnh bãi */
 const FIRST: Partial<Record<RegionId, [string, string, number, number]>> = {
@@ -21,7 +22,7 @@ const SEEDS = 8;
 
 function clearThree(reg: RegionId, org: OriginId, path: PathId, n: number) {
   const [zone, id, x, y] = FIRST[reg]!;
-  WATER_MASK[zone] ??= new Uint8Array(readFileSync(`${ROOT}public/assets/nen/${zone}.nuoc.bin`));
+  WATER_MASK[zone] ??= docNuoc(`${ROOT}public/assets/nen/${zone}.nuoc`);
   setProgress(defaultProgress());
   open({ reg, org, path: [path], wp: [] }, 'world', n);
   seed(n);

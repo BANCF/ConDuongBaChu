@@ -17,6 +17,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from luu_anh import luu_nen as luu_anh_nen
+from tep_nuoc import ghi_nuoc
 
 G = os.path.dirname(os.path.abspath(__file__))
 _sp = importlib.util.spec_from_file_location("tao_nen", os.path.join(G, "tao-nen.py"))
@@ -729,7 +730,7 @@ class Khu:
             nang = luu_anh_nen(q, noi + ".webp")
             if nang < 1.15e6:
                 break
-        np.packbits((s.wm | s.chan)[::8, ::8]).tofile(noi + ".nuoc.bin")
+        ghi_nuoc(noi + ".nuoc", (s.wm | s.chan)[::8, ::8])
         print(f"{s.id}: {im.size}, {mau} màu, {nang / 1e6:.2f} MB")
 
     def ts(s):

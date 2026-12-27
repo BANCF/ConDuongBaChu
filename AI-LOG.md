@@ -109,4 +109,5 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 27/12/2026 | Claude Opus 5.6, hình Anti (tạo ảnh) | T101: dáng ngồi thiền, trận truyền tống, Vấn Kiếp Đài, Vấn Tâm Tháp, hai nền trong đài và tháp; `src/render/tran-dich.ts`, `cong-cu/hinh/dong_ngoi.py`, `dong_tran_thap.py`, `nen_dai_thap.py`, bài kiểm, docs/108 | chờ thầy Bằng |
 | 27/12/2026 | Claude Opus 5.6 | T102: `src/core/treo-may.ts`, `src/data/treo-may.ts`, `src/core/so-treo.ts`, `src/save/treo.ts`, sửa `thien.ts`, `thien-nut.ts`, `schema.ts`, `migrate.ts`, bài kiểm, docs/109 | chờ thầy Bằng |
 | 27/12/2026 | Claude Opus 5.6 | T103, T95: `src/combat/vfx.ts` (đo máy), `src/skills/dao.ts` (Đao hồn), `cong-cu/test/luat/do-may.test.ts`, phim `public/assets/trang-chu/*` quay từ game, `trang-chu.html`, docs/110 | chờ thầy Bằng |
-| 27/12/2026 | Claude Opus 5.6 | T104 | Cân lại bóng trong Vấn Tâm Tháp theo từng vũ khí sau khi có quái Tinh Không | can-bang/thap 3 xanh, kiem-tra 1652 xanh |
+| 27/12/2026 | Claude Opus 5.6 | T104: `src/data/van-tam-thap.ts`, cân lại bóng trong Vấn Tâm Tháp theo từng vũ khí sau khi có quái Tinh Không | chờ thầy Bằng |
+| 27/12/2026 | Claude Opus 5.6 | T106: `src/core/mat-nuoc.ts`, `src/assets.ts`, `cong-cu/hinh/tep_nuoc.py`, `cong-cu/test/doc-nuoc.ts`, 77 tệp `nen/*.nuoc`, bài kiểm, docs/112 | chờ thầy Bằng |

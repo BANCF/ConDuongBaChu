@@ -1,5 +1,5 @@
 // Luật dữ liệu thế giới (khu, cổng, bãi quái, ảnh nền, mặt nạ nước): docs/23 và docs/24.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ATLAS } from '../../../src/assets';
@@ -32,6 +32,7 @@ import { SAVE_VERSION, createNewSave, validateSave } from '../../../src/save/sch
 import type { Zone } from '../../../src/types';
 import { ROOT, open, run } from '../san';
 import { webpSize } from '../webp';
+import { docNuoc } from '../doc-nuoc';
 
 // khu chính và bí cảnh (T28): cổng Bí Cảnh Môn dẫn vào khu bí cảnh
 const ZONES: Record<string, Zone> = {
@@ -49,7 +50,7 @@ function makeWetCheck(z: Zone) {
   const imgW = worldPxW(z.w);
   const imgH = worldPxH(z.h);
   const cols = imgW >> 3;
-  const wb = readFileSync(join(ROOT, 'public/assets/nen', `${key}.nuoc.bin`));
+  const wb = docNuoc(join(ROOT, 'public/assets/nen', `${key}.nuoc`));
   return (x: number, y: number) => {
     const X = Math.floor(toPxX(x));
     const Y = Math.floor(toPxY(y));
@@ -134,7 +135,7 @@ describe('thế giới Băng Thiên', () => {
     for (const z of ZONE_LIST) {
       const key = z.bg ?? z.id;
       const anhPath = join(ROOT, 'public/assets/nen', `${key}.webp`);
-      const binPath = join(ROOT, 'public/assets/nen', `${key}.nuoc.bin`);
+      const binPath = join(ROOT, 'public/assets/nen', `${key}.nuoc`);
       expect(existsSync(anhPath), anhPath).toBe(true);
       expect(existsSync(binPath), binPath).toBe(true);
       const [imgW, imgH] = webpSize(anhPath);
@@ -144,7 +145,7 @@ describe('thế giới Băng Thiên', () => {
       expect(imgW % 8, `${key}.webp rộng chia hết cho 8`).toBe(0);
       expect(imgH % 8, `${key}.webp cao chia hết cho 8`).toBe(0);
       const expectedBytes = Math.ceil(((imgW / 8) * (imgH / 8)) / 8);
-      expect(readFileSync(binPath).length, `${key}.nuoc.bin`).toBe(expectedBytes);
+      expect(docNuoc(binPath).length, `${key}.nuoc`).toBe(expectedBytes);
     }
   });
 

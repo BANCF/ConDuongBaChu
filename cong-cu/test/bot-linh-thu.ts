@@ -1,5 +1,5 @@
 // Bot đánh ba linh thú T24, dùng chung cho bài đo sức (T24), bài đo người né vụng (T54) và bài đo sáu vũ khí (T45). Lối đi đứng ở bot-ne.ts.
-import { readFileSync } from 'node:fs';
+
 import { join } from 'node:path';
 import { WATER_MASK } from '../../src/assets';
 import { spareHeal } from '../../src/core/dan-duoc';
@@ -14,11 +14,12 @@ import { ZONES } from '../../src/data/the-gioi/dai-luc';
 import type { ElementId, OriginId, PathId, WeaponId, Zone } from '../../src/types';
 import { bamPhim, dongHo, type KetQua, type LoiDanh } from './bot-ne';
 import { ROOT, open, release, run } from './san';
+import { docNuoc } from './doc-nuoc';
 
 /** Khu có đài của linh thú này, nạp sẵn mặt nước */
 export function beastZone(id: string): Zone {
   const zone = Object.values(ZONES).find((z) => z.packs.some((p) => p.loai === id))!;
-  WATER_MASK[zone.id] ??= new Uint8Array(readFileSync(join(ROOT, `public/assets/nen/${zone.id}.nuoc.bin`)));
+  WATER_MASK[zone.id] ??= docNuoc(join(ROOT, `public/assets/nen/${zone.id}.nuoc`));
   return zone;
 }
 
