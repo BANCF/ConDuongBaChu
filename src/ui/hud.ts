@@ -116,7 +116,7 @@ export function placePads() {
   const nut = coCum(opts.nut, window.innerWidth, window.innerHeight);
   document.body.style.setProperty('--nut', String(nut));
   // thẻ mặc nhanh nằm bên trái cụm nút: cụm rộng ra thì thẻ co lại
-  document.body.style.setProperty('--cum-nut', `${Math.ceil(RONG_CUM * nut + 16)}px`);
+  document.body.style.setProperty('--cum-nut', `${Math.ceil(RONG_CUM * nut + 22)}px`);
   padButtons.forEach((b) => {
     const { right, bottom, d } = choNut(b.id);
     b.el.style.right = right + 'px';
