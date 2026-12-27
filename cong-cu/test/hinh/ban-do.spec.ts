@@ -529,7 +529,7 @@ test('1280x800: chấm bản đồ nhỏ/lớn đúng vị trí < 3px (kèm NPC/
   expect(errors).toEqual([]);
 });
 
-test.describe('dien-thoai-ngang 844x390: bản đồ nhỏ tròn 84, chạm mở bản đồ lớn, chụp ảnh', () => {
+test.describe('dien-thoai-ngang 844x390: bản đồ nhỏ tròn 62, chạm mở bản đồ lớn, chụp ảnh', () => {
   test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
 
   test('chạm bản đồ nhỏ không bị #hit/#stick nuốt, mở/đóng bản đồ lớn, không đè chữ 4 khu', async ({ page }, info) => {
@@ -541,7 +541,7 @@ test.describe('dien-thoai-ngang 844x390: bản đồ nhỏ tròn 84, chạm mở
       const cv = document.querySelector('#minimapCv') as HTMLCanvasElement;
       return [cv.width, cv.height];
     });
-    expect(miniSize).toEqual([84, 84]);
+    expect(miniSize).toEqual([62, 62]);
     await expectNoBgEdgeExposed(page, '844x390 bt_thon');
 
     // Chạm thật vào bản đồ nhỏ -> mở bản đồ lớn

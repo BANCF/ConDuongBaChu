@@ -17,6 +17,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 27/12/2026, Claude Opus 5.6 và Antigravity (Gemini): T95, T98, T99 sẵn sàng phát hành, màn chơi điện thoại
+- Đã làm: phông chữ vào kho; mất mạng lúc tải hình thì báo và cho tải lại; chúa vùng lao quá dây xích không còn hồi đầy máu; nội tại khi bị đánh chạy cả khi khiên đỡ hết; màn chơi điện thoại gọn lại, nút chiêu tròn xếp vòng cung; 11 trang sổ và bảng Cài đặt trên điện thoại hết chữ tràn, chữ đè. Anti: góp ý, nhắc nghỉ, thêm vào màn hình chính, nội quy (T99), trang giới thiệu web (T95).
+- File chính: `src/ui/cung-nut.ts`, `src/styles/dien-thoai.css`, `src/styles/sach-dien-thoai.css`, `src/styles/chu.css`, `trang-chu.html`, docs/103, 105, 106.
+- Bài kiểm đổi: bản đồ nhỏ điện thoại ngang 84 thành 62; nút tròn đo bằng khoảng cách tâm; ô chiêu màn chạm là vành đồng tròn. Đều là đổi thiết kế theo lời thầy, không nới số.
+- Chưa kiểm: điện thoại thật. Việc chỉ thầy làm được để mở trang: docs/105 mục 4.
+
 ## 27/12/2026, Claude Opus 5.6: T96 linh triều, yêu thú lên bậc theo người chơi
 
 - Thầy báo lên Nguyên Anh là gần như hết map. Đếm ra bốn phần năm số quái là Luyện Khí và Trúc Cơ, từ Hóa Thần không có con nào.

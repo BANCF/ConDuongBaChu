@@ -384,7 +384,7 @@ export const QUAI_DI: Record<DiId, QuaiSpec> = {
     name: 'Phong Tủy Hóa Hình',
     sprite: 'fox',
     base: 'truc',
-    hpMul: 50,
+    hpMul: 58,
     atMul: 5,
     spMul: 1.1,
     r: 18,

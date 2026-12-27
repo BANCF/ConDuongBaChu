@@ -147,7 +147,7 @@ test('góp ý chép ra đoạn chữ gọn có số bản, cảnh giới, vũ kh
   expect(copied).toContain('Góp ý Con Đường Bá Chủ');
   expect(copied).toContain('Bản: ');
   expect(copied).toContain('Cảnh giới: Luyện Khí Sơ kỳ');
-  expect(copied).toContain('Vũ khí: Kiếm, Trượng');
+  expect(copied).toContain('Vũ khí: Thái Hư Lưu Quang Kiếm, Cửu Khúc Linh Khu Trượng');
   expect(copied).toContain('Máy: ');
   expect(copied).toContain('Độ khó: Hơi khó');
   expect(copied).toContain('Chiêu thức: Đánh sướng tay');

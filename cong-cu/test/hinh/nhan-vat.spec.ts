@@ -1,6 +1,6 @@
 // Bài kiểm trình duyệt T22, T31: trang Nhân vật trong cuốn sách (C, ô đạo hiệu, nút Nhân vật), thứ tự Esc, bị đánh thì đóng, Cài đặt ba thẻ, ba cỡ màn hình.
 import { expect, test, type Page } from '@playwright/test';
-import { fullSave, playHero, seedHero, playFor } from './chung';
+import { fullSave, playHero, seedHero, playFor, overlaps } from './chung';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false, portrait: false },
@@ -33,22 +33,6 @@ const smallTargets = (page: Page, selector: string) =>
         .map((b) => `${b.id} ${Math.round(b.r.width)}x${Math.round(b.r.height)}`),
     selector,
   );
-
-const overlaps = (page: Page, selector: string) =>
-  page.evaluate((sel) => {
-    const boxes = [...document.querySelectorAll(sel)]
-      .map((e) => ({ id: e.id, r: e.getBoundingClientRect() }))
-      .filter((b) => b.r.width);
-    const bad: string[] = [];
-    boxes.forEach((a, i) =>
-      boxes.slice(i + 1).forEach((b) => {
-        const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
-        const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
-        if (w > 4 && h > 4) bad.push(`${a.id} đè ${b.id}`);
-      }),
-    );
-    return bad;
-  }, selector);
 
 const outside = (page: Page, selector: string) =>
   page.evaluate(

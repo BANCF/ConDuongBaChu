@@ -89,6 +89,10 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T96 | Linh triều: từ Kim Đan yêu thú khắp nơi lên bậc theo người chơi, năm loại thủ lĩnh biến dị (thầy giao 27/12/2026) | T55, T49 | [102](102-viec-T96-linh-trieu.md) | Chờ duyệt |
 | T91 | 60 vũ kỹ và 16 công pháp mới, chia rõ năm cấp (thầy giao 27/12/2026) | T85, T86 | [97](97-viec-T91-vu-ky-tan.md) | Chờ duyệt |
 | T93 | Đổi tên Con Đường Bá Chủ, logo, màn đăng nhập, biểu tượng và tệp khai báo app (thầy giao 27/12/2026) | O02 | [100](100-viec-T93-ten-logo-dang-nhap.md) | Chờ duyệt |
+| T94 | Bản cài thử trên điện thoại: file APK và thêm vào màn hình chính (thầy giao 27/12/2026) | T93 | [101](101-viec-T94-app-dien-thoai.md) | Chờ duyệt |
+| T95 | Trang giới thiệu trên web (thầy giao 27/12/2026) | T93 | [103](103-viec-T95-trang-chu.md) | Chờ duyệt |
+| T98 | Sẵn sàng phát hành: phông trong kho, báo lỗi tải hình, màn chơi điện thoại gọn lại (thầy giao 27/12/2026) | T93 | [105](105-viec-T98-san-sang-phat-hanh.md) | Chờ duyệt |
+| T99 | Lớp chạm người chơi: góp ý, nhắc nghỉ, thêm vào màn hình chính, nội quy (thầy giao 27/12/2026) | T93 | [106](106-viec-T99-lop-phat-hanh.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |

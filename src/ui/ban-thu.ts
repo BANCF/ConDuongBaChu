@@ -12,7 +12,8 @@ import { openFeedback, setFeedbackNames } from './gop-y';
 import { initNhacNghi } from './nhac-nghi';
 import { pushNews } from '../core/tin';
 
-(window as Window & { __baChuBoot?: boolean }).__baChuBoot = true;
+// trang chủ nhìn cờ này để biết mã game đã chạy, không thì báo tải lại
+(globalThis as { __baChuBoot?: boolean }).__baChuBoot = true;
 
 /** Nhãn độ tuổi theo Điều 38 Nghị định 147/2024. Thầy chọn rồi điền, để trống thì không hiện. */
 export const AGE_LABEL = '';

@@ -1,0 +1,199 @@
+/* Điện thoại (T98, docs/105): thầy bảo ngày 27/12/2026 là có thứ quá to, che màn chơi, có thứ lệch.
+   Nút chiêu tròn xếp vòng cung (chỗ đặt ở src/ui/cung-nut.ts); cầm ngang thì khối trái, hàng nút, bản đồ nhỏ thu lại.
+   Nạp sau cùng (main.ts) để thắng các cỡ cũ ở net.css. */
+@import './sach-dien-thoai.css';
+
+/* ---- nút chiêu tròn ---- */
+.touch #pad {
+  width: 206px;
+  height: 203px;
+}
+.touch .sk,
+.touch .sk .ic,
+.touch #atk,
+.touch #atk .ic {
+  width: var(--d, 48px);
+  height: var(--d, 48px);
+  border-radius: 50%;
+}
+.touch .sk .ic {
+  background: conic-gradient(from 210deg, #6b4320, #f0cf8a 12%, #8f6030 26%, #5a3819 44%, #d9ab62 60%, #7a4f26 76%, #6b4320);
+  box-shadow:
+    0 0 0 1px #150e14,
+    0 2px 6px #000b;
+}
+.touch .sk .ic img {
+  left: 3px;
+  top: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  border-radius: 50%;
+  object-fit: cover;
+}
+.touch .sk .ic::after,
+.touch .sk .ic s {
+  inset: 3px;
+  border-radius: 50%;
+}
+.touch .sk .ic u {
+  bottom: 12%;
+}
+.touch .sk .ic u i {
+  width: 6px;
+  height: 6px;
+}
+.touch .sk .ic q {
+  font-size: 18px;
+}
+.touch .sk.dem .ic q {
+  inset: 0;
+  place-items: end center;
+  font-size: 13px;
+}
+.touch .sk.xong .ic::before {
+  inset: -5px;
+  border-radius: 50%;
+  background: none;
+  box-shadow:
+    inset 0 0 0 2px #ffe9ae,
+    0 0 9px #ffd36a;
+}
+
+/* ---- cầm ngang ---- */
+@media (max-height: 560px) and (orientation: landscape) {
+  .touch #bars {
+    --le: 62px;
+    --vong: 58px;
+    top: calc(env(safe-area-inset-top, 0px) + 6px);
+    left: max(8px, env(safe-area-inset-left, 0px));
+    width: 206px;
+  }
+  .touch #bWho {
+    min-height: 20px;
+    margin-bottom: 4px;
+    gap: 0 6px;
+  }
+  .touch #bWho b {
+    font-size: 13px;
+    max-width: 104px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* chạm cả vòng chân dung lẫn tên, vùng chạm vẫn đủ 44 điểm */
+  .touch #bWho::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--le) * -1);
+    top: -4px;
+    width: var(--vong);
+    height: calc(var(--vong) + 4px);
+  }
+  .touch #bars .bar {
+    --h: 12px;
+    margin: 0 0 5px;
+    border-radius: 3px;
+  }
+  .touch #bars .bar::after {
+    inset: -1px;
+    border: 1px solid #c79a55;
+    border-image: none;
+    border-radius: 4px;
+    filter: none;
+    box-shadow: 0 0 0 1px #150e14;
+  }
+  .touch #bars .bar i {
+    border-radius: 2px;
+  }
+  .touch #bars #xp {
+    --h: 5px;
+    margin-bottom: 6px;
+  }
+  .touch #bars #xpT {
+    display: none;
+  }
+  .touch #bars #sh {
+    left: var(--le);
+    right: 0;
+    top: 32px;
+    height: 4px;
+    margin: 0;
+  }
+  .touch #bars #sh::after {
+    content: none;
+  }
+  .touch #bThien {
+    top: -4px;
+  }
+  .touch #bThien img {
+    transform: scale(0.82);
+  }
+  .touch #ob {
+    height: 22px;
+    margin: 0 0 4px;
+  }
+  .touch #ob img {
+    width: 22px;
+    height: 22px;
+  }
+  .touch #ob i {
+    width: 16px;
+    height: 16px;
+    margin: 0 -1px;
+  }
+  .touch #than {
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .touch #than span {
+    width: 22px;
+    height: 28px;
+  }
+  .touch #than img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .touch #buffs {
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .touch #buffs i,
+  .touch #buffs img {
+    width: 26px;
+    height: 26px;
+  }
+  .touch #goal:not(.gon) {
+    width: max-content;
+    max-width: 252px;
+    font-size: 13px;
+    padding: 3px 12px 3px 5px;
+    line-height: 1.3;
+  }
+  .touch #goal:not(.gon) img {
+    width: 18px;
+    height: 23px;
+  }
+  /* hàng nút: hình nhỏ lại, vùng chạm giữ 44 điểm */
+  .touch #top,
+  .touch #menuList {
+    gap: 0;
+  }
+  .touch #top {
+    right: max(6px, env(safe-area-inset-right, 0px));
+    top: calc(env(safe-area-inset-top, 0px) + 2px);
+  }
+  .touch #top .mn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .touch #top .mn img {
+    width: 34px;
+    height: 34px;
+  }
+  .touch #mid {
+    left: calc(env(safe-area-inset-left, 0px) + 222px);
+    right: calc(env(safe-area-inset-right, 0px) + 230px);
+  }
+}

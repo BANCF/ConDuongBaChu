@@ -72,11 +72,14 @@ export function starterTrove(wp: string[]): Pick<SaveTrove, 'gear'> {
   return { gear: { bag: [], eq } };
 }
 
+/** Bản lưu chỉ giữ số lẻ đủ dùng (T98): 0,012345678901234567 tốn 20 chữ mà người chơi chỉ thấy 1,2%. Trên mạng mỗi nhân vật có trần 64 nghìn chữ. */
+export const gonSo = (v: number, le: number): number => Math.round(v * 10 ** le) / 10 ** le;
+
 const cloneItem = (i: SaveGearItem): SaveGearItem => ({
   b: i.b,
   g: i.g,
   r: i.r,
-  af: i.af.map(([s, v]) => [s, v]),
+  af: i.af.map(([s, v]) => [s, gonSo(v, 5)]),
   ...(i.el ? { el: i.el } : {}),
   ...(i.bm !== undefined ? { bm: i.bm } : {}),
   ...(i.bmP ? { bmP: i.bmP } : {}),

@@ -34,7 +34,7 @@ import type {
   ZoneId,
 } from '../types';
 import { checkNameForm } from './name';
-import { cloneTrove, createTrove, validateTrove, type SaveTrove } from './hanh-trang';
+import { cloneTrove, createTrove, gonSo, validateTrove, type SaveTrove } from './hanh-trang';
 import { cloneQuests, createQuests, validateQuests, type SaveQuests } from './nhiem-vu';
 import { cloneSaveMon, createMon, validateMon, type SaveMon } from './tong-mon';
 import { validatePhucLoi, validateTu } from './phuc-loi';
@@ -144,10 +144,10 @@ export function cloneProgressSave(p: SaveProgress): SaveProgress {
     dropPity: p.dropPity,
     lenh: { ...p.lenh },
     secrets: { ...p.secrets },
-    mastery: { ...p.mastery },
-    skillXp: { ...p.skillXp },
+    mastery: Object.fromEntries(Object.entries(p.mastery).map(([k, v]) => [k, gonSo(v, 2)])),
+    skillXp: Object.fromEntries(Object.entries(p.skillXp).map(([k, v]) => [k, gonSo(v, 2)])),
     arts: {
-      known: Object.fromEntries(Object.entries(p.arts.known).map(([k, v]) => [k, { t: v.t, x: v.x }])),
+      known: Object.fromEntries(Object.entries(p.arts.known).map(([k, v]) => [k, { t: v.t, x: gonSo(v.x, 2) }])),
       chu: p.arts.chu,
       phu: [p.arts.phu[0], p.arts.phu[1]],
       boss: [...p.arts.boss],

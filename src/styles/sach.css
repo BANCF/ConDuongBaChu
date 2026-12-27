@@ -1,5 +1,6 @@
 /* Cuốn sách của người chơi (T31, docs/37): khung gỗ bịt đồng, trang giấy cũ, ô đồ chìm, bảng thuộc tính mở cạnh món.
    Hình khung do src/ui/sach-ve.ts vẽ và đặt vào biến --khung, --bien, --giay, --chi, --ke. */
+@import './ngoai-hinh.css';
 #book,
 #tips {
   --muc: #2f2019;
