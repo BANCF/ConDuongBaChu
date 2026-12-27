@@ -2,6 +2,7 @@
 // Mã là `loai` trong quai.ts, hoặc `đại lục.kiểu quái` với quái thường của vùng.
 
 import { NOTES_HAU_KY } from './do-giam-hau-ky';
+import { NOTES_HOA_THAN } from './do-giam-hoa-than';
 import { NOTES_KIM_DAN } from './do-giam-kim-dan';
 import { NOTES_NGUYEN_ANH } from './do-giam-nguyen-anh';
 
@@ -345,4 +346,5 @@ export const BEAST_NOTES: Record<string, readonly [string, string, string]> = {
   ...NOTES_HAU_KY,
   ...NOTES_KIM_DAN,
   ...NOTES_NGUYEN_ANH,
+  ...NOTES_HOA_THAN,
 };

@@ -1,5 +1,6 @@
 // Chúa vùng (T35, docs/42): mỗi đại lục một con Trung kỳ và một con Hậu kỳ, bốn khu Hiểm Địa Tứ Lục và bốn khu Thượng Không Phù Châu mỗi khu một con, mỗi con một lối đánh ghép từ các đòn chung. Luật ở src/core/chua-vung.ts. Chỉ dữ liệu.
 import type { ElementId } from '../types';
+import { LORDS_HOA_THAN } from './chua-vung-hoa-than';
 
 /** lao: lướt thẳng mấy nhịp; theo: vòng đỏ rơi xuống chỗ người vừa đứng; hoa: sáu vòng quanh thân, chừa khe;
  *  quet: quạt rộng bên này rồi bên kia; dam: đạp dưới chân rồi lan ra vành ngoài; luoi: ba vệt dọc rồi ba vệt ngang;
@@ -64,6 +65,8 @@ export const LORDS: Record<string, LordKit> = {
     every: 1.1,
     gian: 'phấn sao phủ kín vách',
   },
+  // Tinh Không Cổ Chiến Trường (T97)
+  ...LORDS_HOA_THAN,
   // Vấn Tâm Tháp (T43): bóng của chính người chơi, hệ và màu lấy theo linh căn đầu
   tam_anh: {
     el: 'kim',

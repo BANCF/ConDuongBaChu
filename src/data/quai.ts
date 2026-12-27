@@ -1,7 +1,9 @@
 // Dữ liệu quái mở rộng (T20 đợt 3): tên, hình, hành vi mượn, hệ số, tu vi tv và mã đếm nhiệm vụ.
 import type { QuaiSpec } from '../types';
+import { QUAI_BI_CANH_HOA_THAN } from './bi-canh-hoa-than';
 import { QUAI_DI } from './di-vat';
 import { QUAI_HAU_KY } from './quai-hau-ky';
+import { QUAI_HOA_THAN } from './quai-hoa-than';
 import { QUAI_KIM_DAN } from './quai-kim-dan';
 import { QUAI_NGUYEN_ANH } from './quai-nguyen-anh';
 import { QUAI_TRUC_CO } from './quai-truc-co';
@@ -610,6 +612,8 @@ export const QUAI: Record<string, QuaiSpec> = {
   ...QUAI_HAU_KY,
   ...QUAI_KIM_DAN,
   ...QUAI_NGUYEN_ANH,
+  ...QUAI_HOA_THAN,
+  ...QUAI_BI_CANH_HOA_THAN,
   ...QUAI_DI,
   // Vấn Tâm Tháp (T43): vẽ bằng chính hình người chơi (render/thap.ts), khung mượn ở đây chỉ để phòng xa
   tam_anh: {

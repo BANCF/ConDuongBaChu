@@ -5,6 +5,7 @@ import { boomFx, ringFx } from '../combat/fx';
 import type { Foe } from '../types';
 import { playSound } from './audio';
 import { secretFoes, spawnGroup, type FireVent, type SecretRun } from './bi-canh-goi';
+import { calmRuleHoaThan, setupRuleHoaThan, stepRuleHoaThan } from './bi-canh-luat-hoa-than';
 import { BODY_Y } from './constants';
 import { healHero, smiteHero } from './damage';
 import { addSparks, floatText, shakeScreen } from './effects';
@@ -43,6 +44,7 @@ export function setupRule(r: SecretRun) {
   } else if (l?.k === 'trieu') {
     game.trieu = { x: l.x, y: l.y, r: l.tu };
   }
+  setupRuleHoaThan(r);
 }
 
 /** Vạn Đằng: hái một quả thì yêu vật quanh đó kéo ra; hạ hết mới hái được quả khác; đủ quả thì cửa vào sân giữa mở */
@@ -261,6 +263,7 @@ export function stepRule(r: SecretRun, dt: number) {
   else if (l.k === 'lua') stepVents(r, l, dt);
   else if (l.k === 'trieu') stepTide(r, l, dt);
   else if (l.k === 'xuong') stepRibs(l);
+  else stepRuleHoaThan(r, dt);
 }
 
 /** Xong lượt thì địa hình hiền lại để người chơi thong thả mở rương */
@@ -272,6 +275,7 @@ export function calmRule(r: SecretRun) {
   }
   r.khe = [];
   r.bot = [];
+  calmRuleHoaThan();
 }
 
 /** Đợt đánh riêng theo luật (hái quả, trụ trăng). Trả về true nếu luật tự lo phần này. */

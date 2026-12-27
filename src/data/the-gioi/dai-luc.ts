@@ -6,6 +6,7 @@ import { HIEM_DIA_ZONES } from './hiem-dia/khu';
 import { HOANG_SA_SECRET_ZONES, HOANG_SA_ZONES } from './hoang-sa/khu';
 import { U_NGUYEN_SECRET_ZONES, U_NGUYEN_ZONES } from './u-nguyen/khu';
 import { PHU_CHAU_ZONES } from './phu-chau/khu';
+import { TINH_KHONG_ZONES } from './tinh-khong/khu';
 import { KIEP_ZONES } from './van-kiep';
 import { THAP_ZONES } from './van-tam';
 
@@ -43,6 +44,7 @@ export const ZONES: Record<ZoneId, Zone> = {
   ...HAI_CHAU_ZONES,
   ...HIEM_DIA_ZONES,
   ...PHU_CHAU_ZONES,
+  ...TINH_KHONG_ZONES,
 };
 
 /** Bí cảnh, Vấn Kiếp Đài và Vấn Tâm Tháp: khu riêng, không lưu vị trí bên trong */
@@ -125,5 +127,16 @@ export const SKY: Land = {
   wake: 'Tỉnh lại ở bến mây',
 };
 
+/** Tinh Không Cổ Chiến Trường: mảnh chiến trường thượng cổ trôi sát Việt Long Tinh, lên từ Đoạn Tinh Nhai khi đạt Hóa Thần (T97, docs/104) */
+export const STAR: Land = {
+  region: 'sao',
+  home: 'ct_tram',
+  main: ['ct_tram'],
+  side: [],
+  far: ['ct_giap', 'ct_ham', 'ct_cot'],
+  hiem: 'ct_mon',
+  wake: 'Tỉnh lại ở Tàn Tinh Trạm',
+};
+
 /** Mọi vùng đất có khu đi lại được */
-export const LANDS: Land[] = [...CONTINENTS, MIDDLE, SKY];
+export const LANDS: Land[] = [...CONTINENTS, MIDDLE, SKY, STAR];

@@ -888,7 +888,7 @@ def _nguoi(id):
     return _AT["ng"].get(id, "n/0")
 
 
-NHOM = {"bt": ["khu_mo_rong", "khu_buoc_hai"], "un": ["khu_u_nguyen", "khu_mo_rong", "khu_buoc_hai"], "hs": ["khu_hoang_sa", "khu_mo_rong", "khu_buoc_hai"], "hc": ["khu_hai_chau", "khu_mo_rong", "khu_buoc_hai"], "bc": ["khu_bi_canh"], "tl": ["khu_hiem_dia"], "pc": ["khu_phu_chau"]}
+NHOM = {"bt": ["khu_mo_rong", "khu_buoc_hai"], "un": ["khu_u_nguyen", "khu_mo_rong", "khu_buoc_hai"], "hs": ["khu_hoang_sa", "khu_mo_rong", "khu_buoc_hai"], "hc": ["khu_hai_chau", "khu_mo_rong", "khu_buoc_hai"], "bc": ["khu_bi_canh"], "tl": ["khu_hiem_dia"], "pc": ["khu_phu_chau"], "ct": ["khu_tinh_khong"]}
 
 
 def main(args):

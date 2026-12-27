@@ -1,5 +1,6 @@
 // Địa hình nguy hiểm trong khu (T24, docs/40): vũng độc rút máu, cát lún níu chân, lốc cát cuốn người, đất cháy. Chỉ ảnh hưởng người chơi, quái quen đất nên không sao.
 import type { Point, TerrainTrap, Zone } from '../types';
+import { secretSpeedMul } from './bi-canh-luat-hoa-than';
 import { addSparks, floatText } from './effects';
 import { emit } from './events';
 import { dist, rand } from './math';
@@ -96,7 +97,7 @@ export function trapAt(pt: Point, zone: Zone | undefined = world.zone): TerrainT
 /** Hệ số tốc chạy của người chơi tại chỗ đang đứng */
 export function terrainSpeed(): number {
   const k = game.mode === 'world' ? game.trap?.k : undefined;
-  return k ? TRAP_SPEED[k] : 1;
+  return (k ? TRAP_SPEED[k] : 1) * secretSpeedMul();
 }
 
 export function stepTerrain(dt: number): void {

@@ -8,10 +8,10 @@ export * from './types-luu';
 export * from './types-khu';
 export * from './types-nv';
 
-/** Bốn đại lục, 'giua' là Hiểm Địa Tứ Lục ở chính giữa (T35 bước 3), 'troi' là Thượng Không Phù Châu trên mây (T49): hai nơi sau không ai sinh ra ở đó */
-export type RegionId = 'tuyet' | 'truc' | 'viem' | 'dao' | 'giua' | 'troi';
+/** Bốn đại lục, 'giua' là Hiểm Địa Tứ Lục (T35), 'troi' là Thượng Không Phù Châu (T49), 'sao' là Tinh Không Cổ Chiến Trường (T97): ba nơi sau không chọn làm quê */
+export type RegionId = 'tuyet' | 'truc' | 'viem' | 'dao' | 'giua' | 'troi' | 'sao';
 /** Đại lục chọn được làm quê */
-export type HomeRegion = Exclude<RegionId, 'giua' | 'troi'>;
+export type HomeRegion = Exclude<RegionId, 'giua' | 'troi' | 'sao'>;
 export type OriginId = 'tien' | 'ma' | 'yeu';
 export type PathId = 'linh' | 'the' | 'hon';
 export type ElementId = 'kim' | 'moc' | 'thuy' | 'hoa' | 'tho' | 'bang' | 'phong' | 'loi';

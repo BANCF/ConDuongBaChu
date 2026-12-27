@@ -19,6 +19,7 @@ import {
   LAND_SPOTS,
   LAND_ZOOM,
   PHU_CHAU,
+  TINH_KHONG,
   WORLD_ART,
   WORLD_SPOTS,
 } from '../data/the-gioi/ban-do';
@@ -179,9 +180,12 @@ export function renderWorldMap(force = false): void {
     const inSky = getZone(here)!.region === 'troi';
     const skyNow = inSky ? 'Bạn đang ở đây' : prog.realm < SKY_REALM ? 'Nguyên Anh mới lên được' : 'Bấm để xem gần';
     const sky = `<button type="button" class="tg-ten may${inSky ? ' day' : ''}" data-luc="troi" style="${pct(PHU_CHAU, WORLD_ART)}">${REGIONS.troi.dl.replace(' Phù', '<br>Phù')}<em>${skyNow}</em></button>`;
+    const inStar = getZone(here)!.region === 'sao';
+    const starNow = inStar ? 'Bạn đang ở đây' : prog.realm < 5 ? 'Hóa Thần mới lên được' : 'Bấm để xem gần';
+    const star = `<button type="button" class="tg-ten may${inStar ? ' day' : ''}" data-luc="sao" style="${pct(TINH_KHONG, WORLD_ART)}">${REGIONS.sao.dl.replace(' Cổ', '<br>Cổ')}<em>${starNow}</em></button>`;
     const marks = TEN_DAT.map((d) => `<span class="tg-dat" style="${pct(d.at, WORLD_ART)}">${d.n}</span>`);
-    art.innerHTML = `<img src="${assetUrl('hinh/the-gioi.webp')}" alt="">${marks.join('')}${names.join('')}${wild}${sky}`;
-    info.innerHTML = `<h3>Việt Long Tinh</h3><p class="tg-luc">Bốn đại lục quanh Hiểm Địa Tứ Lục, trên cao là Thượng Không Phù Châu</p>${landRows()}`;
+    art.innerHTML = `<img src="${assetUrl('hinh/the-gioi.webp')}" alt="">${marks.join('')}${names.join('')}${wild}${sky}${star}`;
+    info.innerHTML = `<h3>Việt Long Tinh</h3><p class="tg-luc">Bốn đại lục quanh Hiểm Địa Tứ Lục, trên cao là Thượng Không Phù Châu và Tinh Không Cổ Chiến Trường</p>${landRows()}`;
     return;
   }
   const c = LANDS.find((q) => q.region === land)!;

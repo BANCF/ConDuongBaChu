@@ -61,6 +61,12 @@ export const WORLD_SPOTS: Record<ZoneId, [number, number]> = {
   pc_dien: [230, 724],
   pc_loi: [300, 672],
   pc_nhai: [262, 626],
+  // Tinh Không Cổ Chiến Trường ở ngoài tầng mây nên cũng dùng khung tranh riêng (T97)
+  ct_tram: [484, 730],
+  ct_giap: [558, 692],
+  ct_ham: [634, 726],
+  ct_cot: [702, 680],
+  ct_mon: [734, 622],
 };
 
 /** Chỗ đặt tên đại lục trên tranh lớn */
@@ -73,6 +79,9 @@ export const LAND_SPOTS: Record<HomeRegion, [number, number]> = {
 
 /** Thượng Không Phù Châu: chòm mây góc trên bên phải tranh lớn (T49) */
 export const PHU_CHAU: [number, number] = [764, 146];
+
+/** Tinh Không Cổ Chiến Trường: rìa tinh không phía trên Thượng Không Phù Châu (T97) */
+export const TINH_KHONG: [number, number] = [814, 78];
 
 /** Vùng hoang ở chính giữa, giáp cả bốn đại lục (T35 bước 3) */
 export const HIEM_DIA: [number, number] = [456, 274];
@@ -88,4 +97,5 @@ export const LAND_CORNER: Record<RegionId, [number, number]> = {
   dao: [270, 330], // khung nam
   giua: [276, 164], // khung giữa
   troi: [0, 580], // tranh riêng trên mây
+  sao: [420, 580], // tranh riêng ngoài tinh không
 };

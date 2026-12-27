@@ -1,4 +1,5 @@
 // Tạp vật (T32, docs/38): món vụn yêu thú để lại, chia bốn phẩm, chỉ để bán ở Đa Bảo Các. Chỉ dữ liệu.
+import { TAP_VAT_HOA_THAN } from './tap-vat-hoa-than';
 
 export interface TapVatDef {
   n: string;
@@ -129,6 +130,7 @@ export const TAP_VAT_CUA: Record<string, readonly string[]> = {
   tinh_ve: ['khoang', 'tan_hon'],
   anh_khach: ['tan_hon', 'co_giap'],
   nga_mau: ['long_vu', 'sung'],
+  ...TAP_VAT_HOA_THAN,
   'tuyet.truc': ['khoang'],
   'tuyet.den': ['tan_hon'],
   'tuyet.da': ['nanh', 'da'],
@@ -141,4 +143,7 @@ export const TAP_VAT_CUA: Record<string, readonly string[]> = {
   'dao.truc': ['co_giap'],
   'dao.den': ['vay'],
   'dao.da': ['nanh', 'da'],
+  'sao.truc': ['co_giap'],
+  'sao.den': ['tan_hon'],
+  'sao.da': ['khoang'],
 };

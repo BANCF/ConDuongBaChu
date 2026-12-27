@@ -1,5 +1,6 @@
-// Dữ liệu bí cảnh (T28, docs/32): cửa ở khu nào, giờ đếm, các đợt quái, trùm cuối, phần thưởng.
+// Dữ liệu bí cảnh (T28, docs/32) và bốn bí cảnh Hóa Thần tới Độ Kiếp (T97, docs/104): cửa ở khu nào, giờ đếm, các đợt quái, trùm cuối, phần thưởng.
 import type { FoeKind, RegionId, ZoneId } from '../types';
+import { SECRETS_HOA_THAN, type SecretRuleHoaThan } from './bi-canh-hoa-than';
 import { SECRETS_MOI } from './bi-canh-moi';
 
 export interface SecretSpawn {
@@ -30,7 +31,8 @@ export type SecretRule =
   /** nước dâng thu vòng an toàn từ `tu` về `den`; bọt khí mỗi `bot` giây, chạm thì hồi `hoi` */
   | { k: 'trieu'; x: number; y: number; tu: number; den: number; bot: number; hoi: number }
   /** sườn cá voi chắn đạn của quái; ba làn trùm lao từ đầu tới cuối hang */
-  | { k: 'xuong'; chan: string; lan: number[]; dau: number; cuoi: number };
+  | { k: 'xuong'; chan: string; lan: number[]; dau: number; cuoi: number }
+  | SecretRuleHoaThan;
 
 export interface SecretDef {
   id: string;
@@ -136,6 +138,7 @@ export const SECRETS: Record<string, SecretDef> = {
     reward: [5, 7],
   },
   ...SECRETS_MOI,
+  ...SECRETS_HOA_THAN,
 };
 
 /** Giây nghỉ giữa hai đợt */
