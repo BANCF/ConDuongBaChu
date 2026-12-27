@@ -6,7 +6,7 @@ import { HIEM_DIA_ZONES } from './hiem-dia/khu';
 import { HOANG_SA_SECRET_ZONES, HOANG_SA_ZONES } from './hoang-sa/khu';
 import { U_NGUYEN_SECRET_ZONES, U_NGUYEN_ZONES } from './u-nguyen/khu';
 import { PHU_CHAU_ZONES } from './phu-chau/khu';
-import { TINH_KHONG_ZONES } from './tinh-khong/khu';
+import { TINH_KHONG_SECRET_ZONES, TINH_KHONG_ZONES } from './tinh-khong/khu';
 import { KIEP_ZONES } from './van-kiep';
 import { THAP_ZONES } from './van-tam';
 
@@ -53,6 +53,7 @@ export const SECRET_ZONES: Record<ZoneId, Zone> = {
   ...U_NGUYEN_SECRET_ZONES,
   ...HOANG_SA_SECRET_ZONES,
   ...HAI_CHAU_SECRET_ZONES,
+  ...TINH_KHONG_SECRET_ZONES,
   ...KIEP_ZONES,
   ...THAP_ZONES,
 };
