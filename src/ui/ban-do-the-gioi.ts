@@ -7,7 +7,7 @@ import { chuLinhThach } from '../core/gia';
 import { prog } from '../core/progress';
 import { build, game } from '../core/state';
 import { isCross, nearTran, tranKnown, travelCost, travelDeny, travelTo } from '../core/truyen-tong';
-import { SKY_REALM, wildName } from '../core/giang-ho';
+import { SKY_REALM, STAR_REALM, wildName } from '../core/giang-ho';
 import { firstLine, walkDeny, walkToZone } from '../core/tu-di';
 import { khiKhuLine } from '../core/linh-khi';
 import { currentRegion, getZone, world, zonesOfLand } from '../core/world';
@@ -181,7 +181,7 @@ export function renderWorldMap(force = false): void {
     const skyNow = inSky ? 'Bạn đang ở đây' : prog.realm < SKY_REALM ? 'Nguyên Anh mới lên được' : 'Bấm để xem gần';
     const sky = `<button type="button" class="tg-ten may${inSky ? ' day' : ''}" data-luc="troi" style="${pct(PHU_CHAU, WORLD_ART)}">${REGIONS.troi.dl.replace(' Phù', '<br>Phù')}<em>${skyNow}</em></button>`;
     const inStar = getZone(here)!.region === 'sao';
-    const starNow = inStar ? 'Bạn đang ở đây' : prog.realm < 5 ? 'Hóa Thần mới lên được' : 'Bấm để xem gần';
+    const starNow = inStar ? 'Bạn đang ở đây' : prog.realm < STAR_REALM ? 'Hóa Thần mới lên được' : 'Bấm để xem gần';
     const star = `<button type="button" class="tg-ten may${inStar ? ' day' : ''}" data-luc="sao" style="${pct(TINH_KHONG, WORLD_ART)}">${REGIONS.sao.dl.replace(' Cổ', '<br>Cổ')}<em>${starNow}</em></button>`;
     const marks = TEN_DAT.map((d) => `<span class="tg-dat" style="${pct(d.at, WORLD_ART)}">${d.n}</span>`);
     art.innerHTML = `<img src="${assetUrl('hinh/the-gioi.webp')}" alt="">${marks.join('')}${names.join('')}${wild}${sky}${star}`;

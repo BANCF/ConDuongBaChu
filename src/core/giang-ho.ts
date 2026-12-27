@@ -29,6 +29,8 @@ export const wildClosed = (ky = kyNow()): boolean => ky >= 21 && ky < 29;
 export const WILD_REALM = 3;
 /** Từ Nguyên Anh mới lên được Thượng Không Phù Châu (T49) */
 export const SKY_REALM = 4;
+/** Từ Hóa Thần mới sang được Tinh Không Cổ Chiến Trường (T97) */
+export const STAR_REALM = 5;
 export const WILD_CLOSED = 'Huyết Linh Tông đang chiếm Hiểm Địa Tứ Lục, mọi đường vào đều bị chặn.';
 
 /** Vùng giữa bốn đại lục đang ra sao, theo diễn biến truyện */

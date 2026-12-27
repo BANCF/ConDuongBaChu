@@ -181,7 +181,10 @@ export const TINH_KHONG_QUESTS: Quest[] = [
       giao: [
         ['nghiemtu', 'Soái hạm nằm ngay cuối cầu xích. Trầm Uyên Hạm Linh giữ bánh lái từ ngày tàu gãy tới giờ.'],
         ['toi', 'Nó không cho ai đọc tinh bàn à?'],
-        ['nghiemtu', 'Ai bước lên boong mà không phải thuyền viên cũ là nó coi như cướp tàu. Lấy lõi tinh bàn về cho bà Thẩm xem.'],
+        [
+          'nghiemtu',
+          'Ai bước lên boong mà không phải thuyền viên cũ là nó coi như cướp tàu. Lấy lõi tinh bàn về cho bà Thẩm xem.',
+        ],
       ],
       dang: [['nghiemtu', 'Hạ Trầm Uyên Hạm Linh ở xác soái hạm, rồi xem kỹ bảng hải đồ khắc ngay trên đài lái.']],
       tra: [
@@ -232,9 +235,14 @@ export const TINH_KHONG_QUESTS: Quest[] = [
       giao: [
         ['thamdieu', 'Tàu gãy không tự chạy được. Thứ đẩy cả chiến trường đi là dãy núi xương ở Cự Cốt Lĩnh.'],
         ['toi', 'Bộ xương người khổng lồ đó vẫn còn sống sao?'],
-        ['thamdieu', 'Chưa tới Hợp Thể thì đứng ngoài rìa cũng bị cốt uy đè khuỵu gối. Lên bậc rồi tìm Phó Thanh Cốt ở chân lĩnh.'],
+        [
+          'thamdieu',
+          'Chưa tới Hợp Thể thì đứng ngoài rìa cũng bị cốt uy đè khuỵu gối. Lên bậc rồi tìm Phó Thanh Cốt ở chân lĩnh.',
+        ],
       ],
-      dang: [['thamdieu', 'Lên Hợp Thể Sơ kỳ, sang Cự Cốt Lĩnh gặp Phó Thanh Cốt. Bà ấy nghe mạch xương giỏi hơn nghe mạch người.']],
+      dang: [
+        ['thamdieu', 'Lên Hợp Thể Sơ kỳ, sang Cự Cốt Lĩnh gặp Phó Thanh Cốt. Bà ấy nghe mạch xương giỏi hơn nghe mạch người.'],
+      ],
       tra: [
         ['phothanhcot', '{Goi} nghe thấy rồi chứ? Không phải tà khí, cũng không phải oán hận.'],
         ['phothanhcot', 'Đó là chấp niệm cuối cùng trước lúc ngã xuống: muốn nhìn xem tinh cầu sau lưng mình còn nguyên không.'],
@@ -315,9 +323,14 @@ export const TINH_KHONG_QUESTS: Quest[] = [
       giao: [
         ['cohoaichu', 'Đoạn Thiên Môn là nơi sét kiếp không bao giờ tắt. Dưới Độ Kiếp mà bước vào là thành tro ngay ở bậc cửa.'],
         ['toi', 'Chốt cửa đó giữ cái gì?'],
-        ['cohoaichu', 'Ta cũng chưa từng dám lại gần quá trăm bước. {Goi} lên Độ Kiếp rồi ra xem tận mắt, tiện nhặt đá cổng về cho lão Bàng.'],
+        [
+          'cohoaichu',
+          'Ta cũng chưa từng dám lại gần quá trăm bước. {Goi} lên Độ Kiếp rồi ra xem tận mắt, tiện nhặt đá cổng về cho lão Bàng.',
+        ],
       ],
-      dang: [['cohoaichu', 'Lên Độ Kiếp Sơ kỳ rồi vào Đoạn Thiên Môn xem chốt khóa nứt, lấy tám mảnh đá cổng từ Toái Môn Lôi Vệ.']],
+      dang: [
+        ['cohoaichu', 'Lên Độ Kiếp Sơ kỳ rồi vào Đoạn Thiên Môn xem chốt khóa nứt, lấy tám mảnh đá cổng từ Toái Môn Lôi Vệ.'],
+      ],
       tra: [
         ['bangchuson', 'Chốt cổng trời rạn tới tận lõi rồi à? Hèn gì mấy đêm nay vách tàu cứ rung bần bật.'],
         ['toi', 'Ta có Dây Neo Sao, Lõi Tinh Bàn, Tàn Cốt Ấn, thêm tám mảnh đá cổng nhiễm sét này.'],
@@ -354,8 +367,14 @@ export const TINH_KHONG_QUESTS: Quest[] = [
         spot: 'chot_mon',
         chu: 'Đóng Chốt Tinh Không vào giữa Đoạn Thiên Môn',
         canh: [
-          ['ke', 'Chốt Tinh Không trượt vào khe đá, khớp một tiếng gọn gàng. Sét tím thu lại thành vành sáng lam lặng lẽ quanh cổng.'],
-          ['ke', 'Gió sao thổi ngược ra ngoài. Qua khoảng trống phía bên kia cánh cổng, vô số đốm sao xa lạ sáng rõ hơn bao giờ hết.'],
+          [
+            'ke',
+            'Chốt Tinh Không trượt vào khe đá, khớp một tiếng gọn gàng. Sét tím thu lại thành vành sáng lam lặng lẽ quanh cổng.',
+          ],
+          [
+            'ke',
+            'Gió sao thổi ngược ra ngoài. Qua khoảng trống phía bên kia cánh cổng, vô số đốm sao xa lạ sáng rõ hơn bao giờ hết.',
+          ],
           ['toi', 'Hóa ra ngoài Việt Long Tinh, bầu trời vẫn còn dài lắm.'],
         ],
       },
@@ -365,16 +384,33 @@ export const TINH_KHONG_QUESTS: Quest[] = [
       giao: [
         ['bangchuson', 'Chốt Tinh Không xong rồi đây! Gõ sứt mất hai cái búa, nhưng cầm mát tay lắm, {goi} thử đi.'],
         ['toi', 'Chỉ cần cắm vào khe cửa là xong chứ?'],
-        ['bangchuson', 'Dễ thế thì ta tự đi rồi. Kẻ gác cổng sinh ra từ kiếp lôi sẽ không giao chốt cho người không chịu nổi sét đâu.'],
+        [
+          'bangchuson',
+          'Dễ thế thì ta tự đi rồi. Kẻ gác cổng sinh ra từ kiếp lôi sẽ không giao chốt cho người không chịu nổi sét đâu.',
+        ],
         ['bangchuson', 'Phải tới Độ Kiếp Hậu kỳ mới đỡ nổi tay nó. Hạ được Kiếp Lôi Môn Tướng thì đóng chốt ngay giữa cổng.'],
       ],
-      dang: [['bangchuson', 'Độ Kiếp Hậu kỳ mới nên vào gặp Kiếp Lôi Môn Tướng. Nó chịu nhường thì đóng Chốt Tinh Không ngay giữa cổng.']],
+      dang: [
+        [
+          'bangchuson',
+          'Độ Kiếp Hậu kỳ mới nên vào gặp Kiếp Lôi Môn Tướng. Nó chịu nhường thì đóng Chốt Tinh Không ngay giữa cổng.',
+        ],
+      ],
       tra: [
-        ['cohoaichu', 'Sấm tắt rồi. Quả lắc đứng im phăng phắc như đóng đinh. Bảy đời hạm trưởng, tới đời ta mới được thấy cảnh này.'],
+        [
+          'cohoaichu',
+          'Sấm tắt rồi. Quả lắc đứng im phăng phắc như đóng đinh. Bảy đời hạm trưởng, tới đời ta mới được thấy cảnh này.',
+        ],
         ['toi', 'Mảnh chiến trường giờ sẽ neo yên ngoài rìa tinh không. Không rơi xuống, cũng không trôi đi mất.'],
         ['cohoaichu', 'Vậy trạm này thành tiền đồn rồi! Chẳng uổng công ông cố ta giữ cái xác tàu gãy này suốt từng ấy năm.'],
-        ['cohoaichu', 'Nghe nói qua khe Đoạn Thiên Môn nhìn thấy nhiều sao lạ lắm. Khi nào {ten} định đi xa hơn, nhớ ghé chào ta một câu.'],
-        ['ke', 'Đêm ấy, trên nóc Tàn Tinh Trạm, ngọn hải đăng mới sáng lên một chấm lam nhỏ, lặng lẽ soi xuống biển mây bên dưới.'],
+        [
+          'cohoaichu',
+          'Nghe nói qua khe Đoạn Thiên Môn nhìn thấy nhiều sao lạ lắm. Khi nào {ten} định đi xa hơn, nhớ ghé chào ta một câu.',
+        ],
+        [
+          'ke',
+          'Đêm ấy, trên nóc Tàn Tinh Trạm, ngọn hải đăng mới sáng lên một chấm lam nhỏ, lặng lẽ soi xuống biển mây bên dưới.',
+        ],
       ],
     },
     tom: 'Cầm Chốt Tinh Không lên Đoạn Thiên Môn, vượt qua Kiếp Lôi Môn Tướng và đóng lại chốt cửa trời.',
@@ -395,9 +431,14 @@ export const TINH_KHONG_QUESTS: Quest[] = [
       giao: [
         ['bangchuson', 'Đêm qua {goi} có nghe tiếng gió rít ở mạn khoang không? Bọn chuột sao lại mò vào gặm mất đinh tán rồi!'],
         ['toi', 'Chuột mà ăn cả đinh tàu?'],
-        ['bangchuson', 'Ăn ngon là đằng khác! Kiếm cho ta tám cái răng thép của chúng về đúc lại đinh, tiện đuổi bớt mấy lưỡi kiếm gãy ngoài cửa.'],
+        [
+          'bangchuson',
+          'Ăn ngon là đằng khác! Kiếm cho ta tám cái răng thép của chúng về đúc lại đinh, tiện đuổi bớt mấy lưỡi kiếm gãy ngoài cửa.',
+        ],
       ],
-      dang: [['bangchuson', 'Ngoài Táng Giáp Nguyên đầy Thực Thiết Tinh Thử và Tàn Kiếm Phi Hồn. Đủ tám răng, dọn tám kiếm là xong.']],
+      dang: [
+        ['bangchuson', 'Ngoài Táng Giáp Nguyên đầy Thực Thiết Tinh Thử và Tàn Kiếm Phi Hồn. Đủ tám răng, dọn tám kiếm là xong.'],
+      ],
       tra: [
         ['bangchuson', 'Răng cứng hơn cả thép lò ta luyện! Bọn chuột này ăn tạp mà biết chọn hàng thật.'],
         ['bangchuson', 'Đóng xong hàng đinh này rồi ta bịt luôn ống thông gió. Đêm nay cả trạm hết nghe gió hú.'],
@@ -423,7 +464,12 @@ export const TINH_KHONG_QUESTS: Quest[] = [
         ['toi', 'Trong hòm có linh bảo quý gì không?'],
         ['tavanloi', 'Quý lắm! Sổ nợ của tổng bộ, bàn tính gỗ trầm và hai chục cân trà khô. Mất sổ nợ thì ta khỏi dám về luôn.'],
       ],
-      dang: [['tavanloi', 'Bốn hòm hàng trôi quanh xác tàu ở Trầm Hạm Hải. Đuổi hộ ta mười con Vụ Hải Tinh Ngư, chúng thích cạ vào hòm lắm.']],
+      dang: [
+        [
+          'tavanloi',
+          'Bốn hòm hàng trôi quanh xác tàu ở Trầm Hạm Hải. Đuổi hộ ta mười con Vụ Hải Tinh Ngư, chúng thích cạ vào hòm lắm.',
+        ],
+      ],
       tra: [
         ['tavanloi', 'Đủ cả bốn! Trà còn khô nguyên, còn sổ nợ... hơi nhòe vài trang. Mà nhòe mấy trang nợ của ta, cũng đỡ.'],
         ['tavanloi', 'Đa tạ {goi}! Lần sau qua quầy nhớ nhắc tên {ten}, ta pha trà mời không tính tiền nước sôi.'],
@@ -447,9 +493,17 @@ export const TINH_KHONG_QUESTS: Quest[] = [
       giao: [
         ['phothanhcot', 'Người sống lâu ở Tàn Tinh Trạm hay bị lạnh tới tận xương. Ta đang nấu một mẻ thuốc trừ hàn cho họ.'],
         ['toi', 'Trên núi xương này cũng có cỏ thuốc sao?'],
-        ['phothanhcot', 'Chỗ nào từng có người ngã xuống vì bảo vệ kẻ khác thì cỏ vẫn mọc được. {Goi} hái giúp ta bốn khóm, kèm tám lông cốt ưng.'],
+        [
+          'phothanhcot',
+          'Chỗ nào từng có người ngã xuống vì bảo vệ kẻ khác thì cỏ vẫn mọc được. {Goi} hái giúp ta bốn khóm, kèm tám lông cốt ưng.',
+        ],
       ],
-      dang: [['phothanhcot', 'Cỏ xương trắng mọc trong khe sườn ở Cự Cốt Lĩnh, còn lông lấy từ Thực Tủy Cốt Ưng. Nhẹ tay kẻo gãy rễ nhé.']],
+      dang: [
+        [
+          'phothanhcot',
+          'Cỏ xương trắng mọc trong khe sườn ở Cự Cốt Lĩnh, còn lông lấy từ Thực Tủy Cốt Ưng. Nhẹ tay kẻo gãy rễ nhé.',
+        ],
+      ],
       tra: [
         ['phothanhcot', 'Cỏ tươi lắm, rễ còn nguyên đất trắng. Lông ưng này lót áo cho ông Cố thì mùa lạnh khỏi ho.'],
         ['phothanhcot', 'Đa tạ {goi}. Nhờ {goi} mà nồi thuốc đêm nay ở trạm có mùi cỏ chứ không chỉ có mùi sắt gỉ.'],
@@ -473,9 +527,14 @@ export const TINH_KHONG_QUESTS: Quest[] = [
       giao: [
         ['chutieu', '{Goi} ơi, em sửa xong ngọn hải đăng trên nóc trạm rồi, chỉ thiếu bột sáng để thắp suốt trăm năm thôi!'],
         ['toi', 'Thứ bột sáng đó tìm ở đâu?'],
-        ['chutieu', 'Phấn cánh của Kiếp Hỏa Tinh Điệp bên Đoạn Thiên Môn ấy. Mà bọn Lôi Khuyển ở đó ghét đèn lắm, thấy ai cầm hộp sáng là lao vào!'],
+        [
+          'chutieu',
+          'Phấn cánh của Kiếp Hỏa Tinh Điệp bên Đoạn Thiên Môn ấy. Mà bọn Lôi Khuyển ở đó ghét đèn lắm, thấy ai cầm hộp sáng là lao vào!',
+        ],
       ],
-      dang: [['chutieu', 'Tám nắm phấn cánh từ Kiếp Hỏa Tinh Điệp và dọn tám con Đoạn Môn Lôi Khuyển bên Đoạn Thiên Môn nha {goi}!']],
+      dang: [
+        ['chutieu', 'Tám nắm phấn cánh từ Kiếp Hỏa Tinh Điệp và dọn tám con Đoạn Môn Lôi Khuyển bên Đoạn Thiên Môn nha {goi}!'],
+      ],
       tra: [
         ['chutieu', 'Oa, sáng quá! Bỏ vào chụp kính là từ Đoạn Tinh Nhai nhìn lên thấy rõ như ngôi sao xanh luôn!'],
         ['chutieu', 'Từ nay ai lên tinh không cũng thấy đường về trạm. Em khắc tên {ten} ngay dưới chân đèn rồi đấy!'],

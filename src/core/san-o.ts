@@ -1,8 +1,8 @@
 // Săn ở đâu thì hợp sức (T35 bước 3, T44): dùng cho dòng chỉ dẫn, cho mũi tên của việc "đạt cảnh giới" và nút Đi săn sau khi gục.
 import { QUAI } from '../data/quai';
-import { MIDDLE, SKY } from '../data/the-gioi/dai-luc';
+import { MIDDLE, SKY, STAR } from '../data/the-gioi/dai-luc';
 import type { Pack, Zone, ZoneId } from '../types';
-import { SKY_REALM, WILD_REALM, wildClosed } from './giang-ho';
+import { SKY_REALM, STAR_REALM, WILD_REALM, wildClosed } from './giang-ho';
 import { diffRow, kyIndex, prog } from './progress';
 import { continentOf, getZone, landRegion, world, zonesOfLand } from './world';
 
@@ -26,7 +26,13 @@ export function huntSpot(): ZoneId | 'het' | null {
   const wild = prog.realm >= WILD_REALM && !wildClosed();
   const sky = prog.realm >= SKY_REALM;
   // từ Kim Đan khu nào cũng lên bậc theo linh triều (T96): ngang sức thì chỉ tới vùng cao trước, ở đó có loài mới
-  const ids = [...(sky ? zonesOfLand(SKY) : []), ...(wild ? zonesOfLand(MIDDLE) : []), ...zonesOfLand(continentOf(landRegion()))];
+  const star = prog.realm >= STAR_REALM;
+  const ids = [
+    ...(star ? zonesOfLand(STAR) : []),
+    ...(sky ? zonesOfLand(SKY) : []),
+    ...(wild ? zonesOfLand(MIDDLE) : []),
+    ...zonesOfLand(continentOf(landRegion())),
+  ];
   let best = Infinity;
   let noi = '';
   for (const id of ids) {

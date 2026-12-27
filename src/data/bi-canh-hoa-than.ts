@@ -11,7 +11,15 @@ export type BiCanhHoaThanId = 'bc_kiem_lo' | 'bc_tinh_ngan' | 'bc_tuy_cung' | 'b
 /** Luật lạ riêng của bốn bí cảnh mới (khác hẳn sáu luật cũ ở bi-canh-luat.ts), nối vào SecretRule và bi-canh-luat-hoa-than.ts. */
 export type SecretRuleHoaThan =
   /** Đoạn Kiếm Tàn Lô: cực từ giữa sân đảo chiều kéo và đẩy mỗi `doi` giây; hất địch vào mép lò nóng thì vỡ giáp thêm `voGiap` */
-  | { k: 'nam_cham'; tam: [number, number]; doi: number; bao: number; luc: number; loNong: [number, number, number][]; voGiap: number }
+  | {
+      k: 'nam_cham';
+      tam: [number, number];
+      doi: number;
+      bao: number;
+      luc: number;
+      loNong: [number, number, number][];
+      voGiap: number;
+    }
   /** Tinh Vụ Trầm Khoang: boong nghiêng mỗi `moi` giây đẩy tất cả theo một hướng; đứng trong tầm `bam` của cọc xích thì không trượt */
   | { k: 'nghieng_khoang'; moi: number; bao: number; keo: number; luc: number; coc: [number, number][]; bam: number }
   /** Cự Tủy Hàn Cung: chỉ một đèn tủy sáng trong `giu` giây rồi đổi trụ; đứng ngoài vòng `am` tích lạnh làm chậm và giảm hồi linh lực */

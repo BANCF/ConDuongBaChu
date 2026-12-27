@@ -3,12 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { newRun, secretRun, setSecretRun } from '../../../src/core/bi-canh-goi';
 import { calmRule, setupRule } from '../../../src/core/bi-canh-luat';
-import {
-  NAM_CHAM_NO_R,
-  calmRuleHoaThan,
-  htRuleState,
-  secretSpeedMul,
-} from '../../../src/core/bi-canh-luat-hoa-than';
+import { NAM_CHAM_NO_R, calmRuleHoaThan, htRuleState, secretSpeedMul } from '../../../src/core/bi-canh-luat-hoa-than';
 import { spawnFoe } from '../../../src/core/foes';
 import { enterZone } from '../../../src/core/packs';
 import { defaultProgress, setProgress } from '../../../src/core/progress';
