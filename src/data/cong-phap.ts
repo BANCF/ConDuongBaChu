@@ -4,6 +4,7 @@ import { CAO_ARTS } from './cong-phap-cao';
 import { MON_ARTS } from './cong-phap-mon';
 import { TAN_ARTS } from './cong-phap-tan';
 import { TAN_ARTS_B } from './cong-phap-tan-b';
+import { TAN_ARTS_C } from './cong-phap-tan-c';
 
 /** Dòng hiệu quả của công pháp */
 export type ArtStat =
@@ -420,6 +421,7 @@ export const ARTS: Record<string, ArtDef> = {
   ...CAO_ARTS,
   ...TAN_ARTS,
   ...TAN_ARTS_B,
+  ...TAN_ARTS_C,
 };
 
 /** Công pháp nhận kèm vũ khí đầu tiên */

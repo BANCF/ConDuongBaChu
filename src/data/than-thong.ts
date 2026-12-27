@@ -4,6 +4,7 @@ import { CAO_POWERS } from './than-thong-cao';
 import { MON_POWERS } from './than-thong-mon';
 import { TAN_POWERS } from './than-thong-tan';
 import { TAN_POWERS_B } from './than-thong-tan-b';
+import { TAN_POWERS_C } from './than-thong-tan-c';
 
 /** Lúc thần thông chạy */
 export type PowerWhen = 'danh' | 'ket' | 'bao' | 'ha' | 'biDanh' | 'luot' | 'chieu' | 'nhip';
@@ -322,4 +323,5 @@ export const POWERS: Record<string, PowerDef> = {
   ...CAO_POWERS,
   ...TAN_POWERS,
   ...TAN_POWERS_B,
+  ...TAN_POWERS_C,
 };

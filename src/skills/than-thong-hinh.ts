@@ -25,6 +25,8 @@ import { TAN_LINH_POWER } from './than-thong-tan-linh';
 import { TAN_THIEN_POWER } from './than-thong-tan-thien';
 import { TAN_B_POWER_1 } from './than-thong-tan-b-1';
 import { TAN_B_POWER_2 } from './than-thong-tan-b-2';
+import { TAN_C_POWER_1 } from './than-thong-tan-c-1';
+import { TAN_C_POWER_2 } from './than-thong-tan-c-2';
 import { THIEN_POWER } from './than-thong-thien';
 
 /** Các quái gần một điểm nhất, tối đa n con */
@@ -456,6 +458,8 @@ export const POWER_RUN: Record<string, (v: number, q: PowerCtx) => boolean | voi
   ...TAN_LINH_POWER,
   ...TAN_B_POWER_1,
   ...TAN_B_POWER_2,
+  ...TAN_C_POWER_1,
+  ...TAN_C_POWER_2,
 
   kiem_y(v, q) {
     const p = game.p;
