@@ -17,6 +17,8 @@ import {
   nuoiCua,
   saoKhoa,
   saoTiLe,
+  anDuoc,
+  capCan,
 } from '../core/than-thu';
 import { totalTinhThach } from '../core/tay-luyen';
 import { mauThu } from '../core/thu-cuoi';
@@ -25,7 +27,7 @@ import { ART_STAT_NAME } from '../data/cong-phap';
 import { LINH_THACH } from '../data/gia';
 import { DUYEN_NGOC } from '../data/ngoai-trang';
 import { TAP_VAT_PHAM } from '../data/tap-vat';
-import { KY_BAC, KY_O_SAO, LINH_LUC, PHIEN, THU_SAO, YEU_KY, anDuoc, capCan, type ThuStat } from '../data/than-thu';
+import { KY_BAC, KY_O_SAO, LINH_LUC, PHIEN, THU_SAO, YEU_KY, type ThuStat } from '../data/than-thu';
 import { THU, type LinhId } from '../data/thu-cuoi';
 import { art, bar, esc, tien, vnd } from './sach-mon';
 

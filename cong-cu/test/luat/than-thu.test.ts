@@ -1,5 +1,4 @@
 // Bài kiểm bồi dưỡng linh thú (T84, docs/113): cấp, sao, yêu kỹ, chỉ số thêm cho chủ, thú đánh trận, bản lưu 26.
-import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WATER_MASK } from '../../../src/assets';
 import { spawnFoe } from '../../../src/core/foes';
@@ -24,21 +23,12 @@ import {
   muaPhien,
   saoKhoa,
   saoTiLe,
+  capCan,
+  heSoThu,
 } from '../../../src/core/than-thu';
 import { diTheo, stepLinhThu } from '../../../src/core/than-thu-tran';
 import { chonThu } from '../../../src/core/thu-cuoi';
-import {
-  KY_BAC,
-  LINH_LUC,
-  PHIEN,
-  THU_CAP,
-  THU_DON,
-  THU_SAO,
-  YEU_KY,
-  YEU_KY_IDS,
-  capCan,
-  heSoThu,
-} from '../../../src/data/than-thu';
+import { KY_BAC, LINH_LUC, PHIEN, THU_CAP, THU_DON, THU_SAO, YEU_KY, YEU_KY_IDS } from '../../../src/data/than-thu';
 import { ZONES } from '../../../src/data/the-gioi/dai-luc';
 import { THU, THU_LINH_IDS, type LinhId } from '../../../src/data/thu-cuoi';
 import { migrateSave } from '../../../src/save/migrate';
@@ -46,10 +36,11 @@ import { SAVE_VERSION, cloneProgressSave, createNewSave, validateSave } from '..
 import { validateThu } from '../../../src/save/thu';
 import type { Foe, ZoneId } from '../../../src/types';
 import { ROOT, open, run } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
 function vao() {
   const z = Object.values(ZONES).find((q) => q.region === 'truc' && !q.instance && q.gates.length)!;
-  WATER_MASK[z.id] ??= new Uint8Array(readFileSync(`${ROOT}public/assets/nen/${z.bg ?? z.id}.nuoc.bin`));
+  WATER_MASK[z.id] ??= docNuoc(`${ROOT}public/assets/nen/${z.bg ?? z.id}.nuoc`);
   open({ reg: z.region }, 'world', 5);
   enterZone(z.id as ZoneId, z.gates[0].id);
   game.foes = [];

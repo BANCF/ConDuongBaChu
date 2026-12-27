@@ -1,4 +1,4 @@
-// Bồi dưỡng linh thú (T84, docs/113): cấp, sao, chỉ số và chiêu của từng con, yêu kỹ học bằng Thú Ngữ Phiến. Chỉ dữ liệu và công thức gọn.
+// Bồi dưỡng linh thú (T84, docs/113): cấp, sao, chỉ số và chiêu của từng con, yêu kỹ học bằng Thú Ngữ Phiến. Chỉ dữ liệu, công thức ở core/than-thu.ts.
 import type { ElementId } from '../types';
 import type { ArtStat } from './cong-phap';
 import type { LinhId } from './thu-cuoi';
@@ -114,10 +114,6 @@ export const THU_CAP = {
   /** hạ một con được bấy nhiêu, nhân bậc cảnh giới của nó */
   ha: { thuong: 1, tinhAnh: 6, trum: 40 },
 } as const;
-/** Kinh nghiệm từ cấp này lên cấp sau */
-export const capCan = (cap: number): number => Math.round(20 * cap ** 1.6);
-/** Kinh nghiệm một món tạp vật theo phẩm */
-export const anDuoc = (ph: number): number => 6 * 3 ** ph;
 
 /** Từng nấc sao: cấp thú cần có, tinh thạch hệ nào cũng được, linh thạch, tỉ lệ thành. Xịt chỉ mất nguyên liệu, lần sau dễ hơn. */
 export const THU_SAO: readonly { cap: number; da: number; coin: number; ti: number }[] = [
@@ -129,8 +125,6 @@ export const THU_SAO: readonly { cap: number; da: number; coin: number; ti: numb
   { cap: 55, da: 45, coin: 80000, ti: 0.25 },
 ];
 export const SAO_XIT = 0.05;
-/** Hệ số chỉ số và lực chiêu theo cấp và sao: cấp 1 chừng một nửa, cấp 60 đủ, mỗi sao thêm 12% */
-export const heSoThu = (cap: number, sao: number): number => (0.5 + (0.5 * cap) / THU_CAP.max) * (1 + 0.12 * sao);
 
 /** Yêu kỹ: hoặc thêm chỉ số cho chủ, hoặc đổi cách con thú đánh */
 export interface YeuKy {

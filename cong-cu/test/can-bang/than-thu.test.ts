@@ -1,5 +1,4 @@
 // Đo linh thú (T84, docs/113): trong một trận với một con đứng yên, thú góp bao nhiêu so với đòn thường của chủ.
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { WATER_MASK } from '../../../src/assets';
 import { castSlot } from '../../../src/skills/index';
@@ -15,13 +14,14 @@ import { ZONES } from '../../../src/data/the-gioi/dai-luc';
 import { THU, THU_LINH_IDS, type LinhId } from '../../../src/data/thu-cuoi';
 import type { ZoneId } from '../../../src/types';
 import { ROOT, open, run } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
 const GIAY = 60;
 /** Lượng máu lấy được trong một phút: đánh thường liền tay, chiêu nào hồi xong thì ra */
 function lay(realm: number, linh: LinhId | null, cap = 1, sao = 0): number {
   setProgress(defaultProgress());
   const z = Object.values(ZONES).find((q) => q.region === 'truc' && !q.instance && q.gates.length)!;
-  WATER_MASK[z.id] ??= new Uint8Array(readFileSync(`${ROOT}public/assets/nen/${z.bg ?? z.id}.nuoc.bin`));
+  WATER_MASK[z.id] ??= docNuoc(`${ROOT}public/assets/nen/${z.bg ?? z.id}.nuoc`);
   open({ reg: z.region }, 'world', 5);
   prog.realm = realm;
   prog.stage = 2;

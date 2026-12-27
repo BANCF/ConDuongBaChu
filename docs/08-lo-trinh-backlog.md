@@ -81,6 +81,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T81 | Kinh mạch đồ: xung đại huyệt theo tỉ lệ, 36 thiên phú ba mạch chín nhánh (thầy duyệt 26/12/2026) | T02 | [89](89-viec-T81-kinh-mach-do.md) | Chờ duyệt |
 | T82 | Cường hóa tới +15: +6, +7 xịt tụt bậc, từ +8 xịt vỡ mất đồ; Hộ Khí Phù; cảnh rèn búa đập; vũ khí tỏa sáng bốn mức (thầy chốt 26/12/2026) | T31, T79 | [90](90-viec-T82-cuong-hoa-15.md) | Chờ duyệt |
 | T83 | Tẩy luyện dòng phụ, khảm ngọc sáu loại tám bậc, mười lăm bộ trang bị có thưởng (thầy chốt 26/12/2026) | T82 | [91](91-viec-T83-tay-luyen-ngoc-do-bo.md) | Chờ duyệt |
+| T84 | Thần thú: linh thú tự đánh, lên cấp, lên sao, học yêu kỹ; bốn con độc quyền nạp (thầy chốt 26/12/2026) | T59, T83 | [113](113-viec-T84-than-thu.md) | Chờ duyệt |
 | T87 | Mười sáu dạng binh khí mới, 80 món đủ năm cấp, hình dựng bằng Blender (thầy giao 26/12/2026) | T83 | [95](95-viec-T87-dang-binh-khi.md) | Chờ duyệt |
 | T88 | Tọa kỵ bay Bắc Minh Băng Côn: nhìn ngang, 12 nhịp vỗ vây, dải cực quang, cảnh lên xuống lưng; độc quyền nạp (thầy giao 26/12/2026) | T59 | [96](96-viec-T88-bang-con.md) | Chờ duyệt |
 | T85 | Tu vi cần để luyện từng phẩm, cưỡng vận và phản phệ, thứ gì mạnh cũng tốn linh lực, đánh có nhịp (thầy giao 26/12/2026) | T56, T55 | [94](94-viec-T85-linh-luc-tu-vi.md) | Chờ duyệt |

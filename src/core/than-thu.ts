@@ -13,9 +13,6 @@ import {
   THU_SAO,
   YEU_KY,
   YEU_KY_IDS,
-  anDuoc,
-  capCan,
-  heSoThu,
   type ThuStat,
   type YeuKy,
   type YeuKyId,
@@ -29,6 +26,13 @@ import { refreshHeroStats } from './rules';
 import { nuoiMoi } from './so-thu';
 import { spendAnyTinhThach, totalTinhThach } from './tay-luyen';
 import { pushNews } from './tin';
+
+/** Kinh nghiệm từ cấp này lên cấp sau */
+export const capCan = (cap: number): number => Math.round(20 * cap ** 1.6);
+/** Kinh nghiệm một món tạp vật theo phẩm */
+export const anDuoc = (ph: number): number => 6 * 3 ** ph;
+/** Hệ số chỉ số và lực chiêu theo cấp và sao: cấp 1 chừng một nửa, cấp 60 đủ, mỗi sao thêm 12% */
+export const heSoThu = (cap: number, sao: number): number => (0.5 + (0.5 * cap) / THU_CAP.max) * (1 + 0.12 * sao);
 
 export const laLinh = (id: ThuId): id is LinhId => THU[id].loai == 'linh';
 const coLinh = (id: LinhId): boolean => prog.thu.co.includes(id);
