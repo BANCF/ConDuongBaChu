@@ -1,0 +1,519 @@
+/* Màn đăng nhập (T93): nền tranh phủ kín màn kéo chậm, logo không hộp khung, hai nút rõ ràng và dải chân trang sát mép dưới. */
+#login {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--ink);
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) max(4vw, 20px, env(safe-area-inset-right, 0px))
+    calc(env(safe-area-inset-bottom, 0px) + 12px) max(4vw, 20px, env(safe-area-inset-left, 0px));
+}
+
+/* Chừa chỗ cho thanh báo có bản mới ở đáy màn hình */
+body.co-ban-moi #login {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+}
+
+/* Lớp nền tranh và nền dự phòng khi chưa có file ảnh */
+.dn-nen {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 72% 58% at 24% 34%, rgba(224, 176, 100, 0.14) 0%, rgba(20, 15, 30, 0) 70%),
+    linear-gradient(165deg, #1b1522 0%, var(--ink) 56%, #0c0a12 100%);
+}
+
+.dn-tranh {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  display: block;
+  will-change: transform;
+  animation: dn-troi 36s ease-in-out infinite;
+}
+
+.dn-tranh img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  image-rendering: auto;
+}
+
+/* Lớp tối mềm ở vùng đặt chữ và mép dưới để giữ độ tương phản cao trên tranh */
+.dn-phu {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to top,
+      rgba(12, 10, 16, 0.92) 0%,
+      rgba(12, 10, 16, 0.56) 24%,
+      rgba(12, 10, 16, 0.12) 60%,
+      rgba(12, 10, 16, 0.34) 100%
+    ),
+    radial-gradient(ellipse 56% 52% at 22% 42%, rgba(12, 10, 16, 0.52) 0%, rgba(12, 10, 16, 0) 74%),
+    radial-gradient(ellipse 46% 48% at 82% 76%, rgba(12, 10, 16, 0.62) 0%, rgba(12, 10, 16, 0) 72%);
+}
+
+/* Vài đốm linh khí bay nhẹ, chỉ dùng transform và opacity, không dùng blur động */
+.dn-khi {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.dn-khi i {
+  position: absolute;
+  bottom: -14px;
+  width: 5px;
+  height: 5px;
+  background: #f5d88e;
+  box-shadow: 0 0 6px rgba(245, 216, 142, 0.72);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: dn-hat 11s linear infinite;
+}
+
+.dn-khi i:nth-child(1) {
+  left: 11%;
+  animation-duration: 12s;
+  animation-delay: -1s;
+}
+.dn-khi i:nth-child(2) {
+  left: 23%;
+  width: 4px;
+  height: 4px;
+  animation-duration: 15s;
+  animation-delay: -6s;
+}
+.dn-khi i:nth-child(3) {
+  left: 36%;
+  animation-duration: 10s;
+  animation-delay: -3s;
+}
+.dn-khi i:nth-child(4) {
+  left: 49%;
+  width: 4px;
+  height: 4px;
+  background: #9ad8f0;
+  box-shadow: 0 0 6px rgba(154, 216, 240, 0.68);
+  animation-duration: 14s;
+  animation-delay: -9s;
+}
+.dn-khi i:nth-child(5) {
+  left: 61%;
+  animation-duration: 11s;
+  animation-delay: -4s;
+}
+.dn-khi i:nth-child(6) {
+  left: 74%;
+  width: 4px;
+  height: 4px;
+  animation-duration: 16s;
+  animation-delay: -11s;
+}
+.dn-khi i:nth-child(7) {
+  left: 85%;
+  background: #9ad8f0;
+  box-shadow: 0 0 6px rgba(154, 216, 240, 0.68);
+  animation-duration: 13s;
+  animation-delay: -2s;
+}
+.dn-khi i:nth-child(8) {
+  left: 93%;
+  width: 4px;
+  height: 4px;
+  animation-duration: 12s;
+  animation-delay: -7s;
+}
+
+@keyframes dn-troi {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.03);
+  }
+  50% {
+    transform: translate3d(-1.4%, -1%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.03);
+  }
+}
+
+@keyframes dn-hat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(45deg) scale(0.7);
+  }
+  18% {
+    opacity: 0.85;
+  }
+  78% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(24px, -78vh, 0) rotate(135deg) scale(1.1);
+  }
+}
+
+/* Bỏ hộp khung to che nền, sắp nội dung thoáng trên tranh */
+#loginBox {
+  position: relative;
+  z-index: 1;
+  width: min(1320px, 100%);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+}
+
+.dn-chinh {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 400px);
+  align-items: center;
+  gap: 24px 44px;
+  padding: 20px 0 12px;
+}
+
+.dn-dau {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 580px;
+}
+
+#loginBox h1.dn-logo {
+  margin: 0;
+  font:
+    700 clamp(40px, 5.8vw, 72px)/1.08 Charm,
+    'Be Vietnam Pro',
+    serif;
+  color: #fff4dc;
+  text-shadow:
+    0 3px 0 var(--ink),
+    0 6px 22px rgba(0, 0, 0, 0.85);
+}
+
+.dn-logo img {
+  display: block;
+  max-width: min(560px, 100%);
+  max-height: clamp(140px, 36vh, 340px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.dn-ten {
+  display: block;
+}
+
+#loginLead {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--paper);
+  text-shadow:
+    0 1px 2px #000,
+    0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.dn-hanh-dong {
+  align-self: end;
+  margin-bottom: clamp(12px, 5vh, 52px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+#loginBody {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--paper);
+  padding: 10px 14px;
+  background: rgba(20, 15, 30, 0.82);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+#loginMsg {
+  background: rgba(29, 22, 36, 0.92);
+  color: var(--paper);
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 10px 14px;
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+#loginBtns {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#loginBtns .big {
+  flex: 0 0 auto;
+  min-height: 54px;
+  padding: 10px 22px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  background: linear-gradient(180deg, #f1ca78 0%, #c99238 100%);
+  color: #181008;
+  text-shadow: 0 1px 0 rgba(255, 245, 214, 0.45);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    inset 0 0 0 1px #fff1c2,
+    inset 0 -3px 0 #7b5318,
+    0 8px 20px rgba(0, 0, 0, 0.5);
+  transition:
+    transform 0.12s ease,
+    filter 0.12s ease;
+}
+
+#loginBtns .big:hover {
+  filter: brightness(1.08);
+}
+
+#loginBtns .big:active {
+  transform: translateY(1px);
+}
+
+#loginBtns .big.alt {
+  background: rgba(26, 20, 32, 0.88);
+  color: var(--paper);
+  text-shadow: 0 1px 2px #000;
+  box-shadow:
+    0 0 0 2px var(--ink),
+    inset 0 0 0 1px #b58d4e,
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45),
+    0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+#loginBtns .big.alt:hover {
+  background: rgba(42, 32, 48, 0.94);
+  filter: none;
+}
+
+#loginNote {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #dfd3bf;
+  text-shadow:
+    0 1px 2px #000,
+    0 1px 8px rgba(0, 0, 0, 0.92);
+}
+
+/* Dòng phụ nằm gọn sát mép dưới */
+#login .chan-trang {
+  flex: 0 0 auto;
+  justify-content: center;
+  align-items: center;
+  gap: 2px 10px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(224, 176, 100, 0.24);
+  font-size: 13px;
+  color: #d8ccb8;
+  text-shadow: 0 1px 2px #000;
+}
+
+#login .chan-trang a,
+#login .chan-trang button {
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: #e6dac6;
+}
+
+#login .chan-trang a:hover,
+#login .chan-trang button:hover {
+  color: #fff4dc;
+}
+
+#login .chan-trang .so-ban {
+  flex-basis: auto;
+  font-size: 13px;
+  color: #cfc1ab;
+}
+
+#login #loginTag {
+  align-self: center;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gold);
+  background: rgba(20, 15, 30, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(224, 176, 100, 0.72);
+}
+
+/* Điện thoại ngang (844x390, 915x412): logo bên trái, nút bên phải, vừa khít không phải cuộn */
+@media (max-height: 500px) and (orientation: landscape) {
+  #login {
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) max(20px, env(safe-area-inset-right, 0px))
+      calc(env(safe-area-inset-bottom, 0px) + 4px) max(20px, env(safe-area-inset-left, 0px));
+  }
+
+  #loginBox {
+    gap: 6px;
+  }
+
+  .dn-chinh {
+    grid-template-columns: minmax(0, 1.1fr) minmax(250px, 340px);
+    align-items: center;
+    gap: 12px 24px;
+    padding: 4px 0;
+  }
+
+  .dn-dau {
+    gap: 8px;
+  }
+
+  #loginBox h1.dn-logo {
+    font-size: clamp(32px, 5.2vw, 46px);
+  }
+
+  .dn-logo img {
+    max-height: 150px;
+  }
+
+  #loginLead {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .dn-hanh-dong {
+    align-self: center;
+    margin-bottom: 0;
+    gap: 8px;
+  }
+
+  #loginBtns {
+    gap: 8px;
+  }
+
+  #loginBtns .big {
+    min-height: 46px;
+    padding: 8px 16px;
+    font-size: 15px;
+  }
+
+  #loginBody,
+  #loginMsg {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  #loginNote {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  #login .chan-trang {
+    padding-top: 2px;
+    gap: 0 8px;
+  }
+}
+
+/* Điện thoại dọc (390x844) hoặc khung hẹp dọc: logo ở phần trên, nút ở phần dưới */
+@media (orientation: portrait), (max-width: 720px) and (min-height: 501px) {
+  #login {
+    padding: calc(env(safe-area-inset-top, 0px) + 28px) max(18px, env(safe-area-inset-right, 0px))
+      calc(env(safe-area-inset-bottom, 0px) + 10px) max(18px, env(safe-area-inset-left, 0px));
+  }
+
+  .dn-phu {
+    background: linear-gradient(
+      to top,
+      rgba(12, 10, 16, 0.94) 0%,
+      rgba(12, 10, 16, 0.68) 32%,
+      rgba(12, 10, 16, 0.14) 64%,
+      rgba(12, 10, 16, 0.52) 100%
+    );
+  }
+
+  #loginBox {
+    text-align: center;
+  }
+
+  .dn-chinh {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 8px 0 12px;
+  }
+
+  .dn-dau {
+    align-items: center;
+    max-width: 100%;
+    gap: 12px;
+  }
+
+  #loginBox h1.dn-logo {
+    font-size: clamp(38px, 10.5vw, 56px);
+  }
+
+  .dn-logo img {
+    max-width: min(330px, 86vw);
+    max-height: 22vh;
+    margin: 0 auto;
+  }
+
+  #loginLead {
+    font-size: 15px;
+    max-width: 34ch;
+  }
+
+  .dn-hanh-dong {
+    align-self: center;
+    margin-bottom: 0;
+    width: min(360px, 100%);
+  }
+
+  #login .chan-trang {
+    gap: 0 8px;
+  }
+
+  #login .chan-trang .so-ban {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dn-tranh,
+  .dn-khi i {
+    animation: none;
+  }
+
+  .dn-tranh {
+    transform: none;
+  }
+
+  .dn-khi {
+    display: none;
+  }
+
+  #loginBtns .big {
+    transition: none;
+  }
+}

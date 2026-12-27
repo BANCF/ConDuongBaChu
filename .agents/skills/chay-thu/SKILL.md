@@ -1,6 +1,6 @@
 ---
 name: chay-thu
-description: Chạy đủ bài kiểm và xem tận mắt game Linh Khư Ký. Dùng khi cần thử, kiểm tra, xem game chạy đúng không.
+description: Chạy đủ bài kiểm và xem tận mắt game Con Đường Bá Chủ. Dùng khi cần thử, kiểm tra, xem game chạy đúng không.
 ---
 1. `npm run kiem-tra`.
 2. Đụng chiêu, quái, chỉ số: `npm run can-bang`, giữ lại bảng số.

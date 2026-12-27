@@ -1,6 +1,6 @@
 ---
 name: them-chieu
-description: Thêm hoặc sửa một chiêu thức, đòn đánh, vũ khí của Linh Khư Ký cho đúng hệ khí ấn và linh căn.
+description: Thêm hoặc sửa một chiêu thức, đòn đánh, vũ khí của Con Đường Bá Chủ cho đúng hệ khí ấn và linh căn.
 ---
 1. Đọc `docs/04-he-chieu-thuc.md`. Trả lời ba câu trước khi viết code: chiêu tạo, dùng hay nổ khí ấn nào; hình của đòn là gì; đổi linh căn thì người chơi thấy khác gì.
 2. Số liệu và tên vào `src/data/skills.ts`, biểu tượng vào `src/data/icons.ts`.

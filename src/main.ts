@@ -48,6 +48,7 @@ import './styles/the-nhanh.css';
 import './styles/dong-dao.css';
 import './styles/it-chu.css';
 import './styles/net.css';
+import './styles/dang-nhap.css';
 import { makeKillTally } from './core/kill-tally';
 import { defaultProgress, prog, setProgress } from './core/progress';
 import { grantStarterArt } from './core/cong-phap';

@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Linh Khư Ký</title>
+<title>Con Đường Bá Chủ</title>
 <meta name="description" content="Game tu tiên hành động nhìn từ trên xuống, chạy trên trình duyệt.">
+<meta name="theme-color" content="#0b0814">
+<link rel="manifest" href="./app.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="./assets/hinh/dang-nhap/app-48.png">
+<!-- iPhone: Safari, nút Chia sẻ, Thêm vào MH chính thì mở như ứng dụng (T94) -->
+<link rel="apple-touch-icon" href="./assets/hinh/dang-nhap/app-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bá Chủ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- media=print: không bắt trang chờ phông, mạng yếu hoặc chặn Google thì vẫn mở được ngay bằng phông của máy -->
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Charm:wght@700&display=swap">
@@ -12,22 +21,35 @@
 <body>
 <div id="cv"></div><canvas id="tx"></canvas><div id="load"><p id="loadText" role="status">Đang mở sơn môn…</p></div>
 <div id="login" hidden>
+ <div class="dn-nen" aria-hidden="true">
+  <picture class="dn-tranh">
+   <source media="(orientation: portrait)" srcset="./assets/hinh/dang-nhap/nen-doc.webp">
+   <img src="./assets/hinh/dang-nhap/nen-ngang.webp" alt="" decoding="async" onerror="this.hidden=true">
+  </picture>
+  <div class="dn-phu"></div>
+  <div class="dn-khi"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ </div>
  <div id="loginBox">
-  <h1>Linh Khư Ký</h1>
-  <p id="loginLead" class="hint">Đăng nhập để giữ nhân vật qua nhiều máy, hoặc chơi thử ngay trên máy này.</p>
-  <div id="loginBody"></div>
-  <div id="loginMsg" role="status" aria-live="polite" hidden></div>
-  <div id="loginBtns"></div>
-  <p id="loginNote" class="hint" hidden>Game chỉ lấy tên và email từ Google để giữ nhân vật cho bạn.</p>
-  <span id="loginTag">Bản thử kín</span>
-  <footer class="chan-trang"><a href="./rieng-tu.html" target="_blank" rel="noopener">Thông tin riêng tư</a><button type="button" class="bao-loi">Báo lỗi</button><span class="so-ban"></span></footer>
+  <div class="dn-chinh">
+   <div class="dn-dau">
+    <h1 class="dn-logo"><img src="./assets/hinh/dang-nhap/logo.webp" alt="Con Đường Bá Chủ" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="dn-ten" hidden>Con Đường Bá Chủ</span></h1>
+    <p id="loginLead" class="hint">Đăng nhập để giữ nhân vật qua nhiều máy, hoặc chơi thử ngay trên máy này.</p>
+   </div>
+   <div class="dn-hanh-dong">
+    <div id="loginBody"></div>
+    <div id="loginMsg" role="status" aria-live="polite" hidden></div>
+    <div id="loginBtns"></div>
+    <p id="loginNote" class="hint" hidden>Game chỉ lấy tên và email từ Google để giữ nhân vật cho bạn.</p>
+   </div>
+  </div>
+  <footer class="chan-trang"><span id="loginTag">Bản thử kín</span><a href="./rieng-tu.html" target="_blank" rel="noopener">Thông tin riêng tư</a><button type="button" class="bao-loi">Báo lỗi</button><span class="so-ban"></span></footer>
  </div>
 </div>
 <div id="saves" hidden>
  <div id="savesInner">
   <header id="savesHead">
    <div id="savesTop">
-    <h1>Linh Khư Ký</h1>
+    <h1>Con Đường Bá Chủ</h1>
     <div id="accountBar" hidden><span class="cloud-line" role="status" aria-live="polite" hidden></span><span id="accountName"></span><button type="button" id="bSignOut">Đăng xuất</button></div>
    </div>
    <p class="hint" id="savesHint">Chọn nhân vật để chơi tiếp, hoặc tạo nhân vật mới ở ô trống. Tiến trình được tự lưu trên máy này.</p>
@@ -41,7 +63,7 @@
  </div>
 </div>
 <div id="make" hidden>
- <div id="stage"><h1>Linh Khư Ký</h1><div id="who"></div></div>
+ <div id="stage"><h1>Con Đường Bá Chủ</h1><div id="who"></div></div>
  <div id="opts">
   <div id="slotBar"><span id="slotTag">Tạo nhân vật mới</span><span class="cloud-line" hidden></span><button type="button" id="bBack">Quay lại</button></div>
   <div id="makeWarn" class="save-warn" role="status" aria-live="polite" hidden>Máy không cho lưu. Xuất file để giữ nhân vật.</div>

@@ -1,6 +1,6 @@
 ---
 name: ket-thuc-viec
-description: Bàn giao một việc của Linh Khư Ký để thầy Bằng duyệt. Dùng khi làm xong, nộp việc, kết thúc việc.
+description: Bàn giao một việc của Con Đường Bá Chủ để thầy Bằng duyệt. Dùng khi làm xong, nộp việc, kết thúc việc.
 ---
 1. Chạy skill `chay-thu`. Còn đỏ thì chưa được nộp.
 2. Đi từng ô nghiệm thu trong gói việc, thử thật, ghi đạt hoặc chưa đạt kèm bằng chứng (tên bài kiểm, ảnh, số đo).

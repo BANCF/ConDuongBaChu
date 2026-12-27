@@ -1,4 +1,4 @@
-# Linh Khư Ký: luật cho AI lập trình
+# Con Đường Bá Chủ: luật cho AI lập trình
 
 Game tu tiên theo cốt truyện Con Đường Bá Chủ, một thế giới nhìn từ trên xuống, chạy trên trình duyệt. TypeScript, Vite, Phaser 4. Thầy Bằng quyết định và duyệt mọi thứ. Trả lời, ghi chú, tài liệu bằng tiếng Việt.
 

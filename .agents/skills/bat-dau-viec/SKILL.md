@@ -1,6 +1,6 @@
 ---
 name: bat-dau-viec
-description: Nhận một việc trong backlog của Linh Khư Ký. Dùng khi thầy Bằng nói bắt đầu việc, làm T01, nhận việc.
+description: Nhận một việc trong backlog của Con Đường Bá Chủ. Dùng khi thầy Bằng nói bắt đầu việc, làm T01, nhận việc.
 ---
 1. Mở `docs/08-lo-trinh-backlog.md`, tìm mã việc. Kiểm việc phụ thuộc đã "Xong". Chưa có gói việc chi tiết thì dừng, viết bản nháp gói việc theo mẫu trong `docs/07-quy-trinh.md` và chờ duyệt.
 2. Đọc trọn gói việc và các tài liệu quy chuẩn mà nó nhắc.

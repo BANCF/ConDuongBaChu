@@ -27,12 +27,15 @@ export function setLoginMsg(text: string | null) {
   el.textContent = text;
 }
 
-function makeButton(label: string, primary: boolean, act: string, onClick: () => void): HTMLButtonElement {
+function makeButton(label: string, primary: boolean, act: string, onClick: () => void, ariaLabel?: string): HTMLButtonElement {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = primary ? 'big' : 'big alt';
   btn.dataset.act = act;
   btn.textContent = label;
+  if (ariaLabel) {
+    btn.setAttribute('aria-label', ariaLabel);
+  }
   btn.onclick = onClick;
   return btn;
 }
@@ -70,11 +73,11 @@ export function renderLogin(state: AuthState, focusFirst = false) {
         });
       });
       btns.appendChild(copyBtn);
-      btns.appendChild(makeButton('Chơi thử không cần tài khoản', false, 'guest', () => cb.onGuest()));
+      btns.appendChild(makeButton('Chơi thử', false, 'guest', () => cb.onGuest(), 'Chơi thử không cần tài khoản'));
     } else {
       body.textContent = '';
       btns.appendChild(makeButton('Đăng nhập bằng Google', true, 'signin', () => cb.onSignIn()));
-      btns.appendChild(makeButton('Chơi thử không cần tài khoản', false, 'guest', () => cb.onGuest()));
+      btns.appendChild(makeButton('Chơi thử', false, 'guest', () => cb.onGuest(), 'Chơi thử không cần tài khoản'));
       note.hidden = false;
     }
   } else if (state.status === 'error') {
@@ -91,7 +94,7 @@ export function renderLogin(state: AuthState, focusFirst = false) {
     } else {
       btns.appendChild(makeButton('Thử lại', true, 'retry', () => cb.onRetry()));
     }
-    btns.appendChild(makeButton('Chơi thử không cần tài khoản', false, 'guest', () => cb.onGuest()));
+    btns.appendChild(makeButton('Chơi thử', false, 'guest', () => cb.onGuest(), 'Chơi thử không cần tài khoản'));
   } else {
     body.textContent = '';
   }
