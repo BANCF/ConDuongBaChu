@@ -268,6 +268,14 @@ body.co-ban-moi #saves {
   }
 }
 
+/* màn thấp: nút ở thẻ Khác xếp hai cột để không chui xuống dưới hai nút chân bảng */
+@media (max-height: 760px) and (min-width: 560px) {
+  #setBody .btns {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+}
+
 @media (max-height: 560px) and (orientation: landscape) {
   .gio-hom-nay {
     margin-bottom: 6px;
@@ -275,12 +283,14 @@ body.co-ban-moi #saves {
   }
 
   #setBody .btns {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
   }
 
   #setBody .btns .big {
     min-height: 44px;
-    padding: 6px 10px;
+    padding: 4px 8px;
+    font-size: 14px;
+    line-height: 1.2;
   }
 }

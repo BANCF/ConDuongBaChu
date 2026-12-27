@@ -165,7 +165,7 @@ describe('T20 đợt 1: bản đồ nhỏ và chống đè nhãn bản đồ l�
     expect(targetMinimapSize(1920, 1080)).toEqual([204, 204]);
     expect(targetMinimapSize(1600, 900)).toEqual([204, 204]);
     expect(targetMinimapSize(1280, 800)).toEqual([168, 168]);
-    expect(targetMinimapSize(844, 390)).toEqual([84, 84]);
+    expect(targetMinimapSize(844, 390)).toEqual([62, 62]);
     expect(targetMinimapSize(390, 844)).toEqual([168, 168]);
 
     for (const id of BANG_THIEN_ZONE_IDS) {
@@ -173,7 +173,7 @@ describe('T20 đợt 1: bản đồ nhỏ và chống đè nhãn bản đồ l�
       for (const [cw, ch] of [
         [204, 204],
         [168, 168],
-        [84, 84],
+        [62, 62],
       ]) {
         for (const [px, py] of [
           [0, 0],

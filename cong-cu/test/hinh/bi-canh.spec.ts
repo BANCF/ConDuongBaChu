@@ -1,6 +1,6 @@
 // Bài kiểm trình duyệt T28: Bí Cảnh Môn ở Tuyết Nguyên, vào Băng Tinh Quật, dòng trạng thái, đợt quái, ba cỡ màn hình.
 import { expect, test, type Page } from '@playwright/test';
-import { fullSave, playHero, seedHero, playFor, SLOW } from './chung';
+import { fullSave, playHero, seedHero, playFor, SLOW, overlaps } from './chung';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false },
@@ -27,22 +27,6 @@ async function goZone(page: Page, zone: string, gate: string) {
   await page.waitForFunction((z) => (window as any).T.world.zone.id === z && !(window as any).T.game.travel?.loading, zone);
   await playFor(page, 300);
 }
-
-const overlaps = (page: Page, selector: string) =>
-  page.evaluate((sel) => {
-    const boxes = [...document.querySelectorAll(sel)]
-      .map((e) => ({ id: e.id || e.className, r: e.getBoundingClientRect() }))
-      .filter((b) => b.r.width);
-    const bad: string[] = [];
-    boxes.forEach((a, i) =>
-      boxes.slice(i + 1).forEach((b) => {
-        const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
-        const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
-        if (w > 4 && h > 4) bad.push(`${a.id} đè ${b.id}`);
-      }),
-    );
-    return bad;
-  }, selector);
 
 for (const s of SCREENS) {
   test.describe(`bí cảnh ${s.name}`, () => {

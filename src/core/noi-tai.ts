@@ -2,6 +2,7 @@
 // Chỉ chạy trong thế giới; sân luyện công và bài đo cân bằng không tính.
 import { boltFx, burstFx, ringFx } from '../combat/fx';
 import { PASSIVES, type PassiveId, type PassiveWhen } from '../data/trang-bi';
+import { HOP_TRA_LINH } from '../data/trang-bi-huyen';
 import type { Foe } from '../types';
 import { BODY_Y } from './constants';
 import { addShield, healHero, hitFoe } from './damage';
@@ -100,6 +101,7 @@ function run(when: PassiveWhen, f: (id: PassiveId, v: number) => void, e?: Foe) 
       }
       continue;
     }
+    napLinh(game.p.mpMax * v * (HOP_TRA_LINH[id] ?? 0));
     const rieng = NOI_TAI_HUYEN[id as keyof typeof NOI_TAI_HUYEN];
     if (!rieng) {
       f(id, v);
