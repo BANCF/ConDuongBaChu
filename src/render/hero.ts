@@ -17,7 +17,7 @@ import { nguoiNet } from './nguoi-net';
 import { veNguoi } from './ve-nguoi';
 import { syncHero } from './than-nhan-vat';
 import { dangCuoi, veLinhThu, veToaKy } from './thu-cuoi';
-import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from './view';
+import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, net, toPxX, toPxY } from './view';
 
 export function drawHero(p: Hero, thien = false) {
   const T = game.t;
@@ -111,6 +111,7 @@ export function drawHero(p: Hero, thien = false) {
     gfx.ring(0, c, p.x, p.y, 14 + k * 12, (14 + k * 12) * 0.7, 1.5 + k * 1.5, 0.4 + 0.5 * k);
     gfx.glow(p.x, p.y - 14, 16 + k * 22, c, 0.3 + 0.35 * k + (k >= 1 ? 0.15 * Math.sin(T * 30) : 0));
     gfx.light(p.x, p.y - 10, 50 + k * 50, c, 0.5 + k);
+    net.chung('hao', p.x, p.y + 4, 24 + k * 12, T * (0.9 + k * 0.6), { el: c, alpha: 0.45 + 0.5 * k });
     gTop.fillStyle(0x140f1e, 0.9);
     const X = Math.round(toPxX(p.x)) - 14;
     const Y = Math.round(toPxY(p.y)) + 8;
@@ -120,7 +121,12 @@ export function drawHero(p: Hero, thien = false) {
     gTop.fillStyle(0xffffff, 1);
     gTop.fillRect(X + 1 + Math.round(26 * 0.375), Y + 1, 1, 3);
   }
-  if (p.shieldHp > 0) {
+  if (
+    p.shieldHp > 0 &&
+    net.chung('khien', p.x, p.y - 14, 27, T * 0.8, { el: '#ffcf5a', alpha: 0.34 * clamp(p.shieldT, 0, 1), sang: 0 })
+  ) {
+    gfx.light(p.x, p.y - 12, 50, '#f0dc9a', 0.25);
+  } else if (p.shieldHp > 0) {
     const k = clamp(p.shieldT, 0, 1);
     gfx.I('glow', p.x, p.y, {
       s: 0.42,

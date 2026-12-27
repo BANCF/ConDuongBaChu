@@ -17,6 +17,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-27, T89, Claude, Chờ duyệt
+- Đã làm: tranh động vẽ tay (KanaWorks SAKUGA VFX) cho mọi nhịp nổ, cột, đạn, chém, vận công, khiên của 8 linh căn, đặt ở lớp `net` nên chiêu nào cũng đổi theo. Đèn dồn lên người chơi có trần, hết cảnh thân cháy trắng. Kèm nửa đầu T101: dải linh khí hút vào người lúc ngồi thiền.
+- File chính: `src/render/net/tranh.ts`, `shader-tranh.ts`, `dat-tranh.ts`, `src/render/thien-khi.ts`, `src/data/tranh-dong.ts`, `cong-cu/hinh/dong_tranh_dong.py`, `public/assets/hinh/tranh/`, docs/107, 108.
+- Kiểm: `kiem-tra` xanh; 76 bài hình về chiêu, thiên kiếp, tu luyện: 74 đạt, 2 bài màu trận pháp trượt khi chạy bốn luồng, chạy riêng đạt cả. Đo 33 chiêu liên tiếp giữa 24 cọc ở 1600x900: trung bình 11,2 ms một khung, trước là 11,5.
+- Lưu ý: phải giữ dòng ghi công `VFX: KanaWorks_AI (@KanaWorks_AI)`. Quầng sáng đứng yên gọi `net.no` nhớ đặt `mem: true`.
+
 ## 2026-12-27, T97 và T100, Claude (đề và dữ liệu Anti), Chờ duyệt
 - Đã làm: vùng Tinh Không Cổ Chiến Trường cho Hóa Thần tới Độ Kiếp: 5 khu, 16 loài, 4 chúa vùng có luật riêng, 4 bí cảnh có luật và trùm riêng, chương năm, 20 việc thuê. Nền khu gộp còn 48 tới 64 màu, nhẹ thêm 2,3 MB. Hạ đèn quanh nhân vật ở khu tối vì người bị trắng bệch.
 - Kiểm: `kiem-tra` xanh, bài hình `tinh-khong`, `hiem-dia`, `dai-luc`, `the-gioi` đạt và đã xem ảnh, bài đo chúa vùng, bí cảnh, bãi quái đạt. Số đo ở docs/104.

@@ -3,6 +3,7 @@ import { HOI_LINH, HOI_MAU } from '../data/canh-gioi';
 import { ELEMENTS } from '../data/elements';
 import { LINH_TUYEN_MUL, ORIGIN_RATE, REFINE_SEC, THIEN_FOE_R, THIEN_FULL_SEC, THIEN_HURT_SEC } from '../data/tu-vi';
 import { ringFx } from '../combat/fx';
+import { veThienKhi } from '../render/thien-khi';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import type { PathId } from '../types';
 import { playSound } from './audio';
@@ -10,7 +11,7 @@ import { addFx, addSparks, floatText } from './effects';
 import { emit, on } from './events';
 import { heldPads, joystick, keys, mouse, moveInput } from './input';
 import { resetFullNotice } from './loot';
-import { TAU, dist, rand } from './math';
+import { TAU, clamp, dist, rand } from './math';
 import { secretBusy } from './bi-canh';
 import { absorbLinhKhi, canRefine, danDienCap, luyenTang, prog, waitingBreakthrough } from './progress';
 import { sapXung, tenDai, khieuTong } from './kinh-mach';
@@ -40,6 +41,8 @@ interface ThienState {
 
 let st: ThienState | null = null;
 let lastHurtT = -99;
+/** Lớp nét cao tắt: linh khí vẽ bằng hạt đơn giản */
+let veGon = false;
 /** Tự luyện hóa khi thiền (Cài đặt) */
 export let autoRefine = true;
 
@@ -201,7 +204,7 @@ export function stepThien(dt: number) {
     }
   }
   stepRefine(dt);
-  if (rand() < dt * 18) {
+  if (veGon && rand() < dt * 18) {
     swirlMote();
   }
 }
@@ -279,12 +282,19 @@ function swirlMote() {
   });
 }
 
-/** Vẽ vòng sáng dưới chân khi đang thiền */
+/** Vẽ linh khí quanh người khi đang thiền */
 export function drawThien() {
   if (!st || !game) {
     return;
   }
   const p = game.p;
+  const r = st.refining;
+  const khi = { t: st.t, khi: khiHoi(), el: build.root[0], el2: build.root[1] };
+  if (veThienKhi(p.x, p.y, { ...khi, luyen: r && { c: KINH_MACH[r.path].c, u: clamp(1 - r.t / REFINE_SEC, 0, 1) } })) {
+    veGon = false;
+    return;
+  }
+  veGon = true;
   const k = 0.6 + 0.4 * Math.sin(st.t * 2.4);
   const c = atLinhTuyen() ? '#a8f0ff' : '#8fd0ff';
   gfx.ring(0, c, p.x, p.y + 2, 26, 11, 2, 0.55 * k);

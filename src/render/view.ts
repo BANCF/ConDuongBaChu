@@ -71,6 +71,9 @@ export const lightPool: any[] = [];
 export let spriteCount = 0;
 
 export let lightCount = 0;
+/** Tổng đèn đã rọi lên người chơi trong khung này và trần của nó */
+let denNguoi = 0;
+const DEN_NGUOI = 1.5;
 
 export let gLow: any;
 
@@ -122,7 +125,7 @@ const netVp: KhungNhin = {
 };
 
 export const beginFrame = () => {
-  spriteCount = lightCount = 0;
+  spriteCount = lightCount = denNguoi = 0;
   gLow.clear();
   gTop.clear();
   gRays.clear();
@@ -144,6 +147,7 @@ export const endFrame = () => {
   if (net.bat()) {
     if (game && game.mode !== 'menu' && !net.coAnh()) {
       net.napAnh();
+      net.napTranh(build.root);
     }
     const nowSec = typeof performance !== 'undefined' ? performance.now() / 1000 : 0;
     net.ketKhung(netVp, nowSec, reducedMotion);
@@ -371,6 +375,7 @@ export const gfx = {
         alpha: Math.min(0.65, a * 0.55),
         z,
         manh: 0.72,
+        mem: true,
       });
       return;
     }
@@ -391,6 +396,17 @@ export const gfx = {
       return;
     }
     const diu = typeof c === 'string' && !net.bat() ? Math.min(1, 60 / r) : 1; // xem glow
+    // nhiều đèn dồn lên người thì đèn sau yếu dần, kẻo thân cháy trắng chỉ còn nét viền (T89)
+    const p = game?.p;
+    if (p) {
+      const g = (((x - p.x) ** 2 + (y - p.y + 14) ** 2) / (r * r)) * 1.2;
+      const doi = i * Math.max(0, 1 - g);
+      const du = Math.max(0, DEN_NGUOI - denNguoi);
+      if (doi > du) {
+        i *= Math.max(0.12, du / doi);
+      }
+      denNguoi += Math.min(doi, du);
+    }
     const l = lightPool[lightCount++];
     l.x = toPxX(x);
     l.y = toPxY(y);

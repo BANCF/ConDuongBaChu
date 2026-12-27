@@ -218,7 +218,13 @@ export function castCircle(p: Point, el: ElementId, el2?: ElementId, big = false
         if (el2 && el2 !== el) {
           net.tran(p.x, p.y + 2, rad * 0.6, age, { el: el2, alpha: big ? 0.55 : 0.4, seed: 0.37 });
         }
+        // khí bốc quanh chân lúc vận công; chiêu cuối thì linh khí tụ xoáy vào người
+        net.chung('hao', p.x, p.y + 4, big ? 32 : 24, age * 0.9, {
+          el,
+          alpha: 0.95 * Math.sin(Math.min(1, age * 1.25) * Math.PI),
+        });
         if (big) {
+          net.chung('tu', p.x, p.y - 14, 34, age, { el: el2 ?? el, alpha: 0.9 });
           gfx.light(p.x, p.y, 65, toneOf(el), 0.8 * (1 - age));
         }
       },
