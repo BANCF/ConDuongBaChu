@@ -17,6 +17,11 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-27, T105 ý cảnh vũ kỹ, Antigravity viết, Claude kiểm và làm giao diện, Chờ duyệt
+- Đã làm: 40 ý cảnh, mỗi bậc 8; 137 vũ kỹ mỗi chiêu có hai hướng (đánh, giữ mình). Mở ở Đại thành, mạnh thêm ở Viên mãn, chọn lần đầu không mất gì, đổi tốn 200 tới 30.000 linh thạch. Bản lưu 25 thêm sổ `yc`. Bảng chọn ở trang Vũ kỹ: bấm sách, chọn "Ý cảnh".
+- Kiểm: đo đủ 137 chiêu ở Viên mãn, hướng đánh thêm 9 tới 35% (giữa 22%), hướng giữ mình quanh 4%. Tám chiêu lệch đã cân lại bằng `YC_HE`; `thuong_loi` đổi hướng giữ sang Phản Kình Giáp vì bước lệch hông làm chiêu trượt mục tiêu. Đã xem 40 ảnh và ảnh bảng chọn hai cỡ màn.
+- Lưu ý: phải mở bản lưu 25 trước khi gộp T84 (bản 26).
+
 ## 27/12/2026 20:45 - Claude - T106 nén bản đồ nước
 - 77 tệp bản đồ nước từ 666 KB còn 112 KB, không mất gì; đổi đuôi `.nuoc.bin` thành `.nuoc`. Ai dựng nền mới thì dùng `cong-cu/hinh/tep_nuoc.py`.
 - Lưu ý khi gộp nhánh cũ còn tệp `.nuoc.bin`: bỏ tệp cũ, chạy lại công cụ dựng nền.
