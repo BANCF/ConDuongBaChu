@@ -1,5 +1,5 @@
 // Bài kiểm luật săn dị vật thiên địa (T58, docs/86): dữ liệu, dấu vết, dị tượng, hóa hình, thua mất nửa dấu vết, luyện hóa, công năng, bán và bản lưu 18.
-import { readFileSync } from 'node:fs';
+
 import { afterEach, describe, expect, it } from 'vitest';
 import { WATER_MASK } from '../../../src/assets';
 import { artBonus } from '../../../src/core/cong-phap';
@@ -36,10 +36,11 @@ import { migrateSave } from '../../../src/save/migrate';
 import { SAVE_VERSION, cloneProgressSave, createNewSave, validateSave } from '../../../src/save/schema';
 import type { ElementId } from '../../../src/types';
 import { ROOT, open, run } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
 function vao(id: DiId, root: ElementId[] = ['kim']) {
   const z = ZONES[DI_VAT[id].zone];
-  WATER_MASK[z.id] ??= new Uint8Array(readFileSync(`${ROOT}public/assets/nen/${z.bg ?? z.id}.nuoc.bin`));
+  WATER_MASK[z.id] ??= docNuoc(`${ROOT}public/assets/nen/${z.bg ?? z.id}.nuoc`);
   setProgress({ ...defaultProgress(), realm: DI_VAT[id].rs[0], stage: DI_VAT[id].rs[1] });
   open({ reg: z.region, root }, 'world', 5);
   enterZone(z.id, z.gates[0].id);

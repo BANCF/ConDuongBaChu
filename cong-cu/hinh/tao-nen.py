@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image
 
 from luu_anh import luu_nen
+from tep_nuoc import ghi_nuoc
 
 try:
     from scipy import ndimage as _nd
@@ -363,7 +364,7 @@ def make(k, seed):
         200, method=Image.MEDIANCUT, kmeans=1, dither=Image.NONE
     )
     luu_nen(im, O + f"{k}.webp")
-    np.packbits(wm[::8, ::8]).tofile(O + f"{k}.nuoc.bin")
+    ghi_nuoc(O + f"{k}.nuoc", wm[::8, ::8])
     return im
 
 
@@ -701,8 +702,8 @@ def save_zone(name, a, wm, colors=160):
             112, method=Image.MEDIANCUT, kmeans=1, dither=Image.NONE
         )
         sz = luu_nen(im, ra)
-    np.packbits(wm[::8, ::8]).tofile(O + f"{name}.nuoc.bin")
-    print(f"{name}: {im.size}, {sz:,} B ({sz / 1e6:.2f} MB), nuoc={os.path.getsize(O + name + '.nuoc.bin')} B")
+    ghi_nuoc(O + f"{name}.nuoc", wm[::8, ::8])
+    print(f"{name}: {im.size}, {sz:,} B ({sz / 1e6:.2f} MB), nuoc={os.path.getsize(O + name + '.nuoc')} B")
     # ảnh xem nhanh cỡ vừa
     im.convert("RGB").resize((im.width // 2, im.height // 2), Image.NEAREST).save(KIEM + f"nen-{name}.png")
     return im

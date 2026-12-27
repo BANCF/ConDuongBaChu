@@ -1,6 +1,6 @@
 """Vấn Kiếp Đài (T03, docs/12): đài đá tròn trên đỉnh núi, bốn bề là biển mây giông. Bốn đại lục dùng chung một nền.
 
-  python cong-cu/hinh/khu_kiep.py          # ghi public/assets/nen/van_kiep.webp và .nuoc.bin
+  python cong-cu/hinh/khu_kiep.py          # ghi public/assets/nen/van_kiep.webp và .nuoc
   python cong-cu/hinh/khu_kiep.py --xem    # chỉ ghi ảnh xem thử ở cong-cu/hinh/ra/khu-van_kiep.png
 
 Từ T101 nền dùng tranh vẽ tay: chạy file này xong phải chạy lại nen_dai_thap.py.

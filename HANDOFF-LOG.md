@@ -17,6 +17,14 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 27/12/2026 20:45 - Claude - T106 nén bản đồ nước
+- 77 tệp bản đồ nước từ 666 KB còn 112 KB, không mất gì; đổi đuôi `.nuoc.bin` thành `.nuoc`. Ai dựng nền mới thì dùng `cong-cu/hinh/tep_nuoc.py`.
+- Lưu ý khi gộp nhánh cũ còn tệp `.nuoc.bin`: bỏ tệp cũ, chạy lại công cụ dựng nền.
+
+## 27/12/2026 20:20 - Claude - T104 cân lại Vấn Tâm Tháp
+- Bài `can-bang/thap` đỏ trên GitHub từ lúc thêm quái Tinh Không (T97): tay trơn leo trung bình 26,08 tầng, ngưỡng dưới 26. Không nới ngưỡng.
+- Đo 48 lượt: cung 34 tầng, quyền 14 tầng. Chỉnh `THAP_VK` từng vũ khí, nay sáu món 19 tới 28, trung bình 23,3; người đủ đồ vẫn quanh 34,6. Bài gốc xanh, kiem-tra 1652 xanh.
+
 ## 2026-12-27, T103 và T95 (phim), Claude, Chờ duyệt
 - Đã làm: phần tự giảm tải đo công bằng hơn (bỏ 5 giây nạp hình, hai lượt liền chậm dưới 42 khung mới hạ, dấu máy chậm cũ không đọc nữa); chiêu Đao hồn bỏ đĩa đen, thay tranh vẽ tay. Trang giới thiệu có sáu phim chiêu thức, thêm Tinh Không Cổ Chiến Trường và câu hỏi về treo máy.
 - File chính: `src/combat/vfx.ts`, `src/render/net/toa-do.ts`, `src/skills/dao.ts`, `trang-chu.html`, `public/assets/trang-chu/`, docs/110, 103.

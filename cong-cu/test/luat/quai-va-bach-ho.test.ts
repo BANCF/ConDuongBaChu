@@ -1,5 +1,5 @@
 // Bài kiểm luật T20 đợt 3: quái mới, đếm nhiệm vụ, nếp sống, hồi từng con 15s/160/0.8s, giới hạn 8 con đuổi, cổng Tuyết Nguyên và Bạch Hổ 3 giai đoạn.
-import { readFileSync } from 'node:fs';
+
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ATLAS, WATER_MASK } from '../../../src/assets';
@@ -42,11 +42,12 @@ import { QUAI_TRUC_CO } from '../../../src/data/quai-truc-co';
 import { BANG_THIEN_ZONES, BANG_THIEN_ZONE_IDS } from '../../../src/data/the-gioi/bang-thien/khu';
 import { formatPackLabel } from '../../../src/ui/ban-do';
 import { ROOT, open, run } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
 function ensureMasks() {
   for (const id of BANG_THIEN_ZONE_IDS) {
     if (!WATER_MASK[id]) {
-      WATER_MASK[id] = new Uint8Array(readFileSync(join(ROOT, 'public/assets/nen', `${id}.nuoc.bin`)));
+      WATER_MASK[id] = docNuoc(join(ROOT, 'public/assets/nen', `${id}.nuoc`));
     }
   }
 }

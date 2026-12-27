@@ -1,5 +1,5 @@
 // Bot đấu chúa vùng (T78): người cùng cảnh giới với nó, biết chờ, để ý được loi.y phần vùng đỏ. Lối đi đứng ở bot-ne.ts.
-import { readFileSync } from 'node:fs';
+
 import { WATER_MASK } from '../../src/assets';
 import { hoaHinh } from '../../src/core/di-vat';
 import { spareHeal } from '../../src/core/dan-duoc';
@@ -13,6 +13,7 @@ import { ZONES } from '../../src/data/the-gioi/dai-luc';
 import type { ElementId, OriginId, PathId, WeaponId } from '../../src/types';
 import { bamPhim, dongHo, type KetQua, type LoiDanh } from './bot-ne';
 import { ROOT, open, release, run, seed as gieo } from './san';
+import { docNuoc } from './doc-nuoc';
 
 const MAX_SEC = 330;
 
@@ -30,7 +31,7 @@ export function dauChuaVung(
   const di = Object.hasOwn(DI_VAT, id) ? DI_VAT[id as DiId] : null;
   const zone = di ? ZONES[di.zone] : Object.values(ZONES).find((z) => z.packs.some((p) => p.loai === id))!;
   const pack = di ? { realm: di.rs[0], stage: di.rs[1] } : zone.packs.find((p) => p.loai === id)!;
-  WATER_MASK[zone.id] ??= new Uint8Array(readFileSync(`${ROOT}public/assets/nen/${zone.bg ?? zone.id}.nuoc.bin`));
+  WATER_MASK[zone.id] ??= docNuoc(`${ROOT}public/assets/nen/${zone.bg ?? zone.id}.nuoc`);
   setProgress({ ...defaultProgress(), realm: pack.realm, stage: pack.stage });
   gieo(seed);
   loi.sam?.();

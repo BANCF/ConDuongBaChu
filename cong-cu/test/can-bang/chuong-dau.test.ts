@@ -1,7 +1,7 @@
 // Bot tự làm trọn chương đầu từ lúc trắng tay (T14, docs/28): đi bộ thật theo dòng theo dõi, đánh thật, nhặt thật, trả việc thật.
 // Bot không lạc, không đứng ngắm, nên người mới chậm hơn bot khoảng 2 tới 3 lần: 15 tới 40 phút của bot là 60 tới 90 phút của người.
 // In bảng phút từng việc. CHUONG=tuyet,truc đo riêng vài đại lục; DU=1 đo đủ 3 xuất thân × 3 đại đạo ở Băng Thiên, CA=4 đo riêng ca thứ 4 trong bảng.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { WATER_MASK } from '../../../src/assets';
@@ -36,6 +36,7 @@ import { CONTINENTS, ZONES } from '../../../src/data/the-gioi/dai-luc';
 import { castSlot } from '../../../src/skills';
 import type { Goal, OriginId, PathId, Point, Quest, RegionId, WeaponId } from '../../../src/types';
 import { ROOT, open, release, run } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
 const LANDS = (process.env.CHUONG?.split(',') ?? ['tuyet', 'truc', 'viem', 'dao']) as RegionId[];
 /** Người mới đọc chừng này chữ mỗi giây */
@@ -44,8 +45,8 @@ const READ = 16;
 const LIMIT = 100;
 
 for (const z of Object.values(ZONES)) {
-  const f = join(ROOT, `public/assets/nen/${z.bg ?? z.id}.nuoc.bin`);
-  if (existsSync(f)) WATER_MASK[z.bg ?? z.id] = new Uint8Array(readFileSync(f));
+  const f = join(ROOT, `public/assets/nen/${z.bg ?? z.id}.nuoc`);
+  if (existsSync(f)) WATER_MASK[z.bg ?? z.id] = docNuoc(f);
 }
 
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);

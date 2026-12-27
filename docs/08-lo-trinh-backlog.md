@@ -96,6 +96,8 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T101 | Ngồi thiền thật, thấy rõ linh khí hút vào người; trận truyền tống, Vấn Kiếp Đài, Vấn Tâm Tháp đẹp hơn (thầy giao 27/12/2026) | T89 | [108](108-viec-T101-ngoi-thien.md) | Chờ duyệt |
 | T102 | Treo máy ngồi thiền: đan điền trống vẫn hấp thu linh khí đất trời, rời máy thì bế quan, có giờ đủ nhịp mỗi ngày (thầy giao 27/12/2026) | T101 | [109](109-viec-T102-treo-may.md) | Chờ duyệt |
 | T103 | Không hạ hiệu ứng oan trên máy đủ khỏe; chiêu Đao hồn vẽ lại | T89 | [110](110-viec-T103-khong-ha-oan.md) | Chờ duyệt |
+| T104 | Cân lại Vấn Tâm Tháp theo từng vũ khí: tay trơn nắm vũ khí nào cũng leo gần như nhau | T43, T97 | [48](48-viec-T43-van-tam-thap.md) | Chờ duyệt |
+| T106 | Nén bản đồ nước của nền khu, kho hình nhẹ thêm 0,55 MB | T18 | [112](112-viec-T106-ban-do-nuoc.md) | Chờ duyệt |
 | T98 | Sẵn sàng phát hành: phông trong kho, báo lỗi tải hình, màn chơi điện thoại gọn lại (thầy giao 27/12/2026) | T93 | [105](105-viec-T98-san-sang-phat-hanh.md) | Chờ duyệt |
 | T99 | Lớp chạm người chơi: góp ý, nhắc nghỉ, thêm vào màn hình chính, nội quy (thầy giao 27/12/2026) | T93 | [106](106-viec-T99-lop-phat-hanh.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |

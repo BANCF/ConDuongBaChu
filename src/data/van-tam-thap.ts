@@ -47,14 +47,15 @@ export const THAP_LUC = {
 
 /** Bóng biết mình cầm gì: vũ khí tự che chở được (kình hộ thân, linh vực) thì bóng dữ hơn, vũ khí phải áp sát thì nhẹ tay hơn.
  *  Nhân vào sinh lực và công của bóng; mang hai vũ khí thì lấy trung bình. Số đo từ `can-bang/thap`.
- *  Từ T45 món gần đã có hộ thể (HO_THE ở weapons.ts) nên phần bù ở đây nhỏ đi: kiếm, đao, thương tăng, quyền, cung, trượng giảm. */
+ *  Từ T45 món gần đã có hộ thể (HO_THE ở weapons.ts) nên phần bù ở đây nhỏ đi: kiếm, đao, thương tăng, quyền, cung, trượng giảm.
+ *  T104 đo lại 48 lượt sau khi có quái Tinh Không: cung lên 34 tầng mà quyền chỉ 14 khi tay trơn, nay sáu món nằm trong 19 tới 28. */
 export const THAP_VK: Record<WeaponId, { mau: number; danh: number }> = {
-  kiem: { mau: 1.05, danh: 1.2 },
-  dao: { mau: 1.07, danh: 1.12 },
-  thuong: { mau: 1.02, danh: 1.05 },
-  quyen: { mau: 1.12, danh: 1.2 },
-  cung: { mau: 1.05, danh: 0.97 },
-  truong: { mau: 1.18, danh: 1.34 },
+  kiem: { mau: 1.06, danh: 1.23 },
+  dao: { mau: 1.12, danh: 1.26 },
+  thuong: { mau: 1.08, danh: 1.18 },
+  quyen: { mau: 1.03, danh: 1.06 },
+  cung: { mau: 1.13, danh: 1.17 },
+  truong: { mau: 1.18, danh: 1.37 },
 };
 
 /** Nghỉ trước mỗi tầng, giữa hai đợt; đứng trên bia bấy lâu thì nhận; phải rời bia chừng này rồi mới tính */

@@ -1,5 +1,5 @@
 # Nền Vấn Kiếp Đài và lòng Vấn Tâm Tháp vẽ tay (T101, docs/108): ghép tranh cận cảnh lên tranh toàn cảnh, đúng tâm và bán kính cũ
-# nên luật chơi, bậc thang, chỗ đứng không đổi. Mặt nạ nước .nuoc.bin vẫn do khu_kiep.py, khu_thap.py ghi.
+# nên luật chơi, bậc thang, chỗ đứng không đổi. Mặt nạ nước .nuoc vẫn do khu_kiep.py, khu_thap.py ghi.
 #   python -X utf8 cong-cu/hinh/nen_dai_thap.py <thư mục tranh gốc> [--xem <thư mục ra>]
 import sys
 from pathlib import Path

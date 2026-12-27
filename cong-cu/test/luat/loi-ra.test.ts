@@ -1,5 +1,5 @@
 // Tự đi không bao giờ bó tay (T44): lách ra khỏi hốc đá hẹp được, và việc ở đại lục khác thì dẫn tới Truyền Tống Trận.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { WATER_MASK } from '../../../src/assets';
 import { questWay, wayToNpc } from '../../../src/core/chi-duong';
@@ -15,12 +15,13 @@ import { QUEST_LIST } from '../../../src/data/nhiem-vu';
 import { CONTINENTS, ZONES } from '../../../src/data/the-gioi/dai-luc';
 import type { HomeRegion, ZoneId } from '../../../src/types';
 import { ROOT, open, release, run, seed } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
 beforeAll(() => {
   for (const z of Object.values(ZONES)) {
     const id = z.bg ?? z.id;
-    const f = `${ROOT}public/assets/nen/${id}.nuoc.bin`;
-    if (existsSync(f)) WATER_MASK[id] = WATER_MASK[z.id] ??= new Uint8Array(readFileSync(f));
+    const f = `${ROOT}public/assets/nen/${id}.nuoc`;
+    if (existsSync(f)) WATER_MASK[id] = WATER_MASK[z.id] ??= docNuoc(f);
   }
 });
 afterEach(() => {

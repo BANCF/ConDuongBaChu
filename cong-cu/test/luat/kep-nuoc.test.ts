@@ -1,5 +1,5 @@
 // Không bao giờ kẹt dưới nước (T44): trước đây cột cầu đẩy người chơi lọt xuống mép nước, từ đó bấm gì cũng không nhúc nhích.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WATER_MASK } from '../../../src/assets';
 import { spawnFoe } from '../../../src/core/foes';
@@ -12,11 +12,12 @@ import { stopWalk, walkToPoint, walking } from '../../../src/core/tu-di';
 import { settle, world } from '../../../src/core/world';
 import { ZONES } from '../../../src/data/the-gioi/dai-luc';
 import { ROOT, open, release, run } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
 const CO_NUOC = Object.values(ZONES).filter((z) => {
   const id = z.bg ?? z.id;
-  const f = `${ROOT}public/assets/nen/${id}.nuoc.bin`;
-  if (existsSync(f)) WATER_MASK[id] = WATER_MASK[z.id] ??= new Uint8Array(readFileSync(f));
+  const f = `${ROOT}public/assets/nen/${id}.nuoc`;
+  if (existsSync(f)) WATER_MASK[id] = WATER_MASK[z.id] ??= docNuoc(f);
   return existsSync(f) && !z.instance;
 });
 const uot = (o: { x: number; y: number }) => !!world.block && !!world.wet(o.x, o.y + 2);

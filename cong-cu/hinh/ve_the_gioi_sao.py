@@ -13,6 +13,7 @@ from PIL import Image, ImageFilter
 
 from luu_anh import luu_webp
 from ve_the_gioi_troi import KHO, hx, nhieu, on
+from tep_nuoc import doc_nuoc
 
 W, H, K = 720, 440, 2
 
@@ -42,7 +43,7 @@ def ve():
         r = CO[k]
         m = nen.resize((r, round(nen.height * r / nen.width)), Image.LANCZOS)
         b = np.asarray(m).astype(float)
-        nuoc = np.fromfile(os.path.join(KHO, "public", "assets", "nen", k + ".nuoc.bin"), dtype=np.uint8)
+        nuoc = doc_nuoc(os.path.join(KHO, "public", "assets", "nen", k + ".nuoc"))
         che = mat_na(nuoc, nen.size, m.size)
         b = 236 * np.clip(b / 255, 0, 1) ** 1.6
         tam = Image.fromarray(np.dstack([b, che * 255]).astype("uint8"), "RGBA")
