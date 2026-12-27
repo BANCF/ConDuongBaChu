@@ -46,6 +46,7 @@ import { YEU_XA } from './yeu-xa';
 import { QUYEN_SKILLS } from './quyen';
 import { THUONG_SKILLS } from './thuong';
 import { TRUONG_SKILLS } from './truong';
+import { chayYCanh } from './y-canh';
 
 // chỉ tu một đường: chiêu cuối mạnh hơn
 export const SKILL_CAST = {
@@ -100,6 +101,7 @@ export function castNow(k: string, T: Target) {
   const was = setSkillCtx(k);
   try {
     SKILL_CAST[k](el, ELEMENTS[el].c, p.aim, T);
+    chayYCanh(k, el, ELEMENTS[el].c, p.aim, T);
   } finally {
     setSkillCtx(was);
   }
