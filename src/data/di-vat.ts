@@ -161,9 +161,9 @@ export const DI_VAT: Record<DiId, DiDef> = {
     zone: 'pc_nhai',
     rs: [4, 4],
     cho: [
-      [600, 560],
-      [740, 260],
-      [300, 540],
+      [300, 550],
+      [150, 500],
+      [750, 250],
     ],
     d: 'Phần lõi nằm giữa cơn gió, không tiếng động, người bị nó lướt qua một lúc sau mới thấy đau.',
     hien: 'Gió trên vách bỗng im bặt',
