@@ -1,6 +1,5 @@
-// Danh hiệu có sức (T108, docs/115): mười bốn danh hiệu mới theo mốc tu hành, và sức của mọi danh hiệu. Chỉ dữ liệu.
+// Danh hiệu (T108, docs/115): mười bốn danh hiệu mới theo mốc tu hành, và khổ khung biển vẽ tay theo độ quý. Chỉ dữ liệu, không thêm sức.
 import type { CtChiSo } from './cong-tich';
-import type { ArtStat } from './cong-phap';
 import type { NtDef } from './ngoai-trang';
 
 /** Danh hiệu tự trao khi thước đo của Sổ công tích chạm mốc */
@@ -137,51 +136,6 @@ export const HIEU_MOC: readonly [id: string, moc: CtChiSo, can: number][] = [
   ['hieu_phu_ong', 'coin', 500000],
 ];
 
-export type HieuStat = Extract<
-  ArtStat,
-  'atk' | 'max' | 'df' | 'crit' | 'pen' | 'spd' | 'mp' | 'ls' | 'skill' | 'combo' | 'thien'
->;
-/** Sức khi đang đeo. Cất trong tủ thì vẫn góp HIEU_CAT phần, cộng dồn mọi danh hiệu đã có. */
-export const HIEU_LUC: Record<string, Partial<Record<HieuStat, number>>> = {
-  // Hạ phẩm
-  hieu_tan_tu: { max: 0.02 },
-  hieu_tieu_danh: { atk: 0.012 },
-  hieu_truc_co: { df: 0.025 },
-  // Trung phẩm
-  hieu_dong_chi: { mp: 0.04 },
-  hieu_du_xuan: { max: 0.03 },
-  hieu_giua_ha: { combo: 0.025 },
-  hieu_o_thuoc: { spd: 0.012 },
-  hieu_trang_ram: { thien: 0.05 },
-  hieu_van_tam: { skill: 0.02 },
-  hieu_thanh_danh: { atk: 0.02 },
-  hieu_kim_dan: { max: 0.02, mp: 0.02 },
-  // Thượng phẩm
-  hieu_can_man: { thien: 0.05, mp: 0.03 },
-  hieu_thu_vuong: { combo: 0.02, pen: 0.012 },
-  hieu_hung_sao: { skill: 0.02, spd: 0.01 },
-  hieu_tu_hai: { atk: 0.02, max: 0.02 },
-  hieu_van_ly: { spd: 0.02, df: 0.03 },
-  hieu_nguyen_anh: { skill: 0.02, max: 0.02 },
-  hieu_hoa_than: { skill: 0.025, mp: 0.03 },
-  hieu_ngu_thu: { atk: 0.02, crit: 0.006 },
-  hieu_phu_ong: { df: 0.04, max: 0.02 },
-  // Cực phẩm
-  hieu_danh_chan: { atk: 0.03, df: 0.03 },
-  hieu_hien_hach: { atk: 0.03, max: 0.03 },
-  hieu_vo_thuong: { crit: 0.012, atk: 0.025 },
-  hieu_bach_nghe: { df: 0.05, pen: 0.018 },
-  hieu_luyen_hu: { skill: 0.035, mp: 0.04 },
-  hieu_hop_the: { max: 0.05, df: 0.04 },
-  hieu_van_phap: { skill: 0.045 },
-  hieu_thong_mach: { mp: 0.06, max: 0.03 },
-  hieu_dang_dinh: { skill: 0.025, crit: 0.01 },
-  hieu_van_yeu: { combo: 0.03, ls: 0.002 },
-  // Thần phẩm
-  hieu_luu_danh: { atk: 0.04, max: 0.04, df: 0.04 },
-  hieu_do_kiep: { skill: 0.045, atk: 0.025, mp: 0.04 },
-  hieu_than_binh: { atk: 0.045, pen: 0.025 },
-};
 /** Khung biển của danh hiệu theo độ quý, tranh ở hinh/hieu/<độ quý>.webp: bề rộng, bề cao, đầu không giãn mỗi bên, tim dòng chữ (điểm ảnh của tranh) */
 export const HIEU_KHUNG: readonly { w: number; h: number; dau: number; tim: number }[] = [
   { w: 300, h: 96, dau: 100, tim: 48 },
@@ -190,5 +144,3 @@ export const HIEU_KHUNG: readonly { w: number; h: number; dau: number; tim: numb
   { w: 300, h: 96, dau: 100, tim: 48 },
   { w: 300, h: 96, dau: 100, tim: 48 },
 ];
-/** Danh hiệu cất trong tủ vẫn góp một phần mười */
-export const HIEU_CAT = 0.1;

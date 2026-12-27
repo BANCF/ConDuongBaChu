@@ -1,5 +1,4 @@
-// Tủ ngoại trang (T42, docs/47): có món nào, đang mặc món nào, ô nào đang ẩn, mua bằng Duyên Ngọc. Chỉ danh hiệu thêm chỉ số (T108, docs/115).
-import { HIEU_CAT, HIEU_LUC, type HieuStat } from '../data/danh-hieu';
+// Tủ ngoại trang (T42, docs/47): có món nào, đang mặc món nào, ô nào đang ẩn, mua bằng Duyên Ngọc. Không món nào thêm chỉ số.
 import { DUYEN_NGOC, NGOAI_TRANG, type NtDef, type NtSlot } from '../data/ngoai-trang';
 import { emit } from './events';
 import { leNow } from './le-hoi';
@@ -83,18 +82,3 @@ export function hieuVe(id: string | null | undefined): HieuVe | null {
 }
 /** Danh hiệu hiện trên đầu, trống là không có */
 export const heroTitle = (): HieuVe | null => hieuVe(shownNt('hieu'));
-
-/** Sức một danh hiệu: đang đeo thì đủ, cất trong tủ thì một phần mười (T108) */
-export const hieuLuc = (id: string, deo: boolean): [HieuStat, number][] =>
-  Object.entries(HIEU_LUC[id] ?? {}).map(([k, v]) => [k as HieuStat, v * (deo ? 1 : HIEU_CAT)]);
-
-/** Tổng sức mọi danh hiệu đã có. Ẩn danh hiệu trên đầu thì sức vẫn còn. */
-export function hieuStat(): Partial<Record<HieuStat, number>> {
-  const out: Partial<Record<HieuStat, number>> = {};
-  for (const id of prog.nt.co) {
-    for (const [k, v] of hieuLuc(id, prog.nt.mac.hieu == id)) {
-      out[k] = (out[k] ?? 0) + v;
-    }
-  }
-  return out;
-}

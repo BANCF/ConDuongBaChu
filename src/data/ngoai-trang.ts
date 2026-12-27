@@ -1,4 +1,4 @@
-// Ngoại trang (T42, T63, docs/47, docs/69): chỉ đổi hình, không thêm chỉ số; riêng danh hiệu có sức từ T108 (danh-hieu.ts). Đổi bằng Duyên Ngọc kiếm được khi chơi, hoặc nhận từ lễ và mốc quà. Chỉ dữ liệu.
+// Ngoại trang (T42, T63, docs/47, docs/69): chỉ đổi hình, không thêm chỉ số. Đổi bằng Duyên Ngọc kiếm được khi chơi, hoặc nhận từ lễ và mốc quà. Chỉ dữ liệu.
 import { HIEU_MOI } from './danh-hieu';
 import type { WearDef } from './ngoai-hinh';
 import { NGOAI_TRANG_MOI, NT_AO_FX, NT_BO, NT_SANG, type NtAoFx, type NtBoDef, type NtDomId } from './ngoai-trang-moi';

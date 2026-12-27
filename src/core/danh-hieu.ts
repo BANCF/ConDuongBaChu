@@ -1,13 +1,9 @@
-// Danh hiệu (T108, docs/115): tự trao danh hiệu khi đạt mốc, đổi danh hiệu thì tính lại chỉ số. Phần cộng sức ở ngoai-trang.ts.
+// Danh hiệu (T108, docs/115): tự trao danh hiệu khi thước đo của Sổ công tích chạm mốc.
 import { HIEU_MOC } from '../data/danh-hieu';
 import { ctVer, doChiSo } from './cong-tich';
-import { on } from './events';
 import { hasNt, ownNt } from './ngoai-trang';
 import { prog } from './progress';
-import { refreshHeroStats } from './rules';
 import { game } from './state';
-
-on('ngoaiTrang', () => refreshHeroStats());
 
 let nghi = 0;
 let verCu = -1;

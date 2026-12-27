@@ -1,11 +1,11 @@
-// Tủ ngoại trang (phím Y, T42, T63, docs/47, docs/69): sân khấu canvas chạy thật, danh hiệu có khung và sức (T108), thẻ vẽ từ lopNt chạy khi trỏ chuột, mục Trọn bộ, sắp theo bậc cao xuống.
+// Tủ ngoại trang (phím Y, T42, T63, docs/47, docs/69): sân khấu canvas chạy thật, danh hiệu có khung (T108), thẻ vẽ từ lopNt chạy khi trỏ chuột, mục Trọn bộ, sắp theo bậc cao xuống.
 import { buyNt, canBuyNt, hasNt, hideSlot, onSale, shownNt, slotHidden, wearNt } from '../core/ngoai-trang';
 import { prog } from '../core/progress';
 import { build, game, heroName } from '../core/state';
 import { LE_HOI } from '../data/le-hoi';
 import { DUYEN_NGOC, NGOAI_TRANG, NT_BO, NT_PHAM, NT_SLOTS, type NtBoDef, type NtDef, type NtSlot } from '../data/ngoai-trang';
 import { boActive, type NtIds } from '../render/nt-lop';
-import { bienHieu, sucHieu, tongHieu } from './the-hieu';
+import { bienHieu } from './the-hieu';
 import { syncWardrobeCanvas } from './nt-ve-tu';
 import { openBook, type BookPage } from './sach';
 import { art, esc, vnd } from './sach-mon';
@@ -83,7 +83,7 @@ function left(): string {
 
 function cardFace(id: string, d: NtDef): string {
   if (d.o === 'hieu') {
-    return bienHieu(id);
+    return bienHieu(id, 36);
   }
   return `<canvas class="nt-o-cv" width="136" height="104" data-nt-id="${id}"></canvas>`;
 }
@@ -100,7 +100,7 @@ function card(id: string): string {
     : onSale(d)
       ? `<button type="button" class="s-nut${canBuyNt(id) ? ' son' : ''}" data-do="mua" data-arg="${id}"${canBuyNt(id) ? '' : ' disabled'} aria-label="${BUY}: ${d.gia}">${gia}</button>`
       : `<span class="nt-nguon">${esc(d.le ? `Đổi ở ${LE_HOI[d.le].n}` : (d.nguon ?? ''))}</span>`;
-  return `<li class="nt-the${tierCls}${on ? ' on' : ''}${thu === id ? ' thu' : ''}${own ? '' : ' chuaco'}" style="--c:${ph.c}" data-nt-card="${id}"><button type="button" class="nt-xem" data-do="thu" data-arg="${id}" aria-pressed="${thu === id}"><span class="nt-anh">${cardFace(id, d)}<i class="nt-bac">${ph.n}</i></span><b>${esc(d.n)}</b><small>${esc(d.d)}</small>${d.o === 'hieu' ? sucHieu(id) : ''}</button>${btn}</li>`;
+  return `<li class="nt-the${tierCls}${on ? ' on' : ''}${thu === id ? ' thu' : ''}${own ? '' : ' chuaco'}" style="--c:${ph.c}" data-nt-card="${id}"><button type="button" class="nt-xem" data-do="thu" data-arg="${id}" aria-pressed="${thu === id}"><span class="nt-anh">${cardFace(id, d)}<i class="nt-bac">${ph.n}</i></span><b>${esc(d.n)}</b><small>${esc(d.d)}</small></button>${btn}</li>`;
 }
 
 function boCard(bo: NtBoDef): string {
@@ -138,7 +138,7 @@ function right(): string {
   return `<h3>Vân Cẩm Các<small>${own.length}/${all.length} món</small></h3><div class="nt-the-hang">${tabs}</div><div class="s-cuon d-chi" data-cuon="ntL">${part('Trong tủ', own)}${part(
     tab === 'hieu' ? 'Chưa đạt' : 'Bày ở quầy',
     rest,
-  )}</div><div class="s-day"><span>${tab === 'hieu' ? tongHieu() : 'Bấm vào món để mặc thử. Rê chuột lên thẻ để xem hiệu ứng động.'}</span></div>`;
+  )}</div><div class="s-day"><span>${tab === 'hieu' ? 'Danh hiệu mở theo công tích và mốc tu hành, khung theo độ quý. Không thêm chỉ số.' : 'Bấm vào món để mặc thử. Rê chuột lên thẻ để xem hiệu ứng động.'}</span></div>`;
 }
 
 export const wardrobePage: BookPage = {
