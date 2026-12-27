@@ -11,6 +11,7 @@ import { dist } from './math';
 import { chayKhuonCap, damCap, tocCap } from './noi-tai-cap';
 import {
   chayKhuonMoi,
+  danhRaMoi,
   chiuThem,
   damThem,
   noteDoiVuKhiThem,
@@ -88,8 +89,13 @@ function run(when: PassiveWhen, f: (id: PassiveId, v: number) => void, e?: Foe) 
       s.ready[id] = game.t + d.cd;
     }
     if (d.moi) {
-      if (chayKhuonMoi(id, d.moi, v, when, e) === false) {
+      // khuôn mới cũng theo luật T85: phần đánh ra từ Địa cấp trở lên phải trả linh lực
+      const mp = game.p.mp;
+      if (danhRaMoi(d.moi) && !traNoiTai(bacCua(id), d.cd ?? 0)) {
         s.ready[id] = -1;
+      } else if (chayKhuonMoi(id, d.moi, v, when, e) === false) {
+        s.ready[id] = -1;
+        game.p.mp = mp;
       }
       continue;
     }

@@ -175,7 +175,7 @@ export const PASSIVES_THEM_B: Record<string, PassiveDef> = {
       dk: 'coKhien',
       cho: 0.35,
       nhip1: { k: 'thuyMac', he: 'bang', tiLe: 1, r: 58, tt: { cham: 1.5 } },
-      nhip2: { k: 'tang', he: 'bang', tiLe: 0.08, l: 4, n: 1 },
+      nhip2: { k: 'tang', he: 'bang', tiLe: 0.04, l: 4, n: 1 },
     },
   },
   t3_thien_mac_nhip: {
@@ -343,7 +343,7 @@ export const PASSIVES_THEM_B: Record<string, PassiveDef> = {
   t3_thanh_dan_tu: {
     n: 'Cổ Kính Nhị Hồi',
     when: 'chieu',
-    v: 1.9,
+    v: 2.15,
     cd: 4,
     d: 'Linh lực đầy mà tung chiêu hồi máu rồi chém trăng khuyết xanh vàng {v} công. Nghỉ 4 giây.',
     moi: {

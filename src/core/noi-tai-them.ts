@@ -505,6 +505,19 @@ function chayNhipCon(id: string, nc: NhipCon, baseV: number, e?: Foe): boolean {
   return true;
 }
 
+const NHIP_DANH = new Set<string>(['trangKhuyet', 'thuyMac', 'setNhanh', 'tanTro']);
+/** Luật chơi tự trả giá bằng máu hay linh lực, hoặc chỉ giữ mình */
+const LUAT_TU_TRA = new Set<string>(['huyetChuyenLinh', 'loiXaLinh', 'amDuongGioi', 'sauLungBao']);
+/** Khuôn mới này có đánh ra ngoài không: có thì phải tốn linh lực, chỉ giữ mình thì không */
+export function danhRaMoi(m: KhuonMoi): boolean {
+  if (m.k === 'donThem') return false;
+  if (m.k === 'vatDat') return m.phe !== 'hoTro' || !!m.hoTroV;
+  if (m.k === 'hoTroMoi') return !!m.hoTroV;
+  if (m.k === 'haiNhip') return [m.nhip1, m.nhip2].some((c) => !!c && NHIP_DANH.has(c.k));
+  if (m.k === 'luatLinh') return !LUAT_TU_TRA.has(m.luat ?? '');
+  return true;
+}
+
 /** Chạy khuôn nội tại mở rộng; trả false nếu thiếu điều kiện hoặc thiếu mục tiêu (không tính hồi chiêu) */
 export function chayKhuonMoi(id: string, m: KhuonMoi, v: number, when: PassiveWhen, e?: Foe): boolean | void {
   if (m.k === 'donThem' || (m.k === 'luatLinh' && m.luat === 'sauLungBao')) {

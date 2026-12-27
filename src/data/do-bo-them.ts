@@ -54,7 +54,7 @@ export const PASSIVES_BO_THEM: Record<string, PassiveCapDef> = {
   bo_t1_ban_thach: {
     n: 'Bàn Thạch Tro Tàn',
     when: 'chieu',
-    v: 0.42,
+    v: 0.6,
     cd: 5.5,
     d: 'Tung chiêu rải vòng tàn tro đá 2,4 giây, mỗi nhịp gây {v} công và làm chậm. Nghỉ 5,5 giây.',
     khuon: { k: 'vung', he: 'tho', n: 4, r: 50, l: 2.4, h: 'da', tt: { cham: 1.4 } },
@@ -74,7 +74,7 @@ export const PASSIVES_BO_THEM: Record<string, PassiveCapDef> = {
   bo_t2_lo_hon: {
     n: 'Hỏa Lô Mộc Tàn',
     when: 'bao',
-    v: 0.45,
+    v: 0.8,
     cd: 5,
     d: 'Bạo kích đặt lò lửa trên đất 3,5 giây, mỗi nhịp đốt quái quanh {v} công. Nghỉ 5 giây.',
     khuon: { k: 'vung', he: 'hoa', n: 5, r: 50, l: 3.5, h: 'lua', tt: { dot: 2 } },
@@ -83,7 +83,7 @@ export const PASSIVES_BO_THEM: Record<string, PassiveCapDef> = {
   bo_t2_thuy_mac: {
     n: 'Trận Mặc Đóng Băng',
     when: 'luot',
-    v: 1.85,
+    v: 2.7,
     cd: 5,
     d: 'Lướt đi đặt gương băng trên đất 3,5 giây, quái tới gần nổ gây {v} công và chậm. Nghỉ 5 giây.',
     khuon: { k: 'no', he: 'bang', r: 54, cho: 0.4, h: 'bang', tt: { cham: 2 } },
@@ -94,7 +94,7 @@ export const PASSIVES_BO_THEM: Record<string, PassiveCapDef> = {
   bo_t3_tinh_mac: {
     n: 'Tinh Mặc Song Nhịp',
     when: 'chieu',
-    v: 1.25,
+    v: 1.7,
     cd: 6,
     d: 'Tung chiêu quét thủy mặc rồi 0,35 giây sau chém trăng khuyết hai màu {v} công. Nghỉ 6 giây.',
     khuon: { k: 'lao', he: 'kim', n: 3, r: 190, goc: 36, h: 'trang' },
@@ -109,7 +109,7 @@ export const PASSIVES_BO_THEM: Record<string, PassiveCapDef> = {
   bo_t3_loi_phong: {
     n: 'Phong Lôi Nhị Ứng',
     when: 'bao',
-    v: 1.2,
+    v: 0.9,
     cd: 4,
     d: 'Bạo kích phóng sét nhánh {v} công qua ba quái rồi tăng tốc chạy 2,5 giây. Nghỉ 4 giây.',
     khuon: { k: 'xich', he: 'loi', n: 4, r: 155, h: 'set' },
@@ -260,7 +260,7 @@ export const DO_BO_THEM: readonly DoBoDef[] = [
     n: 'Tinh Lôi Thanh Tiêu',
     cap: 3,
     mon: ['t3_mu_thien_hu', 't3_gang_tinh_loi', 't3_giay_tinh_hoan', 't3_dai_moc_linh', 't3_pb_thanh_tieu_san'],
-    ba: ['crit', 0.038],
+    ba: ['cd', 0.038],
     nam: 'bo_t3_loi_phong',
   },
   {
