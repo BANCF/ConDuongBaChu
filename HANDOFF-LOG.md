@@ -17,6 +17,13 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 27/12/2026, Claude Opus 5.6: T96 linh triều, yêu thú lên bậc theo người chơi
+
+- Thầy báo lên Nguyên Anh là gần như hết map. Đếm ra bốn phần năm số quái là Luyện Khí và Trúc Cơ, từ Hóa Thần không có con nào.
+- Từ Kim Đan, bãi thấp bậc hơn thì lên bằng bậc người chơi; thôn đầu và bãi nhiệm vụ giữ nguyên. Thêm năm loại thủ lĩnh biến dị.
+- Bài `luat/hiem-dia` đổi mong đợi: trước ghi Hóa Thần trở lên là "hết chỗ săn", nay luôn có chỗ.
+- Còn: vùng đất và loài mới cho Hóa Thần tới Độ Kiếp (T97).
+
 ## 2026-12-27, T87 (Mười sáu dạng binh khí, 80 món), Anti làm luật và số, Claude vẽ và kiểm, Chờ duyệt
 - Đã làm: song kiếm, trọng kiếm, phủ, liêm, côn, trảo, nỏ, phiến, nhuyễn kiếm, loan đao, kích, đinh ba, hoàn, phi đao, cầm, phất trần; mỗi dạng đủ năm cấp, có chuỗi đòn và trọng kích riêng.
 - Hình 80 món dựng bằng Blender theo mẫu thầy đã chọn; hình vẽ bằng công thức bỏ hẳn. Nút Bắc Minh Băng Côn trong trang Thú thay bằng hình con mới.
