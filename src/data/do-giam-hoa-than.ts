@@ -81,4 +81,25 @@ export const NOTES_HOA_THAN: Record<string, readonly [string, string, string]> =
     'Lưới sét và hàng sao rơi nối nhau rất dày. Đừng ham đánh dài, chọn lúc nó thu cổng lại mà vào.',
     'Thanh chốt cắm giữa ngực nó đã rạn gần đứt. Nó chịu trận vạn năm chỉ để giữ khe cửa khỏi mở toang.',
   ],
+  // trùm bốn bí cảnh
+  lo_kiem_linh: [
+    'Khối giáp nung đỏ đứng giữa lò, mỗi khớp là một chuôi kiếm chảy dở, thở ra toàn hơi thép.',
+    'Lò đổi cực thì cả nó lẫn người đều bị kéo đi. Đứng sao cho nó trôi vào mép lò nóng rồi hãy đánh.',
+    'Lò này từng đúc lại kiếm gãy cho cả đạo quân. Nó còn giữ lửa vì mẻ kiếm cuối chưa ai tới nhận.',
+  ],
+  khoang_chu: [
+    'Viên quan giữ khoang máy của soái hạm, nửa người đã hòa vào bánh răng đồng và dây xích.',
+    'Trước khi boong nghiêng, xích ở bốn góc rung lên. Chạy tới cọc xích mà bám rồi mới trả đòn.',
+    'Sổ hạm ghi tên người này ở mục ở lại sau cùng, bên cạnh là một dấu tay dính dầu.',
+  ],
+  han_tuy_vuong: [
+    'Mẹ của đám cốt hỏa, thân kết bằng tủy đông trong vắt, đi tới đâu sương muối bám tới đó.',
+    'Đứng ngoài vùng ấm lâu thì tay chân cứng lại. Theo ngọn đèn tủy đang sáng, đừng theo nó.',
+    'Phó Thanh Cốt nói tủy này chưa chết, chỉ ngủ. Tiếng nó gầm nghe gần như tiếng người ru con.',
+  ],
+  kiep_anh_chu: [
+    'Bóng người lính gác cổng in lại trên đá sau một tia sét, bước ra khỏi vách mà không có mặt.',
+    'Tia sét nào đã rơi thì lát nữa còn rơi lại đúng chỗ. Nhớ chỗ cũ, phá trụ thu lôi khi dày quá.',
+    'Nó đứng đúng tư thế của người đang giơ tay chặn cửa. Không ai biết khi ấy phía sau là ai.',
+  ],
 };

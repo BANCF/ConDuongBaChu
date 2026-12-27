@@ -34,6 +34,8 @@ import { world } from '../../../src/core/world';
 import { QUAI } from '../../../src/data/quai';
 import { DI_IDS, QUAI_DI } from '../../../src/data/di-vat';
 import { QUAI_HAU_KY } from '../../../src/data/quai-hau-ky';
+import { QUAI_BI_CANH_HOA_THAN } from '../../../src/data/bi-canh-hoa-than';
+import { QUAI_HOA_THAN } from '../../../src/data/quai-hoa-than';
 import { QUAI_KIM_DAN } from '../../../src/data/quai-kim-dan';
 import { QUAI_NGUYEN_ANH } from '../../../src/data/quai-nguyen-anh';
 import { QUAI_TRUC_CO } from '../../../src/data/quai-truc-co';
@@ -172,6 +174,9 @@ describe('T20 đợt 3: dữ liệu quái mới, hình trong atlas và hàm đ�
       'tinh_ve',
       'anh_khach',
       'nga_mau',
+      // Tinh Không Cổ Chiến Trường và bốn bí cảnh của vùng đó (T97)
+      ...'toai_giap tan_kiem tinh_thu kiem_chu tinh_ngu ham_dang tram_thu ham_linh cot_ung tuy_hoa cot_ve cot_hon'.split(' '),
+      ...'kiep_diep thien_khao mon_khoi mon_tuong lo_kiem_linh khoang_chu han_tuy_vuong kiep_anh_chu'.split(' '),
       // Vấn Tâm Tháp (T43)
       'tam_anh',
       // hình hóa của tám dị vật (T58)
@@ -179,7 +184,9 @@ describe('T20 đợt 3: dữ liệu quái mới, hình trong atlas và hàm đ�
     ];
     expect(Object.keys(QUAI).sort()).toEqual([...keys].sort());
     // các bảng nhỏ trải chung vào QUAI: trùng mã thì con sau đè mất con trước mà không ai báo
-    const nho = [QUAI_TRUC_CO, QUAI_HAU_KY, QUAI_KIM_DAN, QUAI_NGUYEN_ANH, QUAI_DI].flatMap((b) => Object.keys(b));
+    const nho = [QUAI_TRUC_CO, QUAI_HAU_KY, QUAI_KIM_DAN, QUAI_NGUYEN_ANH, QUAI_HOA_THAN, QUAI_BI_CANH_HOA_THAN, QUAI_DI].flatMap(
+      (b) => Object.keys(b),
+    );
     expect(nho.filter((id, i) => nho.indexOf(id) !== i)).toEqual([]);
 
     for (const id of keys) {

@@ -11,7 +11,7 @@ import { isPointInDangerZone } from '../../../src/core/vung-do';
 import { LORDS, LORD_HIT } from '../../../src/data/chua-vung';
 import { QUAI } from '../../../src/data/quai';
 import { REGIONS } from '../../../src/data/regions';
-import { CONTINENTS, MIDDLE, SKY, ZONES } from '../../../src/data/the-gioi/dai-luc';
+import { CONTINENTS, MIDDLE, SKY, STAR, ZONES } from '../../../src/data/the-gioi/dai-luc';
 import type { DangerZone } from '../../../src/types';
 import { open, run } from '../san';
 
@@ -66,8 +66,8 @@ describe('chúa vùng', () => {
     expect(e.retreat).toBe(true);
   });
 
-  it('mỗi đại lục đúng hai con: khu Trúc Cơ thứ hai và khu cuối; bốn khu Hiểm Địa và bốn khu Phù Châu mỗi khu một con; đều là tinh anh, lối đánh khác nhau', () => {
-    const wild = [...MIDDLE.far, MIDDLE.hiem, ...SKY.far, SKY.hiem];
+  it('mỗi đại lục đúng hai con: khu Trúc Cơ thứ hai và khu cuối; bốn khu Hiểm Địa, bốn khu Phù Châu và bốn khu Tinh Không mỗi khu một con; đều là tinh anh, lối đánh khác nhau', () => {
+    const wild = [...MIDDLE.far, MIDDLE.hiem, ...SKY.far, SKY.hiem, ...STAR.far, STAR.hiem];
     expect(Object.keys(LORDS).filter((id) => id !== TAM_ANH)).toHaveLength(CONTINENTS.length * 2 + wild.length);
     for (const id of wild) {
       const l = ZONES[id].packs.filter((p) => p.loai && LORDS[p.loai]);

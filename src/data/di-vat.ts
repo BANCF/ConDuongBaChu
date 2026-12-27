@@ -161,7 +161,7 @@ export const DI_VAT: Record<DiId, DiDef> = {
     zone: 'pc_nhai',
     rs: [4, 4],
     cho: [
-      [500, 300],
+      [600, 560],
       [740, 260],
       [300, 540],
     ],

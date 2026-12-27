@@ -33,6 +33,8 @@ Mọi file trong `public/assets/` phải có tên ở đây ✔. Không có dòn
 | `tl_tram.nuoc.bin`, `tl_lam.nuoc.bin`, `tl_cot.nuoc.bin`, `tl_dam.nuoc.bin`, `tl_dai.nuoc.bin` | Mặt nạ nước, vách của năm khu trên, cùng công cụ | Của dự án |
 | `pc_do.webp`, `pc_ruong.webp`, `pc_dien.webp`, `pc_loi.webp`, `pc_nhai.webp` | Nền năm khu Thượng Không Phù Châu (T49), tự sinh bằng `cong-cu/hinh/khu_moi.py` với mô tả ở `khu_phu_chau.py`; vật mới tự vẽ bằng `ve_phu_chau.py`, yêu thú mới bằng `ve_quai_troi.py` | Của dự án |
 | `pc_do.nuoc.bin`, `pc_ruong.nuoc.bin`, `pc_dien.nuoc.bin`, `pc_loi.nuoc.bin`, `pc_nhai.nuoc.bin` | Mặt nạ khoảng không quanh đảo của năm khu trên, cùng công cụ | Của dự án |
+| `ct_tram.webp`, `ct_giap.webp`, `ct_ham.webp`, `ct_cot.webp`, `ct_mon.webp` | Nền năm khu Tinh Không Cổ Chiến Trường (T97), tự sinh bằng `cong-cu/hinh/khu_moi.py` với mô tả ở `khu_tinh_khong.py` | Của dự án |
+| `ct_tram.nuoc.bin`, `ct_giap.nuoc.bin`, `ct_ham.nuoc.bin`, `ct_cot.nuoc.bin`, `ct_mon.nuoc.bin` | Mặt nạ khoảng không quanh năm khu trên, cùng công cụ | Của dự án |
 | `van_tam.webp`, `van_tam.nuoc.bin` | Nền và mặt nạ vực trong lòng Vấn Tâm Tháp (T43), bốn đại lục dùng chung, tự sinh bằng `cong-cu/hinh/khu_thap.py` | Của dự án |
 | `hiep_khach.png`, `vo_tang.png`, `anh_ve.png`, `cam_nu.png`, `tuyet_nu.png`, `liep_nu.png`, `nu_tuong.png`, `than.json` | Bảy dáng nhân vật (T13) ở `hinh/than/`, xuất bằng `cong-cu/hinh/xuat_than.py` từ Jade Pass (`hero`, `actions`, `sprint`, `cast/monk`, `shade`, `bard`, `frost`, `hunter`, `general` và `magic/`), đã gỡ đồ cầm sẵn; nửa dưới mỗi file là mặt nạ nhóm màu tự chia. `than.json` là chỗ cầm vũ khí và bảng màu | MIT như Jade Pass, bắt buộc kèm thông báo bản quyền |
 | `ho_ly3.webp`, `ho_ly6.webp`, `ho_ly9.webp`, `ho.webp`, `xa.webp`, `ung.webp`, `quy.webp` | Bảy tấm yêu hình (T51) ở `hinh/yeu/`, mỗi tấm 14 cột 3 hàng: tự dựng khối rồi ép ra điểm ảnh bằng `cong-cu/hinh/yeu3d/` (`dung-het.mjs`, rồi `dong_goi.py`), không dựa trên hình nào | Của dự án |
@@ -56,6 +58,7 @@ Mọi file trong `public/assets/` phải có tên ở đây ✔. Không có dòn
 | `the-gioi.webp` | Tranh Việt Long Tinh trong thẻ Thế giới của bản đồ lớn, tự vẽ bằng `cong-cu/hinh/ve_the_gioi.py`; hướng của bốn đại lục và Hiểm Địa Tứ Lục theo truyện, đường bờ tự đặt, không theo bản đồ thật nào | Của dự án |
 | `the-gioi-tuyet.webp`, `the-gioi-truc.webp`, `the-gioi-viem.webp`, `the-gioi-dao.webp`, `the-gioi-giua.webp` | Tranh gần của từng đại lục và Hiểm Địa Tứ Lục trong thẻ Thế giới (T35), cùng công cụ, cắt từ tranh lớn vẽ gấp đôi | Của dự án |
 | `the-gioi-troi.webp` | Tranh gần của Thượng Không Phù Châu trong thẻ Thế giới (T49), tự vẽ bằng `cong-cu/hinh/ve_the_gioi_troi.py` | Của dự án |
+| `the-gioi-sao.webp` | Tranh gần của Tinh Không Cổ Chiến Trường trong thẻ Thế giới (T97), tự vẽ bằng `cong-cu/hinh/ve_the_gioi_sao.py` | Của dự án |
 
 Tác giả Jade Pass ghi rõ hình gốc được vẽ có AI hỗ trợ. Khi giới thiệu game phải nói đúng như vậy. Từ T65 có thêm biểu tượng, khung giao diện vẽ bằng bộ tạo ảnh AI, cũng phải nói rõ.
 

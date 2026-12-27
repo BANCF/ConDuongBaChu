@@ -28,7 +28,8 @@ export function huntSpot(): ZoneId | 'het' | null {
   // từ Kim Đan khu nào cũng lên bậc theo linh triều (T96): ngang sức thì chỉ tới vùng cao trước, ở đó có loài mới
   const star = prog.realm >= STAR_REALM;
   const ids = [
-    ...(star ? zonesOfLand(STAR) : []),
+    // Tinh Không: khu đúng cảnh giới đứng trước khu thấp hơn đã lên bậc theo linh triều
+    ...(star ? [...zonesOfLand(STAR)].reverse() : []),
     ...(sky ? zonesOfLand(SKY) : []),
     ...(wild ? zonesOfLand(MIDDLE) : []),
     ...zonesOfLand(continentOf(landRegion())),

@@ -593,6 +593,6 @@ export const TINH_KHONG_PLACES: QuestPlaces = {
       { id: 'khe_mon', x: 600, y: 355, r: 48 },
       { id: 'chot_mon', x: 600, y: 200, r: 48 },
     ],
-    doi: { viec: 'ct8', buoc: 3, f: 'p/chot_mon_nut', thanh: 'p/chot_mon_yen' },
+    doi: { viec: 'ct8', buoc: 3, f: 'p/khe_troi', thanh: 'p/khe_troi_khau' },
   },
 };

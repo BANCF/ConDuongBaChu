@@ -71,4 +71,12 @@ export const CHAN_DUNG: Record<string, number> = {
   hatieuvan: 63,
   dothienly: 64,
   macquynhan: 65,
+  cohoaichu: 66,
+  bangchuson: 67,
+  thamdieu: 68,
+  tavanloi: 69,
+  chutieu: 70,
+  khauthatkiem: 71,
+  nghiemtu: 72,
+  phothanhcot: 73,
 };

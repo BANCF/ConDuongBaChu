@@ -1,5 +1,5 @@
 // Luật riêng cho bốn bí cảnh Tinh Không Cổ Chiến Trường (T97, docs/104): nam_cham, nghieng_khoang, den_tuy, du_anh_loi.
-// Chỉ mô phỏng và đăng ký vùng báo trước; phần vẽ nằm riêng ở src/render/bi-canh-hoa-than.ts. Không dùng Math.random hay Date.now.
+// Chỉ mô phỏng và đăng ký vùng báo trước; phần vẽ nằm riêng ở src/render/bi-canh-hoa-than.ts. Ngẫu nhiên chỉ qua rand().
 import { boltFx, boomFx, burstFx, dustFx, ringFx } from '../combat/fx';
 import type { SecretRuleHoaThan } from '../data/bi-canh-hoa-than';
 import { playSound } from './audio';

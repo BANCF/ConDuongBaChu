@@ -120,10 +120,12 @@ describe('dòng chỉ dẫn nói săn ở đâu', () => {
     expect(say(4, 4, 'tl_tram')).toBe('Đoạn Tinh Nhai');
     // linh triều (T96): khu cũ lên bậc theo người chơi nên bậc nào cũng còn chỗ săn
     expect(say(4, 4, 'tl_dai')).toBeNull();
-    expect(say(5, 4, 'bt_thon')).toBe('Đoạn Tinh Nhai');
+    // từ Hóa Thần thì sang Tinh Không Cổ Chiến Trường, mỗi đại cảnh giới một khu (T97)
+    expect(say(5, 4, 'bt_thon')).toBe('Táng Giáp Nguyên');
     expect(say(5, 4, 'pc_nhai')).toBeNull();
-    expect(say(6, 2, 'bt_thon')).toBe('Trụy Tinh Cổ Điện');
-    expect(say(8, 4, 'bt_thon')).toBe('Đoạn Tinh Nhai');
+    expect(say(6, 2, 'bt_thon')).toBe('Trầm Hạm Hải');
+    expect(say(7, 3, 'bt_thon')).toBe('Cự Cốt Lĩnh');
+    expect(say(8, 4, 'bt_thon')).toBe('Đoạn Thiên Môn');
   });
 });
 
