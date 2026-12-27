@@ -15,6 +15,7 @@ from PIL import Image
 G = os.path.dirname(os.path.abspath(__file__)) + "/../.."
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tach_nen import khoi_lien  # noqa: E402
+from tep_nuoc import doc_nuoc
 
 XA = 48  # điểm ảnh tấm nền
 BO = ("hs_kinh", "bt_dong")  # mặt muối gương, vách hang băng: không phải nước
@@ -83,7 +84,7 @@ def bo_nho(m, it):
 def luoi(k, hinh):
     h, w = hinh
     gh, gw = (h + 7) // 8, (w + 7) // 8
-    b = np.unpackbits(np.fromfile(f"{G}/public/assets/nen/{k}.nuoc.bin", np.uint8))[: gh * gw].reshape(gh, gw)
+    b = np.unpackbits(doc_nuoc(f"{G}/public/assets/nen/{k}.nuoc"))[: gh * gw].reshape(gh, gw)
     return b.repeat(8, 0).repeat(8, 1)[:h, :w] > 0
 
 

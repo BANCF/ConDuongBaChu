@@ -1,5 +1,5 @@
 // Thượng Không Phù Châu (T49, docs/54): đường lên cần Nguyên Anh, cột gió, hai đòn mới của chúa vùng, chương bốn, bản lưu.
-import { readFileSync } from 'node:fs';
+
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { WATER_MASK } from '../../../src/assets';
@@ -24,13 +24,13 @@ import { castSlot } from '../../../src/skills';
 import { createDefaultBuild, createNewSave, validateSave } from '../../../src/save/schema';
 import type { DangerZone, RegionId } from '../../../src/types';
 import { ROOT, open, release, run } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
 const TROI = [SKY.home, ...SKY.far, SKY.hiem];
 const CO_GIO = TROI.filter((id) => ZONES[id].gio);
 
 beforeAll(() => {
-  for (const id of [...TROI, 'tl_tram', 'bt_dinh'])
-    WATER_MASK[id] = new Uint8Array(readFileSync(join(ROOT, `public/assets/nen/${id}.nuoc.bin`)));
+  for (const id of [...TROI, 'tl_tram', 'bt_dinh']) WATER_MASK[id] = docNuoc(join(ROOT, `public/assets/nen/${id}.nuoc`));
 });
 const at = (realm: number, stage: number, reg: RegionId = 'tuyet') => {
   setProgress({ ...defaultProgress(), realm, stage });

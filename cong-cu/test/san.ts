@@ -10,6 +10,7 @@ import { prog } from '../../src/core/progress';
 import { MASTERY_OLD_SAVE } from '../../src/data/cong-phap';
 import { DEFAULT_LOOK } from '../../src/data/ngoai-hinh';
 import type { Build, ElementId, GameMode, WeaponId } from '../../src/types';
+import { docNuoc } from './doc-nuoc';
 
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const WEAPONS_ALL: WeaponId[] = ['kiem', 'dao', 'thuong', 'quyen', 'cung', 'truong'];
@@ -17,7 +18,7 @@ export const ELEMENTS_ALL: ElementId[] = ['kim', 'moc', 'thuy', 'hoa', 'tho', 'b
 
 Object.assign(ATLAS, JSON.parse(readFileSync(`${ROOT}public/assets/hinh/atlas.json`, 'utf8')));
 readVfx(readFileSync(`${ROOT}public/assets/hinh/vfx.json`, 'utf8'));
-for (const r of REGION_IDS) WATER_MASK[r] = new Uint8Array(readFileSync(`${ROOT}public/assets/nen/${r}.nuoc.bin`));
+for (const r of REGION_IDS) WATER_MASK[r] = docNuoc(`${ROOT}public/assets/nen/${r}.nuoc`);
 const HANG = [
   'bc_bang_tinh',
   'bc_van_dang',
@@ -32,7 +33,7 @@ const HANG = [
   'bc_kiep_dai',
 ];
 for (const z of ['bt_thon', 'bt_nguyen', 'bt_dong', ...HANG]) {
-  WATER_MASK[z] = new Uint8Array(readFileSync(`${ROOT}public/assets/nen/${z}.nuoc.bin`));
+  WATER_MASK[z] = docNuoc(`${ROOT}public/assets/nen/${z}.nuoc`);
 }
 
 /** Cố định Math.random để kết quả lặp lại được */

@@ -1,5 +1,5 @@
 // Bài kiểm tọa kỵ và linh thú (T59, docs/87): hai đường có được, gom duyên theo đại lục, lên xuống lưng thú, tốc chạy, công năng, bản lưu 19, tin mạng.
-import { readFileSync } from 'node:fs';
+
 import { afterEach, describe, expect, it } from 'vitest';
 import { WATER_MASK } from '../../../src/assets';
 import { spawnFoe } from '../../../src/core/foes';
@@ -21,11 +21,12 @@ import { SAVE_VERSION, cloneProgressSave, createNewSave, validateSave } from '..
 import { validateThu } from '../../../src/save/thu';
 import type { RegionId, ZoneId } from '../../../src/types';
 import { ROOT, open, run } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
 /** Vào một khu thường của đại lục đó, dọn quái cho yên */
 function vao(dat: RegionId) {
   const z = Object.values(ZONES).find((q) => q.region === dat && !q.instance && q.gates.length)!;
-  WATER_MASK[z.id] ??= new Uint8Array(readFileSync(`${ROOT}public/assets/nen/${z.bg ?? z.id}.nuoc.bin`));
+  WATER_MASK[z.id] ??= docNuoc(`${ROOT}public/assets/nen/${z.bg ?? z.id}.nuoc`);
   open({ reg: z.region }, 'world', 5);
   enterZone(z.id as ZoneId, z.gates[0].id);
   game.foes = [];

@@ -1,6 +1,6 @@
 // Người máy leo Vấn Tâm Tháp (T43), dùng chung cho bài luật và bài đo cân bằng: né vòng đỏ chậm nửa nhịp, đánh con gần nhất, uống bình khi yếu,
 // chọn phúc bừa hoặc theo ý. Máu không được đầy lại như người máy ở danh-thu.ts.
-import { readFileSync } from 'node:fs';
+
 import { WATER_MASK } from '../../src/assets';
 import { equipArt, learnArt } from '../../src/core/cong-phap';
 import { keys } from '../../src/core/input';
@@ -21,9 +21,10 @@ import { GEAR, GEAR_SLOTS } from '../../src/data/trang-bi';
 import { THAP_DINH, THAP_SAN as SAN } from '../../src/data/van-tam-thap';
 import type { Build, Foe, Point, WeaponId } from '../../src/types';
 import { ROOT, open, release, run } from './san';
+import { docNuoc } from './doc-nuoc';
 
 for (const z of ['vt_tuyet', 'vt_truc', 'vt_viem', 'vt_dao', 'van_tam']) {
-  WATER_MASK[z] = new Uint8Array(readFileSync(`${ROOT}public/assets/nen/van_tam.nuoc.bin`));
+  WATER_MASK[z] = docNuoc(`${ROOT}public/assets/nen/van_tam.nuoc`);
 }
 
 /** Đồ đạc của người leo: trần là vừa đủ vũ khí thợ rèn tặng, vừa là đồ phẩm hai rơi ngoài đồng, đủ là đồ phẩm bốn luyện cao */

@@ -1,5 +1,5 @@
 // Trùm khinh đồ (T78, docs/84): trước mặt trùm thì đồ và đan chỉ còn một phần tác dụng, trúng liền thì đau dần, uống bình liền thì nhạt dần. Ngoài bãi mọi thứ như cũ.
-import { readFileSync } from 'node:fs';
+
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { WATER_MASK } from '../../../src/assets';
 import { drinkPotion } from '../../../src/core/hero-actions';
@@ -12,6 +12,7 @@ import { TRUM } from '../../../src/data/canh-gioi';
 import type { Foe } from '../../../src/types';
 import { samDo } from '../bo-do';
 import { ROOT, open } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
 function vao(deo: boolean): Foe {
   setProgress({ ...defaultProgress(), stage: 4 });
@@ -29,7 +30,7 @@ function vao(deo: boolean): Foe {
 
 describe('trùm khinh đồ', () => {
   beforeAll(() => {
-    WATER_MASK.bt_nhai ??= new Uint8Array(readFileSync(`${ROOT}public/assets/nen/bt_nhai.nuoc.bin`));
+    WATER_MASK.bt_nhai ??= docNuoc(`${ROOT}public/assets/nen/bt_nhai.nuoc`);
   });
   afterEach(() => setProgress(defaultProgress()));
 

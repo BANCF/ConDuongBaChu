@@ -1,6 +1,6 @@
 // Luật T24 đợt 0: khu phụ Hàn Vụ Lâm (sương mù, hồ băng nứt, quái riêng) và bí cảnh Tuyết Vực Kiếm Trủng
 // (bốn kiếm bia gọi bốn đợt kiếm hồn, Kiếm Hồn cổ phóng kiếm theo hàng), docs/32.
-import { readFileSync } from 'node:fs';
+
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ATLAS } from '../../../src/assets';
@@ -18,6 +18,7 @@ import { UNIT, toPxX, toPxY, worldPxH, worldPxW } from '../../../src/render/view
 import type { Zone } from '../../../src/types';
 import { ROOT, open, run, seed } from '../san';
 import { webpSize } from '../webp';
+import { docNuoc } from '../doc-nuoc';
 
 const ZONES: Record<string, Zone> = { ...BANG_THIEN_ZONES, ...BANG_THIEN_SECRET_ZONES };
 const LAM = ZONES.bt_lam;
@@ -28,7 +29,7 @@ function wetCheck(z: Zone) {
   const imgW = worldPxW(z.w);
   const imgH = worldPxH(z.h);
   const cols = imgW >> 3;
-  const wb = readFileSync(join(ROOT, 'public/assets/nen', `${z.bg ?? z.id}.nuoc.bin`));
+  const wb = docNuoc(join(ROOT, 'public/assets/nen', `${z.bg ?? z.id}.nuoc`));
   return (x: number, y: number) => {
     const X = Math.floor(toPxX(x));
     const Y = Math.floor(toPxY(y));
@@ -112,7 +113,7 @@ describe('T24: khu phụ Hàn Vụ Lâm', () => {
   it('ảnh nền và mặt nạ nước khớp cỡ khu; cổng, bãi quái, vật đều trong biên và trên đất khô', () => {
     for (const z of [LAM, KT]) {
       expect(webpSize(join(ROOT, 'public/assets/nen', `${z.id}.webp`))).toEqual([worldPxW(z.w), worldPxH(z.h)]);
-      const bin = readFileSync(join(ROOT, 'public/assets/nen', `${z.id}.nuoc.bin`));
+      const bin = docNuoc(join(ROOT, 'public/assets/nen', `${z.id}.nuoc`));
       expect(bin.length).toBe(Math.ceil(((worldPxW(z.w) / 8) * (worldPxH(z.h) / 8)) / 8));
       const wet = wetCheck(z);
       const inB = (x: number, y: number) => x >= 40 && x <= z.w - 40 && y >= 50 && y <= z.h - 40;
