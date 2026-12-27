@@ -109,17 +109,19 @@ test('đợt 2: chấm dân làng theo vị trí thật, tên NPC vàng <= 160, 
         requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
       }),
   );
-  const goldFarPx = await page.evaluate(() => {
-    const cv = document.getElementById('tx') as HTMLCanvasElement;
-    const ctx = cv.getContext('2d')!;
-    const data = ctx.getImageData(0, 0, cv.width, cv.height).data;
-    let hits = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      if (data[i] > 235 && data[i + 1] > 195 && data[i + 2] < 110 && data[i + 3] > 200) hits++;
-    }
-    return hits;
-  });
-  expect(goldFarPx, 'đứng xa hơn 160 đơn vị không hiện tên NPC màu vàng').toBe(0);
+  const goldFarPx = () =>
+    page.evaluate(() => {
+      const cv = document.getElementById('tx') as HTMLCanvasElement;
+      const ctx = cv.getContext('2d')!;
+      const data = ctx.getImageData(0, 0, cv.width, cv.height).data;
+      let hits = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] > 235 && data[i + 1] > 195 && data[i + 2] < 110 && data[i + 3] > 200) hits++;
+      }
+      return hits;
+    });
+  // máy chậm thì lớp chữ vẽ sau vài khung hình, nên chờ tối đa ba giây cho tên cũ mờ hẳn
+  await expect.poll(goldFarPx, { message: 'đứng xa hơn 160 đơn vị không hiện tên NPC màu vàng', timeout: 3000 }).toBe(0);
 
   // 3. Thêm 20 người chơi khác đứng trong thôn (O07A): 12 người gần nhất được dựng hình, cả 20 có chấm trên bản đồ, vẽ ổn định không lỗi
   await page.evaluate(() => {

@@ -16,8 +16,9 @@ const ORG: OriginId[] = ['tien', 'ma', 'yeu'];
 const PATH: PathId[] = ['linh', 'the', 'hon'];
 const CAN: ElementId[][] = [['hoa', 'loi'], ['bang', 'thuy'], ['moc'], ['kim', 'tho'], ['phong'], ['kim', 'loi']];
 const THU = ['bach_ho', ...Object.keys(BEASTS)];
-/** Mỗi vũ khí đánh mỗi con chừng này trận một vòng, nhiều nhất VONG vòng; lệch không quá CHAC điểm thì thôi, khỏi đánh thêm */
-const LUOT = 9;
+/** Mỗi vũ khí đánh mỗi con chừng này trận một vòng, nhiều nhất VONG vòng; lệch không quá CHAC điểm thì thôi, khỏi đánh thêm.
+ * 9 trận thì số sức của cùng một món tự nhảy 8 phần trăm giữa hai lần đo, 18 trận thì còn chừng 4 (T98) */
+const LUOT = Number(process.env.LUOT ?? 18);
 const VONG = 3;
 const CHAC = 20;
 
