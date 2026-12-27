@@ -17,6 +17,11 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-27, T109 ngồi thiền mạnh dần theo cảnh giới, Claude, Chờ duyệt
+- Đã làm: `TREO_BAC` trong `src/data/treo-may.ts` tăng đều theo bậc, ba bậc đầu giữ nguyên, Độ Kiếp gấp đôi trước. Một đêm ở nơi vừa được 51% bậc ở Luyện Khí, 36% ở Độ Kiếp (trước là 18%). Dòng dưới chỗ ngồi và ô hoa sen hiện tu vi mỗi phút, dải linh khí dày dần theo bậc.
+- Kiểm: `kiem-tra` 1674/1674, `tu-vi.spec.ts` 5/5, đã xem hình ở bậc 1 và bậc 8.
+- Lưu ý: hai luật cân bằng trong `treo-may.test.ts` đổi theo lời thầy, lý do ở docs/109.
+
 ## 2026-12-27, T105 ý cảnh vũ kỹ, Antigravity viết, Claude kiểm và làm giao diện, Chờ duyệt
 - Đã làm: 40 ý cảnh, mỗi bậc 8; 137 vũ kỹ mỗi chiêu có hai hướng (đánh, giữ mình). Mở ở Đại thành, mạnh thêm ở Viên mãn, chọn lần đầu không mất gì, đổi tốn 200 tới 30.000 linh thạch. Bản lưu 25 thêm sổ `yc`. Bảng chọn ở trang Vũ kỹ: bấm sách, chọn "Ý cảnh".
 - Kiểm: đo đủ 137 chiêu ở Viên mãn, hướng đánh thêm 9 tới 35% (giữa 22%), hướng giữ mình quanh 4%. Tám chiêu lệch đã cân lại bằng `YC_HE`; `thuong_loi` đổi hướng giữ sang Phản Kình Giáp vì bước lệch hông làm chiêu trượt mục tiêu. Đã xem 40 ảnh và ảnh bảng chọn hai cỡ màn.

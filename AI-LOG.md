@@ -112,3 +112,4 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 27/12/2026 | Claude Opus 5.6 | T104: `src/data/van-tam-thap.ts`, cân lại bóng trong Vấn Tâm Tháp theo từng vũ khí sau khi có quái Tinh Không | chờ thầy Bằng |
 | 27/12/2026 | Claude Opus 5.6 | T106: `src/core/mat-nuoc.ts`, `src/assets.ts`, `cong-cu/hinh/tep_nuoc.py`, `cong-cu/test/doc-nuoc.ts`, 77 tệp `nen/*.nuoc`, bài kiểm, docs/112 | chờ thầy Bằng |
 | 27/12/2026 | Antigravity, Claude Opus 5.6 | T105: `src/data/y-canh*.ts`, `src/core/y-canh.ts`, `src/skills/y-canh*.ts`, `src/ui/the-y-canh.ts`, `src/save/y-canh.ts`, bài kiểm, docs/111 | chờ thầy Bằng |
+| 27/12/2026 | Claude Code | T109: ngồi thiền mạnh dần theo cảnh giới, hiện tu vi mỗi phút | chờ thầy Bằng |

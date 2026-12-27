@@ -72,6 +72,9 @@ describe('khí tượng ngồi thiền (T101)', () => {
     expect(soDai(1, false)).toBeGreaterThan(soDai(0.5, false));
     expect(soDai(1, true)).toBeLessThan(soDai(1, false));
     expect(soDai(99, false)).toBeLessThanOrEqual(11);
+    // T109: cảnh giới càng cao dải càng dày, vẫn có trần
+    expect(soDai(1, false, 8)).toBeGreaterThan(soDai(1, false, 1));
+    expect(soDai(99, false, 8)).toBeLessThanOrEqual(14);
   });
 
   it('dải nào cũng đi vào gần đan điền, mỗi bước gần hơn bước trước', () => {
