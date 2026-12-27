@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 /** Chặn dựng hoặc chạy nếu vô tình đặt khóa bí mật sb_secret_ vào biến VITE_. */
@@ -51,5 +52,14 @@ export default defineConfig({
   base: './',
   plugins: [blockSecretKeyPlugin(), versionPlugin(readVersion())],
   server: { port: 5180, strictPort: true, open: true },
-  build: { target: 'es2022', chunkSizeWarningLimit: 2000 },
+  build: {
+    target: 'es2022',
+    chunkSizeWarningLimit: 2000,
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        trangChu: fileURLToPath(new URL('./trang-chu.html', import.meta.url)),
+      },
+    },
+  },
 });
