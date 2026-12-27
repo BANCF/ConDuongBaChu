@@ -28,6 +28,7 @@ import { createDefaultBuild, createNewSave, validateSave } from '../../../src/sa
 import type { Zone } from '../../../src/types';
 import { ROOT, open, run } from '../san';
 import { webpSize } from '../webp';
+import { docNuoc } from '../doc-nuoc';
 
 /** Khu dựng bằng khu_moi.py; năm khu đầu của Băng Thiên có bài kiểm riêng từ T20 */
 const MOI = CONTINENTS.filter((c) => c.region !== 'tuyet');
@@ -41,8 +42,8 @@ const nen = (id: string) => join(ROOT, 'public/assets/nen', id);
 
 beforeAll(() => {
   for (const id of Object.keys(ZONES)) {
-    const f = nen(`${ZONES[id].bg ?? id}.nuoc.bin`);
-    WATER_MASK[ZONES[id].bg ?? id] = new Uint8Array(readFileSync(f));
+    const f = nen(`${ZONES[id].bg ?? id}.nuoc`);
+    WATER_MASK[ZONES[id].bg ?? id] = docNuoc(f);
   }
 });
 afterEach(() => setProgress(defaultProgress()));
@@ -97,7 +98,7 @@ describe('bản đồ các đại lục mới', () => {
       const anh = nen(`${z.id}.webp`);
       expect(statSync(anh).size, z.id).toBeLessThan(1.2e6);
       expect(webpSize(anh), z.id).toEqual([Math.round(z.w * UNIT) + PAD_X * 2, Math.round(z.h * UNIT) + PAD_Y * 2]);
-      expect(existsSync(nen(`${z.id}.nuoc.bin`))).toBe(true);
+      expect(existsSync(nen(`${z.id}.nuoc`))).toBe(true);
       const need = [
         ...z.props.map((p) => p.f),
         ...(z.noi ?? []).map((p) => p.f),

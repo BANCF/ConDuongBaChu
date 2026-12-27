@@ -1,5 +1,5 @@
 // Luật nhiệm vụ (T08, T14, T15, T16, docs/26 tới docs/28): bảng việc đúng, chỗ phải tới đi được, đếm, trả, lưu, mở vũ khí.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ATLAS, WATER_MASK } from '../../../src/assets';
@@ -42,6 +42,7 @@ import { migrateSave } from '../../../src/save/migrate';
 import { createNewSave, validateSave } from '../../../src/save/schema';
 import type { RegionId } from '../../../src/types';
 import { ROOT, open, release, run } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
 const LANDS = CONTINENTS.map((c) => c.region);
 const mains = (r: RegionId) => QUEST_LIST.filter((q) => q.loai == 'chinh' && q.vung == r);
@@ -120,9 +121,9 @@ describe('bảng nhiệm vụ', () => {
   for (const [id, add] of Object.entries(QUEST_PLACES))
     it(`${id}: mọi người, món, chỗ tới, bãi quái của nhiệm vụ đều đi bộ tới được từ cổng`, () => {
       const z = getZone(id)!;
-      const f = join(ROOT, `public/assets/nen/${z.bg ?? id}.nuoc.bin`);
+      const f = join(ROOT, `public/assets/nen/${z.bg ?? id}.nuoc`);
       expect(existsSync(f), f).toBe(true);
-      WATER_MASK[z.bg ?? id] = new Uint8Array(readFileSync(f));
+      WATER_MASK[z.bg ?? id] = docNuoc(f);
       start(REGIONS[z.region].hoang ? 'tuyet' : z.region);
       enterZone(id, z.gates[0].id);
       const from = { x: game.p.x, y: game.p.y };

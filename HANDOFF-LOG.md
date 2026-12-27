@@ -17,6 +17,10 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 27/12/2026 20:45 - Claude - T106 nén bản đồ nước
+- 77 tệp bản đồ nước từ 666 KB còn 112 KB, không mất gì; đổi đuôi `.nuoc.bin` thành `.nuoc`. Ai dựng nền mới thì dùng `cong-cu/hinh/tep_nuoc.py`.
+- Lưu ý khi gộp nhánh cũ còn tệp `.nuoc.bin`: bỏ tệp cũ, chạy lại công cụ dựng nền.
+
 ## 27/12/2026 20:20 - Claude - T104 cân lại Vấn Tâm Tháp
 - Bài `can-bang/thap` đỏ trên GitHub từ lúc thêm quái Tinh Không (T97): tay trơn leo trung bình 26,08 tầng, ngưỡng dưới 26. Không nới ngưỡng.
 - Đo 48 lượt: cung 34 tầng, quyền 14 tầng. Chỉnh `THAP_VK` từng vũ khí, nay sáu món 19 tới 28, trung bình 23,3; người đủ đồ vẫn quanh 34,6. Bài gốc xanh, kiem-tra 1652 xanh.

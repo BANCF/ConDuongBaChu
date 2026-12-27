@@ -1,5 +1,5 @@
 // Luật Vấn Tâm Tháp (T43, docs/48): tầng gieo theo tuần, mốc và quà tuần, phúc cộng dồn, bóng không rơi đồ, gục hay ra tháp thì sạch dấu, bản lưu 15.
-import { readFileSync } from 'node:fs';
+
 import { afterEach, describe, expect, it } from 'vitest';
 import { ATLAS, WATER_MASK } from '../../../src/assets';
 import { exitSpot } from '../../../src/core/bi-canh';
@@ -41,12 +41,13 @@ import { migrateSave } from '../../../src/save/migrate';
 import { SAVE_VERSION } from '../../../src/save/schema';
 import { validateThap } from '../../../src/save/thap';
 import { ROOT, open, release, run } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
 for (const z of [...Object.keys(THAP_ZONES), 'van_tam']) {
-  WATER_MASK[z] = new Uint8Array(readFileSync(`${ROOT}public/assets/nen/van_tam.nuoc.bin`));
+  WATER_MASK[z] = docNuoc(`${ROOT}public/assets/nen/van_tam.nuoc`);
 }
 for (const id of ['bt_thanh', 'un_thanh', 'hs_kim', 'hc_thanh']) {
-  WATER_MASK[id] = new Uint8Array(readFileSync(`${ROOT}public/assets/nen/${ZONES[id].bg ?? id}.nuoc.bin`));
+  WATER_MASK[id] = docNuoc(`${ROOT}public/assets/nen/${ZONES[id].bg ?? id}.nuoc`);
 }
 
 /** Trưa thứ Tư 30/12/2026 */

@@ -1,5 +1,5 @@
 // Luật đột phá đại cảnh giới và Thiên Kiếp (T03, docs/12): ai được lên đài, trượt mất gì, sét báo trước bao lâu, qua kiếp được gì.
-import { readFileSync } from 'node:fs';
+
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { DEFAULT_LOOK } from '../../../src/data/ngoai-hinh';
 import { WATER_MASK } from '../../../src/assets';
@@ -47,9 +47,10 @@ import { exitSpot } from '../../../src/core/bi-canh';
 import { cloneProgressSave, createNewSave, validateSave } from '../../../src/save/schema';
 import type { Build, RegionId } from '../../../src/types';
 import { ROOT, open, run, seed } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
 beforeAll(() => {
-  WATER_MASK.van_kiep = new Uint8Array(readFileSync(`${ROOT}public/assets/nen/van_kiep.nuoc.bin`));
+  WATER_MASK.van_kiep = docNuoc(`${ROOT}public/assets/nen/van_kiep.nuoc`);
 });
 afterEach(() => setProgress(defaultProgress()));
 

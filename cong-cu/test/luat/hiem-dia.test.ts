@@ -1,5 +1,5 @@
 // Hiểm Địa Tứ Lục (T35 bước 3, docs/42): đường vào mở và đóng đúng kỳ, linh khí mỏng, mạng tơ, đòn mới của chúa vùng, chương ba, bản lưu.
-import { readFileSync } from 'node:fs';
+
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { WATER_MASK } from '../../../src/assets';
@@ -22,11 +22,12 @@ import { MONG } from '../../../src/data/tu-vi';
 import { createDefaultBuild, createNewSave, validateSave } from '../../../src/save/schema';
 import type { DangerZone, RegionId } from '../../../src/types';
 import { ROOT, open, release, run } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
 const WILD = [MIDDLE.home, ...MIDDLE.far, MIDDLE.hiem];
 
 beforeAll(() => {
-  for (const id of WILD) WATER_MASK[id] = new Uint8Array(readFileSync(join(ROOT, `public/assets/nen/${id}.nuoc.bin`)));
+  for (const id of WILD) WATER_MASK[id] = docNuoc(join(ROOT, `public/assets/nen/${id}.nuoc`));
 });
 const at = (realm: number, stage: number, reg: RegionId = 'tuyet') => {
   setProgress({ ...defaultProgress(), realm, stage });

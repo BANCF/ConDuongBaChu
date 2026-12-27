@@ -1,6 +1,6 @@
 // Đo Thiên Kiếp đầu tiên (T03, docs/12): đứng yên thì gần như chết chắc, biết bước ra khỏi vòng đỏ thì gần như luôn qua.
 // Bot chỉ thấy vòng đỏ sau 0,25 giây như mắt người, chỉ đi bộ, không lướt; chỉ ca "chuẩn bị" mới uống bình.
-import { readFileSync } from 'node:fs';
+
 import { afterAll, describe, expect, it } from 'vitest';
 import { WATER_MASK } from '../../../src/assets';
 import { keys } from '../../../src/core/input';
@@ -16,8 +16,9 @@ import { TEN_MUC, samDo, type MucDo } from '../bo-do';
 import { KIEP_DAI, KIEP_INTRO } from '../../../src/data/thien-kiep';
 import type { ElementId, OriginId, Point } from '../../../src/types';
 import { ROOT, open, release, run } from '../san';
+import { docNuoc } from '../doc-nuoc';
 
-WATER_MASK.van_kiep = new Uint8Array(readFileSync(`${ROOT}public/assets/nen/van_kiep.nuoc.bin`));
+WATER_MASK.van_kiep = docNuoc(`${ROOT}public/assets/nen/van_kiep.nuoc`);
 
 /** Bao lâu thì bot thấy vòng đỏ */
 let SEEN = 0.25;

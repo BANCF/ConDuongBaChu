@@ -2,6 +2,7 @@
 // Bản một file (npm run build:mot-file) nhét sẵn dữ liệu vào window.__TAI_NGUYEN__ nên không cần tải.
 import type { BodySheet } from './render/ngoai-hinh';
 import { BODIES } from './data/ngoai-hinh';
+import { giaiNuoc } from './core/mat-nuoc';
 import type { AtlasFrame, RegionId, VfxAnim } from './types';
 
 export const ATLAS: Record<string, AtlasFrame> = {};
@@ -47,7 +48,7 @@ export function loadZoneAssets(bgKey: string): Promise<void> {
     );
   }
   if (!WATER_MASK[bgKey]) {
-    jobs.push(bytes(`nen/${bgKey}.nuoc.bin`).then((b) => (WATER_MASK[bgKey] = new Uint8Array(b))));
+    jobs.push(bytes(`nen/${bgKey}.nuoc`).then((b) => (WATER_MASK[bgKey] = giaiNuoc(new Uint8Array(b)))));
   }
   const p = Promise.all(jobs)
     .then(() => undefined)
@@ -189,7 +190,7 @@ export async function loadAssets(onPart: (part: number) => void = () => undefine
   );
   for (const r of REGION_IDS) {
     jobs.push(taiHinh(`nen/${r}.webp`).then((i) => (IMAGES[r] = i)));
-    jobs.push(bytes(`nen/${r}.nuoc.bin`).then((b) => (WATER_MASK[r] = new Uint8Array(b))));
+    jobs.push(bytes(`nen/${r}.nuoc`).then((b) => (WATER_MASK[r] = giaiNuoc(new Uint8Array(b)))));
   }
   // thiếu một tiếng thì game vẫn chơi được
   for (const s of SOUND_IDS)

@@ -93,7 +93,7 @@ describe('tài nguyên', () => {
 
   it('có đủ file game cần', () => {
     for (const s of SOUND_IDS) expect(files).toContain(`am-thanh/${s}.mp3`);
-    for (const r of REGION_IDS) expect(files).toEqual(expect.arrayContaining([`nen/${r}.webp`, `nen/${r}.nuoc.bin`]));
+    for (const r of REGION_IDS) expect(files).toEqual(expect.arrayContaining([`nen/${r}.webp`, `nen/${r}.nuoc`]));
   });
 
   it('mọi file đều có tên trong sổ nguồn', () => {
