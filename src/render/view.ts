@@ -45,6 +45,8 @@ let veNhe = typeof location !== 'undefined' && location.search.includes('venhe')
 /** Đang dùng tấm hình làm nét (render/tam-net.ts) thay hình điểm ảnh */
 let lamNet = false;
 export const dangNet = (): boolean => lamNet;
+/** Khung chỉ có ở bộ vẽ tay (không có hình cũ thay thế) đã vẽ được chưa; chưa thì bắt đầu tải */
+export const coVe = (f: string): boolean => lamNet && !!tamVe(scene.textures, f);
 
 /** Tấm vẽ tay cỡ lớn (render/nguoi-net.ts): thân N, cánh C, binh khí V, hư ảnh U (render/hu-anh-nhe.ts), thú K (render/thu-cuoi.ts); mỗi điểm ảnh của cảnh ứng với mấy điểm trong tranh */
 const VE_SAN: Record<string, number> = { N: NGUOI.cao / NGUOI_CAO, C: CANH_O / CANH_CAO, V: 3, U: 1, K: 2 };

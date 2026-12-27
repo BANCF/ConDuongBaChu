@@ -17,6 +17,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-27, T101, Claude, Chờ duyệt
+- Đã làm: ngồi thiền ngồi thật (ba thân đều có dáng xếp bằng, nhấc khỏi đất, cất vũ khí, thu cánh), linh khí hút vào người; trận truyền tống, Vấn Kiếp Đài, Vấn Tâm Tháp thay tranh vẽ tay; hai nền trong đài và trong tháp vẽ lại.
+- File chính: `src/render/tran-dich.ts`, `ve-nguoi.ts`, `hero.ts`, `thien-khi.ts`, `src/data/khung-ve-them.ts`, `cong-cu/hinh/dong_ngoi.py`, `dong_tran_thap.py`, `nen_dai_thap.py`, docs/108.
+- Kiểm: `kiem-tra` xanh; bài hình về thiên kiếp, tháp, tu luyện, đại lục, thế giới, ngoại trang, ngoại hình đã chạy và đã xem ảnh.
+- Lưu ý: chạy lại `khu_kiep.py` hay `khu_thap.py` xong phải chạy `nen_dai_thap.py`. Khung vẽ thêm đặt mã `dai/...`, không dùng `p/...` vì bài quy chuẩn soi mã `p/` theo atlas.
+
 ## 2026-12-27, T89, Claude, Chờ duyệt
 - Đã làm: tranh động vẽ tay (KanaWorks SAKUGA VFX) cho mọi nhịp nổ, cột, đạn, chém, vận công, khiên của 8 linh căn, đặt ở lớp `net` nên chiêu nào cũng đổi theo. Đèn dồn lên người chơi có trần, hết cảnh thân cháy trắng. Kèm nửa đầu T101: dải linh khí hút vào người lúc ngồi thiền.
 - File chính: `src/render/net/tranh.ts`, `shader-tranh.ts`, `dat-tranh.ts`, `src/render/thien-khi.ts`, `src/data/tranh-dong.ts`, `cong-cu/hinh/dong_tranh_dong.py`, `public/assets/hinh/tranh/`, docs/107, 108.

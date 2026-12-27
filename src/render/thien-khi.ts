@@ -2,6 +2,7 @@
 import { fxLite } from '../combat/vfx';
 import { reducedMotion } from '../core/env';
 import { TAU, clamp } from '../core/math';
+import { xoayTu } from './tran-dich';
 import { gfx, net } from './view';
 
 /** Đan điền cao bấy nhiêu trên mặt đất (đơn vị của sân), khớp dáng ngồi */
@@ -47,10 +48,10 @@ export function veThienKhi(x: number, y: number, k: KhiThien): boolean {
   const yd = y - DAN_DIEN;
 
   net.tran(x, y + 2, 31, 0.42, { el: LAM, el2: k.el, alpha: 0.62 * manh, kieu: 1.4, det: 0.6 });
-  net.chung('hao', x, y + 5, 25 + hit * 3, T * 0.8, { el: k.el, alpha: 0.5 * manh });
-  net.chung('tu', x, yd, 30 + hit * 5, T * 0.55, { el: LAM, alpha: (0.16 + 0.2 * hit) * manh, sang: 0.4 });
+  net.chung('hao', x, y + 5, 25 + hit * 3, T * 0.8, { el: k.el, alpha: 0.36 * manh, sang: 0.15 });
+  xoayTu(x, yd, 30, T * 0.42, LAM, (0.1 + 0.12 * hit) * manh);
   if (k.el2 && k.el2 !== k.el) {
-    net.chung('tu', x, yd, 19, T * 0.7 + 0.4, { el: k.el2, alpha: 0.2 * manh, sang: 0.3 });
+    xoayTu(x, yd, 19, T * 0.5 + 0.2, k.el2, 0.12 * manh);
   }
 
   // vòng khí co về người lúc hít vào
@@ -87,7 +88,7 @@ export function veThienKhi(x: number, y: number, k: KhiThien): boolean {
   if (k.luyen) {
     net.song(x, yd, 14 + 34 * k.luyen.u, 0.25 + 0.6 * k.luyen.u, { el: k.luyen.c, alpha: 0.8 * (1 - k.luyen.u * 0.6), det: 0.9 });
   }
-  gfx.glow(x, yd, 20 + 6 * hit, k.el, (0.22 + 0.2 * hit) * manh);
+  gfx.glow(x, yd, 20 + 6 * hit, k.el, (0.12 + 0.14 * hit) * manh);
   gfx.light(x, yd, 96, LAM, 0.55 * manh);
   return true;
 }

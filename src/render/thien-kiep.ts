@@ -1,12 +1,13 @@
 // Vẽ Vấn Kiếp Đài (T03): trời tối dần theo đợt, mưa, chớp xa trên biển mây, vệt cháy, vòng giữa đài, và ánh sét ở cổng lên đài.
 import { reducedMotion } from '../core/env';
 import { TAU, clamp, mixRgb } from '../core/math';
-import { game } from '../core/state';
+import { build, game } from '../core/state';
 import { atKiep, kiepDeny, kiepRunning } from '../core/thien-kiep';
 import { world } from '../core/world';
 import { KIEP_DAI, KIEP_INTRO, KIEP_SANG, KIEP_TAM_R, KIEP_TU } from '../data/thien-kiep';
 import type { KiepRun, Point } from '../types';
 import { KieuDenLua, net } from './net';
+import { veThienKhi } from './thien-khi';
 import { DEPTH_TOP, PAD_X, PAD_Y, UNIT, cam, drawSprite, gRays, gfx, hasWebGL, scene, viewH, viewW } from './view';
 
 type See = (o: Point, m?: number) => boolean;
@@ -161,6 +162,8 @@ function gather(r: KiepRun, T: number) {
     });
     net.cot(p.x, p.y, 26 + 18 * k, 130 + 70 * k, 0.35 + 0.3 * k, { el: '#bfe4ff', alpha: 0.5 + 0.45 * k, manh: 1.15 });
     net.denLua(KieuDenLua.DEN, p.x, p.y, 14, 34 + 34 * k, 34 + 34 * k, 0.3, 0.9 + 0.8 * k, 0.9, '#cfe4ff', 0.78);
+    // ngồi xếp bằng hút linh khí như lúc thiền, dày hơn hẳn
+    veThienKhi(p.x, p.y, { t: r.w + 0.4, khi: 2 + k, el: build.root[0], el2: build.root[1] });
     gfx.light(p.x, p.y - 8, 120, 0xcfe4ff, 0.8 + 2 * k);
     return;
   }

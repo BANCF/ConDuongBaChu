@@ -3,6 +3,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { KHUNG_VE, TO_VE } from '../../../src/data/khung-ve';
+import { KHUNG_THEM, TO_THEM } from '../../../src/data/khung-ve-them';
 import { tamVe } from '../../../src/render/khung-ve';
 import { ROOT } from '../san';
 
@@ -59,6 +60,22 @@ describe('hình vẽ lại nét cao (T72)', () => {
       expect(ny, f).toBeGreaterThan(0.3);
       expect(ny, f).toBeLessThan(1.7);
     }
+  });
+
+  it('hình vẽ tay thêm (T101): khung nằm trọn trong tờ, neo giữa chân, tờ nhẹ', () => {
+    const canh = TO_THEM.map((t) => {
+      const f = join(VE, `${t}.webp`);
+      expect(statSync(f).size, t).toBeLessThan(200 * 1024);
+      return co(f);
+    });
+    for (const [f, [to, x, y, w, h, nx, ny, k]] of Object.entries(KHUNG_THEM)) {
+      expect(x + w, f).toBeLessThanOrEqual(canh[to][0]);
+      expect(y + h, f).toBeLessThanOrEqual(canh[to][1]);
+      expect(nx, f).toBeCloseTo(0.5, 1);
+      expect(ny, f).toBeGreaterThan(0.4);
+      expect(k, f).toBe(2);
+    }
+    expect(Object.keys(KHUNG_THEM)).toEqual(expect.arrayContaining(['dai/tran_dich', 'dai/cong_khu', 'p/van_tam_thap']));
   });
 
   it('một con quái đã vẽ lại thì đủ mọi dáng, không lẫn hình mới với hình cũ', () => {

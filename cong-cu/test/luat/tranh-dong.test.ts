@@ -1,10 +1,15 @@
 // Tranh động của chiêu thức (T89, docs/107) và khí tượng ngồi thiền (T101, docs/108): cắt ô đúng trong tấm, linh căn nào cũng có tranh cho mọi việc.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { game } from '../../../src/core/state';
 import { ELEMENTS } from '../../../src/data/elements';
+import { DANG } from '../../../src/data/nguoi-net';
 import { TRANH_DONG } from '../../../src/data/tranh-dong';
 import { chonTranh, tamCuaHe, type ViecTranh } from '../../../src/render/net/tranh';
 import { choDai, soDai } from '../../../src/render/thien-khi';
+import { tuThe } from '../../../src/render/ve-nguoi';
+import type { Hero } from '../../../src/types';
+import { open } from '../san';
 
 const VIEC: ViecTranh[] = ['no', 'cot', 'dan'];
 
@@ -82,5 +87,21 @@ describe('khí tượng ngồi thiền (T101)', () => {
       }
       expect(xa).toBeLessThan(1);
     }
+  });
+});
+
+describe('dáng ngồi thiền (T101)', () => {
+  const nguoi = { flash: 0, castT: 0, moving: false, dead: false } as unknown as Hero;
+  const huong = { r: 0, fx: false, i: 0 } as Parameters<typeof tuThe>[1];
+
+  it('đang thiền thì xếp bằng và nhấc khỏi đất, thôi thiền thì đứng dậy', () => {
+    open({});
+    expect(tuThe(nguoi, huong, true)).toMatchObject({ i: DANG.ngoi, r: 0 });
+    expect(tuThe(nguoi, huong, true).z).toBeGreaterThan(2);
+    expect(tuThe(nguoi, huong).i).toBe(DANG.dung);
+  });
+
+  it('trúng đòn hay gục thì không còn dáng ngồi', () => {
+    expect(tuThe({ ...nguoi, flash: 0.2 } as Hero, huong, true).i).toBe(DANG.dung);
   });
 });

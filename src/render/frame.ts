@@ -34,6 +34,7 @@ import { veNuoc } from './nuoc';
 import { gocLacCay, gocRungCo, net } from './net';
 import { CO_HOA_SPRITES, capNhatKhongKhiCanh, tinhGioCanh, veDenVatNet, veKhoiBepNet } from './net/canh-khong-khi';
 import { buocNhipTheGioi, veCongKhuNet } from './net/nhip';
+import { veDaiTran } from './tran-dich';
 import {
   DEPTH_TOP,
   PAD_X,
@@ -386,7 +387,9 @@ export function drawFrame() {
       }
       const locked = !!gateDeny(g);
       const standFrac = tr && tr.gateId === g.id && tr.standT > 0 ? clamp(tr.standT / gateStandT(), 0, 1) : 0;
-      if (netOn) {
+      if (veDaiTran('dai/cong_khu', g.x, g.y, GATE_R, locked, standFrac, RT)) {
+        // bệ đá đã vẽ cả xoáy và màn sáng
+      } else if (netOn) {
         veCongKhuNet(g.x, g.y, GATE_R, locked, standFrac, RT, reducedMotion);
       } else {
         const col = locked ? '#d98a4e' : '#7ae3ff';
@@ -423,12 +426,13 @@ export function drawFrame() {
       PROP_SH_OPT.sy = q.big ? 1.6 : q.stall ? 1.15 : 1;
       drawSprite('sh', q.x, q.y, PROP_SH_OPT);
     }
+    const thap = q.f === 'p/van_tam_thap';
     const hid =
-      (q.t || q.big || q.gate || q.stall) &&
+      (thap || q.t || q.big || q.gate || q.stall) &&
       !menu &&
-      Math.abs(p.x - q.x) < (q.big || q.gate ? 40 : q.stall ? 28 : 22) &&
+      Math.abs(p.x - q.x) < (thap ? 48 : q.big || q.gate ? 40 : q.stall ? 28 : 22) &&
       p.y < q.y &&
-      p.y > q.y - (q.big || q.gate ? 72 : q.stall ? 52 : 52);
+      p.y > q.y - (thap ? 168 : q.big || q.gate ? 72 : 52);
     q.a = (q.a ?? 1) + ((hid ? 0.38 : 1) - (q.a ?? 1)) * 0.15;
     PROP_OPT.fx = q.fx;
     PROP_OPT.a = q.a;

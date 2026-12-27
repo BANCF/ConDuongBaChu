@@ -109,7 +109,7 @@ export const net = {
     y: number,
     r: number,
     age: number,
-    o: ThamSoChung & { sang?: number; goc?: number } = {},
+    o: ThamSoChung & { sang?: number; goc?: number; ngang?: number } = {},
   ): boolean {
     if (!this.bat()) {
       return false;

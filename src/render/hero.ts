@@ -11,7 +11,8 @@ import { beastFrame, heroFrame, heroPose } from './hero-pose';
 import { veHaoCuongHoa } from './cuong-hoa';
 import { GIO_CAO, gioCao } from '../core/cot-gio';
 import { shownNt } from '../core/ngoai-trang';
-import { CANH_NT } from '../data/nguoi-net';
+import { isMeditating } from '../core/thien';
+import { CANH_NT, NGOI_THAP } from '../data/nguoi-net';
 import { drawNt } from './ngoai-trang';
 import { nguoiNet } from './nguoi-net';
 import { veNguoi } from './ve-nguoi';
@@ -19,7 +20,7 @@ import { syncHero } from './than-nhan-vat';
 import { dangCuoi, veLinhThu, veToaKy } from './thu-cuoi';
 import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, net, toPxX, toPxY } from './view';
 
-export function drawHero(p: Hero, thien = false) {
+export function drawHero(p: Hero, thien = !game.khung && isMeditating()) {
   const T = game.t;
   // người chơi khác đã ghép hình từ trước, từng ô cầm một (render/dong-dao.ts)
   if (!game.khung) {
@@ -83,10 +84,12 @@ export function drawHero(p: Hero, thien = false) {
     }
     drawSprite(h.f, p.x, p.y, o);
   } else if (nguoiNet()) {
-    const h = { ...heroPose(p), ...ngoi?.huong };
+    // ngồi thiền và ngưng tụ trước thiên kiếp thì xếp bằng, luôn quay mặt ra
+    const xep = (thien || game.kiep?.phase == 'tu') && !p.dead && p.flash <= 0;
+    const h = { ...heroPose(p), ...ngoi?.huong, ...(xep && { r: 0, fx: false }) };
     const lung = shownNt('lung');
-    veNguoi(nguoiNet()!, p, h, z, blink, lung ? CANH_NT[lung] : undefined);
-    drawNt(p, z, h, thien);
+    veNguoi(nguoiNet()!, p, h, z, blink, lung ? CANH_NT[lung] : undefined, xep);
+    drawNt(p, xep ? z + 5 - NGOI_THAP : z, h, thien);
   } else {
     const h = { ...heroPose(p), ...ngoi?.huong };
     const q = heroFrame(p, h.r, h.i);

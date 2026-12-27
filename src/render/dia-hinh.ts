@@ -9,6 +9,7 @@ import { world } from '../core/world';
 import { TAU } from '../core/math';
 import { net } from './net';
 import { veCongKhuNet } from './net/nhip';
+import { veDaiTran } from './tran-dich';
 import { drawSprite, gfx } from './view';
 
 type See = (o: Point, m?: number) => boolean;
@@ -201,9 +202,12 @@ function drawFlight(T: number): void {
 /** Vòng trận: khắc phù mờ khi chưa mở, sáng xanh và xoay chậm khi đã nhớ */
 function drawTran(at: Point, on: boolean, T: number, still: boolean): void {
   const lit = game.tranLit !== undefined ? Math.max(0, 1 - (game.t - game.tranLit) / 1.4) : 0;
-  if (net.bat()) {
-    const standFrac = on ? Math.max(lit, nearTran() ? 0.35 : 0) : 0;
-    veCongKhuNet(at.x, at.y, TRAN_R, !on, standFrac, T, still);
+  const dung = on ? Math.max(lit, nearTran() ? 0.35 : 0) : 0;
+  const coDai = veDaiTran('dai/tran_dich', at.x, at.y, TRAN_R, !on, dung, T);
+  if (coDai || net.bat()) {
+    if (!coDai) {
+      veCongKhuNet(at.x, at.y, TRAN_R, !on, dung, T, still);
+    }
     if (on) {
       gfx.light(at.x, at.y - 6, 84, 0x7ae3ff, world.zone?.amb !== undefined ? 0.7 : 0.4);
     }
