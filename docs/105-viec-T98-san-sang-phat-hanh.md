@@ -8,6 +8,7 @@ Thầy nói ngày 27/12/2026: "Check xem để game đến tay người chơi c�
 - **Mất mạng lúc tải hình** thì hiện câu báo và nút Tải lại. Trước đây màn chờ đứng mãi ở 44%.
 - **Chúa vùng** lao quá dây xích trong lúc ra đòn không còn quay về hồi đầy máu khi người chơi vẫn đứng cạnh tổ.
 - **Nội tại khi bị đánh** vẫn chạy khi khiên đỡ hết đòn.
+- **Boss tăng máu cho vừa luật linh lực mới**: chiêu nay thưa hơn nhưng nặng tay hơn nên trận boss ngắn đi một phần tư. Bạch Hổ 13.400 lên 14.600, Thương Long 10.500 lên 12.400, Huyền Vũ 9.400 lên 10.300, Phong Tủy Hóa Hình 50 lên 58 lần. Đo dày gấp ba (`LUOT=9`): chuẩn bị đủ thắng 35 tới 41%, đồ xịn né vụng 20 tới 31%.
 - **Nội tại hợp chiêu** của ba vũ khí Huyền cấp (Giao Xung, Ngọc Lâu, Huyền Âm Chấn) hoàn lại một ít linh lực, vì chiêu hợp giờ tốn linh lực nên ra thưa.
 - Phần của Anti (T99, docs/106): góp ý, nhắc nghỉ 30 phút, thêm vào màn hình chính, nội quy, thẻ chia sẻ.
 - Trang giới thiệu `trang-chu.html` (T95, docs/103).
