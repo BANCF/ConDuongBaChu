@@ -83,7 +83,7 @@ function left(): string {
 
 function cardFace(id: string, d: NtDef): string {
   if (d.o === 'hieu') {
-    return bienHieu(id, 36);
+    return bienHieu(id, 20);
   }
   return `<canvas class="nt-o-cv" width="136" height="104" data-nt-id="${id}"></canvas>`;
 }

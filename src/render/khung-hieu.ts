@@ -3,8 +3,8 @@ import { IMAGES } from '../assets';
 import type { HieuVe } from '../core/ngoai-trang';
 import { HIEU_KHUNG } from '../data/danh-hieu';
 
-/** Bề cao biển so với cỡ chữ */
-const CAO = 2.7;
+/** Bề dày thân biển so với cỡ chữ; hoa văn hai đầu cao thấp khác nhau thì chữ vẫn vừa như nhau */
+const DAY = 1.5;
 
 /** Khổ biển cho một dòng chữ rộng `chu`, cỡ `size`. Tranh chưa tải được thì null, khi đó chỉ vẽ chữ. */
 export function khoHieu(h: HieuVe, chu: number, size: number): { w: number; h: number; dau: number; tren: number } | null {
@@ -12,7 +12,7 @@ export function khoHieu(h: HieuVe, chu: number, size: number): { w: number; h: n
     return null;
   }
   const k = HIEU_KHUNG[h.ph];
-  const s = (size * CAO) / k.h;
+  const s = (size * DAY) / k.than;
   return { w: chu + k.dau * s * 2, h: k.h * s, dau: k.dau * s, tren: k.tim * s };
 }
 

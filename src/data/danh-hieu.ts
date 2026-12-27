@@ -136,11 +136,11 @@ export const HIEU_MOC: readonly [id: string, moc: CtChiSo, can: number][] = [
   ['hieu_phu_ong', 'coin', 500000],
 ];
 
-/** Khung biển của danh hiệu theo độ quý, tranh ở hinh/hieu/<độ quý>.webp: bề rộng, bề cao, đầu không giãn mỗi bên, tim dòng chữ (điểm ảnh của tranh) */
-export const HIEU_KHUNG: readonly { w: number; h: number; dau: number; tim: number }[] = [
-  { w: 300, h: 96, dau: 100, tim: 48 },
-  { w: 300, h: 96, dau: 100, tim: 48 },
-  { w: 300, h: 96, dau: 100, tim: 48 },
-  { w: 300, h: 96, dau: 100, tim: 48 },
-  { w: 300, h: 96, dau: 100, tim: 48 },
+/** Khung biển của danh hiệu theo độ quý, tranh ở hinh/hieu/<độ quý>.webp: bề rộng, bề cao, đầu không giãn mỗi bên, tim dòng chữ, bề dày thân biển (điểm ảnh của tranh) */
+export const HIEU_KHUNG: readonly { w: number; h: number; dau: number; tim: number; than: number }[] = [
+  { w: 300, h: 96, dau: 100, tim: 48, than: 46 },
+  { w: 300, h: 96, dau: 100, tim: 48, than: 46 },
+  { w: 300, h: 96, dau: 100, tim: 48, than: 46 },
+  { w: 300, h: 96, dau: 100, tim: 48, than: 46 },
+  { w: 300, h: 96, dau: 100, tim: 48, than: 46 },
 ];
