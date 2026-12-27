@@ -9,6 +9,7 @@ import { gieoHatVq, phucLoiMoi, tuMoi, vqMoi } from '../core/so-phuc-loi';
 import { diMoi } from '../core/so-di-vat';
 import { ctMoi } from '../core/so-cong-tich';
 import { kmMoi } from '../core/so-kinh-mach';
+import { treoMoi } from '../core/so-treo';
 import { thuMoi } from '../core/so-thu';
 import { thapMoi } from '../core/so-thap';
 import { SAVE_VERSION, createDefaultProgress, createDefaultWorld, isRecord, validateSave, type SaveFile } from './schema';
@@ -181,6 +182,12 @@ export const MIGRATORS: Record<number, Migrator> = {
     ...data,
     version: 23,
     progress: isRecord(data.progress) ? { ...data.progress, ngoc: {} } : data.progress,
+  }),
+  // Treo máy ngồi thiền từ bản 24 (T102). Bản cũ thêm sổ trống.
+  23: (data) => ({
+    ...data,
+    version: 24,
+    progress: isRecord(data.progress) ? { ...data.progress, treo: treoMoi() } : data.progress,
   }),
 };
 

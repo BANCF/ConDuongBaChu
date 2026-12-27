@@ -22,6 +22,7 @@ export const MEO_CHUNG = [
   'Đánh trọn chuỗi đòn thường thì đòn kết mạnh hơn hẳn.',
   'Hai linh căn khác nhau chạm cùng một con thì gây phản ứng, đau hơn đánh chay.',
   'Ngồi thiền luyện hóa linh khí trước khi đi, lên một kỳ thì sinh lực, linh lực, công, thủ đều lên.',
+  'Ký chủ bận thì cứ ngồi thiền rồi rời máy. Lúc quay lại, tu vi vẫn nhích lên được một ít.',
   'Kẻ hơn mình một kỳ đã khó, hơn hai kỳ thì đòn của mình chỉ còn sáu phần. Lên kỳ rồi hãy quay lại.',
 ];
 

@@ -35,8 +35,8 @@ test.describe('tu vi trên máy tính', () => {
   test('V ngồi thiền luyện hóa linh khí thành tu vi, đi thì đứt', async ({ page }) => {
     const errors = await openWorld(page);
     await expect(page.locator('#xp')).toBeVisible();
-    // chưa có linh khí thì không có nút
-    await expect(page.locator('#bThien')).toBeHidden();
+    // từ T102 đan điền trống vẫn ngồi được, nên ô hoa sen luôn mời khi chỗ đứng yên ổn
+    await expect(page.locator('#bThien')).toBeVisible();
     await page.evaluate(() => (window as any).T.addLinhKhi(100));
     await expect(page.locator('#bThien')).toBeVisible();
     // T32: nút chỉ còn ô hoa sen cạnh thanh tu vi, chữ nằm trong tên nút
@@ -106,6 +106,18 @@ for (const s of SCREENS) {
       await expect(b).toHaveAttribute('aria-pressed', 'true');
       await playFor(page, 600);
       await page.screenshot({ path: info.outputPath('dang-thien.png') });
+      // T102: dòng nhỏ dưới chỗ ngồi, không đè nút nào; rời máy hai tiếng quay lại thì được bù, vẫn đang ngồi
+      await expect(page.locator('#thienSo')).toHaveText(/^0:0\d · Tu vi \+\d+$/);
+      expect(await overlaps(page, '#thienSo, #bThien, #bTalk, .sk, .pad, #top button, #hp, #minimapBox, #bMap')).toEqual([]);
+      const truoc = await prog(page);
+      await page.evaluate(() => ((window as any).T.prog.treo.moc -= 7200e3));
+      await playFor(page, 300);
+      const sau = await page.evaluate(() => ({ s: (window as any).T.prog.stage, e: (window as any).T.prog.exp }));
+      expect(sau.s > 1 || sau.e > truoc.exp).toBe(true);
+      expect((await prog(page)).meditating).toBe(true);
+      await expect(page.locator('#mid')).toContainText('Xuất quan');
+      await expect(page.locator('#thienSo')).toHaveText(/^2:00:0\d · Tu vi \+/);
+      await page.screenshot({ path: info.outputPath('xuat-quan.png') });
       expect(errors).toEqual([]);
     });
   });

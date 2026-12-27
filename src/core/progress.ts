@@ -19,10 +19,12 @@ import {
   REFINE_ITEMS_PER_REALM,
   ROOT_RATE,
 } from '../data/tu-vi';
+import type { SoTreo } from '../data/treo-may';
 import { chepPhucLoi, chepTu, chepVq, phucLoiMoi, tuMoi, vqMoi } from './so-phuc-loi';
 import { chepDi, diMoi } from './so-di-vat';
 import { chepCt, ctMoi } from './so-cong-tich';
 import { chepKm, kmMoi } from './so-kinh-mach';
+import { chepTreo, treoMoi } from './so-treo';
 import { chepThu, thuMoi } from './so-thu';
 import { chepThap, thapMoi } from './so-thap';
 import type {
@@ -214,6 +216,8 @@ export interface Progress {
   km: SoKinhMach;
   /** Kho ngọc khảm (T83): khóa "loai.bac" -> số viên */
   ngoc: Record<string, number>;
+  /** Treo máy ngồi thiền (T102) */
+  treo: SoTreo;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -255,6 +259,7 @@ export function defaultProgress(): Progress {
     ct: ctMoi(),
     km: kmMoi(),
     ngoc: {},
+    treo: treoMoi(),
   };
 }
 
@@ -290,6 +295,7 @@ export function cloneProgress(p: Progress): Progress {
     ct: chepCt(p.ct ?? ctMoi()),
     km: chepKm(p.km ?? kmMoi()),
     ngoc: { ...(p.ngoc ?? {}) },
+    treo: chepTreo(p.treo ?? treoMoi()),
   };
 }
 

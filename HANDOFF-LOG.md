@@ -17,6 +17,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-27, T102, Claude, Chờ duyệt
+- Đã làm: treo máy ngồi thiền. Đan điền cạn thì hấp thu linh khí đất trời bằng 10% nhịp đi săn (cao nhất 18%), 6 giờ mỗi ngày đủ nhịp rồi chậm còn một phần năm; ẩn tab, khóa máy, tắt game lúc đang ngồi thì tính bù, một lần nhiều nhất 10 giờ. Một đêm được chừng nửa bậc ở bốn bậc đầu, 18% ở Độ Kiếp. Chỉ cho tu vi, đầy ở Viên mãn thì dừng.
+- File chính: `src/core/treo-may.ts`, `src/data/treo-may.ts`, `src/core/thien.ts`, `src/ui/thien-nut.ts`, `src/save/treo.ts`, docs/109. Bản lưu lên 24.
+- Kiểm: `cong-cu/test/luat/treo-may.test.ts` 15 bài, `kiem-tra` xanh, bài hình tu vi ba cỡ màn đạt và đã xem ảnh.
+- Lưu ý: T84 thần thú giờ phải lấy bản lưu 25. Ô hoa sen luôn hiện khi chỗ đứng yên ổn.
+
 ## 2026-12-27, T101, Claude, Chờ duyệt
 - Đã làm: ngồi thiền ngồi thật (ba thân đều có dáng xếp bằng, nhấc khỏi đất, cất vũ khí, thu cánh), linh khí hút vào người; trận truyền tống, Vấn Kiếp Đài, Vấn Tâm Tháp thay tranh vẽ tay; hai nền trong đài và trong tháp vẽ lại.
 - File chính: `src/render/tran-dich.ts`, `ve-nguoi.ts`, `hero.ts`, `thien-khi.ts`, `src/data/khung-ve-them.ts`, `cong-cu/hinh/dong_ngoi.py`, `dong_tran_thap.py`, `nen_dai_thap.py`, docs/108.

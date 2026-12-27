@@ -1,14 +1,41 @@
-// Nút thiền: ô hoa sen nhỏ cuối thanh tu vi (T32) và phím V (docs/11). Chỉ hiện khi ngồi được hoặc đang thiền.
+// Nút thiền: ô hoa sen nhỏ cuối thanh tu vi (T32) và phím V (docs/11), chỉ hiện khi ngồi được hoặc đang thiền.
+// Đang thiền thì dưới người có dòng nhỏ: ngồi bao lâu, được bao nhiêu tu vi (T102, docs/109).
 import { $ } from '../core/env';
-import { canRefine, danDienCap, prog } from '../core/progress';
+import { canRefine, danDienCap, prog, waitingBreakthrough } from '../core/progress';
 import { game, build, running } from '../core/state';
-import { canMeditate, isMeditating, toggleThien } from '../core/thien';
+import { canMeditate, isMeditating, thienSo, toggleThien } from '../core/thien';
+import { chuGio, treoCon } from '../core/treo-may';
 import { keyLabel } from '../core/tuy-chon';
 import { bareIcon } from './icons';
 
 const touch = () => document.body.classList.contains('touch');
 
 const anyRefinable = () => build.path.some((q) => canRefine(q, build.path));
+
+const hai = (n: number) => String(n).padStart(2, '0');
+const dongHo = (t: number) => {
+  const g = Math.floor(t / 3600);
+  const p = Math.floor(t / 60) % 60;
+  return `${g ? `${g}:${hai(p)}` : p}:${hai(Math.floor(t) % 60)}`;
+};
+
+/** Dòng nhỏ lúc đang thiền, đổi mỗi giây một lần */
+function drawSo(inWorld: boolean) {
+  const o = $('#thienSo');
+  const s = inWorld ? thienSo() : null;
+  if (o.hidden != !s) {
+    o.hidden = !s;
+  }
+  if (!s) {
+    return;
+  }
+  const cho = waitingBreakthrough() ? 'Tu vi đã đầy' : `Tu vi +${Math.floor(s.duoc).toLocaleString('vi-VN')}`;
+  const chu = `${dongHo(s.t)} · ${cho}`;
+  if (o.textContent != chu) {
+    o.textContent = chu;
+    o.classList.toggle('no', s.no);
+  }
+}
 
 /** Gọi mỗi khung */
 export function drawThienButton() {
@@ -18,10 +45,11 @@ export function drawThienButton() {
   }
   const on = isMeditating();
   const inWorld = !!game && game.mode == 'world' && running && !game.over;
-  // máy tính có phím V nên chỉ hiện khi đan điền đã quá nửa; cảm ứng hiện khi có gì để luyện
-  const worth = touch() ? prog.linhKhi >= 1 || anyRefinable() : prog.linhKhi >= danDienCap() * 0.5 || anyRefinable();
+  // còn hấp thu được hoặc có mạch để luyện thì mời ngồi
+  const worth = !waitingBreakthrough() || anyRefinable();
   const show = inWorld && (on || (worth && canMeditate()));
   btn.hidden = !show;
+  drawSo(inWorld);
   if (!show) {
     return;
   }
@@ -33,6 +61,11 @@ export function drawThienButton() {
   if (btn.dataset.nhan != label) {
     btn.dataset.nhan = label;
     btn.setAttribute('aria-label', touch() ? label : `${label} (${keyLabel('KeyV')})`);
+  }
+  const con = treoCon();
+  const phu = con > 0 ? `Hôm nay còn ${chuGio(con)} đủ nhịp` : 'Kinh mạch đã no, mai lại đủ nhịp';
+  if (btn.dataset.phu != phu) {
+    btn.dataset.phu = phu;
   }
   btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   btn.classList.toggle('day', !on && prog.linhKhi >= danDienCap());
