@@ -51,7 +51,7 @@ function enter(id: string) {
 }
 
 describe('chúa vùng', () => {
-  it('lao trượt ra ngoài mép bãi mà người chơi còn trong bãi thì đánh tiếp, không hồi đầy máu; người chơi bỏ đi thì mới về (T98)', () => {
+  it('ra ngoài mép bãi mà người chơi còn trong bãi hay còn đứng cạnh thì đánh tiếp, không hồi đầy máu; người chơi bỏ đi hoặc dụ quá xa thì mới về (T98)', () => {
     const e = enter('xa_hau');
     const h = e.home!;
     const dat = (xe: number, xp: number) => {
@@ -63,6 +63,10 @@ describe('chúa vùng', () => {
     expect(e.retreat).toBeFalsy();
     expect(e.hp / e.max).toBeLessThan(0.45);
     dat(LEASH_R + 90, LEASH_R + 60);
+    expect(e.retreat).toBeFalsy();
+    dat(LEASH_R + 90, -LEASH_R - 40);
+    expect(e.retreat).toBe(true);
+    dat(LEASH_R + 190, LEASH_R + 190);
     expect(e.retreat).toBe(true);
   });
 

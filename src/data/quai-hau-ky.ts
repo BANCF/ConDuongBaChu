@@ -280,7 +280,7 @@ export const QUAI_HAU_KY: Record<string, QuaiSpec> = {
     name: 'Lưu Ly Kính Vương',
     sprite: 'mirror',
     base: 'den',
-    hpMul: 45,
+    hpMul: 50,
     atMul: 4.3,
     spMul: 0.95,
     r: 15,
