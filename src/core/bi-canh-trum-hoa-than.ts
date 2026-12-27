@@ -184,14 +184,20 @@ function loKiemBuaRenKep(e: Foe, r: SecretRun, rage: boolean): void {
       const perp = a + Math.PI / 2;
       const ox = px - Math.cos(perp) * (q.crossLen * 0.5);
       const oy = py - Math.sin(perp) * (q.crossLen * 0.5);
-      warnStrike(e, { kind: 'line', x: ox, y: oy, r: q.halfW, a: perp, len: q.crossLen, halfW: q.halfW }, q.warnNgang, q.dmg, () => {
-        for (let i = 0; i < 6; i++) {
-          const u = 28 + i * 42;
-          burstFx(ox + Math.cos(perp) * u, oy + Math.sin(perp) * u - 8, 22, 'hoa');
-        }
-        shakeScreen(6);
-        playSound('slash', 0.7, 0.5);
-      });
+      warnStrike(
+        e,
+        { kind: 'line', x: ox, y: oy, r: q.halfW, a: perp, len: q.crossLen, halfW: q.halfW },
+        q.warnNgang,
+        q.dmg,
+        () => {
+          for (let i = 0; i < 6; i++) {
+            const u = 28 + i * 42;
+            burstFx(ox + Math.cos(perp) * u, oy + Math.sin(perp) * u - 8, 22, 'hoa');
+          }
+          shakeScreen(6);
+          playSound('slash', 0.7, 0.5);
+        },
+      );
     });
   }
 }
@@ -259,7 +265,7 @@ function loKiemHoanh(e: Foe, r: SecretRun, rage: boolean): void {
         pose(e, 3, 0.35);
         ringFx(e.x, e.y, q.r, '#ff9c6e', 0.45, 0);
         for (let i = 0; i < 8; i++) {
-          const b = gapA + 0.85 + ((i * (TAU - 1.7)) / 7);
+          const b = gapA + 0.85 + (i * (TAU - 1.7)) / 7;
           burstFx(e.x + Math.cos(b) * (q.r * 0.65), e.y + Math.sin(b) * (q.r * 0.48) - 8, 22, 'kim');
         }
         shakeScreen(7);
@@ -708,12 +714,18 @@ function kiepAnhBuocLoi(e: Foe, r: SecretRun, rage: boolean): void {
       // Dư ảnh ở điểm xuất phát chém phản hồi theo góc lệch về phía người chơi
       soon(e, r, q.stagger, () => {
         const ea = angleTo({ x: sx, y: sy }, game.p);
-        warnStrike(e, { kind: 'line', x: sx, y: sy, r: q.halfW, a: ea, len: q.len, halfW: q.halfW }, q.echoWarn, q.dmgEcho, () => {
-          boltFx({ x: sx, y: sy }, { x: sx + Math.cos(ea) * q.len, y: sy + Math.sin(ea) * q.len }, '#d8b4ff', 10);
-          ringFx(sx, sy, 36, '#c48cff', 0.4, 0);
-          shakeScreen(5);
-          playSound('magic_hit', 1.3, 0.45);
-        });
+        warnStrike(
+          e,
+          { kind: 'line', x: sx, y: sy, r: q.halfW, a: ea, len: q.len, halfW: q.halfW },
+          q.echoWarn,
+          q.dmgEcho,
+          () => {
+            boltFx({ x: sx, y: sy }, { x: sx + Math.cos(ea) * q.len, y: sy + Math.sin(ea) * q.len }, '#d8b4ff', 10);
+            ringFx(sx, sy, 36, '#c48cff', 0.4, 0);
+            shakeScreen(5);
+            playSound('magic_hit', 1.3, 0.45);
+          },
+        );
       });
     }
   });

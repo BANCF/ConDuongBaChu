@@ -19,7 +19,10 @@ export const CT_MON: Zone = {
     { x0: 810, x1: 925, y: 560, r: 27 },
   ],
   spawn: { x: 600, y: 835 },
-  gates: [{ id: 'ra', x: 600, y: 895, to: 'ct_cot', at: 'dong' }],
+  gates: [
+    { id: 'ra', x: 600, y: 895, to: 'ct_cot', at: 'dong' },
+    { id: 'bc_kiep_dai', x: 478, y: 862, to: 'bc_kiep_dai', at: 'ra', need: { lenh: 'sao', realm: [8, 3] } },
+  ],
   npcs: [],
   folk: [
     { art: 's/6', kind: 'thu', path: [[520, 825]], wait: [2, 5], shy: 90 },
@@ -69,8 +72,8 @@ export const CT_MON: Zone = {
     { f: 'p/tru_loi', x: 522, y: 628, r: 9 }, { f: 'p/tru_loi', x: 678, y: 628, r: 9, fx: true }, { f: 'p/bones', x: 204, y: 644, r: 0, fx: true }, { f: 'p/boulder_den', x: 1024, y: 650, r: 11, fx: true },
     { f: 'p/bones', x: 520, y: 756, r: 0, fx: true }, { f: 'p/skull', x: 658, y: 768, r: 0, fx: true }, { f: 'p/sao_roi_nho', x: 555, y: 780, r: 6, fx: true }, { f: 'p/bones', x: 437, y: 786, r: 0 },
     { f: 'p/tru_loi', x: 488, y: 790, r: 9 }, { f: 'p/tru_loi', x: 712, y: 790, r: 9, fx: true }, { f: 'p/spike_den', x: 754, y: 802, r: 8 }, { f: 'p/vsign', x: 548, y: 818, r: 5 },
-    { f: 'p/quartz', x: 717, y: 823, r: 8 }, { f: 'p/boulder_den', x: 789, y: 827, r: 11 }, { f: 'p/sao_roi_nho', x: 454, y: 830, r: 6, fx: true }, { f: 'p/boulder_den', x: 754, y: 854, r: 11, fx: true },
-    { f: 'p/boulder_den', x: 482, y: 860, r: 11 }, { f: 'p/lamp', x: 548, y: 868, r: 7, light: true }, { f: 'p/lamp', x: 652, y: 868, r: 7, fx: true }, { f: 'p/boulder_den', x: 701, y: 869, r: 11, fx: true },
-    { f: 'p/sao_roi_nho', x: 515, y: 898, r: 6, fx: true }, { f: 'p/quartz', x: 698, y: 903, r: 8 },
+    { f: 'p/quartz', x: 717, y: 823, r: 8 }, { f: 'p/boulder_den', x: 789, y: 827, r: 11 }, { f: 'p/tru_loi', x: 432, y: 842, r: 9 }, { f: 'p/tru_loi', x: 524, y: 842, r: 9, fx: true },
+    { f: 'p/boulder_den', x: 754, y: 854, r: 11, fx: true }, { f: 'p/lamp', x: 548, y: 868, r: 7, light: true }, { f: 'p/lamp', x: 652, y: 868, r: 7, fx: true }, { f: 'p/boulder_den', x: 701, y: 869, r: 11, fx: true },
+    { f: 'p/quartz', x: 698, y: 903, r: 8 },
 ],
 };

@@ -294,7 +294,7 @@ def ct_giap():
     )
     k.kho(("hcn", 40, 165, 165, 275), ("hcn", 865, 915, 980, 1030))
     k.cau(680, 340, 845, 340, 56, "go")
-    k.cau(320, 760, 445, 760, 54, "go")
+    k.cau(305, 760, 470, 760, 64, "go")
     k.duong([(50, 220), (330, 232), (510, 250), (540, 480), (560, 755), (640, 885), (880, 925), (920, 1030)], 46)
     k.duong([(525, 340), (680, 340), (845, 340), (1040, 330)], 44)
     k.duong([(555, 760), (445, 760), (320, 760), (210, 760)], 42)
@@ -359,6 +359,11 @@ def ct_giap():
         10,
         nuoc=16,
     )
+    # cửa bí cảnh (T100): cần Bí cảnh lệnh của vùng, từ Hậu kỳ
+    k.mo_cho(200, 745)
+    k.cong("bc_kiem_lo", 200, 745, "bc_kiem_lo", "ra", need=dict(lenh="sao", realm=[5, 3]))
+    k.dat("cot_rong_gay", 154, 725)
+    k.dat("cot_rong_gay", 246, 725, fx=True)
     k.lop_nen(1.5, 0.13)
     k.manh(["#7a4c3a", "#8e5a44"], 0.59, "n2", dam=0.55)
     k.manh(["#524e58", "#625d68"], 0.65, "n3", dam=0.45)
@@ -435,7 +440,6 @@ def ct_ham():
             ("xac_thuyen", 1115, 745),
             ("xac_thuyen", 312, 198),
             ("snag_dam", 715, 645),
-            ("snag_dam", 745, 210),
             ("hai_dang", 708, 438),
             ("den_gio", 1125, 365, 10),
             ("den_gio", 488, 220, 10),
@@ -480,6 +484,11 @@ def ct_ham():
         10,
         nuoc=16,
     )
+    # cửa bí cảnh (T100): cần Bí cảnh lệnh của vùng, từ Hậu kỳ
+    k.mo_cho(752, 222)
+    k.cong("bc_tinh_ngan", 752, 222, "bc_tinh_ngan", "ra", need=dict(lenh="sao", realm=[6, 3]))
+    k.dat("da_sao", 706, 202)
+    k.dat("da_sao", 798, 202, fx=True)
     k.lop_nen(1.5, 0.12)
     k.manh(["#264458", "#32566e"], 0.58, "n2", dam=0.55)
     k.manh(["#4a6c86", "#5c829e"], 0.65, "n3", dam=0.4)
@@ -552,7 +561,7 @@ def ct_cot():
     k.duong([(955, 865), (995, 865), (1095, 865), (1185, 865)], 40)
     k.san(665, 540, 140, 106, "da")
     k.bai("vuong", "truc", "cot_hon", 1, 665, 545, 34, 4, "canh", 120, realm=7)
-    loai_ht(k, "da", "cot_ung", "ung", 7, (5, 225, 255, 42, 1), (5, 215, 770, 42, 2), (5, 1060, 520, 42, 3), (5, 1190, 865, 38, 4))
+    loai_ht(k, "da", "cot_ung", "ung", 7, (5, 205, 285, 40, 1), (5, 215, 770, 42, 2), (5, 1060, 520, 42, 3), (5, 1190, 865, 38, 4))
     loai_ht(k, "den", "tuy_hoa", "tuy", 7, (5, 165, 500, 42, 1), (5, 520, 920, 42, 2), (5, 945, 800, 42, 3), (5, 845, 275, 40, 4))
     loai_ht(k, "truc", "cot_ve", "ve", 7, (4, 320, 865, 42, 1), (4, 740, 915, 42, 2), (4, 1055, 670, 42, 3), (4, 990, 340, 40, 4), nep=("canh", "dao"), every=18)
     do_dac(
@@ -612,6 +621,11 @@ def ct_cot():
         10,
         nuoc=16,
     )
+    # cửa bí cảnh (T100): cần Bí cảnh lệnh của vùng, từ Hậu kỳ
+    k.mo_cho(395, 180)
+    k.cong("bc_tuy_cung", 395, 180, "bc_tuy_cung", "ra", need=dict(lenh="sao", realm=[7, 3]))
+    k.dat("suon", 349, 160)
+    k.dat("suon", 441, 160, fx=True)
     k.lop_nen(1.5, 0.12)
     k.manh(["#8e867c", "#9e968a"], 0.58, "n2", dam=0.55)
     k.manh(["#54625e", "#647470"], 0.66, "n3", dam=0.4)
@@ -721,6 +735,11 @@ def ct_mon():
         10,
         nuoc=16,
     )
+    # cửa bí cảnh (T100): cần Bí cảnh lệnh của vùng, từ Hậu kỳ
+    k.mo_cho(478, 862)
+    k.cong("bc_kiep_dai", 478, 862, "bc_kiep_dai", "ra", need=dict(lenh="sao", realm=[8, 3]))
+    k.dat("tru_loi", 432, 842)
+    k.dat("tru_loi", 524, 842, fx=True)
     k.lop_nen(1.5, 0.13)
     k.manh(["#4a3a76", "#5c4a8e"], 0.58, "n2", dam=0.55)
     k.manh(["#7660b0", "#8c76c8"], 0.66, "n3", dam=0.4)
