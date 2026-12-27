@@ -19,6 +19,7 @@ import { chepKm, kmMoi } from '../core/so-kinh-mach';
 import { chepThu, thuMoi } from '../core/so-thu';
 import { chepThap, thapMoi } from '../core/so-thap';
 import { chepTreo, treoMoi } from '../core/so-treo';
+import { chepYc, ycMoi, type SoYCanh } from '../core/so-y-canh';
 import type {
   BeastId,
   BodyId,
@@ -46,12 +47,13 @@ import { validateCt } from './cong-tich';
 import { validateKm } from './kinh-mach';
 import { validateThap } from './thap';
 import { validateTreo } from './treo';
+import { validateYc } from './y-canh';
 import { validateVq } from './vong-quay';
 import { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult } from './kiem';
 
 export { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult };
 
-export const SAVE_VERSION = 24 as const;
+export const SAVE_VERSION = 25 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
@@ -96,6 +98,8 @@ export interface SaveProgress extends SaveTrove {
   km: SoKinhMach;
   /** Từ bản 24 (T102): treo máy ngồi thiền */
   treo: SoTreo;
+  /** Từ bản 25 (T105): ý cảnh vũ kỹ đã chọn */
+  yc: SoYCanh;
 }
 
 export interface SaveArts {
@@ -135,6 +139,7 @@ export function createDefaultProgress(): SaveProgress {
     ct: ctMoi(),
     km: kmMoi(),
     treo: treoMoi(),
+    yc: ycMoi(),
   };
 }
 
@@ -171,6 +176,7 @@ export function cloneProgressSave(p: SaveProgress): SaveProgress {
     ct: chepCt(p.ct),
     km: chepKm(p.km),
     treo: chepTreo(p.treo),
+    yc: chepYc(p.yc),
   };
 }
 
@@ -560,6 +566,10 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
   if ('error' in treo) {
     return treo;
   }
+  const yc = validateYc(raw.yc);
+  if ('error' in yc) {
+    return yc;
+  }
   return {
     ok: true,
     value: {
@@ -577,6 +587,7 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
       ct: ct.value,
       km: km.value,
       treo: treo.value,
+      yc: yc.value,
       realm,
       stage,
       exp,

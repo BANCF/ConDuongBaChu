@@ -10,6 +10,7 @@ import { diMoi } from '../core/so-di-vat';
 import { ctMoi } from '../core/so-cong-tich';
 import { kmMoi } from '../core/so-kinh-mach';
 import { treoMoi } from '../core/so-treo';
+import { ycMoi } from '../core/so-y-canh';
 import { thuMoi } from '../core/so-thu';
 import { thapMoi } from '../core/so-thap';
 import { SAVE_VERSION, createDefaultProgress, createDefaultWorld, isRecord, validateSave, type SaveFile } from './schema';
@@ -188,6 +189,12 @@ export const MIGRATORS: Record<number, Migrator> = {
     ...data,
     version: 24,
     progress: isRecord(data.progress) ? { ...data.progress, treo: treoMoi() } : data.progress,
+  }),
+  // Ý cảnh vũ kỹ từ bản 25 (T105). Bản cũ thêm sổ trống.
+  24: (data) => ({
+    ...data,
+    version: 25,
+    progress: isRecord(data.progress) ? { ...data.progress, yc: ycMoi() } : data.progress,
   }),
 };
 
