@@ -152,7 +152,7 @@ for (const s of SCREENS)
       });
       expect(bad).toEqual([]);
       await page.locator('.tg-ve').click();
-      await expect(page.locator('.tg-ten.may')).toContainText('Bạn đang ở đây');
+      await expect(page.locator('.tg-ten.may[data-luc="troi"]')).toContainText('Bạn đang ở đây');
       await playFor(page, 200);
       await page.screenshot({ path: info.outputPath(`ca-${s.name}.png`) });
       expect(errors).toEqual([]);

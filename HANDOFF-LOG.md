@@ -17,6 +17,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-27, T103 và T95 (phim), Claude, Chờ duyệt
+- Đã làm: phần tự giảm tải đo công bằng hơn (bỏ 5 giây nạp hình, hai lượt liền chậm dưới 42 khung mới hạ, dấu máy chậm cũ không đọc nữa); chiêu Đao hồn bỏ đĩa đen, thay tranh vẽ tay. Trang giới thiệu có sáu phim chiêu thức, thêm Tinh Không Cổ Chiến Trường và câu hỏi về treo máy.
+- File chính: `src/combat/vfx.ts`, `src/render/net/toa-do.ts`, `src/skills/dao.ts`, `trang-chu.html`, `public/assets/trang-chu/`, docs/110, 103.
+- Kiểm: `cong-cu/test/luat/do-may.test.ts` 5 bài, `kiem-tra` xanh, bài hình trang chủ và hiệu ứng đạt. Sửa bài `phu-chau.spec.ts`: từ T97 có hai nút trên trời nên phải gọi đúng nút Phù Châu.
+- Lưu ý: quay phim phải gộp hai tấm canvas (`#hd` là lớp nét cao), quay riêng tấm Phaser thì thiếu hiệu ứng.
+
 ## 2026-12-27, T102, Claude, Chờ duyệt
 - Đã làm: treo máy ngồi thiền. Đan điền cạn thì hấp thu linh khí đất trời bằng 10% nhịp đi săn (cao nhất 18%), 6 giờ mỗi ngày đủ nhịp rồi chậm còn một phần năm; ẩn tab, khóa máy, tắt game lúc đang ngồi thì tính bù, một lần nhiều nhất 10 giờ. Một đêm được chừng nửa bậc ở bốn bậc đầu, 18% ở Độ Kiếp. Chỉ cho tu vi, đầy ở Viên mãn thì dừng.
 - File chính: `src/core/treo-may.ts`, `src/data/treo-may.ts`, `src/core/thien.ts`, `src/ui/thien-nut.ts`, `src/save/treo.ts`, docs/109. Bản lưu lên 24.

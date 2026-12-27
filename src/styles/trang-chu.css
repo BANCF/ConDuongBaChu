@@ -823,7 +823,7 @@ section:focus-visible {
 
 .tg-hai-vung {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -1116,6 +1116,13 @@ section:focus-visible {
 
 /* Máy bảng và màn trung bình */
 @media (max-width: 980px) {
+  .tg-hai-vung {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tg-hai-vung > :last-child {
+    grid-column: 1 / -1;
+  }
+
   .bk-luoi {
     grid-template-columns: 1fr;
     gap: 16px;
