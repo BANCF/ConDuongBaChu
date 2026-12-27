@@ -17,6 +17,13 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 27/12/2026, Claude Opus 5.6 và Antigravity (Gemini): T93 đổi tên, logo, màn đăng nhập
+
+- Game đổi tên thành Con Đường Bá Chủ. Khóa lưu `lkk.*` giữ nguyên.
+- Antigravity vẽ tranh nền, chữ logo, vầng nguyệt và viết màn đăng nhập; Claude tách nền, ghép, sửa bố cục, kiểm. Chữ vàng dập nổi thầy chê, đã bỏ.
+- Kiểm: 43 bài hình về đăng nhập, tài khoản, bản thử đạt; xem ảnh năm cỡ màn.
+- Còn: thầy duyệt logo. Dung lượng chỉ dưới trần khi đã có bản nén nền của T91.
+
 ## 2026-12-27, T87 (Mười sáu dạng binh khí, 80 món), Anti làm luật và số, Claude vẽ và kiểm, Chờ duyệt
 - Đã làm: song kiếm, trọng kiếm, phủ, liêm, côn, trảo, nỏ, phiến, nhuyễn kiếm, loan đao, kích, đinh ba, hoàn, phi đao, cầm, phất trần; mỗi dạng đủ năm cấp, có chuỗi đòn và trọng kích riêng.
 - Hình 80 món dựng bằng Blender theo mẫu thầy đã chọn; hình vẽ bằng công thức bỏ hẳn. Nút Bắc Minh Băng Côn trong trang Thú thay bằng hình con mới.

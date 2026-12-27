@@ -1,4 +1,4 @@
-# Linh Khư Ký
+# Con Đường Bá Chủ
 
 Game tu tiên hành động nhìn từ trên xuống, chạy trên trình duyệt, làm cho cộng đồng độc giả truyện "Con đường bá chủ". Tên game là tên tạm.
 
