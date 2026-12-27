@@ -1,6 +1,6 @@
 // Bài kiểm trình duyệt T02: thanh tu vi, nút Thiền (V), thiền luyện hóa linh khí, bảng nhân vật, ba cỡ màn hình.
 import { expect, test, type Page } from '@playwright/test';
-import { playHero, seedHero, fullSave, playFor } from './chung';
+import { playHero, seedHero, fullSave, playFor, overlaps } from './chung';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false },
@@ -28,22 +28,6 @@ const prog = (page: Page) =>
     const p = (window as any).T.prog;
     return { exp: p.exp, linhKhi: p.linhKhi, meditating: (window as any).T.isMeditating() };
   });
-
-const overlaps = (page: Page, selector: string) =>
-  page.evaluate((sel) => {
-    const boxes = [...document.querySelectorAll(sel)]
-      .map((e) => ({ id: e.id || e.className, r: e.getBoundingClientRect() }))
-      .filter((b) => b.r.width);
-    const bad: string[] = [];
-    boxes.forEach((a, i) =>
-      boxes.slice(i + 1).forEach((b) => {
-        const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
-        const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
-        if (w > 4 && h > 4) bad.push(`${a.id} đè ${b.id}`);
-      }),
-    );
-    return bad;
-  }, selector);
 
 test.describe('tu vi trên máy tính', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
