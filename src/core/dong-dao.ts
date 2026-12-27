@@ -4,8 +4,8 @@
 import { heroAttack } from '../combat/attack';
 import { ringFx } from '../combat/fx';
 import { releaseHeavy } from '../combat/heavy-attacks';
-import { NGOAI_TRANG } from '../data/ngoai-trang';
 import type { NtSlot } from '../data/ngoai-trang';
+import { hieuVe, type HieuVe } from './ngoai-trang';
 import type { ThuId } from '../data/thu-cuoi';
 import type { GearSlot } from '../data/trang-bi';
 import { castNow } from '../skills/index';
@@ -410,7 +410,4 @@ export function stepDongDao(bayGio: number, dt: number, chieu = true): void {
 }
 
 /** Danh hiệu của một người, để ghi dưới tên */
-export const hieuCua = (o: DongDao): { n: string; c: string } | null => {
-  const d = o.gt.nt.hieu ? NGOAI_TRANG[o.gt.nt.hieu] : undefined;
-  return d ? { n: d.n, c: d.c ?? '#ffc0e0' } : null;
-};
+export const hieuCua = (o: DongDao): HieuVe | null => hieuVe(o.gt.nt.hieu);

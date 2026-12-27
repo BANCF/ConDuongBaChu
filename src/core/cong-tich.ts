@@ -137,7 +137,7 @@ export function dongCtTin(): void {
 }
 
 /** Gom toàn bộ 54 chỉ số trong một lượt quét duy nhất để tính cả sổ dưới 0,5 ms */
-function doChiSo(): Record<CtChiSo, number> {
+export function doChiSo(): Record<CtChiSo, number> {
   const dem = prog.ct.dem;
   const quai = prog.quai;
   let quaiTong = 0;

@@ -17,6 +17,7 @@ import { passiveSpeed } from './noi-tai';
 import { stepPacks } from './packs';
 import { terrainSpeed } from './bay';
 import { noteCtBuoc, stepCt } from './cong-tich';
+import { stepHieu } from './danh-hieu';
 import { cuoiToc, stepThu } from './thu-cuoi';
 import { stepGio, stepGioNhac } from './cot-gio';
 import { stepSecret } from './bi-canh';
@@ -169,6 +170,7 @@ export function stepGame(dt: number) {
     if (game.mode == 'world' && !fading) {
       noteCtBuoc(Math.hypot(p.x - ox, p.y - oy));
       stepCt();
+      stepHieu();
     }
   }
   if (!autoAim && mouse.on && game.mode != 'menu') {
