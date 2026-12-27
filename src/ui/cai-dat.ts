@@ -7,6 +7,8 @@ import { autoRefine, setAutoRefine } from '../core/thien';
 import { keysHtml, looksHtml, nhanMayCham, stopBinding, wireKeys, wireLooks } from './tuy-chon-nho';
 import { getZoomLevel, getZoomOptions, setZoomLevel, type ZoomLevel } from '../render/view';
 import { openReport } from './ban-thu';
+import { openFeedback } from './gop-y';
+import { todayPlayLine } from './nhac-nghi';
 
 export type SettingsTab = 'chung' | 'phim' | 'khac' | 'hinh';
 
@@ -90,7 +92,7 @@ function bodyHtml(t: SettingsTab): string {
   }
   if (t == 'khac') {
     const extra = current?.extra ?? [];
-    return `<div class="btns">${extra.map((q, i) => `<button type="button" class="big alt" data-x="${i}">${q[0]}</button>`).join('')}<button type="button" class="big alt" id="optReport">Báo lỗi</button><button type="button" class="big alt" id="optCred">Nguồn hình, âm thanh và giấy phép</button></div>`;
+    return `<p class="gio-hom-nay" id="optPlayToday">${todayPlayLine()}</p><div class="btns">${extra.map((q, i) => `<button type="button" class="big alt" data-x="${i}">${q[0]}</button>`).join('')}<button type="button" class="big alt" id="optReport">Báo lỗi</button><button type="button" class="big alt" id="optFeedback">Góp ý</button><button type="button" class="big alt" id="optCred">Nguồn hình, âm thanh và giấy phép</button></div>`;
   }
   const touch = document.body.classList.contains('touch');
   const zoom = getZoomLevel();
@@ -168,6 +170,10 @@ function wireBody(box: HTMLElement) {
   const report = box.querySelector('#optReport') as HTMLButtonElement | null;
   if (report) {
     report.onclick = openReport;
+  }
+  const feedback = box.querySelector('#optFeedback') as HTMLButtonElement | null;
+  if (feedback) {
+    feedback.onclick = openFeedback;
   }
   const cred = box.querySelector('#optCred') as HTMLButtonElement | null;
   if (cred) {

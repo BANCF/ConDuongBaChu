@@ -6,12 +6,17 @@ export function showLoadPart(part: number) {
 }
 
 export function showLoadError() {
-  const again = document.createElement('button');
-  again.type = 'button';
-  again.className = 'big';
-  again.textContent = 'Tải lại';
-  again.onclick = () => location.reload();
+  const box = $('#load') as HTMLElement;
+  box.hidden = false;
   $('#loadText').textContent = 'Không tải được hình của game. Kiểm tra mạng rồi tải lại.';
-  $('#load').append(again);
+  let again = box.querySelector('button') as HTMLButtonElement | null;
+  if (!again) {
+    again = document.createElement('button');
+    again.type = 'button';
+    again.className = 'big';
+    again.onclick = () => location.reload();
+    box.append(again);
+  }
+  again.textContent = 'Tải lại';
   again.focus();
 }
