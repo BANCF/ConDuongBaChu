@@ -32,6 +32,7 @@ import { drawSprite } from '../render/view';
 import type { Foe } from '../types';
 import { playSound } from './audio';
 import { hold, low, pose, secretFoes, spawnGroup, type SecretRun } from './bi-canh-goi';
+import { BUOC_TRUM_HOA_THAN } from './bi-canh-trum-hoa-than';
 import { stepGuard, stepLord } from './bi-canh-trum-tuyet';
 import { killFoe } from './damage';
 import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
@@ -511,6 +512,7 @@ const TRUM: Record<string, (e: Foe, r: SecretRun, dt: number) => void> = {
   hoa_linh: stepFlame,
   anh_long: stepShade,
   cot_kinh: stepWhale,
+  ...BUOC_TRUM_HOA_THAN,
 };
 
 /** Mỗi bước: trùm ra chiêu, rồi giữ yên con nào đang phải đứng yên */
