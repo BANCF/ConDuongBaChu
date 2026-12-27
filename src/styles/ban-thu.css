@@ -115,3 +115,172 @@ body.co-ban-moi #saves {
     flex-basis: auto;
   }
 }
+
+/* T99: dòng giờ chơi trong Cài đặt, bảng góp ý, bảng thêm vào màn hình chính */
+.gio-hom-nay {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  background: var(--lac2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#saveDlg[open]:has(.gy-form) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: 92vh;
+}
+
+#saveDlg:has(.gy-form) #saveDlgField {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 3px;
+}
+
+.gy-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.gy-nhom {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gy-hoi {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.gy-dau-o {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gy-dem {
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.gy-hang {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gy-chon {
+  min-height: 44px;
+  padding: 6px 12px;
+  background: var(--lac2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.gy-chon:hover {
+  background: #362a3a;
+}
+
+.gy-chon[aria-pressed='true'] {
+  background: #4a231f;
+  box-shadow: inset 0 0 0 2px var(--gold);
+  color: #fff4dc;
+}
+
+.gy-o {
+  width: 100%;
+  min-height: 78px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  resize: vertical;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--paper);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.gy-o:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.cai-buoc {
+  margin: 10px 0 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--paper);
+}
+
+@media (max-height: 480px) {
+  #saveDlg[open]:has(.gy-form),
+  #saveDlg[open]:has(.cai-buoc) {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    max-height: 96vh;
+  }
+
+  #saveDlg:has(.gy-form) h2,
+  #saveDlg:has(.cai-buoc) h2 {
+    margin: 0 0 2px;
+    font-size: 20px;
+  }
+
+  #saveDlg:has(.gy-form) #saveDlgBody,
+  #saveDlg:has(.cai-buoc) #saveDlgBody {
+    margin: 0;
+    font-size: 13px;
+  }
+
+  #saveDlg:has(.gy-form) .btns,
+  #saveDlg:has(.cai-buoc) .btns {
+    margin-top: 8px;
+  }
+
+  .gy-form {
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .gy-o {
+    min-height: 60px;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .gio-hom-nay {
+    margin-bottom: 6px;
+    padding: 6px 10px;
+  }
+
+  #setBody .btns {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  #setBody .btns .big {
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+}

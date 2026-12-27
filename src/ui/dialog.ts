@@ -40,6 +40,10 @@ function openBase(title: string, body: string, onCancel?: () => void) {
   };
 }
 
+export function openCustomDialog(title: string, body: string, onCancel?: () => void) {
+  return openBase(title, body, onCancel);
+}
+
 export function openConfirmDialog(
   title: string,
   body: string,
