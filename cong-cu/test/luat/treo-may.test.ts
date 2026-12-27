@@ -6,7 +6,7 @@ import { keys } from '../../../src/core/input';
 import { addLinhKhi, danDienCap, defaultProgress, expNeed, killExp, prog, setProgress } from '../../../src/core/progress';
 import { game } from '../../../src/core/state';
 import { canMeditate, isMeditating, startThien, stopThien, thienSo } from '../../../src/core/thien';
-import { chuGio, hapThu, nhipSan, nhipTroi, thieuVienMan, treoCon, xuatQuan } from '../../../src/core/treo-may';
+import { chuGio, chuNhip, hapThu, nhipNay, nhipSan, nhipTroi, thieuVienMan, treoCon, xuatQuan } from '../../../src/core/treo-may';
 import { BE_QUAN_MAX, SAN_MOI_PHUT, TREO_BAC, TREO_NGAY, TREO_NO, TREO_PHAN, TREO_TROI } from '../../../src/data/treo-may';
 import { EXP_NEED } from '../../../src/data/tu-vi';
 import { migrateSave } from '../../../src/save/migrate';
@@ -55,26 +55,60 @@ describe('nhịp hấp thu', () => {
     for (let r = 1; r <= 8; r++) {
       const san = EXP_NEED[r - 1].reduce((t, n, s) => t + n / nhipSan(r, s + 1, 1), 0);
       const phan = (dem * TREO_BAC[r - 1]) / san;
-      expect(phan, `bậc ${r}`).toBeGreaterThan(0.15);
+      // T109: trước đây lên tới Độ Kiếp một đêm chỉ còn 18% bậc, thầy bảo phải mạnh lên theo tu vi
+      expect(phan, `bậc ${r}`).toBeGreaterThan(0.35);
       expect(phan, `bậc ${r}`).toBeLessThan(0.52);
     }
   });
 
-  it('không trợ gì thì bằng một phần mười đi săn; cộng hết linh tuyền, công pháp, linh thú cũng không quá trần', () => {
-    prog.realm = 5;
+  it('tu vi càng cao ngồi càng nhanh: mỗi kỳ hơn kỳ trước, mỗi bậc hơn gấp đôi bậc trước, so với đi săn cũng mạnh dần', () => {
     game.p.thienMul = 1;
-    expect(nhipTroi() / nhipSan()).toBeGreaterThanOrEqual(TREO_PHAN * TREO_TROI[0]);
-    game.p.thienMul = 50;
-    expect(nhipTroi() / nhipSan()).toBeCloseTo(TREO_PHAN * TREO_TROI[1], 9);
-    expect(TREO_PHAN * TREO_TROI[1]).toBeLessThan(0.2);
-    game.p.thienMul = 0.0001;
-    expect(nhipTroi() / nhipSan()).toBeCloseTo(TREO_PHAN * TREO_TROI[0], 9);
+    let truoc = 0;
+    for (let realm = 1; realm <= 8; realm++) {
+      for (let stage = 1; stage <= 4; stage++) {
+        Object.assign(prog, { realm, stage });
+        expect(nhipTroi(), `bậc ${realm} kỳ ${stage}`).toBeGreaterThan(truoc * 1.08);
+        truoc = nhipTroi();
+      }
+      if (realm > 1) {
+        const [nay, cu] = [realm, realm - 1].map((r) => nhipSan(r, 1, 1) * TREO_BAC[r - 1]);
+        expect(nay / cu, `bậc ${realm}`).toBeGreaterThan(2);
+        expect(TREO_BAC[realm - 1]).toBeGreaterThan(TREO_BAC[realm - 2]);
+      }
+    }
   });
 
-  it('treo trọn một ngày không bằng hai giờ rưỡi đi săn, ở nơi vừa thì chưa tới một giờ rưỡi', () => {
+  it('số hiện cho người chơi là nhịp thật: hết giờ đủ nhịp thì tụt, đầy tu vi thì bằng không', () => {
+    expect(nhipNay()).toBe(nhipTroi());
+    prog.treo = { ngay: dayOf(), dung: TREO_NGAY, moc: 0 };
+    expect(nhipNay()).toBeCloseTo(nhipTroi() * TREO_NO, 9);
+    Object.assign(prog, { stage: 4, exp: EXP_NEED[0][3] });
+    expect(nhipNay()).toBe(0);
+    expect([4.06 / 60, 894.7 / 60, 2500 / 60].map(chuNhip)).toEqual(['4,1', '895', '2.500']);
+  });
+
+  it('không trợ gì thì bằng một phần mười đi săn nhân phần của bậc; cộng hết linh tuyền, công pháp, linh thú cũng không quá trần', () => {
+    for (let r = 1; r <= 8; r++) {
+      prog.realm = r;
+      const bac = TREO_PHAN * TREO_BAC[r - 1];
+      game.p.thienMul = 1;
+      expect(nhipTroi() / nhipSan()).toBeGreaterThanOrEqual(bac * TREO_TROI[0]);
+      game.p.thienMul = 50;
+      expect(nhipTroi() / nhipSan()).toBeCloseTo(bac * TREO_TROI[1], 9);
+      // có đủ mọi thứ trợ ở bậc cao nhất cũng chưa bằng hai phần năm người đi săn
+      expect(bac * TREO_TROI[1]).toBeLessThan(0.4);
+      game.p.thienMul = 0.0001;
+      expect(nhipTroi() / nhipSan()).toBeCloseTo(bac * TREO_TROI[0], 9);
+    }
+  });
+
+  it('treo trọn một ngày ở nơi vừa không đầy nổi một bậc, và chưa bằng hai giờ đi săn', () => {
     const ngay = (TREO_NGAY + (24 * GIO - TREO_NGAY) * TREO_NO) * TREO_PHAN;
-    expect(ngay / GIO).toBeLessThan(1.5);
-    expect((ngay * TREO_TROI[1]) / GIO).toBeLessThan(2.5);
+    for (let r = 1; r <= 8; r++) {
+      const san = EXP_NEED[r - 1].reduce((t, n, s) => t + n / nhipSan(r, s + 1, 1), 0);
+      expect((ngay * TREO_BAC[r - 1]) / san, `bậc ${r}`).toBeLessThan(0.8);
+      expect((ngay * TREO_BAC[r - 1]) / GIO, `bậc ${r}`).toBeLessThan(2);
+    }
   });
 
   it('hết giờ đủ nhịp thì chậm còn một phần năm; sang ngày mới lại đủ', () => {

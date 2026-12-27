@@ -23,7 +23,7 @@ import { pushNews } from './tin';
 import { atLinhTuyen, khiHoi } from './linh-khi';
 import { world } from './world';
 import { realmName } from './char-sheet';
-import { dangXuat, hapThu, thienTroi, treoCon, xuatQuan } from './treo-may';
+import { dangXuat, hapThu, nhipNay, thienTroi, treoCon, xuatQuan } from './treo-may';
 import { now } from './gio';
 import { noteDay } from './nhat-khoa';
 import { noteCt } from './cong-tich';
@@ -41,6 +41,8 @@ interface ThienState {
   duoc: number;
   /** đã báo hết giờ đủ nhịp */
   no: boolean;
+  /** tu vi mỗi giây đang được, luyện đan điền hay hấp thu đất trời */
+  nhip: number;
 }
 
 let st: ThienState | null = null;
@@ -109,7 +111,7 @@ export function startThien(): boolean {
   if (prog.treo.moc && now()) {
     xuatQuan();
   }
-  st = { t: 0, refining: null, duoc: 0, no: treoCon() <= 0 };
+  st = { t: 0, refining: null, duoc: 0, no: treoCon() <= 0, nhip: nhipNay() };
   prog.treo.moc = now();
   const p = game.p;
   p.vx = 0;
@@ -145,8 +147,8 @@ export function absorbRate(): number {
   return (danDienCap() / THIEN_FULL_SEC) * thienTroi();
 }
 
-/** Lần ngồi này: bao lâu, được bao nhiêu tu vi, còn trong giờ đủ nhịp không */
-export const thienSo = () => st && { t: st.t, duoc: st.duoc, no: st.no };
+/** Lần ngồi này: bao lâu, được bao nhiêu tu vi, nhanh chừng nào, còn trong giờ đủ nhịp không */
+export const thienSo = () => st && { t: st.t, duoc: st.duoc, no: st.no, nhip: st.nhip };
 
 /** Bấm "+" trên bảng nhân vật: bắt đầu luyện một tầng mạch này */
 export function requestRefine(path: PathId): boolean {
@@ -217,6 +219,7 @@ export function stepThien(dt: number) {
     const before = prog.linhKhi;
     const lay = absorbLinhKhi(absorbRate() * dt);
     // đan điền cạn thì hấp thu thẳng linh khí đất trời (T102)
+    st.nhip = lay ? absorbRate() : nhipNay();
     st.duoc += lay || hapThu(dt);
     if (!st.no && treoCon() <= 0) {
       st.no = true;
@@ -312,7 +315,7 @@ export function drawThien() {
   }
   const p = game.p;
   const r = st.refining;
-  const khi = { t: st.t, khi: khiHoi(), el: build.root[0], el2: build.root[1] };
+  const khi = { t: st.t, khi: khiHoi(), bac: prog.realm, el: build.root[0], el2: build.root[1] };
   if (veThienKhi(p.x, p.y, { ...khi, luyen: r && { c: KINH_MACH[r.path].c, u: clamp(1 - r.t / REFINE_SEC, 0, 1) } })) {
     veGon = false;
     return;

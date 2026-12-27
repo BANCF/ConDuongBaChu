@@ -4,8 +4,9 @@
 export const SAN_MOI_PHUT = 27;
 /** Ngồi thiền ở nơi linh khí vừa, không có gì trợ, bằng bấy nhiêu phần tu vi của một người đang đi săn */
 export const TREO_PHAN = 0.1;
-/** Đan điền còn nhỏ thì hút được ít: bốn bậc đầu đi săn vốn lên nhanh, để nguyên thì treo một đêm là đầy cả bậc */
-export const TREO_BAC = [0.45, 0.6, 0.75, 0.9, 1, 1, 1, 1];
+/** Cảnh giới càng cao, thần hồn càng rộng, hấp thu càng mạnh so với đi săn (T109, thầy giao). Tu vi cần để lên bậc tăng nhanh
+ *  hơn tu vi mỗi con quái, nên để số này đứng yên thì càng lên cao ngồi thiền càng thấy yếu. */
+export const TREO_BAC = [0.45, 0.6, 0.75, 0.95, 1.2, 1.5, 1.75, 2];
 /** Nơi đậm, linh tuyền, công pháp, cơ duyên cộng lại chỉ kéo nhịp trong khoảng này */
 export const TREO_TROI = [0.5, 1.8] as const;
 /** Nhân tố kia lấy căn như vầy cho bớt chênh: ở linh tuyền nhanh hơn, nhưng không gấp đôi gấp ba */

@@ -16,6 +16,8 @@ export interface KhiThien {
   t: number;
   /** linh khí đậm nhạt của chỗ ngồi: 1 là thường */
   khi: number;
+  /** bậc cảnh giới 1..8: càng cao dải linh khí càng dày và sáng */
+  bac?: number;
   /** linh căn chính và phụ */
   el: string;
   el2?: string;
@@ -23,8 +25,9 @@ export interface KhiThien {
   luyen?: { c: string; u: number } | null;
 }
 
-/** Số dải linh khí bay về người: chỗ linh khí càng đậm càng dày */
-export const soDai = (khi: number, nhe: boolean): number => clamp(Math.round((3 + khi * 3) * (nhe ? 0.5 : 1)), 2, 11);
+/** Số dải linh khí bay về người: chỗ linh khí càng đậm, cảnh giới càng cao thì càng dày */
+export const soDai = (khi: number, nhe: boolean, bac = 1): number =>
+  clamp(Math.round((Math.min(11, 3 + khi * 3) + (bac - 1) * 0.45) * (nhe ? 0.5 : 1)), 2, 14);
 
 /** Chỗ của một dải lúc đi được u phần đường (0 ở ngoài xa, 1 vào tới đan điền), tính từ đan điền */
 export function choDai(i: number, n: number, u: number): [number, number] {
@@ -44,7 +47,8 @@ export function veThienKhi(x: number, y: number, k: KhiThien): boolean {
   const T = reducedMotion ? 0.6 : k.t;
   const nhip = (T % THO) / THO;
   const hit = nhip < 0.66 ? Math.sin((nhip / 0.66) * Math.PI) : 0;
-  const manh = clamp(0.75 + (k.khi - 1) * 0.35, 0.6, 1.2) * vao;
+  const bac = k.bac ?? 1;
+  const manh = clamp(0.75 + (k.khi - 1) * 0.35 + (bac - 1) * 0.04, 0.6, 1.3) * vao;
   const yd = y - DAN_DIEN;
 
   net.tran(x, y + 2, 31, 0.42, { el: LAM, el2: k.el, alpha: 0.62 * manh, kieu: 1.4, det: 0.6 });
@@ -60,7 +64,7 @@ export function veThienKhi(x: number, y: number, k: KhiThien): boolean {
     net.song(x, y + 1, 72 * (1 - u) + 12, 0.34, { el: LAM, alpha: 0.5 * Math.sin(u * Math.PI) * manh, det: 0.6, manh: 0.7 });
   }
 
-  const n = soDai(k.khi, fxLite);
+  const n = soDai(k.khi, fxLite, bac);
   const dot = fxLite ? 4 : 7;
   for (let i = 0; i < n; i++) {
     const u = (T / (2.1 + (i % 3) * 0.35) + i * 0.381) % 1;

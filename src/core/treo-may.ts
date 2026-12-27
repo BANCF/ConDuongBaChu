@@ -47,6 +47,15 @@ export const nhipSan = (realm = prog.realm, stage = prog.stage, can = build.root
 export const nhipTroi = (kn = true): number =>
   nhipSan() * TREO_PHAN * TREO_BAC[prog.realm - 1] * clamp(thienTroi(kn) ** TREO_MU, TREO_TROI[0], TREO_TROI[1]);
 
+/** Nhịp thật lúc này: hết giờ đủ nhịp thì chỉ còn một phần. Đầy tu vi thì đứng yên. */
+export const nhipNay = (): number => (waitingBreakthrough() ? 0 : nhipTroi() * (treoCon() > 0 ? 1 : TREO_NO));
+
+/** "4,1" hay "1.250": tu vi mỗi phút để hiện cho người chơi */
+export const chuNhip = (moiGiay: number): string => {
+  const n = moiGiay * 60;
+  return n.toLocaleString('vi-VN', { maximumFractionDigits: n < 100 ? 1 : 0 });
+};
+
 /** Sang ngày mới thì mở lại giờ đủ nhịp. Vặn đồng hồ lùi thì giữ sổ cũ; sổ lỡ ghi ngày tương lai quá xa thì kéo về hôm nay. */
 function sangNgay() {
   const s = prog.treo;
