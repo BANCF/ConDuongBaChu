@@ -9,6 +9,7 @@ import { SHADER_PHAN_TU } from './shader-chieu';
 import { VS_INSTANCED } from './shader-chung';
 import { BeHat, FS_HAT, MAX_HAT, VS_HAT } from './shader-hat';
 import type { KhungNhin } from './toa-do';
+import { LopTranh, MA_TRANH } from './tranh';
 import { BoDieuChinhChatLuong, tinhCoDem } from './toa-do';
 
 /** Số phần tử tối đa mỗi loại trong một khung hình */
@@ -54,6 +55,8 @@ export class HeNetWebGL {
   private glSom: WebGL2RenderingContext | null = null;
   private bloom: BloomPipeline | null = null;
   private kk: LopKhongKhi | null = null;
+  /** tranh động vẽ tay của từng linh căn (T89) */
+  tranh: LopTranh | null = null;
   private progs: (BatchProg | null)[] = Array(SO_KIEU_PHAN_TU).fill(null);
   private hatProg: WebGLProgram | null = null;
   private uHatScreen: WebGLUniformLocation | null = null;
@@ -161,7 +164,7 @@ export class HeNetWebGL {
     const gl = this.moNguCanh();
     if (gl) {
       const chieu: CapMa[] = Array.from({ length: SO_KIEU_PHAN_TU }, (_, i) => [VS_INSTANCED, SHADER_PHAN_TU[i as KieuPhanTu]]);
-      dichSan(gl, [...MA_BLOOM, ...MA_KHONG_KHI, ...chieu, [VS_HAT, FS_HAT]]);
+      dichSan(gl, [...MA_BLOOM, ...MA_KHONG_KHI, ...chieu, MA_TRANH, [VS_HAT, FS_HAT]]);
     }
   }
 
@@ -212,6 +215,7 @@ export class HeNetWebGL {
   private setupGl(gl: WebGL2RenderingContext): void {
     this.bloom = new BloomPipeline(gl);
     this.kk = new LopKhongKhi(gl);
+    this.tranh = new LopTranh(gl);
     for (let i = 0; i < SO_KIEU_PHAN_TU; i++) {
       const prog = linkProgram(gl, VS_INSTANCED, SHADER_PHAN_TU[i as KieuPhanTu]);
       this.progs[i] = {
@@ -388,6 +392,7 @@ export class HeNetWebGL {
 
   xoaDanhSach(): void {
     this.counts.fill(0);
+    this.tranh?.xoa();
     this.kk?.xoaKhung();
   }
 
@@ -499,7 +504,7 @@ export class HeNetWebGL {
     this.lastNow = t0;
 
     this.vuaVe.set(this.counts);
-    let totalItems = 0;
+    let totalItems = this.tranh?.dangCo ?? 0;
     for (let i = 0; i < SO_KIEU_PHAN_TU; i++) {
       totalItems += this.counts[i];
     }
@@ -550,6 +555,7 @@ export class HeNetWebGL {
       this.drawBatch(KieuPhanTu.ANH, vp, timeSec, motion, 0);
     }
     this.drawBatch(KieuPhanTu.HINH, vp, timeSec, motion, 0);
+    this.tranh?.ve(vp, this.instVao!, this.instVbo!, 0);
     if (this.hat.solidCount > 0) {
       this.drawParticles(this.hat.solidBuf, this.hat.solidCount, vp);
     }
@@ -581,6 +587,7 @@ export class HeNetWebGL {
     if (this.sheetReady) {
       this.drawBatch(KieuPhanTu.ANH, vp, timeSec, motion, 1);
     }
+    this.tranh?.ve(vp, this.instVao!, this.instVbo!, 1);
     if (this.hat.addCount > 0) {
       this.drawParticles(this.hat.addBuf, this.hat.addCount, vp);
     }

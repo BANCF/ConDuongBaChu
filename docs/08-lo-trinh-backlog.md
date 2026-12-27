@@ -83,7 +83,21 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T83 | Tẩy luyện dòng phụ, khảm ngọc sáu loại tám bậc, mười lăm bộ trang bị có thưởng (thầy chốt 26/12/2026) | T82 | [91](91-viec-T83-tay-luyen-ngoc-do-bo.md) | Chờ duyệt |
 | T87 | Mười sáu dạng binh khí mới, 80 món đủ năm cấp, hình dựng bằng Blender (thầy giao 26/12/2026) | T83 | [95](95-viec-T87-dang-binh-khi.md) | Chờ duyệt |
 | T88 | Tọa kỵ bay Bắc Minh Băng Côn: nhìn ngang, 12 nhịp vỗ vây, dải cực quang, cảnh lên xuống lưng; độc quyền nạp (thầy giao 26/12/2026) | T59 | [96](96-viec-T88-bang-con.md) | Chờ duyệt |
+| T85 | Tu vi cần để luyện từng phẩm, cưỡng vận và phản phệ, thứ gì mạnh cũng tốn linh lực, đánh có nhịp (thầy giao 26/12/2026) | T56, T55 | [94](94-viec-T85-linh-luc-tu-vi.md) | Chờ duyệt |
+| T86 | 24 công pháp và thần thông mới, Hoàng tới Linh cấp (thầy giao 26/12/2026) | T56, T85 | [93](93-viec-T86-cong-phap-dot-3.md) | Chờ duyệt |
 | T90 | Hào quang lấp lánh quanh tọa kỵ, linh thú và cánh: quầng ôm sát hình, đốm sáng bay vòng, hạt riêng từng con (thầy giao 26/12/2026) | T59, T63, T88 | [98](98-viec-T90-hao-quang.md) | Chờ duyệt |
+| T96 | Linh triều: từ Kim Đan yêu thú khắp nơi lên bậc theo người chơi, năm loại thủ lĩnh biến dị (thầy giao 27/12/2026) | T55, T49 | [102](102-viec-T96-linh-trieu.md) | Chờ duyệt |
+| T91 | 60 vũ kỹ và 16 công pháp mới, chia rõ năm cấp (thầy giao 27/12/2026) | T85, T86 | [97](97-viec-T91-vu-ky-tan.md) | Chờ duyệt |
+| T93 | Đổi tên Con Đường Bá Chủ, logo, màn đăng nhập, biểu tượng và tệp khai báo app (thầy giao 27/12/2026) | O02 | [100](100-viec-T93-ten-logo-dang-nhap.md) | Chờ duyệt |
+| T94 | Bản cài thử trên điện thoại: file APK và thêm vào màn hình chính (thầy giao 27/12/2026) | T93 | [101](101-viec-T94-app-dien-thoai.md) | Chờ duyệt |
+| T95 | Trang giới thiệu trên web (thầy giao 27/12/2026) | T93 | [103](103-viec-T95-trang-chu.md) | Chờ duyệt |
+| T97, T100 | Tinh Không Cổ Chiến Trường: vùng đất, chúa vùng, bí cảnh cho Hóa Thần tới Độ Kiếp (thầy giao 27/12/2026) | T96 | [104](104-viec-T97-tinh-khong.md) | Chờ duyệt. Còn hình riêng cho 16 loài |
+| T89 | Hiệu ứng mọi chiêu thức có tranh động vẽ tay theo linh căn, đèn không làm cháy trắng nhân vật (thầy giao 27/12/2026) | T64 | [107](107-viec-T89-tranh-dong.md) | Chờ duyệt |
+| T101 | Ngồi thiền thật, thấy rõ linh khí hút vào người; trận truyền tống, Vấn Kiếp Đài, Vấn Tâm Tháp đẹp hơn (thầy giao 27/12/2026) | T89 | [108](108-viec-T101-ngoi-thien.md) | Chờ duyệt |
+| T102 | Treo máy ngồi thiền: đan điền trống vẫn hấp thu linh khí đất trời, rời máy thì bế quan, có giờ đủ nhịp mỗi ngày (thầy giao 27/12/2026) | T101 | [109](109-viec-T102-treo-may.md) | Chờ duyệt |
+| T103 | Không hạ hiệu ứng oan trên máy đủ khỏe; chiêu Đao hồn vẽ lại | T89 | [110](110-viec-T103-khong-ha-oan.md) | Chờ duyệt |
+| T98 | Sẵn sàng phát hành: phông trong kho, báo lỗi tải hình, màn chơi điện thoại gọn lại (thầy giao 27/12/2026) | T93 | [105](105-viec-T98-san-sang-phat-hanh.md) | Chờ duyệt |
+| T99 | Lớp chạm người chơi: góp ý, nhắc nghỉ, thêm vào màn hình chính, nội quy (thầy giao 27/12/2026) | T93 | [106](106-viec-T99-lop-phat-hanh.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |

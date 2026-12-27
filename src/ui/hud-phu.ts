@@ -6,6 +6,7 @@ import { danDienCap, expNeed, prog } from '../core/progress';
 import { game } from '../core/state';
 import { news } from '../core/tin';
 import { activeArts } from '../core/cong-phap';
+import { duKhi } from '../core/linh-luc';
 import { POWERS } from '../data/than-thong';
 import { gradeColor } from '../core/pham-cap';
 import { ARTS } from '../data/cong-phap';
@@ -137,6 +138,7 @@ function drawPowers() {
     const wait = powerWait(id);
     const n = powerCount(id);
     box.style.setProperty('--k', String(clamp(wait / Math.max(0.1, POWERS[id].cd), 0, 1)));
+    box.classList.toggle('can', !duKhi());
     setText(box.lastElementChild as HTMLElement, n ? String(n[1] - n[0]) : wait >= 1 ? String(Math.ceil(wait)) : '');
   });
 }

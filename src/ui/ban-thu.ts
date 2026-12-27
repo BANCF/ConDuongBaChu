@@ -6,8 +6,14 @@ import { BAN, readLiveVersion, watchVersion } from '../net/ban-moi';
 import { reportText } from '../net/report';
 import { hasWebGL } from '../render/view';
 import { copyText } from './chep';
+import { initCaiApp } from './cai-app';
 import { openTextDialog } from './dialog';
+import { openFeedback, setFeedbackNames } from './gop-y';
+import { initNhacNghi } from './nhac-nghi';
 import { pushNews } from '../core/tin';
+
+// trang chủ nhìn cờ này để biết mã game đã chạy, không thì báo tải lại
+(globalThis as { __baChuBoot?: boolean }).__baChuBoot = true;
 
 /** Nhãn độ tuổi theo Điều 38 Nghị định 147/2024. Thầy chọn rồi điền, để trống thì không hiện. */
 export const AGE_LABEL = '';
@@ -69,8 +75,12 @@ function showNewVersion() {
 
 export function initTrial(h: TrialHooks) {
   hooks = h;
+  setFeedbackNames(() => h.names());
   document.querySelectorAll<HTMLElement>('.so-ban').forEach((el) => (el.textContent = `Bản ${BAN}`));
   document.querySelectorAll<HTMLButtonElement>('.bao-loi').forEach((b) => (b.onclick = openReport));
+  document.querySelectorAll<HTMLButtonElement>('.gop-y').forEach((b) => (b.onclick = openFeedback));
+  initNhacNghi();
+  initCaiApp();
   ($('#loginTag') as HTMLElement).textContent = AGE_LABEL ? `Bản thử kín, ${AGE_LABEL}` : 'Bản thử kín';
   ($('#bNewVer') as HTMLButtonElement).onclick = () => void reloadPage();
   if (!import.meta.env.PROD || location.protocol === 'file:') {

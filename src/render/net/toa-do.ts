@@ -81,7 +81,7 @@ export class BoDieuChinhChatLuong {
       return false;
     }
     this.emaMs = this.emaMs * 0.92 + frameMs * 0.08;
-    if (this.emaMs > 24) {
+    if (this.emaMs > 21) {
       this.muotMs = 0;
       this.slowCount++;
       if (this.slowCount >= 45) {

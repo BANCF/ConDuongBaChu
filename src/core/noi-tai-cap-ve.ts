@@ -379,12 +379,13 @@ export function veBuffCap(
   if (net.bat()) {
     if (loai === 'khien' || loai === 'giam') {
       net.tran(x, y, 28, 0.45, { el: he, alpha: 0.72 * k, det: 0.68 });
+      net.chung('khien', x, cy, 24, t * 0.8, { el: he, alpha: 0.75 * k });
       net.song(x, y, 30, (t * 1.4) % 1, { el: he, alpha: 0.55 * k });
     } else if (loai === 'hoi' || loai === 'linh') {
-      net.cot(x, y, 18, 66, 0.4, { el: he, alpha: 0.55 * k });
+      net.chung('hao', x, y + 3, 26, t * 0.9, { el: he, alpha: 0.85 * k });
       net.tran(x, y, 24, 0.45, { el: he, alpha: 0.65 * k, det: 0.68 });
     } else if (loai === 'tang') {
-      net.cot(x, y, 22, 54, 0.4, { el: he, alpha: 0.52 * k });
+      net.chung('hao', x, y + 3, 30, t * 1.2, { el: he, alpha: 0.9 * k });
     } else {
       net.song(x, y, 28, (t * 2.4) % 1, { el: he, alpha: 0.65 * k });
     }

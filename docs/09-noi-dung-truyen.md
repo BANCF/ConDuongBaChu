@@ -398,6 +398,32 @@ Mỗi đại lục 6 nhiệm vụ, làm lần lượt. Tu vi thưởng: 60, 120,
 
 **Không động tới truyện:** đường khâu chỉ giữ "đủ lâu"; khách áo tím nói chuyện về sau có người của về sau. Tới Luyện Hư Trung kỳ, vùng này vẫn thành Huyết Hoàng Địa như truyện, đường vào đóng tới Độ Kiếp Sơ kỳ. Lời thoại không nhắc tên Lạc Nam hay Huyết Hoàng Địa. Khách áo tím để lộ tấm thẻ gỗ còn một chữ "Cơ", người đọc truyện sẽ đoán ra Thiên Cơ Điện; game không nói thẳng.
 
+### Các khu của chương năm (T97)
+
+**Tinh Không Cổ Chiến Trường** là vùng tự đặt, truyện không nhắc tới: mảnh chiến trường thượng cổ trôi sát Việt Long Tinh, lên từ Đoạn Tinh Nhai khi đạt Hóa Thần. Mọi tên bên trong đều Tự đặt, đã dò không trùng tên nào trong truyện. Chi tiết ở [104](104-viec-T97-tinh-khong.md).
+
+| Khu | Cảnh giới | Trông ra sao | Chúa vùng |
+| --- | --- | --- | --- |
+| Tàn Tinh Trạm | An toàn | Trạm nghỉ trong bụng chiến hạm gãy, đèn ấm quanh boong vòng | Không |
+| Táng Giáp Nguyên | Hóa Thần | Đồng giáp vỡ, bia đá và cự kiếm cắm nghiêng | Đoạn Nhẫn Kiếm Chủ |
+| Trầm Hạm Hải | Luyện Hư | Biển sương sao, xác chiến hạm nối nhau bằng ván cầu | Trầm Uyên Hạm Linh |
+| Cự Cốt Lĩnh | Hợp Thể | Đường đi dọc sống lưng một bộ xương khổng lồ | Cự Cốt Đạo Hồn |
+| Đoạn Thiên Môn | Độ Kiếp, khu hiểm | Cổng trời đá đen vỡ đôi, giữa khe là sét kiếp | Kiếp Lôi Môn Tướng |
+
+- Táng Giáp Nguyên: Toái Giáp Khôi, Tàn Kiếm Phi Hồn, Thực Thiết Tinh Thử.
+- Trầm Hạm Hải: Vụ Hải Tinh Ngư, Trầm Hạm Dẫn Đăng, Cổ Hạm Khô Thủy.
+- Cự Cốt Lĩnh: Thực Tủy Cốt Ưng, U Tủy Cốt Hỏa, Cự Cốt Thạch Bộc.
+- Đoạn Thiên Môn: Kiếp Hỏa Tinh Điệp, Đoạn Môn Lôi Khuyển, Toái Môn Lôi Vệ.
+- Trùm bí cảnh: Xích Lô Kiếm Khôi, Trầm Khoang Cơ Tướng, Hàn Tủy Cốt Mẫu, Kiếp Ảnh Thiên Vệ.
+
+Tám người: Cố Hoài Chu (hạm trưởng đời thứ bảy), Bàng Chú Sơn (thợ rèn vỏ hạm), Thẩm Diệu Ngôn (giữ sổ hạm), Tạ Vạn Lợi (chưởng quầy Đa Bảo Các), Chu Tiểu Tinh (thợ sửa đèn hiệu), Khâu Thất Kiếm (kiếm khách nhặt mảnh kiếm), Nghiêm Tố Phong (thợ lặn sương sao), Phó Thanh Cốt (y tu nghiên cứu xương cổ).
+
+### Chương năm, từ Hóa Thần, ở Tinh Không Cổ Chiến Trường (T97)
+
+Tám việc nối nhau sau `tk6`, đều Tự đặt: Con tàu đang nghiêng, Người quên buông kiếm, Đèn hiệu giữa sương sao, Tinh bàn nhớ nhà, Nhịp đập dưới lồng ngực đá, Báo tin bình yên, Vết thương không khép, Đóng chốt cửa trời. Bốn việc phụ: Chuột ăn mất đinh tán, Kiện hàng lạc giữa sương, Chén thuốc giữa đống xương, Ngọn đèn chỉ đường về.
+
+Vật nhặt trong việc: mảnh dây neo sao, ống kính đèn hiệu, giọt tủy tinh, mảnh đá cổng, răng thép chuột sao, hòm hàng lạc, lông cốt ưng, cỏ xương trắng, phấn cánh kiếp lôi.
+
 ### Chương bốn, từ Nguyên Anh, ở Thượng Không Phù Châu (T49)
 
 Đều Tự đặt. Sáu việc nối nhau sau `tl6`, tu vi thưởng 2.100, 2.400, 2.700, 3.000, 3.300, 3.800. Khâu khe trời xong thì gió hết lùa vào, đảo mất gió nâng nên hạ dần: việc tốt người chơi làm ở chương ba có cái giá của nó, và chương này là đi trả.

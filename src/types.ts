@@ -8,10 +8,10 @@ export * from './types-luu';
 export * from './types-khu';
 export * from './types-nv';
 
-/** Bốn đại lục, 'giua' là Hiểm Địa Tứ Lục ở chính giữa (T35 bước 3), 'troi' là Thượng Không Phù Châu trên mây (T49): hai nơi sau không ai sinh ra ở đó */
-export type RegionId = 'tuyet' | 'truc' | 'viem' | 'dao' | 'giua' | 'troi';
+/** Bốn đại lục, 'giua' là Hiểm Địa Tứ Lục (T35), 'troi' là Thượng Không Phù Châu (T49), 'sao' là Tinh Không Cổ Chiến Trường (T97): ba nơi sau không chọn làm quê */
+export type RegionId = 'tuyet' | 'truc' | 'viem' | 'dao' | 'giua' | 'troi' | 'sao';
 /** Đại lục chọn được làm quê */
-export type HomeRegion = Exclude<RegionId, 'giua' | 'troi'>;
+export type HomeRegion = Exclude<RegionId, 'giua' | 'troi' | 'sao'>;
 export type OriginId = 'tien' | 'ma' | 'yeu';
 export type PathId = 'linh' | 'the' | 'hon';
 export type ElementId = 'kim' | 'moc' | 'thuy' | 'hoa' | 'tho' | 'bang' | 'phong' | 'loi';
@@ -229,6 +229,9 @@ export interface Hero extends Point {
   /** liên hoàn: số lần nối chiêu khác nhau, tối đa 3 */
   link: number;
   linkT: number;
+  /** còn mấy giây mới ra chiêu kế được, và ô chiêu bấm sớm đang chờ tới lượt (T85) */
+  nghiT: number;
+  cho: number | null;
   lastSkill: string;
   /** hồi chiêu còn lại theo mã chiêu */
   cd: Record<string, number>;
@@ -306,8 +309,9 @@ export interface Foe extends Point {
   xaT?: number;
   /** hệ số của bãi, nhân vào tu vi nhận được */
   scale?: number;
-  /** Thú Vương của kỳ ngộ: vẽ to gấp chừng này (T41) */
+  /** Thú Vương của kỳ ngộ, thủ lĩnh biến dị: vẽ to gấp chừng này (T41, T96) */
   to?: number;
+  bien?: { id: import('./data/linh-trieu').BienId; hp: number; t: number; no?: boolean };
   /** mã bãi quái (chế độ world) */
   packId?: string;
   /** tâm bãi để tính bỏ cuộc và quay về (chế độ world) */

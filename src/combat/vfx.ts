@@ -218,7 +218,13 @@ export function castCircle(p: Point, el: ElementId, el2?: ElementId, big = false
         if (el2 && el2 !== el) {
           net.tran(p.x, p.y + 2, rad * 0.6, age, { el: el2, alpha: big ? 0.55 : 0.4, seed: 0.37 });
         }
+        // khí bốc quanh chân lúc vận công; chiêu cuối thì linh khí tụ xoáy vào người
+        net.chung('hao', p.x, p.y + 4, big ? 32 : 24, age * 0.9, {
+          el,
+          alpha: 0.95 * Math.sin(Math.min(1, age * 1.25) * Math.PI),
+        });
         if (big) {
+          net.chung('tu', p.x, p.y - 14, 34, age, { el: el2 ?? el, alpha: 0.9 });
           gfx.light(p.x, p.y, 65, toneOf(el), 0.8 * (1 - age));
         }
       },
@@ -283,22 +289,50 @@ export function screenFlash(c: string, a = 0.28) {
   });
 }
 
-/** Đếm khung để tự giảm tải trên máy yếu: đo 8 giây đầu khi đang chơi, chậm thì đo thêm 8 giây nữa sau khi đã giảm */
-const meter = { t: 0, n: 0, lan: 0, done: false };
+/** Đếm khung để tự giảm tải trên máy yếu (T103, docs/110) */
+const meter = { cho: 0, t: 0, n: 0, dem: 0, lan: 0, done: false };
+/** Vừa vào, vừa đổi khu thì còn nạp hình: bỏ bấy nhiêu giây rồi mới đo */
+const DO_CHO = 5;
+/** Mỗi lượt đo bấy nhiêu giây; hai lượt liền cùng kết quả thì mới tin */
+const DO_LUOT = 6;
+/** Dưới mức này là chậm. Lớp nét cao tự hạ độ phân giải trước khi tới đây (render/net/toa-do.ts) */
+export const DO_CHAM = 42;
 
-/** Vừa đo xong và thấy chậm hơn 50 khung mỗi giây thì trả về lần chậm thứ mấy (1, 2), không thì 0 */
+/** Đo lại từ đầu */
+export function doLai(): void {
+  Object.assign(meter, { cho: 0, t: 0, n: 0, dem: 0, lan: 0, done: false });
+}
+
+/** Hai lượt liền chậm thì trả về lần chậm thứ mấy (1, 2), không thì 0. Hai lượt liền mượt hay đã hạ hai lần thì thôi đo. */
 export function meterFrame(dt: number): number {
   if (meter.done || !game || game.mode === 'menu') {
     return 0;
   }
-  meter.t += dt;
-  meter.n++;
-  if (meter.t < 8) {
+  if (game.travel?.fade || game.travel?.loading) {
+    meter.cho = meter.t = meter.n = 0;
     return 0;
   }
-  const cham = meter.n / meter.t < 50;
+  if (meter.cho < DO_CHO) {
+    meter.cho += dt;
+    return 0;
+  }
+  meter.t += dt;
+  meter.n++;
+  if (meter.t < DO_LUOT) {
+    return 0;
+  }
+  const cham = meter.n / meter.t < DO_CHAM;
   meter.t = meter.n = 0;
+  meter.dem = cham ? Math.max(0, meter.dem) + 1 : Math.min(0, meter.dem) - 1;
+  if (Math.abs(meter.dem) < 2) {
+    return 0;
+  }
+  meter.dem = 0;
+  if (!cham) {
+    meter.done = true;
+    return 0;
+  }
   meter.lan++;
-  meter.done = !cham || meter.lan > 1;
-  return cham ? meter.lan : 0;
+  meter.done = meter.lan > 1;
+  return meter.lan;
 }

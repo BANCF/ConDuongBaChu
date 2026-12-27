@@ -27,7 +27,7 @@ function co(file: string): [number, number] {
 }
 
 describe('nhân vật và cánh vẽ tay (T66)', () => {
-  it('dáng nào ghi là có tranh thì có tấm đúng cỡ lưới 5 x 3', () => {
+  it('dáng nào ghi là có tranh thì có tấm đúng cỡ lưới 6 x 3', () => {
     const ids = Object.keys(NGUOI_NET);
     expect(ids.length).toBeGreaterThan(0);
     for (const id of ids) {

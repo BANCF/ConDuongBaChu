@@ -3,31 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Linh Khư Ký</title>
+<title>Con Đường Bá Chủ</title>
 <meta name="description" content="Game tu tiên hành động nhìn từ trên xuống, chạy trên trình duyệt.">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- media=print: không bắt trang chờ phông, mạng yếu hoặc chặn Google thì vẫn mở được ngay bằng phông của máy -->
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Charm:wght@700&display=swap">
+<meta property="og:title" content="Con Đường Bá Chủ">
+<meta property="og:description" content="Game tu tiên hành động nhìn từ trên xuống, chạy trên trình duyệt.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://bancf.github.io/ConDuongBaChu/assets/hinh/dang-nhap/chia-se.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="vi_VN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0814">
+<link rel="manifest" href="./app.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="./assets/hinh/dang-nhap/app-48.png">
+<!-- iPhone: Safari, nút Chia sẻ, Thêm vào MH chính thì mở như ứng dụng (T94) -->
+<link rel="apple-touch-icon" href="./assets/hinh/dang-nhap/app-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bá Chủ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/chu/vietnam-400.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/chu/vietnam-400-viet.woff2">
+<style>
+html,body{margin:0;height:100%;background:#0b1418;color:#f3ead8;font:16px/1.5 system-ui,sans-serif}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;padding:24px;text-align:center}
+#load p{margin:0;max-width:440px}
+#load button{min-height:48px;padding:0 24px;border:0;background:#c93a26;color:#fff;font:700 16px/1 system-ui,sans-serif;cursor:pointer}
+</style>
 </head>
 <body>
 <div id="cv"></div><canvas id="tx"></canvas><div id="load"><p id="loadText" role="status">Đang mở sơn môn…</p></div>
 <div id="login" hidden>
+ <div class="dn-nen" aria-hidden="true">
+  <picture class="dn-tranh">
+   <source media="(orientation: portrait)" srcset="./assets/hinh/dang-nhap/nen-doc.webp">
+   <img src="./assets/hinh/dang-nhap/nen-ngang.webp" alt="" decoding="async" onerror="this.hidden=true">
+  </picture>
+  <div class="dn-phu"></div>
+  <div class="dn-khi"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ </div>
  <div id="loginBox">
-  <h1>Linh Khư Ký</h1>
-  <p id="loginLead" class="hint">Đăng nhập để giữ nhân vật qua nhiều máy, hoặc chơi thử ngay trên máy này.</p>
-  <div id="loginBody"></div>
-  <div id="loginMsg" role="status" aria-live="polite" hidden></div>
-  <div id="loginBtns"></div>
-  <p id="loginNote" class="hint" hidden>Game chỉ lấy tên và email từ Google để giữ nhân vật cho bạn.</p>
-  <span id="loginTag">Bản thử kín</span>
-  <footer class="chan-trang"><a href="./rieng-tu.html" target="_blank" rel="noopener">Thông tin riêng tư</a><button type="button" class="bao-loi">Báo lỗi</button><span class="so-ban"></span></footer>
+  <div class="dn-chinh">
+   <div class="dn-dau">
+    <h1 class="dn-logo"><img src="./assets/hinh/dang-nhap/logo.webp" alt="Con Đường Bá Chủ" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="dn-ten" hidden>Con Đường Bá Chủ</span></h1>
+    <p id="loginLead" class="hint">Đăng nhập để giữ nhân vật qua nhiều máy, hoặc chơi thử ngay trên máy này.</p>
+   </div>
+   <div class="dn-hanh-dong">
+    <div id="loginBody"></div>
+    <div id="loginMsg" role="status" aria-live="polite" hidden></div>
+    <div id="loginBtns"></div>
+    <p id="loginNote" class="hint" hidden>Game chỉ lấy tên và email từ Google để giữ nhân vật cho bạn.</p>
+   </div>
+  </div>
+  <footer class="chan-trang"><span id="loginTag">Bản thử kín</span><a href="./rieng-tu.html" target="_blank" rel="noopener">Thông tin riêng tư</a><a href="./noi-quy.html" target="_blank" rel="noopener">Nội quy</a><button type="button" class="bao-loi">Báo lỗi</button><button type="button" class="gop-y">Góp ý</button><button type="button" id="bCaiApp" hidden>Thêm vào màn hình chính</button><span class="so-ban"></span></footer>
  </div>
 </div>
 <div id="saves" hidden>
  <div id="savesInner">
   <header id="savesHead">
    <div id="savesTop">
-    <h1>Linh Khư Ký</h1>
+    <h1>Con Đường Bá Chủ</h1>
     <div id="accountBar" hidden><span class="cloud-line" role="status" aria-live="polite" hidden></span><span id="accountName"></span><button type="button" id="bSignOut">Đăng xuất</button></div>
    </div>
    <p class="hint" id="savesHint">Chọn nhân vật để chơi tiếp, hoặc tạo nhân vật mới ở ô trống. Tiến trình được tự lưu trên máy này.</p>
@@ -36,12 +71,12 @@
   <div id="saveMsg" role="status" aria-live="polite" hidden></div>
   <div id="slotList" role="list"></div>
   <section id="trialBox" aria-label="Nhân vật chơi thử trên máy này" hidden></section>
-  <footer class="chan-trang"><a href="./rieng-tu.html" target="_blank" rel="noopener">Thông tin riêng tư</a><button type="button" class="bao-loi">Báo lỗi</button><button type="button" id="bXoaTk" hidden>Xóa tài khoản</button></footer>
+  <footer class="chan-trang"><a href="./rieng-tu.html" target="_blank" rel="noopener">Thông tin riêng tư</a><a href="./noi-quy.html" target="_blank" rel="noopener">Nội quy</a><button type="button" class="bao-loi">Báo lỗi</button><button type="button" class="gop-y">Góp ý</button><button type="button" id="bXoaTk" hidden>Xóa tài khoản</button></footer>
   <input type="file" id="importInput" accept=".json,application/json" hidden>
  </div>
 </div>
 <div id="make" hidden>
- <div id="stage"><h1>Linh Khư Ký</h1><div id="who"></div></div>
+ <div id="stage"><h1>Con Đường Bá Chủ</h1><div id="who"></div></div>
  <div id="opts">
   <div id="slotBar"><span id="slotTag">Tạo nhân vật mới</span><span class="cloud-line" hidden></span><button type="button" id="bBack">Quay lại</button></div>
   <div id="makeWarn" class="save-warn" role="status" aria-live="polite" hidden>Máy không cho lưu. Xuất file để giữ nhân vật.</div>
@@ -101,7 +136,7 @@
  <div id="book" hidden role="dialog" aria-labelledby="sachTen"><div class="s-bien"><h2 id="sachTen"></h2></div><button type="button" id="bSachDong" aria-label="Đóng sách" title="Đóng (Esc)">&#x2715;</button><div id="sachThe" role="tablist" aria-label="Các trang"></div><div class="s-trang" id="sachTrai"></div><div class="s-gay" aria-hidden="true"></div><div class="s-trang phai" id="sachPhai"></div></div>
  <div id="tips"></div>
  <div id="thoai" hidden role="dialog" aria-labelledby="thoaiTen"><div id="thoaiHop"><div id="thoaiMat" aria-hidden="true" hidden></div><div id="thoaiNoi"><h2 id="thoaiTen"></h2><p id="thoaiCau" aria-hidden="true"><span id="thoaiHien"></span><span id="thoaiAn"></span></p><p id="thoaiDoc" aria-live="polite"></p><div id="thoaiThuong"></div><div id="thoaiChon"></div></div><button type="button" id="bThoaiBo">Bỏ qua</button><i id="thoaiTiep" aria-hidden="true"></i></div></div>
- <div class="hud" id="rotateHint" role="status">Xoay ngang màn hình để chơi</div><button type="button" class="hud" id="bTalk" hidden></button><button type="button" class="hud" id="bDi" hidden></button><div class="hud" id="secretBar" role="status" hidden></div><div class="hud" id="thapThe" role="group" aria-label="Chọn đường trong tháp" hidden></div><div class="hud" id="theNhanh" role="status" hidden></div><button type="button" class="hud" id="bNoi" aria-expanded="false" aria-controls="noiNhanh" aria-label="Nói với người trong khu" data-nhan="Nói" data-nhan-phim="KeyR" data-ben="trai" hidden><img alt=""></button><div class="hud" id="noiNhanh" role="group" aria-label="Câu nói có sẵn" hidden></div><div class="hud" id="theDao" role="dialog" aria-label="Người chơi khác" hidden></div><div class="hud" id="mid"></div><div class="hud" id="news" hidden aria-live="polite"></div><div id="lowHp" hidden></div><div class="hud" id="pad" data-ben="tren"></div><div id="fade" hidden></div><div id="nhan" role="tooltip" hidden></div><div id="ov" hidden><div></div></div>
+ <div class="hud" id="rotateHint" role="status">Xoay ngang màn hình để chơi</div><button type="button" class="hud" id="bTalk" hidden></button><button type="button" class="hud" id="bDi" hidden></button><div class="hud" id="thienSo" hidden></div><div class="hud" id="secretBar" role="status" hidden></div><div class="hud" id="thapThe" role="group" aria-label="Chọn đường trong tháp" hidden></div><div class="hud" id="theNhanh" role="status" hidden></div><button type="button" class="hud" id="bNoi" aria-expanded="false" aria-controls="noiNhanh" aria-label="Nói với người trong khu" data-nhan="Nói" data-nhan-phim="KeyR" data-ben="trai" hidden><img alt=""></button><div class="hud" id="noiNhanh" role="group" aria-label="Câu nói có sẵn" hidden></div><div class="hud" id="theDao" role="dialog" aria-label="Người chơi khác" hidden></div><div class="hud" id="mid"></div><div class="hud" id="news" hidden aria-live="polite"></div><div id="lowHp" hidden></div><div class="hud" id="pad" data-ben="tren"></div><div id="fade" hidden></div><div id="nhan" role="tooltip" hidden></div><div id="ov" hidden><div></div></div>
 </div>
 <div id="newVer" role="status" hidden><span>Có bản mới của game.</span><button type="button" id="bNewVer">Tải lại</button></div>
 <dialog id="saveDlg"><h2 id="saveDlgTitle"></h2><p id="saveDlgBody"></p><div id="saveDlgField"></div><div class="btns" id="saveDlgBtns"></div></dialog>
@@ -111,10 +146,11 @@
 <div class="btns"><button type="button" class="big alt" id="bSmithLater">Để sau</button><button type="button" class="big alt" id="bSmithTry">Đánh thử</button><button type="button" class="big" id="bSmithTake">Nhận món này</button></div></dialog>
 <dialog id="kiepDlg" aria-labelledby="kiepTen"><div id="kiepHop"><h2 id="kiepTen"></h2><p id="kiepPhu"></p><div id="kiepNoi"></div><div id="kiepNut"></div></div></dialog>
 <dialog id="cred"><h2>Nguồn và giấy phép</h2>
-<p class="cred-ban"><span class="so-ban"></span>. <a href="./rieng-tu.html" target="_blank" rel="noopener">Thông tin riêng tư</a></p>
+<p class="cred-ban"><span class="so-ban"></span>. <a href="./rieng-tu.html" target="_blank" rel="noopener">Thông tin riêng tư</a> · <a href="./noi-quy.html" target="_blank" rel="noopener">Nội quy</a></p>
 <p><b>Hình nhân vật, quái, phép, cảnh vật, icon:</b> <a href="https://github.com/Wanghl-WHU/JadePass-Godot" target="_blank" rel="noopener">Jade Pass</a>, giấy phép MIT, tác giả ghi là vẽ có AI hỗ trợ. Bản này ghép vũ khí, đổi màu theo xuất thân và theo 8 hệ. Nền đất bốn vùng, hư ảnh rồng và khí tức tự dựng thêm.</p>
 <p><b>Nhân vật vẽ tay, tọa kỵ, linh thú, cánh, biểu tượng món đồ, chiêu và khung giao diện:</b> vẽ bằng bộ tạo ảnh AI (Gemini) theo mô tả của dự án, rồi tự tách nền, chỉnh và đóng gói. Yêu thú, trùm, dân làng, cây và đồ vật nét cao là hình Jade Pass được bộ tạo ảnh AI vẽ lại.</p>
 <p><b>Hiệu ứng chiêu:</b> <a href="https://nerijs.itch.io/pvfx-foundry" target="_blank" rel="noopener">PVFX Foundry</a> của nerijs, CC0. Bản này đổi sang ảnh xám rồi tô màu theo 8 linh căn.</p>
+<p><b>Tranh động của chiêu:</b> <a href="https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx" target="_blank" rel="noopener">VFX: KanaWorks_AI (@KanaWorks_AI)</a>, KanaWorks_AI VFX Asset License 1.0. Bản này cắt gọn, thu nhỏ và nhuộm màu theo linh căn.</p>
 <p><b>Âm thanh:</b> <a href="https://github.com/psy88620/game-assets" target="_blank" rel="noopener">game-assets</a> và Kenney, CC0.</p>
 <p><b>Máy game:</b> <a href="https://phaser.io" target="_blank" rel="noopener">Phaser 4.2.1</a>, giấy phép MIT.</p>
 <p><b>Tài khoản và dữ liệu mạng:</b> <a href="https://github.com/supabase/supabase-js" target="_blank" rel="noopener">@supabase/supabase-js 2.121.0</a>, giấy phép MIT.</p>
@@ -140,6 +176,53 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre><form method="dialog"><button class="big alt" style="width:100%">Đóng</button></form></dialog>
+<script>
+(function(){
+  var shown = false;
+  function showBootFail(msg) {
+    if (shown || document.body.classList.contains('ready')) return;
+    shown = true;
+    var box = document.getElementById('load');
+    var txt = document.getElementById('loadText');
+    if (!box || !txt) return;
+    var lg = document.getElementById('login');
+    if (lg) lg.hidden = true;
+    box.hidden = false;
+    txt.textContent = msg;
+    if (!box.querySelector('button')) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'big';
+      b.textContent = 'Thử lại';
+      b.onclick = function(){ location.reload(); };
+      box.appendChild(b);
+      b.focus();
+    }
+  }
+  window.addEventListener('error', function(e) {
+    var t = e && e.target;
+    if (!t) return;
+    if (t.tagName === 'SCRIPT' && t.src) {
+      showBootFail('Không tải được mã khởi chạy của game. Kiểm tra mạng rồi bấm Thử lại.');
+    } else if (t.tagName === 'LINK' && t.rel === 'stylesheet' && t.href && !/fonts\.googleapis\.com/.test(t.href)) {
+      showBootFail('Không tải được giao diện của game. Kiểm tra mạng rồi bấm Thử lại.');
+    }
+  }, true);
+  window.addEventListener('unhandledrejection', function(e) {
+    if (window.__baChuBoot) return;
+    var r = e && e.reason;
+    var m = String((r && r.message) || r || '');
+    if (/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(m)) {
+      showBootFail('Không tải được mã khởi chạy của game. Kiểm tra mạng rồi bấm Thử lại.');
+    }
+  });
+  setTimeout(function() {
+    if (!window.__baChuBoot && !document.body.classList.contains('ready')) {
+      showBootFail('Tải game quá lâu hoặc bị đứt mạng. Bấm Thử lại để mở lại trang.');
+    }
+  }, 45000);
+})();
+</script>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

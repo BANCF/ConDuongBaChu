@@ -1,4 +1,5 @@
 /* Màu, chữ và bố cục giao diện. Quy chuẩn: docs/03-chuan-giao-dien.md */
+@import './chu.css';
 :root {
   color-scheme: dark;
   --ink: #140f1e;

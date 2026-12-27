@@ -18,6 +18,7 @@ import { stepSecretFoes } from './bi-canh-trum';
 import { addSparks, floatText, shakeScreen } from './effects';
 import { emit, on } from './events';
 import { spawnFoe } from './foes';
+import { trieuTheo } from './linh-trieu';
 import { dist, rand } from './math';
 import { GATE_FADE_T } from './packs';
 import { addItem, addLenh, addLinhKhi, danDienCap, lenhCount, lenhName, prog } from './progress';
@@ -44,7 +45,7 @@ function spawnSteles(def: SecretDef): Foe[] {
   const st = def.steles!;
   const out: Foe[] = [];
   for (const [x, y] of st.at) {
-    const e = spawnFoe('truc', x, y, st.loai, [st.realm, st.stage]);
+    const e = spawnFoe('truc', x, y, st.loai, trieuTheo(st.realm, st.stage));
     out.push(e);
     e.secret = true;
     e.scale = SECRET_EXP_MUL;
@@ -169,7 +170,7 @@ function openChest(r: SecretRun) {
     dropScroll(p.x + 30, p.y + 10, art);
   }
   // linh thạch, trang bị, tinh thạch (T31). Huyết Nguyệt Lâm không có trùm thì tính theo cảnh giới vào cửa
-  chestLoot(p.x, p.y, def.boss?.realm ?? def.band[0]);
+  chestLoot(p.x, p.y, trieuTheo(def.boss?.realm ?? def.band[0], 1)[0]);
   noteMonSecret();
   noteDay('bi');
   noteCt('bi');

@@ -1,6 +1,6 @@
 // Bài kiểm trình duyệt cho thế giới Băng Thiên: đi đủ cổng, tải lại giữ chỗ đứng, biển chỉ đường, bản đồ nhỏ và ảnh 4 khu ở 3 cỡ.
 import { expect, test, type Page } from '@playwright/test';
-import { playHero, seedHero, playFor, SLOW } from './chung';
+import { playHero, seedHero, playFor, SLOW, overlaps } from './chung';
 import { SAVE_VERSION } from '../../../src/save/schema';
 
 const SCREENS = [
@@ -124,22 +124,6 @@ async function triggerGateAndWait(page: Page, destZone: string) {
   const texCount = await page.evaluate(() => (window as any).T.info().phaserGroundTextures.length);
   expect(texCount, `tối đa 2 nền Phaser ở ${destZone}`).toBeLessThanOrEqual(2);
 }
-
-const overlaps = (page: Page, selector: string) =>
-  page.evaluate((sel) => {
-    const boxes = [...document.querySelectorAll(sel)]
-      .map((e) => ({ id: e.id || e.className, r: e.getBoundingClientRect() }))
-      .filter((b) => b.r.width > 0 && b.r.height > 0);
-    const bad: string[] = [];
-    boxes.forEach((a, i) =>
-      boxes.slice(i + 1).forEach((b) => {
-        const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
-        const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
-        if (w > 4 && h > 4) bad.push(`${a.id} đè ${b.id}`);
-      }),
-    );
-    return bad;
-  }, selector);
 
 const outside = (page: Page, selector: string) =>
   page.evaluate(

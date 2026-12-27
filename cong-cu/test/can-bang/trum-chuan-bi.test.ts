@@ -13,8 +13,8 @@ import { WEAPONS_ALL } from '../san';
 const ORG: OriginId[] = ['tien', 'ma', 'yeu'];
 const PATH: PathId[] = ['linh', 'the', 'hon'];
 const CAN: ElementId[][] = [['hoa', 'loi'], ['bang', 'thuy'], ['moc'], ['kim', 'tho']];
-/** Mỗi vũ khí đánh bấy nhiêu trận; LUOT=6 để đo kỹ */
-const LUOT = Number(process.env.LUOT ?? 3);
+/** Mỗi vũ khí đánh bấy nhiêu trận. 3 lượt là 18 trận mỗi mức, kết quả tự nhảy hơn 10 điểm; 9 lượt thì còn chừng 7 (T98) */
+const LUOT = Number(process.env.LUOT ?? 9);
 
 /** Phần trận thắng: mức đồ, để ý mấy phần vùng đỏ (0 là đứng ì mà đánh) */
 function thang(id: string, muc: MucDo, y: number): number {

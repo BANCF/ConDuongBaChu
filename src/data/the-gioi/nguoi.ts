@@ -1,4 +1,5 @@
 // Danh sách nhân vật có tên trong thế giới (đúng tên và hình ở docs/09-noi-dung-truyen.md).
+import { NGUOI_TINH_KHONG_MAP } from './tinh-khong/nguoi';
 
 export interface NpcProfile {
   id: string;
@@ -722,4 +723,5 @@ export const NPCS: Record<string, NpcProfile> = {
     hello: 'Chưa phải lúc. {Goi} cứ đi con đường của mình.',
     xong: 'Ta ở lại thêm ít hôm, nghe xem khe còn thở không. Chưa thấy gì, mà vậy là tốt.',
   },
+  ...NGUOI_TINH_KHONG_MAP,
 };

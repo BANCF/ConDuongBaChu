@@ -108,7 +108,7 @@ export const PASSIVES_BO = {
   bo_long_loi: {
     n: 'Long Lôi Chấn Nguyệt',
     when: 'hop',
-    v: 2.2,
+    v: 4.8,
     cd: 0,
     d: 'Tung chiêu hợp thì ba vòng sấm lan rộng, mỗi vòng gây {v} công và làm choáng.',
     khuon: { k: 'song', he: 'loi', n: 3, r: 96, h: 'set', tt: { choang: 0.35 } },

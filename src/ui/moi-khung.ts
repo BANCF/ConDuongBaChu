@@ -7,6 +7,7 @@ import { drawHud } from './hud';
 import { drawKnHud } from './ky-ngo-hud';
 import { drawMinimap } from './minimap';
 import { drawBook } from './sach';
+import { tickNhacNghi } from './nhac-nghi';
 import { drawNhan } from './nhan-nut';
 import { drawTheNhanh } from './the-nhanh';
 import { drawThienButton } from './thien-nut';
@@ -33,4 +34,5 @@ export function drawUi(): void {
   drawThienButton();
   drawThuButton();
   drawNhan();
+  tickNhacNghi();
 }

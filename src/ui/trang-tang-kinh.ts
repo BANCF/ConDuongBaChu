@@ -1,6 +1,7 @@
 // Tàng Kinh Các (T31): Tô Mặc Thư giữ kệ. Bên trái là quyển đang xem và nút chép, bên phải là kệ sách.
 import { artFitsRoot } from '../core/cong-phap';
 import { artShelf, bookShelf, buy, canBuy, type ShopItem } from '../core/cua-hang';
+import { tuViCan } from '../core/linh-luc';
 import { prog } from '../core/progress';
 import { capOf, gradeColor, gradeName, phamOf } from '../core/pham-cap';
 import { build } from '../core/state';
@@ -12,7 +13,6 @@ import { playSound } from '../core/audio';
 import { ARTS, MASTERY_TIERS } from '../data/cong-phap';
 import { ELEMENTS } from '../data/elements';
 import { CAP } from '../data/pham-cap';
-import { REALM_NAMES } from '../data/realms';
 import { REGIONS } from '../data/regions';
 import { SKILLS } from '../data/skills';
 import { keeperOf } from '../core/vai-tro';
@@ -32,6 +32,7 @@ import {
   shelfRows,
   skillCover,
   skillSrc,
+  linhLucChieu,
   skillTip,
   tien,
 } from './sach-mon';
@@ -83,14 +84,18 @@ function left(): string {
   const d = isArt ? ARTS[i.id] : null;
   const w = i.id.split('_')[0] as WeaponId;
   const rows: [string, string][] = d
-    ? (Object.entries(d.fx) as [GearStat, number][]).map(([s, v]) => [
-        (s as string) == 'el' && d.el ? `Sát thương ${ELEMENTS[d.el].n}` : statName(s),
-        '+' + pct1(v),
-      ])
+    ? [
+        ...(Object.entries(d.fx) as [GearStat, number][]).map(([s, v]): [string, string] => [
+          (s as string) == 'el' && d.el ? `Sát thương ${ELEMENTS[d.el].n}` : statName(s),
+          '+' + pct1(v),
+        ]),
+        ['Tu vi cần', tuViCan(g)],
+      ]
     : [
         ['Vũ khí', isCommon(i.id) ? 'Món nào cũng được' : WEAPONS[w].t],
         ['Hồi chiêu', `${String(SKILLS[i.id].cd).replace('.', ',')} giây`],
-        ['Linh lực', `${SKILLS[i.id].mp}`],
+        ['Linh lực', linhLucChieu(i.id)],
+        ['Tu vi cần', tuViCan(g)],
         ['Cần thuần thục', MASTERY_TIERS[skillNeedTier(i.id) - 1].n],
         ...(offPath(i.id) ? ([['Trái đại đạo', `còn ${Math.round(TRAI_DAO_MUL * 100)}% lực`]] as [string, string][]) : []),
       ];
@@ -108,7 +113,7 @@ function left(): string {
       : i.xa
         ? `Bán ở ${landName(i.xa)}`
         : i.cao
-          ? `Cần tới ${REALM_NAMES.linh[i.cao - 1]}`
+          ? `Cần tới ${tuViCan(g)}`
           : prog.coin < i.price
             ? `Còn thiếu ${tien(i.price - prog.coin)}`
             : `Chép với ${tien(i.price, coinOf(g))}`;

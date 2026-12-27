@@ -69,7 +69,7 @@ test.describe('đồ Huyền cấp', () => {
     }
     await page.evaluate(() => (window as any).T.openBook('db'));
     await page.locator('[data-do="the"][data-arg="mua"]').click();
-    await expect(page.locator('.s-luoi [data-tip^="so:"]')).toHaveCount(12);
+    await expect(page.locator('.s-luoi [data-tip^="so:"]')).toHaveCount(28);
     await playFor(page, 300);
     await expect(page.locator('#book')).toContainText('Huyền cấp Hạ phẩm');
     expect(await bookLayout(page)).toEqual(GOOD_LAYOUT);

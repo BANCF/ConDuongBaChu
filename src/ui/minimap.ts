@@ -63,9 +63,9 @@ function isCompactLandscape(): boolean {
   return window.innerHeight <= 560 && window.innerWidth > window.innerHeight;
 }
 
-/** Đường kính hình bản đồ nhỏ tròn (T65, docs/71): 204 (>=1600), 168 (<1600), 84 (điện thoại ngang). Trả bề ngang và bề cao bằng nhau. */
+/** Đường kính hình bản đồ nhỏ tròn (T65, docs/71): 204 (>=1600), 168 (<1600), 62 (điện thoại ngang, thầy bảo thu nhỏ 27/12/2026). Trả bề ngang và bề cao bằng nhau. */
 export function targetMinimapSize(innerW = window.innerWidth, innerH = window.innerHeight): [number, number] {
-  const d = innerH <= 560 && innerW > innerH ? 84 : innerW >= 1600 ? 204 : 168;
+  const d = innerH <= 560 && innerW > innerH ? 62 : innerW >= 1600 ? 204 : 168;
   return [d, d];
 }
 

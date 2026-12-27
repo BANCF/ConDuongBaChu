@@ -1,4 +1,4 @@
-// Bảng nhiệm vụ của bốn đại lục, Hiểm Địa Tứ Lục và Thượng Không Phù Châu, món nhiệm vụ, người nói không đứng trong khu (docs/26). Chỉ dữ liệu.
+// Bảng nhiệm vụ của bốn đại lục, Hiểm Địa Tứ Lục, Thượng Không Phù Châu và Tinh Không Cổ Chiến Trường, món nhiệm vụ, người nói không đứng trong khu (docs/26). Chỉ dữ liệu.
 import type { Feat, Quest, QuestItem, QuestPlaces } from '../types';
 import { BANG_THIEN_PLACES, BANG_THIEN_QUESTS } from './the-gioi/bang-thien/nhiem-vu';
 import { HAI_CHAU_PLACES, HAI_CHAU_QUESTS } from './the-gioi/hai-chau/nhiem-vu';
@@ -6,6 +6,7 @@ import { BANG_THIEN_PLACES_2, BANG_THIEN_QUESTS_2 } from './the-gioi/chuong-hai/
 import { HAI_CHAU_PLACES_2, HAI_CHAU_QUESTS_2 } from './the-gioi/chuong-hai/hai-chau';
 import { HIEM_DIA_PLACES, HIEM_DIA_QUESTS } from './the-gioi/chuong-hai/hiem-dia';
 import { PHU_CHAU_PLACES, PHU_CHAU_QUESTS } from './the-gioi/chuong-hai/phu-chau';
+import { TINH_KHONG_ITEMS, TINH_KHONG_PLACES, TINH_KHONG_QUESTS } from './the-gioi/chuong-hai/tinh-khong';
 import { HOANG_SA_PLACES_2, HOANG_SA_QUESTS_2 } from './the-gioi/chuong-hai/hoang-sa';
 import { U_NGUYEN_PLACES_2, U_NGUYEN_QUESTS_2 } from './the-gioi/chuong-hai/u-nguyen';
 import { HE_THONG_QUESTS } from './the-gioi/he-thong';
@@ -23,6 +24,7 @@ export const QUEST_LIST: Quest[] = [
   ...HAI_CHAU_QUESTS_2,
   ...HIEM_DIA_QUESTS,
   ...PHU_CHAU_QUESTS,
+  ...TINH_KHONG_QUESTS,
   ...HE_THONG_QUESTS,
 ];
 
@@ -38,6 +40,7 @@ export const QUEST_PLACES: QuestPlaces = {
   ...HAI_CHAU_PLACES_2,
   ...HIEM_DIA_PLACES,
   ...PHU_CHAU_PLACES,
+  ...TINH_KHONG_PLACES,
 };
 
 /** Người nói không phải nhân vật đứng trong khu. art bỏ trống thì khung thoại không có mặt. */
@@ -82,6 +85,7 @@ export const QUEST_ITEMS: Record<string, QuestItem> = {
   mang_sua: { n: 'tấm màng sứa', c: '#bfe8ff', ic: 'i/pearl', s: 0.65 },
   kien_muoi: { n: 'kiện muối', c: '#8fb4ff', ic: 'p/vbasket', s: 0.95 },
   da_tu: { n: 'viên đá từ', c: '#b0a4e0', ic: 'i/salt', s: 0.7 },
+  ...TINH_KHONG_ITEMS,
 };
 
 export const FEAT_TEXT: Record<Feat, string> = {

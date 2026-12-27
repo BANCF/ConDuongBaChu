@@ -3,6 +3,7 @@
   python cong-cu/hinh/khu_thap.py          # ghi public/assets/nen/van_tam.webp và .nuoc.bin
   python cong-cu/hinh/khu_thap.py --xem    # chỉ ghi ảnh xem thử ở cong-cu/hinh/ra/khu-van_tam.png
 
+Từ T101 nền dùng tranh vẽ tay: chạy file này xong phải chạy lại nen_dai_thap.py.
 Bốn đại lục dùng chung một nền; dữ liệu khu viết tay ở src/data/the-gioi/van-tam.ts. Hình tháp ngoài phố vẽ ở ve_thap.py.
 """
 

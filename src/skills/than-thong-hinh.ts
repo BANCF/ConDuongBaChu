@@ -20,6 +20,11 @@ import { HUYEN_POWER } from './than-thong-huyen';
 import { LINH_POWER } from './than-thong-linh';
 import { BEAST_POWER } from './than-thong-linh-thu';
 import { MON_POWER } from './than-thong-mon';
+import { TAN_DIA_POWER } from './than-thong-tan-dia';
+import { TAN_LINH_POWER } from './than-thong-tan-linh';
+import { TAN_THIEN_POWER } from './than-thong-tan-thien';
+import { TAN_B_POWER_1 } from './than-thong-tan-b-1';
+import { TAN_B_POWER_2 } from './than-thong-tan-b-2';
 import { THIEN_POWER } from './than-thong-thien';
 
 /** Các quái gần một điểm nhất, tối đa n con */
@@ -238,7 +243,7 @@ export const POWER_RUN: Record<string, (v: number, q: PowerCtx) => boolean | voi
   thuy_nguyet(v) {
     const p = game.p;
     const c = color('thuy');
-    napLinh(6);
+    napLinh(game.p.mpMax * 0.08);
     addFx({
       l: 0.9,
       draw() {
@@ -446,6 +451,11 @@ export const POWER_RUN: Record<string, (v: number, q: PowerCtx) => boolean | voi
   ...DIA_POWER,
   ...THIEN_POWER,
   ...LINH_POWER,
+  ...TAN_DIA_POWER,
+  ...TAN_THIEN_POWER,
+  ...TAN_LINH_POWER,
+  ...TAN_B_POWER_1,
+  ...TAN_B_POWER_2,
 
   kiem_y(v, q) {
     const p = game.p;

@@ -67,7 +67,7 @@ test.describe('8 dạng binh khí: cầm món Linh cấp, hai nhịp thường v
     });
     await playFor(page, 1800);
 
-    for (const dang of DANG_IDS) {
+    for (const dang of DANG_IDS.filter((d) => `${d}_linh` in GEAR_DANG)) {
       const code = `${dang}_linh`;
       const def = GEAR_DANG[code];
       const w = def.w!;

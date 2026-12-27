@@ -13,7 +13,7 @@
 7. **Báo đòn của yêu thú.** Vùng sắp trúng không còn là vòng tròn viền răng cưa: có quầng đầy dần, viền kép, chữ V chạy theo hướng lao, hình quạt có nan. Màu theo hệ của con vật. Kích cỡ và thời gian báo giữ nguyên từng số.
 8. **Số sát thương.** Số bật ra xếp thành quạt quanh mục tiêu nên không đè nhau khi đánh nhiều hit, chí mạng có màu chuyển và viền dày.
 9. **Bớt chữ phím.** Nút Đóng của bản đồ, lời nhắc dưới bản đồ nhỏ và trang Nhân vật không còn in tên phím. Phím tắt vẫn bấm được.
-10. **Máy yếu.** Cài đặt, thẻ "Hình, tiếng" có mục "Nét hình": Tự chọn, Nét, Nhẹ. Để Tự chọn thì game đo 8 giây đầu: chậm dưới 50 khung mỗi giây thì bớt hiệu ứng chiêu, đo lại vẫn chậm thì chuyển sang vẽ nhẹ và nhớ cho lần sau. Máy không có card đồ họa tự dùng cách vẽ cũ.
+10. **Máy yếu.** Cài đặt, thẻ "Hình, tiếng" có mục "Nét hình": Tự chọn, Nét, Nhẹ. Để Tự chọn thì game tự đo (số đo mới ở docs/110): chậm thì bớt hiệu ứng chiêu, đo lại vẫn chậm thì chuyển sang vẽ nhẹ và nhớ cho lần sau. Máy không có card đồ họa tự dùng cách vẽ cũ.
 
 ## 2. File
 

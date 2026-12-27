@@ -52,6 +52,12 @@ export const KHI_KHU: Record<ZoneId, number> = {
   pc_dien: 1.3,
   pc_loi: 1.25,
   pc_nhai: 1.15,
+  // Tinh Không Cổ Chiến Trường
+  ct_tram: 1.2,
+  ct_giap: 1.25,
+  ct_ham: 1.3,
+  ct_cot: 1.35,
+  ct_mon: 1.45,
 };
 
 /** Loại khu khi không ghi riêng: thành lớn có trận tụ linh, bí cảnh và Vấn Tâm Tháp kín nên linh khí đọng lại */
@@ -65,6 +71,7 @@ export const KHI_HANH: Record<RegionId, ElementId[]> = {
   dao: ['thuy', 'phong'],
   giua: ['kim', 'tho'],
   troi: ['phong', 'loi'],
+  sao: ['kim', 'loi'],
 };
 export const KHI_HOP_CAN = 1.15;
 /** Đang giao chiến thì khó tĩnh tâm: chỗ đậm hay cạn chỉ còn tính bấy nhiêu phần chênh lệch */

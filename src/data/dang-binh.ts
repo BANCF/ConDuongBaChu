@@ -89,10 +89,10 @@ export const DANG_BINH: Record<DangId, DangBinhDef> = {
     trongMoTa: 'Tụ lực quét vòng liêm cực rộng kéo quái vào rìa lưỡi rồi chém bùng.',
     anTre: 0.24,
     buoc: [
-      { duration: 0.42, coef: 0.84, frames: [5, 6, 7, 8] },
-      { duration: 0.42, coef: 0.84, frames: [8, 7, 6, 5] },
-      { duration: 0.46, coef: 0.88, frames: [14, 15, 16, 17] },
-      { duration: 0.58, coef: 0.93, spin: 1, frames: [7] },
+      { duration: 0.42, coef: 0.89, frames: [5, 6, 7, 8] },
+      { duration: 0.42, coef: 0.89, frames: [8, 7, 6, 5] },
+      { duration: 0.46, coef: 0.93, frames: [14, 15, 16, 17] },
+      { duration: 0.58, coef: 0.98, spin: 1, frames: [7] },
     ],
   },
   con: {

@@ -112,10 +112,12 @@ for (const s of SCREENS) {
       expect(errors).toEqual([]);
     });
 
-    test('ô chiêu có khung vẽ (T65): tranh khung nạp được, tranh chiêu nằm gọn trong lòng khung', async ({ page }) => {
+    test('ô chiêu có khung (T65; màn chạm là vành đồng tròn, T98): khung hiện đủ, tranh chiêu nằm gọn trong lòng khung', async ({
+      page,
+    }) => {
       const errors = await openWorld(page, hero());
       await playFor(page, 300);
-      const [soO, loi] = await page.evaluate(async () => {
+      const [soO, loi] = await page.evaluate(async (cham) => {
         const ra: string[] = [];
         let n = 0;
         const khung = new Set<string>();
@@ -126,10 +128,16 @@ for (const s of SCREENS) {
           const o = e.closest<HTMLElement>('.ic')!;
           const id = e.closest('.sk')!.id;
           const q = o.getBoundingClientRect();
-          khung.add(/url\("?([^")]+)/.exec(getComputedStyle(o).backgroundImage)?.[1] ?? '');
+          const nen = getComputedStyle(o).backgroundImage;
+          if (cham) {
+            if (!nen.startsWith('conic-gradient')) ra.push(`${id} mất vành đồng`);
+            for (const t of [o, e]) if (getComputedStyle(t).borderRadius != '50%') ra.push(`${id} không tròn`);
+          } else khung.add(/url\("?([^")]+)/.exec(nen)?.[1] ?? '');
           if (!e.naturalWidth) ra.push(`${id} hình rỗng`);
           const le = [r.left - q.left, r.top - q.top, q.right - r.right, q.bottom - r.bottom];
-          if (le.some((v) => v < q.width * 0.1 || v > q.width * 0.18)) ra.push(`${id} tranh lệch lòng khung`);
+          const [it, nhieu] = cham ? [2.4, q.width * 0.1] : [q.width * 0.1, q.width * 0.18];
+          if (le.some((v) => v < it || v > nhieu) || Math.max(...le) - Math.min(...le) > 1.5)
+            ra.push(`${id} tranh lệch lòng khung`);
           // tranh nét cao thì phóng mịn, hình trong atlas thì giữ điểm ảnh
           const min = /#(net|vuong)$/.test(e.src);
           if ((getComputedStyle(e).imageRendering == 'pixelated') == min) ra.push(`${id} sai kiểu phóng`);
@@ -141,7 +149,7 @@ for (const s of SCREENS) {
           if (i.naturalWidth < 150) ra.push('khung nhỏ quá');
         }
         return [n, ra] as const;
-      });
+      }, s.touch);
       expect(loi).toEqual([]);
       expect(soO).toBeGreaterThanOrEqual(8);
       expect(errors).toEqual([]);

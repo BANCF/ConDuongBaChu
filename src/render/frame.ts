@@ -34,6 +34,7 @@ import { veNuoc } from './nuoc';
 import { gocLacCay, gocRungCo, net } from './net';
 import { CO_HOA_SPRITES, capNhatKhongKhiCanh, tinhGioCanh, veDenVatNet, veKhoiBepNet } from './net/canh-khong-khi';
 import { buocNhipTheGioi, veCongKhuNet } from './net/nhip';
+import { veDaiTran } from './tran-dich';
 import {
   DEPTH_TOP,
   PAD_X,
@@ -366,7 +367,7 @@ export function drawFrame() {
   // nền sáng (tuyết, cát, bãi biển): hạ đèn kẻo cháy trắng
   const snowWorld = game.mode === 'world' && r.pk !== 'leaf' && !darkZone;
   if (darkZone) {
-    gfx.light(p.x, p.y - 8, 120, 0xfff0d8, 2.2 * darkK);
+    gfx.light(p.x, p.y - 8, 120, 0xfff0d8, 0.75 * darkK);
     gfx.glow(p.x, p.y - 10, 24, 0xffe4b8, 0.2);
   } else if (snowWorld) {
     // Trên nền tuyết sáng của thế giới mở, hạ nhẹ đèn quanh nhân vật để giữ vân tuyết không cháy trắng
@@ -386,7 +387,9 @@ export function drawFrame() {
       }
       const locked = !!gateDeny(g);
       const standFrac = tr && tr.gateId === g.id && tr.standT > 0 ? clamp(tr.standT / gateStandT(), 0, 1) : 0;
-      if (netOn) {
+      if (veDaiTran('dai/cong_khu', g.x, g.y, GATE_R, locked, standFrac, RT)) {
+        // bệ đá đã vẽ cả xoáy và màn sáng
+      } else if (netOn) {
         veCongKhuNet(g.x, g.y, GATE_R, locked, standFrac, RT, reducedMotion);
       } else {
         const col = locked ? '#d98a4e' : '#7ae3ff';
@@ -397,7 +400,7 @@ export function drawFrame() {
           gfx.ell(0, '#c8f8ff', g.x, g.y, GATE_R * standFrac, GATE_R * 0.68 * standFrac, 0.38);
         }
       }
-      gfx.light(g.x, g.y - 6, 50, locked ? 0xd98a4e : 0x7ae3ff, toi(snowWorld ? 0.22 : 0.7, 1.4));
+      gfx.light(g.x, g.y - 6, 50, locked ? 0xd98a4e : 0x7ae3ff, toi(snowWorld ? 0.22 : 0.7, 0.55));
     }
   }
 
@@ -423,12 +426,13 @@ export function drawFrame() {
       PROP_SH_OPT.sy = q.big ? 1.6 : q.stall ? 1.15 : 1;
       drawSprite('sh', q.x, q.y, PROP_SH_OPT);
     }
+    const thap = q.f === 'p/van_tam_thap';
     const hid =
-      (q.t || q.big || q.gate || q.stall) &&
+      (thap || q.t || q.big || q.gate || q.stall) &&
       !menu &&
-      Math.abs(p.x - q.x) < (q.big || q.gate ? 40 : q.stall ? 28 : 22) &&
+      Math.abs(p.x - q.x) < (thap ? 48 : q.big || q.gate ? 40 : q.stall ? 28 : 22) &&
       p.y < q.y &&
-      p.y > q.y - (q.big || q.gate ? 72 : q.stall ? 52 : 52);
+      p.y > q.y - (thap ? 168 : q.big || q.gate ? 72 : 52);
     q.a = (q.a ?? 1) + ((hid ? 0.38 : 1) - (q.a ?? 1)) * 0.15;
     PROP_OPT.fx = q.fx;
     PROP_OPT.a = q.a;

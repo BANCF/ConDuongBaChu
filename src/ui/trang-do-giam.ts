@@ -21,7 +21,7 @@ let picked = '';
 
 const here = (): RegionId => land || currentRegion();
 const listOf = (r: RegionId) => beasts().filter((b) => b.region === r && BEAST_NOTES[b.id]);
-const short = (r: RegionId) => REGIONS[r].dl.replace(' Đại Lục', '').replace(' Tứ Lục', '');
+const short = (r: RegionId) => REGIONS[r].dl.replace(' Đại Lục', '').replace(' Tứ Lục', '').replace(' Cổ Chiến Trường', '');
 
 /** Hình phóng vừa khung cao chừng này: máy vẽ nét thì vừa khít, không thì số nguyên lần để không nhòe */
 function face(b: Beast, max: number, cls = ''): string {

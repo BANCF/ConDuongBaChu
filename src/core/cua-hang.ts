@@ -1,12 +1,11 @@
 // Tàng Kinh Các (T31, docs/37; T33, docs/39): chép công pháp, học vũ kỹ bằng linh thạch. Giá theo phẩm cấp, tính ở core/gia.ts.
 import { ARTS, STARTER_ART } from '../data/cong-phap';
 import { SKILLS } from '../data/skills';
-import { SACH_REALM } from '../data/trang-bi';
 import type { PathId, RegionId, WeaponId } from '../types';
 import { learnArt } from './cong-phap';
 import { emit } from './events';
 import { giaSach } from './gia';
-import { capOf } from './pham-cap';
+import { thieuKy } from './linh-luc';
 import { prog } from './progress';
 import { isCommon } from './rules';
 import { build } from './state';
@@ -22,14 +21,14 @@ export interface ShopItem {
   owned: boolean;
   /** chỉ bán ở đại lục khác */
   xa?: RegionId;
-  /** chưa đủ cảnh giới để chép: cần tới bậc này */
+  /** chưa đủ tu vi để chép: còn thiếu mấy kỳ (T85) */
   cao?: number;
 }
 
 /** Quyển này kệ ở đây có bán không, người này đã chép được chưa (T36) */
 const limits = (vung: RegionId | undefined, g: number): Pick<ShopItem, 'xa' | 'cao'> => ({
   xa: vung && vung != landRegion() ? vung : undefined,
-  cao: prog.realm < SACH_REALM[capOf(g)] ? SACH_REALM[capOf(g)] : undefined,
+  cao: thieuKy(g) || undefined,
 });
 /** Sách của đại lục này trước, sách đại lục khác cuối kệ */
 const byShelf = (a: ShopItem, b: ShopItem) => Number(!!a.xa) - Number(!!b.xa);

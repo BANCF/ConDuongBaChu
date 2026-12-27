@@ -11,7 +11,7 @@ import { noteCt } from './cong-tich';
 import { addSparks, floatText } from './effects';
 import { emit, on } from './events';
 import { foeQuestCountKey } from './foes';
-import { SKY_REALM, WILD_REALM, wildClosed } from './giang-ho';
+import { SKY_REALM, STAR_REALM, WILD_REALM, wildClosed } from './giang-ho';
 import { dist, rand } from './math';
 import { addLenh, gainExp, prog } from './progress';
 import { addCoin, addTinhThach, addYeuCot, dropThing } from './roi';
@@ -53,7 +53,9 @@ const landOpen = (q: Quest) =>
     ? prog.realm >= WILD_REALM && !wildClosed()
     : q.vung == 'troi'
       ? prog.realm >= SKY_REALM
-      : !q.vung || q.vung == build.reg || chapterDone();
+      : q.vung == 'sao'
+        ? prog.realm >= STAR_REALM
+        : !q.vung || q.vung == build.reg || chapterDone();
 
 export const canOffer = (q: Quest): boolean =>
   !isDone(q.id) && !isActive(q.id) && landOpen(q) && (q.sau ?? []).every(isDone) && (!q.sauMot || q.sauMot.some(isDone));

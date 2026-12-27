@@ -1,6 +1,9 @@
 // Bộ trang bị Huyền cấp cho Kim Đan, Nguyên Anh (T46, docs/51): 12 vũ khí, 12 món mặc, 8 pháp bảo và nội tại riêng của chúng. Chỉ dữ liệu.
 import type { GearDef, GearStat, PassiveDef } from './trang-bi';
 
+/** Nội tại hợp chiêu đánh thẳng: chiêu hợp giờ tốn linh lực nên ra thưa, nội tại hoàn lại một phần khí hải, tính theo mỗi điểm sức của nó (T98) */
+export const HOP_TRA_LINH: Partial<Record<string, number>> = { giao_xung: 0.018, ngoc_lau: 0.012, huyen_am: 0.036 };
+
 /** Nội tại riêng của Huyền cấp. Cái nào chạy cũng thấy được bằng mắt, phần vẽ và phần đánh ở core/noi-tai-huyen.ts */
 export const PASSIVES_HUYEN = {
   van_tinh: {
@@ -34,9 +37,9 @@ export const PASSIVES_HUYEN = {
   giao_xung: {
     n: 'Giao Xung',
     when: 'hop',
-    v: 5,
+    v: 8.2,
     cd: 0,
-    d: 'Tung chiêu hợp thì bóng rồng lao tới trước, trúng con nào gây {v} công.',
+    d: 'Tung chiêu hợp thì bóng rồng lao tới trước, trúng con nào gây {v} công. Hoàn lại một ít linh lực.',
   },
   nguyet_ngan: {
     n: 'Nguyệt Ngấn',
@@ -97,7 +100,7 @@ export const PASSIVES_HUYEN = {
   phi_lan: {
     n: 'Phi Lân',
     when: 'biDanh',
-    v: 2,
+    v: 2.6,
     cd: 5,
     d: 'Bị đánh thì tám mảnh vảy bắn ra tám hướng, mỗi mảnh gây {v} công. Nghỉ 5 giây.',
   },
@@ -111,9 +114,9 @@ export const PASSIVES_HUYEN = {
   ngoc_lau: {
     n: 'Ngọc Lâu',
     when: 'hop',
-    v: 5,
+    v: 8.2,
     cd: 0,
-    d: 'Tung chiêu hợp thì lầu ngọc giáng xuống mục tiêu, gây {v} công và làm choáng.',
+    d: 'Tung chiêu hợp thì lầu ngọc giáng xuống mục tiêu, gây {v} công và làm choáng. Hoàn lại một ít linh lực.',
   },
   hon_trieu: {
     n: 'Hồn Triều',
@@ -139,9 +142,9 @@ export const PASSIVES_HUYEN = {
   huyen_am: {
     n: 'Huyền Âm Chấn',
     when: 'hop',
-    v: 1.9,
+    v: 2.7,
     cd: 0,
-    d: 'Tung chiêu hợp thì ba vòng tiếng đàn tỏa ra, mỗi vòng gây {v} công và làm chậm.',
+    d: 'Tung chiêu hợp thì ba vòng tiếng đàn tỏa ra, mỗi vòng gây {v} công và làm chậm. Hoàn lại một ít linh lực.',
   },
   kinh_an: {
     n: 'Kính Ấn',

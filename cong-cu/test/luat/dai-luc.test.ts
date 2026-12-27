@@ -125,9 +125,15 @@ describe('bản đồ các đại lục mới', () => {
           if (ZONES[g.to].region !== c.region) {
             const den = ZONES[g.to].region;
             const can =
-              den === 'troi' ? { realm: [4, 1] } : den === 'giua' && c.region !== 'troi' ? { realm: [3, 1] } : undefined;
+              den === 'sao'
+                ? { realm: [5, 1] }
+                : den === 'troi' && c.region !== 'sao'
+                  ? { realm: [4, 1] }
+                  : den === 'giua' && c.region !== 'troi'
+                    ? { realm: [3, 1] }
+                    : undefined;
             expect(
-              [den, c.region].some((r) => r === 'giua' || r === 'troi'),
+              [den, c.region].some((r) => r === 'giua' || r === 'troi' || r === 'sao'),
               `${z.id}.${g.id}`,
             ).toBe(true);
             expect(g.need, `${z.id}.${g.id}`).toEqual(can);

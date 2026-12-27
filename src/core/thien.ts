@@ -1,8 +1,9 @@
 // Ngồi thiền (phím V): hấp thu linh khí trong đan điền thành tu vi, luyện hóa món rơi vào ba mạch (docs/11).
 import { HOI_LINH, HOI_MAU } from '../data/canh-gioi';
 import { ELEMENTS } from '../data/elements';
-import { LINH_TUYEN_MUL, ORIGIN_RATE, REFINE_SEC, THIEN_FOE_R, THIEN_FULL_SEC, THIEN_HURT_SEC } from '../data/tu-vi';
+import { REFINE_SEC, THIEN_FOE_R, THIEN_FULL_SEC, THIEN_HURT_SEC } from '../data/tu-vi';
 import { ringFx } from '../combat/fx';
+import { veThienKhi } from '../render/thien-khi';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import type { PathId } from '../types';
 import { playSound } from './audio';
@@ -10,20 +11,20 @@ import { addFx, addSparks, floatText } from './effects';
 import { emit, on } from './events';
 import { heldPads, joystick, keys, mouse, moveInput } from './input';
 import { resetFullNotice } from './loot';
-import { TAU, dist, rand } from './math';
+import { TAU, clamp, dist, rand } from './math';
 import { secretBusy } from './bi-canh';
 import { absorbLinhKhi, canRefine, danDienCap, luyenTang, prog, waitingBreakthrough } from './progress';
 import { sapXung, tenDai, khieuTong } from './kinh-mach';
 import { KINH_MACH, XUNG } from '../data/kinh-mach';
 import { refreshHeroStats } from './rules';
-import { phucThu } from './phuc-thu';
 import { build, game, napLinh } from './state';
 import { kiepRunning } from './thien-kiep';
 import { pushNews } from './tin';
-import { atLinhTuyen, khiHoi, khiMul } from './linh-khi';
+import { atLinhTuyen, khiHoi } from './linh-khi';
 import { world } from './world';
 import { realmName } from './char-sheet';
-import { knThienMul } from './ky-ngo-lich';
+import { dangXuat, hapThu, thienTroi, treoCon, xuatQuan } from './treo-may';
+import { now } from './gio';
 import { noteDay } from './nhat-khoa';
 import { noteCt } from './cong-tich';
 
@@ -36,10 +37,18 @@ interface Refining {
 interface ThienState {
   t: number;
   refining: Refining | null;
+  /** tu vi được từ lúc ngồi xuống */
+  duoc: number;
+  /** đã báo hết giờ đủ nhịp */
+  no: boolean;
 }
 
 let st: ThienState | null = null;
+/** Vòng lặp đứng quá bấy nhiêu mili giây khi đang thiền thì coi là rời máy */
+const VANG = 2000;
 let lastHurtT = -99;
+/** Lớp nét cao tắt: linh khí vẽ bằng hạt đơn giản */
+let veGon = false;
 /** Tự luyện hóa khi thiền (Cài đặt) */
 export let autoRefine = true;
 
@@ -97,7 +106,11 @@ export function startThien(): boolean {
     }
     return false;
   }
-  st = { t: 0, refining: null };
+  if (prog.treo.moc && now()) {
+    xuatQuan();
+  }
+  st = { t: 0, refining: null, duoc: 0, no: treoCon() <= 0 };
+  prog.treo.moc = now();
   const p = game.p;
   p.vx = 0;
   p.vy = 0;
@@ -112,6 +125,7 @@ export function stopThien(why?: string) {
     return;
   }
   st = null;
+  prog.treo.moc = 0;
   if (why && game) {
     floatText(game.p.x, game.p.y - 56, why, '#c3b6a4', 0.9);
   }
@@ -128,18 +142,11 @@ export function toggleThien() {
 
 /** Tốc độ luyện hóa linh khí mỗi giây */
 export function absorbRate(): number {
-  const org = ORIGIN_RATE[build.org]?.thien ?? 1;
-  // công pháp tăng tốc độ thiền (T29)
-  return (
-    (danDienCap() / THIEN_FULL_SEC) *
-    org *
-    (atLinhTuyen() ? LINH_TUYEN_MUL : 1) *
-    (game.p.thienMul ?? 1) *
-    knThienMul() *
-    phucThu('thien') *
-    khiMul()
-  );
+  return (danDienCap() / THIEN_FULL_SEC) * thienTroi();
 }
+
+/** Lần ngồi này: bao lâu, được bao nhiêu tu vi, còn trong giờ đủ nhịp không */
+export const thienSo = () => st && { t: st.t, duoc: st.duoc, no: st.no };
 
 /** Bấm "+" trên bảng nhân vật: bắt đầu luyện một tầng mạch này */
 export function requestRefine(path: PathId): boolean {
@@ -174,7 +181,14 @@ function wantsToAct() {
 
 /** Gọi mỗi khung trước khi nhân vật di chuyển */
 export function stepThien(dt: number) {
-  if (!st || !game) {
+  if (!game) {
+    return;
+  }
+  if (!st) {
+    // rời game lúc đang thiền: chờ dòng tên khu tan rồi mới báo xuất quan
+    if (prog.treo.moc && now() && game.mode == 'world' && !game.over && !((game.zoneBanner?.t ?? 0) > 0)) {
+      xuatQuan();
+    }
     return;
   }
   if (game.mode != 'world' || game.over || game.travel?.fade) {
@@ -190,18 +204,30 @@ export function stepThien(dt: number) {
     noteCt('thien');
   }
   st.t += dt;
+  // tab ẩn, máy khóa, bảng tạm dừng: vòng lặp đứng yên, lúc chạy lại thì tính bù
+  if (now() - prog.treo.moc > VANG) {
+    st.t += (now() - prog.treo.moc) / 1000;
+    st.duoc += xuatQuan();
+  }
+  prog.treo.moc = now();
   const p = game.p;
   p.hp = Math.min(p.max, p.hp + p.max * HOI_MAU.thien * dt);
   napLinh(p.mpMax * HOI_LINH.thien * khiHoi() * dt);
   if (!waitingBreakthrough()) {
     const before = prog.linhKhi;
-    absorbLinhKhi(absorbRate() * dt);
+    const lay = absorbLinhKhi(absorbRate() * dt);
+    // đan điền cạn thì hấp thu thẳng linh khí đất trời (T102)
+    st.duoc += lay || hapThu(dt);
+    if (!st.no && treoCon() <= 0) {
+      st.no = true;
+      pushNews('Kinh mạch đã no, hôm nay hấp thu chậm lại', '#8fd0ff', 'i/lotuslamp');
+    }
     if (before >= danDienCap() && prog.linhKhi < danDienCap()) {
       resetFullNotice();
     }
   }
   stepRefine(dt);
-  if (rand() < dt * 18) {
+  if (veGon && rand() < dt * 18) {
     swirlMote();
   }
 }
@@ -279,12 +305,19 @@ function swirlMote() {
   });
 }
 
-/** Vẽ vòng sáng dưới chân khi đang thiền */
+/** Vẽ linh khí quanh người khi đang thiền */
 export function drawThien() {
   if (!st || !game) {
     return;
   }
   const p = game.p;
+  const r = st.refining;
+  const khi = { t: st.t, khi: khiHoi(), el: build.root[0], el2: build.root[1] };
+  if (veThienKhi(p.x, p.y, { ...khi, luyen: r && { c: KINH_MACH[r.path].c, u: clamp(1 - r.t / REFINE_SEC, 0, 1) } })) {
+    veGon = false;
+    return;
+  }
+  veGon = true;
   const k = 0.6 + 0.4 * Math.sin(st.t * 2.4);
   const c = atLinhTuyen() ? '#a8f0ff' : '#8fd0ff';
   gfx.ring(0, c, p.x, p.y + 2, 26, 11, 2, 0.55 * k);
@@ -305,7 +338,9 @@ export function levelUpFx() {
   ringFx(p.x, p.y, 46, '#ffffff', 0.6, 1);
   addSparks(p.x, p.y - 20, c, 40, 160, { up: 60 });
   const ten = realmName(build.path[0], prog.realm, prog.stage);
-  floatText(p.x, p.y - 74, ten, '#f4d873', 1.6);
+  if (!dangXuat) {
+    floatText(p.x, p.y - 74, ten, '#f4d873', 1.6);
+  }
   // qua Thiên Kiếp đã có bảng so trước và sau; lên kỳ thường thì nói ngay thân thể mạnh thêm chỗ nào (T55)
   if (game.mode == 'world' && !game.kiep) {
     const them = (k: keyof typeof cu) => Math.round(p[k] - cu[k]);

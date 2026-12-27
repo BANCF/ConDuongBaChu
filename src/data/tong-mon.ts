@@ -354,3 +354,5 @@ export const MON_KHO: { id: KhoId; cong: number; bac: 0 | 1 | 2 | 3; n?: number 
 export const MON_RUA_TAY = 400;
 /** Quà khi nằm vùng xong: linh thạch, nhân 2 mỗi đại cảnh giới */
 export const MON_NAM_VUNG = 1000;
+
+export { VIEC_THUE_HOA_THAN, VIEC_THUE_MOI_NGAY, type ViecThueDef } from './viec-thue-hoa-than';

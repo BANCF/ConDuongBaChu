@@ -11,6 +11,7 @@ import { addFx, addSparks, floatText, later, shakeScreen, skillCtx } from './eff
 import { emit } from './events';
 import { isNarrow } from './env';
 import { foeSpriteInfo, headHeight } from './foes';
+import { napKhi } from './linh-luc';
 import { clamp, dist, rand, shortNum } from './math';
 import { tinhThuc } from './thap';
 import { onFoeKilled } from './loot';
@@ -24,13 +25,14 @@ import { inSafeZone, notifyFoeDied, promoteChaserOnHit, respawnAtVillage } from 
 import { heldWeapon } from './rules';
 import { congLen, nangTruocTrum } from './uy-trum';
 import { masteryHitMul, skillDmgMul, skillLuc } from './vu-ky';
-import { build, game, napLinh } from './state';
+import { build, game } from './state';
 import { currentRegion, world } from './world';
 import { beastCrit, dodgeCd, formMul, phanDon } from './yeu-than';
 import { LI_DON } from '../data/canh-gioi';
 import { ELEMENTS, REACTIONS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { WEAK_BONUS } from '../data/bi-canh-moi';
+import { chetBien } from './bien-di';
 import { HIT_VFX_GAP } from '../data/vfx';
 import { HO_THE, TINH_AN } from '../data/weapons';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
@@ -102,6 +104,7 @@ export function killFoe(e: Foe) {
   }
   notifyFoeDied(e);
   onFoeKilled(e);
+  chetBien(e);
   const R = REGIONS[currentRegion()];
   const info = foeSpriteInfo(e);
   // quái vẽ bằng khung riêng thì tan ngay khung đó, còn lại có dáng gục
@@ -112,7 +115,7 @@ export function killFoe(e: Foe) {
   const c = b ? ELEMENTS[R.el].c : '#ffd9a0';
   if (e.bong) {
     shadowGone(e, L);
-    napLinh(6);
+    napKhi('ha');
     playSound('break_pot', 0.7, 0.3);
     return;
   }
@@ -132,7 +135,7 @@ export function killFoe(e: Foe) {
   });
   burstFx(x, y - BODY_Y, b ? 46 : 18, b ? R.el : 'kim');
   addSparks(x, y - BODY_Y, c, b ? 70 : 14, b ? 230 : 120);
-  napLinh(6);
+  napKhi('ha');
   playSound(b ? 'boss_roar' : 'break_pot', b ? 0.8 : 1.2, b ? 0.7 : 0.35);
   if (b) {
     shakeScreen(12);
@@ -294,7 +297,7 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
     p.hp = Math.min(p.max, p.hp + p.max * 0.006);
   }
   if (el == 'thuy') {
-    napLinh(1);
+    napKhi('trung', 0.8);
   }
   if (el == 'tho') {
     p.shieldHp = Math.min(p.shieldHp + p.max * 0.006, p.max * 0.6);
@@ -503,6 +506,9 @@ function takeHit(d: number) {
     d -= u;
     if (d <= 0) {
       floatText(p.x, p.y - 30, 'chặn', '#f0dc9a');
+      // khiên đỡ hết vẫn là bị đánh: hộ thể sau mỗi chiêu (T85) che gần như suốt, không thì nội tại loại này nằm im
+      onHurtPassive();
+      firePowers('biDanh');
       p.invulnT = 0.15;
       playSound('parry', 1, 0.35);
       return;

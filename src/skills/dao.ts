@@ -247,15 +247,25 @@ export const DAO_SKILLS: Record<string, SkillCast> = {
         lay: 0,
         draw() {
           const k = Math.min(1, this.t * 7) * clamp((1.5 - this.t) * 3, 0, 1);
-          gfx.ell(0, '#140f1e', o.x, o.y, 24 * k, 14 * k, 0.7);
+          if (net.bat()) {
+            // miệng hồn: khí tối cuộn trên trận, hồn đao vọt lên theo màu linh căn
+            const u = this.t / 1.5;
+            net.toiNen(o.x, o.y, 34, u, 0.42 * k);
+            net.tran(o.x, o.y, 27 * k, u, { el, alpha: 0.85 * k });
+            net.chung('toi', o.x, o.y - 8, 26, (this.t * 1.4) % 1, { el, alpha: 0.75 * k });
+            net.chung('hao', o.x, o.y - 14, 30, (this.t * 1.1 + 0.3) % 1, { el, alpha: 0.9 * k });
+            gfx.light(o.x, o.y, 60, c, k);
+            return;
+          }
+          gfx.ell(0, c, o.x, o.y, 24 * k, 14 * k, 0.22);
           gfx.ring(0, c, o.x, o.y, 24 * k, 14 * k, 2, 0.9);
+          gfx.glow(o.x, o.y - 6, 26 * k, c, 0.35);
           for (let i = 0; i < 5; i++) {
             const z = (i * TAU) / 5 + this.t * 0.7;
             const X = o.x + Math.cos(z) * 13;
             const Y = o.y + Math.sin(z) * 7;
             const h = (13 + 4 * Math.sin(this.t * 7 + i)) * k;
             const b = Math.sin(this.t * 5 + i) * 4;
-            gfx.line(1, '#140f1e', X, Y, X + b, Y - h, 5, 0.95);
             gfx.line(1, c, X, Y, X + b, Y - h, 2.4, 0.9);
             for (const f of [-3, 0, 3]) {
               gfx.line(1, c, X + b, Y - h, X + b + f, Y - h - 5, 1.6, 0.9);

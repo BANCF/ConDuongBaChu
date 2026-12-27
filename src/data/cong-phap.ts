@@ -2,6 +2,8 @@
 import type { ElementId, RegionId } from '../types';
 import { CAO_ARTS } from './cong-phap-cao';
 import { MON_ARTS } from './cong-phap-mon';
+import { TAN_ARTS } from './cong-phap-tan';
+import { TAN_ARTS_B } from './cong-phap-tan-b';
 
 /** Dòng hiệu quả của công pháp */
 export type ArtStat =
@@ -300,7 +302,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'bang',
     fx: { df: 0.06, el: 0.1, max: 0.04 },
     d: 'Chín lớp hàn khí khóa một vầng trăng, chép từ băng bích trên Hàn Uyên.',
-    src: 'Tàng Kinh Các Băng Thiên, cần Trúc Cơ',
+    src: 'Tàng Kinh Các Băng Thiên',
     shop: 1,
     vung: 'tuyet',
   },
@@ -310,7 +312,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'kim',
     fx: { atk: 0.05, pen: 0.05, el: 0.1 },
     d: 'Sao Thái Bạch mọc trước bình minh, kiếm khí theo sao mà sắc.',
-    src: 'Tàng Kinh Các Băng Thiên, cần Trúc Cơ',
+    src: 'Tàng Kinh Các Băng Thiên',
     shop: 1,
     vung: 'tuyet',
   },
@@ -320,7 +322,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: null,
     fx: { atk: 0.06, skill: 0.06, cd: 0.03 },
     d: 'Lấy hư không làm vỏ, lấy thần thức làm kiếm, binh khí nào cũng hóa kiếm được.',
-    src: 'Tàng Kinh Các Băng Thiên, cần Trúc Cơ',
+    src: 'Tàng Kinh Các Băng Thiên',
     shop: 1,
     vung: 'tuyet',
   },
@@ -330,7 +332,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'moc',
     fx: { max: 0.09, ls: 0.008, el: 0.08 },
     d: 'Cây cổ thụ ngàn năm giữ hộ một hơi thở, người mệt thì cây trả lại.',
-    src: 'Tàng Kinh Các U Nguyên, cần Trúc Cơ',
+    src: 'Tàng Kinh Các U Nguyên',
     shop: 1,
     vung: 'truc',
   },
@@ -340,7 +342,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'phong',
     fx: { spd: 0.07, combo: 0.05, el: 0.1 },
     d: 'Cương phong trên chín tầng trời gọt đá thành cát, gọt giáp thành bụi.',
-    src: 'Tàng Kinh Các U Nguyên, cần Trúc Cơ',
+    src: 'Tàng Kinh Các U Nguyên',
     shop: 1,
     vung: 'truc',
   },
@@ -350,7 +352,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: null,
     fx: { crit: 0.03, pen: 0.05, skill: 0.06 },
     d: 'Đêm đi giữa Mê Vụ Chiểu mà không lạc, vì hồn phách trong đầm đều nhận mặt.',
-    src: 'Tàng Kinh Các U Nguyên, cần Trúc Cơ',
+    src: 'Tàng Kinh Các U Nguyên',
     shop: 1,
     vung: 'truc',
   },
@@ -360,7 +362,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'hoa',
     fx: { atk: 0.05, el: 0.1 },
     d: 'Dưới cát đỏ có một con rồng lửa ngủ, đánh đủ nhịp thì nó thức.',
-    src: 'Tàng Kinh Các Hoàng Sa, cần Trúc Cơ',
+    src: 'Tàng Kinh Các Hoàng Sa',
     shop: 1,
     vung: 'viem',
   },
@@ -370,7 +372,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'tho',
     fx: { df: 0.08, max: 0.07, el: 0.08 },
     d: 'Một thân gánh muôn ngọn núi, yêu ma đụng vào chỉ thấy đá.',
-    src: 'Tàng Kinh Các Hoàng Sa, cần Trúc Cơ',
+    src: 'Tàng Kinh Các Hoàng Sa',
     shop: 1,
     vung: 'viem',
   },
@@ -380,7 +382,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'hoa',
     fx: { atk: 0.06, crit: 0.03, el: 0.12 },
     d: 'Quạ vàng cõng mặt trời đi qua sa mạc, bóng nó rọi tới đâu cát chảy tới đó.',
-    src: 'Tàng Kinh Các Hoàng Sa, cần Trúc Cơ',
+    src: 'Tàng Kinh Các Hoàng Sa',
     shop: 1,
     vung: 'viem',
   },
@@ -390,7 +392,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'thuy',
     fx: { mp: 0.12, skill: 0.04, el: 0.08 },
     d: 'Trăng lên thì triều lên, linh lực trong người cũng dâng theo.',
-    src: 'Tàng Kinh Các Hải Châu, cần Trúc Cơ',
+    src: 'Tàng Kinh Các Hải Châu',
     shop: 1,
     vung: 'dao',
   },
@@ -400,7 +402,7 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'loi',
     fx: { crit: 0.04, el: 0.12 },
     d: 'Ngư dân Hải Châu dựng cột sắt đón sét, đạo sĩ thì đứng thay cột sắt.',
-    src: 'Tàng Kinh Các Hải Châu, cần Trúc Cơ',
+    src: 'Tàng Kinh Các Hải Châu',
     shop: 1,
     vung: 'dao',
   },
@@ -410,12 +412,14 @@ export const ARTS: Record<string, ArtDef> = {
     el: 'phong',
     fx: { spd: 0.06, atk: 0.05, el: 0.12 },
     d: 'Dưới nước là Côn, lên trời là Bằng, một lần vỗ cánh đi chín vạn dặm.',
-    src: 'Tàng Kinh Các Hải Châu, cần Trúc Cơ',
+    src: 'Tàng Kinh Các Hải Châu',
     shop: 1,
     vung: 'dao',
   },
   ...MON_ARTS,
   ...CAO_ARTS,
+  ...TAN_ARTS,
+  ...TAN_ARTS_B,
 };
 
 /** Công pháp nhận kèm vũ khí đầu tiên */

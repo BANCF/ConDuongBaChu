@@ -14,7 +14,7 @@ import { AFFIX, GEAR, GEAR_BAG_CAP, GEAR_SLOTS, REN } from '../../src/data/trang
 import { CAP, PHAM } from '../../src/data/pham-cap';
 import { ZONES } from '../../src/data/the-gioi/dai-luc';
 import { WEAPONS } from '../../src/data/weapons';
-import { createNewSave, type SaveFile } from '../../src/save/schema';
+import { cloneProgressSave, createNewSave, type SaveFile } from '../../src/save/schema';
 import type { SaveGearItem } from '../../src/save/hanh-trang';
 
 const LONG = 12345.678901234567;
@@ -72,5 +72,7 @@ export function biggestSave(): SaveFile {
     tran: Object.keys(ZONES).filter((z) => ZONES[z].tran),
     quai: all(BEAST_NOTES, () => 999999),
   });
+  // main.ts lần nào ghi cũng đi qua hàm này
+  s.progress = cloneProgressSave(s.progress);
   return s;
 }

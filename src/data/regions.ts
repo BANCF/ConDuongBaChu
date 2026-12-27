@@ -1,4 +1,4 @@
-// Bốn đại lục, Hiểm Địa Tứ Lục và Thượng Không Phù Châu: cảnh, quái, boss, ánh sáng.
+// Bốn đại lục, Hiểm Địa Tứ Lục, Thượng Không Phù Châu và Tinh Không Cổ Chiến Trường: cảnh, quái, boss, ánh sáng.
 import type { Region, RegionId } from '../types';
 
 export const REGIONS: Record<RegionId, Region> = {
@@ -129,5 +129,27 @@ export const REGIONS: Record<RegionId, Region> = {
       da: ['duong', 'Vân Giác Linh Dương'],
     },
     boss: ['tuoc', 'Tinh Dực Nga Mẫu'],
+  },
+  sao: {
+    n: 'Tinh Không Cổ Chiến Trường',
+    d: 'Mảnh chiến trường thượng cổ giữa trời sao',
+    dl: 'Tinh Không Cổ Chiến Trường',
+    dlD: 'Giáp rỉ, xác hạm, núi xương, cổng sét',
+    mo: false,
+    hoang: true,
+    amb: 0xc8c0e4,
+    lamp: 0xffc478,
+    p: '#cfe0ff',
+    pk: 'snow',
+    el: 'loi',
+    tree: ['snag', 'snag_dam'],
+    deco: ['sao_roi_nho', 'boulder_den', 'bones', 'gravel'],
+    land: ['ruins', 'stele'],
+    foe: {
+      truc: ['khoi_loi', 'Toái Giáp Khôi'],
+      den: ['sua', 'Trầm Hạm Dẫn Đăng'],
+      da: ['anh_khach', 'Tàn Kiếm Phi Hồn'],
+    },
+    boss: ['atula', 'Kiếp Lôi Môn Tướng'],
   },
 };

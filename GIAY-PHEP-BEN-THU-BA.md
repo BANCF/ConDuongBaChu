@@ -44,4 +44,12 @@ game-assets (https://github.com/psy88620/game-assets) và Kenney (https://kenney
 
 ## Phông chữ
 
-Be Vietnam Pro và Charm: SIL Open Font License 1.1, tải từ Google Fonts.
+Be Vietnam Pro và Charm: SIL Open Font License 1.1, chép từ Google Fonts vào `public/assets/chu/`.
+
+## KanaWorks SAKUGA VFX (tranh động của chiêu thức)
+
+VFX: KanaWorks_AI (@KanaWorks_AI)
+
+https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx
+
+KanaWorks_AI VFX Asset License, version 1.0, của 東京AI映像合同会社 (Tokyo AI Visuals LLC). Bản tiếng Nhật ở kho gốc (file `LICENSE.md`) là bản có hiệu lực. Các hình trong `public/assets/hinh/tranh/` đã được cắt, thu nhỏ và xếp lại; chúng vẫn theo giấy phép này, không theo giấy phép của phần còn lại trong kho. Không được tách ra phát lại thành gói hình.

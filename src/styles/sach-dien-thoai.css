@@ -1,0 +1,145 @@
+/* Các trang sổ trên điện thoại cầm ngang (T98, docs/105): nút và thẻ lọc gọn lại, chữ không đè nhau, nhân vật không bị nút che. */
+@media (max-height: 560px) and (orientation: landscape) {
+  /* thẻ chọn trong trang: ván gỗ thấp, vẫn chạm được 44 điểm nhờ lớp đệm trong suốt */
+  .s-loc {
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-bottom: 6px;
+  }
+  .s-loc button {
+    flex: none;
+    min-height: 44px;
+    padding: 4px 7px;
+    font-size: 14px;
+  }
+  /* ô tìm lên ngang tên trang, nhường cả hàng cho thẻ lọc */
+  .s-loc {
+    position: relative;
+  }
+  .s-loc input {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 2px);
+    width: 112px;
+    height: 34px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+  .q-dau {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .q-dau .q-ngoc {
+    min-width: 0;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .q-dau .q-ngoc b {
+    flex: none;
+    font-size: 17px;
+  }
+  .q-dau .q-ngoc img {
+    flex: none;
+    height: 26px;
+    width: auto;
+  }
+  .q-dau .s-nut {
+    flex: none;
+    padding-inline: 10px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  /* nút xoay, chạy đứng một bên, không đè lên người */
+  .nt-nut-san {
+    flex-direction: column;
+    gap: 2px;
+  }
+  /* thẻ nhóm công tích: tên trên, số dưới */
+  .ct-nhom-hang .ct-tab {
+    flex-direction: column;
+    gap: 0;
+    padding: 3px 4px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .ct-nhom-hang .ct-tab.cham::after {
+    right: -4px;
+    top: -4px;
+  }
+  /* bảng chỉ số: một cột khi nửa trang không đủ hai cột, chữ và số không chen nhau */
+  .s-so {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  }
+  .s-so dt {
+    flex: none;
+  }
+  .s-so dd {
+    min-width: 0;
+    white-space: normal;
+    text-align: right;
+  }
+  .s-km {
+    padding-inline: 8px;
+    font-size: 13px;
+    white-space: normal;
+  }
+  .s-trang h3 {
+    flex-wrap: wrap;
+  }
+}
+/* máy nhỏ: mười một thẻ chỉ còn hình, thẻ đang mở nhận ra bằng nền đỏ */
+@media (max-height: 560px) and (max-width: 735px) and (orientation: landscape) {
+  #sachThe {
+    gap: 3px;
+  }
+  #sachThe button,
+  #sachThe button.on {
+    min-width: 44px;
+    padding: 4px 5px;
+  }
+  #sachThe button.on span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .q-dau {
+    gap: 4px;
+  }
+  .q-dau .q-ngoc {
+    gap: 4px;
+  }
+  .q-dau .q-ngoc b {
+    font-size: 15px;
+  }
+  .q-dau .s-nut {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+  .s-loc button {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+}
+/* Cài đặt: màn thấp thì bỏ dòng chào và hoa văn, bảng rộng ra, chỗ còn lại dành cho các nút */
+@media (max-height: 560px) and (orientation: landscape) {
+  #ov > div:has(.set-tabs) {
+    width: min(720px, 100%);
+    padding: 8px 14px 12px;
+  }
+  #ov > div:has(.set-tabs) h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #ov > div:has(.set-tabs) h2 + p {
+    display: none;
+  }
+  #ov .set-foot {
+    margin-inline: -14px;
+    padding: 6px 14px 12px;
+  }
+}

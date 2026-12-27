@@ -12,6 +12,7 @@ import { addFx, addSparks, floatText, later, shakeScreen } from './effects';
 import { TAU, angleTo, dist, rand } from './math';
 import { LEASH_R } from './packs';
 import { build, game } from './state';
+import { isLordHoaThan, lordHoaThanEveryMul, onLordHoaThanMove, stepLordHoaThan } from './chua-vung-hoa-than';
 import { warnStrike } from './vung-do';
 import { settle, walkTo } from './world';
 import { gfx } from '../render/view';
@@ -412,7 +413,10 @@ export function stepLordOfZone(e: Foe, dt: number) {
     settle(e, e.r);
     return;
   }
-  if (rage(e) && !e.rg) {
+  const ht = isLordHoaThan(e);
+  if (ht) {
+    stepLordHoaThan(e, k, dt);
+  } else if (rage(e) && !e.rg) {
     e.rg = 1;
     ringFx(e.x, e.y, 110, k.c, 0.8);
     burstFx(e.x, e.y - 24, 54, k.el);
@@ -428,7 +432,7 @@ export function stepLordOfZone(e: Foe, dt: number) {
   if (e.st == 'win') {
     if (e.t <= 0) {
       e.st = 'go';
-      e.t = k.every * (rage(e) ? 0.75 : 1) * (e.nhip ?? 1);
+      e.t = k.every * (ht ? lordHoaThanEveryMul(e) : rage(e) ? 0.75 : 1) * (e.nhip ?? 1);
     }
   } else {
     if (d > 62) {
@@ -439,6 +443,9 @@ export function stepLordOfZone(e: Foe, dt: number) {
       e.n = (e.n ?? 0) + 1;
       e.a = a;
       DO[m](e, k);
+      if (ht) {
+        onLordHoaThanMove(e, m, k);
+      }
     }
   }
   settle(e, e.r);

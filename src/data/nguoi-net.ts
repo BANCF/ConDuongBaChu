@@ -1,12 +1,14 @@
 // Thân nhân vật, cánh và binh khí vẽ tay nét cao (T66, docs/72): cỡ khung, tâm xoay, màu nhuộm. Chỉ dữ liệu.
 import type { BodyId, WeaponId } from '../types';
 
-/** Khung thân trong hinh/nguoi/<dáng>.webp: 5 cột (đứng, bước trái, bước phải, vung, niệm chú) x 3 hàng (trước, ngang, sau). Trùng cong-cu/hinh/dong_nguoi.py */
-export const NGUOI = { w: 176, h: 184, x: 88, y: 172, cao: 150, cot: 5, hang: 3 };
+/** Khung thân trong hinh/nguoi/<dáng>.webp: 6 cột (đứng, bước trái, bước phải, vung, niệm chú, ngồi thiền chỉ có hàng đầu) x 3 hàng (trước, ngang, sau). Trùng cong-cu/hinh/dong_nguoi.py, dong_ngoi.py */
+export const NGUOI = { w: 176, h: 184, x: 88, y: 172, cao: 150, cot: 6, hang: 3 };
+/** Ngồi thì đầu và vai thấp hơn lúc đứng bấy nhiêu điểm ảnh của cảnh */
+export const NGOI_THAP = 10;
 /** Người đứng cao bấy nhiêu điểm ảnh của cảnh */
 export const NGUOI_CAO = 50;
 
-export const DANG = { dung: 0, trai: 1, phai: 2, vung: 3, niem: 4 } as const;
+export const DANG = { dung: 0, trai: 1, phai: 2, vung: 3, niem: 4, ngoi: 5 } as const;
 
 /** Khung cũ (0 tới 13) ứng với dáng nào */
 export const DANG_CU = [0, 1, 0, 2, 0, 4, 3, 3, 0, 0, 4, 4, 0, 0];

@@ -609,6 +609,15 @@ NGUOI = {
     "hatieuvan": O(tre=True, nu=True, da="hong", toc="nau", kieu="hai_bui", mai=True, mat="cuoi", mieng="to", ao="cam", vien="#fcfcf8", co_ao="tron", them=("khan_co",), khan_mau="lam", day="#48c0d8"),
     "dothienly": O(da="ngam", toc="nau", kieu="ngan", mat="thuong", may="dam", mieng="to", ao="lam", vien="#fcfcf8", doi="non", rau="lun_phun", them=("khan_co",), khan_mau="cam"),
     "macquynhan": O(**GIA, da="tai", kieu="xoa", rau="dai", mieng="buon", ao="den", vien="#c89a4c", mat_mau="#7c8494"),
+    # Tàn Tinh Trạm và bốn khu Tinh Không (T97)
+    "cohoaichu": O(da="ngam", toc="xam", kieu="bui", tuoi=3, mat="hep", may="bac", mieng="ngang", ao="xanh", co_ao="giap", vien="#c89a4c", rau="vua", them=("seo",), rong=10.2, ham=0.52),
+    "bangchuson": {**REN, "da": "nau", "toc": "hung", "tuoi": 2, "mat": "sac", "may": "dam", "mieng": "meo", "rau": "quai_non", "doi_mau": "do", "them": ("bui_than", "seo")},
+    "thamdieu": O(nu=True, da="tai", toc="den", kieu="bui_cao", mat="hep", may="thanh", mieng="mim", ao="tim", vien="#d4d8e0", them=("kinh", "tram"), ngoc="#8ad8f8", mat_mau="#5c5488"),
+    "tavanloi": {**CHU_QUAY, "da": "hong", "tuoi": 2, "mat": "cuoi", "mieng": "to", "rau": "ria", "ao": "lam", "vien": "#f4c860", "them": ("mo_hoi", "but")},
+    "chutieu": O(tre=True, da="ngam", toc="hung", kieu="bui", mai=True, mat="to", may="xech", mieng="to", ao="vang", vien="#3a5c88", them=("khan_dau_ho", "tan_nhang"), day="#48c0d8", rong=10.2, cam=13.2),
+    "khauthatkiem": O(da="tai", toc="xam", kieu="xoa", re=True, mat="nham", may="dam", mieng="cuoi", ao="xam", vien="#a42c2c", rau="lun_phun", them=("seo", "khan_co"), khan_mau="do", rong=9.4, ham=0.42),
+    "nghiemtu": O(nu=True, da="tai", toc="xanh", kieu="duoi_ngua", mat="sac", may="thanh", mieng="ngang", ao="lam", co_ao="long", vien="#8ad8f8", them=("khan_co",), khan_mau="xanh", day="#d4d8e0", re=True, mat_mau="#4c90c4"),
+    "phothanhcot": O(da="sang", toc="bac", kieu="nua_xoa", tuoi=2, mat="thuong", may="bac", mieng="mim", ao="trang", vien="#5c9c7c", rau="de", them=("kinh",), mat_mau="#4a7c64", rong=9.4, ham=0.4),
 }
 COT = 11
 

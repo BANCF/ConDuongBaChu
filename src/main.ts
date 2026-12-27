@@ -32,7 +32,6 @@ import {
 } from './save/schema';
 import { createSaveStore, type SaveStorage, type SaveStore } from './save/store';
 import './styles/main.css';
-import './styles/ngoai-hinh.css';
 import './styles/sach.css';
 import './styles/the-gioi.css';
 import './styles/nhiem-vu.css';
@@ -48,6 +47,8 @@ import './styles/the-nhanh.css';
 import './styles/dong-dao.css';
 import './styles/it-chu.css';
 import './styles/net.css';
+import './styles/dang-nhap.css';
+import './styles/dien-thoai.css';
 import { makeKillTally } from './core/kill-tally';
 import { defaultProgress, prog, setProgress } from './core/progress';
 import { grantStarterArt } from './core/cong-phap';

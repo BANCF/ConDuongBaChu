@@ -87,6 +87,8 @@ function vanMoi(mode: GameMode, st: ReturnType<typeof heroStats>): GameState {
       weaponIdx: 0,
       cd: {},
       attackT: 0,
+      nghiT: 0,
+      cho: null,
       castT: 0,
       hold: 0,
       combo: 0,

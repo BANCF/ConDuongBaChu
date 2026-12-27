@@ -13,7 +13,10 @@ export const PC_NHAI: Zone = {
   w: 1200,
   h: 960,
   spawn: { x: 1050, y: 800 },
-  gates: [{ id: 'ra', x: 1110, y: 800, to: 'pc_loi', at: 'tay' }],
+  gates: [
+    { id: 'ra', x: 1110, y: 800, to: 'pc_loi', at: 'tay' },
+    { id: 'sao', x: 448, y: 236, to: 'ct_tram', at: 'ra', need: { realm: [5, 1] } },
+  ],
   npcs: [],
   folk: [
     {

@@ -231,3 +231,32 @@ export const richSave = () =>
   });
 
 export const T = <R>(page: Page, f: string) => page.evaluate(`(() => { const T = window.T; return ${f}; })()`) as Promise<R>;
+
+/**
+ * Các cặp phần tử chạm được bị đè lên nhau. Hai nút cùng tròn thì đo khoảng cách hai tâm (góc của khung vuông bao ngoài
+ * chỉ là chỗ trống, ngón tay không chạm vào đó); có một bên vuông thì đo khung, hở quá 4px mới tính là đè.
+ */
+export const overlaps = (page: Page, selector: string) =>
+  page.evaluate((sel) => {
+    const boxes = [...document.querySelectorAll(sel)]
+      .map((e) => ({
+        id: e.id || e.closest('[id]')?.id || e.className,
+        r: e.getBoundingClientRect(),
+        tron: getComputedStyle(e).borderRadius == '50%',
+      }))
+      .filter((b) => b.r.width > 0 && b.r.height > 0);
+    const bad: string[] = [];
+    boxes.forEach((a, i) =>
+      boxes.slice(i + 1).forEach((b) => {
+        if (a.tron && b.tron) {
+          const xa = Math.hypot(a.r.x + a.r.width / 2 - b.r.x - b.r.width / 2, a.r.y + a.r.height / 2 - b.r.y - b.r.height / 2);
+          if (xa < (a.r.width + b.r.width) / 2 - 0.5) bad.push(`${a.id} đè ${b.id}`);
+          return;
+        }
+        const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+        const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+        if (w > 4 && h > 4) bad.push(`${a.id} đè ${b.id}`);
+      }),
+    );
+    return bad;
+  }, selector);

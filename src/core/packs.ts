@@ -1,6 +1,7 @@
 // Bãi quái thế giới mở, bỏ cuộc, hồi bãi, vùng an toàn, qua cổng và tỉnh lại ở thôn (docs/23, docs/24).
 import type { Foe, Need, Pack, Point, Zone, ZoneGate, ZoneId, ZoneNpc } from '../types';
 import { HOI_MAU } from '../data/canh-gioi';
+import { LORDS } from '../data/chua-vung';
 import { REGIONS } from '../data/regions';
 import { MONG } from '../data/tu-vi';
 import { realmName } from './char-sheet';
@@ -9,6 +10,7 @@ import { playSound } from './audio';
 import { initIcePillars, resetBachHoFight, stepIcePillars } from './bach-ho';
 import { stepTerrain } from './bay';
 import { secretRun } from './bi-canh-goi';
+import { thuBien } from './bien-di';
 import { emit } from './events';
 import { WILD_CLOSED, wildClosed } from './giang-ho';
 import { spawnFoe } from './foes';
@@ -27,6 +29,15 @@ export { GATE_SAFE_R, inSafeZone, keepOutOfSanctuaries, nearAnyGate };
 export const AGGRO_R = 130;
 export const SLEEP_AGGRO_R = 70;
 export const LEASH_R = 260;
+/** Chúa vùng ra ngoài mép bãi thêm chừng này vẫn đánh tiếp, miễn người chơi còn trong bãi hoặc còn đứng cạnh mà đánh */
+const LO_DA = 160;
+const CON_DANH = 200;
+/** Con này đã ra quá xa tổ, phải bỏ về và hồi máu. Chúa vùng đang đánh dở thì không tính, kẻo đang gần gục lại đầy máu (T98) */
+function quaXaTo(e: Foe, p: Point): boolean {
+  const xa = dist(e, e.home!);
+  const danhDo = !!e.loai && e.loai in LORDS && (dist(p, e.home!) <= LEASH_R || dist(p, e) <= CON_DANH);
+  return xa > LEASH_R + (danhDo ? LO_DA : 0);
+}
 export const RESPAWN_EACH_T = 15;
 export const RESPAWN_MIN_DIST = 160;
 export const RESPAWN_BORN_T = 0.8;
@@ -280,7 +291,7 @@ function pickPackPoint(pack: Pack, zone: Zone, avoidHero: boolean): Point | null
   return { x: pack.x, y: pack.y };
 }
 
-function spawnOneFromPack(pack: Pack, zone: Zone, isRespawn: boolean): Foe | null {
+function spawnOneFromPack(pack: Pack, zone: Zone, isRespawn: boolean, dau = false): Foe | null {
   const pt = pickPackPoint(pack, zone, isRespawn && pack.k !== 'boss');
   if (!pt) {
     return null;
@@ -311,13 +322,14 @@ function spawnOneFromPack(pack: Pack, zone: Zone, isRespawn: boolean): Foe | nul
   e.aggro = false;
   e.waitChase = false;
   e.retreat = false;
+  thuBien(e, pack, dau, isRespawn);
   keepOutOfSanctuaries(e);
   return e;
 }
 
 function spawnPackFoes(pack: Pack, zone: Zone, isRespawn: boolean): void {
   for (let i = 0; i < pack.n; i++) {
-    spawnOneFromPack(pack, zone, isRespawn);
+    spawnOneFromPack(pack, zone, isRespawn, i == 0);
   }
 }
 
@@ -640,7 +652,7 @@ export function stepPacks(dt: number): void {
         e.aggro = true;
         e.waitChase = true;
       }
-    } else if (playerSafe || game.talk || dist(e, e.home) > LEASH_R) {
+    } else if (playerSafe || game.talk || quaXaTo(e, p)) {
       startRetreat(e);
     }
   }

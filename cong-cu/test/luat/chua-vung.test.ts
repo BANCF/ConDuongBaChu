@@ -11,7 +11,7 @@ import { isPointInDangerZone } from '../../../src/core/vung-do';
 import { LORDS, LORD_HIT } from '../../../src/data/chua-vung';
 import { QUAI } from '../../../src/data/quai';
 import { REGIONS } from '../../../src/data/regions';
-import { CONTINENTS, MIDDLE, SKY, ZONES } from '../../../src/data/the-gioi/dai-luc';
+import { CONTINENTS, MIDDLE, SKY, STAR, ZONES } from '../../../src/data/the-gioi/dai-luc';
 import type { DangerZone } from '../../../src/types';
 import { open, run } from '../san';
 
@@ -51,8 +51,27 @@ function enter(id: string) {
 }
 
 describe('chúa vùng', () => {
-  it('mỗi đại lục đúng hai con: khu Trúc Cơ thứ hai và khu cuối; bốn khu Hiểm Địa và bốn khu Phù Châu mỗi khu một con; đều là tinh anh, lối đánh khác nhau', () => {
-    const wild = [...MIDDLE.far, MIDDLE.hiem, ...SKY.far, SKY.hiem];
+  it('ra ngoài mép bãi mà người chơi còn trong bãi hay còn đứng cạnh thì đánh tiếp, không hồi đầy máu; người chơi bỏ đi hoặc dụ quá xa thì mới về (T98)', () => {
+    const e = enter('xa_hau');
+    const h = e.home!;
+    const dat = (xe: number, xp: number) => {
+      Object.assign(e, { x: h.x + xe, y: h.y, hp: e.max * 0.4, aggro: true, retreat: false });
+      Object.assign(game.p, { x: h.x + xp, y: h.y });
+      run(0.1);
+    };
+    dat(LEASH_R + 90, LEASH_R - 40);
+    expect(e.retreat).toBeFalsy();
+    expect(e.hp / e.max).toBeLessThan(0.45);
+    dat(LEASH_R + 90, LEASH_R + 60);
+    expect(e.retreat).toBeFalsy();
+    dat(LEASH_R + 90, -LEASH_R - 40);
+    expect(e.retreat).toBe(true);
+    dat(LEASH_R + 190, LEASH_R + 190);
+    expect(e.retreat).toBe(true);
+  });
+
+  it('mỗi đại lục đúng hai con: khu Trúc Cơ thứ hai và khu cuối; bốn khu Hiểm Địa, bốn khu Phù Châu và bốn khu Tinh Không mỗi khu một con; đều là tinh anh, lối đánh khác nhau', () => {
+    const wild = [...MIDDLE.far, MIDDLE.hiem, ...SKY.far, SKY.hiem, ...STAR.far, STAR.hiem];
     expect(Object.keys(LORDS).filter((id) => id !== TAM_ANH)).toHaveLength(CONTINENTS.length * 2 + wild.length);
     for (const id of wild) {
       const l = ZONES[id].packs.filter((p) => p.loai && LORDS[p.loai]);

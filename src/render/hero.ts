@@ -11,15 +11,16 @@ import { beastFrame, heroFrame, heroPose } from './hero-pose';
 import { veHaoCuongHoa } from './cuong-hoa';
 import { GIO_CAO, gioCao } from '../core/cot-gio';
 import { shownNt } from '../core/ngoai-trang';
-import { CANH_NT } from '../data/nguoi-net';
+import { isMeditating } from '../core/thien';
+import { CANH_NT, NGOI_THAP } from '../data/nguoi-net';
 import { drawNt } from './ngoai-trang';
 import { nguoiNet } from './nguoi-net';
 import { veNguoi } from './ve-nguoi';
 import { syncHero } from './than-nhan-vat';
 import { dangCuoi, veLinhThu, veToaKy } from './thu-cuoi';
-import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, toPxX, toPxY } from './view';
+import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, net, toPxX, toPxY } from './view';
 
-export function drawHero(p: Hero, thien = false) {
+export function drawHero(p: Hero, thien = !game.khung && isMeditating()) {
   const T = game.t;
   // người chơi khác đã ghép hình từ trước, từng ô cầm một (render/dong-dao.ts)
   if (!game.khung) {
@@ -83,10 +84,12 @@ export function drawHero(p: Hero, thien = false) {
     }
     drawSprite(h.f, p.x, p.y, o);
   } else if (nguoiNet()) {
-    const h = { ...heroPose(p), ...ngoi?.huong };
+    // ngồi thiền và ngưng tụ trước thiên kiếp thì xếp bằng, luôn quay mặt ra
+    const xep = (thien || game.kiep?.phase == 'tu') && !p.dead && p.flash <= 0;
+    const h = { ...heroPose(p), ...ngoi?.huong, ...(xep && { r: 0, fx: false }) };
     const lung = shownNt('lung');
-    veNguoi(nguoiNet()!, p, h, z, blink, lung ? CANH_NT[lung] : undefined);
-    drawNt(p, z, h, thien);
+    veNguoi(nguoiNet()!, p, h, z, blink, lung ? CANH_NT[lung] : undefined, xep);
+    drawNt(p, xep ? z + 5 - NGOI_THAP : z, h, thien);
   } else {
     const h = { ...heroPose(p), ...ngoi?.huong };
     const q = heroFrame(p, h.r, h.i);
@@ -111,6 +114,7 @@ export function drawHero(p: Hero, thien = false) {
     gfx.ring(0, c, p.x, p.y, 14 + k * 12, (14 + k * 12) * 0.7, 1.5 + k * 1.5, 0.4 + 0.5 * k);
     gfx.glow(p.x, p.y - 14, 16 + k * 22, c, 0.3 + 0.35 * k + (k >= 1 ? 0.15 * Math.sin(T * 30) : 0));
     gfx.light(p.x, p.y - 10, 50 + k * 50, c, 0.5 + k);
+    net.chung('hao', p.x, p.y + 4, 24 + k * 12, T * (0.9 + k * 0.6), { el: c, alpha: 0.45 + 0.5 * k });
     gTop.fillStyle(0x140f1e, 0.9);
     const X = Math.round(toPxX(p.x)) - 14;
     const Y = Math.round(toPxY(p.y)) + 8;
@@ -120,7 +124,12 @@ export function drawHero(p: Hero, thien = false) {
     gTop.fillStyle(0xffffff, 1);
     gTop.fillRect(X + 1 + Math.round(26 * 0.375), Y + 1, 1, 3);
   }
-  if (p.shieldHp > 0) {
+  if (
+    p.shieldHp > 0 &&
+    net.chung('khien', p.x, p.y - 14, 27, T * 0.8, { el: '#ffcf5a', alpha: 0.34 * clamp(p.shieldT, 0, 1), sang: 0 })
+  ) {
+    gfx.light(p.x, p.y - 12, 50, '#f0dc9a', 0.25);
+  } else if (p.shieldHp > 0) {
     const k = clamp(p.shieldT, 0, 1);
     gfx.I('glow', p.x, p.y, {
       s: 0.42,

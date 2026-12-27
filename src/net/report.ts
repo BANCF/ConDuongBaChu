@@ -78,7 +78,7 @@ export interface ReportInfo {
 
 export function reportText(i: ReportInfo, now = new Date()): string {
   return [
-    `Linh Khư Ký, bản ${i.ban}`,
+    `Con Đường Bá Chủ, bản ${i.ban}`,
     `Lúc: ${now.toISOString().slice(0, 16).replace('T', ' ')} UTC`,
     `Máy: ${i.agent}`,
     `Màn hình: ${i.screen}`,

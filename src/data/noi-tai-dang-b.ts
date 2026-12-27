@@ -21,7 +21,7 @@ export const PASSIVES_DANG_B = {
   thanh_van_nhuyen: {
     n: 'Thanh Vân Nhiễu Không',
     when: 'hop',
-    v: 2.8,
+    v: 6.2,
     cd: 0,
     d: 'Tung chiêu hợp quấn hai luồng gió xoáy hút quái vào tâm rồi nổ chém, gây {v} công.',
     khuon: { k: 'hut', he: 'phong', r: 94, h: 'trang', tt: { day: 95 } },
@@ -69,7 +69,7 @@ export const PASSIVES_DANG_B = {
   hai_long_kich: {
     n: 'Hải Long Phá Triều',
     when: 'hop',
-    v: 1.3,
+    v: 2.9,
     cd: 0,
     d: 'Tung chiêu hợp gọi năm cột sóng lớn giáng quanh mục tiêu, mỗi cột gây {v} công và chậm.',
     khuon: { k: 'roi', he: 'thuy', n: 5, r: 42, h: 'nuoc', tt: { cham: 1.8 } },
@@ -141,7 +141,7 @@ export const PASSIVES_DANG_B = {
   kim_toai_phidao: {
     n: 'Kim Toái Vạn Nhận',
     when: 'hop',
-    v: 1.65,
+    v: 3.6,
     cd: 0,
     d: 'Tung chiêu hợp phóng sáu phi đao vàng xòe rộng về trước, mỗi dao gây {v} công.',
     khuon: { k: 'lao', he: 'kim', n: 6, r: 235, goc: 64, h: 'kiem' },

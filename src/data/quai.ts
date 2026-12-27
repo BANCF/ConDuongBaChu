@@ -1,7 +1,9 @@
 // Dữ liệu quái mở rộng (T20 đợt 3): tên, hình, hành vi mượn, hệ số, tu vi tv và mã đếm nhiệm vụ.
 import type { QuaiSpec } from '../types';
+import { QUAI_BI_CANH_HOA_THAN } from './bi-canh-hoa-than';
 import { QUAI_DI } from './di-vat';
 import { QUAI_HAU_KY } from './quai-hau-ky';
+import { QUAI_HOA_THAN } from './quai-hoa-than';
 import { QUAI_KIM_DAN } from './quai-kim-dan';
 import { QUAI_NGUYEN_ANH } from './quai-nguyen-anh';
 import { QUAI_TRUC_CO } from './quai-truc-co';
@@ -78,8 +80,8 @@ export const QUAI: Record<string, QuaiSpec> = {
     name: 'Băng Tinh Thủ Vệ',
     sprite: 'thach_su',
     base: 'da',
-    hpMul: 17,
-    atMul: 2.9,
+    hpMul: 25,
+    atMul: 3.7,
     spMul: 0.7,
     r: 15,
     tv: 3,
@@ -172,7 +174,7 @@ export const QUAI: Record<string, QuaiSpec> = {
     hpMul: 1,
     atMul: 1,
     spMul: 1,
-    hp: 13400,
+    hp: 13600,
     at: 106,
     r: 32,
     tv: 10,
@@ -276,7 +278,7 @@ export const QUAI: Record<string, QuaiSpec> = {
     hpMul: 1,
     atMul: 1,
     spMul: 1,
-    hp: 10500,
+    hp: 12400,
     at: 91,
     r: 32,
     tv: 10,
@@ -442,8 +444,8 @@ export const QUAI: Record<string, QuaiSpec> = {
     hpMul: 1,
     atMul: 1,
     spMul: 0.9,
-    hp: 8300,
-    at: 70,
+    hp: 10000,
+    at: 67,
     r: 32,
     tv: 10,
     countAs: 'boss',
@@ -516,8 +518,8 @@ export const QUAI: Record<string, QuaiSpec> = {
     name: 'Địa Tâm Hỏa Linh',
     sprite: 'demon',
     base: 'den',
-    hpMul: 20,
-    atMul: 2.9,
+    hpMul: 30,
+    atMul: 3.6,
     spMul: 1,
     r: 18,
     tv: 3,
@@ -594,8 +596,8 @@ export const QUAI: Record<string, QuaiSpec> = {
     name: 'Cốt Kình Hồn',
     sprite: 'u_hon',
     base: 'da',
-    hpMul: 9,
-    atMul: 1.4,
+    hpMul: 10.1,
+    atMul: 1.51,
     spMul: 1.5,
     r: 26,
     tv: 3,
@@ -610,6 +612,8 @@ export const QUAI: Record<string, QuaiSpec> = {
   ...QUAI_HAU_KY,
   ...QUAI_KIM_DAN,
   ...QUAI_NGUYEN_ANH,
+  ...QUAI_HOA_THAN,
+  ...QUAI_BI_CANH_HOA_THAN,
   ...QUAI_DI,
   // Vấn Tâm Tháp (T43): vẽ bằng chính hình người chơi (render/thap.ts), khung mượn ở đây chỉ để phòng xa
   tam_anh: {

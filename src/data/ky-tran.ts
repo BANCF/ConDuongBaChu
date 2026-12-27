@@ -56,11 +56,11 @@ export const PASSIVES_KY = {
   kinh_trap: {
     n: 'Kinh Trập Long Minh',
     when: 'hop',
-    v: 2.2,
+    v: 4,
     cd: 0,
     d: 'Tung chiêu hợp thì năm bóng rồng sét lao ra, mỗi con {v} công, rồi năm tia sét giáng, mỗi tia {w} công.',
     khuon: { k: 'lao', he: 'loi', n: 5, r: 220, goc: 70, h: 'rong' },
-    phu: { v: 0.6, cho: 0.4, khuon: { k: 'roi', he: 'loi', n: 5, r: 28, h: 'set' } },
+    phu: { v: 1.1, cho: 0.4, khuon: { k: 'roi', he: 'loi', n: 5, r: 28, h: 'set' } },
   },
   xuan_loi: {
     n: 'Tiếng Sấm Đầu Xuân',
@@ -101,7 +101,7 @@ export const PASSIVES_KY = {
   tran_nhac: {
     n: 'Ngũ Nhạc Quy Ấn',
     when: 'hop',
-    v: 6,
+    v: 13.2,
     cd: 0,
     d: 'Tung chiêu hợp thì ấn hút quái dồn lại rồi giáng xuống, gây {v} công. Đòn phải chịu nhẹ đi {w} 5 giây.',
     khuon: { k: 'hut', he: 'tho', r: 110, h: 'an', tt: { choang: 0.5 } },

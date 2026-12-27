@@ -78,6 +78,6 @@ export const LI_DON = { ngat: 0.3, nghi: 0.9, hat: 0.35 } as const;
 /** Linh lực tối đa: gốc, thêm mỗi kỳ, thêm mỗi đại cảnh giới */
 export const LINH_LUC = { goc: 100, ky: 15, dai: 80 } as const;
 /** Phần linh lực tối đa hồi mỗi giây: đang giao chiến, lúc yên, và cộng thêm khi ngồi thiền */
-export const HOI_LINH = { danh: 0.045, yen: 0.04, thien: 0.07 } as const;
+export const HOI_LINH = { danh: 0.036, yen: 0.04, thien: 0.07 } as const;
 /** Phần sinh lực đầy hồi mỗi giây: ngoài trận năm giây, trong vùng an toàn, và khi ngồi thiền */
 export const HOI_MAU = { yen: 0.025, anToan: 0.12, thien: 0.06 } as const;

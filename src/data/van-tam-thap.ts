@@ -19,8 +19,8 @@ export const THAP_SAN = { x: 500, y: 430, r: 300, dep: 0.75 } as const;
 export const THAP_LUC = {
   /** sinh lực một bóng thường ở tầng 1, tính bằng sinh lực gốc quái húc */
   bong: 0.8,
-  mau: 0.045,
-  danh: 0.12,
+  mau: 0.052,
+  danh: 0.135,
   nhanh: 0.02,
   nhanhMax: 0.6,
   vuot: 1.08,
@@ -49,9 +49,9 @@ export const THAP_LUC = {
  *  Nhân vào sinh lực và công của bóng; mang hai vũ khí thì lấy trung bình. Số đo từ `can-bang/thap`.
  *  Từ T45 món gần đã có hộ thể (HO_THE ở weapons.ts) nên phần bù ở đây nhỏ đi: kiếm, đao, thương tăng, quyền, cung, trượng giảm. */
 export const THAP_VK: Record<WeaponId, { mau: number; danh: number }> = {
-  kiem: { mau: 1, danh: 1.1 },
-  dao: { mau: 1, danh: 1 },
-  thuong: { mau: 0.95, danh: 0.95 },
+  kiem: { mau: 1.05, danh: 1.2 },
+  dao: { mau: 1.07, danh: 1.12 },
+  thuong: { mau: 1.02, danh: 1.05 },
   quyen: { mau: 1.12, danh: 1.2 },
   cung: { mau: 1.05, danh: 0.97 },
   truong: { mau: 1.18, danh: 1.34 },

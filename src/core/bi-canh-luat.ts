@@ -5,11 +5,13 @@ import { boomFx, ringFx } from '../combat/fx';
 import type { Foe } from '../types';
 import { playSound } from './audio';
 import { secretFoes, spawnGroup, type FireVent, type SecretRun } from './bi-canh-goi';
+import { calmRuleHoaThan, setupRuleHoaThan, stepRuleHoaThan } from './bi-canh-luat-hoa-than';
 import { BODY_Y } from './constants';
 import { healHero, smiteHero } from './damage';
 import { addSparks, floatText, shakeScreen } from './effects';
+import { napKhi } from './linh-luc';
 import { TAU, dist, rand } from './math';
-import { game, napLinh } from './state';
+import { game } from './state';
 import { isPointInDangerZone, registerDanger, removeDanger } from './vung-do';
 import { mapObstacles, world } from './world';
 
@@ -42,6 +44,7 @@ export function setupRule(r: SecretRun) {
   } else if (l?.k === 'trieu') {
     game.trieu = { x: l.x, y: l.y, r: l.tu };
   }
+  setupRuleHoaThan(r);
 }
 
 /** Vạn Đằng: hái một quả thì yêu vật quanh đó kéo ra; hạ hết mới hái được quả khác; đủ quả thì cửa vào sân giữa mở */
@@ -227,7 +230,7 @@ function stepTide(r: SecretRun, l: Rule<'trieu'>, dt: number) {
     if (dist(p, b) < BUBBLE_R && b.t > 0.5) {
       b.t = 99;
       healHero(p.max * l.hoi);
-      napLinh(8);
+      napKhi('ha', 1.6);
       ringFx(b.x, b.y - 10, 24, '#c8f4ff', 0.4);
       addSparks(b.x, b.y - 12, '#e4fbff', 12, 80, { up: 30 });
       playSound('level_up', 1.6, 0.25);
@@ -260,6 +263,7 @@ export function stepRule(r: SecretRun, dt: number) {
   else if (l.k === 'lua') stepVents(r, l, dt);
   else if (l.k === 'trieu') stepTide(r, l, dt);
   else if (l.k === 'xuong') stepRibs(l);
+  else stepRuleHoaThan(r, dt);
 }
 
 /** Xong lượt thì địa hình hiền lại để người chơi thong thả mở rương */
@@ -271,6 +275,7 @@ export function calmRule(r: SecretRun) {
   }
   r.khe = [];
   r.bot = [];
+  calmRuleHoaThan();
 }
 
 /** Đợt đánh riêng theo luật (hái quả, trụ trăng). Trả về true nếu luật tự lo phần này. */

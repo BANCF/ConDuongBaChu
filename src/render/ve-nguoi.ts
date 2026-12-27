@@ -8,7 +8,7 @@ import { game } from '../core/state';
 import { ELEMENTS } from '../data/elements';
 import { WEAPON_ART } from '../data/ngoai-hinh';
 import { HAO_CANH } from '../data/hao-thu';
-import { CAM, CANH, DANG } from '../data/nguoi-net';
+import { CAM, CANH, DANG, NGOI_THAP } from '../data/nguoi-net';
 import type { Hero, SpriteOptions, WeaponId } from '../types';
 import type { heroPose } from './hero-pose';
 import { weaponAway } from './hero-pose';
@@ -32,7 +32,7 @@ interface TuThe {
 
 const ra = (u: number) => 1 - (1 - u) ** 3;
 
-export function tuThe(p: Hero, h: Dang): TuThe {
+export function tuThe(p: Hero, h: Dang, thien = false): TuThe {
   const T = game.t;
   const dir = h.fx ? -1 : 1;
   const o: TuThe = { i: DANG.dung, r: 0, sx: 1, sy: 1, z: 0, x: 0, y: 0 };
@@ -47,6 +47,15 @@ export function tuThe(p: Hero, h: Dang): TuThe {
     o.sx = 1.04;
     o.sy = 0.96;
     o.x = -dir * 2;
+    return o;
+  }
+  if (thien) {
+    // ngồi kiết già, nhịp thở khớp vòng khí co về người (thien-khi.ts), người nhấc khỏi đất một chút
+    const s = reducedMotion ? 0 : Math.sin(T * 1.96);
+    o.i = DANG.ngoi;
+    o.z = 5 + s * 1.6;
+    o.sy = 1 + s * 0.012;
+    o.sx = 1 - s * 0.006;
     return o;
   }
   if (p.castT > 0) {
@@ -356,8 +365,8 @@ function veCam(p: Hero, h: Dang, t: TuThe, z: number, a: number): void {
 const NANG = '#f3e2cf';
 
 /** Thân, binh khí, cánh của người có tranh nét cao. ten: tấm thân ('N', 'NA'...) */
-export function veNguoi(ten: string, p: Hero, h: Dang, z: number, a: number, canh?: string): void {
-  const t = tuThe(p, h);
+export function veNguoi(ten: string, p: Hero, h: Dang, z: number, a: number, canh?: string, thien = false): void {
+  const t = tuThe(p, h, thien);
   const o: SpriteOptions = {
     fx: h.fx,
     a,
@@ -369,7 +378,7 @@ export function veNguoi(ten: string, p: Hero, h: Dang, z: number, a: number, can
     bong: 1,
   };
   if (canh) {
-    veCanh(p, h, z + t.z, canh);
+    veCanh(p, h, z + t.z - (thien ? NGOI_THAP : 0), canh);
   }
   const x = p.x + t.x / UNIT;
   const y = p.y + t.y / UNIT;
@@ -381,7 +390,9 @@ export function veNguoi(ten: string, p: Hero, h: Dang, z: number, a: number, can
     o.t = '#d8b0a8';
   }
   drawSprite(`${ten}/${p.dead ? 1 : h.r}/${t.i}`, x, y, o);
-  veCam(p, h, t, z, a);
+  if (!thien) {
+    veCam(p, h, t, z, a);
+  }
   if (p.dash && !reducedMotion) {
     drawSprite(`${ten}/${h.r}/${t.i}`, x - Math.cos(p.ma) * 9, y - Math.sin(p.ma) * 9, {
       ...o,

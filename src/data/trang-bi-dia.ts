@@ -85,7 +85,7 @@ export const PASSIVES_DIA = {
   cuu_dinh: {
     n: 'Cửu Đỉnh Trấn',
     when: 'hop',
-    v: 0.7,
+    v: 1.5,
     cd: 0,
     d: 'Tung chiêu hợp thì chín đỉnh vàng lần lượt giáng xuống, mỗi đỉnh gây {v} công.',
     khuon: { k: 'roi', he: 'kim', n: 9, r: 30, h: 'chuong' },
@@ -197,7 +197,7 @@ export const PASSIVES_DIA = {
   tran_ma: {
     n: 'Trấn Ma Giáng',
     when: 'hop',
-    v: 6,
+    v: 13.2,
     cd: 0,
     d: 'Tung chiêu hợp thì cổ đỉnh giáng xuống mục tiêu, gây {v} công và làm choáng.',
     khuon: { k: 'roi', he: 'kim', n: 1, r: 50, h: 'chuong', tt: { choang: 0.8 } },
@@ -253,7 +253,7 @@ export const PASSIVES_DIA = {
   hai_trieu: {
     n: 'Hải Triều',
     when: 'hop',
-    v: 2.3,
+    v: 5.1,
     cd: 0,
     d: 'Tung chiêu hợp thì ba lớp sóng dâng, mỗi lớp gây {v} công, đẩy lùi và làm chậm.',
     khuon: { k: 'song', he: 'thuy', n: 3, r: 90, h: 'nuoc', tt: { cham: 2, day: 60 } },

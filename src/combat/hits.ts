@@ -2,11 +2,12 @@
 import type { ElementId, Foe, HitOptions } from '../types';
 import { BODY_Y } from '../core/constants';
 import { hitFoe } from '../core/damage';
-import { shakeScreen } from '../core/effects';
+import { shakeScreen, skillCtx } from '../core/effects';
 import { reducedMotion } from '../core/env';
+import { napKhi } from '../core/linh-luc';
 import { TAU, angleDiff, angleTo, dist } from '../core/math';
 import { heldWeapon } from '../core/rules';
-import { game, napLinh } from '../core/state';
+import { game } from '../core/state';
 
 export function foxStrike(dir: number, rg: number, arc: number, co: number, el: ElementId, o: HitOptions = {}) {
   const p = game.p;
@@ -93,7 +94,10 @@ export function onHitFeel(h: Foe[], o: HitOptions) {
   if (!h.length) {
     return;
   }
-  napLinh(1.2);
+  // chỉ đòn thường, trọng kích mới tụ lại khí; chiêu trúng thì không tự trả linh lực cho mình (T85)
+  if (!skillCtx || game.mode != 'world') {
+    napKhi('trung');
+  }
   if (o.stop) {
     game.stop = Math.max(game.stop, reducedMotion ? 0 : o.stop + (o.loi ? 0.03 : 0));
   }

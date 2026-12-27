@@ -1,7 +1,15 @@
 // Hình vẽ lại nét cao của quái, trùm, dân làng, nhà, cây, đồ vật (T72, docs/79): tờ nào có vật đang cần thì mới nạp tờ đó;
 // chưa nạp xong thì vẫn vẽ hình cũ đã làm trơn.
 import { taiHinh } from '../assets';
-import { KHUNG_VE, TO_VE } from '../data/khung-ve';
+import { KHUNG_VE as KHUNG_CU, TO_VE as TO_CU, type KhungVe } from '../data/khung-ve';
+import { KHUNG_THEM, TO_THEM } from '../data/khung-ve-them';
+
+const TO_VE = [...TO_CU, ...TO_THEM];
+const KHUNG_VE: Record<string, KhungVe> = { ...KHUNG_CU };
+for (const f in KHUNG_THEM) {
+  const [to, x, y, w, h, nx, ny, k] = KHUNG_THEM[f];
+  KHUNG_VE[f] = [to + TO_CU.length, x, y, w, h, nx, ny, k];
+}
 
 /** Phaser.Textures.FilterMode.LINEAR */
 const LINEAR = 0;

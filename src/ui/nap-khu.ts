@@ -41,6 +41,9 @@ function napVeKhu() {
   if (world.zone?.npcs?.length) {
     ds.add('n/0');
   }
+  if (world.zone?.tran || world.zone?.gates.length) {
+    ds.add('dai/cong_khu');
+  }
   for (const e of game.foes) {
     const i = foeSpriteInfo(e);
     ds.add(`${i.prefix}${i.sprite}/0`);

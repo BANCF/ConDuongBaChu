@@ -21,7 +21,7 @@ export const PASSIVES_THIEN = {
   nhat_thuc: {
     n: 'Nhật Thực',
     when: 'hop',
-    v: 1,
+    v: 2.2,
     cd: 0,
     d: 'Tung chiêu hợp thì trời tối lại trên đầu quái 4 giây, mỗi nửa giây gây {v} công và đốt.',
     khuon: { k: 'vung', he: 'hoa', n: 8, r: 60, l: 4, h: 'lua', tt: { dot: 2 } },
@@ -197,7 +197,7 @@ export const PASSIVES_THIEN = {
   thong_thien: {
     n: 'Thông Thiên Quang',
     when: 'hop',
-    v: 7,
+    v: 15.4,
     cd: 0,
     d: 'Tung chiêu hợp thì tháp chín tầng giáng xuống mục tiêu, gây {v} công và làm choáng.',
     khuon: { k: 'roi', he: 'kim', n: 1, r: 56, h: 'thap', tt: { choang: 0.8 } },
@@ -237,7 +237,7 @@ export const PASSIVES_THIEN = {
   co_chan: {
     n: 'Thiên Lôi Cổ Chấn',
     when: 'hop',
-    v: 2.7,
+    v: 5.9,
     cd: 0,
     d: 'Tung chiêu hợp thì ba hồi trống sấm vang, mỗi hồi gây {v} công và làm choáng.',
     khuon: { k: 'song', he: 'loi', n: 3, r: 100, h: 'set', tt: { choang: 0.4 } },

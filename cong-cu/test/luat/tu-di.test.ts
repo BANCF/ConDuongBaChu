@@ -191,7 +191,8 @@ describe('tự đi (T21)', () => {
         if (g && (g.t == 'realm' || g.t == 'feat')) {
           continue;
         }
-        setProgress({ ...defaultProgress(), realm: 4, stage: 4 });
+        // việc ở Tinh Không cần Hóa Thần tới Độ Kiếp mới có cổng (T97)
+        setProgress({ ...defaultProgress(), realm: q.vung == 'sao' ? 8 : 4, stage: 4 });
         prog.nv.done = [...truoc(q.id)];
         if (b >= 0) {
           prog.nv.active[q.id] = q.goals.map((k, i) => (i < b ? goalNeed(k) : 0));

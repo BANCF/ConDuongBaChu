@@ -888,7 +888,7 @@ def _nguoi(id):
     return _AT["ng"].get(id, "n/0")
 
 
-NHOM = {"bt": ["khu_mo_rong", "khu_buoc_hai"], "un": ["khu_u_nguyen", "khu_mo_rong", "khu_buoc_hai"], "hs": ["khu_hoang_sa", "khu_mo_rong", "khu_buoc_hai"], "hc": ["khu_hai_chau", "khu_mo_rong", "khu_buoc_hai"], "bc": ["khu_bi_canh"], "tl": ["khu_hiem_dia"], "pc": ["khu_phu_chau"]}
+NHOM = {"bt": ["khu_mo_rong", "khu_buoc_hai"], "un": ["khu_u_nguyen", "khu_mo_rong", "khu_buoc_hai"], "hs": ["khu_hoang_sa", "khu_mo_rong", "khu_buoc_hai"], "hc": ["khu_hai_chau", "khu_mo_rong", "khu_buoc_hai"], "bc": ["khu_bi_canh"], "bcct": ["khu_bi_canh_tinh_khong"], "tl": ["khu_hiem_dia"], "pc": ["khu_phu_chau"], "ct": ["khu_tinh_khong"]}
 
 
 def main(args):
@@ -897,7 +897,7 @@ def main(args):
     sys.path.insert(0, G)
     for a in args or list(NHOM):
         for m, id, fn in [(m, id, fn) for m in map(__import__, NHOM[a.split("_")[0]]) for id, fn in m.KHU.items()]:
-            if a != id and a != id.split("_")[0]:
+            if a != id and a != id.split("_")[0] and a != getattr(m, "NHOM_MA", None):
                 continue
             k = fn()
             k.hinh_quai = m.HINH_QUAI

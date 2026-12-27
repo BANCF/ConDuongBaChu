@@ -27,6 +27,7 @@ import { hocTp, khieuCon, tayTp, tpStat, xungTi } from '../core/kinh-mach';
 import { ctAny, ctTinhLai, ctTongHop, nhanBacCt, nhanCongTich, nhanHetCt } from '../core/cong-tich';
 import { syncVq, vqGia, vqKy, vqTiLe } from '../core/vong-quay';
 import { hurtHero, killFoe } from '../core/damage';
+import { hoaBien } from '../core/bien-di';
 import { spawnFoe } from '../core/foes';
 import { keys } from '../core/input';
 import { diRun } from '../core/di-vat';
@@ -253,6 +254,7 @@ export function expose() {
     talkNext,
     talkTo,
     spawnFoe,
+    hoaBien,
     killFoe,
     hurtHero,
     keys,

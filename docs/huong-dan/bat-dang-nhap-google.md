@@ -1,4 +1,4 @@
-# Hướng dẫn bật đăng nhập Google cho Linh Khư Ký
+# Hướng dẫn bật đăng nhập Google cho Con Đường Bá Chủ
 
 Chỉ cần làm một lần trên trình duyệt. Tuyệt đối **không** đưa khóa `sb_secret_...` vào file `.env.local`, vào code hay lên kho git.
 
@@ -27,7 +27,7 @@ Danh sách mời ở O02 dựa vào email Google đã xác thực, nên cần t�
 ## Bước 4: Tạo OAuth Client trên Google Cloud
 
 1. Mở https://console.cloud.google.com/apis/credentials.
-2. Nếu chưa có, tạo Project mới và cấu hình **OAuth consent screen** (External, nhập tên app "Linh Khư Ký", email hỗ trợ).
+2. Nếu chưa có, tạo Project mới và cấu hình **OAuth consent screen** (External, nhập tên app "Con Đường Bá Chủ", email hỗ trợ).
 3. Bấm **Create Credentials** -> **OAuth client ID** -> chọn **Web application**.
 4. Ở mục **Authorized redirect URIs**, dán đúng địa chỉ callback của Supabase:
    ```

@@ -1,6 +1,6 @@
 // Mở game thật trong trình duyệt: không lỗi, không tràn, nút không đè. Ảnh chụp nằm ở test-results/.
 import { expect, test, type Page } from '@playwright/test';
-import { finishMaking, playFor } from './chung';
+import { finishMaking, playFor, overlaps } from './chung';
 
 const SCREENS = [
   { name: 'may-tinh', width: 1280, height: 800, touch: false },
@@ -21,23 +21,6 @@ async function openGame(page: Page) {
   await page.locator('#slot-1 [data-act="play"]').click();
   await page.waitForSelector('#make:not([hidden])');
 }
-
-/** Các cặp phần tử chạm được bị đè lên nhau quá 4px */
-const overlaps = (page: Page, selector: string) =>
-  page.evaluate((sel) => {
-    const boxes = [...document.querySelectorAll(sel)]
-      .map((e) => ({ id: e.id, r: e.getBoundingClientRect() }))
-      .filter((b) => b.r.width);
-    const bad: string[] = [];
-    boxes.forEach((a, i) =>
-      boxes.slice(i + 1).forEach((b) => {
-        const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
-        const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
-        if (w > 4 && h > 4) bad.push(`${a.id} đè ${b.id}`);
-      }),
-    );
-    return bad;
-  }, selector);
 
 const outside = (page: Page, selector: string) =>
   page.evaluate(

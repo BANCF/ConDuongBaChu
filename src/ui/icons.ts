@@ -141,7 +141,8 @@ export function makeIcon(f: string, el?: ElementId | null, sc0 = 1, rot = 0, rep
 /** Hình của chiêu; chiêu hóa hình thì lấy hình bản thể của người chơi (T19) */
 const artOf = (k: string): [string, number, number, number?] => {
   if (k != 'yeu') {
-    return SKILL_ICON[k];
+    // vũ kỹ T91 có hình riêng trong vat.webp, chưa tải xong thì mượn tạm một nét kiếm
+    return SKILL_ICON[k] ?? SKILL_ICON.kiem_linh;
   }
   return [`${BEASTS[heroBeast()].art}/0/0`, 0, 0];
 };

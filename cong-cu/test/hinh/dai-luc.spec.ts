@@ -88,8 +88,8 @@ for (const land of MOI)
     await playFor(page, 200);
     await page.screenshot({ path: info.outputPath(`the-gioi-${land.reg}.png`) });
     await page.locator('.tg-ve').click();
-    // bốn đại lục, vùng giữa, và Thượng Không Phù Châu trên mây (T49)
-    await expect(page.locator('button.tg-ten')).toHaveCount(6);
+    // bốn đại lục, vùng giữa, Thượng Không Phù Châu trên mây (T49), Tinh Không Cổ Chiến Trường (T97)
+    await expect(page.locator('button.tg-ten')).toHaveCount(7);
     await expect(page.locator('.tg-ten.hoang')).toContainText('Hiểm Địa Tứ Lục');
     await playFor(page, 200);
     await page.screenshot({ path: info.outputPath(`the-gioi-ca-${land.reg}.png`) });

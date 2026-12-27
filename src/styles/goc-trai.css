@@ -94,6 +94,10 @@
 #than img {
   filter: drop-shadow(0 1px 1px #000c) drop-shadow(0 0 4px var(--c));
 }
+#than span.can img {
+  opacity: 0.45;
+  filter: grayscale(0.8);
+}
 #than b,
 #buffs b {
   right: -4px;
@@ -168,5 +172,29 @@
   #ob i.moi::after,
   #ob.du i::after {
     animation: none;
+  }
+}
+
+/* đang thiền (T102): một dòng dưới chỗ ngồi, ngồi bao lâu và được bao nhiêu tu vi */
+#thienSo {
+  left: 50%;
+  top: calc(50% + 74px);
+  transform: translateX(-50%);
+  padding: 3px 18px;
+  background: linear-gradient(90deg, #0c142200, #0c1422c7 22%, #0c1422c7 78%, #0c142200);
+  color: #cfeeff;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+#thienSo.no {
+  color: #a9b4c4;
+}
+@media (max-height: 560px) {
+  #thienSo {
+    top: calc(50% + 58px);
+    font-size: 13px;
   }
 }

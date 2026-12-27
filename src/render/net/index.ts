@@ -7,6 +7,8 @@ import { hashPos, layMau, phaMau, type MauBaTang } from './mau';
 import type { ThamSoHat } from './shader-hat';
 import type { KhungNhin } from './toa-do';
 import { worldLenToPx, worldToScreenPx } from './toa-do';
+import { bo, datCanh, tranhChem, tranhChieu, tranhDan, type ThamSoChung } from './dat-tranh';
+import { tamCuaHe, type CanhChung } from './tranh';
 import type { ElementId } from '../../types';
 
 export { BienTheHe, HU_ANH_CUA_HE, KieuDenLua, KieuHatTroi, KieuPhanTu, LoaiHat, OAnh, VFX_MAP, bienTheTuHe };
@@ -16,7 +18,10 @@ export { BoDieuChinhChatLuong, tinhCoDem, worldLenToPx, worldToScreenPx, type Kh
 export { laGpuPhanMem, type ThongKeNet } from './he';
 export type { CauHinhKhongKhi } from './khong-khi';
 
+export type { ThamSoChung };
+
 const he = new HeNetWebGL();
+bo.lop = () => he.tranh;
 const putDenLua = he.themDenLua.bind(he);
 
 let curVp: KhungNhin = {
@@ -52,17 +57,6 @@ const mauHinh: { loi: MauBaTang['loi']; sang: MauBaTang['sang']; dam: MauBaTang[
   dam: [1, 1, 1],
 };
 
-export interface ThamSoChung {
-  el?: string;
-  el2?: string;
-  age?: number;
-  alpha?: number;
-  rot?: number;
-  z?: number;
-  seed?: number;
-  bienThe?: BienTheHe;
-}
-
 function chonMau(el?: string, el2?: string) {
   const m1 = layMau(el);
   if (!el2 || el2 === el) {
@@ -92,6 +86,7 @@ export const net = {
   },
   datMo(v: number): void {
     curMo = v;
+    bo.mo = v;
   },
   doiCo: (cssW: number, cssH: number, dpr: number): void => he.doiCo(cssW, cssH, dpr),
   capNhatKhungNhin(vp: KhungNhin): void {
@@ -99,8 +94,30 @@ export const net = {
   },
   ketKhung(vp: KhungNhin, timeSec: number, reducedMotion: boolean): void {
     curVp = vp;
+    bo.nhip = reducedMotion ? 0 : timeSec;
     he.ketKhung(vp, timeSec, reducedMotion);
   },
+  /** Nạp trước tấm tranh của vài linh căn và tấm dùng chung */
+  napTranh(ds: readonly string[]): void {
+    he.tranh?.nap('chung');
+    ds.flatMap(tamCuaHe).forEach((t) => he.tranh?.nap(t));
+  },
+  /** Một cảnh dùng chung nhuộm theo màu: r là nửa bề cao, theo đơn vị của sân */
+  chung(
+    canh: CanhChung,
+    x: number,
+    y: number,
+    r: number,
+    age: number,
+    o: ThamSoChung & { sang?: number; goc?: number; ngang?: number } = {},
+  ): boolean {
+    if (!this.bat()) {
+      return false;
+    }
+    const pt = worldToScreenPx(x, y, o.z ?? 0, curVp);
+    return datCanh('chung', canh, pt.x, pt.y, worldLenToPx(r * 2, curVp), age, { nhuom: 0.88, ...o });
+  },
+  soTranh: (): number => he.tranh?.vuaVe ?? 0,
   mauVuaVe: (kieu: KieuPhanTu): number[] => he.mauVuaVe(kieu),
   thongKe: (): ThongKeNet => he.thongKe(),
   napMatNaNuoc: (key: string, mask: Uint8Array | undefined, worldPxW: number, worldPxH: number): void =>
@@ -187,8 +204,9 @@ export const net = {
     const pt = worldToScreenPx(x, y, o.z ?? 0, curVp);
     const rr = worldLenToPx(r, curVp);
     const mau = chonMau(o.el, o.el2);
-    const flip = (o.lat ?? 1) < 0 ? -1 : 1;
-    const day = o.day ?? 1;
+    if (r >= 34) {
+      tranhChem(pt.x, pt.y, rr, rot, age, o);
+    }
     he.themPhanTu(
       KieuPhanTu.CHEM,
       pt.x,
@@ -202,7 +220,7 @@ export const net = {
       mau,
       o.bienThe ?? bienTheTuHe(o.el),
       o.cung ?? 2.6,
-      flip * day,
+      ((o.lat ?? 1) < 0 ? -1 : 1) * (o.day ?? 1),
     );
   },
 
@@ -232,8 +250,14 @@ export const net = {
     );
   },
 
-  /** Cầu nổ đa hệ (lửa, nước, băng, gió, đất, lôi, kim, mộc) */
-  no(x: number, y: number, r: number, age: number, o: ThamSoChung & { manh?: number; toiNen?: number } = {}): void {
+  /** Cầu nổ đa hệ. mem: chỉ là quầng sáng đứng yên, không kèm tranh nổ */
+  no(
+    x: number,
+    y: number,
+    r: number,
+    age: number,
+    o: ThamSoChung & { manh?: number; toiNen?: number; mem?: boolean } = {},
+  ): void {
     if (!this.bat()) {
       return;
     }
@@ -257,6 +281,7 @@ export const net = {
         0,
       );
     }
+    const con = r < 9 || o.mem ? 1 : tranhChieu('no', pt.x, pt.y, rr * 2.15, age, r >= 58, o);
     he.themPhanTu(
       KieuPhanTu.NO,
       pt.x,
@@ -265,7 +290,7 @@ export const net = {
       rr,
       o.rot ?? 0,
       age,
-      (o.alpha ?? 1) * curMo,
+      (o.alpha ?? 1) * con * curMo,
       o.seed ?? hashPos(x, y),
       mau,
       o.bienThe ?? bienTheTuHe(o.el),
@@ -295,6 +320,7 @@ export const net = {
     if (o.toiNen && o.toiNen > 0) {
       he.themPhanTu(KieuPhanTu.KHOI, base.x, base.y, wPx * 1.25, wPx * 0.85, 0, age, o.toiNen * curMo, 0, mau, 9, 0, 0);
     }
+    const con = tranhChieu('cot', base.x, base.y, hPx * 1.05, age, cao < rong * 1.7, o, wPx * 1.35);
     he.themPhanTu(
       KieuPhanTu.COT,
       base.x,
@@ -303,7 +329,7 @@ export const net = {
       hPx * 0.5,
       o.rot ?? 0,
       age,
-      (o.alpha ?? 1) * curMo,
+      (o.alpha ?? 1) * con * curMo,
       o.seed ?? hashPos(x, y),
       mau,
       o.bienThe ?? bienTheTuHe(o.el),
@@ -424,6 +450,9 @@ export const net = {
     const cx = pt.x - Math.cos(rot) * shift;
     const cy = pt.y - Math.sin(rot) * shift;
     const mau = chonMau(o.el, o.el2);
+    if (r >= 4) {
+      tranhDan(pt.x, pt.y, rr, rot, r > 16, tail > 2.5, o);
+    }
     he.themPhanTu(
       KieuPhanTu.CAU,
       cx,

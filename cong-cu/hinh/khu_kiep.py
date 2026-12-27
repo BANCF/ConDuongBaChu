@@ -3,6 +3,7 @@
   python cong-cu/hinh/khu_kiep.py          # ghi public/assets/nen/van_kiep.webp và .nuoc.bin
   python cong-cu/hinh/khu_kiep.py --xem    # chỉ ghi ảnh xem thử ở cong-cu/hinh/ra/khu-van_kiep.png
 
+Từ T101 nền dùng tranh vẽ tay: chạy file này xong phải chạy lại nen_dai_thap.py.
 Dữ liệu khu viết tay ở src/data/the-gioi/van-kiep.ts vì bốn khu chỉ khác đại lục và cổng ra.
 """
 

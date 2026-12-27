@@ -4,6 +4,7 @@ import type { SoDiVat } from '../data/di-vat';
 import type { SoCongTich } from '../data/cong-tich';
 import type { SoKinhMach } from '../data/kinh-mach';
 import type { SoThu } from '../data/thu-cuoi';
+import type { SoTreo } from '../data/treo-may';
 import { ELEMENTS } from '../data/elements';
 import { BEASTS, BODIES, CLOTH_COLORS, DEFAULT_LOOK, HAIR_COLORS, SKIN_COLORS } from '../data/ngoai-hinh';
 import { REGIONS } from '../data/regions';
@@ -17,6 +18,7 @@ import { chepCt, ctMoi } from '../core/so-cong-tich';
 import { chepKm, kmMoi } from '../core/so-kinh-mach';
 import { chepThu, thuMoi } from '../core/so-thu';
 import { chepThap, thapMoi } from '../core/so-thap';
+import { chepTreo, treoMoi } from '../core/so-treo';
 import type {
   BeastId,
   BodyId,
@@ -34,7 +36,7 @@ import type {
   ZoneId,
 } from '../types';
 import { checkNameForm } from './name';
-import { cloneTrove, createTrove, validateTrove, type SaveTrove } from './hanh-trang';
+import { cloneTrove, createTrove, gonSo, validateTrove, type SaveTrove } from './hanh-trang';
 import { cloneQuests, createQuests, validateQuests, type SaveQuests } from './nhiem-vu';
 import { cloneSaveMon, createMon, validateMon, type SaveMon } from './tong-mon';
 import { validatePhucLoi, validateTu } from './phuc-loi';
@@ -43,12 +45,13 @@ import { validateThu } from './thu';
 import { validateCt } from './cong-tich';
 import { validateKm } from './kinh-mach';
 import { validateThap } from './thap';
+import { validateTreo } from './treo';
 import { validateVq } from './vong-quay';
 import { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult } from './kiem';
 
 export { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult };
 
-export const SAVE_VERSION = 23 as const;
+export const SAVE_VERSION = 24 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
@@ -91,6 +94,8 @@ export interface SaveProgress extends SaveTrove {
   ct: SoCongTich;
   /** Từ bản 21 (T81): thiên phú kinh mạch */
   km: SoKinhMach;
+  /** Từ bản 24 (T102): treo máy ngồi thiền */
+  treo: SoTreo;
 }
 
 export interface SaveArts {
@@ -129,6 +134,7 @@ export function createDefaultProgress(): SaveProgress {
     thu: thuMoi(),
     ct: ctMoi(),
     km: kmMoi(),
+    treo: treoMoi(),
   };
 }
 
@@ -144,10 +150,10 @@ export function cloneProgressSave(p: SaveProgress): SaveProgress {
     dropPity: p.dropPity,
     lenh: { ...p.lenh },
     secrets: { ...p.secrets },
-    mastery: { ...p.mastery },
-    skillXp: { ...p.skillXp },
+    mastery: Object.fromEntries(Object.entries(p.mastery).map(([k, v]) => [k, gonSo(v, 2)])),
+    skillXp: Object.fromEntries(Object.entries(p.skillXp).map(([k, v]) => [k, gonSo(v, 2)])),
     arts: {
-      known: Object.fromEntries(Object.entries(p.arts.known).map(([k, v]) => [k, { t: v.t, x: v.x }])),
+      known: Object.fromEntries(Object.entries(p.arts.known).map(([k, v]) => [k, { t: v.t, x: gonSo(v.x, 2) }])),
       chu: p.arts.chu,
       phu: [p.arts.phu[0], p.arts.phu[1]],
       boss: [...p.arts.boss],
@@ -164,6 +170,7 @@ export function cloneProgressSave(p: SaveProgress): SaveProgress {
     thu: chepThu(p.thu),
     ct: chepCt(p.ct),
     km: chepKm(p.km),
+    treo: chepTreo(p.treo),
   };
 }
 
@@ -549,6 +556,10 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
   if ('error' in km) {
     return km;
   }
+  const treo = validateTreo(raw.treo);
+  if ('error' in treo) {
+    return treo;
+  }
   return {
     ok: true,
     value: {
@@ -565,6 +576,7 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
       thu: thu.value,
       ct: ct.value,
       km: km.value,
+      treo: treo.value,
       realm,
       stage,
       exp,

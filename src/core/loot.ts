@@ -9,6 +9,7 @@ import { ELEMENTS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { realmName } from './char-sheet';
 import { LENH_ELITE_RATE, SECRETS } from '../data/bi-canh';
+import { BIEN } from '../data/linh-trieu';
 import { ITEM_COLORS, ITEM_NAMES, KILL_KIND } from '../data/tu-vi';
 import type { ElementId, Foe } from '../types';
 import { addFx, addSparks, floatText } from './effects';
@@ -114,7 +115,7 @@ export function onFoeKilled(e: Foe) {
   }
   // Bí cảnh lệnh: tinh anh 20%, trùm chắc 1, chỉ khi quái chưa xám
   const cls = foeClass(e);
-  if (exp > 0 && (cls == 'trum' || (cls == 'tinhAnh' && rand() < LENH_ELITE_RATE))) {
+  if (exp > 0 && (cls == 'trum' || (cls == 'tinhAnh' && rand() < (e.bien ? BIEN.lenh : LENH_ELITE_RATE)))) {
     const r = landRegion();
     if (Object.values(SECRETS).some((d) => d.region === r)) {
       addLenh(r);

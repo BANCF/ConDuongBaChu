@@ -17,6 +17,62 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-27, T103 và T95 (phim), Claude, Chờ duyệt
+- Đã làm: phần tự giảm tải đo công bằng hơn (bỏ 5 giây nạp hình, hai lượt liền chậm dưới 42 khung mới hạ, dấu máy chậm cũ không đọc nữa); chiêu Đao hồn bỏ đĩa đen, thay tranh vẽ tay. Trang giới thiệu có sáu phim chiêu thức, thêm Tinh Không Cổ Chiến Trường và câu hỏi về treo máy.
+- File chính: `src/combat/vfx.ts`, `src/render/net/toa-do.ts`, `src/skills/dao.ts`, `trang-chu.html`, `public/assets/trang-chu/`, docs/110, 103.
+- Kiểm: `cong-cu/test/luat/do-may.test.ts` 5 bài, `kiem-tra` xanh, bài hình trang chủ và hiệu ứng đạt. Sửa bài `phu-chau.spec.ts`: từ T97 có hai nút trên trời nên phải gọi đúng nút Phù Châu.
+- Lưu ý: quay phim phải gộp hai tấm canvas (`#hd` là lớp nét cao), quay riêng tấm Phaser thì thiếu hiệu ứng.
+
+## 2026-12-27, T102, Claude, Chờ duyệt
+- Đã làm: treo máy ngồi thiền. Đan điền cạn thì hấp thu linh khí đất trời bằng 10% nhịp đi săn (cao nhất 18%), 6 giờ mỗi ngày đủ nhịp rồi chậm còn một phần năm; ẩn tab, khóa máy, tắt game lúc đang ngồi thì tính bù, một lần nhiều nhất 10 giờ. Một đêm được chừng nửa bậc ở bốn bậc đầu, 18% ở Độ Kiếp. Chỉ cho tu vi, đầy ở Viên mãn thì dừng.
+- File chính: `src/core/treo-may.ts`, `src/data/treo-may.ts`, `src/core/thien.ts`, `src/ui/thien-nut.ts`, `src/save/treo.ts`, docs/109. Bản lưu lên 24.
+- Kiểm: `cong-cu/test/luat/treo-may.test.ts` 15 bài, `kiem-tra` xanh, bài hình tu vi ba cỡ màn đạt và đã xem ảnh.
+- Lưu ý: T84 thần thú giờ phải lấy bản lưu 25. Ô hoa sen luôn hiện khi chỗ đứng yên ổn.
+
+## 2026-12-27, T101, Claude, Chờ duyệt
+- Đã làm: ngồi thiền ngồi thật (ba thân đều có dáng xếp bằng, nhấc khỏi đất, cất vũ khí, thu cánh), linh khí hút vào người; trận truyền tống, Vấn Kiếp Đài, Vấn Tâm Tháp thay tranh vẽ tay; hai nền trong đài và trong tháp vẽ lại.
+- File chính: `src/render/tran-dich.ts`, `ve-nguoi.ts`, `hero.ts`, `thien-khi.ts`, `src/data/khung-ve-them.ts`, `cong-cu/hinh/dong_ngoi.py`, `dong_tran_thap.py`, `nen_dai_thap.py`, docs/108.
+- Kiểm: `kiem-tra` xanh; bài hình về thiên kiếp, tháp, tu luyện, đại lục, thế giới, ngoại trang, ngoại hình đã chạy và đã xem ảnh.
+- Lưu ý: chạy lại `khu_kiep.py` hay `khu_thap.py` xong phải chạy `nen_dai_thap.py`. Khung vẽ thêm đặt mã `dai/...`, không dùng `p/...` vì bài quy chuẩn soi mã `p/` theo atlas.
+
+## 2026-12-27, T89, Claude, Chờ duyệt
+- Đã làm: tranh động vẽ tay (KanaWorks SAKUGA VFX) cho mọi nhịp nổ, cột, đạn, chém, vận công, khiên của 8 linh căn, đặt ở lớp `net` nên chiêu nào cũng đổi theo. Đèn dồn lên người chơi có trần, hết cảnh thân cháy trắng. Kèm nửa đầu T101: dải linh khí hút vào người lúc ngồi thiền.
+- File chính: `src/render/net/tranh.ts`, `shader-tranh.ts`, `dat-tranh.ts`, `src/render/thien-khi.ts`, `src/data/tranh-dong.ts`, `cong-cu/hinh/dong_tranh_dong.py`, `public/assets/hinh/tranh/`, docs/107, 108.
+- Kiểm: `kiem-tra` xanh; 76 bài hình về chiêu, thiên kiếp, tu luyện: 74 đạt, 2 bài màu trận pháp trượt khi chạy bốn luồng, chạy riêng đạt cả. Đo 33 chiêu liên tiếp giữa 24 cọc ở 1600x900: trung bình 11,2 ms một khung, trước là 11,5.
+- Lưu ý: phải giữ dòng ghi công `VFX: KanaWorks_AI (@KanaWorks_AI)`. Quầng sáng đứng yên gọi `net.no` nhớ đặt `mem: true`.
+
+## 2026-12-27, T97 và T100, Claude (đề và dữ liệu Anti), Chờ duyệt
+- Đã làm: vùng Tinh Không Cổ Chiến Trường cho Hóa Thần tới Độ Kiếp: 5 khu, 16 loài, 4 chúa vùng có luật riêng, 4 bí cảnh có luật và trùm riêng, chương năm, 20 việc thuê. Nền khu gộp còn 48 tới 64 màu, nhẹ thêm 2,3 MB. Hạ đèn quanh nhân vật ở khu tối vì người bị trắng bệch.
+- Kiểm: `kiem-tra` xanh, bài hình `tinh-khong`, `hiem-dia`, `dai-luc`, `the-gioi` đạt và đã xem ảnh, bài đo chúa vùng, bí cảnh, bãi quái đạt. Số đo ở docs/104.
+- Còn: hình riêng cho 16 loài và 4 trùm bí cảnh (đang mượn dáng cũ).
+- CI của `9f9fabf` đỏ một bài: `ngoai-hinh.spec.ts` ghép lại hình 62,5 ms trên máy GitHub, hạn 60 ms. Không nới hạn, theo dõi lần chạy sau.
+
+## 27/12/2026, Claude Opus 5.6 và Antigravity (Gemini): T95, T98, T99 sẵn sàng phát hành, màn chơi điện thoại
+- Đã làm: phông chữ vào kho; mất mạng lúc tải hình thì báo và cho tải lại; chúa vùng lao quá dây xích không còn hồi đầy máu; nội tại khi bị đánh chạy cả khi khiên đỡ hết; màn chơi điện thoại gọn lại, nút chiêu tròn xếp vòng cung; 11 trang sổ và bảng Cài đặt trên điện thoại hết chữ tràn, chữ đè. Anti: góp ý, nhắc nghỉ, thêm vào màn hình chính, nội quy (T99), trang giới thiệu web (T95).
+- File chính: `src/ui/cung-nut.ts`, `src/styles/dien-thoai.css`, `src/styles/sach-dien-thoai.css`, `src/styles/chu.css`, `trang-chu.html`, docs/103, 105, 106.
+- Bài kiểm đổi: bản đồ nhỏ điện thoại ngang 84 thành 62; nút tròn đo bằng khoảng cách tâm; ô chiêu màn chạm là vành đồng tròn. Đều là đổi thiết kế theo lời thầy, không nới số.
+- Chưa kiểm: điện thoại thật. Việc chỉ thầy làm được để mở trang: docs/105 mục 4.
+
+## 27/12/2026, Claude Opus 5.6: T96 linh triều, yêu thú lên bậc theo người chơi
+
+- Thầy báo lên Nguyên Anh là gần như hết map. Đếm ra bốn phần năm số quái là Luyện Khí và Trúc Cơ, từ Hóa Thần không có con nào.
+- Từ Kim Đan, bãi thấp bậc hơn thì lên bằng bậc người chơi; thôn đầu và bãi nhiệm vụ giữ nguyên. Thêm năm loại thủ lĩnh biến dị.
+- Bài `luat/hiem-dia` đổi mong đợi: trước ghi Hóa Thần trở lên là "hết chỗ săn", nay luôn có chỗ.
+- Còn: vùng đất và loài mới cho Hóa Thần tới Độ Kiếp (T97).
+## 27/12/2026, Claude Opus 5.6 và Antigravity (Gemini): T85, T86, T91 linh lực, tu vi cần, 60 vũ kỹ và 40 công pháp mới
+
+- T85: mỗi phẩm công pháp, vũ kỹ có mốc cảnh giới; thiếu thì cưỡng vận (yếu, tốn, phản phệ). Thần thông, nội tại, vũ khí vượt bậc đều tốn linh lực. Số chiêu mỗi phút từ 47 tới 58 xuống 19 tới 23.
+- T86, T91: Antigravity viết 40 công pháp và 60 vũ kỹ, năm cấp; Claude kiểm, chỉnh sức, làm 60 biểu tượng chụp từ chính chiêu trong game.
+- 62 tấm nền đóng lại không mất chất lượng, `public/assets` từ 49,9 xuống 46,1 MB.
+- Bài đo công pháp nay đo ở đúng tu vi cần của từng phẩm; bài đếm sách theo số mới.
+- Còn: chia kệ Tàng Kinh Các theo cấp gọn hơn nếu thầy thấy dài.
+## 27/12/2026, Claude Opus 5.6 và Antigravity (Gemini): T93 đổi tên, logo, màn đăng nhập
+
+- Game đổi tên thành Con Đường Bá Chủ. Khóa lưu `lkk.*` giữ nguyên.
+- Antigravity vẽ tranh nền, chữ logo, vầng nguyệt và viết màn đăng nhập; Claude tách nền, ghép, sửa bố cục, kiểm. Chữ vàng dập nổi thầy chê, đã bỏ.
+- Kiểm: 43 bài hình về đăng nhập, tài khoản, bản thử đạt; xem ảnh năm cỡ màn.
+- Còn: thầy duyệt logo. Dung lượng chỉ dưới trần khi đã có bản nén nền của T91.
+
 ## 2026-12-27, T87 (Mười sáu dạng binh khí, 80 món), Anti làm luật và số, Claude vẽ và kiểm, Chờ duyệt
 - Đã làm: song kiếm, trọng kiếm, phủ, liêm, côn, trảo, nỏ, phiến, nhuyễn kiếm, loan đao, kích, đinh ba, hoàn, phi đao, cầm, phất trần; mỗi dạng đủ năm cấp, có chuỗi đòn và trọng kích riêng.
 - Hình 80 món dựng bằng Blender theo mẫu thầy đã chọn; hình vẽ bằng công thức bỏ hẳn. Nút Bắc Minh Băng Côn trong trang Thú thay bằng hình con mới.

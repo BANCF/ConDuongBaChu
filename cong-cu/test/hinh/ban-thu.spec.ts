@@ -133,7 +133,7 @@ test('mạng rớt lúc tải: tự thử lại; hỏng hẳn thì báo và cho 
 
 test('thông tin riêng tư mở được từ màn mở đầu', async ({ page }) => {
   await open(page, 'auth=guest');
-  const [tab] = await Promise.all([page.waitForEvent('popup'), page.locator('#login a').click()]);
+  const [tab] = await Promise.all([page.waitForEvent('popup'), page.locator('#login a[href="./rieng-tu.html"]').click()]);
   await expect(tab.getByRole('heading', { level: 1 })).toHaveText('Thông tin riêng tư');
   await expect(tab.getByText('Muốn xóa:')).toBeVisible();
 });

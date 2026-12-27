@@ -3,6 +3,7 @@ import { homeName } from '../core/vai-tro';
 import { realmName } from '../core/char-sheet';
 import { artBonus, artMaxTier, artSlotOf, equipArt, sideOpen, unequipArt, type ArtSlot } from '../core/cong-phap';
 import { diRun } from '../core/di-vat';
+import { thieuKy } from '../core/linh-luc';
 import { prog } from '../core/progress';
 import { build } from '../core/state';
 import { pct1 } from '../core/trang-bi';
@@ -31,11 +32,12 @@ function slotBox([slot, name, cls]: (typeof SLOTS)[number]): string {
   const open = slot == 'chu' || sideOpen(slot);
   const [r, s] = slot == 'chu' ? [1, 1] : ART_SIDE_OPEN[slot];
   const note = !open ? `Mở ở ${realmName(build.path[0], r, s)}` : id ? ARTS[id].n : 'Trống';
+  const ep = !!id && open && thieuKy(ARTS[id].g) > 0;
   const inner =
     id && open
       ? `<div class="s-bia" role="button" tabindex="0" data-tip="cp:${id}" draggable="true" data-drag="cp:${id}" aria-label="${esc(`${name}: ${ARTS[id].n}`)}" style="--c:${gradeColor(ARTS[id].g)}">${art(artCover(id), 2)}</div>`
       : `<div class="s-bia trong"></div>`;
-  return `<div class="s-van ${cls}${open ? '' : ' khoa'}"${open ? ` data-drop="van:${slot}"` : ''}><small>${name}</small>${inner}<p>${esc(note)}</p></div>`;
+  return `<div class="s-van ${cls}${open ? '' : ' khoa'}${ep ? ' ep' : ''}"${open ? ` data-drop="van:${slot}"` : ''}><small>${name}</small>${inner}<p>${esc(note)}</p>${ep ? '<em>Cưỡng vận</em>' : ''}</div>`;
 }
 
 function left(): string {

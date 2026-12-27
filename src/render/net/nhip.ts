@@ -173,19 +173,26 @@ export function veCongKhuNet(
   standFrac: number,
   rt: number,
   reducedMotion: boolean,
+  /** đã có bệ đá vẽ tay thì chỉ còn màn sáng dâng từ miệng xoáy, bán kính bấy nhiêu */
+  mieng = 0,
 ): void {
   const col = locked ? '#c87838' : '#7ae3ff';
   const pulse = reducedMotion ? 0.85 : 0.8 + 0.2 * Math.sin(rt * (locked ? 1.6 : 2.8) + x * 0.07);
   const charge = Math.max(0, Math.min(1, standFrac));
   const spinAge = locked ? 0.36 : 0.42;
 
-  net.tran(x, y, r * (1.04 + charge * 0.14), spinAge, {
-    el: col,
-    el2: charge > 0.1 ? '#ffffff' : undefined,
-    alpha: (locked ? 0.56 : 0.84) * pulse + charge * 0.16,
-    kieu: locked ? 0.35 : 0.72 + charge * 1.4,
-    det: 0.68,
-  });
+  if (!mieng || charge > 0) {
+    net.tran(x, y, r * (1.04 + charge * 0.14), spinAge, {
+      el: col,
+      el2: charge > 0.1 ? '#ffffff' : undefined,
+      alpha: (locked ? 0.56 : 0.84) * pulse + charge * 0.16,
+      kieu: locked ? 0.35 : 0.72 + charge * 1.4,
+      det: 0.68,
+    });
+  }
+  if (mieng && locked) {
+    return;
+  }
 
   // Màn sáng mỏng dâng lên từ vòng cổng
   const hCurtain = r * (locked ? 0.85 : 1.35 + charge * 0.95);
@@ -194,7 +201,7 @@ export function veCongKhuNet(
     x,
     y - hCurtain * 0.36,
     0,
-    r * 0.96,
+    (mieng || r) * 0.96,
     hCurtain * 0.54,
     x * 0.03 + y * 0.01,
     locked ? 0.48 : 0.78 + charge * 0.85,

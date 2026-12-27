@@ -32,8 +32,9 @@ import { placePads } from './hud';
 
 const KEY = 'lkk.tuyChon';
 
-/** Máy này đã đo thấy chậm: để Tự chọn thì vẽ nhẹ. Nhớ lại cho lần mở sau */
-const CHAM = 'lkk.mayCham';
+/** Máy này đã đo thấy chậm: để Tự chọn thì vẽ nhẹ. Nhớ lại cho lần mở sau.
+    Mã cũ 'lkk.mayCham' đo lúc còn nạp hình nên hay ghi oan, từ T103 không đọc nữa. */
+const CHAM = 'lkk.mayCham2';
 let cham = false;
 
 /** Ghi nhận máy này chậm: ai để Tự chọn thì chuyển sang vẽ nhẹ */

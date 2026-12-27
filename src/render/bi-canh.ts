@@ -10,6 +10,7 @@ import type { SecretRule } from '../data/bi-canh';
 import { EMBER_SEC } from '../data/bi-canh-moi';
 import type { Point } from '../types';
 import { KieuDenLua, net } from './net';
+import { drawSecretHoaThan } from './bi-canh-hoa-than';
 import { DEPTH_TOP, PAD_X, PAD_Y, UNIT, cam, drawSprite, gLow, gfx, hasWebGL, scene, toPxX, toPxY, viewH, viewW } from './view';
 
 type See = (o: Point, m?: number) => boolean;
@@ -270,6 +271,10 @@ const AIR: Record<SecretRule['k'], { t: string; n: number; vx: number; vy: numbe
   lua: { t: '#ffa04e', n: 44, vx: 4, vy: -26, s: 0.55, add: 1, a: 0.85 },
   trieu: { t: '#c8f4ff', n: 34, vx: 3, vy: -20, s: 0.5, add: 0, a: 0.6 },
   xuong: { t: '#a8dcf0', n: 26, vx: 4, vy: -7, s: 0.45, add: 1, a: 0.6 },
+  nam_cham: { t: '#ffd088', n: 30, vx: 6, vy: -14, s: 0.5, add: 1, a: 0.75 },
+  nghieng_khoang: { t: '#8ce0ff', n: 30, vx: 12, vy: -6, s: 0.45, add: 1, a: 0.65 },
+  den_tuy: { t: '#a8f4d4', n: 28, vx: 4, vy: -10, s: 0.5, add: 1, a: 0.7 },
+  du_anh_loi: { t: '#c8a8ff', n: 32, vx: 6, vy: -18, s: 0.5, add: 1, a: 0.8 },
 };
 
 function drawAir(k: SecretRule['k'], T: number) {
@@ -308,6 +313,8 @@ export function drawSecret(see: See, T: number, dt: number) {
   else if (l?.k === 'trieu') {
     drawTide(T);
     drawBubbles(r, see, T);
+  } else if (l && (l.k === 'nam_cham' || l.k === 'nghieng_khoang' || l.k === 'den_tuy' || l.k === 'du_anh_loi')) {
+    drawSecretHoaThan(l, see, T);
   }
   drawBossMarks(T);
   if (l) {

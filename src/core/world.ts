@@ -1,6 +1,7 @@
 // Sinh bản đồ, vật cản, nước và va chạm.
 import type { Point, RegionId, SpatialGrid, World, Zone, ZoneId } from '../types';
 import { WATER_MASK } from '../assets';
+import { khuTheoTrieu } from './linh-trieu';
 import { TAU, clamp } from './math';
 import { build } from './state';
 import { QUEST_PLACES } from '../data/nhiem-vu';
@@ -121,21 +122,23 @@ function buildSpatialGrid(w: number, h: number, props: any[], deco: any[], water
 
 const QUEST_ZONES: Record<ZoneId, Zone> = {};
 
-/** Khu theo mã, đã gộp người, chỗ phải tới, món nhặt và bãi quái mà nhiệm vụ thêm vào (T14) */
+/** Khu theo mã, quái đã lên bậc theo linh triều (T96), đã gộp người, chỗ phải tới, món nhặt và bãi quái mà nhiệm vụ thêm vào (T14) */
 export function getZone(id: ZoneId): Zone | undefined {
   const z = ZONES[id] ?? SECRET_ZONES[id];
   const q = z && QUEST_PLACES[id];
   if (!q) {
-    return z;
+    return z && khuTheoTrieu(z);
   }
-  return (QUEST_ZONES[id] ??= {
-    ...z,
-    npcs: [...z.npcs.map((n) => (q.tru?.[n.id] ? { ...n, tru: q.tru[n.id] } : n)), ...(q.npcs ?? [])],
-    spots: [...z.spots, ...(q.spots ?? [])],
-    pickups: [...z.pickups, ...(q.pickups ?? [])],
-    packs: [...z.packs, ...(q.packs ?? [])],
-    doi: q.doi,
-  });
+  return khuTheoTrieu(
+    (QUEST_ZONES[id] ??= {
+      ...z,
+      npcs: [...z.npcs.map((n) => (q.tru?.[n.id] ? { ...n, tru: q.tru[n.id] } : n)), ...(q.npcs ?? [])],
+      spots: [...z.spots, ...(q.spots ?? [])],
+      pickups: [...z.pickups, ...(q.pickups ?? [])],
+      packs: [...z.packs, ...(q.packs ?? [])],
+      doi: q.doi,
+    }),
+  );
 }
 
 /** Đại lục theo mã vùng; đại lục chưa dựng xong thì tạm về Băng Thiên */

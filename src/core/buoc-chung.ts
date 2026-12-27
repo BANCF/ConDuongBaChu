@@ -43,6 +43,7 @@ export function stepTimers(dt: number) {
     'cuonT',
     'phanT',
     'doiT',
+    'nghiT',
   ]) {
     if (p[k] > 0) {
       p[k] -= dt;

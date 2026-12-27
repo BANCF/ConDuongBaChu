@@ -111,4 +111,5 @@ def main():
         print(f.name, tam.size, f.stat().st_size // 1024, 'KB')
 
 
-main()
+if __name__ == '__main__':
+    main()

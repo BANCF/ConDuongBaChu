@@ -6,6 +6,7 @@ import { playSound } from '../core/audio';
 import { activeArts, powerValue } from '../core/cong-phap';
 import { BODY_Y } from '../core/constants';
 import { addFx, addSparks, floatText, later, setSkillCtx } from '../core/effects';
+import { traThan, xetPhanPhe } from '../core/linh-luc';
 import { TAU, clamp } from '../core/math';
 import { heldWeapon, rootAt } from '../core/rules';
 import { game } from '../core/state';
@@ -121,11 +122,17 @@ export function firePowers(when: PowerWhen, q: Partial<PowerCtx> = {}) {
     if ((s.ready[id] ?? -1) > game.t) {
       continue;
     }
+    // khí hải còn dày thì công pháp mới tự vận, mỗi lần đều tốn linh lực (T85)
+    const mp = p.mp;
+    if (!d.nap && !traThan(ARTS[id].g, d.cd, slot !== 'chu')) {
+      continue;
+    }
     s.busy = true;
     const was = setSkillCtx(null);
     try {
       at.n = s.fired[id] ?? 0;
       if (POWER_RUN[id](powerValue(id, slot), at) === false) {
+        p.mp = mp;
         continue;
       }
     } finally {
@@ -137,6 +144,7 @@ export function firePowers(when: PowerWhen, q: Partial<PowerCtx> = {}) {
     if (s.hello.delete(id)) {
       floatText(p.x, p.y - 34, d.n, ARTS[id].el ? color(ARTS[id].el!) : '#ffe6a0', 1.15);
     }
+    xetPhanPhe();
   }
 }
 
