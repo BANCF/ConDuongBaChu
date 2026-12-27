@@ -1,6 +1,6 @@
 # 97. Việc T91: 60 vũ kỹ mới và 16 công pháp mới
 
-Chia rõ năm bậc phẩm cấp (Hoàng, Huyền, Địa, Thiên, Linh), mỗi cấp khác hẳn nhau về nhịp ra chiêu, hình dáng và không gian trận địa. Toàn bộ tên Hán Việt tự đặt, không trùng truyện hay dữ liệu cũ. Biểu tượng tạm mượn từ chiêu cũ cùng vũ khí qua `src/data/icon-muon.ts`.
+Chia rõ năm bậc phẩm cấp (Hoàng, Huyền, Địa, Thiên, Linh), mỗi cấp khác hẳn nhau về nhịp ra chiêu, hình dáng và không gian trận địa. Toàn bộ tên Hán Việt tự đặt, không trùng truyện hay dữ liệu cũ. Mỗi chiêu một biểu tượng riêng, chụp từ chính hình chiêu trong game (`cong-cu/hinh/ghep_chieu.py`, `dong_dang.py --chieu`). Mốc cảnh giới để luyện từng phẩm ở [94](94-viec-T85-linh-luc-tu-vi.md). Sức đo ở các bảng dưới là số lúc Antigravity làm xong, trước khi áp hệ số chung của T85.
 
 ## 1. Sửa nốt T86 (Phần 0)
 

@@ -23,6 +23,13 @@ Mới nhất ở trên. Mẫu:
 - Từ Kim Đan, bãi thấp bậc hơn thì lên bằng bậc người chơi; thôn đầu và bãi nhiệm vụ giữ nguyên. Thêm năm loại thủ lĩnh biến dị.
 - Bài `luat/hiem-dia` đổi mong đợi: trước ghi Hóa Thần trở lên là "hết chỗ săn", nay luôn có chỗ.
 - Còn: vùng đất và loài mới cho Hóa Thần tới Độ Kiếp (T97).
+## 27/12/2026, Claude Opus 5.6 và Antigravity (Gemini): T85, T86, T91 linh lực, tu vi cần, 60 vũ kỹ và 40 công pháp mới
+
+- T85: mỗi phẩm công pháp, vũ kỹ có mốc cảnh giới; thiếu thì cưỡng vận (yếu, tốn, phản phệ). Thần thông, nội tại, vũ khí vượt bậc đều tốn linh lực. Số chiêu mỗi phút từ 47 tới 58 xuống 19 tới 23.
+- T86, T91: Antigravity viết 40 công pháp và 60 vũ kỹ, năm cấp; Claude kiểm, chỉnh sức, làm 60 biểu tượng chụp từ chính chiêu trong game.
+- 62 tấm nền đóng lại không mất chất lượng, `public/assets` từ 49,9 xuống 46,1 MB.
+- Bài đo công pháp nay đo ở đúng tu vi cần của từng phẩm; bài đếm sách theo số mới.
+- Còn: chia kệ Tàng Kinh Các theo cấp gọn hơn nếu thầy thấy dài.
 
 ## 2026-12-27, T87 (Mười sáu dạng binh khí, 80 món), Anti làm luật và số, Claude vẽ và kiểm, Chờ duyệt
 - Đã làm: song kiếm, trọng kiếm, phủ, liêm, côn, trảo, nỏ, phiến, nhuyễn kiếm, loan đao, kích, đinh ba, hoàn, phi đao, cầm, phất trần; mỗi dạng đủ năm cấp, có chuỗi đòn và trọng kích riêng.
