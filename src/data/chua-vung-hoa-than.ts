@@ -16,8 +16,8 @@ export const LORDS_HOA_THAN: Record<ChuaHoaThanId, LordKit> = {
   ham_linh: {
     el: 'thuy',
     c: '#78d0ff',
-    moves: ['giat', 'sao', 'xoay', 'gom', 'theo', 'giat'],
-    every: 1.3,
+    moves: ['giat', 'luoi', 'sao', 'xoay', 'dam', 'theo'],
+    every: 0.95,
     gian: 'sương sao cuộn sóng một bên',
   },
   cot_hon: {

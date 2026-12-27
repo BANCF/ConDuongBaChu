@@ -205,7 +205,7 @@ function drawTran(at: Point, on: boolean, T: number, still: boolean): void {
     const standFrac = on ? Math.max(lit, nearTran() ? 0.35 : 0) : 0;
     veCongKhuNet(at.x, at.y, TRAN_R, !on, standFrac, T, still);
     if (on) {
-      gfx.light(at.x, at.y - 6, 84, 0x7ae3ff, world.zone?.amb !== undefined ? 1.5 : 0.4);
+      gfx.light(at.x, at.y - 6, 84, 0x7ae3ff, world.zone?.amb !== undefined ? 0.7 : 0.4);
     }
     return;
   }
@@ -237,7 +237,7 @@ function drawTran(at: Point, on: boolean, T: number, still: boolean): void {
   if (!on) {
     return;
   }
-  gfx.light(at.x, at.y - 6, 84, 0x7ae3ff, world.zone?.amb !== undefined ? 1.5 : 0.4);
+  gfx.light(at.x, at.y - 6, 84, 0x7ae3ff, world.zone?.amb !== undefined ? 0.7 : 0.4);
   gfx.glow(at.x, at.y, 30 + 40 * lit, '#7ae3ff', 0.2 + 0.4 * lit);
   if (still) {
     return;

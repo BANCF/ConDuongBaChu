@@ -349,8 +349,10 @@ def bc_tuy_cung():
         ("lamp", 434, 566, 7),
         ("lamp", 526, 566, 7),
     ]:
-        k.dat(f, x, y, r=r, fx=x > 480, light=f == "lamp")
+        k.dat(f, x, y, r=r, fx=x > 480)
 
+    # xương trắng mà gặp đèn quanh người, đèn vòng trận là cháy trắng: hạ nền xuống, giữ ánh khu sáng
+    k.a = k.a * 0.7
     for dx, dy in DEN_TUY:
         k.quang(dx, dy, 74, "#8ff2cc", 0.15)
     quang_den(k, 0.13)

@@ -366,7 +366,7 @@ export function drawFrame() {
   // nền sáng (tuyết, cát, bãi biển): hạ đèn kẻo cháy trắng
   const snowWorld = game.mode === 'world' && r.pk !== 'leaf' && !darkZone;
   if (darkZone) {
-    gfx.light(p.x, p.y - 8, 120, 0xfff0d8, 2.2 * darkK);
+    gfx.light(p.x, p.y - 8, 120, 0xfff0d8, 0.75 * darkK);
     gfx.glow(p.x, p.y - 10, 24, 0xffe4b8, 0.2);
   } else if (snowWorld) {
     // Trên nền tuyết sáng của thế giới mở, hạ nhẹ đèn quanh nhân vật để giữ vân tuyết không cháy trắng
@@ -397,7 +397,7 @@ export function drawFrame() {
           gfx.ell(0, '#c8f8ff', g.x, g.y, GATE_R * standFrac, GATE_R * 0.68 * standFrac, 0.38);
         }
       }
-      gfx.light(g.x, g.y - 6, 50, locked ? 0xd98a4e : 0x7ae3ff, toi(snowWorld ? 0.22 : 0.7, 1.4));
+      gfx.light(g.x, g.y - 6, 50, locked ? 0xd98a4e : 0x7ae3ff, toi(snowWorld ? 0.22 : 0.7, 0.55));
     }
   }
 

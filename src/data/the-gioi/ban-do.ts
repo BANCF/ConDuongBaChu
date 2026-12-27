@@ -80,8 +80,8 @@ export const LAND_SPOTS: Record<HomeRegion, [number, number]> = {
 /** Thượng Không Phù Châu: chòm mây góc trên bên phải tranh lớn (T49) */
 export const PHU_CHAU: [number, number] = [764, 146];
 
-/** Tinh Không Cổ Chiến Trường: rìa tinh không phía trên Thượng Không Phù Châu (T97) */
-export const TINH_KHONG: [number, number] = [814, 78];
+/** Tinh Không Cổ Chiến Trường: rìa tinh không ở góc trên bên trái, đối diện Thượng Không Phù Châu (T97) */
+export const TINH_KHONG: [number, number] = [150, 92];
 
 /** Vùng hoang ở chính giữa, giáp cả bốn đại lục (T35 bước 3) */
 export const HIEM_DIA: [number, number] = [456, 274];

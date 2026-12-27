@@ -17,6 +17,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-27, T97 và T100, Claude (đề và dữ liệu Anti), Chờ duyệt
+- Đã làm: vùng Tinh Không Cổ Chiến Trường cho Hóa Thần tới Độ Kiếp: 5 khu, 16 loài, 4 chúa vùng có luật riêng, 4 bí cảnh có luật và trùm riêng, chương năm, 20 việc thuê. Nền khu gộp còn 48 tới 64 màu, nhẹ thêm 2,3 MB. Hạ đèn quanh nhân vật ở khu tối vì người bị trắng bệch.
+- Kiểm: `kiem-tra` xanh, bài hình `tinh-khong`, `hiem-dia`, `dai-luc`, `the-gioi` đạt và đã xem ảnh, bài đo chúa vùng, bí cảnh, bãi quái đạt. Số đo ở docs/104.
+- Còn: hình riêng cho 16 loài và 4 trùm bí cảnh (đang mượn dáng cũ).
+- CI của `9f9fabf` đỏ một bài: `ngoai-hinh.spec.ts` ghép lại hình 62,5 ms trên máy GitHub, hạn 60 ms. Không nới hạn, theo dõi lần chạy sau.
+
 ## 27/12/2026, Claude Opus 5.6 và Antigravity (Gemini): T95, T98, T99 sẵn sàng phát hành, màn chơi điện thoại
 - Đã làm: phông chữ vào kho; mất mạng lúc tải hình thì báo và cho tải lại; chúa vùng lao quá dây xích không còn hồi đầy máu; nội tại khi bị đánh chạy cả khi khiên đỡ hết; màn chơi điện thoại gọn lại, nút chiêu tròn xếp vòng cung; 11 trang sổ và bảng Cài đặt trên điện thoại hết chữ tràn, chữ đè. Anti: góp ý, nhắc nghỉ, thêm vào màn hình chính, nội quy (T99), trang giới thiệu web (T95).
 - File chính: `src/ui/cung-nut.ts`, `src/styles/dien-thoai.css`, `src/styles/sach-dien-thoai.css`, `src/styles/chu.css`, `trang-chu.html`, docs/103, 105, 106.

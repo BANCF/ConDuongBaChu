@@ -7,7 +7,7 @@ export const BC_TUY_CUNG: Zone = {
   name: 'Cự Tủy Hàn Cung',
   region: 'sao',
   instance: true,
-  amb: 0xb6d2d4,
+  amb: 0x8aa4ae,
   vien: [],
   deco: [],
   lang: true,
@@ -30,7 +30,7 @@ export const BC_TUY_CUNG: Zone = {
     { f: 'p/skull', x: 620, y: 310, r: 0, fx: true }, { f: 'p/suon', x: 148, y: 355, r: 12 }, { f: 'p/suon', x: 812, y: 355, r: 12, fx: true }, { f: 'p/den_gio', x: 270, y: 420, r: 6 },
     { f: 'p/den_gio', x: 690, y: 420, r: 6, fx: true }, { f: 'p/icicle', x: 146, y: 428, r: 8 }, { f: 'p/icicle', x: 814, y: 428, r: 8, fx: true }, { f: 'p/skull', x: 412, y: 470, r: 0 },
     { f: 'p/bones', x: 548, y: 470, r: 0, fx: true }, { f: 'p/suon', x: 168, y: 496, r: 12 }, { f: 'p/suon', x: 792, y: 496, r: 12, fx: true }, { f: 'p/cot_bang', x: 196, y: 530, r: 9 },
-    { f: 'p/cot_bang', x: 764, y: 530, r: 9, fx: true }, { f: 'p/icicle', x: 348, y: 540, r: 8 }, { f: 'p/icicle', x: 612, y: 540, r: 8, fx: true }, { f: 'p/lamp', x: 434, y: 566, r: 7, light: true },
-    { f: 'p/lamp', x: 526, y: 566, r: 7, fx: true, light: true },
+    { f: 'p/cot_bang', x: 764, y: 530, r: 9, fx: true }, { f: 'p/icicle', x: 348, y: 540, r: 8 }, { f: 'p/icicle', x: 612, y: 540, r: 8, fx: true }, { f: 'p/lamp', x: 434, y: 566, r: 7 },
+    { f: 'p/lamp', x: 526, y: 566, r: 7, fx: true },
 ],
 };

@@ -118,7 +118,7 @@ Dữ liệu ở `src/data/chua-vung-hoa-than.ts` (`LORDS_HOA_THAN`, `LORDS_HOA_T
 | Chúa vùng | Hệ | Đòn sẵn có (5 tới 6 đòn) | Nhịp nghỉ | Chặng | Luật riêng gắn cốt truyện |
 | --- | --- | --- | --- | --- | --- |
 | `kiem_chu` (Đoạn Nhẫn Kiếm Chủ) | `kim` | `lao`, `quet`, `tu`, `xoay`, `dam` | 1,35 giây | 2 chặng (100%, 50%) | **Thu kiếm chôn (`thu_kiem`)**: đòn lao/quét cắm kiếm gãy xuống đất, đủ 3 thanh (chặng 2 là 5 thanh) kéo ngược về thân theo vạch đỏ báo trước 0,95 giây |
-| `ham_linh` (Trầm Uyên Hạm Linh) | `thuy` | `giat`, `sao`, `xoay`, `gom`, `theo`, `giat` | 1,3 giây | 3 chặng (100%, 55%, 25%) | **Sóng đè một phía (`song_de`)**: sóng sương sao dồn ngang sân đẩy lùi người đứng ngoài khe hở, báo trước 1 giây, chặng 3 đánh hai đợt ngược chiều |
+| `ham_linh` (Trầm Uyên Hạm Linh) | `thuy` | `giat`, `luoi`, `sao`, `xoay`, `dam`, `theo` | 0,95 giây | 3 chặng (100%, 55%, 25%) | **Sóng đè một phía (`song_de`)**: sóng sương sao dồn ngang sân đẩy lùi người đứng ngoài khe hở, báo trước 1 giây, chặng 3 đánh hai đợt ngược chiều |
 | `cot_hon` (Cự Cốt Đạo Hồn) | `tho` | `dam`, `gom`, `hoa`, `tu`, `dam` | 1,35 giây | 2 chặng (100%, 50%) | **Nhịp tim cự cốt (`nhip_tim`)**: cứ mỗi 3 nhịp tim thì nổ sóng chấn động toàn sân (báo 0,95 giây), chừa vành an toàn quanh thân, chặng 2 rút nhịp và luân phiên nổ lõi giữa |
 | `mon_tuong` (Kiếp Lôi Môn Tướng) | `loi` | `luoi`, `sao`, `giat`, `xoay`, `dam`, `luoi` | 1,15 giây | 3 chặng (100%, 60%, 30%) | **Sét giữ cửa trời (`set_cua`)**: hai nửa cổng dựng cột sét chia đôi sân (báo 0,9 giây), chặng 2 xoay góc 45 độ sau mỗi lượt, chặng 3 khép dần khoảng đứng ở giữa |
 
@@ -137,39 +137,37 @@ Dữ liệu ở `src/data/bi-canh-hoa-than.ts` (`SECRETS_HOA_THAN`, `SECRETS_HOA
 
 Dữ liệu ở `src/data/viec-thue-hoa-than.ts` (`VIEC_THUE_HOA_THAN`, `VIEC_THUE_MOI_NGAY`). Dùng đúng loại mục tiêu `ViecLoai` (`ha`, `nop`, `trum`, `bi`) của hệ việc lặp lại trong `src/data/tong-mon.ts` (nằm trong trang Giang hồ cùng Hoàng Kim Bảng). Chia đều 5 việc mỗi khu (`vt01` tới `vt05` ở `ct_giap`, `vt06` tới `vt10` ở `ct_ham`, `vt11` tới `vt15` ở `ct_cot`, `vt16` tới `vt20` ở `ct_mon`), mỗi khu có 2 việc săn loài, 1 việc nộp tạp vật, 1 việc chúa vùng và 1 việc qua bí cảnh.
 
-## Cần Claude làm thêm
+## Đã nối vào máy chạy (Claude, 27/12)
 
-1. **Bộ máy chúa vùng (`src/core/chua-vung.ts`):**
-   - Hỗ trợ chặng 3 (ngưỡng máu thứ hai ngoài mốc 50% hiện tại) cho `ham_linh` (55% và 25%) và `mon_tuong` (60% và 30%).
-   - Thêm bốn kiểu đòn hoặc cơ chế riêng theo `LORDS_HOA_THAN_SPEC`: `thu_kiem` (cắm kiếm xuống đất rồi kéo về theo vạch đỏ), `song_de` (dải sóng đẩy lùi một phía có khe lách), `nhip_tim` (đếm nhịp tim nổ vòng an toàn), `set_cua` (hai cột cổng dựng vạch sét chia sân và khép dần).
-2. **Bộ máy bí cảnh (`src/data/bi-canh.ts`, `src/core/bi-canh-luat.ts`, `src/core/bi-canh-trum.ts`):**
-   - Nối 4 kiểu `SecretRuleHoaThan` (`nam_cham`, `nghieng_khoang`, `den_tuy`, `du_anh_loi`) vào `SecretRule` và viết hàm chạy trong `bi-canh-luat.ts`.
-   - Viết nhịp đánh riêng cho 4 trùm bí cảnh (`lo_kiem_linh`, `khoang_chu`, `han_tuy_vuong`, `kiep_anh_chu`) và vẽ 4 khu bí cảnh kèm rương giữa sân.
-3. **Bảng việc thuê hằng ngày (`src/core/tong-mon.ts` hoặc bảng riêng ở Tàn Tinh Trạm):**
-   - Cho phép xoay vòng `VIEC_THUE_MOI_NGAY` (4 việc mỗi ngày) từ `VIEC_THUE_HOA_THAN` theo cảnh giới từ Hóa Thần trở lên, trả thưởng tu vi, linh thạch, công và đan dược.
-4. **Nối dữ liệu chung và kiểm thử:**
-   - Đã thêm `'sao'` vào `RegionId` ở `src/types.ts` (748 dòng), gộp dữ liệu vào `regions.ts`, `dai-luc.ts` (`STAR`), `ban-do.ts` (`TINH_KHONG`), `linh-khi.ts`, `troi.ts`, `nguoi.ts`, `nhiem-vu.ts`, `do-giam.ts`, `tap-vat.ts`, `tong-mon.ts` và thêm cổng `sao` trên `pc_nhai` (yêu cầu Hóa Thần `[5, 1]`).
-   - Vẽ hình riêng cho 16 loài, 4 trùm bí cảnh, 2 vật đổi hình `p/chot_mon_nut` / `p/chot_mon_yen` và tranh bản đồ gần `public/assets/hinh/the-gioi-sao.webp`.
-   - Cập nhật tên mới vào `docs/09-noi-dung-truyen.md`.
-   - Viết bài kiểm luật và chạy đo cân bằng cho bốn cảnh giới Hóa Thần tới Độ Kiếp.
+- Năm khu, bốn bí cảnh đều vẽ và nối cổng: từ Đoạn Tinh Nhai (Thượng Không Phù Châu) qua cổng `sao`, cần Hóa Thần. Bản đồ thế giới có ô Tinh Không Cổ Chiến Trường ở góc trái trên.
+- Bốn luật chúa vùng ở `src/core/chua-vung-hoa-than.ts`, bốn luật bí cảnh ở `src/core/bi-canh-luat-hoa-than.ts`, bốn bộ đòn trùm bí cảnh ở `src/core/bi-canh-trum-hoa-than.ts`, phần vẽ ở `src/render/bi-canh-hoa-than.ts`.
+- Hai mươi việc thuê xoay bốn việc mỗi ngày, nhiệm vụ chương năm mở từ Hóa Thần, dòng chỉ dẫn săn quái đưa người Hóa Thần trở lên sang vùng này.
 
-## Chờ Claude chạy python
+### Số đo sau khi cân
 
-Mặt bằng năm khu đã viết ở `cong-cu/hinh/khu_tinh_khong.py` (đăng ký nhóm `ct` trong `cong-cu/hinh/khu_moi.py`) và đã thêm cổng `sao` vào `pc_nhai()` trong `cong-cu/hinh/khu_phu_chau.py` (cùng bản tạm trong `src/data/the-gioi/phu-chau/pc-nhai.ts`).
+Bot né khá, chuẩn bị đủ đồ cùng cảnh giới. Đứng ì mà thắng thì không quá 17% với chúa vùng.
 
-1. **Chạy xem và kiểm hình học năm khu mới:**
-   - `python cong-cu/hinh/khu_moi.py ct --xem` (kiểm `k.kiem()`, xem ảnh ghép trong `cong-cu/hinh/ra/`).
-   - `python cong-cu/hinh/khu_moi.py ct` để sinh năm file đang được nhập sẵn ở `src/data/the-gioi/tinh-khong/khu.ts`:
-     - `src/data/the-gioi/tinh-khong/ct-tram.ts` (+ `public/assets/nen/ct_tram.webp`, `ct_tram.nuoc.bin`)
-     - `src/data/the-gioi/tinh-khong/ct-giap.ts` (+ `public/assets/nen/ct_giap.webp`, `ct_giap.nuoc.bin`)
-     - `src/data/the-gioi/tinh-khong/ct-ham.ts` (+ `public/assets/nen/ct_ham.webp`, `ct_ham.nuoc.bin`)
-     - `src/data/the-gioi/tinh-khong/ct-cot.ts` (+ `public/assets/nen/ct_cot.webp`, `ct_cot.nuoc.bin`)
-     - `src/data/the-gioi/tinh-khong/ct-mon.ts` (+ `public/assets/nen/ct_mon.webp`, `ct_mon.nuoc.bin`)
-   - Nếu chạy lại `python cong-cu/hinh/khu_moi.py pc_nhai` để đồng bộ ảnh cổng mới trên Đoạn Tinh Nhai thì `pc-nhai.ts` đã có sẵn cổng `sao` tại `(448, 236)` (cách mọi bãi quái ít nhất 205 đơn vị và cách mọi cột gió trên 340 đơn vị).
-2. **Tranh gần bản đồ thế giới:**
-   - Cần sinh thêm `public/assets/hinh/the-gioi-sao.webp` (khung `LAND_CORNER.sao = [420, 580]`, chấm `ct_tram` tới `ct_mon` trong `src/data/the-gioi/ban-do.ts`).
-3. **Nối nốt trong `src/core/*` (chưa đụng vì Claude đang kiểm lõi):**
-   - `src/core/giang-ho.ts`: thêm `export const STAR_REALM = 5;` (hiện `src/ui/ban-do-the-gioi.ts` đang so tạm `prog.realm < 5`).
-   - `src/core/nhiem-vu.ts` (`landOpen`): thêm nhánh `q.vung == 'sao' ? prog.realm >= STAR_REALM` để nhiệm vụ chương năm chỉ mở khi đạt Hóa Thần.
-   - `src/core/san-o.ts` (`huntSpot`): thêm `...(star ? zonesOfLand(STAR) : [])` khi `prog.realm >= STAR_REALM` để dòng chỉ dẫn đưa người Hóa Thần trở lên sang Tinh Không Cổ Chiến Trường.
-   - Kiểm tra trần dung lượng `public/assets` (đang sát 40 MB theo `docs/54`).
+| Trùm | Thắng |
+| --- | --- |
+| Đoạn Nhẫn Kiếm Chủ | 63% |
+| Trầm Uyên Hạm Linh | 46% |
+| Cự Cốt Đạo Hồn | 42% |
+| Kiếp Lôi Môn Tướng | 42% |
+| Đoạn Kiếm Tàn Lô | 5 trên 8 |
+| Tinh Vụ Trầm Khoang | 4 trên 8 |
+| Cự Tủy Hàn Cung | 4 trên 8 |
+| Đoạn Môn Kiếp Cảnh | 3 trên 8 |
+
+Bãi quái thường 20 tới 57 con mỗi phút. Bài đo: `cong-cu/test/can-bang/vung-hoa-than.test.ts`, `trum-vung-cao.test.ts`, `bi-canh-moi.test.ts`.
+
+### Dung lượng hình
+
+Hình nền khu nay gộp còn 48 tới 64 màu bằng `cong-cu/hinh/gop_mau.py` (khu nào lệch sắc thì tự giữ nhiều màu hơn), `public/assets` từ 49,1 MB xuống 46,8 MB. Vẽ lại khu nào thì chạy `python cong-cu/hinh/gop_mau.py <mã khu>` sau đó.
+
+### Đèn trong khu tối
+
+Đèn quanh nhân vật và đèn vòng trận ở khu tối hạ còn khoảng một phần ba. Trước đó nhân vật đứng ở mọi hang, bí cảnh đều trắng bệch, mất màu áo.
+
+### Còn thiếu
+
+Hình riêng cho 16 loài và 4 trùm bí cảnh: đang mượn dáng quái cũ, đổi màu.

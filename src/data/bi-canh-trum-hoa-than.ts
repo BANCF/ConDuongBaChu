@@ -54,7 +54,7 @@ export const TRUM_LO_KIEM = {
 
 /** 2. Trầm Khoang Cơ Tướng (khoang_chu, Tinh Vụ Trầm Khoang, luật nghieng_khoang) */
 export const TRUM_KHOANG_CHU = {
-  every: [3.3, 2.4] as const,
+  every: [3.8, 2.9] as const,
   rageText: 'cơ quan hầm tàu gầm lên',
   /** Đòn 1: Pháo Boong Trượt Sóng. thúc nhịp nghiêng boong và bắn pháo bỏ trống ít nhất 2 cọc xích */
   nghiengPhao: {

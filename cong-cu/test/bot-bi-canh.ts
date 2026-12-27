@@ -66,7 +66,7 @@ export function diBiCanh(
   y = 0.8,
 ): KetBiCanh {
   const def = SECRETS[id];
-  setProgress({ ...defaultProgress(), stage, lenh: { [def.region]: 1 } });
+  setProgress({ ...defaultProgress(), realm: def.boss?.realm ?? 1, stage, lenh: { [def.region]: 1 } });
   seed(seedN); // đồ của bot cũng bốc theo hạt này
   samDo(muc, b.wp![0])();
   open({ reg: def.region, ...b }, 'world', seedN);
