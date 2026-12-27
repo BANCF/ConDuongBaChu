@@ -412,15 +412,17 @@ describe('24 thần thông mới chạy đúng lúc, đúng điều kiện và k
     });
     expect(kheo).toBeGreaterThan(thuong * 1.25);
 
-    // quái đang cháy nhận thêm sát thương từ Xích Linh Phần Ảnh Quyết
+    // quái đang cháy nhận thêm sát thương từ Xích Linh Phần Ảnh Quyết; tắt bạo kích để không lẫn may rủi
     field(['xich_linh_quyet']);
     rest();
+    game.p.crit = 0;
     const d0 = damageDuring(() => {
       for (let i = 0; i < 6; i++) firePowers('danh', { a: 0 });
       run(1.5);
     });
     field(['xich_linh_quyet']);
     rest();
+    game.p.crit = 0;
     for (const f of game.foes) f.burn = 4;
     const d1 = damageDuring(() => {
       for (let i = 0; i < 6; i++) firePowers('danh', { a: 0 });

@@ -238,12 +238,14 @@ describe('thần thông của công pháp', () => {
 });
 
 describe('vũ kỹ học từ sách', () => {
-  it('mỗi vũ khí có hai quyển Hoàng, hai quyển Huyền, hai quyển Địa, một quyển Thiên, một quyển Linh, thêm loại dùng chung (T56)', () => {
+  it('mỗi vũ khí có ba quyển Hoàng, bốn quyển Huyền, bốn quyển Địa, ba quyển Thiên, ba quyển Linh, thêm loại dùng chung (T56, T91)', () => {
     for (const w of WEAPONS_ALL)
       expect(
-        BAN.filter((k) => k.startsWith(w + '_')).map((k) => capOf(SKILLS[k].g!)),
+        BAN.filter((k) => k.startsWith(w + '_'))
+          .map((k) => capOf(SKILLS[k].g!))
+          .sort(),
         w,
-      ).toEqual([0, 0, 1, 1, 2, 2, 3, 4]);
+      ).toEqual([0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4]);
     // loại dùng chung có đủ Hoàng, Thiên, Linh cấp
     const chung = BOOKS.filter(isCommon).map((k) => capOf(SKILLS[k].g!));
     expect(chung.filter((c) => !c).length).toBeGreaterThanOrEqual(4);
@@ -327,12 +329,12 @@ describe('sách Huyền cấp (T36)', () => {
   const HUYEN_ARTS = Object.keys(ARTS).filter((id) => capOf(ARTS[id].g) == 1);
   const HUYEN_BOOKS = BAN.filter((k) => capOf(SKILLS[k].g!) == 1);
 
-  it('mỗi đại lục giữ riêng ba công pháp, ba vũ kỹ; vũ khí nào cũng có hai quyển', () => {
-    for (const v of ['tuyet', 'truc', 'viem', 'dao']) {
+  it('mỗi đại lục giữ riêng ba công pháp, sáu tới bảy vũ kỹ; vũ khí nào cũng có bốn quyển (T91)', () => {
+    for (const [v, n] of Object.entries({ tuyet: 7, truc: 6, viem: 6, dao: 6 })) {
       expect(HUYEN_ARTS.filter((id) => ARTS[id].vung == v).length, v).toBe(3);
-      expect(HUYEN_BOOKS.filter((k) => SKILLS[k].vung == v).length, v).toBe(3);
+      expect(HUYEN_BOOKS.filter((k) => SKILLS[k].vung == v).length, v).toBe(n);
     }
-    for (const w of WEAPONS_ALL) expect(HUYEN_BOOKS.filter((k) => k.startsWith(w + '_')).length, w).toBe(2);
+    for (const w of WEAPONS_ALL) expect(HUYEN_BOOKS.filter((k) => k.startsWith(w + '_')).length, w).toBe(4);
   });
 
   it('Luyện Khí chưa chép được, Trúc Cơ thì được; sách đại lục khác chỉ bày cho biết', () => {
@@ -378,9 +380,10 @@ describe('sách Huyền cấp (T36)', () => {
     }
   });
 
-  it('mỗi đại lục bán riêng ba vũ kỹ Địa cấp; Thiên, Linh cấp bán khắp nơi (T56)', () => {
+  it('mỗi đại lục bán riêng sáu tới bảy vũ kỹ Địa cấp; Thiên, Linh cấp bán khắp nơi (T56)', () => {
     const dia = BAN.filter((k) => capOf(SKILLS[k].g!) == 2);
-    for (const v of ['tuyet', 'truc', 'viem', 'dao']) expect(dia.filter((k) => SKILLS[k].vung == v).length, v).toBe(3);
+    for (const [v, n] of Object.entries({ tuyet: 7, truc: 7, viem: 6, dao: 6 }))
+      expect(dia.filter((k) => SKILLS[k].vung == v).length, v).toBe(n);
     for (const k of BAN.filter((q) => capOf(SKILLS[q].g!) > 2)) expect(SKILLS[k].vung, k).toBeUndefined();
   });
 
