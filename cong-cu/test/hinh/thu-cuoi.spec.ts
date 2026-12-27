@@ -10,7 +10,7 @@ const cuoi = (page: Page, ky: string, linh: string | null) =>
   page.evaluate(
     ([k, l]) => {
       const T = (window as any).T;
-      T.prog.thu = { co: [k, l].filter(Boolean), duyen: {}, ky: k, linh: l, cuoi: true };
+      T.prog.thu = { co: [k, l].filter(Boolean), duyen: {}, ky: k, linh: l, cuoi: true, nuoi: {}, phien: 0 };
       T.game.foes = [];
       T.game.packs = [];
       Object.assign(T.game.p, { x: 560, y: 470, invulnT: 0, flash: 0 });
@@ -53,7 +53,9 @@ test('cưỡi đủ các con: tự lên lưng khi yên, đủ ba hướng, đán
 test('nút cạnh thanh tu vi: có tọa kỵ mới hiện, bấm hay phím X đều lên xuống được', async ({ page }) => {
   test.setTimeout(90_000 * SLOW);
   const errors = await openWorld(page, fullSave());
-  await page.evaluate(() => ((window as any).T.prog.thu = { co: [], duyen: {}, ky: null, linh: null, cuoi: false }));
+  await page.evaluate(
+    () => ((window as any).T.prog.thu = { co: [], duyen: {}, ky: null, linh: null, cuoi: false, nuoi: {}, phien: 0 }),
+  );
   await playFor(page, 200);
   const b = page.locator('#bCuoi');
   await expect(b).toBeHidden();
@@ -76,14 +78,22 @@ for (const [ten, w, h] of [
   ['may-tinh', 1280, 800],
   ['dien-thoai', 844, 390],
 ] as const) {
-  test(`trang Thú ${ten}: đủ mười con, hai đường, ký và đổi được`, async ({ page }, info) => {
+  test(`trang Thú ${ten}: đủ mọi con, hai đường, ký và đổi được`, async ({ page }, info) => {
     test.setTimeout(120_000 * SLOW);
     await page.setViewportSize({ width: w, height: h });
     const errors = await openWorld(page, fullSave());
     await page.evaluate(
       ([can, le, gia]) => {
         const T = (window as any).T;
-        T.prog.thu = { co: ['o_van'], duyen: { bach_kiem: can, tu_su: 1200 }, ky: 'o_van', linh: null, cuoi: false };
+        T.prog.thu = {
+          co: ['o_van'],
+          duyen: { bach_kiem: can, tu_su: 1200 },
+          ky: 'o_van',
+          linh: null,
+          cuoi: false,
+          nuoi: {},
+          phien: 0,
+        };
         T.prog.coin = le + 5;
         T.prog.pl.ngoc = gia + 3;
         T.openBook('thu');
