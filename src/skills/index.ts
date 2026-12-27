@@ -47,6 +47,7 @@ import { QUYEN_SKILLS } from './quyen';
 import { THUONG_SKILLS } from './thuong';
 import { TRUONG_SKILLS } from './truong';
 import { chayYCanh } from './y-canh';
+import { chayLienChieu } from './lien-chieu';
 
 // chỉ tu một đường: chiêu cuối mạnh hơn
 export const SKILL_CAST = {
@@ -102,6 +103,7 @@ export function castNow(k: string, T: Target) {
   try {
     SKILL_CAST[k](el, ELEMENTS[el].c, p.aim, T);
     chayYCanh(k, el, ELEMENTS[el].c, p.aim, T);
+    chayLienChieu(k, el, ELEMENTS[el].c, p.aim, T);
   } finally {
     setSkillCtx(was);
   }

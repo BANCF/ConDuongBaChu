@@ -1,0 +1,96 @@
+/* Liên chiêu (T107, docs/114): vòng gợi ý trên nút chiêu và danh sách thế nối trong trang Vũ kỹ */
+.sk.noi .ic {
+  overflow: visible;
+}
+.sk.noi .ic::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: -5px;
+  padding: 4px;
+  pointer-events: none;
+  opacity: 0.55;
+  animation: none;
+  background: conic-gradient(#ffe08a calc(var(--noi, 0) * 360deg), #2a1a0c99 0);
+  box-shadow: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.sk.noi-san .ic::before {
+  opacity: 1;
+}
+.sk.noi-san .ic {
+  filter: drop-shadow(0 0 4px #ffcf5a) drop-shadow(0 0 10px #ff9d2e);
+}
+.touch .sk.noi .ic::before {
+  inset: -6px;
+  border-radius: 50%;
+}
+.lc-nut {
+  width: 100%;
+  min-height: 44px;
+}
+.lc-ds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.lc-ds li {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ffffff0a;
+  box-shadow: inset 0 0 0 1px #c9a86a30;
+  opacity: 0.62;
+}
+.lc-ds li.mo {
+  opacity: 1;
+  background: linear-gradient(100deg, #ffcf5a1f, #ffffff08 60%);
+  box-shadow: inset 0 0 0 1px #c9a86a90;
+}
+.lc-ten {
+  display: grid;
+}
+.lc-ten b {
+  font-size: 17px;
+  color: var(--gold, #f4d873);
+}
+.lc-ten small,
+.lc-o small {
+  font-size: 13px;
+  color: var(--muc2);
+}
+.lc-chuoi {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.lc-o {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.lc-nhip {
+  flex: 0 1 84px;
+  align-self: center;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #c9a86a80;
+  font-size: 13px;
+  font-style: normal;
+  text-align: center;
+  color: var(--muc);
+}
+.lc-ds p {
+  margin: 0;
+  font-size: 14px;
+}

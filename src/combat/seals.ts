@@ -152,6 +152,7 @@ export function stepSeals(dt: number) {
         v: 300,
         l: 0.5,
         co: 0.14,
+        phu: 1,
         el: rootAt(0),
         k: 'blade',
         home: 9,
@@ -183,6 +184,7 @@ export function swapBurst(w0: WeaponId, w1: WeaponId) {
       burstFx(q.x, q.y - BODY_Y, 14, el);
       if (e) {
         hitFoe(e, 0.35, el, {
+          phu: 1,
           sk: 1,
         });
       }

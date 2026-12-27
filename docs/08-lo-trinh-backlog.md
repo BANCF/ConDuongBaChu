@@ -99,6 +99,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T104 | Cân lại Vấn Tâm Tháp theo từng vũ khí: tay trơn nắm vũ khí nào cũng leo gần như nhau | T43, T97 | [48](48-viec-T43-van-tam-thap.md) | Chờ duyệt |
 | T105 | Ý cảnh vũ kỹ: chiêu tới Đại thành chọn một trong hai lối, 40 ý cảnh năm bậc (Antigravity làm, Claude kiểm) | T91 | [111](111-viec-T105-y-canh.md) | Chờ duyệt |
 | T106 | Nén bản đồ nước của nền khu, kho hình nhẹ thêm 0,55 MB | T18 | [112](112-viec-T106-ban-do-nuoc.md) | Chờ duyệt |
+| T107 | Liên chiêu vũ kỹ: 48 chuỗi hai và ba chiêu, đúng nhịp thì nổ cú chốt riêng (Antigravity làm, Claude kiểm và làm giao diện) | T105 | [114](114-viec-T107-lien-chieu.md) | Chờ duyệt |
 | T98 | Sẵn sàng phát hành: phông trong kho, báo lỗi tải hình, màn chơi điện thoại gọn lại (thầy giao 27/12/2026) | T93 | [105](105-viec-T98-san-sang-phat-hanh.md) | Chờ duyệt |
 | T99 | Lớp chạm người chơi: góp ý, nhắc nghỉ, thêm vào màn hình chính, nội quy (thầy giao 27/12/2026) | T93 | [106](106-viec-T99-lop-phat-hanh.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
