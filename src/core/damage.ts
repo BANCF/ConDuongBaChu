@@ -32,6 +32,7 @@ import { LI_DON } from '../data/canh-gioi';
 import { ELEMENTS, REACTIONS } from '../data/elements';
 import { REGIONS } from '../data/regions';
 import { WEAK_BONUS } from '../data/bi-canh-moi';
+import { chetBien } from './bien-di';
 import { HIT_VFX_GAP } from '../data/vfx';
 import { HO_THE, TINH_AN } from '../data/weapons';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
@@ -103,6 +104,7 @@ export function killFoe(e: Foe) {
   }
   notifyFoeDied(e);
   onFoeKilled(e);
+  chetBien(e);
   const R = REGIONS[currentRegion()];
   const info = foeSpriteInfo(e);
   // quái vẽ bằng khung riêng thì tan ngay khung đó, còn lại có dáng gục

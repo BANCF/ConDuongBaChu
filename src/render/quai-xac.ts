@@ -6,6 +6,7 @@ import { clamp } from '../core/math';
 import { game } from '../core/state';
 import { world } from '../core/world';
 import { ELEMENTS } from '../data/elements';
+import { BIEN_DI } from '../data/linh-trieu';
 import { KieuDenLua, LoaiHat, net, netRand } from './net';
 import { DEPTH_TOP, UNIT, drawSprite, gfx } from './view';
 import type { BienDoiQuai, KieuHienRa, QuaiDongState } from './quai-dong';
@@ -201,7 +202,8 @@ export function veKhiTheQuai(
   const enraged = !!e.rg || (e.phase ?? 1) >= 2;
   const phase3 = (e.phase ?? 1) >= 3;
   const pulse = reducedMotion ? 0.85 : 0.74 + 0.26 * Math.sin(rt * (enraged ? 3.4 : 2.1) + e.ph);
-  const baseCol = el === 'hoa' ? '#ffae42' : ELEMENTS[el].c;
+  // thủ lĩnh biến dị mang màu tính nết của nó (T96)
+  const baseCol = e.bien ? BIEN_DI[e.bien.id].c : el === 'hoa' ? '#ffae42' : ELEMENTS[el].c;
   const col2 = phase3 ? '#fff0a8' : enraged ? '#ffd26e' : undefined;
 
   if (isBoss) {
@@ -241,6 +243,11 @@ export function veKhiTheQuai(
     );
   } else if (isElite) {
     const r = e.r + 13;
+    if (e.bien) {
+      net.denLua(KieuDenLua.MAN_CONG, e.x, e.y - 16, 0, r * 1.05, 34, e.ph, 1, 0.8, baseCol, 0.85 * pulse);
+      net.song(e.x, e.y + 2, r * 1.25, (rt * 0.5 + e.ph) % 1, { el: baseCol, det: 0.68, alpha: 0.55 * pulse });
+      net.khoi(e.x, e.y + 3, r * 0.95, (rt * 0.3 + e.ph) % 1, { el: baseCol, alpha: 0.45 * pulse });
+    }
     net.tran(e.x, e.y + 1, r, 0.42, {
       el: baseCol,
       alpha: 0.36 * pulse,

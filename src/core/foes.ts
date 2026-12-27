@@ -2,6 +2,7 @@
 import type { Foe, FoeKind, Point, RegionId } from '../types';
 import { boomFx, burstFx, clawFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
 import { playSound } from './audio';
+import { stepBien } from './bien-di';
 import { stepLordOfZone } from './chua-vung';
 import { keepBeastInArena, stepBeast } from './linh-thu';
 import { keepBachHoInArena, stepBachHo } from './bach-ho';
@@ -20,6 +21,7 @@ import { LORDS_DI, type DiId } from '../data/di-vat';
 import { ELEMENTS } from '../data/elements';
 import { FOES } from '../data/foes';
 import { BEASTS } from '../data/linh-thu';
+import { BIEN_DI } from '../data/linh-trieu';
 import { QUAI } from '../data/quai';
 import { REGIONS } from '../data/regions';
 import { veDuong, veVung } from '../render/bao-don';
@@ -34,7 +36,13 @@ export function foeQuestCountKey(e: { k: FoeKind; loai?: string }): string {
 }
 
 /** Lấy tên hiển thị của quái (ưu tiên dữ liệu loai trong src/data/quai.ts, sau mới theo vùng). */
-export function foeDisplayName(e: { k: FoeKind; loai?: string; them?: string }, regionId: RegionId = currentRegion()): string {
+export function foeDisplayName(
+  e: { k: FoeKind; loai?: string; them?: string; bien?: Foe['bien'] },
+  regionId: RegionId = currentRegion(),
+): string {
+  if (e.bien) {
+    return `${BIEN_DI[e.bien.id].n} ${foeDisplayName({ k: e.k, loai: e.loai }, regionId)}`;
+  }
   if (e.them) {
     return `${foeDisplayName({ k: e.k, loai: e.loai }, regionId)} ${e.them}`;
   }
@@ -89,8 +97,8 @@ export function foeSpriteInfo(e: { k: FoeKind; loai?: string }, regionId: Region
   };
 }
 
-export const foeClass = (e: { k: FoeKind; loai?: string }): 'thuong' | 'tinhAnh' | 'trum' =>
-  e.k == 'boss' ? 'trum' : e.loai && QUAI[e.loai]?.elite ? 'tinhAnh' : 'thuong';
+export const foeClass = (e: { k: FoeKind; loai?: string; bien?: Foe['bien'] }): 'thuong' | 'tinhAnh' | 'trum' =>
+  e.k == 'boss' ? 'trum' : e.bien || (e.loai && QUAI[e.loai]?.elite) ? 'tinhAnh' : 'thuong';
 
 /** Nhân uy áp cảnh giới vào công của quái (T55); người lên kỳ thì tính lại cho cả bầy đang sống */
 function theoUyAp(e: Foe): void {
@@ -232,6 +240,9 @@ export function stepFoe(e: Foe, dt: number) {
         return;
       }
     }
+  }
+  if (e.bien) {
+    stepBien(e, dt);
   }
   if (e.k == 'coc') {
     e.hp = e.max;

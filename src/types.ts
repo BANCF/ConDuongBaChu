@@ -309,8 +309,9 @@ export interface Foe extends Point {
   xaT?: number;
   /** hệ số của bãi, nhân vào tu vi nhận được */
   scale?: number;
-  /** Thú Vương của kỳ ngộ: vẽ to gấp chừng này (T41) */
+  /** Thú Vương của kỳ ngộ, thủ lĩnh biến dị: vẽ to gấp chừng này (T41, T96) */
   to?: number;
+  bien?: { id: import('./data/linh-trieu').BienId; hp: number; t: number; no?: boolean };
   /** mã bãi quái (chế độ world) */
   packId?: string;
   /** tâm bãi để tính bỏ cuộc và quay về (chế độ world) */

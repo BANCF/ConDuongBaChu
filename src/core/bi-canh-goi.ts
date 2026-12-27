@@ -3,6 +3,7 @@ import { SECRET_EXP_MUL, type SecretDef, type SecretSpawn } from '../data/bi-can
 import type { Foe, Point } from '../types';
 import { spawnFoe } from './foes';
 import { TAU, rand } from './math';
+import { trieuTheo } from './linh-trieu';
 import { game } from './state';
 import { world } from './world';
 
@@ -118,7 +119,7 @@ export function spawnGroup(def: SecretDef, g: SecretSpawn, boss = false, near?: 
         y += (near.y - y) * 0.35;
       }
     }
-    const e = spawnFoe(g.k, x, y, g.loai, [g.realm, g.stage]);
+    const e = spawnFoe(g.k, x, y, g.loai, trieuTheo(g.realm, g.stage));
     e.secret = true;
     // tu vi gấp 1,5, không đổi sinh lực
     e.scale = SECRET_EXP_MUL;

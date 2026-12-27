@@ -9,6 +9,7 @@ import { heroTitle, shownNt } from '../core/ngoai-trang';
 import { npcHere } from '../core/packs';
 import { game, heroName, trongVan } from '../core/state';
 import { getZone, world } from '../core/world';
+import { BIEN_DI } from '../data/linh-trieu';
 import { NPCS } from '../data/the-gioi/nguoi';
 import { getNpcLivePosition } from './dan-lang';
 import { beastTall } from './hero-pose';
@@ -321,8 +322,8 @@ function drawFoeNames() {
     ghi.add(e);
     const tag = foeTag(e);
     const barGap = e.hp < e.max || isElite ? 14 : 8;
-    drawName(game.mode === 'world' ? `${name} · ${tag.realm}` : name, e.x, e.y - headHeight(e) - barGap - extraMarkH, {
-      color: tag.color,
+    drawName(game.mode === 'world' && !e.bien ? `${name} · ${tag.realm}` : name, e.x, e.y - headHeight(e) - barGap - extraMarkH, {
+      color: e.bien ? BIEN_DI[e.bien.id].c : tag.color,
       size: isElite ? 14 : 13,
       weight: isElite ? 800 : 600,
       alpha: isElite ? 0.96 : 0.9,

@@ -5,6 +5,7 @@ import { foeSpriteInfo } from '../core/foes';
 import { build, game } from '../core/state';
 import { currentRegion, world } from '../core/world';
 import { ELEMENTS } from '../data/elements';
+import { BIEN_DI } from '../data/linh-trieu';
 import { REGIONS } from '../data/regions';
 import {
   capNhatVaTinhQuai,
@@ -99,8 +100,9 @@ export function drawFoe(e: Foe, dt = 1 / 60, rt = game.t) {
   }
 
   // Khí thế tinh anh và trùm (tách biệt hẳn màu đỏ báo đòn, mạnh hơn ở giai đoạn sau)
-  if (born >= 0.9 && (B0 || info.elite) && !e.dead) {
-    veKhiTheQuai(e, qst, el, B0, info.elite, dt, rt, reducedMotion);
+  const thuLinh = info.elite || !!e.bien;
+  if (born >= 0.9 && (B0 || thuLinh) && !e.dead) {
+    veKhiTheQuai(e, qst, el, B0, thuLinh, dt, rt, reducedMotion);
   }
 
   // Bóng dưới chân (co giãn nhẹ theo độ cao nhảy/bay; trùm hiện ra thì bóng to đổ xuống trước)
@@ -149,6 +151,8 @@ export function drawFoe(e: Foe, dt = 1 / 60, rt = game.t) {
     BODY_OPT.t = '#b8dcff';
   } else if (e.rg) {
     BODY_OPT.t = beast ? '#ffe6de' : '#ffb8a0';
+  } else if (e.bien) {
+    BODY_OPT.t = BIEN_DI[e.bien.id].than;
   } else if (info.tint) {
     BODY_OPT.t = info.tint;
   }

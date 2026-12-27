@@ -9,6 +9,7 @@ import { playSound } from './audio';
 import { initIcePillars, resetBachHoFight, stepIcePillars } from './bach-ho';
 import { stepTerrain } from './bay';
 import { secretRun } from './bi-canh-goi';
+import { thuBien } from './bien-di';
 import { emit } from './events';
 import { WILD_CLOSED, wildClosed } from './giang-ho';
 import { spawnFoe } from './foes';
@@ -280,7 +281,7 @@ function pickPackPoint(pack: Pack, zone: Zone, avoidHero: boolean): Point | null
   return { x: pack.x, y: pack.y };
 }
 
-function spawnOneFromPack(pack: Pack, zone: Zone, isRespawn: boolean): Foe | null {
+function spawnOneFromPack(pack: Pack, zone: Zone, isRespawn: boolean, dau = false): Foe | null {
   const pt = pickPackPoint(pack, zone, isRespawn && pack.k !== 'boss');
   if (!pt) {
     return null;
@@ -311,13 +312,14 @@ function spawnOneFromPack(pack: Pack, zone: Zone, isRespawn: boolean): Foe | nul
   e.aggro = false;
   e.waitChase = false;
   e.retreat = false;
+  thuBien(e, pack, dau, isRespawn);
   keepOutOfSanctuaries(e);
   return e;
 }
 
 function spawnPackFoes(pack: Pack, zone: Zone, isRespawn: boolean): void {
   for (let i = 0; i < pack.n; i++) {
-    spawnOneFromPack(pack, zone, isRespawn);
+    spawnOneFromPack(pack, zone, isRespawn, i == 0);
   }
 }
 

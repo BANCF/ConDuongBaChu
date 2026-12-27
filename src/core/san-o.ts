@@ -25,7 +25,8 @@ export function huntSpot(): ZoneId | 'het' | null {
   }
   const wild = prog.realm >= WILD_REALM && !wildClosed();
   const sky = prog.realm >= SKY_REALM;
-  const ids = [...zonesOfLand(continentOf(landRegion())), ...(wild ? zonesOfLand(MIDDLE) : []), ...(sky ? zonesOfLand(SKY) : [])];
+  // từ Kim Đan khu nào cũng lên bậc theo linh triều (T96): ngang sức thì chỉ tới vùng cao trước, ở đó có loài mới
+  const ids = [...(sky ? zonesOfLand(SKY) : []), ...(wild ? zonesOfLand(MIDDLE) : []), ...zonesOfLand(continentOf(landRegion()))];
   let best = Infinity;
   let noi = '';
   for (const id of ids) {
