@@ -29,13 +29,14 @@ export { GATE_SAFE_R, inSafeZone, keepOutOfSanctuaries, nearAnyGate };
 export const AGGRO_R = 130;
 export const SLEEP_AGGRO_R = 70;
 export const LEASH_R = 260;
-/** Chúa vùng lỡ đà ra ngoài mép bãi thêm chừng này vẫn đánh tiếp, miễn người chơi còn đứng trong bãi của nó */
+/** Chúa vùng ra ngoài mép bãi thêm chừng này vẫn đánh tiếp, miễn người chơi còn trong bãi hoặc còn đứng cạnh mà đánh */
 const LO_DA = 160;
-/** Con này đã ra quá xa tổ, phải bỏ về và hồi máu. Chúa vùng lao trượt bằng chiêu của chính nó thì không tính, kẻo đang gần gục lại đầy máu (T98) */
+const CON_DANH = 200;
+/** Con này đã ra quá xa tổ, phải bỏ về và hồi máu. Chúa vùng đang đánh dở thì không tính, kẻo đang gần gục lại đầy máu (T98) */
 function quaXaTo(e: Foe, p: Point): boolean {
   const xa = dist(e, e.home!);
-  const daDa = !!e.loai && e.loai in LORDS && dist(p, e.home!) <= LEASH_R;
-  return xa > LEASH_R + (daDa ? LO_DA : 0);
+  const danhDo = !!e.loai && e.loai in LORDS && (dist(p, e.home!) <= LEASH_R || dist(p, e) <= CON_DANH);
+  return xa > LEASH_R + (danhDo ? LO_DA : 0);
 }
 export const RESPAWN_EACH_T = 15;
 export const RESPAWN_MIN_DIST = 160;

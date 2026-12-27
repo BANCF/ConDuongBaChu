@@ -39,10 +39,10 @@ export const WEAPONS = {
  * thì độ khó cả game không đổi. Đổi số ở đây phải chạy lại can-bang/sau-vu-khi. */
 export const HO_THE: Record<HeldId, number> = {
   tay: 1,
-  kiem: 0.7,
+  kiem: 0.68,
   dao: 0.77,
   thuong: 0.7,
-  quyen: 1.25,
+  quyen: 1.28,
   cung: 1.12,
   truong: 1.12,
 };
