@@ -31,6 +31,7 @@ import {
   type SlotId,
 } from './save/schema';
 import { createSaveStore, type SaveStorage, type SaveStore } from './save/store';
+import './styles/chu.css';
 import './styles/main.css';
 import './styles/ngoai-hinh.css';
 import './styles/sach.css';

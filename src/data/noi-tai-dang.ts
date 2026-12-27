@@ -45,7 +45,7 @@ export const PASSIVES_DANG = {
   khai_nhac_kiem: {
     n: 'Cự Khuyết Khai Sơn',
     when: 'hop',
-    v: 3.1,
+    v: 6.8,
     cd: 0,
     d: 'Tung chiêu hợp tỏa ba vòng kiếm khí vàng, mỗi vòng gây {v} công và đẩy lùi quái.',
     khuon: { k: 'song', he: 'kim', n: 3, r: 112, h: 'kiem', tt: { day: 110 } },
@@ -117,7 +117,7 @@ export const PASSIVES_DANG = {
   tran_nhac_con: {
     n: 'Hoàng Cực Trấn Địa',
     when: 'hop',
-    v: 1.15,
+    v: 2.5,
     cd: 0,
     d: 'Tung chiêu hợp làm mặt đất rung chuyển 4 giây, mỗi nửa giây gây {v} công và choáng.',
     khuon: { k: 'vung', he: 'tho', n: 8, r: 62, l: 4, h: 'da', tt: { choang: 0.35 } },
@@ -189,7 +189,7 @@ export const PASSIVES_DANG = {
   cuu_phong_phien: {
     n: 'Thanh Tiêu Cửu Phong',
     when: 'hop',
-    v: 1.5,
+    v: 3.3,
     cd: 0,
     d: 'Tung chiêu hợp gọi sáu cột gió giáng quanh mục tiêu, mỗi cột gây {v} công và đẩy lùi.',
     khuon: { k: 'roi', he: 'phong', n: 6, r: 34, h: 'la', tt: { day: 70 } },

@@ -504,6 +504,9 @@ function takeHit(d: number) {
     d -= u;
     if (d <= 0) {
       floatText(p.x, p.y - 30, 'chặn', '#f0dc9a');
+      // khiên đỡ hết vẫn là bị đánh: hộ thể sau mỗi chiêu (T85) che gần như suốt, không thì nội tại loại này nằm im
+      onHurtPassive();
+      firePowers('biDanh');
       p.invulnT = 0.15;
       playSound('parry', 1, 0.35);
       return;

@@ -34,7 +34,7 @@ export const PASSIVES_HUYEN = {
   giao_xung: {
     n: 'Giao Xung',
     when: 'hop',
-    v: 5,
+    v: 13,
     cd: 0,
     d: 'Tung chiêu hợp thì bóng rồng lao tới trước, trúng con nào gây {v} công.',
   },
@@ -97,7 +97,7 @@ export const PASSIVES_HUYEN = {
   phi_lan: {
     n: 'Phi Lân',
     when: 'biDanh',
-    v: 2,
+    v: 2.6,
     cd: 5,
     d: 'Bị đánh thì tám mảnh vảy bắn ra tám hướng, mỗi mảnh gây {v} công. Nghỉ 5 giây.',
   },
@@ -111,7 +111,7 @@ export const PASSIVES_HUYEN = {
   ngoc_lau: {
     n: 'Ngọc Lâu',
     when: 'hop',
-    v: 5,
+    v: 13,
     cd: 0,
     d: 'Tung chiêu hợp thì lầu ngọc giáng xuống mục tiêu, gây {v} công và làm choáng.',
   },
@@ -139,7 +139,7 @@ export const PASSIVES_HUYEN = {
   huyen_am: {
     n: 'Huyền Âm Chấn',
     when: 'hop',
-    v: 1.9,
+    v: 4.2,
     cd: 0,
     d: 'Tung chiêu hợp thì ba vòng tiếng đàn tỏa ra, mỗi vòng gây {v} công và làm chậm.',
   },

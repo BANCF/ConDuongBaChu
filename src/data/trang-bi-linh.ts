@@ -37,7 +37,7 @@ export const PASSIVES_LINH = {
   cuu_long: {
     n: 'Cửu Long Xuất Hải',
     when: 'hop',
-    v: 2.1,
+    v: 4.6,
     cd: 0,
     d: 'Tung chiêu hợp thì chín bóng rồng xòe ra phía trước, mỗi con gây {v} công và húc lùi quái.',
     khuon: { k: 'lao', he: 'thuy', n: 9, r: 230, goc: 120, h: 'rong', tt: { day: 90 } },
@@ -69,7 +69,7 @@ export const PASSIVES_LINH = {
   phuong_hoang: {
     n: 'Ngũ Phượng Truy Hỏa',
     when: 'hop',
-    v: 2.2,
+    v: 4.8,
     cd: 0,
     d: 'Tung chiêu hợp thì năm phượng hoàng lửa tự tìm quái, mỗi con gây {v} công và đốt.',
     khuon: { k: 'bay', he: 'hoa', n: 5, h: 'chim', tt: { dot: 3 } },
@@ -197,7 +197,7 @@ export const PASSIVES_LINH = {
   linh_cung: {
     n: 'Linh Cung Giáng Thế',
     when: 'hop',
-    v: 8.4,
+    v: 18.5,
     cd: 0,
     d: 'Tung chiêu hợp thì cung điện trên mây giáng xuống mục tiêu, gây {v} công và làm choáng.',
     khuon: { k: 'roi', he: 'kim', n: 1, r: 64, h: 'thap', tt: { choang: 1 } },
@@ -245,7 +245,7 @@ export const PASSIVES_LINH = {
   van_phach: {
     n: 'Vạn Phách Triều',
     when: 'hop',
-    v: 2.2,
+    v: 4.8,
     cd: 0,
     d: 'Tung chiêu hợp thì phướn đen phất bốn lượt, mỗi lượt gây {v} công và làm chậm.',
     khuon: { k: 'song', he: 'bang', n: 4, r: 110, h: 'hon', tt: { cham: 2 } },

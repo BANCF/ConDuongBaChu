@@ -51,6 +51,21 @@ function enter(id: string) {
 }
 
 describe('chúa vùng', () => {
+  it('lao trượt ra ngoài mép bãi mà người chơi còn trong bãi thì đánh tiếp, không hồi đầy máu; người chơi bỏ đi thì mới về (T98)', () => {
+    const e = enter('xa_hau');
+    const h = e.home!;
+    const dat = (xe: number, xp: number) => {
+      Object.assign(e, { x: h.x + xe, y: h.y, hp: e.max * 0.4, aggro: true, retreat: false });
+      Object.assign(game.p, { x: h.x + xp, y: h.y });
+      run(0.1);
+    };
+    dat(LEASH_R + 90, LEASH_R - 40);
+    expect(e.retreat).toBeFalsy();
+    expect(e.hp / e.max).toBeLessThan(0.45);
+    dat(LEASH_R + 90, LEASH_R + 60);
+    expect(e.retreat).toBe(true);
+  });
+
   it('mỗi đại lục đúng hai con: khu Trúc Cơ thứ hai và khu cuối; bốn khu Hiểm Địa và bốn khu Phù Châu mỗi khu một con; đều là tinh anh, lối đánh khác nhau', () => {
     const wild = [...MIDDLE.far, MIDDLE.hiem, ...SKY.far, SKY.hiem];
     expect(Object.keys(LORDS).filter((id) => id !== TAM_ANH)).toHaveLength(CONTINENTS.length * 2 + wild.length);

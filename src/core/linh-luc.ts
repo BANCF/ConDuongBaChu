@@ -83,10 +83,10 @@ export const sucChieu = (k: string | null): number => {
 };
 
 /** Trả linh lực cho một thần thông hay nội tại tự vận. Không đủ khí thì không trả gì và báo false */
-function traTuVan(ton: number): boolean {
+function traTuVan(ton: number, chua = KHI_DU): boolean {
   const p = game.p;
   const phaiTra = Math.min(ton * (1 + ganh()), p.mpMax * 0.9);
-  if (p.mp < Math.max(phaiTra, p.mpMax * KHI_DU)) {
+  if (p.mp < Math.max(phaiTra, p.mpMax * chua)) {
     return false;
   }
   p.mp -= phaiTra;
@@ -102,10 +102,10 @@ export const traThan = (g: number, cd: number, phu: boolean): boolean => traTuVa
 /** Khí hải còn đủ dày để thần thông tự vận không */
 export const duKhi = (): boolean => game.p.mp >= game.p.mpMax * KHI_DU;
 
-/** Nội tại của món bậc g mỗi lần chạy, hồi cd giây */
+/** Nội tại của món bậc g mỗi lần chạy, hồi cd giây. Tốn ít nên chỉ cần đủ trả, không nhường khí cho chiêu: không thì người ra chiêu dày mất hẳn nội tại */
 export const traNoiTai = (g: number, cd: number): boolean => {
   const phan = TON_NOI_TAI[capOf(g)];
-  return !phan || traTuVan(game.p.mpMax * phan * thua(cd));
+  return !phan || traTuVan(game.p.mpMax * phan * thua(cd), 0);
 };
 
 /** Đánh trúng, hạ quái thì nạp lại một phần khí hải */

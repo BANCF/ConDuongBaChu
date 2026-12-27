@@ -88,7 +88,7 @@ Tất cả lấy từ [game-assets](https://github.com/psy88620/game-assets), b�
 
 | Thứ | Nguồn | Giấy phép |
 | --- | --- | --- |
-| Be Vietnam Pro, Charm | Google Fonts, tải khi mở trang | SIL OFL 1.1 |
+| `chu/*.woff2`: Be Vietnam Pro, Charm | Google Fonts, chép sẵn vào game từ 27/12/2026 (T98) | SIL OFL 1.1 |
 | Phaser 4.2.1 | https://phaser.io | MIT |
 | @supabase/supabase-js 2.121.0 | https://github.com/supabase/supabase-js | MIT |
 

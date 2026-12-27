@@ -44,4 +44,4 @@ game-assets (https://github.com/psy88620/game-assets) và Kenney (https://kenney
 
 ## Phông chữ
 
-Be Vietnam Pro và Charm: SIL Open Font License 1.1, tải từ Google Fonts.
+Be Vietnam Pro và Charm: SIL Open Font License 1.1, chép từ Google Fonts vào `public/assets/chu/`.

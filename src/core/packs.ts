@@ -1,6 +1,7 @@
 // Bãi quái thế giới mở, bỏ cuộc, hồi bãi, vùng an toàn, qua cổng và tỉnh lại ở thôn (docs/23, docs/24).
 import type { Foe, Need, Pack, Point, Zone, ZoneGate, ZoneId, ZoneNpc } from '../types';
 import { HOI_MAU } from '../data/canh-gioi';
+import { LORDS } from '../data/chua-vung';
 import { REGIONS } from '../data/regions';
 import { MONG } from '../data/tu-vi';
 import { realmName } from './char-sheet';
@@ -28,6 +29,14 @@ export { GATE_SAFE_R, inSafeZone, keepOutOfSanctuaries, nearAnyGate };
 export const AGGRO_R = 130;
 export const SLEEP_AGGRO_R = 70;
 export const LEASH_R = 260;
+/** Chúa vùng lỡ đà ra ngoài mép bãi thêm chừng này vẫn đánh tiếp, miễn người chơi còn đứng trong bãi của nó */
+const LO_DA = 160;
+/** Con này đã ra quá xa tổ, phải bỏ về và hồi máu. Chúa vùng lao trượt bằng chiêu của chính nó thì không tính, kẻo đang gần gục lại đầy máu (T98) */
+function quaXaTo(e: Foe, p: Point): boolean {
+  const xa = dist(e, e.home!);
+  const daDa = !!e.loai && e.loai in LORDS && dist(p, e.home!) <= LEASH_R;
+  return xa > LEASH_R + (daDa ? LO_DA : 0);
+}
 export const RESPAWN_EACH_T = 15;
 export const RESPAWN_MIN_DIST = 160;
 export const RESPAWN_BORN_T = 0.8;
@@ -642,7 +651,7 @@ export function stepPacks(dt: number): void {
         e.aggro = true;
         e.waitChase = true;
       }
-    } else if (playerSafe || game.talk || dist(e, e.home) > LEASH_R) {
+    } else if (playerSafe || game.talk || quaXaTo(e, p)) {
       startRetreat(e);
     }
   }
