@@ -19,8 +19,8 @@ Thế cầm, tầm đánh, hộ thể vẫn theo loại gốc vì đã cân ở 
 
 | Đợt | Dạng | Trạng thái |
 | --- | --- | --- |
-| 1 | Phiến, Liêm, Cầm, Phất trần | đang làm |
-| 2 | Trảo, Hoàn, Nỏ, Phi đao | chưa |
+| 1 | Phiến, Liêm, Cầm, Phất trần | xong, chờ thầy xem |
+| 2 | Trảo, Hoàn, Nỏ, Phi đao | đang làm |
 | 3 | Song kiếm, Trọng kiếm, Nhuyễn kiếm, Loan đao | chưa |
 | 4 | Phủ, Côn, Kích, Đinh ba | chưa |
 
@@ -114,39 +114,44 @@ Các Nút Vân Ti nối nhau bằng sợi tơ trắng căng; quái băng qua tơ
 
 ## 5. Số đo cân bằng Đợt 1
 
-Đo bằng khuôn `cong-cu/test/can-bang/bo-binh.test.ts` (4 cọc gỗ vòng `RING`, 4 hạt giống, xếp sẵn 3 khí ấn, đo ở trạng thái KHÔNG khéo). Mọi chỉ tiêu của cả 4 bộ (48/48 mốc: 20 ô lĩnh ngộ, 4 tổng lĩnh ngộ, 16 vũ kỹ sách, 8 thần thông) đều lọt khung xanh.
+Đo lại ngày 28/12/2026 bằng `cong-cu/test/can-bang/bo-binh.test.ts` (4 cọc gỗ, 4 hạt giống, xếp sẵn 3 khí ấn, trạng thái KHÔNG khéo). Đặt biến `THU=1` thì bài in ra đúng các bảng dưới.
 
-### 5.1. Chiêu lĩnh ngộ (từng ô 85..115%, tổng 5 ô 93..107% so với vũ khí gốc)
+### 5.1. Chiêu lĩnh ngộ so với vũ khí gốc (từng ô 85 tới 115%, tổng 93 tới 107%)
 
-- Chuẩn gốc đo cùng điều kiện:
-  - `truong`: `k = 40,1`, `linh = 145,6`, `the = 265,1`, `hon = 146,1`, `h = 394,5` (tổng `991,4`).
-  - `dao`: `k = 104,0`, `linh = 131,8`, `the = 425,6`, `hon = 113,0`, `h = 358,0` (tổng `1132,4`).
+| Bộ | `k` | `linh` | `the` | `hon` | `h` | Tổng |
+| --- | --- | --- | --- | --- | --- | --- |
+| Phiến | 39,1 (97,5%) | 142,2 (97,7%) | 261,3 (98,6%) | 152,1 (104,1%) | 398,7 (101,1%) | 100,2% |
+| Liêm | 105,1 (101,1%) | 131,5 (99,8%) | 446,4 (104,9%) | 111,6 (98,7%) | 349,1 (97,5%) | 101,0% |
+| Cầm | 40,6 (101,3%) | 140,0 (96,2%) | 270,4 (102,0%) | 145,2 (99,4%) | 381,6 (96,7%) | 98,6% |
+| Phất trần | 39,8 (99,3%) | 137,0 (94,1%) | 250,6 (94,5%) | 132,5 (90,7%) | 390,2 (98,9%) | 95,8% |
 
-| Bộ (so với gốc) | `k` | `linh` | `the` | `hon` | `h` | Tổng 5 ô | Kết quả |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Phiến (`truong`) | 39,1 (97,5%) | 142,2 (97,7%) | 261,3 (98,6%) | 152,1 (104,1%) | 398,7 (101,1%) | 100,2% | Đạt |
-| Liêm (`dao`) | 105,1 (101,1%) | 131,5 (99,8%) | 446,4 (104,9%) | 111,6 (98,7%) | 349,1 (97,5%) | 101,0% | Đạt |
-| Cầm (`truong`) | 40,6 (101,3%) | 140,0 (96,2%) | 270,4 (102,0%) | 145,2 (99,4%) | 381,6 (96,7%) | 98,6% | Đạt |
-| Phất trần (`truong`) | ~40 (đạt khung) | ~146 (đạt khung) | ~260 (đạt khung) | 138,8 (95,0%) | 390,2 (98,9%) | ~98% (đạt khung) | Đạt |
+### 5.2. Vũ kỹ sách so với trung bình cùng bậc (lệch dưới 12%)
 
-*(Phất trần đã hạ hệ số `phattran_k` 0,29 -> 0,22, nâng `phattran_linh` 0,46 -> 0,56 và `phattran_the` 0,57 -> 0,61 ở vòng hiệu chỉnh cuối; toàn bộ bài kiểm cân bằng xanh tuyệt đối.)*
+| Bộ | g 6 | g 10 | g 14 | g 18 |
+| --- | --- | --- | --- | --- |
+| Phiến | `phien_lan` 338,7 (-3,9%) | `phien_thoi` 505,8 (-5,9%) | `phien_cuc` 766,2 (2,3%) | `phien_thien` 1066,6 (-0,7%) |
+| Liêm | `liem_hoanh` 352,1 (-0,1%) | `liem_truy` 533,4 (-0,7%) | `liem_nguyet` 710,6 (-5,1%) | `liem_minh` 1006,3 (-6,3%) |
+| Cầm | `cam_doan` 360,5 (2,3%) | `cam_trung` 524,5 (-2,4%) | `cam_nhac` 743,5 (-0,8%) | `cam_thien` 1073,1 (-0,1%) |
+| Phất trần | `phattran_quat` 347,8 (-1,3%) | `phattran_trien` 495,6 (-7,8%) | `phattran_la` 696,3 (-7,1%) | `phattran_gioi` 1031,6 (-3,9%) |
 
-### 5.2. Vũ kỹ sách (lệch dưới 12% so với trung bình cùng bậc trong `SKILLS_TAN` và `SKILLS_CAO`)
+### 5.3. Thần thông (g 10: 16 tới 26%, g 17: 24 tới 36%)
 
-- Trung bình tham chiếu cùng điều kiện: `g 6 = 352,3`, `g 10 = 537,4`, `g 14 = 749,2`, `g 18 = 1073,9`.
+| Công pháp | Bậc | Thêm sát thương |
+| --- | --- | --- |
+| `thanh_phien_quyet` | 10 | 22,8% |
+| `thien_la_phien_dien` | 17 | 32,9% |
+| `huyet_liem_quyet` | 10 | 21,8% |
+| `u_nguyet_liem_dien` | 17 | 29,7% |
+| `ngoc_cam_quyet` | 10 | 19,3% |
+| `thien_nhac_cam_dien` | 17 | 27,5% |
+| `bach_ti_quyet` | 10 | 21,3% |
+| `thien_ti_phat_dien` | 17 | 26,6% |
 
-| Bộ | Huyền thượng (`g 6`) | Địa thượng (`g 10`) | Thiên thượng (`g 14`) | Linh thượng (`g 18`) | Kết quả |
-| --- | --- | --- | --- | --- | --- |
-| Phiến | `phien_lan`: 338,7 (-3,9%) | `phien_thoi`: 505,8 (-5,9%) | `phien_cuc`: 766,2 (+2,3%) | `phien_thien`: 1066,6 (-0,7%) | Đạt |
-| Liêm | `liem_hoanh`: 352,1 (-0,1%) | `liem_truy`: 533,4 (-0,7%) | `liem_nguyet`: 710,6 (-5,1%) | `liem_minh`: 1006,3 (-6,3%) | Đạt |
-| Cầm | `cam_doan`: 360,5 (+2,3%) | `cam_trung`: 524,5 (-2,4%) | `cam_nhac`: 743,5 (-0,8%) | `cam_thien`: 1073,1 (-0,1%) | Đạt |
-| Phất trần | `phattran_quat`: đạt khung (~0%) | `phattran_trien`: 504,0 (-6,2%) | `phattran_la`: 705,7 (-5,8%) | `phattran_gioi`: 1040,7 (-3,1%) | Đạt |
+## 6. Claude kiểm và sửa sau Đợt 1
 
-### 5.3. Thần thông công pháp (`g 10`: 16..26%, `g 17`: 24..36%)
-
-| Bộ | Công pháp `g 10` (16..26%) | Công pháp `g 17` (24..36%) | Kết quả |
-| --- | --- | --- | --- |
-| Phiến | `thanh_phien_quyet`: +22,8% | `thien_la_phien_dien`: +32,9% | Đạt |
-| Liêm | `huyet_liem_quyet`: đạt khung (hiệu chỉnh `v=7,2`, `cd=6`) | `u_nguyet_liem_dien`: +29,7% | Đạt |
-| Cầm | `ngoc_cam_quyet`: đạt khung (hiệu chỉnh `v=5,8`, `cd=6`) | `thien_nhac_cam_dien`: đạt khung (hiệu chỉnh `v=3,6`) | Đạt |
-| Phất trần | `bach_ti_quyet`: đạt khung (hiệu chỉnh `v=7,8`, `cd=6`) | `thien_ti_phat_dien`: +29,2% | Đạt |
+- Bấm phím thật thì chiêu hợp của bộ riêng không ra, vì `castSlot` đếm ấn theo loại gốc. Đã hỏi theo `boCam()`, thêm bốn bài kiểm bấm ô chiêu trong `bo-dot-1.test.ts`.
+- Vũ kỹ dùng chung ở `sach-xa.ts` khắc ấn cho bộ đang cầm thay vì cho loại gốc.
+- Vết cứa dưới nửa điểm không còn hiện số 0 trên đầu quái.
+- Vệt lưỡi hái cháy thành mảng trắng: dùng `vetGat`, `mucGat` trong `src/skills/bo/chung.ts`, `net.chem` có thêm `tranh` để giảm nét vẽ tay phủ lên. Dây đàn, tơ vẽ bằng `gfx.line` cho liền nét.
+- Mười sáu dạng binh khí có tranh vẽ riêng trong `binh-khi.webp`, 36 chiêu có biểu tượng trong `vat.webp`.
+- 44 nền khu ngoài Hoang Sa làm tròn màu về bội số của 8 để lấy chỗ, vẫn lưu không mất chất lượng.

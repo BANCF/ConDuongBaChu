@@ -89,6 +89,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T90 | Hào quang lấp lánh quanh tọa kỵ, linh thú và cánh: quầng ôm sát hình, đốm sáng bay vòng, hạt riêng từng con (thầy giao 26/12/2026) | T59, T63, T88 | [98](98-viec-T90-hao-quang.md) | Chờ duyệt |
 | T96 | Linh triều: từ Kim Đan yêu thú khắp nơi lên bậc theo người chơi, năm loại thủ lĩnh biến dị (thầy giao 27/12/2026) | T55, T49 | [102](102-viec-T96-linh-trieu.md) | Chờ duyệt |
 | T91 | 60 vũ kỹ và 16 công pháp mới, chia rõ năm cấp (thầy giao 27/12/2026) | T85, T86 | [97](97-viec-T91-vu-ky-tan.md) | Chờ duyệt |
+| T92 | 90 món đồ mặc, pháp bảo mới và 15 đồ bộ năm cấp, mỗi món một nội tại và một biểu tượng vẽ riêng (Antigravity làm, Claude kiểm) | T56, T79 | [99](99-viec-T92-trang-bi-them.md) | Chờ duyệt |
 | T93 | Đổi tên Con Đường Bá Chủ, logo, màn đăng nhập, biểu tượng và tệp khai báo app (thầy giao 27/12/2026) | O02 | [100](100-viec-T93-ten-logo-dang-nhap.md) | Chờ duyệt |
 | T94 | Bản cài thử trên điện thoại: file APK và thêm vào màn hình chính (thầy giao 27/12/2026) | T93 | [101](101-viec-T94-app-dien-thoai.md) | Chờ duyệt |
 | T95 | Trang giới thiệu trên web (thầy giao 27/12/2026) | T93 | [103](103-viec-T95-trang-chu.md) | Chờ duyệt |
@@ -103,6 +104,8 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T108 | Danh hiệu có khung vẽ tay theo độ quý, mười bốn danh hiệu mới mở theo mốc tu hành (thầy chốt thứ tự 26/12/2026) | T42, T79 | [115](115-viec-T108-danh-hieu.md) | Chờ duyệt |
 | T107 | Liên chiêu vũ kỹ: 48 chuỗi hai và ba chiêu, đúng nhịp thì nổ cú chốt riêng (Antigravity làm, Claude kiểm và làm giao diện) | T105 | [114](114-viec-T107-lien-chieu.md) | Chờ duyệt |
 | T109 | Ngồi thiền mạnh dần theo cảnh giới, hiện tu vi mỗi phút (thầy giao 27/12/2026) | T102 | [109](109-viec-T102-treo-may.md) | Chờ duyệt |
+| T110 | 24 công pháp bậc Thiên và Linh, thần thông hai thức: thức một để lại vật, người chơi làm đúng việc thì thức hai bung (Antigravity làm, Claude kiểm và cân) | T86, T97 | [116](116-viec-T110-cong-phap-dot-4.md) | Chờ duyệt |
+| T111 | Bộ chiêu, khí ấn, thuần thục, vũ kỹ, công pháp riêng cho 16 dạng binh khí mới, không mượn sáu vũ khí gốc. Đợt 1: Phiến, Liêm, Cầm, Phất trần (Antigravity làm nội dung, Claude làm lõi, sửa hình và kiểm) | T87, T110 | [117](117-viec-T111-bo-rieng.md) | Chờ duyệt đợt 1 |
 | T98 | Sẵn sàng phát hành: phông trong kho, báo lỗi tải hình, màn chơi điện thoại gọn lại (thầy giao 27/12/2026) | T93 | [105](105-viec-T98-san-sang-phat-hanh.md) | Chờ duyệt |
 | T99 | Lớp chạm người chơi: góp ý, nhắc nghỉ, thêm vào màn hình chính, nội quy (thầy giao 27/12/2026) | T93 | [106](106-viec-T99-lop-phat-hanh.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |

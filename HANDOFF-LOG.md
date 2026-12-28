@@ -17,6 +17,20 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-28, T92, T84 và T108 (đóng tranh), Claude và Antigravity, Chờ duyệt
+- Đã làm: 90 biểu tượng vẽ riêng cho đồ mặc và pháp bảo T92, bốn thần thú con T84 (tranh chạy bốn nhịp và ô biểu tượng), năm khung danh hiệu T108. Ba việc gộp chung một nhánh vì cùng sửa `vat.webp`, `atlas.webp`.
+- File chính: `public/assets/hinh/vat.webp`, `atlas.webp`, `hinh/hieu/`, `hinh/ky/au_*.webp`, `src/data/danh-hieu.ts`, `src/data/thu-tam.ts`, `cong-cu/hinh/dong_mac.py`, `dong_hieu.py`.
+- Kiểm: luật 1795 bài xanh (hai bài quá giờ lúc máy tải nặng, chạy riêng lại xanh), quy chuẩn 46/46, đủ 34 file cân bằng xanh (`ky-tran` quá giờ lúc chạy chung, chạy riêng xanh sau 174 giây), bài hình `danh-hieu`, `trang-bi-them`, `than-thu`, `thu-cuoi`, `hanh-trang` xanh. Đã xem ảnh ở cỡ máy tính.
+- Dung lượng `public/assets` 49,9 triệu byte, sát trần 50 triệu. T111 nén lại năm nền Hoang Sa để lấy chỗ.
+- Chờ thầy: danh hiệu có cộng sức hay không (bản có sức ở nhánh `viec/T108-hieu-suc`, trái luật docs/88 nên chưa gộp).
+
+## 2026-12-28, T110, Antigravity và Claude, Chờ duyệt
+- Đã làm: 24 công pháp mới (8 Thiên cấp, 16 Linh cấp). Thần thông có hai thức: thức một đánh nhẹ và để lại một vật trên sân từ 3 tới 5 giây, người chơi làm đúng việc của vật đó (lướt qua, đánh trúng, đứng trong, dụ quái, đổi vũ khí, tung chiêu qua, rời xa) thì thức hai bung.
+- File chính: `src/data/cong-phap-tan-c.ts`, `src/data/than-thong-tan-c.ts`, `src/skills/than-thong-hai-thuc.ts`, `src/skills/than-thong-tan-c-1.ts` tới `-3.ts`.
+- Claude sửa sau khi Antigravity làm xong: cân lại hệ số của 11 quyển; bài đo sức đưa chỉ số về mức đo chung sau mỗi lần đổi vũ khí (trước đó đổi vũ khí tính lại chỉ số thật nên ra số sai); giảm cháy trắng lúc thức hai bung ở 7 quyển Kim, Phong, Băng vì che mất người.
+- Kiểm: tsc sạch; luật 1666/1667 rồi `phuc-loi` chạy riêng 28/28 (quá giờ khi máy tải nặng); quy chuẩn 46/46; cân bằng `than-thong-hai-thuc`, `than-thong`, `vu-ky-tan`, `chuong-dau` xanh; bài hình `cong-phap-tan-c` 4/4, đã xem đủ 48 ảnh trên cỡ máy tính. Chưa chạy các bài cân bằng không dính tới công pháp.
+- Số đo từng quyển ghi ở cột "Sức đo được" của docs/116.
+
 ## 2026-12-27, T107 liên chiêu vũ kỹ, Antigravity viết, Claude kiểm và làm giao diện, Chờ duyệt
 - Đã làm: 48 liên chiêu (Hoàng Huyền 12, Địa 6, Thiên 6, Linh 6, bộ ba 6, đổi binh 12). Ra đúng thứ tự, đúng nhịp giữa thì nổ cú chốt riêng, nghỉ 12 hoặc 20 giây. Ô chiêu nối tiếp có vành vàng; trang Vũ kỹ có bảng Liên chiêu.
 - Kiểm: `can-bang/lien-chieu` 48/48 trong khung (2 chiêu 12 tới 18%, bộ ba 18 tới 26%, đổi binh 14 tới 20%), thêm tháp, bí cảnh, trùm vùng 40/40. Xem đủ 48 ảnh, trả lại sáu cú bị chói hoặc che quái.

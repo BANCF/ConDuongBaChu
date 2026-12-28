@@ -89,7 +89,10 @@ describe.each(BO)('bộ %s', (d) => {
     expect(masteryTier(d)).toBeGreaterThan(masteryTier(me));
     expect(skillOpen(`${pre}_k`, d)).toBe(true);
     addGear({ b: me + '_dau', g: 0, r: 0, af: [] } as never);
-    equipGear(prog.gear.bag.findIndex((i) => i.b == me + '_dau'), 'wp');
+    equipGear(
+      prog.gear.bag.findIndex((i) => i.b == me + '_dau'),
+      'wp',
+    );
     expect(boCam()).toBe(me);
     expect(skillSlots()[0]).toBe(me + '_k');
     void unequipGear;

@@ -29,6 +29,7 @@ import { syncVq, vqGia, vqKy, vqTiLe } from '../core/vong-quay';
 import { hurtHero, killFoe } from '../core/damage';
 import { hoaBien } from '../core/bien-di';
 import { spawnFoe } from '../core/foes';
+import { dodgeRoll, swapWeapon } from '../core/hero-actions';
 import { keys } from '../core/input';
 import { diRun } from '../core/di-vat';
 import { enterZone } from '../core/packs';
@@ -47,6 +48,7 @@ import { pushNews } from '../core/tin';
 import { addGear, equipGear, grantStarterGear, makeGear, unequipGear } from '../core/trang-bi';
 import { gainMastery, setLink } from '../core/vu-ky';
 import { firePowers, powerState } from '../skills/than-thong';
+import { demHaiThuc, vatHaiThuc } from '../skills/than-thong-hai-thuc';
 import { DANG_BINH } from '../data/dang-binh';
 import { NGOAI_TRANG, NT_BO } from '../data/ngoai-trang';
 import { ntStats } from '../render/ngoai-trang';
@@ -204,6 +206,10 @@ export function expose() {
     gainMastery,
     firePowers,
     powerState,
+    vatHaiThuc,
+    dodgeRoll,
+    swapWeapon,
+    demHaiThuc,
     POWERS,
     SKILLS,
     learnArt,

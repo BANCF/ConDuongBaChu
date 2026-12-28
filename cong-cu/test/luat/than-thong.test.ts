@@ -208,7 +208,7 @@ describe('thần thông của công pháp', () => {
     field(['thiet_cot']);
     firePowers('biDanh');
     expect(game.p.shieldHp).toBeCloseTo(game.p.max * powerValue('thiet_cot', 'chu'), 5);
-  }, 60_000);
+  });
 
   it('có giờ hồi: bị đánh liên tục cũng chỉ ra một lần trong khoảng hồi', () => {
     field(['tuyet_tam']);
