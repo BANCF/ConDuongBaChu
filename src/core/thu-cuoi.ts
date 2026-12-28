@@ -4,12 +4,13 @@ import { ringFx } from '../combat/fx';
 import { hienBay, tanBay } from '../combat/thu-bay';
 import { DUYEN_NGOC, NT_PHAM } from '../data/ngoai-trang';
 import { BAY_NHIP } from '../data/thu-bay';
-import { CUOI_YEN, THU, THU_DUYEN, THU_IDS, type ThuId } from '../data/thu-cuoi';
+import { CUOI_YEN, THU, THU_DUYEN, THU_IDS, type LinhId, type ThuId } from '../data/thu-cuoi';
 import type { Foe } from '../types';
 import { playSound } from './audio';
 import { addSparks, floatText } from './effects';
 import { emit, on } from './events';
 import { prog, type FoeClass } from './progress';
+import { refreshHeroStats } from './rules';
 import { game } from './state';
 import { isMeditating } from './thien';
 import { pushNews } from './tin';
@@ -49,7 +50,8 @@ function nhanThu(id: ThuId): void {
     prog.thu.ky = id;
     prog.thu.cuoi = true;
   } else if (d.loai == 'linh' && !prog.thu.linh) {
-    prog.thu.linh = id;
+    prog.thu.linh = id as LinhId;
+    refreshHeroStats();
   }
   pushNews(`Ký khế ước với ${d.n}`, mauThu(id), d.ic);
   playSound('level_up', 1.1, 0.5);
@@ -90,7 +92,8 @@ export function chonThu(id: ThuId): boolean {
     prog.thu.ky = nghi ? null : id;
     prog.thu.cuoi = !nghi;
   } else {
-    prog.thu.linh = prog.thu.linh == id ? null : id;
+    prog.thu.linh = prog.thu.linh == id ? null : (id as LinhId);
+    refreshHeroStats();
   }
   emit('progress');
   return true;

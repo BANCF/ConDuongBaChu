@@ -4,6 +4,7 @@ import { taiHinh } from '../assets';
 import { reducedMotion } from '../core/env';
 import { prog } from '../core/progress';
 import { game } from '../core/state';
+import { diTheo, quayTrai } from '../core/than-thu-tran';
 import { HAO_THU } from '../data/hao-thu';
 import type { ThuId } from '../data/thu-cuoi';
 import { THU_GHE, THU_TAM } from '../data/thu-tam';
@@ -63,15 +64,6 @@ export function dangCuoi(p: Hero): ThuId | null {
   return id && tamThu(id) ? id : null;
 }
 
-const traiCu = new WeakMap<Hero, boolean>();
-/** Quay mặt sang trái: đi gần thẳng đứng thì giữ phía cũ, kẻo hình lật qua lật lại */
-function trai(p: Hero): boolean {
-  const c = Math.cos(p.moving ? p.ma : p.aim);
-  const v = Math.abs(c) < 0.12 ? (traiCu.get(p) ?? c < 0) : c < 0;
-  traiCu.set(p, v);
-  return v;
-}
-
 export interface TheCuoi {
   /** người nhấc lên bấy nhiêu điểm ảnh của cảnh */
   z: number;
@@ -96,7 +88,7 @@ function haoQuanh(id: ThuId, x: number, y: number, fx: boolean, a: number, d: nu
 export function veToaKy(p: Hero, id: ThuId, r: number, a: number): TheCuoi {
   const T = reducedMotion ? 0 : game.t;
   const [i, tho] = nhipThu(id, !!p.moving, T);
-  const l = trai(p);
+  const l = quayTrai(p);
   const n = thuHuong(id);
   const mot = n === 1;
   r = mot ? 0 : r;
@@ -128,59 +120,21 @@ export function cuoiCao(): number {
   return id ? THU_GHE[id]!.at(-1)![0][1] - LUN : 0;
 }
 
-interface Theo {
-  x: number;
-  y: number;
-  t: number;
-  trai: boolean;
-  r: number;
-  di: boolean;
-}
-const theo = new WeakMap<Hero, Theo>();
-/** Linh thú đứng cách người bấy nhiêu, xa hơn chừng kia thì nhảy thẳng tới */
-const CACH = 26;
-const XA = 260;
-
-/** Linh thú lẽo đẽo sau người: ở phía lưng, người dừng thì nó dừng cạnh chân */
+/** Linh thú theo người, vào trận thì xông ra đánh: chỗ đứng do core/than-thu-tran.ts tính, ở đây chỉ vẽ */
 export function veLinhThu(p: Hero): void {
   const id = prog.thu.linh;
   if (!id || p.dead || game.mode === 'menu' || !tamThu(id)) {
     return;
   }
-  const lung = trai(p) ? 1 : -1;
-  const dx0 = p.x + lung * CACH;
-  const dy0 = p.y + 5;
-  let s = theo.get(p);
-  if (!s || Math.hypot(s.x - p.x, s.y - p.y) > XA) {
-    s = { x: dx0, y: dy0, t: game.t, trai: lung > 0, r: 1, di: false };
-    theo.set(p, s);
-  }
-  const dt = Math.min(0.1, Math.max(0, game.t - s.t));
-  s.t = game.t;
-  const dx = dx0 - s.x;
-  const dy = dy0 - s.y;
-  const d = Math.hypot(dx, dy);
-  // đang đứng thì phải lệch hẳn mới nhấc chân, khỏi giật từng chút
-  s.di = d > (s.di ? 3 : 15);
-  if (s.di) {
-    const v = Math.min(d, Math.max(70, d * 3.6) * dt);
-    s.x += (dx / d) * v;
-    s.y += (dy / d) * v;
-    if (Math.abs(dx) > 4) {
-      s.trai = dx < 0;
-    }
-    s.r = Math.abs(dx) > Math.abs(dy) * 0.7 ? 1 : dy > 0 ? 0 : 2;
-  } else {
-    s.r = 0;
-  }
+  const s = diTheo(p);
   const T = reducedMotion ? 0 : game.t;
   const [i, tho] = nhipThu(id, s.di, T);
   drawSprite('sh', s.x, s.y, { d: 21, a: 0.32, sx: 0.55, sy: 0.4 });
   const mot = thuHuong(id) === 1;
   const f = `K/${id}/${mot ? 0 : s.r}/${i}`;
-  const o: SpriteOptions = { fx: s.r === 2 && !mot ? !s.trai : s.trai, sy: tho, lit: 1 };
+  const o: SpriteOptions = { fx: s.r === 2 && !mot ? !s.trai : s.trai, sy: tho, lit: 1, z: s.z };
   const nen = 100 + toPxY(s.y);
   quangOm(f, s.x, s.y, o, HAO_THU[id], 1, nen - 0.05);
   drawSprite(f, s.x, s.y, o);
-  haoQuanh(id, s.x, s.y, !!o.fx, 1, nen, game.khung ? 2 : 6, 1.7);
+  haoQuanh(id, s.x, s.y - s.z / UNIT, !!o.fx, 1, nen, game.khung ? 2 : 6, 1.7);
 }
