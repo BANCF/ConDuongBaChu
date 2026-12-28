@@ -1,4 +1,5 @@
 // Ngoại trang (T42, T63, docs/47, docs/69): chỉ đổi hình, không thêm chỉ số. Đổi bằng Duyên Ngọc kiếm được khi chơi, hoặc nhận từ lễ và mốc quà. Chỉ dữ liệu.
+import { HIEU_MOI } from './danh-hieu';
 import type { WearDef } from './ngoai-hinh';
 import { NGOAI_TRANG_MOI, NT_AO_FX, NT_BO, NT_SANG, type NtAoFx, type NtBoDef, type NtDomId } from './ngoai-trang-moi';
 
@@ -457,5 +458,6 @@ export const NGOAI_TRANG: Record<string, NtDef> = {
     nguon: 'Công tích: Khách quen lò rèn bậc 4',
     c: '#ffe48a',
   },
+  ...HIEU_MOI,
   ...NGOAI_TRANG_MOI,
 };

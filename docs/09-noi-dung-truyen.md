@@ -201,6 +201,8 @@ Ngoại trang mở rộng từ việc T63 ([69](69-viec-T63-ngoai-trang-ruc-ro.m
 
 **Sổ công tích** (T79, [88](88-viec-T79-cong-tich.md)), đều Tự đặt. Danh hiệu: Tiểu Danh Đạo Giả, Thanh Danh Tu Sĩ, Tứ Hải Hành Giả, Tứ Lục Kiêu Hùng, Hiển Hách Tôn Giả, Vạn Cổ Lưu Danh, Bất Bại Trảm Vương, Vạn Lý Độc Hành, Bách Nghệ Đại Sư. Sáu bậc: Nhất Phương Tiểu Danh, Thanh Danh Viễn Bá, Tứ Hải Văn Danh, Danh Chấn Tứ Lục, Uy Danh Hiển Hách, Bá Nghiệp Lưu Danh. Tên 54 công tích ghi ở `src/data/cong-tich.ts`, `cong-tich-sau.ts`.
 
+**Danh hiệu theo mốc tu hành** (T108, [115](115-viec-T108-danh-hieu.md)), đều Tự đặt: Trúc Cơ Tu Sĩ, Kim Đan Chân Nhân, Nguyên Anh Lão Quái, Hóa Thần Đại Năng, Luyện Hư Tôn Chủ, Hợp Thể Cự Phách, Kiếp Lôi Hành Giả, Chủ Nhân Thần Binh, Vạn Pháp Quy Tâm, Bách Mạch Câu Thông, Ngự Thú Sư, Kẻ Đứng Trên Tháp, Vạn Yêu Khiếp Đảm, Phú Giáp Một Phương.
+
 **Kinh mạch đồ** (T81, [89](89-viec-T81-kinh-mach-do.md)): tên 36 đại huyệt và ba đường Nhâm mạch, Đốc mạch, Xung mạch là tên có thật trong y học cổ truyền. Tự đặt: chín nhánh Linh Hải, Liệt Khí, Hợp Linh, Kim Thân, Huyết Hải, Hậu Thổ, Sát Ý, Truy Phong, Nhiếp Hồn; 36 thiên phú Dẫn Khí Quy Nguyên, Thu Phát Tự Tại, Nạp Linh, Linh Hải Vô Nhai, Kình Lực, Khai Sơn, Cương Khí, Cửu Trọng Kình, Liên Kình, Tụ Thế, Thông Linh, Tứ Linh Truy Nguyệt, Đồng Bì, Thiết Cốt, Long Tượng, Kim Thân Bất Hoại, Sinh Cơ, Dưỡng Huyết, Phệ Huyết, Tử Chiến, Bàn Thạch, Hồi Kình, Nộ Khí, Địa Chấn, Minh Mục, Đoạt Mệnh, Phá Quân, Truy Sát, Khinh Thân, Thừa Phong, Lưu Vân, Ảnh Bạo, Thấu Hồn, Hàn Hồn, Áp Chế, Hồn Ấn.
 
 **Cường hóa +15** (T82, [90](90-viec-T82-cuong-hoa-15.md)), Tự đặt: Hộ Khí Phù; bốn mức sáng Lam quang, Tử quang, Kim quang, Xích kim.

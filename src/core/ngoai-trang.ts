@@ -70,8 +70,15 @@ export function buyNt(id: string): boolean {
   return true;
 }
 
-/** Danh hiệu hiện trên đầu, trống là không có */
-export function heroTitle(): { n: string; c: string } | null {
-  const id = shownNt('hieu');
-  return id ? { n: NGOAI_TRANG[id].n, c: NGOAI_TRANG[id].c ?? PINK } : null;
+/** Danh hiệu để vẽ: chữ, màu, độ quý (khung theo độ quý) */
+export interface HieuVe {
+  n: string;
+  c: string;
+  ph: number;
 }
+export function hieuVe(id: string | null | undefined): HieuVe | null {
+  const d = id ? NGOAI_TRANG[id] : undefined;
+  return d ? { n: d.n, c: d.c ?? PINK, ph: d.ph } : null;
+}
+/** Danh hiệu hiện trên đầu, trống là không có */
+export const heroTitle = (): HieuVe | null => hieuVe(shownNt('hieu'));

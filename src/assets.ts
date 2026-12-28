@@ -3,6 +3,7 @@
 import type { BodySheet } from './render/ngoai-hinh';
 import { BODIES } from './data/ngoai-hinh';
 import { giaiNuoc } from './core/mat-nuoc';
+import { HIEU_KHUNG } from './data/danh-hieu';
 import type { AtlasFrame, RegionId, VfxAnim } from './types';
 
 export const ATLAS: Record<string, AtlasFrame> = {};
@@ -166,6 +167,9 @@ export const taiHinh = (file: string): Promise<HTMLImageElement> =>
     return img;
   });
 
+/** Tranh khung danh hiệu theo độ quý */
+export const hieuTep = (ph: number): string => `hinh/hieu/hieu_${ph}.webp`;
+
 /** Nạp mọi thứ cần trước khi mở game. onPart nhận phần đã tải, từ 0 tới 1. */
 export async function loadAssets(onPart: (part: number) => void = () => undefined): Promise<void> {
   const jobs: Promise<unknown>[] = [
@@ -182,6 +186,14 @@ export async function loadAssets(onPart: (part: number) => void = () => undefine
       .then((i) => (IMAGES.chanDung = i))
       .catch(() => undefined),
   );
+  // khung danh hiệu (T108): thiếu thì chỉ còn dòng chữ như cũ
+  for (const ph of HIEU_KHUNG.keys()) {
+    jobs.push(
+      taiHinh(hieuTep(ph))
+        .then((i) => (IMAGES[`hieu${ph}`] = i))
+        .catch(() => undefined),
+    );
+  }
   // vân mặt đất (T68): thiếu thì nền trơn như cũ
   jobs.push(
     taiHinh('hinh/chat-dat.webp')
