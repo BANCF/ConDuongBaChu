@@ -2,12 +2,21 @@
 import { ELEMENTS } from '../data/elements';
 import { game } from '../core/state';
 import type { DangId, ElementId, Seal } from '../types';
+import { veAnCam } from './an-bo-cam';
+import { veAnLiem } from './an-bo-liem';
+import { veAnPhatTran } from './an-bo-phattran';
+import { veAnPhien } from './an-bo-phien';
 import { gfx, net } from './view';
 
 /** k: độ rõ 0 tới 1 (hiện dần, tan dần), i trên n: thứ tự trong các ấn đang có. net.bat() sai là máy đang ở mức Gọn: phải vẽ nhẹ bằng gfx. */
 export type VeAn = (o: Seal, k: number, el: ElementId, i: number, n: number) => void;
 
-export const VE_AN_BO: Partial<Record<DangId, VeAn>> = {};
+export const VE_AN_BO: Partial<Record<DangId, VeAn>> = {
+  phien: veAnPhien,
+  liem: veAnLiem,
+  cam: veAnCam,
+  phat_tran: veAnPhatTran,
+};
 
 /** Bộ chưa vẽ riêng: một đốm sáng theo hệ nằm trên vòng nhỏ */
 export const anThuong: VeAn = (o, k, el) => {

@@ -51,6 +51,23 @@ O = {
     'thap': ('thu-1', 8, 0, 240),
     'an': ('thu-1', 11, 0, 240),
     'dinh': ('h2', 8, 0, 240),
+    # mười sáu dạng binh khí (T111): tên theo tiền tố mã chiêu trong src/data/bo-binh.ts
+    'phien': ('dang-1a', 0, 90, 270),
+    'liem': ('dang-1b', 1, 45, 290),
+    'cam': ('dang-1a', 2, 45, 290),
+    'phattran': ('dang-1a', 3, 45, 270),
+    'trao': ('dang-1a', 4, 45, 240),
+    'hoan': ('dang-1b', 5, 45, 220),
+    'no': ('dang-1a', 6, 45, 270),
+    'phidao': ('dang-1a', 7, 45, 240),
+    'songkiem': ('dang-1a', 8, 90, 250),
+    'trongkiem': ('dang-1a', 9, 45, 290),
+    'nhuyenkiem': ('dang-1a', 10, 45, 270),
+    'loandao': ('dang-1a', 11, 45, 280),
+    'phu': ('dang-1a', 12, 45, 280),
+    'con': ('dang-1a', 13, 45, 290),
+    'kich': ('dang-1a', 14, 45, 300),
+    'dinhba': ('dang-1a', 15, 45, 300),
 }
 
 

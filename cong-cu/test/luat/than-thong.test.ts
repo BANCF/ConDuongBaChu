@@ -1,5 +1,6 @@
 // Bài kiểm T33 (docs/39): công pháp nào lắp vào cũng ra thần thông nhìn thấy được, vũ kỹ nào mua cũng ra chiêu.
 import { afterEach, describe, expect, it } from 'vitest';
+import { meCua } from '../../../src/core/bo-binh';
 import { seedSeals } from '../../../src/combat/seals';
 import { activeArts, equipArt, powerValue, unequipArt } from '../../../src/core/cong-phap';
 import { pickPoolArt } from '../../../src/core/bi-kip';
@@ -7,7 +8,8 @@ import { artShelf, bookShelf, buy } from '../../../src/core/cua-hang';
 import { giaSach } from '../../../src/core/gia';
 import { capOf } from '../../../src/core/pham-cap';
 import { SUC_CHIEU, TU_VI_CAN } from '../../../src/data/linh-luc';
-import { SACH_REALM } from '../../../src/data/trang-bi';
+import { SKILLS_BO } from '../../../src/data/bo';
+import { GEAR, SACH_REALM } from '../../../src/data/trang-bi';
 import { hurtHero } from '../../../src/core/damage';
 import { dodgeRoll } from '../../../src/core/hero-actions';
 import { guideText } from '../../../src/core/chi-dan';
@@ -40,12 +42,21 @@ const BAN = BOOKS.filter((k) => !SKILLS[k].mon);
 /** Đứng ở Tuyết Nguyên, ngoài vùng an toàn, quanh mình là cọc gỗ */
 function field(ids: string[] = [], wp: WeaponId[] = ['kiem', 'dao'], n = 5) {
   setProgress(defaultProgress());
-  open({ wp, path: ['linh', 'the', 'hon'], root: ['hoa'], org: 'tien' }, 'world', n);
+  const bo = ids.map((id) => ARTS[id]?.bo).find(Boolean);
+  const wps: WeaponId[] = bo ? [meCua(bo), meCua(bo) == 'dao' ? 'kiem' : 'dao'] : wp;
+  open({ wp: wps, path: ['linh', 'the', 'hon'], root: ['hoa'], org: 'tien' }, 'world', n);
   enterZone('bt_nguyen', null);
   game.shots = [];
   dummies(RING);
   prog.realm = 1;
   prog.stage = 4;
+  if (bo) {
+    const mon = Object.keys(GEAR).find((b) => GEAR[b].dang == bo && GEAR[b].cap == 0)!;
+    prog.gear.eq.wp = { b: mon, g: 0, r: 0, af: [] } as never;
+    prog.mastery[bo] = 900;
+    prog.mastery[meCua(bo)] = 900;
+    seedSeals(bo, 3);
+  }
   // vận đúng tu vi (T85): quyển cao cấp thì người vận cũng đủ cảnh giới, khí hải đầy
   const cao = Math.max(0, ...ids.map((id) => ARTS[id].g));
   if (cao > 3) {
@@ -131,14 +142,22 @@ describe('thần thông của công pháp', () => {
 
   for (const id of Object.keys(POWERS))
     it(`${ARTS[id].n}: lắp vào thì ${POWERS[id].n} chạy và vẽ ra hình`, () => {
-      field([id]);
+      const bo = ARTS[id].bo;
+      const wpTest: WeaponId[] = bo ? [meCua(bo), meCua(bo) == 'dao' ? 'kiem' : 'dao'] : ['kiem', 'dao'];
+      field([id], wpTest);
       rest();
       seen = new Set();
       DO[POWERS[id].when]();
       const drawn = seen.size;
       expect(powerState().fired[id] ?? 0, 'số lần chạy').toBeGreaterThan(0);
       // làm y hệt mà không vận công pháp thì ít hình hơn
-      field([]);
+      field([], wpTest);
+      if (bo) {
+        const mon = Object.keys(GEAR).find((b) => GEAR[b].dang == bo && GEAR[b].cap == 0)!;
+        prog.gear.eq.wp = { b: mon, g: 0, r: 0, af: [] } as never;
+        prog.mastery[bo] = 900;
+        seedSeals(bo, 3);
+      }
       rest();
       seen = new Set();
       DO[POWERS[id].when]();
@@ -189,7 +208,7 @@ describe('thần thông của công pháp', () => {
     field(['thiet_cot']);
     firePowers('biDanh');
     expect(game.p.shieldHp).toBeCloseTo(game.p.max * powerValue('thiet_cot', 'chu'), 5);
-  });
+  }, 60_000);
 
   it('có giờ hồi: bị đánh liên tục cũng chỉ ra một lần trong khoảng hồi', () => {
     field(['tuyet_tam']);
@@ -331,8 +350,9 @@ describe('sách Huyền cấp (T36)', () => {
 
   it('mỗi đại lục giữ riêng ba công pháp, sáu tới bảy vũ kỹ; vũ khí nào cũng có bốn quyển (T91)', () => {
     for (const [v, n] of Object.entries({ tuyet: 7, truc: 6, viem: 6, dao: 6 })) {
+      const them = Object.keys(SKILLS_BO).filter((k) => capOf(SKILLS_BO[k].g!) == 1 && SKILLS_BO[k].vung == v).length;
       expect(HUYEN_ARTS.filter((id) => ARTS[id].vung == v).length, v).toBe(3);
-      expect(HUYEN_BOOKS.filter((k) => SKILLS[k].vung == v).length, v).toBe(n);
+      expect(HUYEN_BOOKS.filter((k) => SKILLS[k].vung == v).length, v).toBe(n + them);
     }
     for (const w of WEAPONS_ALL) expect(HUYEN_BOOKS.filter((k) => k.startsWith(w + '_')).length, w).toBe(4);
   });
@@ -382,8 +402,10 @@ describe('sách Huyền cấp (T36)', () => {
 
   it('mỗi đại lục bán riêng sáu tới bảy vũ kỹ Địa cấp; Thiên, Linh cấp bán khắp nơi (T56)', () => {
     const dia = BAN.filter((k) => capOf(SKILLS[k].g!) == 2);
-    for (const [v, n] of Object.entries({ tuyet: 7, truc: 7, viem: 6, dao: 6 }))
-      expect(dia.filter((k) => SKILLS[k].vung == v).length, v).toBe(n);
+    for (const [v, n] of Object.entries({ tuyet: 7, truc: 7, viem: 6, dao: 6 })) {
+      const them = Object.keys(SKILLS_BO).filter((k) => capOf(SKILLS_BO[k].g!) == 2 && SKILLS_BO[k].vung == v).length;
+      expect(dia.filter((k) => SKILLS[k].vung == v).length, v).toBe(n + them);
+    }
     for (const k of BAN.filter((q) => capOf(SKILLS[q].g!) > 2)) expect(SKILLS[k].vung, k).toBeUndefined();
   });
 

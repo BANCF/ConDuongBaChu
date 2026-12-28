@@ -81,10 +81,13 @@ export function applyDamage(e: Foe, d: number, c = '#fff', big?: boolean) {
   e.hp -= d;
   e.flash = 0.1;
   game.dmgLog.push([game.t, d]);
-  floatText(e.x, e.y - headHeight(e) + 4, shortNum(d), c, big ? 1.5 : 1);
-  if (big) {
-    // chữ bạo kích to hơn, có viền và nảy lên (render/text.ts)
-    game.texts[game.texts.length - 1].cr = 1;
+  // vết cứa quá nhỏ thì không hiện số 0 lên đầu quái
+  if (d >= 0.5) {
+    floatText(e.x, e.y - headHeight(e) + 4, shortNum(d), c, big ? 1.5 : 1);
+    if (big) {
+      // chữ bạo kích to hơn, có viền và nảy lên (render/text.ts)
+      game.texts[game.texts.length - 1].cr = 1;
+    }
   }
   if (e.k != 'coc' && e.hp <= 0) {
     if (e.tach !== undefined) {

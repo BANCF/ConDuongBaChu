@@ -11,6 +11,7 @@ import { chonYc, giaYc, ycCua, ycMo } from '../../../src/core/y-canh';
 import { ARTS } from '../../../src/data/cong-phap';
 import { TU_VI_CAN } from '../../../src/data/linh-luc';
 import { SKILLS } from '../../../src/data/skills';
+import { SKILLS_BO } from '../../../src/data/bo';
 import { Y_CANH, YC_CHIEU, YC_GIA } from '../../../src/data/y-canh';
 import { castNow } from '../../../src/skills';
 import { YC_CHAY } from '../../../src/skills/y-canh';
@@ -231,7 +232,8 @@ describe('Mẻ 2: 8 ý cảnh Huyền cấp có điều kiện chạy đúng mô
     const ycHuyen = Object.entries(Y_CANH).filter(([, v]) => v.cap == 1);
     expect(ycHuyen.length).toBe(8);
     const chieuHuyen = Object.keys(SKILLS).filter((k) => SKILLS[k].g !== undefined && capOf(SKILLS[k].g!) == 1);
-    expect(chieuHuyen.length).toBe(47);
+    const boHuyen = Object.keys(SKILLS_BO).filter((k) => SKILLS_BO[k].g !== undefined && capOf(SKILLS_BO[k].g!) == 1).length;
+    expect(chieuHuyen.length).toBe(47 + boHuyen);
     for (const k of chieuHuyen) {
       expect(YC_CHIEU[k], k).toBeTruthy();
     }
@@ -305,7 +307,8 @@ describe('Mẻ 3: 8 ý cảnh Địa cấp để lại vật trên đất chạy
     const ycDia = Object.entries(Y_CANH).filter(([, v]) => v.cap == 2);
     expect(ycDia.length).toBe(8);
     const chieuDia = Object.keys(SKILLS).filter((k) => SKILLS[k].g !== undefined && capOf(SKILLS[k].g!) == 2);
-    expect(chieuDia.length).toBe(26);
+    const boDia = Object.keys(SKILLS_BO).filter((k) => SKILLS_BO[k].g !== undefined && capOf(SKILLS_BO[k].g!) == 2).length;
+    expect(chieuDia.length).toBe(26 + boDia);
     for (const k of chieuDia) {
       expect(YC_CHIEU[k], k).toBeTruthy();
     }
@@ -396,7 +399,8 @@ describe('Mẻ 4: 8 ý cảnh Thiên cấp hai nhịp chạy đúng mô tả', (
     const ycThien = Object.entries(Y_CANH).filter(([, v]) => v.cap == 3);
     expect(ycThien.length).toBe(8);
     const chieuThien = Object.keys(SKILLS).filter((k) => SKILLS[k].g !== undefined && capOf(SKILLS[k].g!) == 3);
-    expect(chieuThien.length).toBe(22);
+    const boThien = Object.keys(SKILLS_BO).filter((k) => SKILLS_BO[k].g !== undefined && capOf(SKILLS_BO[k].g!) == 3).length;
+    expect(chieuThien.length).toBe(22 + boThien);
     for (const k of chieuThien) {
       expect(YC_CHIEU[k], k).toBeTruthy();
     }

@@ -2,12 +2,13 @@
 import type { Target } from '../types';
 import { sealCount } from '../combat/seals';
 import { castCircle, playVfx, screenFlash } from '../combat/vfx';
+import { anCua, boCam } from '../core/bo-binh';
 import { DONG, ghiDong } from '../core/ghi-dong';
 import { addShield } from '../core/damage';
 import { floatText, setSkillCtx, shakeScreen } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
 import { angleTo } from '../core/math';
-import { castSlots, heldWeapon, rootAt, skillElement } from '../core/rules';
+import { castSlots, rootAt, skillElement } from '../core/rules';
 import { autoAim, build, game } from '../core/state';
 import { BODY_Y } from '../core/constants';
 import { ELEMENTS } from '../data/elements';
@@ -20,7 +21,6 @@ import { onCastPassive, onUltPassive } from '../core/noi-tai';
 import { gainSkillXp, needsBook, skillCdMul, skillMpMul, skillNeedTier, skillOpen } from '../core/vu-ky';
 import { beastNeed, isBeastSkill, isBeastUlt } from '../core/yeu-than';
 import { ULT_FLASH } from '../data/vfx';
-import { SEAL_INFO } from '../data/weapons';
 import { CUNG_SKILLS } from './cung';
 import { BO_CAST } from './bo';
 import { DAO_SKILLS } from './dao';
@@ -128,7 +128,8 @@ export function castSlot(i: number) {
     return;
   }
   const D = SKILLS[k];
-  const w = heldWeapon();
+  // hỏi theo bộ đang cầm (T111): quạt đếm ấn của quạt, không phải của trượng
+  const w = boCam();
   if ((p.cd[k] || 0) > 0) {
     return;
   }
@@ -152,7 +153,7 @@ export function castSlot(i: number) {
     return say('Thiên Kiếp không nhận hóa hình');
   }
   if (w != 'tay' && k.endsWith('_h') && sealCount(w) < 3) {
-    return say('cần 3 ' + SEAL_INFO[w].n.toLowerCase());
+    return say('cần 3 ' + anCua(w).n.toLowerCase());
   }
   const mp = tonChieu(k) * skillMpMul(k);
   if (p.mp < mp) {

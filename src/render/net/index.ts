@@ -189,14 +189,14 @@ export const net = {
     });
   },
 
-  /** Vệt chém trăng khuyết sắc nét kèm 2-3 vệt kiếm khí lệch pha */
+  /** Vệt chém trăng khuyết sắc nét kèm 2-3 vệt kiếm khí lệch pha. tranh: phần nét kiếm khí vẽ tay phủ lên, 1 là đủ, 0 là bỏ */
   chem(
     x: number,
     y: number,
     r: number,
     rot: number,
     age: number,
-    o: ThamSoChung & { cung?: number; lat?: number; day?: number } = {},
+    o: ThamSoChung & { cung?: number; lat?: number; day?: number; tranh?: number } = {},
   ): void {
     if (!this.bat()) {
       return;
@@ -204,8 +204,9 @@ export const net = {
     const pt = worldToScreenPx(x, y, o.z ?? 0, curVp);
     const rr = worldLenToPx(r, curVp);
     const mau = chonMau(o.el, o.el2);
-    if (r >= 34) {
-      tranhChem(pt.x, pt.y, rr, rot, age, o);
+    const tranh = o.tranh ?? 1;
+    if (r >= 34 && tranh > 0) {
+      tranhChem(pt.x, pt.y, rr, rot, age, tranh < 1 ? { ...o, alpha: (o.alpha ?? 1) * tranh } : o);
     }
     he.themPhanTu(
       KieuPhanTu.CHEM,

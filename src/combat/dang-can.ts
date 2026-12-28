@@ -1,4 +1,5 @@
 // Chuỗi đòn thường và trọng kích của 6 dạng binh khí cận chiến Đợt A (T87): song kiếm, trọng kiếm, phủ, liêm, côn, trảo.
+import { boCam } from '../core/bo-binh';
 import { playSound } from '../core/audio';
 import { BODY_Y } from '../core/constants';
 import { addShield, hitArea, hitFoe } from '../core/damage';
@@ -11,6 +12,7 @@ import { ELEMENTS } from '../data/elements';
 import { KHIEN_KINH } from '../data/weapons';
 import { gfx, net } from '../render/view';
 import type { ElementId, Foe, HitOptions, Target } from '../types';
+import { khacHonRia } from './an-bo-liem';
 import { elementVerb } from './element-verbs';
 import { boomFx, burstFx, clawFx, dustFx, ringFx, slashFx, spikeFx, spinFX, thrustFX } from './fx';
 import { heroBodyY, hitArc, hitLine, lunge, onHitFeel } from './hits';
@@ -82,6 +84,9 @@ function hitScythe(a: number, rg: number, arc: number, co: number, el: ElementId
         ...o,
         knockback: -pullForce,
       });
+      if (boCam() === 'liem' && d > rg * 0.5 && !e.dead) {
+        khacHonRia(e);
+      }
       if (!e.dead && e.k !== 'boss' && e.k !== 'coc') {
         const pull = Math.min(12, Math.max(0, d - 16) * 0.24);
         if (pull > 0.5) {
