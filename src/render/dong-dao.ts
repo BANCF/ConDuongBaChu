@@ -48,7 +48,7 @@ function veMot(o: DongDao, chieu: boolean) {
     }
     drawFxLay(true);
     for (const q of game.particles) {
-      drawSprite('px', q.x, q.y, { s: q.s / 4, a: 1 - (q.t / q.l) ** 2, t: q.c, d: DEPTH_TOP + 90, add: q.b ? 0 : 1 });
+      drawSprite('cham', q.x, q.y, { s: q.s / 4, a: 1 - (q.t / q.l) ** 2, t: q.c, d: DEPTH_TOP + 90, add: q.b ? 0 : 1 });
     }
   }
   setMo(1);

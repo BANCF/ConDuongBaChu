@@ -17,6 +17,15 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-28, T112 hạt sáng, tuyết, mưa tròn mềm, Claude, Chờ duyệt
+- Đã làm: hạt sáng lúc trúng đòn, tuyết, mưa, cát, đom đóm, khói bếp, đốm lửa, hạt không khí của bí cảnh và tháp trước đây là ô vuông đặc; nay là chấm tròn mềm. Một tấm chấm nhỏ dựng sẵn lúc mở game (`dungCham` trong `src/render/sac-canh.ts`), không thêm file hình, không thêm vật vẽ.
+- Giữ ô vuông xoay cho sao choáng, dấu linh căn trên đầu quái, mảnh đá, vệt sáng của khí ấn: đó là hình có chủ ý.
+- File chính: `src/render/sac-canh.ts`, `view.ts`, `troi.ts`, `frame.ts`, `scene.ts`, `dong-dao.ts`, `bi-canh.ts`, `thap.ts`, `thien-kiep.ts`, `dia-hinh.ts`, `nhiem-vu.ts`.
+- Nhánh `viec/T112-net-not` gộp sẵn T92, T84, T108, T111 đợt 1 và 2, T77.
+- Kiểm: tsc sạch, luật và quy chuẩn 1957/1957, bài hình khong-khi, thien-kiep, troi, van-tam-thap 23/23 (hai bài cuối chạy lại riêng vì lượt đầu bị cắt giờ). Đã chụp so sánh cũ, mới ở cả mức Gọn và mức nét cao.
+- Chưa kiểm: chưa đo riêng giờ vẽ trước và sau; điện thoại thật.
+- Đề xuất, chờ thầy: xem ảnh so sánh rồi mới gộp.
+
 ## 2026-12-28, T77 lát lại sân đá và làm nét nền trên máy yếu, Claude, Chờ duyệt
 - Đã làm: sân gạch vuông của 35 khu được lát lại thành phiến đá bằng shader lúc làm nét nền (`latDa` trong `src/render/chat-dat.ts`), chỗ nào lát thì đọc mặt nạ nhỏ `public/assets/nen/da/` (cả thảy khoảng 35 KB); viền sẫm quanh đường và mép tuyết mềm lại.
 - Lỗi cũ tìm ra trong lúc kiểm: trên card Intel UHD 630 nền khu gần như không bao giờ được làm nét (sau 35 giây vẫn là tấm gốc), có từ trước T77. Mỗi dải phải chờ khoảng 5 khung hình mới biết xong rồi mới giao dải sau, và cứ chờ là dải lại nhỏ đi. Nay giao gối đầu mỗi khung một dải (nhiều nhất 6 dải nằm chờ), cỡ dải theo giờ card thật sự tốn.

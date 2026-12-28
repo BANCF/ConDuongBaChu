@@ -11,6 +11,7 @@ import { CANH_CAO, CANH_O, NGUOI, NGUOI_CAO } from '../data/nguoi-net';
 import { boNen, ensureGroundTexture } from './nen-khu';
 import { doBong, dongBong } from './bong-do';
 import { heSoVe, tamVe } from './khung-ve';
+import { CHAM_NET } from './sac-canh';
 import { heSoNet, lamNetDuoc, quenHet, tenNet } from './tam-net';
 import { BienTheHe, HU_ANH_CUA_HE, LoaiHat, OAnh, net, type KhungNhin } from './net';
 import { tenBinh } from './net/binh';
@@ -258,11 +259,13 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
           ? (c0 === 78 ? 'N' : 'n') + f[1]
           : f === 'sh'
             ? 'bong'
-            : 'a';
+            : f === 'cham'
+              ? f
+              : 'a';
     const q = lamNet && k === 'a' ? tamVe(scene.textures, f) : null;
-    s.hn = q ? heSoVe(f) : (VE_SAN[k[0]] ?? (lamNet ? heSoNet(scene.textures, k, f) : 1));
-    const tk = q ?? (s.hn > 1 && !VE_SAN[k[0]] ? tenNet(k) : k);
-    if (k === 'bong') {
+    s.hn = q ? heSoVe(f) : k === 'cham' ? CHAM_NET : (VE_SAN[k[0]] ?? (lamNet ? heSoNet(scene.textures, k, f) : 1));
+    const tk = q ?? (s.hn > 1 && k !== 'cham' && !VE_SAN[k[0]] ? tenNet(k) : k);
+    if (k === 'bong' || k === 'cham') {
       s.setTexture(k);
       s.tk = k;
     } else if (s.tk !== tk) {

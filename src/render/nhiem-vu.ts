@@ -75,7 +75,7 @@ export function drawQuestGround(see: See, rt: number) {
         const z = 16 + Math.sin(a * 1.7) * 7;
         const on = 0.6 + 0.4 * Math.sin(t * 4 + i * 2);
         gfx.glow(x, y, 9, col, on, z);
-        drawSprite('px', x, y, { s: 0.6, z, t: '#fbffd8', a: on, d: DEPTH_TOP + 190 });
+        drawSprite('cham', x, y, { s: 0.6, z, t: '#fbffd8', a: on, d: DEPTH_TOP + 190 });
       }
       continue;
     }
@@ -89,7 +89,7 @@ export function drawQuestGround(see: See, rt: number) {
       gfx.glow(k.x, k.y, 20, col, 0.28 + 0.16 * beat, 8);
       // một hạt sáng bay lên cho dễ thấy từ xa
       const up = (t * 0.7 + k.x * 0.13) % 1;
-      drawSprite('px', k.x + Math.sin(up * 6 + k.y) * 5, k.y, {
+      drawSprite('cham', k.x + Math.sin(up * 6 + k.y) * 5, k.y, {
         s: 0.5,
         z: 12 + up * 22,
         t: d.c,

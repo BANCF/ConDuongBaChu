@@ -46,7 +46,7 @@ function smoke(e: Foe, T: number): void {
   }
   for (let i = 0; i < 2; i++) {
     const c = (T * 0.9 + i * 0.5 + e.ph * 0.01) % 1;
-    drawSprite('px', e.x + Math.sin(T * 3 + i * 2 + e.r) * (e.r + 2), e.y, {
+    drawSprite('cham', e.x + Math.sin(T * 3 + i * 2 + e.r) * (e.r + 2), e.y, {
       z: c * 34,
       s: 0.9 * (1 - c * 0.5),
       a: 0.6 * Math.sin(c * Math.PI),
@@ -112,7 +112,7 @@ function drawMotes(T: number): void {
     const z = 0.7 + (i % 3) * 0.3;
     const x = wrap(i * 131.7 * 3 + Math.sin(T * 0.5 + i) * 14 - cam.sx * (0.6 + z * 0.2), viewW + 20) - 10;
     const y = wrap(i * 77.9 * 5 - T * 9 * z - cam.sy * (0.6 + z * 0.2), viewH + 20) - 10;
-    drawSprite('px', (x + cam.sx - PAD_X) / UNIT, (y + cam.sy - PAD_Y) / UNIT, {
+    drawSprite('cham', (x + cam.sx - PAD_X) / UNIT, (y + cam.sy - PAD_Y) / UNIT, {
       s: 0.5 * z,
       t: i % 4 ? '#c9bcff' : '#ffe9b0',
       a: 0.6 * (0.4 + 0.6 * Math.sin(T * 1.6 + i * 1.9) ** 2),

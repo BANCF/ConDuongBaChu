@@ -5,7 +5,7 @@ import { emit } from '../core/events';
 import { build } from '../core/state';
 import { lamNetDuoc, moLamNetSom } from './lam-net';
 import { ensureGroundTexture, setActiveGroundKey } from './nen-khu';
-import { chinhSac, dungBong } from './sac-canh';
+import { chinhSac, dungBong, dungCham } from './sac-canh';
 import {
   DEPTH_TOP,
   doiNet,
@@ -45,6 +45,7 @@ export function createScene() {
   addFrames('a', IMAGES.atlas, ATLAS);
   addFrames('v', IMAGES.vfx, VFX_FRAMES);
   dungBong(scene.textures);
+  dungCham(scene.textures);
   const initBg = build.reg;
   ensureGroundTexture(initBg, IMAGES[initBg], false);
   setGround(
