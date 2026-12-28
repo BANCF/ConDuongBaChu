@@ -59,6 +59,24 @@ Mới nhất ở trên. Mẫu:
 - Chưa kiểm: card rời (RTX 2060 ở máy nhà), điện thoại thật.
 - Đề xuất, chờ thầy: xem ảnh sân đá mới rồi mới gộp.
 
+## 28/12/2026 (chiều): T111 đợt 4, Phủ, Côn, Kích, Đinh ba
+
+- Nhánh `viec/T111-dot-4`, chứa cả ba đợt trước. Antigravity viết nội dung và hình, Claude kiểm, cân số, sửa hình, ghép 36 biểu tượng. Đủ mười sáu dạng có bộ riêng.
+- Claude sửa: thưởng móc từ xa của Kích chưa từng ra; ba công pháp hiếm trùng trùm rơi; lá cờ chỉ có khung dây; chữ "tam trùng triều" hiện trên từng con quái. Chi tiết ở docs/117 mục 15.
+- Kiểm: tsc sạch. Luật và quy chuẩn chạy chung còn 9 bài đỏ: một lỗi thật (trùng trùm rơi, đã sửa), tám bài quá giờ khi máy bận; chạy lại riêng các tệp đó đều xanh. `can-bang/bo-binh` 3/3. Bài hình bốn bộ 4/4.
+- Toàn bộ bài cân bằng chạy trên nhánh này (đủ mười sáu bộ, thay cho phần còn thiếu của đợt 2, 3): 32 tệp xanh, hai tệp `dang-binh`, `dang-binh-b` đỏ thật. Có bộ riêng rồi thì đòn thường của Trảo chỉ còn 91,8% và Hoàn 89,6% loại mẹ, Loan đao 106,4%. Đã cân lại hệ số đòn thường của Trảo, Hoàn, Loan đao, Phi đao: cả mười sáu dạng trong 96 tới 104%, hai tệp xanh, `bo-binh` và `sau-vu-khi` chạy lại vẫn xanh.
+- Bài đo cân bằng trong nhóm luật của đợt 2, 3, 4 được 90 giây thay cho 20 giây; khung số giữ nguyên.
+- Tài nguyên 49,85 triệu byte trên trần 50 triệu: còn rất ít chỗ, thêm hình mới thì phải bớt hình cũ.
+- Chưa gộp: chờ thầy xem ảnh ở `anh-duyet-28-12`.
+
+## 2026-12-28, T111 đợt 3: bộ riêng Song kiếm, Trọng kiếm, Nhuyễn kiếm, Loan đao, Antigravity và Claude, Chờ duyệt
+- Đã làm: Antigravity viết 4 khí ấn, 20 chiêu lĩnh ngộ, 16 vũ kỹ sách, 8 công pháp kèm thần thông. Claude chạy kiểm, sửa lỗi, cân số, vẽ hình kết riêng, ghép 36 biểu tượng.
+- Claude sửa: xem docs/117 mục 12. Đáng kể nhất là lỗi đếm giờ khí ấn (cách dùng khéo của lần đầu không ra, dính cả Nỏ đợt 2) và chiêu lớn của bốn bộ kết giống hệt nhau, che mất người.
+- File chính: `src/data/bo/`, `src/skills/bo/` (thêm `chung-2.ts`, `chung-3.ts`), `src/combat/an-bo-*.ts`, `src/combat/seals.ts`, `src/render/an-bo-*.ts`, `src/skills/dai-chieu.ts`, `cong-cu/hinh/ghep_bo.py`.
+- Kiểm: tsc sạch; luật và quy chuẩn 2008, trong đó 4 bài quá 20 giây khi chạy chung, chạy riêng xanh; `can-bang/bo-binh` 3/3 đủ 44 chỉ tiêu; bài hình bốn bộ 4/4, đã xem ảnh từng chiêu.
+- Bài kiểm mới của Antigravity `bo-dot-3.test.ts` có sửa hai chỗ đặt sai tình huống: lướt làm đổi hướng ngắm, và quái còn đứng cạnh khi chờ hết giờ. Không nới số nào.
+- Chưa kiểm: các bài cân bằng khác, điện thoại thật. Chưa gộp, chờ thầy xem ảnh.
+
 ## 2026-12-28, T111 đợt 2: bộ riêng Trảo, Hoàn, Nỏ, Phi đao, Antigravity và Claude, Chờ duyệt
 - Đã làm: Antigravity viết 4 khí ấn, 20 chiêu lĩnh ngộ, 16 vũ kỹ sách, 8 công pháp kèm thần thông. Claude kiểm, sửa hình, sửa chỗ nặng máy, ghép 36 biểu tượng chiêu.
 - Claude sửa: xem docs/117 mục 9. Đáng kể nhất là bớt vật vẽ chồng (`phidao_quat` 115 còn 53, `no_xuyen` 93 còn 54), tàn ảnh thay hộp xám, vệt vuốt thay chuỗi hạt. Chiêu hợp của mọi vũ khí cũng nhẹ hơn vì cả bầy nổ phản ứng thì chỉ hai con đầu vẽ sóng chấn; sát thương không đổi.

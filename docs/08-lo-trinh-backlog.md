@@ -106,7 +106,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T109 | Ngồi thiền mạnh dần theo cảnh giới, hiện tu vi mỗi phút (thầy giao 27/12/2026) | T102 | [109](109-viec-T102-treo-may.md) | Chờ duyệt |
 | T110 | 24 công pháp bậc Thiên và Linh, thần thông hai thức: thức một để lại vật, người chơi làm đúng việc thì thức hai bung (Antigravity làm, Claude kiểm và cân) | T86, T97 | [116](116-viec-T110-cong-phap-dot-4.md) | Chờ duyệt |
 | T114 | Điện thoại, máy tính bảng cố định khung hình mức Xa, bỏ hàng nút chọn trong Cài đặt; máy tính giữ ba mức | T20, T69 | HANDOFF-LOG | Xong 28/12/2026 |
-| T111 | Bộ chiêu, khí ấn, thuần thục, vũ kỹ, công pháp riêng cho 16 dạng binh khí mới, không mượn sáu vũ khí gốc. Đợt 1: Phiến, Liêm, Cầm, Phất trần. Đợt 2: Trảo, Hoàn, Nỏ, Phi đao (Antigravity làm nội dung, Claude làm lõi, sửa hình và kiểm) | T87, T110 | [117](117-viec-T111-bo-rieng.md) | Chờ duyệt đợt 1, 2 |
+| T111 | Bộ chiêu, khí ấn, thuần thục, vũ kỹ, công pháp riêng cho 16 dạng binh khí mới, không mượn sáu vũ khí gốc. Đợt 1: Phiến, Liêm, Cầm, Phất trần. Đợt 2: Trảo, Hoàn, Nỏ, Phi đao. Đợt 3: Song kiếm, Trọng kiếm, Nhuyễn kiếm, Loan đao. Đợt 4: Phủ, Côn, Kích, Đinh ba (Antigravity làm nội dung, Claude làm lõi, sửa hình và kiểm) | T87, T110 | [117](117-viec-T111-bo-rieng.md) | Chờ duyệt |
 | T112 | Hạt sáng, tuyết, mưa, cát, khói, đốm lửa thành chấm tròn mềm thay ô vuông | T77 |  | Chờ duyệt |
 | T98 | Sẵn sàng phát hành: phông trong kho, báo lỗi tải hình, màn chơi điện thoại gọn lại (thầy giao 27/12/2026) | T93 | [105](105-viec-T98-san-sang-phat-hanh.md) | Chờ duyệt |
 | T99 | Lớp chạm người chơi: góp ý, nhắc nghỉ, thêm vào màn hình chính, nội quy (thầy giao 27/12/2026) | T93 | [106](106-viec-T99-lop-phat-hanh.md) | Chờ duyệt |

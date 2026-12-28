@@ -302,6 +302,8 @@ interface No {
   nut?: boolean;
   /** kiểu dấu mặt đất sau vụ nổ */
   dat?: KieuDat;
+  /** thu nhỏ quầng nổ, cột sáng và hư ảnh (0..1) khi chiêu đã có hình kết riêng; vùng trúng không đổi */
+  nho?: number;
   /** đòn thần thông: không để lại ấn, không kích phản ứng */
   noReact?: boolean;
   /** hệ dùng khi tính sát thương (dùng null cho công pháp không phân hệ) */
@@ -350,32 +352,33 @@ export function noLon(x: number, y: number, r: number, el: ElementId, co: number
     return trung;
   }
   const L = 0.88;
+  const q = o.nho ?? 1;
   addFx({
     l: L,
     draw() {
       const t = this.t;
       const tan = clamp((L - t) / 0.38, 0, 1);
-      net.toiNen(x, y, r * 1.5, t / L, 0.38 * tan);
+      net.toiNen(x, y, r * 1.5, t / L, 0.38 * tan * q);
       // lóe sáng sắc 3 khung đầu lúc trúng đòn
       if (t < 0.075) {
         const ch = 1 - t / 0.075;
-        net.no(x, y - 6, r * (0.75 + 0.45 * (1 - ch)), t / 0.075, { el: 'trang', manh: 1.45, alpha: 0.95 * ch });
+        net.no(x, y - 6, r * q * (0.75 + 0.45 * (1 - ch)), t / 0.075, { el: 'trang', manh: 1.45, alpha: 0.95 * ch });
         net.song(x, y, r * 1.3, t / 0.075, { el: 'trang', manh: 1.25, alpha: 0.85 * ch });
       }
       if (t < 0.64) {
-        net.no(x, y - 6, r * 1.15, t / 0.64, { el, manh: 1.32 });
+        net.no(x, y - 6, r * 1.15 * q, t / 0.64, { el, manh: 1.32 });
       }
       if (t > 0.06 && t < 0.56) {
         net.song(x, y, r * 1.65, (t - 0.06) / 0.5, { el, manh: 1.25 });
       }
       if (o.cot && t < 0.82) {
-        net.cot(x, y + 4, r * 0.85, o.cot, t / 0.82, { el, manh: 1.38 });
+        net.cot(x, y + 4, r * 0.85 * q, o.cot * (0.4 + 0.6 * q), t / 0.82, { el, manh: 1.38 });
       }
       if (o.anh !== undefined) {
         const s = quaDa(clamp(t / 0.22, 0, 1));
-        net.anh(o.anh, x, y - r * 0.24, r * (0.85 + 0.28 * s), tuoi(t, L, 0.42), {
+        net.anh(o.anh, x, y - r * 0.24, r * q * (0.85 + 0.28 * s), tuoi(t, L, 0.42), {
           el,
-          alpha: 0.95 * tan,
+          alpha: 0.95 * tan * (0.4 + 0.6 * q),
           nhuom: o.nhuomAnh ?? 0.14,
           sang: 1.25,
         });
