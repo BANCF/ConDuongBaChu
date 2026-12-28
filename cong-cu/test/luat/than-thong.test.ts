@@ -175,10 +175,12 @@ describe('thần thông của công pháp', () => {
     expect(powerState().n.canh_kim ?? 0).toBe(0);
   });
 
-  it('mỗi thần thông gây sát thương, hồi hoặc khiên đúng như câu mô tả', () => {
+  // chia bốn phần cho mỗi bài ngắn lại, vẫn đủ mọi thần thông
+  it.each([0, 1, 2, 3])('mỗi thần thông gây sát thương đúng như câu mô tả, phần %i', (phan) => {
     const harmless = ['dan_khi', 'thiet_cot', 'thanh_moc'];
-    for (const id of Object.keys(POWERS)) {
-      if (harmless.includes(id)) continue;
+    const ds = Object.keys(POWERS).filter((id, i) => i % 4 == phan && !harmless.includes(id));
+    expect(ds.length).toBeGreaterThan(30);
+    for (const id of ds) {
       field([id]);
       rest();
       const when = POWERS[id].when;
@@ -190,6 +192,9 @@ describe('thần thông của công pháp', () => {
       });
       expect(d, id).toBeGreaterThan(3);
     }
+  });
+
+  it('thần thông không gây sát thương thì hồi linh lực hoặc cho khiên đúng như câu mô tả', () => {
     field(['dan_khi']);
     game.p.mp = 10;
     firePowers('ha', { x: game.p.x + 60, y: game.p.y });

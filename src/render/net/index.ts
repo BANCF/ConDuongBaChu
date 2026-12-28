@@ -196,7 +196,7 @@ export const net = {
     r: number,
     rot: number,
     age: number,
-    o: ThamSoChung & { cung?: number; lat?: number; day?: number; tranh?: number } = {},
+    o: ThamSoChung & { cung?: number; lat?: number; day?: number } = {},
   ): void {
     if (!this.bat()) {
       return;
@@ -204,9 +204,8 @@ export const net = {
     const pt = worldToScreenPx(x, y, o.z ?? 0, curVp);
     const rr = worldLenToPx(r, curVp);
     const mau = chonMau(o.el, o.el2);
-    const tranh = o.tranh ?? 1;
-    if (r >= 34 && tranh > 0) {
-      tranhChem(pt.x, pt.y, rr, rot, age, tranh < 1 ? { ...o, alpha: (o.alpha ?? 1) * tranh } : o);
+    if (r >= 34 && o.tranh !== 0) {
+      tranhChem(pt.x, pt.y, rr, rot, age, o);
     }
     he.themPhanTu(
       KieuPhanTu.CHEM,

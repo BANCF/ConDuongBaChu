@@ -13,6 +13,8 @@ export interface ThamSoChung {
   z?: number;
   seed?: number;
   bienThe?: BienTheHe;
+  /** phần nét vẽ tay phủ lên vệt chém, 0 tới 1 */
+  tranh?: number;
 }
 
 /** Dùng chung với net: lớp vẽ, độ mờ đang đặt, giây của khung hình cho tranh lặp */
@@ -91,7 +93,7 @@ export function tranhChem(x: number, y: number, r: number, rot: number, age: num
   datCanh('chung', 'chem', x + Math.cos(rot) * r * 0.42, y + Math.sin(rot) * r * 0.42, r * 1.7, age, {
     el: o.el2 ?? o.el,
     nhuom: 0.9,
-    alpha: (o.alpha ?? 1) * 0.9,
+    alpha: (o.alpha ?? 1) * (o.tranh ?? 1) * 0.9,
     rot: rot - Math.PI * 0.75,
     goc: 0.5,
   });
