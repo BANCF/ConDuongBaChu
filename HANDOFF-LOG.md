@@ -17,6 +17,14 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-28, T77 lát lại sân đá và làm nét nền trên máy yếu, Claude, Chờ duyệt
+- Đã làm: sân gạch vuông của 35 khu được lát lại thành phiến đá bằng shader lúc làm nét nền (`latDa` trong `src/render/chat-dat.ts`), chỗ nào lát thì đọc mặt nạ nhỏ `public/assets/nen/da/` (cả thảy khoảng 35 KB); viền sẫm quanh đường và mép tuyết mềm lại.
+- Lỗi cũ tìm ra trong lúc kiểm: trên card Intel UHD 630 nền khu gần như không bao giờ được làm nét (sau 35 giây vẫn là tấm gốc), có từ trước T77. Mỗi dải phải chờ khoảng 5 khung hình mới biết xong rồi mới giao dải sau, và cứ chờ là dải lại nhỏ đi. Nay giao gối đầu mỗi khung một dải (nhiều nhất 6 dải nằm chờ), cỡ dải theo giờ card thật sự tốn.
+- File chính: `src/render/chat-dat.ts`, `lam-net.ts`, `nen-khu.ts`, `src/data/san-da.ts`, `cong-cu/hinh/ve_da.py`, docs/74 mục 6.
+- Kiểm: đo trong game trên Intel UHD 630, 1600x900, Anti chạy cùng lúc: Trấn Hải Thành nét xong sau 13,2 giây, Hàn Nguyệt Thành 12,4 giây, `hs_thanh` 8,6 giây (trước: quá 35 giây chưa xong). Khung hình trung bình lúc đang làm 39 tới 45 mili giây, lúc đã xong 34 tới 44. tsc sạch, quy chuẩn 46/46, bài luật về nền và làm nét 22/22.
+- Chưa kiểm: card rời (RTX 2060 ở máy nhà), điện thoại thật.
+- Đề xuất, chờ thầy: xem ảnh sân đá mới rồi mới gộp.
+
 ## 2026-12-28, T111 đợt 1: bộ riêng cho Phiến, Liêm, Cầm, Phất trần, Claude và Antigravity, Chờ duyệt
 - Đã làm: mỗi dạng có 5 chiêu lĩnh ngộ, 4 vũ kỹ sách, 1 khí ấn, 2 công pháp kèm thần thông, thuần thục riêng, tranh vũ khí và biểu tượng chiêu riêng. 12 dạng còn lại vẫn mượn loại gốc tới khi làm xong đợt 2, 3, 4.
 - File chính: `src/core/bo-binh.ts`, `src/data/bo-binh.ts`, `src/data/bo/`, `src/skills/bo/`, `src/combat/an-bo*.ts`, `src/render/an-bo*.ts`, `cong-cu/hinh/ghep_bo.py`, docs/117.

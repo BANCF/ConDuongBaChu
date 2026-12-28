@@ -16,6 +16,10 @@ from PIL import Image
 G = os.path.dirname(os.path.abspath(__file__))
 NEN = os.path.join(G, "..", "..", "public", "assets", "nen")
 RA = os.path.join(NEN, "da")
+# sân có hoa văn vẽ đè dày (tổ ong, vòng trận, rễ cây): lát lại thì chắp vá, giữ gạch cũ
+GIU_NGUYEN = set("bt_dong bt_nguyen bt_nhai bt_vuc ct_cot ct_giap ct_ham ct_mon hc_tieu hs_dai hs_lau un_dam un_thanh un_truc".split())
+# sân chỉ có vệt sáng loang, không có hoa văn: lát kín, khỏi chừa
+LAT_KIN = set("tl_lam tl_tram un_chieu un_hoa tl_cot un_trai un_tu un_do hs_nguc bt_phe tl_dai pc_loi tl_dam un_moc un_mo".split())
 sys.path.insert(0, G)
 
 
@@ -73,6 +77,8 @@ def lam(viec):
     with np.load(giu) as z:
         nho = [(z[k][..., 0] > 0, z[k][..., 1:]) for k in z.files]
     dich = os.path.join(RA, khu + ".webp")
+    if khu in GIU_NGUYEN:
+        return khu, 0, f"{khu:14} có hoa văn, giữ gạch cũ"
     if not nho:
         return khu, 0, f"{khu:14} không có gạch"
     cu = np.asarray(Image.open(os.path.join(NEN, khu + ".webp")).convert("RGB"))
@@ -86,6 +92,7 @@ def lam(viec):
         con |= c & (np.abs(d - tb) < 0.07) & (np.abs(d) < 1.1)
     do = loc(nua(co.astype(np.float32)), 1, 0.2)
     de = loc(nua((co & ~con).astype(np.float32)), 3, 0.3) & do
+    de = np.zeros_like(de) if khu in LAT_KIN else loc(de.astype(np.float32), 2, 0.1)
     if do.mean() < 0.0015:
         return khu, 0, f"{khu:14} quá ít gạch, bỏ"
     Image.fromarray(np.dstack([do, de, loc(do.astype(np.float32), 13, 0.0015)]).astype(np.uint8) * 255, "RGB").save(dich, "WEBP", lossless=True, quality=90, method=5)
@@ -97,7 +104,7 @@ if __name__ == "__main__":
     os.makedirs(RA, exist_ok=True)
     tat = sorted(f[:-5] for f in os.listdir(NEN) if f.endswith(".webp"))
     ds = sys.argv[2:] or tat
-    with ProcessPoolExecutor(3) as pool:
+    with ProcessPoolExecutor(int(os.environ.get("LAN", "2"))) as pool:
         for _, _, s in pool.map(lam, [(tam, k) for k in ds]):
             print(s, flush=True)
     co = [k for k in tat if os.path.exists(os.path.join(RA, k + ".webp"))]

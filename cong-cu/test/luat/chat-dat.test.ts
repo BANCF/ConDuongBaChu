@@ -7,6 +7,7 @@ import { enterZone, PREFETCH_R, stepPacks } from '../../../src/core/packs';
 import { game } from '../../../src/core/state';
 import { world } from '../../../src/core/world';
 import { MAU_NEN } from '../../../src/data/chat-dat';
+import { SAN_DA } from '../../../src/data/san-da';
 import { ROOT, open } from '../san';
 
 const TS = join(ROOT, 'public/assets');
@@ -37,6 +38,19 @@ describe('vân mặt đất (T68)', () => {
     expect(b.toString('latin1', 12, 16)).toBe('VP8 ');
     expect([b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]).toEqual([512 * 8, 512]);
     expect(statSync(f).size).toBeLessThan(150 * 1024);
+  });
+});
+
+describe('sân lát đá (T77)', () => {
+  it('danh sách khớp với mặt nạ trong nen/da/, khu nào cũng có tấm nền; cả bộ dưới 60 KB', () => {
+    const co = readdirSync(join(TS, 'nen/da')).map((f) => f.replace('.webp', ''));
+    expect([...SAN_DA].sort()).toEqual(co.sort());
+    let nang = 0;
+    for (const k of SAN_DA) {
+      expect(existsSync(join(TS, 'nen', `${k}.webp`)), k).toBe(true);
+      nang += statSync(join(TS, 'nen/da', `${k}.webp`)).size;
+    }
+    expect(nang).toBeLessThan(60 * 1024);
   });
 });
 

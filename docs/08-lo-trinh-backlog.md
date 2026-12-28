@@ -74,7 +74,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T74 | Chiêu lớn vẽ bằng tranh hư ảnh: 20 thần thông, 27 vũ kỹ cấp cao; mức Gọn cũng có tranh (Antigravity làm chiêu, Claude làm lớp vẽ nhẹ và kiểm 26/12/2026) | T56 | [78](78-viec-T56-cong-phap-cao.md) | Chờ duyệt |
 | T75 | Bóng đổ theo nắng: nhà, cây, người, quái in bóng đúng dáng, dài ngắn theo giờ trong ngày (Claude làm 26/12/2026) | T72 | [82](82-viec-T75-bong-do.md) | Chờ duyệt |
 | T76 | Thanh chiêu bỏ chữ phím (rê chuột vẫn thấy, bật lại được trong Cài đặt), khử cú khựng ở chiêu đầu (Claude làm 26/12/2026) | T53, T69 | [83](83-viec-T76-thanh-chieu.md) | Chờ duyệt |
-| T77 | Cầu ván có thớ gỗ; sân gạch lát bằng tranh vẽ tay (Claude làm 26/12/2026; phần sân gạch chờ lượt vẽ) | T68 | [74](74-viec-T68-mat-dat-co-chat.md) | Đang làm |
+| T77 | Cầu ván có thớ gỗ; sân gạch 35 khu lát lại thành phiến đá không đều | T68 | [74](74-viec-T68-mat-dat-co-chat.md) | Chờ duyệt |
 | T78 | Trùm khó hẳn, thắng nhờ né chứ không nhờ đồ; chuẩn bị đủ và né khá thắng tầm 4/8 (thầy giao, Claude làm 26/12/2026) | T54, T55 | [84](84-viec-T78-trum-kho.md) | Chờ duyệt |
 | T79 | Sổ công tích: 54 công tích, sáu bậc, chín danh hiệu (thầy giao tự thêm tính năng 26/12/2026) | T41, T42 | [88](88-viec-T79-so-cong-tich.md) | Chờ duyệt |
 | T80 | Chiêu thức nét hơn: hư ảnh đặc, nét vòng và vệt sắc mép, độ nét tự nâng lại khi máy hết khựng (thầy giao 26/12/2026) | T64 | [70](70-viec-T64-hieu-ung-net.md) | Chờ duyệt |

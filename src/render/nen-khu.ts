@@ -10,6 +10,8 @@ const MAX_GROUND_TEXTURES = 2;
 /** Card đồ họa được tốn mấy mili giây mỗi khung: lúc đang chơi, và lúc màn còn che */
 const GIO_CHOI = 2.5;
 const GIO_CHE = 15;
+/** Nhiều nhất mấy dải đang nằm chờ trên card */
+const GOI_DAU = 6;
 /** Chờ nền nét tối đa chừng này rồi cứ mở màn (máy yếu), phần còn lại làm nốt lúc chơi */
 export const CHO_NEN_TOI_DA = 1200;
 
@@ -69,8 +71,7 @@ interface Viec {
   lay: boolean;
   /** đã giao tới hàng nào của tấm gốc */
   y: number;
-  /** số hàng của dải đang giao, và cỡ dải cho lần tới */
-  hang: number;
+  /** số hàng của dải tới */
   cho: number;
 }
 let viec: Viec | null = null;
@@ -152,25 +153,31 @@ function nhip(): void {
     }
     return;
   }
-  const ms = xongDai(v.tam);
-  if (ms === undefined) {
-    // card chưa kịp: dải tới nhỏ đi
+  // Hỏi card phải vài khung mới có lời đáp, nên giao gối đầu mỗi khung một dải chứ không chờ dải trước (T77):
+  // chờ từng dải thì card yếu mất gần một phút mới xong một khu dù chỉ thật sự làm hơn một giây.
+  for (let d = xongDai(v.tam); d; d = xongDai(v.tam)) {
+    if (d.ms > 0) {
+      const gio = game?.travel?.loading ? GIO_CHE : GIO_CHOI;
+      v.cho = Math.min(v.cho * 3, Math.max(8, (d.hang * gio) / d.ms));
+    } else {
+      v.cho = Math.min(256, v.cho * 1.2);
+    }
+  }
+  const bay = v.tam.bay.length;
+  if (v.y >= v.img.height) {
+    if (!bay) {
+      xong(v);
+    }
+    return;
+  }
+  if (bay >= GOI_DAU) {
+    // card dồn việc: nghỉ khung này, dải tới nhỏ đi
     v.cho = Math.max(8, v.cho * 0.85);
     return;
   }
-  if (v.y >= v.img.height) {
-    xong(v);
-    return;
-  }
-  const gio = game?.travel?.loading ? GIO_CHE : GIO_CHOI;
-  if (ms > 0) {
-    v.cho = Math.min(v.cho * 3, Math.max(8, (v.hang * gio) / ms));
-  } else if (v.hang) {
-    v.cho = Math.min(256, v.cho * 1.2);
-  }
-  v.hang = Math.min(v.img.height - v.y, Math.round(v.cho));
-  veDai(v.tam, v.y, v.y + v.hang);
-  v.y += v.hang;
+  const hang = Math.min(v.img.height - v.y, Math.round(v.cho));
+  veDai(v.tam, v.y, v.y + hang);
+  v.y += hang;
 }
 
 function giaoViec(key: string, img: HTMLImageElement): void {
@@ -181,7 +188,7 @@ function giaoViec(key: string, img: HTMLImageElement): void {
   if (sau?.key === key) {
     sau = null;
   }
-  viec = { key, img, tam: null, lay: false, y: 0, hang: 0, cho: 24 };
+  viec = { key, img, tam: null, lay: false, y: 0, cho: 8 };
   if (!dangChay) {
     dangChay = true;
     requestAnimationFrame(nhip);

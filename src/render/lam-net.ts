@@ -343,9 +343,8 @@ export interface TamDan {
   src: WebGLTexture;
   dich: WebGLTexture;
   khung: WebGLFramebuffer;
-  /** dải vừa giao cho card đồ họa, chưa xong */
-  cho: WebGLSync | null;
-  gio: WebGLQuery | null;
+  /** các dải đã giao cho card đồ họa mà chưa xong, sớm nhất đứng đầu */
+  bay: { cho: WebGLSync | null; gio: WebGLQuery | null; hang: number }[];
   g: WebGL2RenderingContext;
 }
 
@@ -362,7 +361,7 @@ export function moTamDan(src: TexImageSource, w: number, h: number, c: CachLam, 
   g.bindFramebuffer(g.FRAMEBUFFER, khung);
   g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, dichTam, 0);
   g.bindFramebuffer(g.FRAMEBUFFER, null);
-  return { w, h, c, chat, src: t, dich: dichTam, khung, cho: null, gio: null, g };
+  return { w, h, c, chat, src: t, dich: dichTam, khung, bay: [], g };
 }
 
 /** Giao cho card đồ họa một dải của tấm lớn, từ hàng `tu` tới trước hàng `den` của tấm gốc */
@@ -372,40 +371,46 @@ export function veDai(t: TamDan, tu: number, den: number): void {
   g.bindTexture(g.TEXTURE_2D, t.src);
   g.enable(g.SCISSOR_TEST);
   g.scissor(0, (h - den) * c.k, w * c.k, (den - tu) * c.k);
-  t.gio = dongHo ? g.createQuery() : null;
-  if (t.gio) {
-    g.beginQuery(dongHo!.TIME_ELAPSED_EXT, t.gio);
+  const gio = dongHo ? g.createQuery() : null;
+  if (gio) {
+    g.beginQuery(dongHo!.TIME_ELAPSED_EXT, gio);
   }
   ve(g, w, h, [[0, 0, w, h, 0]], c, t.chat);
-  if (t.gio) {
+  if (gio) {
     g.endQuery(dongHo!.TIME_ELAPSED_EXT);
   }
   g.disable(g.SCISSOR_TEST);
   g.bindFramebuffer(g.FRAMEBUFFER, null);
-  t.cho = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  t.bay.push({ cho: g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0), gio, hang: den - tu });
   g.flush();
 }
 
-/** Dải đã giao xong chưa: undefined là chưa, còn lại là số mili giây card đồ họa đã tốn (0 là không đo được) */
-export function xongDai(t: TamDan): number | undefined {
+/**
+ * Lấy ra dải giao sớm nhất nếu card đã làm xong nó, chưa xong (hoặc không còn dải nào) thì undefined.
+ * ms là giờ card thật sự tốn cho dải ấy, 0 là không đo được.
+ */
+export function xongDai(t: TamDan): { ms: number; hang: number } | undefined {
   const g = t.g;
-  if (!t.cho) {
-    return 0;
-  }
-  if (g.isContextLost()) {
-    return 0;
-  }
-  if (g.getSyncParameter(t.cho, g.SYNC_STATUS) !== g.SIGNALED) {
+  const d = t.bay[0];
+  if (!d) {
     return undefined;
   }
-  if (t.gio && !g.getQueryParameter(t.gio, g.QUERY_RESULT_AVAILABLE)) {
-    return undefined;
+  let ms = 0;
+  if (!g.isContextLost()) {
+    if (d.cho && g.getSyncParameter(d.cho, g.SYNC_STATUS) !== g.SIGNALED) {
+      return undefined;
+    }
+    if (d.gio) {
+      if (!g.getQueryParameter(d.gio, g.QUERY_RESULT_AVAILABLE)) {
+        return undefined;
+      }
+      ms = g.getParameter(dongHo!.GPU_DISJOINT_EXT) ? 0 : g.getQueryParameter(d.gio, g.QUERY_RESULT) / 1e6;
+    }
   }
-  const ms = t.gio && !g.getParameter(dongHo!.GPU_DISJOINT_EXT) ? g.getQueryParameter(t.gio, g.QUERY_RESULT) / 1e6 : 0;
-  g.deleteSync(t.cho);
-  g.deleteQuery(t.gio);
-  t.cho = t.gio = null;
-  return ms;
+  t.bay.shift();
+  g.deleteSync(d.cho);
+  g.deleteQuery(d.gio);
+  return { ms, hang: d.hang };
 }
 
 /** Đóng tấm lớn. lay: chép kết quả ra canvas dùng chung và trả về nó (dùng ngay như `lamNet`) */
@@ -420,8 +425,10 @@ export function dongTamDan(t: TamDan, lay: boolean): HTMLCanvasElement | null {
     g.blitFramebuffer(0, 0, W, H, 0, 0, W, H, g.COLOR_BUFFER_BIT, g.NEAREST);
     g.bindFramebuffer(g.READ_FRAMEBUFFER, null);
   }
-  g.deleteSync(t.cho);
-  g.deleteQuery(t.gio);
+  for (const d of t.bay.splice(0)) {
+    g.deleteSync(d.cho);
+    g.deleteQuery(d.gio);
+  }
   g.deleteFramebuffer(t.khung);
   g.deleteTexture(t.dich);
   return duoc ? cv : null;
