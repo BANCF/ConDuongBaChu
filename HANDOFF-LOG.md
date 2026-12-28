@@ -22,7 +22,7 @@ Mới nhất ở trên. Mẫu:
 - Nhánh `viec/T111-dot-4`, chứa cả ba đợt trước. Antigravity viết nội dung và hình, Claude kiểm, cân số, sửa hình, ghép 36 biểu tượng. Đủ mười sáu dạng có bộ riêng.
 - Claude sửa: thưởng móc từ xa của Kích chưa từng ra; ba công pháp hiếm trùng trùm rơi; lá cờ chỉ có khung dây; chữ "tam trùng triều" hiện trên từng con quái. Chi tiết ở docs/117 mục 15.
 - Kiểm: tsc sạch. Luật và quy chuẩn chạy chung còn 9 bài đỏ: một lỗi thật (trùng trùm rơi, đã sửa), tám bài quá giờ khi máy bận; chạy lại riêng các tệp đó đều xanh. `can-bang/bo-binh` 3/3. Bài hình bốn bộ 4/4.
-- Toàn bộ bài cân bằng chạy trên nhánh này (đủ mười sáu bộ, thay cho phần còn thiếu của đợt 2, 3): 31 tệp xanh, hai tệp `dang-binh`, `dang-binh-b` đỏ thật. Có bộ riêng rồi thì đòn thường của Trảo chỉ còn 91,8% và Hoàn 89,6% loại mẹ, Loan đao 106,4%. Đã cân lại hệ số đòn thường của Trảo, Hoàn, Loan đao, Phi đao: cả mười sáu dạng trong 96 tới 104%, hai tệp xanh, `bo-binh` và `sau-vu-khi` chạy lại vẫn xanh.
+- Toàn bộ bài cân bằng chạy trên nhánh này (đủ mười sáu bộ, thay cho phần còn thiếu của đợt 2, 3): 32 tệp xanh, hai tệp `dang-binh`, `dang-binh-b` đỏ thật. Có bộ riêng rồi thì đòn thường của Trảo chỉ còn 91,8% và Hoàn 89,6% loại mẹ, Loan đao 106,4%. Đã cân lại hệ số đòn thường của Trảo, Hoàn, Loan đao, Phi đao: cả mười sáu dạng trong 96 tới 104%, hai tệp xanh, `bo-binh` và `sau-vu-khi` chạy lại vẫn xanh.
 - Bài đo cân bằng trong nhóm luật của đợt 2, 3, 4 được 90 giây thay cho 20 giây; khung số giữ nguyên.
 - Tài nguyên 49,85 triệu byte trên trần 50 triệu: còn rất ít chỗ, thêm hình mới thì phải bớt hình cũ.
 - Chưa gộp: chờ thầy xem ảnh ở `anh-duyet-28-12`.
