@@ -21,7 +21,7 @@
   flex: 1 0 auto;
   min-height: 44px;
   padding: 4px 1px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 600;
   letter-spacing: -0.05em;
   color: var(--muc2);
@@ -76,12 +76,12 @@
 }
 .lr-mon-tin b {
   display: block;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   color: #f6e7c8;
   line-height: 1.25;
 }
 .lr-mon-tin .s-pham {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
 }
 
 /* ---- Tẩy luyện dòng phụ: 2 cột Đang có và Mới tẩy ---- */
@@ -133,11 +133,11 @@
   border-bottom: 1px solid #4e3d2a;
 }
 .tl-cot header b {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: #ffe2a0;
 }
 .tl-lc {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--muc2);
   font-weight: 700;
 }
@@ -159,7 +159,7 @@
   padding: 2px 5px;
   border-radius: 4px;
   background: rgba(255, 232, 180, 0.05);
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
 }
 .tl-dong.da-khoa {
   background: rgba(224, 166, 70, 0.14);
@@ -193,13 +193,13 @@
   color: #ffd866;
 }
 .tl-pt {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 700;
 }
 .tl-cuc-the {
   padding: 1px 5px;
   border-radius: 3px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 800;
   color: #361704;
   background: linear-gradient(#fff0a6, #f5b93a);
@@ -212,7 +212,7 @@
   display: grid;
   place-items: center;
   border-radius: 4px;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   background: #231a26;
   box-shadow: inset 0 0 0 1px #6a5338;
 }
@@ -229,12 +229,12 @@
   flex: none;
   width: 22px;
   text-align: center;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: #c8ab7c;
 }
 .tl-cho {
   padding: 12px 6px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--muc2);
   text-align: center;
 }
@@ -243,14 +243,14 @@
   padding: 5px 10px;
   border-radius: 4px;
   text-align: center;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 800;
   color: #fff3bc;
   background: rgba(196, 134, 24, 0.34);
   box-shadow: inset 0 0 0 1.5px #ffd666;
 }
 .tl-luu-y {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   margin: 4px 0 !important;
 }
 .tl-nut-hang {
@@ -263,7 +263,7 @@
   margin: 4px 0 !important;
   padding: 5px 10px;
   border-radius: 4px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 800;
   color: #ffd0c4;
   background: rgba(154, 34, 24, 0.34);
@@ -285,11 +285,11 @@
   margin-bottom: 6px;
 }
 .ng-hoa-dau b {
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   color: #f6e7c8;
 }
 .ng-hoa-dau small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--muc2);
   font-weight: 700;
 }
@@ -330,7 +330,7 @@
   box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
 }
 .ng-lo-nhan {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: #9e8d74;
   font-weight: 700;
 }
@@ -364,7 +364,7 @@
   padding: 0 4px;
   border-radius: 8px;
   font-style: normal;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 800;
   color: #fff;
   background: #1a1020;
@@ -377,7 +377,7 @@
   transform: translateX(-50%);
   padding: 0 5px;
   border-radius: 3px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 800;
   white-space: nowrap;
   color: #fff5d8;
@@ -445,18 +445,18 @@
 }
 .ng-dk-tin b {
   display: block;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--gc);
 }
 .ng-dk-tin small {
   display: block;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--muc2);
 }
 .ng-thao-nut {
   min-height: 44px;
   padding: 4px 10px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   white-space: nowrap;
 }
 
@@ -469,7 +469,7 @@
   margin: 4px 0 6px;
 }
 .ng-kho-dau b {
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   color: #ffe2a0;
 }
 .ng-kho-nut {
@@ -479,7 +479,7 @@
 .ng-nut-nho {
   min-height: 44px;
   padding: 5px 12px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
 }
 .ng-kho-ds {
   display: grid;
@@ -511,13 +511,13 @@
 }
 .ng-loai-ten b {
   display: block;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--gc);
   line-height: 1.2;
 }
 .ng-loai-ten small {
   display: block;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--muc2);
   line-height: 1.15;
 }
@@ -534,7 +534,7 @@
   min-height: 44px;
   padding: 3px 7px;
   border-radius: 5px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: #fff6dc;
   background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--gc) 35%, #23192c), #16101e);
   box-shadow: inset 0 0 0 1.5px var(--gc);
@@ -560,7 +560,7 @@
   box-shadow: inset 0 0 0 1.5px #e6944c;
 }
 .ng-het {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: #8f806b;
 }
 
@@ -578,7 +578,7 @@
   display: grid;
   place-items: center;
   gap: 2px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 800;
   color: #f0dfc0;
   background: #1b1322;
@@ -605,7 +605,7 @@
   border-radius: 4px;
   display: grid;
   place-items: center;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: #cbbba0;
   background: #1a1220;
   box-shadow: inset 0 0 0 1px #52402b;
@@ -620,7 +620,7 @@
   color: #fff4cc;
 }
 .ng-chon-bac small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
 }
 .ng-ghep-hop {
   display: grid;
@@ -647,18 +647,18 @@
 .ng-ghep-truoc b,
 .ng-ghep-sau b {
   display: block;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: #ffe8bc;
 }
 .ng-ghep-truoc small,
 .ng-ghep-sau small {
   display: block;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--muc2);
 }
 .ng-mui {
   font-style: normal;
-  font-size: 20px;
+  font-size: max(var(--chu-nho), 20px * var(--chu));
   color: #ffd36a;
 }
 .ng-ghep-tile {
@@ -676,11 +676,11 @@
   box-shadow: inset 0 0 0 1px #d96b44;
 }
 .ng-ghep-tile b {
-  font-size: 24px;
+  font-size: max(var(--chu-nho), 24px * var(--chu));
   color: #ffe39a;
 }
 .ng-ghep-tile p {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: #f0e2c6;
 }
 .ng-ghep-kq {
@@ -688,7 +688,7 @@
   padding: 6px 10px;
   border-radius: 4px;
   text-align: center;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 800;
 }
 .ng-ghep-kq.len {
@@ -707,7 +707,7 @@
   margin: 0 0 6px !important;
   padding: 4px 8px;
   border-radius: 4px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: #f3e4c2;
   background: rgba(212, 164, 72, 0.14);
   box-shadow: inset 0 0 0 1px #9c793a;
@@ -722,14 +722,14 @@
   display: grid;
   gap: 1px;
   margin: 4px 0;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
 }
 .s-tip .bo-mon .co {
   color: #ffeeb8;
 }
 .s-tip .bo-nac {
   margin-top: 3px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
 }
 .s-tip .bo-nac.on {
   color: #96ea98;
@@ -738,7 +738,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--gc, #ffe6a8);
 }
 

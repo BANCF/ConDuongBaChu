@@ -37,7 +37,12 @@ const talkLayout = (page: Page) =>
       const e = document.querySelector(s) as HTMLElement;
       const r = e.getBoundingClientRect();
       if (r.width && (r.left < box.left || r.right > box.right + 1 || r.bottom > box.bottom + 1)) out.push(`${s} tràn`);
-      if (r.width && parseFloat(getComputedStyle(e).fontSize) < 13) out.push(`${s} chữ nhỏ`);
+      if (
+        r.width &&
+        parseFloat(getComputedStyle(e).fontSize) <
+          (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--chu-nho')) || 13)
+      )
+        out.push(`${s} chữ nhỏ`);
     }
     for (const b of document.querySelectorAll('#thoaiChon button, #bThoaiBo')) {
       const r = b.getBoundingClientRect();

@@ -56,7 +56,7 @@
   filter: grayscale(0.7) brightness(0.75);
 }
 #kyNgo i {
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   font-style: normal;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -68,7 +68,7 @@
 #kyNgo span {
   grid-column: 1 / -1;
   overflow: hidden;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -94,7 +94,7 @@
   font-weight: 700;
 }
 .q-ngoc b {
-  font-size: 20px;
+  font-size: max(var(--chu-nho), 20px * var(--chu));
   color: #ffa3ce;
 }
 .q-gia img {
@@ -138,10 +138,10 @@
   gap: 1px;
 }
 .q-muc b {
-  font-size: 17px;
+  font-size: max(var(--chu-nho), 17px * var(--chu));
 }
 .q-muc small {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: var(--muc2);
 }
 
@@ -157,7 +157,7 @@
   gap: 6px;
   min-height: 34px;
   padding: 2px 9px 2px 5px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   background: rgba(43, 31, 29, 0.9);
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 70%, #2b1f1d);
 }
@@ -195,7 +195,7 @@
   position: absolute;
   left: 5px;
   top: 2px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-style: normal;
   font-weight: 700;
   color: var(--muc2);
@@ -206,7 +206,7 @@
   object-fit: contain;
 }
 .q-o b {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.25;
   text-align: center;
 }
@@ -218,7 +218,7 @@
 }
 .q-o.roi b {
   color: #9eda91;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   line-height: 1;
 }
 .q-o.nay {
@@ -258,10 +258,10 @@
   width: auto;
 }
 .q-ruong b {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }
 .q-ruong small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--muc2);
 }
 .q-ruong.chua img {
@@ -305,7 +305,7 @@
 .q-viec b {
   display: block;
   margin-bottom: 4px;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
 }
 .q-viec em {
   font-style: normal;
@@ -324,7 +324,7 @@
   gap: 4px 12px;
   margin: 0 0 8px !important;
   padding: 8px 12px !important;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   font-weight: 600;
   background: rgba(255, 226, 170, 0.1);
   box-shadow: inset 0 0 0 1px #624f32;
@@ -346,19 +346,19 @@
   box-shadow: inset 4px 0 0 color-mix(in srgb, var(--c) 70%, #5a3a24);
 }
 .q-gio > b {
-  font-size: 17px;
+  font-size: max(var(--chu-nho), 17px * var(--chu));
 }
 .q-gio span {
   font-weight: 700;
 }
 .q-gio small {
   display: block;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 500;
   color: var(--muc2);
 }
 .q-gio em {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-style: normal;
   color: var(--muc2);
 }
@@ -377,7 +377,7 @@
 .q-doi > div > small {
   display: block;
   margin-top: 3px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.35;
   color: var(--muc2);
 }
@@ -401,7 +401,7 @@
   grid-row: 1;
   grid-column: 2;
   font-style: normal;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: var(--muc2);
 }
 .q-ky.ok em {
@@ -441,7 +441,7 @@
   top: 8px;
   display: grid;
   justify-items: center;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   color: #fff;
   text-shadow:
     1px 1px 0 var(--ink),
@@ -450,7 +450,7 @@
     -1px -1px 0 var(--ink);
 }
 .nt-ten small {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 700;
 }
 .nt-xoay {
@@ -466,7 +466,7 @@
   bottom: 8px;
   max-width: 50%;
   padding: 5px 10px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 700;
   color: #fff4dc;
   background: #1d1624d9;
@@ -577,12 +577,12 @@
   color: var(--muc);
 }
 .nt-muc small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--muc2);
 }
 .nt-muc b {
   overflow: hidden;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -590,7 +590,7 @@
   flex: none;
   min-width: 52px;
   min-height: 44px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 700;
   color: #ffcb74;
 }
@@ -608,7 +608,7 @@
 .nt-the-hang .s-nut {
   min-height: 44px;
   padding: 0 6px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }
 @media (min-width: 1500px) {
   .nt-the-hang {
@@ -663,10 +663,10 @@
   max-height: 104px;
 }
 .nt-xem b {
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
 }
 .nt-xem small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.35;
   color: var(--muc2);
 }
@@ -684,7 +684,7 @@
   justify-content: center;
   max-width: 100%;
   border: solid transparent;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   font-weight: 800;
   text-align: center;
   white-space: nowrap;
@@ -698,13 +698,13 @@
   font-style: normal;
 }
 .nt-anh .nt-hieu {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }
 .nt-nguon {
   display: grid;
   place-items: center;
   min-height: 44px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 700;
   text-align: center;
   color: #ffae9a;

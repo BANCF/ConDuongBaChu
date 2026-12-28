@@ -40,7 +40,7 @@
 }
 .nh-mau > span {
   display: block;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: var(--soft);
   margin-bottom: 6px;
 }

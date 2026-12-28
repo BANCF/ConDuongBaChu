@@ -59,12 +59,12 @@
   display: grid;
 }
 .lc-ten b {
-  font-size: 17px;
+  font-size: max(var(--chu-nho), 17px * var(--chu));
   color: var(--gold, #f4d873);
 }
 .lc-ten small,
 .lc-o small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--muc2);
 }
 .lc-chuoi {
@@ -85,12 +85,12 @@
   align-self: center;
   padding-bottom: 6px;
   border-bottom: 2px solid #c9a86a80;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-style: normal;
   text-align: center;
   color: var(--muc);
 }
 .lc-ds p {
   margin: 0;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }

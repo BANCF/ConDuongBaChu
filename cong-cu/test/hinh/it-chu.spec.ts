@@ -42,7 +42,12 @@ const nhan = (page: Page, sel: string) =>
     if (a.left < 0 || a.top < 0 || a.right > innerWidth || a.bottom > innerHeight) loi.push('ra ngoài màn');
     if (w > 1 && c > 1) loi.push('che nút');
     if (h.scrollWidth > h.clientWidth + 1) loi.push('tràn chữ');
-    for (const e of h.children) if (parseFloat(getComputedStyle(e).fontSize) < 13) loi.push(`chữ bé ${e.textContent}`);
+    for (const e of h.children)
+      if (
+        parseFloat(getComputedStyle(e).fontSize) <
+        (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--chu-nho')) || 13)
+      )
+        loi.push(`chữ bé ${e.textContent}`);
     return { chu: [...h.children].map((e) => e.textContent), loi };
   }, sel);
 

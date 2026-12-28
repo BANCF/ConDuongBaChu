@@ -114,6 +114,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T115 | Đưa game lên `conduongbachu.io.vn` qua Cloudflare Pages, nhánh `phat-hanh`; người mới vào khu thấy ngay người đang đứng yên | O03, T98 | [sổ tay](huong-dan/phat-hanh.md) | Đã lên mạng 28/12/2026, Supabase xong |
 | T116 | App Android vỏ nhẹ mở game từ tên miền, đăng nhập Google qua trình duyệt của máy (thầy giao 28/12/2026) | T94, T115 | [101](101-viec-T94-app-dien-thoai.md) | Chờ thầy thử trên điện thoại |
 | T117 | Nền động (mây, rồng, sét) ở màn đăng nhập, dùng chung mã với trang giới thiệu (thầy giao 28/12/2026) | T113 | [118](118-viec-T113-nen-dong.md) | Chờ duyệt |
+| T118 | Chữ trên điện thoại nhỏ lại, cả bảng lẫn tên quái và số sát thương (thầy giao 28/12/2026) | T98 | [03](03-chuan-giao-dien.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |

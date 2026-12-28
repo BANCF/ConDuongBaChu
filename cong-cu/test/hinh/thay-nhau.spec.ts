@@ -98,7 +98,12 @@ for (const s of SCREENS)
         for (const b of [el, ...el.querySelectorAll('button')].filter((e) => e.tagName == 'BUTTON'))
           if (box(b).height < 43.5 || box(b).width < 43.5) bad.push('nút nhỏ ' + b.textContent);
         for (const t of el.querySelectorAll('*'))
-          if (t.childElementCount == 0 && t.textContent && parseFloat(getComputedStyle(t).fontSize) < 13)
+          if (
+            t.childElementCount == 0 &&
+            t.textContent &&
+            parseFloat(getComputedStyle(t).fontSize) <
+              (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--chu-nho')) || 13)
+          )
             bad.push('chữ nhỏ ' + t.textContent);
         if (q == '#bNoi')
           for (const o of document.querySelectorAll(

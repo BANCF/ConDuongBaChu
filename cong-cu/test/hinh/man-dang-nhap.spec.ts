@@ -44,7 +44,12 @@ const loiBoCuc = (page: Page) =>
     });
     for (const e of document.querySelectorAll<HTMLElement>('#login *')) {
       const own = [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent!.trim());
-      if (own && e.getBoundingClientRect().width > 0 && parseFloat(getComputedStyle(e).fontSize) < 13) {
+      if (
+        own &&
+        e.getBoundingClientRect().width > 0 &&
+        parseFloat(getComputedStyle(e).fontSize) <
+          (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--chu-nho')) || 13)
+      ) {
         out.push(`chữ nhỏ: ${e.innerText}`);
       }
     }

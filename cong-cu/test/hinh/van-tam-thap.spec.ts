@@ -31,7 +31,11 @@ const theXau = (page: Page) =>
       }
       for (const e of b.querySelectorAll('b, small, i')) {
         const c = getComputedStyle(e);
-        if (c.display !== 'none' && parseFloat(c.fontSize) < 13) ra.push(`chữ bé ${e.textContent}`);
+        if (
+          c.display !== 'none' &&
+          parseFloat(c.fontSize) < (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--chu-nho')) || 13)
+        )
+          ra.push(`chữ bé ${e.textContent}`);
       }
     });
     // dòng trạng thái không đè dòng chỉ dẫn

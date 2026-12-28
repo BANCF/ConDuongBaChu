@@ -19,7 +19,7 @@
   width: max-content;
   max-width: min(268px, 80vw);
   padding: 5px 10px 6px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   line-height: 1.35;
   color: var(--paper);
   background: #17101ef5;
@@ -42,7 +42,7 @@
   margin-left: 8px;
   padding: 0 5px;
   font:
-    800 13px/18px 'Be Vietnam Pro',
+    800 max(var(--chu-nho), 13px * var(--chu)) / 18px 'Be Vietnam Pro',
     sans-serif;
   text-align: center;
   color: var(--ink);
@@ -51,7 +51,7 @@
 #nhan small {
   display: block;
   margin-top: 2px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.4;
   color: #d9ccb4;
 }
@@ -88,7 +88,7 @@
   right: -3px;
   bottom: -2px;
   font-style: normal;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 800;
   line-height: 14px;
   color: #fff;
@@ -104,7 +104,7 @@
   align-items: flex-start;
   gap: 7px;
   margin: 6px 3px 0;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.4;
   color: #ffe6a0;
 }

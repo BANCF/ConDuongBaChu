@@ -31,7 +31,7 @@
   image-rendering: pixelated;
   filter: drop-shadow(0 12px 0 rgba(10, 6, 14, 0.45));
   color: var(--muc);
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   line-height: 1.45;
   animation: mo-sach 0.18s ease-out;
 }
@@ -102,7 +102,7 @@
   background: #a52c1c;
   color: #ffe9c4;
   font-weight: 800;
-  font-size: 18px;
+  font-size: max(var(--chu-nho), 18px * var(--chu));
   box-shadow:
     0 0 0 2px var(--ink),
     inset 0 0 0 2px #e07a4c,
@@ -127,7 +127,7 @@
   padding: 8px 5px;
   background: #5a2a1e;
   color: #f0d8ae;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 600;
   line-height: 1.2;
   display: grid;
@@ -362,7 +362,7 @@
   padding: 8px 18px;
   background: #6b3826;
   color: #ffe9c4;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   font-weight: 800;
   box-shadow:
     0 0 0 2px var(--ink),
@@ -404,7 +404,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 800;
   color: #fff;
   text-shadow:
@@ -436,25 +436,25 @@
   text-decoration: none;
   color: #a7d6a2;
   font-weight: 800;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }
 .s-so .up,
 .s-so .dn {
   color: #9eda98;
   font-weight: 800;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
 }
 .s-so .dn {
   color: #ffa695;
 }
 .s-ghi {
   color: var(--muc2);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   margin: 5px 0 9px !important;
 }
 .s-trong {
   color: var(--muc2);
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   padding: 14px 0 !important;
 }
 .s-nhat {
@@ -507,7 +507,7 @@
   padding-top: 12px;
   font-weight: 600;
   color: var(--muc2);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }
 .s-day.giua {
   justify-content: center;
@@ -520,7 +520,7 @@
   align-items: center;
   gap: 6px;
   color: #d9c8aa;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
 }
 /* linh thạch bốn phẩm: mỗi phẩm một viên và số viên */
 .s-lt {
@@ -552,7 +552,7 @@
 }
 .s-gia1 {
   margin-top: 4px;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
 }
 .s-gia1 .s-lt {
   justify-content: flex-start;
@@ -628,11 +628,11 @@
 }
 .s-an small {
   display: block;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.2;
 }
 .s-an b {
-  font-size: 19px;
+  font-size: max(var(--chu-nho), 19px * var(--chu));
   line-height: 1.15;
 }
 .s-can {
@@ -649,7 +649,7 @@
   background: #3a2720;
   color: var(--c);
   font-weight: 800;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   padding: 1px 10px;
   box-shadow: 0 0 0 2px var(--ink);
 }
@@ -688,25 +688,25 @@
 .s-machTen b {
   display: block;
   color: #d9c8aa;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
 }
 .s-machTen span {
   color: var(--son-dam);
   font-weight: 800;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }
 .s-machChu p {
   font-weight: 600;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }
 .s-machChu small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--muc2);
 }
 .s-cong {
   width: 46px;
   height: 46px;
-  font-size: 24px;
+  font-size: max(var(--chu-nho), 24px * var(--chu));
   font-weight: 800;
   line-height: 1;
   color: #fff1cf;
@@ -786,7 +786,7 @@
   outline: 2px solid #a52c1c;
 }
 .s-quyen p {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 800;
   line-height: 1.22;
   color: #d9c8aa;
@@ -794,7 +794,7 @@
   padding: 0 4px !important;
 }
 .s-quyen small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.25;
   color: var(--muc2);
   font-weight: 600;
@@ -827,7 +827,7 @@
   transform: translateX(-50%);
   background: #a52c1c;
   color: #fff1cf;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1;
   padding: 4px 9px;
   white-space: nowrap;
@@ -843,7 +843,7 @@
   margin-bottom: 4px;
 }
 .s-vk b {
-  font-size: 18px;
+  font-size: max(var(--chu-nho), 18px * var(--chu));
   color: #d9c8aa;
 }
 .s-vk .s-bar {
@@ -869,7 +869,7 @@
   gap: 6px;
 }
 .s-chieu small {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 600;
   color: var(--muc2);
 }
@@ -935,13 +935,13 @@
   text-align: center;
 }
 .s-van small {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 800;
   color: #ffcb74;
   text-shadow: 0 1px 2px #000;
 }
 .s-van p {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 800;
   line-height: 1.2;
   margin-top: 5px !important;
@@ -975,7 +975,7 @@
 .s-van em {
   margin-top: 3px;
   padding: 1px 8px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-style: normal;
   font-weight: 800;
   color: #ffd9c8;
@@ -1020,11 +1020,11 @@
     inset 0 0 0 4px #1a1216;
 }
 .s-loi b {
-  font-size: 17px;
+  font-size: max(var(--chu-nho), 17px * var(--chu));
   color: var(--son-dam);
 }
 .s-loi small {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: var(--muc2);
 }
 .s-xem {
@@ -1068,7 +1068,7 @@
   margin: 4px 0 12px;
 }
 .s-de b {
-  font-size: 18px;
+  font-size: max(var(--chu-nho), 18px * var(--chu));
   color: #d9c8aa;
 }
 .s-truocSau {
@@ -1085,7 +1085,7 @@
   box-shadow: inset 0 0 0 2px #624f32;
 }
 .s-truocSau small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--muc2);
 }
 .s-truocSau .sau b {
@@ -1093,7 +1093,7 @@
 }
 .s-truocSau i {
   font-style: normal;
-  font-size: 22px;
+  font-size: max(var(--chu-nho), 22px * var(--chu));
   color: var(--son-dam);
 }
 .s-gias {
@@ -1107,7 +1107,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
 }
 .thieu,
 .thieu b {
@@ -1130,7 +1130,7 @@
 }
 .s-hes small {
   display: block;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--muc2);
 }
 .s-hes span {
@@ -1144,7 +1144,7 @@
 }
 .s-kq {
   text-align: center;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
 }
 
 /* ---- bảng thuộc tính cạnh món ---- */
@@ -1173,7 +1173,7 @@
   scrollbar-width: none;
   background: var(--dem);
   color: #eadfca;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   line-height: 1.42;
   box-shadow:
     0 0 0 2px var(--ink),
@@ -1199,7 +1199,7 @@
 }
 .s-tip header p {
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: #dccfb8;
 }
 .s-tipIc {
@@ -1218,7 +1218,7 @@
   background: #1c1720;
   color: #e1d0b1;
   font-weight: 800;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1;
   padding: 4px 8px;
   box-shadow: 0 0 0 2px var(--ink);
@@ -1240,11 +1240,11 @@
 }
 .s-luc b {
   color: #ffd77c;
-  font-size: 17px;
+  font-size: max(var(--chu-nho), 17px * var(--chu));
 }
 .s-tip .chinh {
   font-weight: 800;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   color: #fff6e0;
 }
 .s-tip .dg {
@@ -1279,7 +1279,7 @@
   color: var(--son-dam);
 }
 .s-xem .than .mo {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: var(--muc2);
 }
 .s-xem .s-bia {
@@ -1312,7 +1312,7 @@
 }
 .s-tip .tay {
   color: #d9caae;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }
 .s-tip .s-bar {
   margin: 6px 0 4px;
@@ -1339,7 +1339,7 @@
   }
   #book {
     height: calc(100dvh - 62px);
-    font-size: 14px;
+    font-size: max(var(--chu-nho), 14px * var(--chu));
   }
   .s-trang {
     padding: 20px 24px 14px;
@@ -1348,10 +1348,10 @@
     top: -44px;
   }
   .s-danh b {
-    font-size: 27px;
+    font-size: max(var(--chu-nho), 27px * var(--chu));
   }
   #book h3 {
-    font-size: 21px;
+    font-size: max(var(--chu-nho), 21px * var(--chu));
     margin: 6px 0 5px;
   }
   .s-cot {
@@ -1403,7 +1403,7 @@
     width: auto;
     min-height: 42px;
     padding: 4px 14px;
-    font-size: 14px;
+    font-size: max(var(--chu-nho), 14px * var(--chu));
   }
   #sachThe kbd {
     display: none;
@@ -1470,7 +1470,7 @@
     flex-wrap: wrap;
   }
   .s-tip {
-    font-size: 14px;
+    font-size: max(var(--chu-nho), 14px * var(--chu));
   }
   /* màn thấp: thu nhỏ lời chào để nút mua bán, rèn lên khỏi mép dưới */
   .s-loi {
@@ -1486,7 +1486,7 @@
     height: 54px;
   }
   .s-loi p {
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
     line-height: 1.35;
   }
   .s-than .o.to {
@@ -1605,7 +1605,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
 }
 .s-linhTinh b {
   color: var(--son-dam);
@@ -1647,7 +1647,7 @@
 }
 .s-mocs small {
   display: block;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
 }
 .s-mocs li.co {
   background: rgba(255, 226, 170, 0.1);

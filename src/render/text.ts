@@ -15,6 +15,7 @@ import { TO_MAU } from '../data/to-doi';
 import { getNpcLivePosition } from './dan-lang';
 import { MAU_GUC, doiTheoPhien, drawMuiTen, thanhMau } from './dong-doi';
 import { beastTall } from './hero-pose';
+import { coSo, heTen } from './co-chu';
 import { khoHieu, veHieu } from './khung-hieu';
 import { cuoiCao } from './thu-cuoi';
 import { drawFoeBarsAndMarks, drawQuestMarkerHiRes } from './quai-thanh';
@@ -64,7 +65,7 @@ interface NameStyle {
 
 /** Vẽ một dòng tên phía trên một chỗ trong khu. Vướng tên đã vẽ trước thì nhích lên hoặc thôi. */
 function drawName(text: string, wx: number, wy: number, o: NameStyle) {
-  const size = Math.round((o.size ?? 14) * dpr);
+  const size = Math.round((o.size ?? 14) * dpr * heTen());
   textCtx.font = `${o.weight ?? 700} ${size}px "Be Vietnam Pro",system-ui,sans-serif`;
   const x = (toPxX(wx) - cam.sx) * zoom;
   const y = (toPxY(wy) - cam.sy) * zoom;
@@ -80,7 +81,7 @@ function drawName(text: string, wx: number, wy: number, o: NameStyle) {
 
 /** Danh hiệu có khung (T108), vướng chữ khác thì nhích lên một dòng */
 function drawHieu(h: HieuVe, wx: number, wy: number, alpha: number) {
-  const size = Math.round(13 * dpr);
+  const size = Math.round(13 * dpr * heTen());
   textCtx.font = `700 ${size}px "Be Vietnam Pro",system-ui,sans-serif`;
   const chu = widthOf(h.n, textCtx.font);
   const kho = khoHieu(h, chu, size);
@@ -103,7 +104,7 @@ export function datLoiMinh(chu: string): void {
 
 /** Lời nói trong khung bo tròn trên đầu, có đuôi nhỏ chỉ xuống người nói */
 function drawLoi(chu: string, wx: number, wy: number, a: number) {
-  const size = Math.round(14 * dpr);
+  const size = Math.round(14 * dpr * heTen());
   textCtx.font = `600 ${size}px "Be Vietnam Pro",system-ui,sans-serif`;
   const w = widthOf(chu, textCtx.font) + 18 * dpr;
   const h = size + 12 * dpr;
@@ -185,7 +186,7 @@ export function drawText(dt = 1 / 60, rt = game.t) {
   }
   if (game.mode === 'world' && world.zone) {
     taken = [];
-    textCtx.lineWidth = 4 * dpr;
+    textCtx.lineWidth = 4 * dpr * heTen();
     textCtx.strokeStyle = '#140f1e';
     reserveBanner();
     // Tên màu vàng trên đầu nhân vật có tên khi người chơi đứng trong 160 đơn vị (docs/30), gần trước xa sau
@@ -254,16 +255,17 @@ export function drawText(dt = 1 / 60, rt = game.t) {
     // bạo kích: phồng to lúc hiện rồi nảy lên một nhịp, viền dày màu nâu đỏ (T23)
     const pop = t.cr ? 1 + 0.7 * clamp(1 - t.t / 0.14, 0, 1) : t.t < 0.09 ? 1.35 : 1;
     const hop = t.cr ? Math.sin(clamp(t.t / 0.3, 0, 1) * Math.PI) * 9 : 0;
-    const z = t.z * pop * (t.cr ? 1.15 : 1);
+    const co = coSo(t.z * (t.cr ? 1.15 : 1)) * pop * dpr;
+    const vien = Math.min(1, coSo(1) / 16) * dpr;
     const x = (toPxX(t.x) - cam.sx + lx * bung) * zoom;
     const y = (toPxY(t.y) - cam.sy - k * 22 - hop + ly * bung) * zoom;
-    textCtx.font = `800 ${Math.round(16 * dpr * z)}px "Be Vietnam Pro",system-ui,sans-serif`;
+    textCtx.font = `800 ${Math.round(co)}px "Be Vietnam Pro",system-ui,sans-serif`;
     textCtx.globalAlpha = 1 - k ** 3;
-    textCtx.lineWidth = (t.cr ? 6.5 : 4.5) * dpr;
+    textCtx.lineWidth = (t.cr ? 6.5 : 4.5) * vien;
     textCtx.strokeStyle = t.cr ? '#3a0d02' : '#140f1e';
     textCtx.strokeText(t.s, x, y);
     if (t.cr) {
-      const l = textCtx.createLinearGradient(0, y - 15 * dpr * z, 0, y);
+      const l = textCtx.createLinearGradient(0, y - co * 0.94, 0, y);
       l.addColorStop(0.1, '#fffbe0');
       l.addColorStop(1, t.c);
       textCtx.fillStyle = l;

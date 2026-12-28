@@ -1,6 +1,6 @@
 /* Phần tài khoản của màn chọn nhân vật (O02): dòng trạng thái, bảng chọn bản, nhân vật chơi thử. */
 .cloud-line {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.35;
   color: #9fd8a8;
 }
@@ -16,7 +16,7 @@
   margin: 0;
   padding: 40px 16px;
   text-align: center;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   color: var(--soft);
   background: var(--lac);
   box-shadow: inset 0 0 0 1px var(--line);
@@ -28,12 +28,12 @@
 }
 #trialBox h2 {
   margin: 0 0 4px;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   color: var(--gold);
 }
 #trialBox .hint {
   margin: 0 0 8px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }
 .trial-row {
   display: flex;
@@ -41,7 +41,7 @@
   flex-wrap: wrap;
   gap: 8px;
   padding: 6px 0;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }
 .trial-row span {
   flex: 1 1 220px;
@@ -52,7 +52,7 @@
   background: var(--lac2);
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--paper);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 600;
 }
 .trial-row button[data-send] {
@@ -77,7 +77,7 @@
 }
 .ver-grid h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   color: var(--gold);
 }
 .ver-grid ul {
@@ -85,7 +85,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   line-height: 1.5;
 }
 .ver-grid .big {
@@ -104,11 +104,11 @@
   }
   #saveDlg:has(.ver-grid) h2 {
     margin: 0 0 2px;
-    font-size: 20px;
+    font-size: max(var(--chu-nho), 20px * var(--chu));
   }
   #saveDlg:has(.ver-grid) p {
     margin: 0;
-    font-size: 14px;
+    font-size: max(var(--chu-nho), 14px * var(--chu));
   }
   .ver-grid {
     margin-top: 6px;

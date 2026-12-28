@@ -43,7 +43,7 @@ img[src$='#vuong'] {
   white-space: nowrap;
 }
 #bWho b {
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   color: #fff6de;
   text-shadow:
     0 0 3px #000,
@@ -122,7 +122,7 @@ img[src$='#vuong'] {
   z-index: 2;
   padding: 0;
   text-align: center;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: var(--h);
   text-shadow:
     0 0 2px #000,
@@ -448,7 +448,7 @@ img[src$='#vuong'] {
   z-index: 4;
   min-width: 196px;
   padding: 3px 38px 4px;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   line-height: 1.25;
   color: #ffe8b8;
   background: var(--k-bien-den) center / 100% 100% no-repeat;
@@ -561,7 +561,7 @@ img[src$='#vuong'] {
     width: min(270px, 66vw);
   }
   #bWho b {
-    font-size: 14px;
+    font-size: max(var(--chu-nho), 14px * var(--chu));
   }
   #bWho {
     margin-bottom: 7px;
@@ -581,10 +581,10 @@ img[src$='#vuong'] {
     right: 31px;
   }
   #mid {
-    font-size: 26px;
+    font-size: max(var(--chu-nho), 26px * var(--chu));
   }
   #mid small {
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
   }
   #game {
     --bw: min(430px, 80vw);

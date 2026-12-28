@@ -65,7 +65,7 @@
   content: none;
 }
 #sachTen {
-  font-size: 32px;
+  font-size: max(var(--chu-nho), 32px * var(--chu));
   margin: 0;
   color: #ffe9b0;
   background: linear-gradient(#fff6d6 20%, #ffd16e 78%);
@@ -174,7 +174,7 @@
     0 0 12px #ff8a4a88;
 }
 #book h3 {
-  font-size: 25px;
+  font-size: max(var(--chu-nho), 25px * var(--chu));
   text-shadow: 0 2px 3px #000;
 }
 #book h3::after {
@@ -460,13 +460,13 @@
     width: 300px;
   }
   #sachTen {
-    font-size: 27px;
+    font-size: max(var(--chu-nho), 27px * var(--chu));
   }
   .s-trang {
     padding: 22px 22px 12px;
   }
   #book h3 {
-    font-size: 21px;
+    font-size: max(var(--chu-nho), 21px * var(--chu));
   }
   #sachThe {
     top: 16px;
@@ -518,7 +518,7 @@
     gap: 5px;
     min-width: 46px;
     padding: 4px 7px;
-    font-size: 14px;
+    font-size: max(var(--chu-nho), 14px * var(--chu));
     white-space: nowrap;
   }
   #sachThe img {

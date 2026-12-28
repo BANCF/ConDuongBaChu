@@ -42,14 +42,14 @@
   gap: 1px;
 }
 .vq-hiem-the b {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .vq-hiem-the small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: #ffcb74;
   font-weight: 700;
 }
@@ -148,7 +148,7 @@
 }
 .vq-so {
   font-style: normal;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 700;
   color: #f3ead8;
   text-shadow: 0 1px 2px #000;
@@ -157,7 +157,7 @@
   color: #ffe399;
 }
 .vq-tl {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.1;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -168,7 +168,7 @@
   color: #ffe599;
 }
 .vq-ok {
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   line-height: 1;
   font-weight: 800;
   color: #8fdc7a;
@@ -220,7 +220,7 @@
     0 8px 20px rgba(0, 0, 0, 0.78);
 }
 .vq-nhan small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 700;
   letter-spacing: 0.04em;
   color: #e0b064;
@@ -238,11 +238,11 @@
   object-fit: contain;
 }
 .vq-nhan-mon b {
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   color: #fff4dc;
 }
 .vq-nhan p {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.35;
   color: #d6c8b4;
 }
@@ -259,7 +259,7 @@
   justify-content: space-between;
   gap: 4px 12px;
   padding: 6px 10px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   background: rgba(255, 226, 170, 0.09);
   box-shadow: inset 0 0 0 1px #624f32;
 }
@@ -268,13 +268,13 @@
   color: #ffcb74;
 }
 .vq-canh {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 700;
   color: #ffa695;
 }
 .vq-sau,
 .vq-luat {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.4;
   color: var(--muc2);
 }
@@ -294,7 +294,7 @@
   justify-content: center;
   gap: 5px;
   padding: 0 10px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }
 .vq-day .q-gia img {
   height: 20px;

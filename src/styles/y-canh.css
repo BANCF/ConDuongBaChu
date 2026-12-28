@@ -10,7 +10,7 @@
   display: grid;
 }
 .yc-dau small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--muc2);
 }
 .yc-dau .s-nut {
@@ -56,16 +56,16 @@
   display: grid;
 }
 .yc-hai li b {
-  font-size: 17px;
+  font-size: max(var(--chu-nho), 17px * var(--chu));
 }
 .yc-hai li small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--c);
 }
 .yc-hai li p {
   grid-column: 1 / -1;
   margin: 0;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }
 .yc-hai li p i {
   font-style: normal;
@@ -81,7 +81,7 @@
   min-width: 84px;
 }
 .yc-dang {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 700;
   color: var(--c);
 }

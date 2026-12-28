@@ -81,7 +81,7 @@
 }
 #thoaiCau {
   margin: 0;
-  font-size: 17px;
+  font-size: max(var(--chu-nho), 17px * var(--chu));
   font-weight: 600;
   line-height: 1.5;
 }
@@ -98,7 +98,7 @@
 }
 #thoaiThuong {
   margin-top: 8px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: var(--muc2);
   font-weight: 600;
 }
@@ -146,7 +146,7 @@
   top: 0;
   min-height: 44px;
   padding: 0 14px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 700;
   color: var(--muc2);
 }
@@ -284,7 +284,7 @@
 }
 #viec p {
   margin: 0;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.3;
   color: #f1e6c8;
 }
@@ -293,7 +293,7 @@
 }
 #viec i {
   font-style: normal;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   white-space: nowrap;
   color: var(--soft);
 }
@@ -336,7 +336,7 @@
   padding: 3px 6px;
   text-align: center;
   font-style: normal;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 800;
   color: #ffe9c4;
   background: #a52c1c;
@@ -348,11 +348,11 @@
   background: #23607c;
 }
 .v-dong b {
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   color: #d9c8aa;
 }
 .v-dong small {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: var(--muc2);
 }
 .v-dong.xong small {
@@ -448,7 +448,7 @@
 }
 .d-o i {
   font-style: normal;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   letter-spacing: 2px;
   color: #ffcb74;
 }
@@ -477,7 +477,7 @@
 }
 .d-ghi b {
   display: block;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: #ffcb74;
 }
 .d-ghi .kin {
@@ -503,12 +503,12 @@
   padding-left: 58px;
 }
 .g-dong b {
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   font-weight: 700;
   line-height: 1.3;
 }
 .g-dong small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.35;
   color: var(--muc2);
 }
@@ -520,13 +520,13 @@
   transform: translateY(-50%);
   text-align: center;
   font-style: normal;
-  font-size: 18px;
+  font-size: max(var(--chu-nho), 18px * var(--chu));
   font-weight: 800;
   color: #c3b294;
 }
 .g-dong i.dau {
   color: #ffcb74;
-  font-size: 22px;
+  font-size: max(var(--chu-nho), 22px * var(--chu));
 }
 .g-dong:hover {
   background: rgba(255, 226, 170, 0.12);
@@ -539,7 +539,7 @@
 }
 .g-vung {
   margin: 14px 0 6px !important;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 700;
   color: #ffcb74;
 }
@@ -548,11 +548,11 @@
 }
 .g-chu {
   margin: 4px 0 12px !important;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   line-height: 1.65;
 }
 .g-moi {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-style: italic;
   color: var(--muc2);
 }
@@ -581,10 +581,10 @@
     min-height: 84px;
   }
   #thoaiTen {
-    font-size: 21px;
+    font-size: max(var(--chu-nho), 21px * var(--chu));
   }
   #thoaiCau {
-    font-size: 15px;
+    font-size: max(var(--chu-nho), 15px * var(--chu));
     line-height: 1.4;
   }
   #thoai.ke #thoaiCau {
@@ -623,11 +623,11 @@
     min-height: 168px;
   }
   #thoaiTen {
-    font-size: 21px;
+    font-size: max(var(--chu-nho), 21px * var(--chu));
     padding-right: 74px;
   }
   #thoaiCau {
-    font-size: 15px;
+    font-size: max(var(--chu-nho), 15px * var(--chu));
   }
   #thoai.ke #thoaiCau {
     padding: 40px 4px 0;

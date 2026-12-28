@@ -10,6 +10,22 @@
   --son: #c93a26;
   --gold: #e0b064;
   --line: #4a3a44;
+  /* Cỡ chữ (T118): mọi font-size nhân với --chu và không nhỏ hơn --chu-nho. render/text.ts cũng đọc hai số này. */
+  --chu: 1;
+  --chu-nho: 13px;
+}
+/* Điện thoại chỉ cao 360 tới 430 đơn vị, để cỡ của máy tính thì chữ choán hết bảng */
+@media (max-height: 560px) and (orientation: landscape) {
+  :root {
+    --chu: 0.74;
+    --chu-nho: 10.5px;
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  :root {
+    --chu: 0.85;
+    --chu-nho: 11px;
+  }
 }
 * {
   box-sizing: border-box;
@@ -17,6 +33,10 @@
 }
 [hidden] {
   display: none !important;
+}
+/* Thẻ small mặc định nhỏ hơn chữ quanh nó 17%, nên cũng phải giữ mức sàn */
+small {
+  font-size: max(var(--chu-nho), 0.83em);
 }
 html,
 body {
@@ -27,7 +47,7 @@ body {
   background: #0b1418;
   color: var(--paper);
   font:
-    16px/1.5 'Be Vietnam Pro',
+    calc(16px * var(--chu)) / 1.5 'Be Vietnam Pro',
     system-ui,
     sans-serif;
   overflow: hidden;
@@ -120,11 +140,11 @@ body:not(.ready) #saves {
 }
 #loginLead {
   margin: 0;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   line-height: 1.5;
 }
 #loginBody {
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   line-height: 1.5;
   color: var(--paper);
 }
@@ -134,7 +154,7 @@ body:not(.ready) #saves {
 #loginMsg {
   background: var(--lac2);
   color: var(--paper);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   padding: 10px 12px;
   box-shadow: inset 0 0 0 1px var(--gold);
 }
@@ -148,7 +168,7 @@ body:not(.ready) #saves {
 }
 #loginNote {
   margin: 0;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.45;
   color: var(--soft);
 }
@@ -166,7 +186,7 @@ body:not(.ready) #saves {
   flex-wrap: wrap;
 }
 #accountName {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 800;
   color: var(--gold);
 }
@@ -176,7 +196,7 @@ body:not(.ready) #saves {
   background: var(--lac2);
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--paper);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 600;
 }
 #bSignOut:hover {
@@ -210,13 +230,13 @@ body:not(.ready) #saves {
 }
 #savesHead .hint {
   margin: 0;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
 }
 .save-warn,
 #saveMsg {
   background: var(--lac2);
   color: var(--paper);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   line-height: 1.45;
   padding: 10px 14px;
   box-shadow: inset 0 0 0 2px var(--gold);
@@ -249,12 +269,12 @@ body:not(.ready) #saves {
 }
 .slot-head h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: max(var(--chu-nho), 18px * var(--chu));
   font-weight: 800;
   color: var(--gold);
 }
 .slot-badge {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 600;
   color: var(--soft);
 }
@@ -275,19 +295,19 @@ body:not(.ready) #saves {
 }
 .slot-hero b {
   display: block;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   font-weight: 800;
 }
 .slot-hero span {
   display: block;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: var(--soft);
 }
 .slot-meta {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   line-height: 1.45;
   color: var(--soft);
   display: grid;
@@ -306,14 +326,14 @@ body:not(.ready) #saves {
 .slot-empty,
 .slot-error {
   margin: 0;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   line-height: 1.5;
   color: var(--soft);
 }
 .slot-error b {
   display: block;
   color: var(--paper);
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   margin-bottom: 4px;
 }
 .slot-btns {
@@ -334,7 +354,7 @@ body:not(.ready) #saves {
   background: var(--lac2);
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--paper);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 600;
   white-space: nowrap;
 }
@@ -351,7 +371,7 @@ body:not(.ready) #saves {
   border-bottom: 1px solid var(--line);
 }
 #slotTag {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 800;
   color: var(--gold);
 }
@@ -361,7 +381,7 @@ body:not(.ready) #saves {
   background: var(--lac2);
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--paper);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 600;
 }
 #bBack:hover {
@@ -372,7 +392,7 @@ body:not(.ready) #saves {
 }
 #saveDlgBody {
   white-space: pre-line;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
 }
 .name-input {
   width: 100%;
@@ -384,7 +404,7 @@ body:not(.ready) #saves {
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--paper);
   font: inherit;
-  font-size: 17px;
+  font-size: max(var(--chu-nho), 17px * var(--chu));
   font-weight: 600;
   -webkit-user-select: text;
   user-select: text;
@@ -398,12 +418,12 @@ body:not(.ready) #saves {
 }
 .name-err {
   margin: 8px 0 0;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: #ffb0a0;
 }
 #smithDlg {
   width: min(760px, calc(100% - 24px));
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
 }
 #smithDlg[open] {
   display: flex;
@@ -415,7 +435,7 @@ body:not(.ready) #saves {
 }
 #smithRole {
   margin: 0 0 10px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: var(--gold);
 }
 #smithScroll {
@@ -476,7 +496,7 @@ body:not(.ready) #saves {
   box-shadow:
     0 0 0 2px var(--ink),
     0 0 0 3px #7fd69a;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -516,7 +536,7 @@ body:not(.ready) #saves {
   transform: translateX(-50%);
   bottom: 22px;
   font-weight: 600;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   background: #140f1ee0;
   padding: 5px 14px;
   box-shadow: inset 0 0 0 1px #8a6236;
@@ -541,13 +561,13 @@ section {
   margin-bottom: 28px;
 }
 h2 {
-  font-size: 18px;
+  font-size: max(var(--chu-nho), 18px * var(--chu));
   font-weight: 800;
   line-height: 1.3;
   margin: 0 0 2px;
 }
 .hint {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: var(--soft);
   margin: 0 0 10px;
 }
@@ -576,10 +596,10 @@ h2 {
 .op b {
   display: block;
   font-weight: 800;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
 }
 .op span {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--soft);
 }
 .op:disabled {
@@ -629,7 +649,7 @@ h2 {
 }
 .op em {
   font-style: normal;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 800;
   color: var(--gold);
 }
@@ -637,13 +657,13 @@ h2 {
   grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
 }
 h3 {
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   font-weight: 800;
   margin: 8px 0 0;
   color: var(--gold);
 }
 #rx {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
@@ -652,7 +672,7 @@ h3 {
   padding: 3px 0;
 }
 #bCred {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: var(--soft);
   text-decoration: underline;
   padding: 8px 0;
@@ -707,7 +727,7 @@ h3 {
   left: max(14px, env(safe-area-inset-left, 0px));
   top: calc(env(safe-area-inset-top, 0px) + 12px);
   width: min(260px, 52vw);
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 600;
   pointer-events: none;
 }
@@ -734,7 +754,7 @@ h3 {
   position: absolute;
   inset: 0;
   text-decoration: none;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 20px;
   padding-left: 8px;
   font-weight: 800;
@@ -869,7 +889,7 @@ h3 {
   gap: 8px;
   background: none;
   color: #fff;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 600;
   white-space: nowrap;
 }
@@ -911,11 +931,11 @@ h3 {
   text-shadow: 0 1px 0 #000a;
 }
 #bWho b {
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   font-weight: 800;
 }
 #bWho span {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 700;
   color: var(--gold);
 }
@@ -977,7 +997,7 @@ h3 {
 #minimapName {
   order: 0;
   text-align: center;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 800;
   line-height: 1.3;
   color: var(--gold);
@@ -1018,7 +1038,7 @@ h3 {
   padding: 3px 6px;
   background: var(--lac);
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.25;
   color: var(--soft);
   white-space: nowrap;
@@ -1093,13 +1113,13 @@ h3 {
 }
 #bigMapTitle {
   margin: 0;
-  font-size: 20px;
+  font-size: max(var(--chu-nho), 20px * var(--chu));
   font-weight: 800;
   color: var(--gold);
   line-height: 1.25;
 }
 #bigMapSub {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: var(--soft);
 }
 #bBigMapClose {
@@ -1108,7 +1128,7 @@ h3 {
   background: var(--lac2);
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--paper);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1145,7 +1165,7 @@ h3 {
 }
 .map-sec h3 {
   margin: 0 0 10px;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   font-weight: 800;
   color: var(--gold);
 }
@@ -1155,7 +1175,7 @@ h3 {
   list-style: none;
   display: grid;
   gap: 8px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   line-height: 1.35;
   color: var(--paper);
 }
@@ -1172,7 +1192,7 @@ h3 {
   place-items: center;
   font-style: normal;
   font-weight: 800;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1;
 }
 .dot-npc {
@@ -1238,17 +1258,17 @@ h3 {
   cursor: pointer;
 }
 .map-npc-list b {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 800;
   color: var(--paper);
 }
 .map-npc-list span {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--soft);
 }
 .map-empty {
   margin: 0;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   line-height: 1.45;
   color: var(--soft);
 }
@@ -1264,7 +1284,7 @@ h3 {
   box-shadow: inset 0 0 0 1px var(--line);
 }
 #zoomRow .zoom-label {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 800;
   color: var(--gold);
 }
@@ -1279,7 +1299,7 @@ h3 {
   background: var(--lac);
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--paper);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 600;
 }
 .zoom-btn:hover {
@@ -1304,7 +1324,7 @@ h3 {
 }
 #signTitle {
   margin: 0 0 8px;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   font-weight: 800;
   color: var(--gold);
 }
@@ -1314,7 +1334,7 @@ h3 {
   list-style: none;
   display: grid;
   gap: 6px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   line-height: 1.45;
 }
 #signList b {
@@ -1322,7 +1342,7 @@ h3 {
 }
 #signList small {
   color: var(--soft);
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
 }
 #bSignClose {
   width: 100%;
@@ -1330,7 +1350,7 @@ h3 {
   background: var(--lac2);
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--paper);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 600;
 }
 #bSignClose:hover {
@@ -1345,12 +1365,12 @@ h3 {
     0 1px 2px #000;
   text-align: center;
   font-weight: 800;
-  font-size: 20px;
+  font-size: max(var(--chu-nho), 20px * var(--chu));
   pointer-events: none;
 }
 #mid small {
   display: block;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 600;
 }
 #boss {
@@ -1360,7 +1380,7 @@ h3 {
   width: min(480px, 80vw);
   pointer-events: none;
   text-align: center;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   text-shadow:
     0 0 4px #000,
     0 1px 2px #000;
@@ -1433,7 +1453,7 @@ h3 {
   position: relative;
   width: 70px;
   text-align: center;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.2;
   font-weight: 600;
   color: #fff;
@@ -1495,7 +1515,7 @@ h3 {
 .dem .ic q {
   inset: 12%;
   place-items: end;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   text-shadow:
     0 0 2px #000,
     0 0 2px #000,
@@ -1611,7 +1631,7 @@ dialog h2 {
   gap: 8px;
 }
 #keys {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   display: grid;
   align-items: center;
   grid-template-columns: auto 1fr;
@@ -1627,7 +1647,7 @@ dialog h2 {
 dialog {
   width: min(620px, calc(100% - 32px));
   max-height: 86vh;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   -webkit-user-select: text;
   user-select: text;
 }
@@ -1652,7 +1672,7 @@ dialog pre {
     gap: 4px;
   }
   #mid {
-    font-size: 18px;
+    font-size: max(var(--chu-nho), 18px * var(--chu));
   }
 }
 /* tên khu dưới hàng nút, nhường chỗ cho thanh máu trùm và dòng bí cảnh (máy tính không đổi) */
@@ -1681,7 +1701,7 @@ dialog pre {
     padding: 8px 10px;
   }
   #bigMapTitle {
-    font-size: 18px;
+    font-size: max(var(--chu-nho), 18px * var(--chu));
   }
   #bigMapBody {
     grid-template-columns: 1fr;
@@ -1699,7 +1719,7 @@ dialog pre {
   .map-legend {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px 10px;
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
   }
   /* điện thoại dọc: cột sinh lực chiếm nửa trái, thanh máu trùm nằm bên phải, dưới hai nút góc */
   #boss {
@@ -1708,7 +1728,7 @@ dialog pre {
     top: calc(env(safe-area-inset-top, 0px) + 112px);
     width: auto;
     transform: none;
-    font-size: 14px;
+    font-size: max(var(--chu-nho), 14px * var(--chu));
   }
   #mid {
     top: calc(env(safe-area-inset-top, 0px) + 162px);
@@ -1732,12 +1752,12 @@ dialog pre {
     grid-template-rows: 36% minmax(0, 1fr);
   }
   #stage h1 {
-    font-size: 36px;
+    font-size: max(var(--chu-nho), 36px * var(--chu));
     top: calc(env(safe-area-inset-top, 0px) + 8px);
   }
   #who {
     bottom: 10px;
-    font-size: 14px;
+    font-size: max(var(--chu-nho), 14px * var(--chu));
   }
   #opts {
     box-shadow: 0 -2px 0 #8a6236;
@@ -1752,7 +1772,7 @@ dialog pre {
     width: 44px;
   }
   .big {
-    font-size: 15px;
+    font-size: max(var(--chu-nho), 15px * var(--chu));
     padding: 0 8px;
   }
 }
@@ -1776,7 +1796,7 @@ dialog pre {
     padding: 6px 10px;
   }
   #bigMapTitle {
-    font-size: 17px;
+    font-size: max(var(--chu-nho), 17px * var(--chu));
   }
   #bigMapBody {
     grid-template-columns: minmax(0, 1fr) 204px;
@@ -1790,11 +1810,11 @@ dialog pre {
   }
   .map-sec h3 {
     margin-bottom: 6px;
-    font-size: 14px;
+    font-size: max(var(--chu-nho), 14px * var(--chu));
   }
   .map-legend {
     gap: 4px;
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
   }
   #signBox {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
@@ -1810,7 +1830,7 @@ dialog pre {
     max-height: 96vh;
   }
   #smithDlg h2 {
-    font-size: 26px;
+    font-size: max(var(--chu-nho), 26px * var(--chu));
   }
   #smithDlg .btns {
     margin-top: 8px;
@@ -1828,10 +1848,10 @@ dialog pre {
     gap: 10px;
   }
   #loginBox h1 {
-    font-size: 32px;
+    font-size: max(var(--chu-nho), 32px * var(--chu));
   }
   #loginLead {
-    font-size: 14px;
+    font-size: max(var(--chu-nho), 14px * var(--chu));
   }
   #loginBtns {
     flex-direction: row;
@@ -1851,11 +1871,11 @@ dialog pre {
     flex-wrap: wrap;
   }
   #savesHead h1 {
-    font-size: 28px;
+    font-size: max(var(--chu-nho), 28px * var(--chu));
     margin: 0;
   }
   #savesHead .hint {
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
   }
   #slotList {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1873,7 +1893,7 @@ dialog pre {
     gap: 6px;
   }
   .slot-meta {
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
     line-height: 1.3;
     gap: 2px;
   }
@@ -1885,7 +1905,7 @@ dialog pre {
   }
   .slot-sub button {
     padding: 0 8px;
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
   }
 }
 
@@ -1901,7 +1921,7 @@ dialog pre {
   background: var(--lac2);
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--paper);
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   font-weight: 700;
 }
 .set-tabs [aria-selected='true'] {
@@ -1919,7 +1939,7 @@ dialog pre {
   padding: 0 10px;
   background: var(--lac2);
   box-shadow: inset 0 0 0 1px var(--line);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 800;
   color: var(--paper);
 }
@@ -1929,7 +1949,7 @@ dialog pre {
 }
 #setBody .phim-nhac {
   margin: 0 0 10px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }
 .opt-hang {
   display: flex;
@@ -1944,7 +1964,7 @@ dialog pre {
 }
 .opt-hang small {
   display: block;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 500;
   color: var(--soft);
 }
@@ -1975,7 +1995,7 @@ dialog pre {
   padding: 6px 6px 6px 12px;
   background: var(--lac2);
   box-shadow: inset 0 0 0 1px var(--line);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 800;
   color: var(--gold);
 }
@@ -1985,7 +2005,7 @@ dialog pre {
   background: var(--lac);
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--paper);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 700;
 }
 .opt-sw[aria-pressed='true'] {
@@ -2013,7 +2033,7 @@ dialog pre {
     left: calc(env(safe-area-inset-left, 0px) + 290px);
     right: calc(env(safe-area-inset-right, 0px) + 288px);
     top: calc(env(safe-area-inset-top, 0px) + 62px);
-    font-size: 17px;
+    font-size: max(var(--chu-nho), 17px * var(--chu));
     line-height: 1.25;
   }
   #game:has(#secretBar:not([hidden])) #mid {
@@ -2026,7 +2046,7 @@ dialog pre {
     padding: 12px 18px;
   }
   #ov h2 {
-    font-size: 24px;
+    font-size: max(var(--chu-nho), 24px * var(--chu));
     margin-bottom: 2px;
   }
   #ov p {
@@ -2108,7 +2128,7 @@ dialog pre {
   background: #140f1ee6;
   box-shadow: inset 0 0 0 1px var(--gold);
   color: #fff4dc;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   font-weight: 700;
   white-space: nowrap;
   pointer-events: none;
@@ -2147,7 +2167,7 @@ dialog pre {
   border-radius: 6px;
   color: #e8f6ff;
   font-weight: 700;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   white-space: nowrap;
   pointer-events: none;
   z-index: 6;
@@ -2175,14 +2195,14 @@ dialog pre {
   /* nằm dưới hàng nút góc phải, giữa thanh máu và bản đồ nhỏ: máy chữ to cũng không đè nút */
   #secretBar {
     top: calc(env(safe-area-inset-top, 0px) + 52px);
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
   }
 }
 /* điện thoại dọc: cụm thanh máu và hàng thần thông (T33) chiếm góc trên, dời dòng bí cảnh xuống dưới nó */
 @media (orientation: portrait) and (max-width: 600px) {
   #secretBar {
     top: calc(env(safe-area-inset-top, 0px) + 246px);
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
   }
 }
 
@@ -2205,7 +2225,7 @@ dialog pre {
   position: absolute;
   inset: 0;
   padding-left: 8px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 15px;
   font-weight: 800;
   text-decoration: none;
@@ -2244,7 +2264,7 @@ dialog pre {
   position: absolute;
   right: 1px;
   bottom: 0;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 14px;
   color: #fff;
   text-shadow:
@@ -2267,7 +2287,7 @@ dialog pre {
 #news p {
   margin: 0 0 3px;
   padding: 2px 8px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 700;
   line-height: 1.35;
   color: var(--c);
@@ -2284,6 +2304,11 @@ dialog pre {
 }
 .touch #news p {
   background: #140f1ec0;
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .touch #game:has(#bTalk:not([hidden])) #news {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+  }
 }
 @media (max-width: 780px) and (orientation: landscape) {
   .touch #news {
@@ -2318,7 +2343,7 @@ dialog pre {
 .ic .lk {
   position: absolute;
   inset: auto 0 12%;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 800;
   line-height: 18px;
   color: var(--paper);

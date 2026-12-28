@@ -50,21 +50,21 @@
   object-fit: contain;
 }
 #thapThe b {
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   line-height: 1.2;
   color: var(--c);
 }
 #thapThe i {
   margin-left: auto;
   flex: none;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-style: normal;
   color: #cbbfe8;
 }
 #thapThe small {
   display: block;
   margin-top: 4px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   line-height: 1.32;
 }
 /* màn chạm: nằm giữa cần điều khiển và cụm nút chiêu */
@@ -88,7 +88,7 @@ body.touch #thapThe {
   }
   #thapThe b,
   #thapThe small {
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
   }
   #thapThe i {
     display: none;
@@ -111,10 +111,10 @@ body.touch #thapThe {
     display: none;
   }
   #thapThe b {
-    font-size: 14px;
+    font-size: max(var(--chu-nho), 14px * var(--chu));
   }
   #thapThe small {
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
   }
   #thapThe i {
     display: none;
@@ -156,10 +156,10 @@ body.touch #game:has(#thapThe:not([hidden])) #news {
   background: rgba(196, 220, 160, 0.5);
 }
 .t-moc b {
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
 }
 .t-moc em {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-style: normal;
   color: var(--muc2);
 }
@@ -173,7 +173,7 @@ body.touch #game:has(#thapThe:not([hidden])) #news {
 }
 .t-ai li {
   padding: 4px 9px 5px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   background: rgba(255, 226, 170, 0.1);
   box-shadow:
     inset 0 -3px 0 var(--c),

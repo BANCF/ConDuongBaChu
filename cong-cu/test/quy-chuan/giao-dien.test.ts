@@ -30,6 +30,21 @@ describe('giao diện', () => {
     for (const m of css.matchAll(/font(?:-size)?:[^;}]*?(\d+)px/g)) expect(+m[1], m[0]).toBeGreaterThanOrEqual(13);
   });
 
+  it('mọi cỡ chữ trong game theo hệ số --chu, điện thoại nhỏ hơn máy tính nhưng không dưới 10,5px (T118)', () => {
+    const nho = [...css.matchAll(/--chu-nho:\s*([\d.]+)px/g)].map((m) => +m[1]);
+    expect(nho[0]).toBe(13);
+    expect(nho.length).toBe(3);
+    for (const n of nho.slice(1)) {
+      expect(n).toBeGreaterThanOrEqual(10.5);
+      expect(n).toBeLessThan(13);
+    }
+    for (const f of readdirSync(join(ROOT, 'src/styles')).filter((n) => n.endsWith('.css') && n != 'trang-chu.css')) {
+      const s = readFileSync(join(ROOT, 'src/styles', f), 'utf8');
+      const cung = [...s.matchAll(/font-size:\s*[\d.]+px/g)].map((m) => m[0]);
+      expect(cung, `${f}: viết max(var(--chu-nho), Npx * var(--chu))`).toEqual([]);
+    }
+  });
+
   it('chữ đủ tương phản 4,5:1 trên cả hai màu nền bảng', () => {
     for (const bg of ['lac', 'lac2'])
       for (const fg of ['paper', 'soft', 'gold'])

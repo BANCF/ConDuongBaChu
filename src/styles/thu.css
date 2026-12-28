@@ -12,7 +12,7 @@
 .thu-dong p {
   flex: 1 1 260px;
   margin: 0;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: var(--soft);
   text-align: left;
 }
@@ -27,7 +27,7 @@
   background: var(--lac2);
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--paper);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 600;
 }
 .thu-dong button[data-thu='vao'] {
@@ -42,7 +42,7 @@
   background: #140f1ec0;
   box-shadow: inset 0 0 0 1px var(--gold);
   color: var(--gold);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 600;
   z-index: 5;
 }
@@ -55,7 +55,7 @@
 }
 #thuDlg h2 {
   margin: 0 0 10px;
-  font-size: 20px;
+  font-size: max(var(--chu-nho), 20px * var(--chu));
   color: var(--gold);
 }
 .thu-luoi {
@@ -68,7 +68,7 @@
   display: grid;
   gap: 4px;
   min-width: 0;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: var(--soft);
 }
 #thuDlg select {
@@ -79,7 +79,7 @@
   color: var(--paper);
   border: 1px solid var(--line);
   font: inherit;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
 }
 .thu-hang {
   display: flex;
@@ -96,5 +96,5 @@
 }
 #thuDlg .hint {
   margin: 12px 0 0;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }

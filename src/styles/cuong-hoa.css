@@ -29,7 +29,7 @@
   right: 8%;
   bottom: 8%;
   padding: 1px 5px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.15;
   color: #fff;
   background: color-mix(in srgb, var(--ch) 32%, #140c18);
@@ -90,18 +90,18 @@
   gap: 3px;
 }
 .ch-de-tin b {
-  font-size: 17px;
+  font-size: max(var(--chu-nho), 17px * var(--chu));
   line-height: 1.25;
   color: #f6e7c8;
 }
 .ch-de-tin .s-pham {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }
 .ch-bm-the {
   display: inline-block;
   justify-self: start;
   padding: 1px 8px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 800;
   color: #ffe8a8;
   background: rgba(140, 44, 24, 0.72);
@@ -147,7 +147,7 @@
   box-shadow: 0 0 0 2px #6b4d2c;
 }
 .dr-ten b {
-  font-size: 17px;
+  font-size: max(var(--chu-nho), 17px * var(--chu));
   line-height: 1.25;
   color: #ffe6b0;
 }
@@ -163,7 +163,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: #cbb892;
 }
 .dr-khung .ch-bm-the {
@@ -452,7 +452,7 @@
   bottom: 0;
   z-index: 1;
   padding: 5px 10px 6px;
-  font-size: 19px;
+  font-size: max(var(--chu-nho), 19px * var(--chu));
   font-weight: 800;
   line-height: 1.25;
   text-align: center;
@@ -558,7 +558,7 @@
 }
 .ch-ti-le-so b {
   display: block;
-  font-size: 28px;
+  font-size: max(var(--chu-nho), 28px * var(--chu));
   line-height: 1.05;
   color: #ffe39a;
 }
@@ -570,7 +570,7 @@
 }
 .ch-ti-le-so small {
   display: block;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--muc2);
 }
 .ch-doi {
@@ -578,7 +578,7 @@
   min-width: 0;
 }
 .ch-doi > p:first-child {
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   color: #cbb892;
 }
 .ch-doi b {
@@ -594,7 +594,7 @@
 .ch-hau-qua {
   flex: 1;
   min-width: 0;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   line-height: 1.35;
   font-weight: 700;
   color: #ecdcc2;
@@ -646,19 +646,20 @@
 }
 .ch-phu-ten b {
   display: block;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   line-height: 1.2;
   color: #ffe29a;
 }
 .ch-phu-ten small {
   display: block;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--muc2);
 }
 .ch-phu-nut {
+  min-width: 48px;
   min-height: 44px;
   padding: 6px 12px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 800;
   white-space: nowrap;
 }
@@ -668,7 +669,7 @@
   gap: 5px;
   min-height: 44px;
   padding: 6px 12px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 800;
   white-space: nowrap;
 }
@@ -701,7 +702,7 @@
     margin: 0 0 6px;
   }
   .ch-ti-le-so b {
-    font-size: 24px;
+    font-size: max(var(--chu-nho), 24px * var(--chu));
   }
   .ch-nac {
     height: 11px;
@@ -714,7 +715,7 @@
     margin: 0 0 5px;
   }
   .ch-de-tin b {
-    font-size: 15px;
+    font-size: max(var(--chu-nho), 15px * var(--chu));
   }
   .ch-ti-le-hop {
     padding: 6px 8px;
@@ -726,10 +727,10 @@
     padding-right: 8px;
   }
   .ch-ti-le-so b {
-    font-size: 22px;
+    font-size: max(var(--chu-nho), 22px * var(--chu));
   }
   .ch-hau-qua {
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
   }
   .ch-phu-hang {
     padding: 5px 8px;

@@ -10,7 +10,7 @@
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--soft);
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 700;
   white-space: nowrap;
 }
@@ -78,7 +78,7 @@
   padding: 1px 8px 2px;
   background: #3a2318d9;
   text-shadow: none;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-style: normal;
   font-weight: 600;
   text-align: center;
@@ -112,7 +112,7 @@
 /* tranh nhỏ (điện thoại dọc hoặc ngang thấp): sáu tên nằm sát nhau, cất dòng nhỏ; nơi đang đứng thì tô vàng và có dấu ▾ */
 @container (max-width: 520px) or (max-height: 360px) {
   .tg-ten {
-    font-size: 16px;
+    font-size: max(var(--chu-nho), 16px * var(--chu));
   }
   .tg-ten em {
     display: none;
@@ -128,7 +128,7 @@
     justify-items: center;
     width: 5.6em;
     padding: 6px 0;
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
     white-space: normal;
     text-align: center;
   }
@@ -137,7 +137,7 @@
 .tg-dat {
   position: absolute;
   transform: translate(-50%, -50%);
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 700;
   line-height: 1.2;
   color: #ffe9b8;
@@ -168,7 +168,7 @@
   background: #3a2318e6;
   box-shadow: 0 0 0 1px #d9b36a;
   color: #fff4d2;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 700;
 }
 .tg-ve:hover {
@@ -196,11 +196,11 @@
   text-align: left;
   background: var(--lac2);
   box-shadow: inset 0 0 0 1px var(--line);
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--soft);
 }
 .tg-luc-nut b {
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   color: var(--gold);
 }
 .tg-luc-nut.day {
@@ -292,7 +292,7 @@
   left: 50%;
   transform: translateX(-50%);
   padding: 1px 6px 2px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 700;
   line-height: 1.25;
   color: #2f2019;
@@ -327,13 +327,13 @@
 }
 #tgTin h3 {
   margin: 0;
-  font-size: 19px;
+  font-size: max(var(--chu-nho), 19px * var(--chu));
   font-weight: 800;
   color: var(--gold);
 }
 .tg-luc {
   margin: 2px 0 12px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   color: var(--soft);
 }
 #tgTin dl {
@@ -345,7 +345,7 @@
   display: grid;
   grid-template-columns: 84px minmax(0, 1fr);
   gap: 8px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   line-height: 1.4;
 }
 #tgTin dt {
@@ -361,7 +361,7 @@
   background: #1d5a72;
   box-shadow: inset 0 0 0 2px #7ae3ff;
   color: #eafcff;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   font-weight: 800;
 }
 #bTruyenTong:hover:not(:disabled) {
@@ -379,7 +379,7 @@
   padding: 6px 12px;
   background: #1d3a2c;
   box-shadow: inset 0 0 0 2px #7fd69a;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   font-weight: 700;
 }
 #bDiBo:hover {
@@ -387,7 +387,7 @@
 }
 .tg-loi {
   margin: 10px 0 0;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   line-height: 1.45;
   color: var(--soft);
 }
@@ -441,7 +441,7 @@
     padding: 8px 12px;
   }
   #tgTin h3 {
-    font-size: 16px;
+    font-size: max(var(--chu-nho), 16px * var(--chu));
   }
   .tg-luc {
     margin-bottom: 6px;
@@ -452,7 +452,7 @@
   }
   #tgTin dl div {
     grid-template-columns: 72px minmax(0, 1fr);
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
   }
 }
 @media (prefers-reduced-motion: reduce) {

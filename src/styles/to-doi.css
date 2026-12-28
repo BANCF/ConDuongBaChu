@@ -114,7 +114,7 @@
 }
 #moiTo p {
   margin: 0;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   line-height: 1.35;
 }
 #moiTo p b {
@@ -127,7 +127,7 @@
 #moiTo button {
   min-height: 44px;
   padding: 0 14px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 700;
   color: #2b1a10;
   background: #d2b67e;
@@ -167,7 +167,7 @@
 }
 #gucBox b {
   min-width: 40px;
-  font-size: 34px;
+  font-size: max(var(--chu-nho), 34px * var(--chu));
   font-weight: 800;
   line-height: 1;
   text-align: right;
@@ -175,13 +175,13 @@
 }
 #gucBox p {
   margin: 0;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   font-weight: 700;
 }
 #gucBox button {
   min-height: 44px;
   padding: 0 16px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 700;
   color: #2b1a10;
   text-shadow: none;
@@ -197,7 +197,7 @@
 /* thẻ người: lý do nút chính đang mờ, và mặt đồng đội ở khu khác */
 .dd-ly {
   margin: 10px 0 0;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   text-align: right;
   color: #7a1f14;
 }
@@ -323,6 +323,10 @@ body.touch #game:has(#gucBox:not([hidden])) #news {
     left: auto;
     right: 6px;
     transform: none;
+  }
+  /* chữ cột trái nhỏ lại nên hàng mặt dâng lên, chừa chỗ cho tên trùm */
+  #toDoi {
+    margin-top: 14px;
   }
   #moiTo,
   body.touch #moiTo {

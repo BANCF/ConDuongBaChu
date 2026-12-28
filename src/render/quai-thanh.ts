@@ -6,6 +6,7 @@ import { foeClass, foeSpriteInfo, headHeight } from '../core/foes';
 import { clamp, dist } from '../core/math';
 import { game } from '../core/state';
 import { ELEMENTS } from '../data/elements';
+import { heTen } from './co-chu';
 import { cam, dpr, toPxX, toPxY, zoom } from './view';
 
 interface TrailSlot {
@@ -265,7 +266,7 @@ export function drawQuestMarkerHiRes(ctx: CanvasRenderingContext2D, wx: number, 
   ctx.lineTo(x, spY + arm);
   ctx.stroke();
 
-  const fontSize = Math.round(25 * dpr);
+  const fontSize = Math.round(25 * dpr * heTen());
   ctx.globalAlpha = 1;
   ctx.font = `900 ${fontSize}px "Be Vietnam Pro",system-ui,sans-serif`;
   ctx.textAlign = 'center';

@@ -103,7 +103,12 @@ const layout = (page: Page, root: string) =>
     });
     for (const e of document.querySelectorAll<HTMLElement>(`${sel} *`)) {
       const own = [...e.childNodes].some((c) => c.nodeType == 3 && c.textContent!.trim());
-      if (own && e.getBoundingClientRect().width && parseFloat(getComputedStyle(e).fontSize) < 13)
+      if (
+        own &&
+        e.getBoundingClientRect().width &&
+        parseFloat(getComputedStyle(e).fontSize) <
+          (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--chu-nho')) || 13)
+      )
         bad.push(`chữ nhỏ: ${e.innerText}`);
     }
     if (document.documentElement.scrollWidth > innerWidth) bad.push('tràn ngang');

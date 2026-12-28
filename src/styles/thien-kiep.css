@@ -21,7 +21,7 @@
   border-image: var(--khung) 12 fill / 22px;
   image-rendering: pixelated;
   filter: drop-shadow(0 10px 0 rgba(10, 6, 14, 0.45));
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   line-height: 1.45;
   max-height: 96dvh;
   overflow-y: auto;
@@ -90,7 +90,7 @@
   max-width: 116px;
   margin-top: 2px;
   text-align: center;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 600;
   line-height: 1.25;
   color: var(--muc2);
@@ -132,7 +132,7 @@
   border-bottom: 1px dashed #624f32;
 }
 .k-bang thead th {
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 600;
   color: var(--muc2);
 }
@@ -141,7 +141,7 @@
   font-weight: 800;
 }
 .k-bang .k-moi {
-  font-size: 22px;
+  font-size: max(var(--chu-nho), 22px * var(--chu));
   font-weight: 800;
   color: #ffcb74;
 }
@@ -159,7 +159,7 @@
 #kiepNut .s-nut {
   min-width: 170px;
   min-height: 48px;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
 }
 #kiepNut .s-nut:focus-visible {
   outline: 3px solid #1f5f8a;
@@ -168,7 +168,7 @@
 @media (max-width: 620px) {
   #kiepHop {
     padding: 10px 12px 14px;
-    font-size: 15px;
+    font-size: max(var(--chu-nho), 15px * var(--chu));
   }
   #kiepNoi,
   #kiepNoi:has(.k-bang) {
@@ -179,7 +179,7 @@
     width: 164px;
   }
   .k-an b {
-    font-size: 48px;
+    font-size: max(var(--chu-nho), 48px * var(--chu));
   }
   #kiepNut .s-nut {
     flex: 1 1 130px;
@@ -191,11 +191,11 @@
     padding: 4px 14px 8px;
     border-width: 16px;
     border-image-width: 16px;
-    font-size: 14px;
+    font-size: max(var(--chu-nho), 14px * var(--chu));
     line-height: 1.35;
   }
   #kiepTen {
-    font-size: 26px;
+    font-size: max(var(--chu-nho), 26px * var(--chu));
   }
   #kiepPhu {
     margin: 0 0 8px;
@@ -204,7 +204,7 @@
     width: 148px;
   }
   .k-an b {
-    font-size: 38px;
+    font-size: max(var(--chu-nho), 38px * var(--chu));
   }
   .k-an span {
     max-width: 74px;
@@ -233,6 +233,6 @@
   }
   #kiepNut .s-nut {
     min-height: 44px;
-    font-size: 15px;
+    font-size: max(var(--chu-nho), 15px * var(--chu));
   }
 }

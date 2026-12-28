@@ -52,7 +52,12 @@ async function goodPanel(page: Page) {
     }
     for (const e of box.querySelectorAll('*')) {
       const has = [...e.childNodes].some((n) => n.nodeType == 3 && n.textContent!.trim());
-      if (has && parseFloat(getComputedStyle(e).fontSize) < 13) out.push(`chữ nhỏ ${e.textContent}`);
+      if (
+        has &&
+        parseFloat(getComputedStyle(e).fontSize) <
+          (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--chu-nho')) || 13)
+      )
+        out.push(`chữ nhỏ ${e.textContent}`);
       const q = e.getBoundingClientRect();
       if (q.width && (q.left < r.left - 1 || q.right > r.right + 1)) out.push(`tràn ngang ${e.className || e.tagName}`);
     }

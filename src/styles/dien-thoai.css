@@ -43,12 +43,12 @@
   height: 6px;
 }
 .touch .sk .ic q {
-  font-size: 18px;
+  font-size: max(var(--chu-nho), 18px * var(--chu));
 }
 .touch .sk.dem .ic q {
   inset: 0;
   place-items: end center;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
 }
 .touch .sk.xong .ic::before {
   inset: -5px;
@@ -74,7 +74,7 @@
     gap: 0 6px;
   }
   .touch #bWho b {
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
     max-width: 104px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -165,7 +165,7 @@
   .touch #goal:not(.gon) {
     width: max-content;
     max-width: 252px;
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
     padding: 3px 12px 3px 5px;
     line-height: 1.3;
   }

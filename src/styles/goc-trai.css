@@ -183,7 +183,7 @@
   padding: 3px 18px;
   background: linear-gradient(90deg, #0c142200, #0c1422c7 22%, #0c1422c7 78%, #0c142200);
   color: #cfeeff;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   text-shadow: 0 1px 2px #000;
@@ -195,6 +195,6 @@
 @media (max-height: 560px) {
   #thienSo {
     top: calc(50% + 58px);
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
   }
 }

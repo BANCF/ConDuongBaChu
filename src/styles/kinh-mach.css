@@ -13,7 +13,7 @@
   line-height: 1.2;
 }
 .km-the small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 600;
   opacity: 0.8;
 }
@@ -175,13 +175,13 @@
 .km-ke small,
 .km-ke p {
   margin: 0;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.35;
   color: #cbb892;
 }
 .km-ke b {
   display: block;
-  font-size: 16px;
+  font-size: max(var(--chu-nho), 16px * var(--chu));
   line-height: 1.3;
 }
 .km-gia {
@@ -189,7 +189,7 @@
   display: grid;
   gap: 5px;
   justify-items: center;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
 }
 .km-gia .thieu b {
   color: #ff8b78;
@@ -229,7 +229,7 @@
   color: var(--c);
 }
 .km-nhanh > small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.3;
   min-height: 2.6em;
   color: #cbb892;
@@ -266,7 +266,7 @@
   cursor: pointer;
 }
 .km-nut small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 600;
   line-height: 1.2;
   padding: 0 3px;
@@ -351,16 +351,16 @@
   object-fit: cover;
 }
 .km-ta b {
-  font-size: 17px;
+  font-size: max(var(--chu-nho), 17px * var(--chu));
 }
 .km-ta small {
   margin-left: 8px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: #cbb892;
 }
 .km-ta p {
   margin: 3px 0 0;
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   line-height: 1.4;
 }
 .km-day {

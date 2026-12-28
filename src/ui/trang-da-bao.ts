@@ -265,7 +265,7 @@ function right(): string {
       shelf == 'vk' || shelf == 'tb'
         ? `<div class="s-loc" role="group" aria-label="Cấp trang bị">${CAP.map(
             (c, idx) =>
-              `<button type="button" data-do="cap" data-arg="${idx}" class="${curCap == idx ? 'on' : ''}" aria-pressed="${curCap == idx}" style="min-height:44px;font-size:13px">${c.n.replace(' cấp', '')}</button>`,
+              `<button type="button" data-do="cap" data-arg="${idx}" class="${curCap == idx ? 'on' : ''}" aria-pressed="${curCap == idx}" style="min-height:44px;font-size:max(var(--chu-nho),13px * var(--chu))">${c.n.replace(' cấp', '')}</button>`,
           ).join('')}</div>`
         : '';
     return `<h3>Hàng trong các</h3><div class="s-loc">${SHELVES.map(

@@ -50,13 +50,13 @@
   gap: 2px;
 }
 .ct-bac-ten small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 600;
   color: var(--muc2);
 }
 .ct-bac-ten b {
   font:
-    700 22px/1.15 Charm,
+    700 calc(22px * var(--chu)) / 1.15 Charm,
     'Be Vietnam Pro',
     serif;
   color: var(--c);
@@ -73,16 +73,16 @@
   border-radius: 4px;
 }
 .ct-diem b {
-  font-size: 20px;
+  font-size: max(var(--chu-nho), 20px * var(--chu));
   line-height: 1.1;
   color: #ffe39a;
 }
 .ct-diem small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: var(--muc2);
 }
 .ct-bac-sau {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.4;
   color: var(--muc2);
 }
@@ -159,11 +159,11 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }
 .ct-sap-than em {
   flex: none;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-style: normal;
   font-weight: 700;
   color: var(--c);
@@ -177,7 +177,7 @@
   padding: 6px 16px;
 }
 .ct-day-trai span {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.3;
 }
 
@@ -198,11 +198,11 @@
   gap: 1px;
   min-height: 46px;
   padding: 4px 6px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   line-height: 1.2;
 }
 .ct-nhom-hang .ct-tab small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 600;
   color: #dbc9a6;
 }
@@ -314,17 +314,17 @@
   gap: 2px 8px;
 }
 .ct-tieu b {
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   color: #f6ead4;
 }
 .ct-phu {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 700;
   color: var(--c);
   white-space: nowrap;
 }
 .ct-mo {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.35;
   color: var(--muc2);
 }
@@ -340,7 +340,7 @@
   align-items: center;
   gap: 4px;
   padding: 2px 7px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 700;
   color: #f6ebd6;
   background: rgba(18, 12, 24, 0.72);
@@ -364,7 +364,7 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 800;
   color: var(--hc, #ffe29a);
   background: rgba(24, 15, 34, 0.85);
@@ -382,10 +382,10 @@
   min-width: 82px;
   min-height: 44px;
   padding: 6px 12px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
 }
 .ct-trang {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 700;
   color: var(--muc2);
   text-align: center;
@@ -417,13 +417,13 @@
 }
 .tn-ct b {
   display: block;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   line-height: 1.25;
   color: #ffcf70;
 }
 .tn-ct small {
   display: block;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.3;
   color: #f4efff;
 }
@@ -453,7 +453,7 @@
     height: 36px;
   }
   .ct-bac-ten b {
-    font-size: 19px;
+    font-size: max(var(--chu-nho), 19px * var(--chu));
   }
   .ct-nhom-hang {
     margin-bottom: 7px;
@@ -473,14 +473,14 @@
     height: 32px;
   }
   .ct-bac-ten b {
-    font-size: 17px;
+    font-size: max(var(--chu-nho), 17px * var(--chu));
   }
   .ct-diem {
     min-width: 56px;
     padding: 4px 7px;
   }
   .ct-diem b {
-    font-size: 17px;
+    font-size: max(var(--chu-nho), 17px * var(--chu));
   }
   .ct-sap-nut {
     min-height: 48px;
@@ -495,7 +495,7 @@
     gap: 5px;
     min-height: 44px;
     padding: 4px 6px;
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
   }
   .ct-the {
     gap: 8px;
@@ -515,7 +515,7 @@
   .ct-hanh .ct-nhan {
     min-width: 72px;
     padding: 4px 8px;
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
   }
   .ct-day-phai,
   .ct-day-trai span {

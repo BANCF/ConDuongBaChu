@@ -159,7 +159,11 @@ export const bookLayout = (page: Page) =>
     if (getComputedStyle(tabs).overflowX == 'auto' && tabs.clientHeight < 44) small.push(`hàng thẻ cao ${tabs.clientHeight}`);
     const tiny = [...document.querySelectorAll('#book *, #tips *')]
       .filter((e) => [...e.childNodes].some((n) => n.nodeType == 3 && n.textContent!.trim()))
-      .filter((e) => parseFloat(getComputedStyle(e).fontSize) < 13)
+      .filter(
+        (e) =>
+          parseFloat(getComputedStyle(e).fontSize) <
+          (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--chu-nho')) || 13),
+      )
       .map((e) => e.textContent);
     const b = book.getBoundingClientRect();
     const off = [];

@@ -141,7 +141,11 @@ for (const s of SCREENS)
           const r = e.getBoundingClientRect();
           if (!r.width) continue;
           if (r.width < 43.5 || r.height < 43.5) out.push(`nhỏ ${e.dataset.luc}`);
-          if (parseFloat(getComputedStyle(e).fontSize) < 13) out.push(`chữ bé ${e.dataset.luc}`);
+          if (
+            parseFloat(getComputedStyle(e).fontSize) <
+            (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--chu-nho')) || 13)
+          )
+            out.push(`chữ bé ${e.dataset.luc}`);
           if (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1)
             out.push(`tràn ${e.dataset.luc}`);
         }

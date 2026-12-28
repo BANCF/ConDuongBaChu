@@ -6,7 +6,7 @@
   gap: 5px;
   width: fit-content;
   margin: 2px 3px 0;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 800;
   line-height: 20px;
   color: #a8d4ff;
@@ -62,7 +62,7 @@
 }
 #noiNhanh p {
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 700;
   color: #a8d4ff;
 }
@@ -76,7 +76,7 @@
   align-items: center;
   min-height: 44px;
   padding: 0 10px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 600;
   text-align: left;
   color: #f4efff;
@@ -89,7 +89,7 @@
   flex: none;
   width: 20px;
   font: inherit;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: #ffd84a;
 }
 body.touch #noiNhanh kbd {
@@ -130,14 +130,14 @@ body.touch #noiNhanh kbd {
 #theDao h3 {
   margin: 0;
   font-family: var(--serif, Georgia, serif);
-  font-size: 21px;
+  font-size: max(var(--chu-nho), 21px * var(--chu));
   color: #ffa998;
 }
 .dd-hieu {
   display: inline-block;
   margin: 2px 0 0;
   padding: 1px 8px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   font-weight: 700;
   background: #2b1a10;
 }
@@ -153,17 +153,17 @@ body.touch #noiNhanh kbd {
 #theDao dt {
   flex: none;
   width: 78px;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   color: #c1b193;
 }
 #theDao dd {
   margin: 0;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 700;
 }
 .dd-mac {
   margin: 10px 0 0;
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.45;
 }
 .dd-mac b {
@@ -178,7 +178,7 @@ body.touch #noiNhanh kbd {
 #theDao button {
   min-height: 44px;
   padding: 0 14px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 700;
   color: #ddccad;
   background: #1f1a23;

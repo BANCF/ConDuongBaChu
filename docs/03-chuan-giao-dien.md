@@ -31,7 +31,9 @@ Màu riêng của cuốn sách ([T31](37-viec-T31-sach-trang-bi.md)), khai ở �
 ## Chữ
 
 - `Charm` chỉ dùng cho tên game và tên chương. Mọi chỗ khác dùng `Be Vietnam Pro`.
-- ✔ Nhỏ nhất 13px. Đoạn đọc dài từ 15px. Đề mục 18px, đậm.
+- ✔ Máy tính: nhỏ nhất 13px. Đoạn đọc dài từ 15px. Đề mục 18px, đậm.
+- ✔ Điện thoại (T118, thầy chê chữ to đau mắt ngày 28/12/2026): mọi cỡ nhân `--chu` (cầm ngang 0,74, cầm dọc 0,85), nhỏ nhất 10,5px và 11px. Viết `font-size: max(var(--chu-nho), 14px * var(--chu))`, không viết số trần. Nút vẫn cao từ 44px.
+- ✔ Tên người, tên quái, số sát thương vẽ trong cảnh lấy cỡ ở `src/render/co-chu.ts`; trên điện thoại số bạo kích không quá 13px.
 - ✔ Chữ và nền chênh nhau ít nhất 4,5:1.
 - Cả hai phông phải hiện đủ dấu tiếng Việt. Thử bằng câu "Ngự kiếm vượt chín tầng trời, ỷ thế ẩn mình".
 

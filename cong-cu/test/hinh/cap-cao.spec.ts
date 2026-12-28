@@ -36,10 +36,11 @@ for (const sc of THREE_SCREENS) {
         await expect(tabBtn).toBeVisible();
         const metrics = await tabBtn.evaluate((el) => {
           const r = el.getBoundingClientRect();
-          return { h: r.height, fs: parseFloat(getComputedStyle(el).fontSize) };
+          const nho = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--chu-nho')) || 13;
+          return { h: r.height, fs: parseFloat(getComputedStyle(el).fontSize), nho };
         });
         expect(metrics.h, `nút cấp ${label}`).toBeGreaterThanOrEqual(44);
-        expect(metrics.fs, `chữ cấp ${label}`).toBeGreaterThanOrEqual(13);
+        expect(metrics.fs, `chữ cấp ${label}`).toBeGreaterThanOrEqual(metrics.nho);
 
         await tabBtn.click();
         await playFor(page, 250);

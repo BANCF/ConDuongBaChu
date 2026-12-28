@@ -17,6 +17,15 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 28/12/2026 (tối): T118, chữ trên điện thoại nhỏ lại, Claude
+
+- Thầy thử app trên điện thoại và chê chữ quá to, đau mắt; tên quái với số sát thương cũng vậy. Màn điện thoại cầm ngang chỉ cao 360 tới 430 đơn vị mà chữ vẫn dùng cỡ của máy tính.
+- Mọi `font-size` trong `src/styles` (trừ trang giới thiệu) giờ nhân với `--chu`, không nhỏ hơn `--chu-nho`, khai ở đầu `main.css`: máy tính 1 và 13px như cũ, cầm ngang 0,74 và 10,5px, cầm dọc 0,85 và 11px. Muốn chỉnh tiếp thì chỉ sửa hai số này. Nút giữ cỡ cũ để dễ bấm.
+- Chữ trong cảnh (`src/render/co-chu.ts`): tên còn 74%, số sát thương còn 62%, bạo kích không quá 13px (trước lên tới gần 40px).
+- Cầm ngang, đang có nút Nói chuyện thì dòng tin nằm trên nút, không chui xuống dưới nút nữa.
+- Quy chuẩn chữ ở `docs/03` sửa theo ý thầy. Ngưỡng 13px trong 13 file bài hình đổi thành đọc `--chu-nho`: máy tính vẫn canh 13px. Thêm hai bài canh: không viết số trần cho `font-size`, số bạo kích có trần.
+- Kiểm: `kiem-tra` 2124 bài xanh. Bài hình toàn bộ 478: 464 đạt, 2 bỏ qua, 12 đỏ; năm bài đỏ vì chữ nhỏ thật (chữ `small` dưới sàn, nút Bật hẹp, tên trùm chạm mặt đồng đội ở màn dọc, một ngưỡng ghi cứng) đã sửa, còn lại do máy quá tải; chạy lại riêng cả 12 đều xanh.
+
 ## 28/12/2026 (tối): T117, nền động ở màn đăng nhập, Claude
 
 - Thầy hỏi sao nền trang chủ không động: nền động của T113 mới gắn ở `trang-chu.html`, màn đăng nhập của game vẫn là ảnh tĩnh. Giờ dùng chung một mã (`src/trang-chu-nen.ts`, hàm `taoNenDong`), không thêm hình.

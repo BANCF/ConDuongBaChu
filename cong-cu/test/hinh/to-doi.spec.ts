@@ -150,7 +150,12 @@ const soat = (p: Page, sel: string, tranh: string) =>
       for (const b of el.querySelectorAll('button'))
         if (box(b).height < 43.5 || box(b).width < 43.5) loi.push('nút nhỏ ' + (b.textContent || b.className));
       for (const c of el.querySelectorAll('*'))
-        if (!c.childElementCount && c.textContent && parseFloat(getComputedStyle(c).fontSize) < 13)
+        if (
+          !c.childElementCount &&
+          c.textContent &&
+          parseFloat(getComputedStyle(c).fontSize) <
+            (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--chu-nho')) || 13)
+        )
           loi.push('chữ nhỏ ' + c.textContent);
       for (const o of document.querySelectorAll(t)) {
         const k = box(o);

@@ -17,7 +17,7 @@
 }
 .m-fx li {
   padding: 3px 9px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 700;
   color: #9eda98;
   background: rgba(255, 226, 170, 0.1);
@@ -55,12 +55,12 @@
   min-width: 0;
 }
 .m-phap b {
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
 }
 .m-phap small,
 .m-kho small,
 .m-viec small {
-  font-size: 13px;
+  font-size: max(var(--chu-nho), 13px * var(--chu));
   line-height: 1.35;
   color: var(--muc2);
 }
@@ -71,7 +71,7 @@
   gap: 8px;
   margin-bottom: 10px;
   padding: 8px 10px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 600;
   color: #ffa695;
   background: rgba(255, 226, 170, 0.1);
@@ -94,10 +94,10 @@
   margin-bottom: 6px;
 }
 .m-nha b {
-  font-size: 18px;
+  font-size: max(var(--chu-nho), 18px * var(--chu));
 }
 .m-nha span {
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
   font-weight: 700;
   color: #ffa693;
 }
@@ -123,7 +123,7 @@
   box-shadow: inset 0 0 0 2px #4f8a3a;
 }
 .m-viec b {
-  font-size: 15px;
+  font-size: max(var(--chu-nho), 15px * var(--chu));
 }
 .m-viec > div:last-child {
   display: flex;
@@ -131,7 +131,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   font-weight: 600;
 }
 .m-kho {
@@ -155,7 +155,7 @@
 .m-kho b {
   width: fit-content;
   padding: 1px 7px;
-  font-size: 14px;
+  font-size: max(var(--chu-nho), 14px * var(--chu));
   background: #3a2418;
 }
 .m-kho .s-nut {

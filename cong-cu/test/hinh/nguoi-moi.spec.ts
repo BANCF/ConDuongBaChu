@@ -34,7 +34,11 @@ const theXau = (page: Page) =>
       if (q.right > r.right + 1 || q.left < r.left - 1 || q.bottom > r.bottom + 1) ra.push(`nút tràn ${b.textContent}`);
     }
     for (const e of the.querySelectorAll('p, li, b, small, button'))
-      if (parseFloat(getComputedStyle(e).fontSize) < 13) ra.push(`chữ bé ${e.textContent}`);
+      if (
+        parseFloat(getComputedStyle(e).fontSize) <
+        (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--chu-nho')) || 13)
+      )
+        ra.push(`chữ bé ${e.textContent}`);
     return ra;
   });
 

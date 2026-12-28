@@ -10,7 +10,7 @@
     flex: none;
     min-height: 44px;
     padding: 4px 7px;
-    font-size: 14px;
+    font-size: max(var(--chu-nho), 14px * var(--chu));
   }
   /* ô tìm lên ngang tên trang, nhường cả hàng cho thẻ lọc */
   .s-loc {
@@ -23,7 +23,7 @@
     width: 112px;
     height: 34px;
     padding: 0 8px;
-    font-size: 14px;
+    font-size: max(var(--chu-nho), 14px * var(--chu));
   }
   .q-dau {
     flex-wrap: nowrap;
@@ -31,12 +31,12 @@
   }
   .q-dau .q-ngoc {
     min-width: 0;
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
     white-space: nowrap;
   }
   .q-dau .q-ngoc b {
     flex: none;
-    font-size: 17px;
+    font-size: max(var(--chu-nho), 17px * var(--chu));
   }
   .q-dau .q-ngoc img {
     flex: none;
@@ -46,7 +46,7 @@
   .q-dau .s-nut {
     flex: none;
     padding-inline: 10px;
-    font-size: 14px;
+    font-size: max(var(--chu-nho), 14px * var(--chu));
     white-space: nowrap;
   }
   /* nút xoay, chạy đứng một bên, không đè lên người */
@@ -80,7 +80,7 @@
   }
   .s-km {
     padding-inline: 8px;
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
     white-space: normal;
   }
   .s-trang h3 {
@@ -111,15 +111,15 @@
     gap: 4px;
   }
   .q-dau .q-ngoc b {
-    font-size: 15px;
+    font-size: max(var(--chu-nho), 15px * var(--chu));
   }
   .q-dau .s-nut {
     padding-inline: 7px;
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
   }
   .s-loc button {
     padding-inline: 5px;
-    font-size: 13px;
+    font-size: max(var(--chu-nho), 13px * var(--chu));
   }
 }
 /* Cài đặt: màn thấp thì bỏ dòng chào và hoa văn, bảng rộng ra, chỗ còn lại dành cho các nút */
