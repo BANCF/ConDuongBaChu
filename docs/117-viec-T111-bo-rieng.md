@@ -524,4 +524,5 @@ Xoáy Triều là xoáy nước nhỏ (màu theo linh căn, có đường nướ
 - Lá cờ của Kích trước chỉ có khung dây, nay là vải đặc phất theo gió, đuôi xẻ nheo.
 - Chữ "tam trùng triều" trước hiện trên từng con quái, nay cả bầy đủ ba lớp cùng lúc thì hiện một chữ.
 - 36 chiêu có biểu tượng riêng trong `vat.webp`.
+- Đòn thường của Trảo, Hoàn, Loan đao, Phi đao cân lại, vì khí ấn riêng làm đổi sát thương so với lúc mượn loại mẹ. Mười sáu dạng nay trong 96 tới 104% loại mẹ.
 - Bài đo cân bằng nằm trong nhóm luật của đợt 2, 3, 4 được 90 giây thay cho 20 giây, vì máy bận thì quá giờ. Khung số giữ nguyên.

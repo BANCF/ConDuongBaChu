@@ -118,11 +118,11 @@ export const DANG_BINH: Record<DangId, DangBinhDef> = {
     trongMoTa: 'Tụ lực vồ tới cào năm vệt lớn, kích nổ ngay mọi vết rách trên quái.',
     anTre: 0.18,
     buoc: [
-      { duration: 0.21, coef: 0.29, frames: [5, 7, 7, 7] },
-      { duration: 0.21, coef: 0.29, frames: [8, 8, 7, 7] },
-      { duration: 0.24, coef: 0.35, frames: [8, 14, 14, 14] },
-      { duration: 0.28, coef: 0.4, jump: 0.4, frames: [2, 2, 3, 3] },
-      { duration: 0.46, coef: 0.58, frames: [5, 5, 7, 7] },
+      { duration: 0.21, coef: 0.312, frames: [5, 7, 7, 7] },
+      { duration: 0.21, coef: 0.312, frames: [8, 8, 7, 7] },
+      { duration: 0.24, coef: 0.376, frames: [8, 14, 14, 14] },
+      { duration: 0.28, coef: 0.43, jump: 0.4, frames: [2, 2, 3, 3] },
+      { duration: 0.46, coef: 0.623, frames: [5, 5, 7, 7] },
     ],
   },
   no: {
@@ -180,10 +180,10 @@ export const DANG_BINH: Record<DangId, DangBinhDef> = {
     trongMoTa: 'Tụ lực lách bóng vòng ra sau lưng mục tiêu rồi chém song nguyệt cực mạnh.',
     anTre: 0.24,
     buoc: [
-      { duration: 0.36, coef: 0.78, frames: [5, 6, 7, 8] },
-      { duration: 0.36, coef: 0.78, frames: [8, 7, 6, 5] },
-      { duration: 0.4, coef: 0.88, frames: [14, 15, 16, 17] },
-      { duration: 0.56, coef: 1.24, spin: 1, frames: [7] },
+      { duration: 0.36, coef: 0.749, frames: [5, 6, 7, 8] },
+      { duration: 0.36, coef: 0.749, frames: [8, 7, 6, 5] },
+      { duration: 0.4, coef: 0.845, frames: [14, 15, 16, 17] },
+      { duration: 0.56, coef: 1.19, spin: 1, frames: [7] },
     ],
   },
   kich: {
@@ -225,10 +225,10 @@ export const DANG_BINH: Record<DangId, DangBinhDef> = {
     trongMoTa: 'Tụ lực tung cả cặp vòng xoáy lớn bay xa đập nảy rồi thu hồi cắt đôi hai lượt.',
     anTre: 0.2,
     buoc: [
-      { duration: 0.3, coef: 0.47, frames: [5, 6, 7, 7] },
-      { duration: 0.3, coef: 0.48, frames: [8, 7, 6, 7] },
-      { duration: 0.34, coef: 0.53, frames: [14, 15, 16, 17] },
-      { duration: 0.46, coef: 0.7, spin: 1, frames: [7] },
+      { duration: 0.3, coef: 0.515, frames: [5, 6, 7, 7] },
+      { duration: 0.3, coef: 0.526, frames: [8, 7, 6, 7] },
+      { duration: 0.34, coef: 0.58, frames: [14, 15, 16, 17] },
+      { duration: 0.46, coef: 0.766, spin: 1, frames: [7] },
     ],
   },
   phi_dao: {
@@ -240,11 +240,11 @@ export const DANG_BINH: Record<DangId, DangBinhDef> = {
     trongMoTa: 'Tụ lực phóng sáu phi đao xòe quạt ghim chặt rồi lập tức giật thu hồi xuyên hàng.',
     anTre: 0.24,
     buoc: [
-      { duration: 0.32, coef: 0.44, frames: [5, 6, 7, 7] },
-      { duration: 0.34, coef: 0.38, frames: [8, 7, 6, 7] },
-      { duration: 0.34, coef: 0.4, frames: [5, 6, 7, 7] },
-      { duration: 0.38, coef: 0.36, frames: [8, 7, 6, 7] },
-      { duration: 0.56, coef: 0.58, frames: [6, 6, 8, 8] },
+      { duration: 0.32, coef: 0.453, frames: [5, 6, 7, 7] },
+      { duration: 0.34, coef: 0.391, frames: [8, 7, 6, 7] },
+      { duration: 0.34, coef: 0.412, frames: [5, 6, 7, 7] },
+      { duration: 0.38, coef: 0.371, frames: [8, 7, 6, 7] },
+      { duration: 0.56, coef: 0.597, frames: [6, 6, 8, 8] },
     ],
   },
   cam: {
