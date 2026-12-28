@@ -20,6 +20,32 @@ import { syncHero } from './than-nhan-vat';
 import { dangCuoi, veLinhThu, veToaKy } from './thu-cuoi';
 import { DEPTH_TOP, UNIT, drawSprite, gTop, gfx, hexToInt, net, toPxX, toPxY } from './view';
 
+// Tùy chọn tái sử dụng cho viền mảnh quanh nhân vật (không tạo rác mỗi khung hình)
+const RIM_TOI_OPT: SpriteOptions = { lit: 0, bong: 0, fill: '#140f1e' };
+const RIM_SANG_OPT: SpriteOptions = { lit: 0, bong: 0, fill: '#fff5d6' };
+
+/** Vẽ viền mảnh dịu quanh thân nhân vật ở nhánh hình điểm ảnh/yêu hình để luôn tách nền */
+function veVienHero(f: string, x: number, y: number, fx: boolean, z: number, a: number): void {
+  if (game.khung || game.mode === 'menu') {
+    return;
+  }
+  const d = 100 + toPxY(y);
+  RIM_TOI_OPT.fx = fx;
+  RIM_TOI_OPT.z = z;
+  RIM_TOI_OPT.sx = 1.06;
+  RIM_TOI_OPT.sy = 1.03;
+  RIM_TOI_OPT.a = a * 0.18;
+  RIM_TOI_OPT.d = d - 0.18;
+  drawSprite(f, x, y, RIM_TOI_OPT);
+  RIM_SANG_OPT.fx = fx;
+  RIM_SANG_OPT.z = z;
+  RIM_SANG_OPT.sx = 1.03;
+  RIM_SANG_OPT.sy = 1.015;
+  RIM_SANG_OPT.a = a * 0.24;
+  RIM_SANG_OPT.d = d - 0.12;
+  drawSprite(f, x, y, RIM_SANG_OPT);
+}
+
 export function drawHero(p: Hero, thien = !game.khung && isMeditating()) {
   const T = game.t;
   // người chơi khác đã ghép hình từ trước, từng ô cầm một (render/dong-dao.ts)
@@ -67,6 +93,9 @@ export function drawHero(p: Hero, thien = !game.khung && isMeditating()) {
         : p.swing && p.swing.jump
           ? Math.sin(Math.min(1, (p.swing.t / p.swing.d) * 1.15) * Math.PI) * 20 * p.swing.jump
           : 0;
+  if (!game.khung && !p.dead && game.mode !== 'menu') {
+    net.datThanNguoi(p.x, p.y, z + (p.form > 0 ? 24 : 20), p.form > 0 ? 24 : 19, p.form > 0 ? 28 : 25);
+  }
   if (p.form > 0) {
     const h = beastFrame(p);
     const c = ELEMENTS[rootAt(0)].c;
@@ -81,6 +110,9 @@ export function drawHero(p: Hero, thien = !game.khung && isMeditating()) {
     if (p.flash > 0.07) {
       o.scr = 1;
       o.t = '#9a8a8a';
+    }
+    if (!p.dead) {
+      veVienHero(h.f, p.x, p.y, h.fx, z, blink);
     }
     drawSprite(h.f, p.x, p.y, o);
   } else if (nguoiNet()) {
@@ -102,6 +134,9 @@ export function drawHero(p: Hero, thien = !game.khung && isMeditating()) {
     };
     if (p.flash > 0.07) {
       o.fill = '#ffffff';
+    }
+    if (!p.dead) {
+      veVienHero(q, p.x, p.y, h.fx, z - bob, blink);
     }
     drawSprite(q, p.x, p.y, o);
     drawWeaponAura(p, h, z);

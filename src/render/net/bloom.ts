@@ -1,6 +1,8 @@
 // Khung đệm HDR RGBA16F, lọc hào quang Dual-Kawase 5 tầng và tone mapping mềm giữ màu bão hòa.
 import { linkProgram, type CapMa } from './dich-som';
+import { KieuPhanTu } from './loai';
 import { VS_FULLSCREEN } from './shader-chung';
+import type { KhungNhin } from './toa-do';
 
 const FS_DOWN = `#version 300 es
 precision highp float;
@@ -67,6 +69,8 @@ uniform sampler2D uSolid;
 uniform float uBloomStrength;
 uniform float uNen; // độ sáng nền vùng đất 0..1
 uniform float uToi; // mức hạ sáng cảnh khi ra chiêu cuối 0..1
+uniform vec4 uHero; // khung thân nhân vật (cx, cy, rx, ry) theo UV [0..1]; z <= 0 là tắt
+uniform vec2 uHeroChe; // (mức giữ sáng phát, mức giữ lớp tranh đè) ngay trên thân nhân vật
 out vec4 fragColor;
 
 // Tone mapping mềm bảo toàn sắc độ: giữ lửa cam-đỏ, băng lam, sét tím, chỉ ngả trắng ở lõi cực chói
@@ -100,6 +104,15 @@ void main() {
   // Nền sáng (tuyết, cát) nuốt mất ánh cộng: tăng độ bão hòa và độ che phủ theo độ sáng nền, mép chiêu tối đi một viền mảnh
   float lum = dot(emit, vec3(0.3, 0.55, 0.15));
   emit = max(mix(vec3(lum), emit, 1.0 + 0.45 * uNen), vec3(0.0));
+
+  // Khung thân nhân vật: hạ lớp sáng lóa và tranh đè qua người (như vẽ nổ sau lưng), giữ ánh viền ấm nhẹ (T122)
+  if (uHero.z > 0.0) {
+    vec2 dh = (vUv - uHero.xy) / uHero.zw;
+    float w = smoothstep(0.92, 1.52, length(dh));
+    emit *= mix(uHeroChe.x, 1.0, w);
+    solid *= mix(uHeroChe.y, 1.0, w);
+  }
+
   float peak = max(emit.r, max(emit.g, emit.b));
   float emitA = clamp(peak * mix(0.72, 1.32, uNen), 0.0, mix(0.86, 0.95, uNen));
 
@@ -149,6 +162,8 @@ export class BloomPipeline {
   private uCompStrength: WebGLUniformLocation | null;
   private uCompNen: WebGLUniformLocation | null;
   private uCompToi: WebGLUniformLocation | null;
+  private uCompHero: WebGLUniformLocation | null;
+  private uCompHeroChe: WebGLUniformLocation | null;
   private emptyVao: WebGLVertexArrayObject | null;
 
   hdr: Target | null = null;
@@ -180,6 +195,8 @@ export class BloomPipeline {
     this.uCompStrength = gl.getUniformLocation(this.compProg, 'uBloomStrength');
     this.uCompNen = gl.getUniformLocation(this.compProg, 'uNen');
     this.uCompToi = gl.getUniformLocation(this.compProg, 'uToi');
+    this.uCompHero = gl.getUniformLocation(this.compProg, 'uHero');
+    this.uCompHeroChe = gl.getUniformLocation(this.compProg, 'uHeroChe');
     this.emptyVao = gl.createVertexArray();
   }
 
@@ -242,11 +259,42 @@ export class BloomPipeline {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
-  /** Chạy lọc bloom 5 tầng rồi tổng hợp ra canvas chính */
-  finish(bloomStrength = 0.38, nen = 0, toi = 0): void {
+  /** Chạy lọc bloom 5 tầng rồi tổng hợp ra canvas chính (kèm khung giữ rõ thân nhân vật khi có hiệu ứng chiêu) */
+  finish(bloomStrength = 0.38, nen = 0, toi = 0, vp?: KhungNhin, than?: Float32Array, counts?: Int32Array, tranhCo = 0): void {
     const gl = this.gl;
     if (!this.hdr || !this.solid || this.mips.length < 4) {
       return;
+    }
+    let hx = 0;
+    let hy = 0;
+    let hrx = 0;
+    let hry = 0;
+    let giuEmit = 1;
+    let giuSolid = 1;
+    if (vp && than && counts && than[3] > 0 && vp.screenW > 0 && vp.screenH > 0) {
+      const coNoChieu =
+        tranhCo +
+          counts[KieuPhanTu.NO] +
+          counts[KieuPhanTu.COT] +
+          counts[KieuPhanTu.SONG] +
+          counts[KieuPhanTu.SET] +
+          counts[KieuPhanTu.CHEM] +
+          counts[KieuPhanTu.TIA] +
+          counts[KieuPhanTu.CAU] +
+          counts[KieuPhanTu.ANH] +
+          counts[KieuPhanTu.KHOI] >
+        0;
+      if (coNoChieu) {
+        const px = (vp.padX + than[0] * vp.unit - vp.camX) * vp.zoom;
+        const py = (vp.padY + than[1] * vp.unit - than[2] - vp.camY) * vp.zoom;
+        hx = px / vp.screenW;
+        hy = 1 - py / vp.screenH;
+        hrx = (than[3] * vp.zoom) / vp.screenW;
+        hry = (than[4] * vp.zoom) / vp.screenH;
+        giuEmit = 0.04;
+        const coTranhDe = tranhCo > 0 || counts[KieuPhanTu.KHOI] > 0 || counts[KieuPhanTu.ANH] > 0;
+        giuSolid = coTranhDe ? 0.05 : 1;
+      }
     }
     gl.bindVertexArray(this.emptyVao);
     gl.disable(gl.BLEND);
@@ -302,6 +350,8 @@ export class BloomPipeline {
     gl.uniform1f(this.uCompStrength, bloomStrength);
     gl.uniform1f(this.uCompNen, nen);
     gl.uniform1f(this.uCompToi, toi);
+    gl.uniform4f(this.uCompHero, hx, hy, hrx, hry);
+    gl.uniform2f(this.uCompHeroChe, giuEmit, giuSolid);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

@@ -2,7 +2,7 @@
 // T23: có tấm vfx.webp thì dùng hình PVFX tô theo linh căn; không có thì vẽ hình cũ.
 import type { ElementId, Foe, Point } from '../types';
 import { heroBodyY } from './hits';
-import { fxLite, playVfx, vfxTime } from './vfx';
+import { GROUND_D, fxLite, playVfx, vfxTime } from './vfx';
 import { BODY_Y } from '../core/constants';
 import { reducedMotion } from '../core/env';
 import { DAY_LON, DAY_NHO, addFx, addSparks, manDay } from '../core/effects';
@@ -32,6 +32,18 @@ export const ringFx = (x: number, y: number, r: number, c: string, l = 0.35, lay
       }
     },
   });
+
+/** Hiệu ứng nổ/cột tại (x, y) có vùng phủ chạm khung thân nhân vật không (T122) */
+function chamThanNguoi(x: number, y: number, rX: number, rTren: number, rDuoi = rTren): boolean {
+  const p = game.p;
+  if (game.hideP || p.dead || game.mode === 'menu') {
+    return false;
+  }
+  return Math.abs(x - p.x) < rX + 16 && y + rDuoi > p.y - 36 && y - rTren < p.y + 8;
+}
+
+/** Độ sâu vẽ ngay sau lưng nhân vật ở nhánh fallback Phaser (khi hiệu ứng chạm thân) */
+const sauLungNguoi = () => Math.max(GROUND_D + 4, 100 + toPxY(game.p.y) - 2);
 
 export const burstFx = (x: number, y: number, r: number, el: ElementId, sc = 1) => {
   thuBatXacTuBurst(x, y, BODY_Y, REGIONS[currentRegion()].el, reducedMotion);
@@ -65,12 +77,13 @@ export const burstFx = (x: number, y: number, r: number, el: ElementId, sc = 1) 
             });
           }
           net.no(x, y, rad, k, { el, alpha: 0.72, manh: 0.8, toiNen: 0, tranh: 0 });
-          gfx.light(x, y, rad * 1.7, c, 0.38 * (1 - k));
+          gfx.light(x, y, rad * 1.7, c, 0.34 * (1 - k));
         },
       });
       return;
     }
     const rad = Math.max(12, r * 1.18 * sc);
+    const ganNguoi = chamThanNguoi(x, y, rad * 0.95, rad * 0.95);
     let didHat = false;
     addFx({
       l: 0.42,
@@ -90,19 +103,20 @@ export const burstFx = (x: number, y: number, r: number, el: ElementId, sc = 1) 
           });
         }
         if (rad >= 26) {
-          net.khoi(x, y + rad * 0.18, rad * 0.78, k, { el: el === 'tho' ? 'bui' : 'khoi', alpha: 0.38 });
+          net.khoi(x, y + rad * 0.18, rad * 0.78, k, { el: el === 'tho' ? 'bui' : 'khoi', alpha: ganNguoi ? 0.28 : 0.38 });
         }
+        // Khi tâm nổ gần khung thân người: bỏ tranh phủ đục để không xóa nhân vật, giữ nguyên vành lửa, sóng và hạt văng
         net.no(x, y, rad, k, {
           el,
-          alpha: 0.88,
-          manh: rad >= 38 ? 1.05 : 0.92,
-          toiNen: rad >= 34 ? 0.34 : 0,
-          tranh: el === 'kim' && coGoc <= 36 ? 0 : undefined,
+          alpha: ganNguoi ? 0.78 : 0.88,
+          manh: ganNguoi ? 0.86 : rad >= 38 ? 1.05 : 0.92,
+          toiNen: !ganNguoi && rad >= 34 ? 0.34 : 0,
+          tranh: ganNguoi || (el === 'kim' && coGoc <= 36) ? 0 : undefined,
         });
         if (k < 0.78) {
           net.song(x, y + rad * 0.15, rad * 1.05, k / 0.78, { el, alpha: 0.62 });
         }
-        gfx.light(x, y, r * 2.6, c, 0.95 * (1 - k));
+        gfx.light(x, y, r * 2.4, c, (ganNguoi ? 0.28 : 0.95) * (1 - k));
       },
     });
     return;
@@ -111,6 +125,7 @@ export const burstFx = (x: number, y: number, r: number, el: ElementId, sc = 1) 
     const rad = Math.min(13, Math.max(7, coGoc * 0.5));
     const l = 0.2;
     const [n, k0, dy] = VFX_BURST[el];
+    const ganNguoi = chamThanNguoi(x, y, rad, rad);
     const body =
       el === 'kim'
         ? null
@@ -120,7 +135,7 @@ export const burstFx = (x: number, y: number, r: number, el: ElementId, sc = 1) 
             v: 3.1,
             a: 0.72,
             fx: (Math.round(x) + Math.round(y)) & 1,
-            d: DEPTH_TOP + 40,
+            d: ganNguoi ? sauLungNguoi() : DEPTH_TOP + 40,
           });
     addFx({
       l,
@@ -141,6 +156,8 @@ export const burstFx = (x: number, y: number, r: number, el: ElementId, sc = 1) 
     return;
   }
   const [n, k0, dy] = VFX_BURST[el];
+  const ganNguoi = chamThanNguoi(x, y, coGoc, coGoc);
+  const lopVe = ganNguoi ? sauLungNguoi() : DEPTH_TOP + 40;
   // lõi: nổ PVFX theo linh căn; mọc từ đất thì hạ xuống. Lật theo vị trí cho đỡ lặp, không dùng
   // rand() để hình không làm lệch chuỗi số ngẫu nhiên của luật đánh
   const body = playVfx(n, x, y + r * dy * sc, {
@@ -148,10 +165,17 @@ export const burstFx = (x: number, y: number, r: number, el: ElementId, sc = 1) 
     rad: Math.max(12, r) * k0 * sc,
     v: 1.7,
     fx: (Math.round(x) + Math.round(y)) & 1,
-    d: DEPTH_TOP + 40,
+    d: lopVe,
   });
   if (body && r >= 30) {
-    playVfx('khoi', x, y + r * 0.3, { el: 'khoi', rad: r * 0.65 * sc, v: 1.3, a: 0.4, d: DEPTH_TOP + 38, phu: true });
+    playVfx('khoi', x, y + r * 0.3, {
+      el: 'khoi',
+      rad: r * 0.65 * sc,
+      v: 1.3,
+      a: 0.4,
+      d: ganNguoi ? lopVe - 1 : DEPTH_TOP + 38,
+      phu: true,
+    });
   }
   addFx({
     l: 0.36,
@@ -161,11 +185,11 @@ export const burstFx = (x: number, y: number, r: number, el: ElementId, sc = 1) 
         stripAt('bu', el, x, y, this.t + 2.02 / 14, 11, {
           s: Math.max(0.5, r / 27) * sc,
           r: x * 0.7,
-          d: DEPTH_TOP + 40,
+          d: lopVe,
         });
       }
-      gfx.glow(x, y, r * 1.4 * (1 - k * 0.6), c, (fxLite ? 0.22 : 0.36) * (1 - k));
-      gfx.light(x, y, r * 2.6, c, 0.95 * (1 - k));
+      gfx.glow(x, y, r * 1.4 * (1 - k * 0.6), c, (ganNguoi ? 0.18 : fxLite ? 0.22 : 0.36) * (1 - k));
+      gfx.light(x, y, r * 2.4, c, (ganNguoi ? 0.55 : 0.95) * (1 - k));
     },
   });
 };
@@ -187,12 +211,26 @@ export const boomFx = (x: number, y: number, r: number, el: ElementId) => {
   ringFx(x, y, r * 1.2, ELEMENTS[el].c, 0.35, 0);
 };
 
-export const spikeFx = (x: number, y: number, el: ElementId, s = 1, hold = 0.25) => {
+/** ve: sai thì vẫn gieo rand() giữ đúng nhịp luật nhưng không vẽ (khi nổ dây chuyền nhiều con) */
+export const spikeFx = (x: number, y: number, el: ElementId, s = 1, hold = 0.25, ve = true) => {
   const fx = rand() < 0.5;
   const l = 0.45 + hold;
-  if (manDay(DAY_LON)) {
+  if (!ve || manDay(DAY_LON)) {
     return;
   }
+  // Gai băng/đá mọc ngay trên thân nhân vật thì đẩy nhẹ ra mép ngoài vòng chân để khỏi cắm che mặt người (T122)
+  if (!game.hideP && !game.p.dead && game.mode !== 'menu') {
+    const dxP = x - game.p.x;
+    const dyP = y - (game.p.y - 12);
+    const dP = Math.hypot(dxP, dyP);
+    if (dP < 26) {
+      const nx = dP > 0.5 ? dxP / dP : 1;
+      const ny = dP > 0.5 ? dyP / dP : 0;
+      x = game.p.x + nx * 26;
+      y = game.p.y - 12 + ny * 20;
+    }
+  }
+  const ganNguoi = chamThanNguoi(x, y, 22 * s, 46 * s, 10);
   if (net.bat()) {
     let didHat = false;
     addFx({
@@ -213,11 +251,17 @@ export const spikeFx = (x: number, y: number, el: ElementId, s = 1, hold = 0.25)
             bayLen: 55,
           });
         }
-        net.cot(x, y, 22 * s, 46 * s, k, { el, manh: 1.15, seed: fx ? 0.21 : 0.77 });
+        net.cot(x, y, 22 * s, 46 * s, k, {
+          el,
+          alpha: ganNguoi ? 0.78 : 1,
+          manh: ganNguoi ? 0.9 : 1.15,
+          seed: fx ? 0.21 : 0.77,
+          tranh: ganNguoi ? 0 : undefined,
+        });
         if (k < 0.5) {
           net.song(x, y, 22 * s, k * 2, { el, alpha: 0.68 });
         }
-        gfx.light(x, y - 8, 34 * s, ELEMENTS[el].c, 0.7 * (1 - k));
+        gfx.light(x, y - 8, 34 * s, ELEMENTS[el].c, (ganNguoi ? 0.24 : 0.7) * (1 - k));
       },
     });
     return;
@@ -225,7 +269,7 @@ export const spikeFx = (x: number, y: number, el: ElementId, s = 1, hold = 0.25)
   const V = VFX_SPIKE[el];
   if (V) {
     const v = clamp(vfxTime(V[0]) / l, 0.6, 3);
-    if (playVfx(V[0], x, y, { el, s: s * V[1], v, fx, light: 34 * s })) {
+    if (playVfx(V[0], x, y, { el, s: s * V[1], v, fx, light: 34 * s, d: ganNguoi ? sauLungNguoi() : undefined })) {
       return;
     }
   }
@@ -238,6 +282,7 @@ export const spikeFx = (x: number, y: number, el: ElementId, s = 1, hold = 0.25)
       drawSprite(`sp/${el}/${i}`, x, y, {
         s,
         fx,
+        d: ganNguoi ? sauLungNguoi() : undefined,
       });
       if (i < 4) {
         gfx.light(x, y - 8, 34 * s, ELEMENTS[el].c, 0.7);
@@ -250,6 +295,7 @@ export const pillarFx = (x: number, y: number, el: ElementId, s = 1) => {
   if (manDay(DAY_LON)) {
     return;
   }
+  const ganNguoi = chamThanNguoi(x, y, 26 * s, 118 * s, 12);
   if (net.bat()) {
     const l = 0.56;
     let didHat = false;
@@ -270,17 +316,33 @@ export const pillarFx = (x: number, y: number, el: ElementId, s = 1) => {
             bayLen: 95,
           });
         }
-        net.cot(x, y + 3, 34 * s, 118 * s, k, { el, alpha: 0.88, manh: 1.05, toiNen: 0.32 });
+        net.cot(x, y + 3, 34 * s, 118 * s, k, {
+          el,
+          alpha: ganNguoi ? 0.74 : 0.88,
+          manh: ganNguoi ? 0.88 : 1.05,
+          toiNen: ganNguoi ? 0 : 0.32,
+          tranh: ganNguoi ? 0 : undefined,
+        });
         if (k < 0.75) {
           net.song(x, y + 2, 44 * s, k / 0.75, { el, alpha: 0.68 });
         }
-        gfx.light(x, y, 90 * s, ELEMENTS[el].c, 1.3 * (1 - k));
+        gfx.light(x, y, 86 * s, ELEMENTS[el].c, (ganNguoi ? 0.36 : 1.3) * (1 - k));
       },
     });
     return;
   }
   const V = VFX_PILLAR[el];
-  if (V && playVfx(V[0], x, y + 3, { el, s: s * V[1], v: vfxTime(V[0]) / 0.55, glow: 26 * s, light: 90 * s })) {
+  if (
+    V &&
+    playVfx(V[0], x, y + 3, {
+      el,
+      s: s * V[1],
+      v: vfxTime(V[0]) / 0.55,
+      glow: ganNguoi ? 14 * s : 26 * s,
+      light: 90 * s,
+      d: ganNguoi ? sauLungNguoi() : undefined,
+    })
+  ) {
     return;
   }
   addFx({
@@ -289,16 +351,16 @@ export const pillarFx = (x: number, y: number, el: ElementId, s = 1) => {
       const k = this.t / 0.36;
       stripAt('bo', el, x, y + 3, this.t, 14, {
         s: 1.25 * s,
-        d: 100 + toPxY(y) + 1,
+        d: ganNguoi ? sauLungNguoi() : 100 + toPxY(y) + 1,
       });
       drawSprite('bo/' + el + '/2', x, y - 34 * s, {
         s: 1.25 * s,
         sx: 0.9 * s,
         a: k < 0.45 ? 0.9 : 0,
-        d: 100 + toPxY(y),
+        d: ganNguoi ? sauLungNguoi() - 1 : 100 + toPxY(y),
       });
-      gfx.glow(x, y - 14, 30 * s, ELEMENTS[el].c, 0.35 * (1 - k));
-      gfx.light(x, y, 90 * s, ELEMENTS[el].c, 1.3 * (1 - k));
+      gfx.glow(x, y - 14, 30 * s, ELEMENTS[el].c, (ganNguoi ? 0.18 : 0.35) * (1 - k));
+      gfx.light(x, y, 90 * s, ELEMENTS[el].c, (ganNguoi ? 0.72 : 1.3) * (1 - k));
     },
   });
 };
@@ -327,8 +389,8 @@ export const boltFx = (a: Point, b: Point, c: string, z = BODY_Y, ve = true) => 
           net.hat({ x: b.x, y: b.y - z, el: c, loai: LoaiHat.SET_CON, soLuong: 8, tocDo: 110, co: 4.5, doi: 0.26 });
         }
         net.set(a.x, a.y - z, b.x, b.y - z, k, { el: c, day: 1.15 });
-        net.no(b.x, b.y - z, 18, k, { el: c, alpha: 0.85, manh: 1.1 });
-        gfx.light((a.x + b.x) / 2, (a.y + b.y) / 2, 70, c, 1.4 * (1 - k));
+        net.no(b.x, b.y - z, 13, k, { el: c, alpha: 0.72, manh: 0.9, tranh: 0 });
+        gfx.light((a.x + b.x) / 2, (a.y + b.y) / 2, 48, c, 0.32 * (1 - k));
         return;
       }
       const inv = 1 - k;
@@ -469,7 +531,7 @@ export const spinFX = (rg: number, el: ElementId, l = 0.34, s = 1) => {
         const rot = k * TAU * 1.15;
         net.chem(p.x, p.y - BODY_Y * 0.7, rg * 1.08 * s, rot, k, { el, cung: 4.9, day: 1.05 });
         net.song(p.x, p.y - 4, rg * 1.05 * s, k, { el, alpha: 0.85 });
-        gfx.light(p.x, p.y - 8, rg * 2, c, 1.2 * (1 - k));
+        gfx.light(p.x, p.y - 8, rg * 1.6, c, 0.42 * (1 - k));
       },
     });
     return;

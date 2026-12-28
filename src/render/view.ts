@@ -15,18 +15,15 @@ import { CHAM_NET } from './sac-canh';
 import { heSoNet, lamNetDuoc, quenHet, tenNet } from './tam-net';
 import { BienTheHe, HU_ANH_CUA_HE, LoaiHat, OAnh, net, type KhungNhin } from './net';
 import { tenBinh } from './net/binh';
+import { apNhinThu, buocChanZoom } from './nhin-thu';
 import { textCanvas } from './text';
 
 export { BienTheHe, HU_ANH_CUA_HE, LoaiHat, OAnh, net, tenBinh };
 
 export const UNIT = 1.6;
-
 export const PAD_X = 192;
-
 export const PAD_Y = 176;
-
 export const worldPxW = (w: number) => Math.round(w * UNIT) + PAD_X * 2;
-
 export const worldPxH = (h: number) => Math.round(h * UNIT) + PAD_Y * 2;
 
 export let scene: any = null;
@@ -74,9 +71,9 @@ export const lightPool: any[] = [];
 export let spriteCount = 0;
 
 export let lightCount = 0;
-/** Tổng đèn đã rọi lên người chơi trong khung này và trần của nó */
+/** Tổng đèn đã rọi lên người chơi trong khung này và độ sáng nền hiện tại (0 tối, 1 sáng) */
 let denNguoi = 0;
-const DEN_NGUOI = 1.5;
+let nenCur = 0;
 
 export let gLow: any;
 
@@ -406,11 +403,15 @@ export const gfx = {
     if (p) {
       const g = (((x - p.x) ** 2 + (y - p.y + 14) ** 2) / (r * r)) * 1.2;
       const doi = i * Math.max(0, 1 - g);
-      const du = Math.max(0, DEN_NGUOI - denNguoi);
+      const tranDen = Math.max(0.06, 0.9 * (1 - nenCur * 1.15));
+      const du = Math.max(0, tranDen - denNguoi);
       if (doi > du) {
-        i *= Math.max(0.12, du / doi);
+        i *= du / doi;
       }
       denNguoi += Math.min(doi, du);
+      if (i < 0.02) {
+        return;
+      }
     }
     const l = lightPool[lightCount++];
     l.x = toPxX(x);
@@ -457,7 +458,7 @@ export function showRegion() {
   const bgKey = game && game.mode === 'world' && world.zone ? (world.zone.bg ?? world.zone.id) : build.reg;
   ensureGroundTexture(bgKey, IMAGES[bgKey], true);
   const amb = game && game.mode === 'world' && world.zone?.amb !== undefined ? world.zone.amb : REGIONS[currentRegion()].amb;
-  net.datNen(doNen(bgKey, amb));
+  net.datNen((nenCur = doNen(bgKey, amb)));
   if (hasWebGL) {
     scene.lights.setAmbientColor(amb);
   }
@@ -605,7 +606,7 @@ export function getZoomOptions(): ZoomOption[] {
   const w = Math.round((typeof innerWidth === 'number' ? innerWidth : 1280) * d);
   const h = Math.round((typeof innerHeight === 'number' ? innerHeight : 800) * d);
   const nen = [worldPxW(world.w), worldPxH(world.h), lamNet] as const;
-  return laDienThoai() ? [zoomDienThoai(w, h, isNarrow(), ...nen)] : computeZoomOptions(w, h, isNarrow(), ...nen);
+  return laDienThoai() ? [apNhinThu(zoomDienThoai(w, h, isNarrow(), ...nen))] : computeZoomOptions(w, h, isNarrow(), ...nen);
 }
 
 export function setZoomLevel(level: ZoomLevel): boolean {
@@ -667,15 +668,15 @@ export function resize() {
   } else {
     const nen = [worldPxW(world.w), worldPxH(world.h), moi] as const;
     if (laDienThoai()) {
-      ({ zoom, level: activeZoomLevel } = zoomDienThoai(w, h, isNarrow(), ...nen));
+      ({ zoom, level: activeZoomLevel } = apNhinThu(zoomDienThoai(w, h, isNarrow(), ...nen)));
     } else {
       const res = resolveZoom(w, h, isNarrow(), preferredZoomLevel, ...nen);
       zoom = res.zoom;
       activeZoomLevel = res.activeLevel;
     }
   }
-  // nấc nửa thì lấy số chẵn cho canvas ra đúng số nguyên điểm
-  const chan = zoom % 1 ? 2 : 1;
+  // lấy bội số chẵn để kích thước canvas luôn là số nguyên điểm ảnh
+  const chan = buocChanZoom(zoom);
   viewW = Math.ceil(w / zoom / chan) * chan;
   viewH = Math.ceil(h / zoom / chan) * chan;
   doNet = moi ? zoom : 1;
@@ -683,7 +684,7 @@ export function resize() {
     lamNet = moi;
     doiNet();
   }
-  scene.scale.resize(viewW * doNet, viewH * doNet);
+  scene.scale.resize(Math.round(viewW * doNet), Math.round(viewH * doNet));
   scene.cameras.main.setOrigin(0, 0).setZoom(doNet);
   const c = scene.game.canvas;
   c.style.width = (viewW * zoom) / d + 'px';

@@ -66,6 +66,7 @@ import { world } from '../core/world';
 import { getFolkLivePositions } from '../render/dan-lang';
 import { getLoadedGroundKeys } from '../render/nen-khu';
 import { quaiCpuMs } from '../render/quai-dong';
+import { duLieuVeText } from '../render/text';
 import { fixSky, skyNow } from '../render/troi';
 import {
   cam,
@@ -284,6 +285,7 @@ export function expose() {
     getZoneMapStats,
     getFolkLivePositions,
     quaiCpuMs,
+    soVuaVe: duLieuVeText,
     toScreen: (x: number, y: number) => ({
       x: ((toPxX(x) - (cam.sx ?? 0)) * zoom) / dpr,
       y: ((toPxY(y) - (cam.sy ?? 0)) * zoom) / dpr,

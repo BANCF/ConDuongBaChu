@@ -17,6 +17,17 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 29/12/2026 (rạng sáng): T122, nhìn rõ mình khi đánh, Anti làm, Claude kiểm
+
+- **Ba vòng.** Vòng đầu bài kiểm xanh mà mở ảnh ra vẫn không thấy nhân vật, vì chùm nổ phản ứng trắng cam phủ kín người. Claude trả lại, bắt đo độ rõ của thân ở từng nhịp nổ. Lưu ý cho lần sau: số đo xanh chưa đủ, phải mở ảnh.
+- **Số sát thương:** gộp đòn cùng nhịp, tối đa sáu số, xếp vòng cung trên đầu, không đè lên thân. Số máu mình bị mất được giữ sau cùng (`src/core/so-sat-thuong.ts`).
+- **Tên quái trên điện thoại:** chỉ con đang nhắm (kèm cảnh giới), tinh anh và trùm; không viết đè lên người.
+- **Vụ nổ phản ứng:** cả bầy nổ cùng lúc thì chỉ một vụ nổ lớn. Lớp chiêu tự dịu ngay trên thân nhân vật (`src/render/net/bloom.ts`), áp cho mọi chiêu. Sát thương, tầm, số con dính không đổi.
+- **Nhân vật:** viền sáng mảnh và một vòng nhẹ dưới chân. Hoa sen ngồi thiền không còn đè dòng nhiệm vụ.
+- **Khai Thiên:** mép khe tối mềm, vuốt nhọn hai đầu; quay lại phim trên trang giới thiệu.
+- **Chờ thầy chọn:** mức nhìn trên điện thoại. Mặc định giữ như cũ, bản kiểm thử được bằng `?nhin=1.25` và `?nhin=1.5`.
+- Kiểm: luật, quy chuẩn, cơ sở dữ liệu 2161/2161; cân bằng 121/121; 111 bài hình liên quan đạt, bài tổ đội trên máy tính trượt một lần khi chạy chung, chạy riêng thì 7/7. Chưa thử trên điện thoại thật.
+
 ## 29/12/2026 (đêm): T121, sáu thần thông Linh cấp mỗi quyển một dáng, Anti làm, Claude kiểm
 
 - **Cách làm mới từ đêm nay:** Claude ra đề và kiểm, Anti làm. T121 qua hai vòng: vòng 1 hết cháy trắng nhưng pháp tướng che kín người, chim lửa rơi que thẳng, chòm sao rối; vòng 2 mới đạt.

@@ -11,6 +11,7 @@ import { BODY_Y, DODGE_SAFE } from './constants';
 import { chiaPhan, themThu } from './cung-san';
 import { gucXuong } from './cuu';
 import { addFx, DAY_NHO, addSparks, floatText, later, manDay, shakeScreen, skillCtx } from './effects';
+import { themSoPhu, themSoSatThuong } from './so-sat-thuong';
 import { emit } from './events';
 import { isNarrow } from './env';
 import { foeSpriteInfo, headHeight } from './foes';
@@ -65,7 +66,7 @@ export const healHero = (v: number) => {
   const h = Math.min(v, p.max - p.hp);
   p.hp += h;
   if (h >= 2) {
-    floatText(p.x, p.y - 32, '+' + shortNum(h), '#9fe58a');
+    themSoPhu(game.texts, p.x + rand(-6, 6), p.y - 36, '+' + shortNum(h), '#9fe58a', 'hoi');
   }
 };
 
@@ -93,13 +94,9 @@ export function applyDamage(e: Foe, d: number, c = '#fff', big?: boolean) {
     themThu(e, '', d);
   }
   game.dmgLog.push([game.t, d]);
-  // vết cứa quá nhỏ thì không hiện số 0 lên đầu quái
+  // vết cứa quá nhỏ thì không hiện số 0 lên đầu quái; nhiều đòn cùng nhịp thì gộp tổng, chí mạng đứng riêng (T122)
   if (d >= 0.5) {
-    floatText(e.x, e.y - headHeight(e) + 4, shortNum(d), c, big ? 1.5 : 1);
-    if (big) {
-      // chữ bạo kích to hơn, có viền và nảy lên (render/text.ts)
-      game.texts[game.texts.length - 1].cr = 1;
-    }
+    themSoSatThuong(game.texts, e.x + rand(-6, 6), e.y - headHeight(e), d, c, !!big);
   }
   if (e.k != 'coc' && e.hp <= 0) {
     if (e.tach !== undefined) {
@@ -374,31 +371,39 @@ export function triggerReaction(e: Foe, k: string, a: number) {
   noteFeat('phan_ung');
   noteCt('phanUng');
   shakeScreen(4);
-  // hai linh căn gặp nhau: sóng chấn pha màu hai hệ dưới đất và chớp sáng ở thân quái (T23).
-  // cả bầy cùng nổ một lúc thì chỉ hai con đầu vẽ, khỏi chồng vòng lên nhau (T111)
+  // hai linh căn gặp nhau: sóng chấn pha màu hai hệ dưới đất và tâm nổ chính (T23, T122).
+  // nổ dây chuyền trong 0,2 giây chỉ một vụ nổ lớn, các con sau có tia nhỏ để không lóa trắng che nhân vật
   if (game !== songGame || Math.abs(game.t - songT) > 0.2) {
     songGame = game;
     songT = game.t;
     songN = 0;
   }
-  if (songN++ < 2) {
-    playVfx('song_chan', x, y, { tone: mixTone(eu as ElementId, ev as ElementId), rad: 52, v: 1.4, d: GROUND_D + 2 });
-    playVfx('chop_sang', x, y - BODY_Y, { tone: mixTone(ev as ElementId, eu as ElementId), rad: 26, v: 1.6, phu: true });
+  const luot = ++songN;
+  const chinh = luot === 1;
+  if (chinh) {
+    playVfx('song_chan', x, y, { tone: mixTone(eu as ElementId, ev as ElementId), rad: 48, v: 1.4, d: GROUND_D + 2 });
+    if (k == 'bang+tho' || k == 'moc+phong') {
+      playVfx('chop_sang', x, y - BODY_Y, { tone: mixTone(ev as ElementId, eu as ElementId), rad: 14, v: 1.8, phu: true });
+    }
   }
-  if (k == 'bang+thuy') {
-    playVfx('vong_bang', x, y, { tone: mixTone('bang', 'thuy'), rad: 58, v: 0.9, d: GROUND_D + 3, light: 80 });
+  if (k == 'bang+thuy' && chinh) {
+    playVfx('vong_bang', x, y, { tone: mixTone('bang', 'thuy'), rad: 52, v: 0.9, d: GROUND_D + 3, light: 36 });
   }
   addSparks(x, y - BODY_Y, u, 14, 170);
   addSparks(x, y - BODY_Y, v, 14, 170);
   if (k == 'hoa+loi') {
     R(1.3, 46);
-    burstFx(x, y - BODY_Y, 46, 'hoa');
-    pillarFx(x, y, 'loi');
+    if (chinh) {
+      burstFx(x, y - BODY_Y, 44, 'hoa');
+      pillarFx(x, y, 'loi');
+    } else {
+      burstFx(x, y - BODY_Y, 14, 'hoa');
+    }
     let c = e;
     let n = 0;
     for (const q of game.foes) {
       if (!q.dead && q !== e && dist(e, q) < 110 && n++ < 4) {
-        boltFx(c, q, v, BODY_Y, songN <= 2);
+        boltFx(c, q, v, BODY_Y, chinh);
         q.burn = 4;
         hitFoe(q, 0.6, null, {
           noReact: 1,
@@ -420,55 +425,73 @@ export function triggerReaction(e: Foe, k: string, a: number) {
     for (let i = 0; i < 9; i++) {
       const q = i * 2.4;
       const r = 8 + i * 5;
-      later(i * 0.03, () => spikeFx(x + Math.cos(q) * r, y + Math.sin(q) * r * 0.62, 'bang', 0.75, 2.4));
+      later(i * 0.03, () => spikeFx(x + Math.cos(q) * r, y + Math.sin(q) * r * 0.62, 'bang', 0.72, 2.4, chinh));
     }
-    addFx({
-      lay: 0,
-      l: 3,
-      draw() {
-        const k = clamp((3 - this.t) * 0.8, 0, 1);
-        gfx.ell(0, '#7cc7da', x, y, 56, 36, 0.28 * k);
-        gfx.ring(0, '#e4fbff', x, y, 56, 36, 2, 0.7 * k);
-      },
-    });
+    if (chinh) {
+      addFx({
+        lay: 0,
+        l: 3,
+        draw() {
+          const k = clamp((3 - this.t) * 0.8, 0, 1);
+          gfx.ell(0, '#7cc7da', x, y, 56, 36, 0.11 * k);
+          gfx.ring(0, '#e4fbff', x, y, 56, 36, 1.5, 0.34 * k);
+        },
+      });
+    } else {
+      burstFx(x, y - BODY_Y, 13, 'bang');
+    }
     playSound('freeze', 1, 0.6);
   } else if (k == 'bang+tho') {
     addShield(p.max * 0.12, 5);
     R(0.5, 34);
-    ringFx(p.x, p.y, 30, '#cfa468', 0.4);
+    if (chinh) {
+      ringFx(p.x, p.y, 30, '#cfa468', 0.4);
+    }
     for (let i = 0; i < 4; i++) {
-      spikeFx(x + Math.cos(i * 1.57) * 16, y + Math.sin(i * 1.57) * 10, 'tho', 0.7);
+      spikeFx(x + Math.cos(i * 1.57) * 16, y + Math.sin(i * 1.57) * 10, 'tho', 0.7, 0.25, chinh);
     }
     playSound('parry', 1, 0.4);
   } else if (k == 'moc+phong') {
     healHero(p.max * 0.05);
     p.haste = Math.max(p.haste, 3);
     R(0.4, 34);
-    ringFx(p.x, p.y, 34, '#9be28a', 0.5);
+    if (chinh) {
+      ringFx(p.x, p.y, 34, '#9be28a', 0.5);
+    }
     playSound('level_up', 1.3, 0.3);
   } else if (k == 'bang+hoa') {
     hitFoe(e, 2.6, null, {
       noReact: 1,
       sk: 1,
     });
-    burstFx(x, y - BODY_Y, 34, 'hoa');
-    spikeFx(x, y + 2, 'bang', 1);
+    if (chinh) {
+      burstFx(x, y - BODY_Y, 34, 'hoa');
+      spikeFx(x, y + 2, 'bang', 1, 0.25, true);
+    } else {
+      burstFx(x, y - BODY_Y, 14, 'hoa');
+      spikeFx(x, y + 2, 'bang', 1, 0.25, false);
+    }
     playSound('explosion', 1.3, 0.5);
   } else if (k == 'hoa+moc') {
     R(0.6, 56);
-    burstFx(x, y - BODY_Y, 44, 'hoa');
-    for (let i = 0; i < 7; i++) {
-      const q = i * 0.9;
-      addFx({
-        l: 1.5,
-        lay: 0,
-        draw() {
-          drawSprite('bu/hoa/' + (1 - (Math.floor(this.t * 10) % 2)), x + Math.cos(q) * 32, y + Math.sin(q) * 20 - 3, {
-            r: -1.57,
-            s: 0.42 * Math.min(1, (1.5 - this.t) * 3),
-          });
-        },
-      });
+    if (chinh) {
+      burstFx(x, y - BODY_Y, 42, 'hoa');
+      for (let i = 0; i < 7; i++) {
+        const q = i * 0.9;
+        addFx({
+          l: 1.5,
+          lay: 0,
+          draw() {
+            drawSprite('bu/hoa/' + (1 - (Math.floor(this.t * 10) % 2)), x + Math.cos(q) * 32, y + Math.sin(q) * 20 - 3, {
+              r: -1.57,
+              s: 0.42 * Math.min(1, (1.5 - this.t) * 3),
+              d: GROUND_D + 6,
+            });
+          },
+        });
+      }
+    } else {
+      burstFx(x, y - BODY_Y, 14, 'hoa');
     }
     for (const q of game.foes) {
       if (!q.dead && dist(e, q) < 62) {
@@ -482,8 +505,12 @@ export function triggerReaction(e: Foe, k: string, a: number) {
       noReact: 1,
       sk: 1,
     });
-    pillarFx(x, y, 'loi', 1.35);
-    burstFx(x, y - BODY_Y, 26, 'kim');
+    if (chinh) {
+      pillarFx(x, y, 'loi', 1.25);
+      burstFx(x, y - BODY_Y, 24, 'kim');
+    } else {
+      burstFx(x, y - BODY_Y, 14, 'kim');
+    }
     playSound('explosion', 1.5, 0.45);
   }
 }
@@ -561,7 +588,7 @@ function takeHit(d: number) {
   addSparks(p.x, p.y - BODY_Y, '#ff5a42', 8, 130, {
     b: 1,
   });
-  floatText(p.x, p.y - 30, '-' + shortNum(d), '#ff8b78', 1.1);
+  themSoPhu(game.texts, p.x + rand(-6, 6), p.y - 36, '-' + shortNum(d), '#ff8b78', 'mat', 1.1);
   if (p.hp <= 0) {
     p.hp = 0;
     if (game.mode == 'world') {

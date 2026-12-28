@@ -134,3 +134,4 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 28/12/2026 | Claude | Đặt khẩu quyết vào trang giới thiệu | chờ thầy Bằng |
 | 28/12/2026 | Claude | T120: trình duyệt vào trang giới thiệu trước, phim binh khí, mục công pháp Linh cấp | chờ thầy Bằng |
 | 29/12/2026 | Anti làm, Claude kiểm | T121: sáu thần thông Linh cấp mỗi quyển một dáng, đốm trúng đòn gọn | chờ thầy Bằng |
+| 29/12/2026 | Gemini Neon (Antigravity) | T122: gộp số sát thương, tên quái gọn trên điện thoại, viền và vòng chân nhân vật, bớt lóa vụ nổ phản ứng, mép khe Khai Thiên, bài kiểm. Claude ra đề, kiểm ba vòng, quay lại phim Khai Thiên | chờ thầy Bằng |

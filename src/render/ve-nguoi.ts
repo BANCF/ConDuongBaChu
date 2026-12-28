@@ -363,6 +363,8 @@ function veCam(p: Hero, h: Dang, t: TuThe, z: number, a: number): void {
 }
 
 const NANG = '#f3e2cf';
+const VIEN_TOI_OPT: SpriteOptions = { lit: 0, bong: 0, fill: '#140f1e' };
+const VIEN_SANG_OPT: SpriteOptions = { lit: 0, bong: 0, fill: '#fff5d6' };
 
 /** Thân, binh khí, cánh của người có tranh nét cao. ten: tấm thân ('N', 'NA'...) */
 export function veNguoi(ten: string, p: Hero, h: Dang, z: number, a: number, canh?: string, thien = false): void {
@@ -383,13 +385,34 @@ export function veNguoi(ten: string, p: Hero, h: Dang, z: number, a: number, can
   const x = p.x + t.x / UNIT;
   const y = p.y + t.y / UNIT;
   o.d = 100 + toPxY(p.y);
+  const frameKey = `${ten}/${p.dead ? 1 : h.r}/${t.i}`;
+  // Viền mảnh dịu quanh thân nhân vật chính để tách rõ khỏi tuyết sáng, mái nhà và hiệu ứng chiêu (T122)
+  if (!game.khung && !p.dead && game.mode !== 'menu') {
+    VIEN_TOI_OPT.fx = h.fx;
+    VIEN_TOI_OPT.r = t.r;
+    VIEN_TOI_OPT.sx = t.sx * 1.06;
+    VIEN_TOI_OPT.sy = t.sy * 1.03;
+    VIEN_TOI_OPT.z = z + t.z;
+    VIEN_TOI_OPT.a = a * 0.18;
+    VIEN_TOI_OPT.d = o.d - 0.18;
+    drawSprite(frameKey, x, y, VIEN_TOI_OPT);
+
+    VIEN_SANG_OPT.fx = h.fx;
+    VIEN_SANG_OPT.r = t.r;
+    VIEN_SANG_OPT.sx = t.sx * 1.03;
+    VIEN_SANG_OPT.sy = t.sy * 1.015;
+    VIEN_SANG_OPT.z = z + t.z;
+    VIEN_SANG_OPT.a = a * 0.24;
+    VIEN_SANG_OPT.d = o.d - 0.12;
+    drawSprite(frameKey, x, y, VIEN_SANG_OPT);
+  }
   // ánh trời ngả xanh làm da và tóc sáng bị nhợt: người chơi ăn thêm chút nắng ấm, tách hẳn khỏi nền
   o.t = NANG;
   if (p.flash > 0.07) {
     o.scr = 1;
     o.t = '#d8b0a8';
   }
-  drawSprite(`${ten}/${p.dead ? 1 : h.r}/${t.i}`, x, y, o);
+  drawSprite(frameKey, x, y, o);
   if (!thien) {
     veCam(p, h, t, z, a);
   }

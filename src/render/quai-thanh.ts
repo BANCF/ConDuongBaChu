@@ -6,7 +6,7 @@ import { foeClass, foeSpriteInfo, headHeight } from '../core/foes';
 import { clamp, dist } from '../core/math';
 import { game } from '../core/state';
 import { ELEMENTS } from '../data/elements';
-import { heTen } from './co-chu';
+import { heTen, manNho } from './co-chu';
 import { cam, dpr, toPxX, toPxY, zoom } from './view';
 
 interface TrailSlot {
@@ -99,8 +99,9 @@ export function drawFoeBarsAndMarks(ctx: CanvasRenderingContext2D, cw: number, c
   }
   const camX = cam.sx ?? 0;
   const camY = cam.sy ?? 0;
-  // Tỉ lệ mềm theo zoom để khi camera phóng 2,5 lần (số thực) thanh máu vẫn hài hòa và nét
-  const zScale = clamp(zoom / (2 * dpr), 0.78, 1.42) * dpr;
+  const gon = manNho();
+  // Tỉ lệ mềm theo zoom để khi camera phóng số thực thanh máu và ngọc nguyên tố vẫn cân đối (điện thoại không bị ngọc to che thân)
+  const zScale = gon ? clamp(zoom * 0.5, 0.45 * dpr, 1.25 * dpr) : clamp(zoom / (2 * dpr), 0.78, 1.42) * dpr;
   const pad1 = Math.max(1, Math.round(dpr));
 
   for (let i = 0; i < foes.length; i++) {
@@ -128,13 +129,13 @@ export function drawFoeBarsAndMarks(ctx: CanvasRenderingContext2D, cw: number, c
         ? e.hp < e.max || e.aggro || dist(game.p, e) < 280
         : isElite
           ? e.hp < e.max || e.aggro || dist(game.p, e) < 230
-          : e.hp < e.max);
+          : e.hp < e.max || (gon && !!e.aggro && dist(game.p, e) < 170));
 
     let markBaseY = syHead - 4 * zScale;
 
     if (showBar) {
-      const barW = Math.round((isBoss ? 72 : isElite ? 58 : 42) * zScale);
-      const barH = Math.round((isBoss ? 6.8 : isElite ? 7.2 : 5.6) * zScale);
+      const barW = Math.round((isBoss ? 72 : isElite ? 58 : gon ? 30 : 42) * zScale);
+      const barH = Math.round((isBoss ? 6.8 : isElite ? 7.2 : gon ? 3.8 : 5.6) * zScale);
       const rad = barH * 0.5;
       const bx = Math.round(sx - barW / 2);
       const by = Math.round(syHead - barH - 4 * zScale);

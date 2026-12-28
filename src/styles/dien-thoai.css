@@ -121,11 +121,26 @@
   .touch #bars #sh::after {
     content: none;
   }
+  #bThien,
   .touch #bThien {
-    top: -4px;
+    top: 0;
+    width: 44px;
+    height: 44px;
   }
   .touch #bThien img {
     transform: scale(0.82);
+  }
+  /* Chừa khoảng dọc dưới thanh tu vi để hoa sen không đè lên dòng nhiệm vụ ở mọi cỡ điện thoại ngang (T122) */
+  #bars:has(#bThien:not([hidden])) #ob {
+    margin-bottom: 18px;
+  }
+  #bars:has(#bThien:not([hidden]), #bCuoi:not([hidden])) #tuVi:has(+ #ob[hidden]) {
+    min-height: 48px;
+  }
+  #bars #tuVi:has(+ #ob[hidden]) #bCuoi {
+    top: 2px;
+    width: 44px;
+    height: 44px;
   }
   .touch #ob {
     height: 22px;
@@ -195,5 +210,25 @@
   .touch #mid {
     left: calc(env(safe-area-inset-left, 0px) + 222px);
     right: calc(env(safe-area-inset-right, 0px) + 230px);
+  }
+}
+
+/* ---- cầm dọc (T122): chừa chỗ để hoa sen ngồi thiền không đè lên dòng nhiệm vụ ---- */
+@media (max-width: 600px) and (orientation: portrait) {
+  #bThien {
+    top: 2px;
+    width: 44px;
+    height: 44px;
+  }
+  #bars:has(#bThien:not([hidden])) #ob {
+    margin-bottom: 12px;
+  }
+  #bars:has(#bThien:not([hidden]), #bCuoi:not([hidden])) #tuVi:has(+ #ob[hidden]) {
+    min-height: 52px;
+  }
+  #bars #tuVi:has(+ #ob[hidden]) #bCuoi {
+    top: 2px;
+    width: 44px;
+    height: 44px;
   }
 }

@@ -89,6 +89,10 @@ export const net = {
     bo.mo = v;
   },
   doiCo: (cssW: number, cssH: number, dpr: number): void => he.doiCo(cssW, cssH, dpr),
+  /** Báo vị trí thân nhân vật để lớp chiêu không lóa trắng đè kín người (T122) */
+  datThanNguoi(wx: number, wy: number, z: number, rxPx: number, ryPx: number): void {
+    he.datThanNguoi(wx, wy, z, rxPx, ryPx);
+  },
   capNhatKhungNhin(vp: KhungNhin): void {
     curVp = vp;
   },
@@ -306,7 +310,7 @@ export const net = {
     if (o.toiNen && o.toiNen > 0) {
       he.themPhanTu(KieuPhanTu.KHOI, base.x, base.y, wPx * 1.25, wPx * 0.85, 0, age, o.toiNen * curMo, 0, mau, 9, 0, 0);
     }
-    const con = tranhChieu('cot', base.x, base.y, hPx * 1.05, age, cao < rong * 1.7, o, wPx * 1.35);
+    const con = o.tranh === 0 ? 1 : tranhChieu('cot', base.x, base.y, hPx * 1.05, age, cao < rong * 1.7, o, wPx * 1.35);
     he.themPhanTu(
       KieuPhanTu.COT,
       base.x,

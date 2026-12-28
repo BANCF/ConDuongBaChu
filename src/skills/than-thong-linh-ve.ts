@@ -3,7 +3,7 @@ import { ranhDat } from '../combat/hu-anh';
 import { haSangCanh } from '../combat/vfx';
 import { addFx, addSparks } from '../core/effects';
 import { clamp } from '../core/math';
-import { LoaiHat, OAnh, gfx, net } from '../render/view';
+import { LoaiHat, OAnh, gLow, gfx, hexToInt, net, toPxX, toPxY } from '../render/view';
 import { bungNhanh, hien, muot, quaDa, veAnh } from './dai-chieu';
 
 /** Đường nét sáng gọn: dùng lớp nét cao khi bật, tự lùi về gfx.line khi tắt */
@@ -50,20 +50,73 @@ export function veKhaiThien(
   const NUA_DAI = 290;
   const tDu = 1.1;
 
-  // Hai dãy đỉnh rách gãy khúc so le nhau hẳn giữa mép tối (trên trái) và mép sáng (dưới phải)
-  const SEG = 14;
+  // Mép rách mềm nhọn dần về 0 ở hai đầu (T122), cấp phát sẵn bộ đệm đa giác để không tạo rác mỗi khung hình
+  const SEG = 28;
+  const KHE_DAI = NUA_DAI * 0.84;
+  const tapArr: number[] = [];
   const lechGiua: number[] = [];
   const lechToi: number[] = [];
   const lechSang: number[] = [];
   for (let i = 0; i <= SEG; i++) {
     const u = i / SEG;
     const giua = Math.sin(u * Math.PI);
-    const tam = (hatVe(i + 3, va) - 0.5) * 8.5 * giua;
-    const rang = (i % 2 === 0 ? 1 : -1) * 7.4 * giua;
+    const tap = giua ** 1.6;
+    const tam = (Math.sin(u * Math.PI * 3 + va * 1.7) * 5.4 + Math.sin(u * Math.PI * 7 + va * 3.1) * 2.2) * tap;
+    const gonT =
+      (Math.sin(u * Math.PI * 5 + 0.8 + va) * 3.8 + Math.sin(u * Math.PI * 11 + 2.1) * 1.7 + (hatVe(i + 19, va) - 0.5) * 2.6) *
+      tap;
+    const gonS =
+      (Math.sin(u * Math.PI * 5 + 2.9 + va) * 3.8 + Math.sin(u * Math.PI * 11 + 0.4) * 1.7 + (hatVe(i + 41, va) - 0.5) * 2.6) *
+      tap;
+    tapArr.push(tap);
     lechGiua.push(tam);
-    lechToi.push(tam + rang + (hatVe(i + 19, va) - 0.5) * 8.5 * giua);
-    lechSang.push(tam - rang + (hatVe(i + 41, va) - 0.5) * 8.5 * giua);
+    lechToi.push(tam + gonT);
+    lechSang.push(tam + gonS);
   }
+
+  const poly: { x: number; y: number }[] = Array.from({ length: (SEG + 1) * 2 }, () => ({ x: 0, y: 0 }));
+
+  const veDaiMem = (lechN: number, nuaRong: number, mau: string, alpha: number) => {
+    if (!gLow || alpha <= 0.005) {
+      return;
+    }
+    for (let i = 0; i <= SEG; i++) {
+      const s = (i / SEG) * 2 - 1;
+      const w = nuaRong * Math.sin((i / SEG) * Math.PI) ** 0.9;
+      const bx = cx + ca * s * NUA_DAI + nx * lechN;
+      const by = cy + sa * s * NUA_DAI + ny * lechN;
+      poly[i].x = toPxX(bx - nx * w);
+      poly[i].y = toPxY(by - ny * w);
+      const j = (SEG + 1) * 2 - 1 - i;
+      poly[j].x = toPxX(bx + nx * w);
+      poly[j].y = toPxY(by + ny * w);
+    }
+    gLow.fillStyle(hexToInt(mau), alpha);
+    gLow.fillPoints(poly, true);
+  };
+
+  const veKheLop = (mo: number, heRong: number, heDai: number, truot: number, mau: string, alpha: number) => {
+    if (!gLow || alpha <= 0.005) {
+      return;
+    }
+    const nua = KHE_DAI * heDai;
+    for (let i = 0; i <= SEG; i++) {
+      const s = (i / SEG) * 2 - 1;
+      const tap = tapArr[i];
+      const d = mo * tap * heRong;
+      const tx = cx + ca * (s * nua + truot * 0.45 * tap) + nx * (lechToi[i] - d);
+      const ty = cy + sa * (s * nua + truot * 0.45 * tap) + ny * (lechToi[i] - d);
+      const sx = cx + ca * (s * nua - truot * 0.45 * tap) + nx * (lechSang[i] + d);
+      const sy = cy + sa * (s * nua - truot * 0.45 * tap) + ny * (lechSang[i] + d);
+      poly[i].x = toPxX(tx);
+      poly[i].y = toPxY(ty);
+      const j = (SEG + 1) * 2 - 1 - i;
+      poly[j].x = toPxX(sx);
+      poly[j].y = toPxY(sy);
+    }
+    gLow.fillStyle(hexToInt(mau), alpha);
+    gLow.fillPoints(poly, true);
+  };
 
   haSangCanh(tTu + tBung + tDu * 0.72, 1.05);
 
@@ -73,107 +126,116 @@ export function veKhaiThien(
     const xCuoi = cx + ca * NUA_DAI;
     const yCuoi = cy + sa * NUA_DAI;
 
-    // Màn sáng tối hai bên nửa bầu trời (vẽ ở lớp đất 0 để người và quái luôn nổi rõ)
+    // Màn sáng tối hai bên nửa bầu trời (đa giác thuôn mềm về hai đầu, vẽ ở lớp đất 0)
     const daiToi: readonly [number, number, number][] = [
-      [26, 36, 0.58],
-      [58, 44, 0.4],
-      [96, 50, 0.25],
-      [138, 56, 0.12],
+      [26, 22, 0.44],
+      [56, 28, 0.3],
+      [92, 34, 0.18],
+      [130, 40, 0.08],
     ];
-    for (const [xa, rong, dam] of daiToi) {
-      gfx.line(0, '#04030c', xDau - nx * xa, yDau - ny * xa, xCuoi - nx * xa, yCuoi - ny * xa, rong, dam * kNen);
+    for (const [xa, nuaRong, dam] of daiToi) {
+      veDaiMem(-xa, nuaRong, '#04030c', dam * kNen);
     }
     const daiSang: readonly [number, number, string, number][] = [
-      [24, 30, '#8f4f0a', 0.34],
-      [54, 38, '#b56c12', 0.22],
-      [86, 44, '#d48a1c', 0.12],
+      [24, 18, '#8f4f0a', 0.28],
+      [52, 24, '#b56c12', 0.18],
+      [84, 30, '#d48a1c', 0.09],
     ];
-    for (const [xa, rong, mau, dam] of daiSang) {
-      gfx.line(0, mau, xDau + nx * xa, yDau + ny * xa, xCuoi + nx * xa, yCuoi + ny * xa, rong, dam * kNen);
+    for (const [xa, nuaRong, mau, dam] of daiSang) {
+      veDaiMem(xa, nuaRong, mau, dam * kNen);
     }
 
-    // Khe tối sâu ở giữa (vẽ lớp 0 dưới thân nhân vật và quái) và đất trượt lệch hai bên đường rách
+    // Khe tối sâu ở giữa: bảy lớp đa giác liền nét chồng mờ dần mềm mại ra mép và vuốt nhọn sắc hai đầu
     const truot = Math.min(18, mo * 0.58);
+    veKheLop(mo, 1.62, 1.06, truot, '#080516', 0.08 * kNen);
+    veKheLop(mo, 1.4, 1.03, truot, '#060311', 0.14 * kNen);
+    veKheLop(mo, 1.22, 1.01, truot, '#05020d', 0.22 * kNen);
+    veKheLop(mo, 1.06, 0.99, truot, '#04020a', 0.34 * kNen);
+    veKheLop(mo, 0.92, 0.97, truot, '#030108', 0.52 * kNen);
+    veKheLop(mo, 0.76, 0.94, truot, '#020106', 0.72 * kNen);
+    veKheLop(mo, 0.52, 0.88, truot, '#0b071e', 0.78 * kNen);
+
+    // Tia nứt mảnh nối dài vượt ra ngoài hai mũi nhọn của khe tối
+    netSang(xDau, yDau, cx - ca * KHE_DAI, cy - sa * KHE_DAI, 1.2, '#88a2f8', 0.55 * k, '#fff0b8');
+    netSang(cx + ca * KHE_DAI, cy + sa * KHE_DAI, xCuoi, yCuoi, 1.2, '#e69618', 0.55 * k, '#fff0b8');
+
     for (let i = 0; i < SEG; i++) {
       const s0 = (i / SEG) * 2 - 1;
       const s1 = ((i + 1) / SEG) * 2 - 1;
       const sm = (s0 + s1) * 0.5;
-      const tap0 = 0.22 + 0.78 * Math.sin((s0 + 1) * 0.5 * Math.PI) ** 0.7;
-      const tap1 = 0.22 + 0.78 * Math.sin((s1 + 1) * 0.5 * Math.PI) ** 0.7;
-      const tapM = 0.22 + 0.78 * Math.sin((sm + 1) * 0.5 * Math.PI) ** 0.7;
-      const ax = cx + ca * s0 * NUA_DAI + nx * lechGiua[i];
-      const ay = cy + sa * s0 * NUA_DAI + ny * lechGiua[i];
-      const bx = cx + ca * s1 * NUA_DAI + nx * lechGiua[i + 1];
-      const by = cy + sa * s1 * NUA_DAI + ny * lechGiua[i + 1];
+      const tap0 = tapArr[i];
+      const tap1 = tapArr[i + 1];
+      const tapM = (tap0 + tap1) * 0.5;
       const d0 = mo * tap0;
       const d1 = mo * tap1;
       const dm = mo * tapM;
 
-      // Khe tối đen hun hút nằm rõ ở chính giữa hai mép rách
-      gfx.line(0, '#030208', ax, ay, bx, by, Math.max(5, dm * 1.75), 0.92 * kNen);
-      gfx.line(0, '#0a081a', ax, ay, bx, by, Math.max(3, dm * 0.92), 0.85 * kNen);
+      const tx0 = cx + ca * (s0 * KHE_DAI + truot * 0.45 * tap0) + nx * (lechToi[i] - d0);
+      const ty0 = cy + sa * (s0 * KHE_DAI + truot * 0.45 * tap0) + ny * (lechToi[i] - d0);
+      const tx1 = cx + ca * (s1 * KHE_DAI + truot * 0.45 * tap1) + nx * (lechToi[i + 1] - d1);
+      const ty1 = cy + sa * (s1 * KHE_DAI + truot * 0.45 * tap1) + ny * (lechToi[i + 1] - d1);
 
-      // Hai mép rách so le: bên tối trượt về trước (+ca*truot), bên sáng trượt ngược (-ca*truot) tạo cảm giác đất nứt xê dịch
-      const tx0 = cx + ca * (s0 * NUA_DAI + truot * 0.45) + nx * (lechToi[i] - d0);
-      const ty0 = cy + sa * (s0 * NUA_DAI + truot * 0.45) + ny * (lechToi[i] - d0);
-      const tx1 = cx + ca * (s1 * NUA_DAI + truot * 0.45) + nx * (lechToi[i + 1] - d1);
-      const ty1 = cy + sa * (s1 * NUA_DAI + truot * 0.45) + ny * (lechToi[i + 1] - d1);
-
-      const sx0 = cx + ca * (s0 * NUA_DAI - truot * 0.45) + nx * (lechSang[i] + d0);
-      const sy0 = cy + sa * (s0 * NUA_DAI - truot * 0.45) + ny * (lechSang[i] + d0);
-      const sx1 = cx + ca * (s1 * NUA_DAI - truot * 0.45) + nx * (lechSang[i + 1] + d1);
-      const sy1 = cy + sa * (s1 * NUA_DAI - truot * 0.45) + ny * (lechSang[i + 1] + d1);
+      const sx0 = cx + ca * (s0 * KHE_DAI - truot * 0.45 * tap0) + nx * (lechSang[i] + d0);
+      const sy0 = cy + sa * (s0 * KHE_DAI - truot * 0.45 * tap0) + ny * (lechSang[i] + d0);
+      const sx1 = cx + ca * (s1 * KHE_DAI - truot * 0.45 * tap1) + nx * (lechSang[i + 1] + d1);
+      const sy1 = cy + sa * (s1 * KHE_DAI - truot * 0.45 * tap1) + ny * (lechSang[i + 1] + d1);
 
       // Mảng đất bị xé trượt lệch hai bên khe tối (vệt nứt gãy 2 khúc tự nhiên lệch pha hẳn nhau qua khe)
-      if (i >= 1 && i <= SEG - 2 && i % 2 === 0 && mo > 7) {
-        const ganX = cx + ca * (sm * NUA_DAI);
-        const ganY = cy + sa * (sm * NUA_DAI);
+      if (i >= 3 && i <= SEG - 4 && i % 4 === 0 && mo > 7) {
+        const ganX = cx + ca * (sm * KHE_DAI);
+        const ganY = cy + sa * (sm * KHE_DAI);
         const daiNg = (18 + 15 * tapM) * Math.min(1, mo / 16);
         const be = (hatVe(i + 71, va) - 0.5) * 10;
-        const p1x = ganX + ca * truot - nx * (dm * 0.92);
-        const p1y = ganY + sa * truot - ny * (dm * 0.92);
+        const p1x = ganX + ca * truot * tapM - nx * (dm * 0.92);
+        const p1y = ganY + sa * truot * tapM - ny * (dm * 0.92);
         const m1x = p1x - nx * (daiNg * 0.52) + ca * (4 + be * 0.45);
         const m1y = p1y - ny * (daiNg * 0.52) + sa * (4 + be * 0.45);
         const e1x = p1x - nx * daiNg + ca * (8 - be * 0.35);
         const e1y = p1y - ny * daiNg + sa * (8 - be * 0.35);
-        gfx.line(0, '#070512', p1x, p1y, m1x, m1y, 4.6, 0.84 * kNen);
-        gfx.line(0, '#070512', m1x, m1y, e1x, e1y, 2.6, 0.76 * kNen);
-        gfx.line(0, '#8ca4f6', p1x, p1y, m1x, m1y, 1.6, 0.8 * k);
-        gfx.line(0, '#8ca4f6', m1x, m1y, e1x, e1y, 1.0, 0.68 * k);
-        const p2x = ganX - ca * truot + nx * (dm * 0.92);
-        const p2y = ganY - sa * truot + ny * (dm * 0.92);
+        gfx.line(0, '#070512', p1x, p1y, m1x, m1y, 4.0, 0.72 * kNen);
+        gfx.line(0, '#070512', m1x, m1y, e1x, e1y, 2.0, 0.64 * kNen);
+        gfx.line(0, '#8ca4f6', p1x, p1y, m1x, m1y, 1.4, 0.76 * k);
+        gfx.line(0, '#8ca4f6', m1x, m1y, e1x, e1y, 0.85, 0.62 * k);
+        const p2x = ganX - ca * truot * tapM + nx * (dm * 0.92);
+        const p2y = ganY - sa * truot * tapM + ny * (dm * 0.92);
         const m2x = p2x + nx * (daiNg * 0.52) - ca * (4 - be * 0.45);
         const m2y = p2y + ny * (daiNg * 0.52) - sa * (4 - be * 0.45);
         const e2x = p2x + nx * daiNg - ca * (8 + be * 0.35);
         const e2y = p2y + ny * daiNg - sa * (8 + be * 0.35);
-        gfx.line(0, '#160b04', p2x, p2y, m2x, m2y, 4.6, 0.84 * kNen);
-        gfx.line(0, '#160b04', m2x, m2y, e2x, e2y, 2.6, 0.76 * kNen);
-        gfx.line(0, '#f2ac2a', p2x, p2y, m2x, m2y, 1.6, 0.84 * k);
-        gfx.line(0, '#f2ac2a', m2x, m2y, e2x, e2y, 1.0, 0.72 * k);
+        gfx.line(0, '#160b04', p2x, p2y, m2x, m2y, 4.0, 0.72 * kNen);
+        gfx.line(0, '#160b04', m2x, m2y, e2x, e2y, 2.0, 0.64 * kNen);
+        gfx.line(0, '#f2ac2a', p2x, p2y, m2x, m2y, 1.4, 0.8 * k);
+        gfx.line(0, '#f2ac2a', m2x, m2y, e2x, e2y, 0.85, 0.65 * k);
       }
 
-      // Mép rách so le phía tối: gờ đá đen + viền lam bạc mảnh sắc nét
-      gfx.line(0, '#05030d', tx0, ty0, tx1, ty1, 5.6 * tapM + 1.5, 0.9 * kNen);
-      netSang(tx0, ty0, tx1, ty1, 2.7 * tapM + 0.8, '#88a2f8', 0.92 * k, '#e6eeff');
-
-      // Mép rách so le phía sáng: viền vàng hổ phách ấm + mép sắc sáng
-      gfx.line(0, '#2a1404', sx0, sy0, sx1, sy1, 5.8 * tapM + 1.5, 0.78 * kNen);
-      netSang(sx0, sy0, sx1, sy1, 3.4 * tapM + 1.0, '#e69618', 0.94 * k, '#fff0b8');
+      // Viền sáng mảnh hai mép thuôn nhọn dần về hai đầu
+      const sangM = 0.2 + 0.8 * tapM;
+      netSang(tx0, ty0, tx1, ty1, 2.4 * tapM + 0.35, '#88a2f8', 0.88 * k * sangM, '#e6eeff');
+      netSang(sx0, sy0, sx1, sy1, 3.0 * tapM + 0.45, '#e69618', 0.9 * k * sangM, '#fff0b8');
 
       // Tia sáng mảnh rọi chéo từ mép sáng ra ngoài
-      if (dangMo && i >= 2 && i <= SEG - 3 && i % 2 === 1) {
+      if (dangMo && i >= 4 && i <= SEG - 5 && i % 4 === 2) {
         const daiTia = (22 + 20 * tapM) * (0.65 + 0.35 * Math.sin(uBung * 6 + i));
         const mx = (sx0 + sx1) * 0.5;
         const my = (sy0 + sy1) * 0.5;
-        netSang(mx, my, mx + (nx * 0.88 + ca * 0.32) * daiTia, my + (ny * 0.88 + sa * 0.32) * daiTia, 1.6, '#dc901a', 0.42 * k);
+        netSang(mx, my, mx + (nx * 0.88 + ca * 0.32) * daiTia, my + (ny * 0.88 + sa * 0.32) * daiTia, 1.5, '#dc901a', 0.42 * k);
       }
 
-      if (net.bat() && dangMo && i % 2 === 1) {
-        net.khoi((tx0 + tx1) * 0.5, (ty0 + ty1) * 0.5, Math.max(14, dm * 0.95), 0.36, {
+      // Khói tối mềm ôm dọc cả hai mép rách để mép tan tự nhiên vào nền
+      if (net.bat() && dangMo && i >= 2 && i <= SEG - 3 && i % 2 === 1 && tapM > 0.12) {
+        const rKhoi = Math.max(12, dm * 0.92);
+        net.khoi((tx0 + tx1) * 0.5, (ty0 + ty1) * 0.5, rKhoi, 0.38, {
           el: '#100a22',
-          alpha: 0.48 * kNen,
+          alpha: 0.44 * kNen * tapM,
           seed: i * 0.17,
         });
+        if (i % 4 === 1) {
+          net.khoi((sx0 + sx1) * 0.5, (sy0 + sy1) * 0.5, rKhoi * 0.82, 0.42, {
+            el: '#1c0f08',
+            alpha: 0.28 * kNen * tapM,
+            seed: i * 0.29 + 0.5,
+          });
+        }
       }
     }
 
@@ -183,15 +245,16 @@ export function veKhaiThien(
       for (let i = 0; i < SEG; i++) {
         const s0 = (i / SEG) * 2 - 1;
         const s1 = ((i + 1) / SEG) * 2 - 1;
+        const tapM = 0.25 + 0.75 * ((tapArr[i] + tapArr[i + 1]) * 0.5);
         const ax = cx + ca * s0 * NUA_DAI + nx * lechGiua[i];
         const ay = cy + sa * s0 * NUA_DAI + ny * lechGiua[i];
         const bx = cx + ca * s1 * NUA_DAI + nx * lechGiua[i + 1];
         const by = cy + sa * s1 * NUA_DAI + ny * lechGiua[i + 1];
-        gfx.line(1, '#04030b', ax, ay, bx, by, 18 * kLoe + 3, 0.92 * kLoe);
-        gfx.line(1, '#f4ae24', ax, ay, bx, by, 10.5 * kLoe + 1.8, 0.95 * kLoe);
-        gfx.line(1, '#ffffff', ax, ay, bx, by, 5.4 * kLoe + 1.2, 1.0 * kLoe);
+        gfx.line(1, '#04030b', ax, ay, bx, by, (16 * kLoe + 2.5) * tapM, 0.9 * kLoe);
+        gfx.line(1, '#f4ae24', ax, ay, bx, by, (9.5 * kLoe + 1.5) * tapM, 0.94 * kLoe);
+        gfx.line(1, '#ffffff', ax, ay, bx, by, (5.0 * kLoe + 1.0) * tapM, 1.0 * kLoe);
       }
-      netSang(xDau, yDau, xCuoi, yCuoi, 5.0 * kLoe + 1.2, '#fff8de', 0.98 * kLoe, '#ffffff');
+      netSang(xDau, yDau, xCuoi, yCuoi, 4.6 * kLoe + 1.0, '#fff8de', 0.98 * kLoe, '#ffffff');
     }
   };
 

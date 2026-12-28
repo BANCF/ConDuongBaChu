@@ -78,6 +78,8 @@ export class HeNetWebGL {
   /** mức hạ sáng cảnh: đích của khung này và giá trị đang chạy mượt */
   private toiDich = 0;
   private toi = 0;
+  /** khung thân nhân vật trong khung hình hiện tại [wx, wy, z, rxPx, ryPx] để tránh lóa đè người */
+  private readonly than = new Float32Array(5);
 
   private readonly batches: Float32Array[] = Array.from(
     { length: SO_KIEU_PHAN_TU },
@@ -390,10 +392,20 @@ export class HeNetWebGL {
     }
   }
 
+  /** Ghi nhận vị trí thân nhân vật trong khung hình này (reset cuối mỗi khung) */
+  datThanNguoi(wx: number, wy: number, z: number, rxPx: number, ryPx: number): void {
+    this.than[0] = wx;
+    this.than[1] = wy;
+    this.than[2] = z;
+    this.than[3] = rxPx;
+    this.than[4] = ryPx;
+  }
+
   xoaDanhSach(): void {
     this.counts.fill(0);
     this.tranh?.xoa();
     this.kk?.xoaKhung();
+    this.than[3] = 0;
   }
 
   khongKhiCfg(): CauHinhKhongKhi | null {
@@ -593,7 +605,7 @@ export class HeNetWebGL {
     }
 
     // 3. Lọc hào quang Dual-Kawase 5 tầng và tone mapping mềm ra canvas #hd
-    this.bloom.finish(reducedMotion ? 0.2 : 0.3, this.nenSang, this.toi);
+    this.bloom.finish(reducedMotion ? 0.2 : 0.3, this.nenSang, this.toi, vp, this.than, this.counts, this.tranh?.dangCo ?? 0);
 
     this.xoaDanhSach();
     this.lastCpuMs = performance.now() - t0;

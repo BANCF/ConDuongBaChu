@@ -2,27 +2,29 @@
 import { $ } from '../core/env';
 import { foeClass, foeDisplayName, headHeight } from '../core/foes';
 import { foeTag } from '../core/loot';
-import { clamp, dist } from '../core/math';
+import { angleDiff, angleTo, clamp, dist } from '../core/math';
 import { GIO_CAO, gioCao } from '../core/cot-gio';
 import { dongDao, hieuCua } from '../core/dong-dao';
 import { heroTitle, shownNt, type HieuVe } from '../core/ngoai-trang';
 import { npcHere } from '../core/packs';
+import { MAX_SO, type SoNoi } from '../core/so-sat-thuong';
 import { game, heroName, trongVan } from '../core/state';
 import { getZone, world } from '../core/world';
 import { BIEN_DI } from '../data/linh-trieu';
+import { NGUOI_CAO } from '../data/nguoi-net';
 import { NPCS } from '../data/the-gioi/nguoi';
 import { TO_MAU } from '../data/to-doi';
 import { getNpcLivePosition } from './dan-lang';
 import { MAU_GUC, doiTheoPhien, drawMuiTen, thanhMau } from './dong-doi';
 import { beastTall } from './hero-pose';
-import { coSo, heTen } from './co-chu';
+import { coSo, heTen, manNho } from './co-chu';
 import { khoHieu, veHieu } from './khung-hieu';
 import { cuoiCao } from './thu-cuoi';
 import { drawFoeBarsAndMarks, drawQuestMarkerHiRes } from './quai-thanh';
 import { biaNames } from './thap';
 import { UNIT, cam, dpr, toPxX, toPxY, zoom } from './view';
-import { placeLabel, type LabelBox } from './xep-ten';
-import type { Foe } from '../types';
+import { placeFoeLabel, placeLabel, type LabelBox } from './xep-ten';
+import type { Foe, Point } from '../types';
 
 export const NPC_NAME_RANGE = 160;
 
@@ -77,6 +79,32 @@ function drawName(text: string, wx: number, wy: number, o: NameStyle) {
   textCtx.strokeText(text, at.x, at.y);
   textCtx.fillStyle = o.color;
   textCtx.fillText(text, at.x, at.y);
+}
+
+/** Vẽ tên quái tránh tên khác và khung thân nhân vật; trả về vị trí thực vẽ hoặc null nếu ẩn (T122) */
+function drawFoeLabel(
+  text: string,
+  wx: number,
+  wy: number,
+  footY: number,
+  heroBox: LabelBox | null,
+  o: NameStyle,
+): LabelBox | null {
+  const size = Math.round((o.size ?? 13) * dpr * heTen());
+  textCtx.font = `${o.weight ?? 600} ${size}px "Be Vietnam Pro",system-ui,sans-serif`;
+  const x = (toPxX(wx) - cam.sx) * zoom;
+  const y = (toPxY(wy) - cam.sy) * zoom;
+  const belowY = (toPxY(footY) - cam.sy) * zoom + size + 6 * dpr;
+  const w = widthOf(text, textCtx.font);
+  const at = placeFoeLabel(taken, heroBox, { x, y, w, h: size }, belowY, textCanvas.width, textCanvas.height, 4 * dpr);
+  if (!at) {
+    return null;
+  }
+  textCtx.globalAlpha = o.alpha ?? 0.9;
+  textCtx.strokeText(text, at.x, at.y);
+  textCtx.fillStyle = o.color;
+  textCtx.fillText(text, at.x, at.y);
+  return at;
 }
 
 /** Danh hiệu có khung (T108), vướng chữ khác thì nhích lên một dòng */
@@ -177,13 +205,146 @@ function reserveBanner() {
   }
 }
 
+/** Vòng định vị mảnh duy nhất dưới chân nhân vật trên lớp #tx: một nét sáng ấm có viền tối mỏng ôm sát cùng bán kính để nổi trên cả tuyết lẫn hang tối mà không thành hai vòng hay lòe loẹt (T122) */
+function drawHeroLocator(ctx: CanvasRenderingContext2D, hx: number, hy: number): void {
+  if (game.hideP || game.p.dead || game.mode === 'menu') {
+    return;
+  }
+  const rx = 13 * UNIT * zoom;
+  const ry = 7.2 * UNIT * zoom;
+  const trongTran = game.fx.length > 0 || game.foes.some((e) => !e.dead && e.aggro);
+  // Vẽ đúng một đường elip duy nhất: lớp viền tối bên dưới cho độ tương phản trên tuyết, nét vàng ngà mảnh đè khít lên trên
+  ctx.beginPath();
+  ctx.ellipse(hx, hy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.globalAlpha = trongTran ? 0.36 : 0.28;
+  ctx.strokeStyle = '#140f1e';
+  ctx.lineWidth = Math.max(2.1, 2.3 * dpr);
+  ctx.stroke();
+
+  ctx.globalAlpha = trongTran ? 0.72 : 0.54;
+  ctx.strokeStyle = '#ffefc0';
+  ctx.lineWidth = Math.max(1.0, 1.05 * dpr);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
+export interface OSoVe {
+  s: string;
+  x: number;
+  y: number;
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  w: number;
+  h: number;
+  cr: boolean;
+  dmg: boolean;
+  so: boolean;
+}
+
+export interface OTenQuaiVe {
+  ten: string;
+  x: number;
+  y: number;
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  w: number;
+  h: number;
+  tinhAnh: boolean;
+  trum: boolean;
+  nham: boolean;
+}
+
+/** Bộ đệm tĩnh lưu dữ liệu vẽ thật của khung gần nhất (không tạo rác mỗi khung), phục vụ bài kiểm hình (T122) */
+const SO_VE_MAX = 16;
+const soVePool: OSoVe[] = Array.from({ length: SO_VE_MAX }, () => ({
+  s: '',
+  x: 0,
+  y: 0,
+  left: 0,
+  top: 0,
+  right: 0,
+  bottom: 0,
+  w: 0,
+  h: 0,
+  cr: false,
+  dmg: false,
+  so: false,
+}));
+let soVeDem = 0;
+
+const soBoxes: { l: number; t: number; r: number; b: number }[] = Array.from({ length: SO_VE_MAX }, () => ({
+  l: 0,
+  t: 0,
+  r: 0,
+  b: 0,
+}));
+let soBoxDem = 0;
+
+const tenQuaiPool: OTenQuaiVe[] = Array.from({ length: SO_VE_MAX }, () => ({
+  ten: '',
+  x: 0,
+  y: 0,
+  left: 0,
+  top: 0,
+  right: 0,
+  bottom: 0,
+  w: 0,
+  h: 0,
+  tinhAnh: false,
+  trum: false,
+  nham: false,
+}));
+let tenQuaiDem = 0;
+const heroFoeBox: LabelBox = { x: 0, y: 0, w: 0, h: 0 };
+
+const thanVe = { left: 0, top: 0, right: 0, bottom: 0, w: 0, h: 0 };
+
+/** Đọc lại hộp chữ và khung thân nhân vật vừa vẽ thật trong khung gần nhất (tính theo CSS px) */
+export function duLieuVeText() {
+  return {
+    than: { ...thanVe },
+    so: soVePool.slice(0, soVeDem).map((o) => ({ ...o })),
+    tenQuai: tenQuaiPool.slice(0, tenQuaiDem).map((o) => ({ ...o })),
+  };
+}
+
 export function drawText(dt = 1 / 60, rt = game.t) {
   textCtx.clearRect(0, 0, textCanvas.width, textCanvas.height);
   textCtx.textAlign = 'center';
   textCtx.lineJoin = 'round';
+  soVeDem = 0;
+  soBoxDem = 0;
+  tenQuaiDem = 0;
+
+  const p = game.p;
+  const camX = cam.sx ?? 0;
+  const camY = cam.sy ?? 0;
+  const hx = (toPxX(p.x) - camX) * zoom;
+  const hy = (toPxY(p.y) - camY) * zoom;
+  const castLift = p.castT > 0 && !p.dead && p.flash <= 0 && p.form <= 0 ? 2.5 + Math.sin(game.t * 6) * 0.8 : 0;
+  const liftPx = (gioCao() * GIO_CAO + cuoiCao() + castLift) * zoom;
+  const bodyH = (p.form > 0 ? NGUOI_CAO + beastTall() * UNIT : NGUOI_CAO) * zoom;
+  const bodyW = (p.form > 0 ? 44 : 28) * zoom;
+  const hLeft = hx - bodyW * 0.5;
+  const hRight = hx + bodyW * 0.5;
+  const hTop = hy - liftPx - bodyH;
+  const hBottom = hy - liftPx;
+  thanVe.left = hLeft / dpr;
+  thanVe.top = hTop / dpr;
+  thanVe.right = hRight / dpr;
+  thanVe.bottom = hBottom / dpr;
+  thanVe.w = bodyW / dpr;
+  thanVe.h = bodyH / dpr;
+
   if (game.mode !== 'menu') {
+    drawHeroLocator(textCtx, hx, hy);
     drawFoeBarsAndMarks(textCtx, textCanvas.width, textCanvas.height, dt, rt);
   }
+  let heroLabelTop = hTop - 8 * dpr;
   if (game.mode === 'world' && world.zone) {
     taken = [];
     textCtx.lineWidth = 4 * dpr * heTen();
@@ -235,35 +396,176 @@ export function drawText(dt = 1 / 60, rt = game.t) {
     }
     // Đạo hiệu của mình: đứng sát ai thì nhường chỗ cho tên người đó
     if (heroName && !game.over) {
+      const truocHero = taken.length;
       const cao = nhac();
       drawName(heroName, game.p.x, game.p.y - 31 - cao, { color: '#ffffff', alpha: 0.92 });
       const title = heroTitle();
       if (title) {
         drawHieu(title, game.p.x, game.p.y - 38 - cao, 0.96);
       }
+      for (let j = truocHero; j < taken.length; j++) {
+        heroLabelTop = Math.min(heroLabelTop, taken[j].y - taken[j].h - 6 * dpr);
+      }
     }
     drawDongDaoTen();
-    drawFoeNames();
+    const tranhHero = !game.hideP && !p.dead;
+    if (tranhHero) {
+      heroFoeBox.x = hx;
+      heroFoeBox.y = hBottom + 3 * dpr;
+      heroFoeBox.w = bodyW + 8 * dpr;
+      heroFoeBox.h = bodyH + 8 * dpr;
+    }
+    drawFoeNames(tranhHero ? heroFoeBox : null);
     drawMuiTen(textCtx);
     textCtx.globalAlpha = 1;
   }
-  for (const t of game.texts) {
+
+  const gon = manNho();
+  const tranhThan = game.mode !== 'menu' && !game.hideP && !p.dead;
+  const exLeft = hLeft - 6 * dpr;
+  const exRight = hRight + 6 * dpr;
+  const exTop = hTop - 8 * dpr;
+  const exBottom = hBottom + 4 * dpr;
+  const arcBaseY = Math.max(24 * dpr, heroLabelTop);
+  let soDaVe = 0;
+
+  for (let idx = 0; idx < game.texts.length; idx++) {
+    const t = game.texts[idx] as SoNoi;
+    const isNum = !!(t.so || t.dmg);
+    if (isNum) {
+      if (soDaVe >= MAX_SO) {
+        continue;
+      }
+      soDaVe++;
+    }
     const k = clamp(t.t / 0.8, 0, 1);
-    const [lx, ly] = CHO_SO[(t.cho ??= choSo(t))];
-    // bung ra nhanh rồi chậm dần
-    const bung = 1 - (1 - clamp(t.t / 0.28, 0, 1)) ** 3;
-    // bạo kích: phồng to lúc hiện rồi nảy lên một nhịp, viền dày màu nâu đỏ (T23)
-    const pop = t.cr ? 1 + 0.7 * clamp(1 - t.t / 0.14, 0, 1) : t.t < 0.09 ? 1.35 : 1;
-    const hop = t.cr ? Math.sin(clamp(t.t / 0.3, 0, 1) * Math.PI) * 9 : 0;
-    const co = coSo(t.z * (t.cr ? 1.15 : 1)) * pop * dpr;
-    const vien = Math.min(1, coSo(1) / 16) * dpr;
-    const x = (toPxX(t.x) - cam.sx + lx * bung) * zoom;
-    const y = (toPxY(t.y) - cam.sy - k * 22 - hop + ly * bung) * zoom;
-    textCtx.font = `800 ${Math.round(co)}px "Be Vietnam Pro",system-ui,sans-serif`;
+    const slot = (t.cho ??= choSo(t, idx));
+    const [ax, ay] = CUNG_SO[slot % CUNG_SO.length];
+    const bung = 1 - (1 - clamp(t.t / 0.24, 0, 1)) ** 3;
+    const hop = t.cr ? Math.sin(clamp(t.t / 0.28, 0, 1) * Math.PI) * (gon ? 5 * dpr : 9 * zoom) : 0;
+    const rise = k * (gon ? 16 * dpr : 20 * zoom);
+
+    let co: number;
+    let dam = 800;
+    if (gon) {
+      if (t.cr) {
+        const pop = 1 + 0.12 * clamp(1 - t.t / 0.12, 0, 1);
+        co = Math.min(13, coSo(t.z * 1.15) * 0.94 * pop) * dpr;
+        dam = 900;
+      } else if (isNum) {
+        const pop = t.t < 0.08 ? 1.06 : 1;
+        co = Math.max(7.2, coSo(t.z) * 0.92) * pop * dpr;
+        dam = 700;
+      } else {
+        co = Math.min(10.5, coSo(t.z)) * dpr;
+        dam = 700;
+      }
+    } else if (t.cr) {
+      const pop = 1 + 0.42 * clamp(1 - t.t / 0.14, 0, 1);
+      co = coSo(t.z * 1.12) * pop * dpr;
+      dam = 900;
+    } else if (t.dmg) {
+      const pop = t.t < 0.09 ? 1.12 : 1;
+      co = coSo(t.z * 0.78) * pop * dpr;
+      dam = 700;
+    } else {
+      const pop = t.t < 0.09 ? 1.18 : 1;
+      co = coSo(t.z) * pop * dpr;
+      dam = 700;
+    }
+
+    const str = String(t.s);
+    const lw = gon ? (t.cr ? 2.8 : 1.8) * dpr : (t.cr ? 5.2 : 3.2) * Math.min(1, coSo(1) / 16) * dpr;
+    textCtx.font = `${dam} ${Math.round(co)}px "Be Vietnam Pro",system-ui,sans-serif`;
+    const tw = widthOf(str, textCtx.font);
+    const boxW = tw + lw;
+    const boxH = co + lw;
+
+    const rawX = (toPxX(t.x) - camX) * zoom;
+    let rawY = (toPxY(t.y) - camY) * zoom;
+    // Cụm đánh quanh nhân vật: kéo mốc cung lên trên đầu và đạo hiệu nhân vật để không che người lẫn chữ
+    if (tranhThan && Math.abs(rawX - hx) < Math.max(88 * dpr, bodyW * 3.0) && rawY > arcBaseY) {
+      rawY = arcBaseY;
+    } else {
+      rawY -= 8 * dpr;
+    }
+    const stepX = Math.max(boxW * 0.98, (gon ? 34 : 48) * dpr);
+    const stepY = Math.max(boxH * 1.08, (gon ? 12 : 17) * dpr);
+    let x = rawX + ax * stepX * bung;
+    let y = rawY - ay * stepY * bung - rise - hop;
+
+    // Tách các số nổi đang vẽ cùng khung hình để không đè lên nhau (đụng mép trên thì dạt sang ngang)
+    const halfW = boxW * 0.5;
+    const minY = boxH + 4 * dpr;
+    for (let step = 0; step < 5; step++) {
+      let cham = false;
+      const bTop = y - boxH;
+      const bBot = y + lw * 0.25;
+      for (let j = 0; j < soBoxDem; j++) {
+        const o = soBoxes[j];
+        if (x + halfW > o.l && x - halfW < o.r && bBot > o.t && bTop < o.b) {
+          cham = true;
+          const upY = o.t - lw * 0.25 - 2 * dpr;
+          if (upY >= minY) {
+            y = upY;
+          } else {
+            const phai = o.r + halfW + 3 * dpr;
+            const trai = o.l - halfW - 3 * dpr;
+            x = phai + halfW <= textCanvas.width - 4 * dpr ? phai : Math.max(halfW + 4 * dpr, trai);
+          }
+          break;
+        }
+      }
+      if (!cham) {
+        break;
+      }
+    }
+
+    // Bảo đảm số nổi không đè lên khung thân nhân vật
+    if (tranhThan) {
+      const bTop = y - boxH;
+      const bBot = y + lw * 0.25;
+      if (x + halfW > exLeft && x - halfW < exRight && bBot > exTop && bTop < exBottom) {
+        if (exTop - lw * 0.25 >= boxH + 4 * dpr) {
+          y = exTop - lw * 0.25;
+        } else {
+          const phai = exRight + halfW + 2 * dpr;
+          const trai = exLeft - halfW - 2 * dpr;
+          x = phai + halfW <= textCanvas.width - 4 * dpr ? phai : Math.max(halfW + 4 * dpr, trai);
+        }
+      }
+    }
+
+    x = clamp(x, halfW + 4 * dpr, Math.max(halfW + 4 * dpr, textCanvas.width - halfW - 4 * dpr));
+    y = clamp(y, boxH + 4 * dpr, Math.max(boxH + 4 * dpr, textCanvas.height - 4 * dpr));
+
+    if (soBoxDem < SO_VE_MAX) {
+      const sb = soBoxes[soBoxDem++];
+      sb.l = x - halfW;
+      sb.t = y - boxH;
+      sb.r = x + halfW;
+      sb.b = y + lw * 0.25;
+    }
+    if (soVeDem < SO_VE_MAX) {
+      const rec = soVePool[soVeDem++];
+      rec.s = str;
+      rec.x = x / dpr;
+      rec.y = y / dpr;
+      rec.left = (x - halfW) / dpr;
+      rec.top = (y - boxH) / dpr;
+      rec.right = (x + halfW) / dpr;
+      rec.bottom = (y + lw * 0.25) / dpr;
+      rec.w = boxW / dpr;
+      rec.h = boxH / dpr;
+      rec.cr = !!t.cr;
+      rec.dmg = !!t.dmg;
+      rec.so = isNum;
+    }
+
     textCtx.globalAlpha = 1 - k ** 3;
-    textCtx.lineWidth = (t.cr ? 6.5 : 4.5) * vien;
+    textCtx.lineWidth = lw;
     textCtx.strokeStyle = t.cr ? '#3a0d02' : '#140f1e';
-    textCtx.strokeText(t.s, x, y);
+    textCtx.strokeText(str, x, y);
     if (t.cr) {
       const l = textCtx.createLinearGradient(0, y - co * 0.94, 0, y);
       l.addColorStop(0.1, '#fffbe0');
@@ -272,50 +574,76 @@ export function drawText(dt = 1 / 60, rt = game.t) {
     } else {
       textCtx.fillStyle = t.c;
     }
-    textCtx.fillText(t.s, x, y);
+    textCtx.fillText(str, x, y);
   }
   textCtx.globalAlpha = 1;
 }
 
-/** Số sát thương dồn một chỗ thì xòe ra như quạt, tính theo điểm ảnh của cảnh (T66) */
-const CHO_SO = [
+/** 6 ô xếp cung lên phía trên đầu trận đánh: [hệ số ngang, hệ số nhấc lên], không bao giờ tụt xuống thân người và quái */
+const CUNG_SO: readonly [number, number][] = [
   [0, 0],
-  [-19, 3],
-  [19, 3],
-  [-11, -13],
-  [11, -13],
-  [-32, 11],
-  [32, 11],
-  [0, 13],
-  [-26, -9],
-  [26, -9],
+  [-1.02, 0.36],
+  [1.02, 0.36],
+  [0, 1.12],
+  [-1.5, 1.18],
+  [1.5, 1.18],
 ];
 
-/** Chỗ trống đầu tiên quanh điểm nổi của chữ này, bỏ qua chỗ đang có chữ còn mới */
-function choSo(t: { x: number; y: number }): number {
-  const ban = new Set<number>();
-  for (const o of game.texts) {
-    if (o !== t && o.cho !== undefined && o.t < 0.5 && Math.abs(o.x - t.x) < 24 && Math.abs(o.y - t.y) < 16) {
-      ban.add(o.cho);
+/** Chỗ trống đầu tiên trên cung 6 ô (dùng mặt nạ bit, không tạo Set mỗi khung hình) */
+function choSo(t: SoNoi, idx: number): number {
+  let ban = 0;
+  for (let i = 0; i < game.texts.length; i++) {
+    const o = game.texts[i] as SoNoi;
+    if (o !== t && o.cho !== undefined && o.t < 0.5 && Math.abs(o.x - t.x) < 120 && Math.abs(o.y - t.y) < 90) {
+      ban |= 1 << (o.cho % CUNG_SO.length);
     }
   }
-  for (let i = 0; i < CHO_SO.length; i++) {
-    if (!ban.has(i)) {
+  for (let i = 0; i < CUNG_SO.length; i++) {
+    if (!(ban & (1 << i))) {
       return i;
     }
   }
-  return game.texts.indexOf(t) % CHO_SO.length;
+  return idx % CUNG_SO.length;
 }
 
-/** Những con quái mang tên ở khung trước */
+/** Chọn một con quái thường mà nhân vật đang nhắm tới trên điện thoại (ưu tiên hướng ngắm và khoảng cách, có giữ trễ chống nhảy) */
+export function chonQuaiDangNham(p: Point & { aim: number }, foes: readonly Foe[], cu: Foe | null, tam = 165): Foe | null {
+  let chon: Foe | null = null;
+  let diemTot = Infinity;
+  for (let i = 0; i < foes.length; i++) {
+    const e = foes[i];
+    if (e.dead || e.k === 'coc' || e.k === 'boss' || e.born > 0 || foeClass(e) !== 'thuong') {
+      continue;
+    }
+    if (!e.aggro && e.hp >= e.max) {
+      continue;
+    }
+    const d = dist(p, e);
+    if (d - e.r > tam) {
+      continue;
+    }
+    const diem = d + angleDiff(p.aim, angleTo(p, e)) * 28 - (e === cu ? 22 : 0);
+    if (diem < diemTot) {
+      diemTot = diem;
+      chon = e;
+    }
+  }
+  return chon;
+}
+
+/** Những con quái mang tên ở khung trước (máy tính) và con đang nhắm (điện thoại) */
 let daGhi = new Set<Foe>();
+let quaiNhamCu: Foe | null = null;
 
 /**
- * Tên và cảnh giới trên đầu quái: hiện khi quái để ý mình hoặc bị đánh trúng; tinh anh luôn hiện (docs/11).
- * Tinh anh trước, rồi con gần trước. Mỗi loại chỉ ghi tên một con dù cả bầy đang đánh (T52); hết chỗ thì thôi.
+ * Tên và cảnh giới trên đầu quái:
+ * - Máy tính: giữ nguyên như cũ (tinh anh luôn hiện, mỗi loại bầy thường ghi một con gần nhất).
+ * - Điện thoại (T122): chỉ hiện con đang nhắm, tinh anh và trùm; bầy thường chỉ còn thanh máu mảnh.
  */
-function drawFoeNames() {
-  const rank = (e: Foe) => (foeClass(e) === 'tinhAnh' ? 0 : 1);
+function drawFoeNames(heroBox: LabelBox | null) {
+  const gon = manNho();
+  const mucTieu = gon ? (quaiNhamCu = chonQuaiDangNham(game.p, game.foes, quaiNhamCu)) : null;
+  const rank = (e: Foe) => (foeClass(e) === 'tinhAnh' ? 0 : e === mucTieu ? 1 : 2);
   // con đang mang tên được ưu tiên thêm một quãng, kẻo tên nhảy qua nhảy lại giữa hai con đứng ngang nhau
   const xa = (e: Foe) => dist(game.p, e) - (daGhi.has(e) ? 34 : 0);
   const foes = game.foes
@@ -336,29 +664,55 @@ function drawFoeNames() {
       continue;
     }
     const isBoss = e.k === 'boss';
-    const isElite = rank(e) === 0;
+    const isElite = foeClass(e) === 'tinhAnh';
     if (isBoss) {
       // Trùm thế giới đã có biển tên #boss lớn trên đỉnh màn hình, chỉ giữ thanh máu mảnh phía trên đỉnh đầu để không che mặt trùm
       continue;
     }
-    if ((!isElite && e.hp >= e.max && !e.aggro) || dist(game.p, e) > (isElite ? 220 : 140)) {
-      continue;
+    if (gon) {
+      if (!isElite && e !== mucTieu) {
+        continue;
+      }
+      if (isElite && dist(game.p, e) > 220) {
+        continue;
+      }
+    } else {
+      if ((!isElite && e.hp >= e.max && !e.aggro) || dist(game.p, e) > (isElite ? 220 : 140)) {
+        continue;
+      }
     }
     const name = foeDisplayName(e);
-    if (!isElite && named.has(name)) {
+    if (!gon && !isElite && named.has(name)) {
       continue;
     }
     named.add(name);
     ghi.add(e);
     const tag = foeTag(e);
-    const barGap = e.hp < e.max || isElite ? 14 : 8;
-    drawName(game.mode === 'world' && !e.bien ? `${name} · ${tag.realm}` : name, e.x, e.y - headHeight(e) - barGap - extraMarkH, {
+    const barGap = e.hp < e.max || isElite || gon ? 14 : 8;
+    // Giữ cảnh giới cho cả con đang nhắm trên điện thoại để người chơi biết mạnh hay yếu hơn mình (T122, ten-noi.spec.ts)
+    const hienTen = game.mode === 'world' && !e.bien ? `${name} · ${tag.realm}` : name;
+    const wy = e.y - headHeight(e) - barGap - extraMarkH;
+    const at = drawFoeLabel(hienTen, e.x, wy, e.y, heroBox, {
       color: e.bien ? BIEN_DI[e.bien.id].c : tag.color,
       size: isElite ? 14 : 13,
       weight: isElite ? 800 : 600,
       alpha: isElite ? 0.96 : 0.9,
-      lift: 1,
     });
+    if (at && tenQuaiDem < SO_VE_MAX) {
+      const rec = tenQuaiPool[tenQuaiDem++];
+      rec.ten = hienTen;
+      rec.x = at.x / dpr;
+      rec.y = at.y / dpr;
+      rec.left = (at.x - at.w * 0.5) / dpr;
+      rec.top = (at.y - at.h) / dpr;
+      rec.right = (at.x + at.w * 0.5) / dpr;
+      rec.bottom = at.y / dpr;
+      rec.w = at.w / dpr;
+      rec.h = at.h / dpr;
+      rec.tinhAnh = isElite;
+      rec.trum = false;
+      rec.nham = e === mucTieu;
+    }
   }
   daGhi = ghi;
 }
