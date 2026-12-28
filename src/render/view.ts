@@ -507,6 +507,26 @@ export function zoomVuaNet(pixelW: number, pixelH: number, narrow: boolean): num
   return Math.round(((Math.min(pixelW, pixelH * 1.3) * 0.77) / (narrow ? 300 : 430)) * 2) / 2;
 }
 
+/**
+ * Điện thoại, máy tính bảng chỉ có một mức Xa (T114): bằng nửa bậc Gần, lấy nấc nửa khi vẽ nét thật.
+ * Không lấy rawZoomForLevel vì nó làm tròn xuống: màn 2400 x 1080 ra mức 1, người bé bằng nửa so với màn 2532 x 1170.
+ */
+export function zoomDienThoai(
+  pixelW: number,
+  pixelH: number,
+  narrow: boolean,
+  bgW?: number,
+  bgH?: number,
+  net = false,
+): ZoomOption {
+  const nua = calcBaseZoom(pixelW, pixelH, narrow) / 2;
+  const z = Math.max(1, net ? nua : Math.round(nua), bgW && bgH ? minZoomToFitBg(pixelW, pixelH, bgW, bgH) : 1);
+  return { level: 'xa', label: ZOOM_LABELS.xa, zoom: z };
+}
+
+/** Con trỏ chính là ngón tay: điện thoại, máy tính bảng. Laptop có màn chạm vẫn tính là máy tính. */
+const laDienThoai = () => typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
+
 /** Tính danh sách mức khung hình khả dụng, tự nâng khi khung lớn hơn ảnh nền và gộp mức trùng số nguyên. */
 export function computeZoomOptions(
   pixelW: number,
@@ -581,10 +601,14 @@ export function getZoomOptions(): ZoomOption[] {
   const d = Math.min(3, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1);
   const w = Math.round((typeof innerWidth === 'number' ? innerWidth : 1280) * d);
   const h = Math.round((typeof innerHeight === 'number' ? innerHeight : 800) * d);
-  return computeZoomOptions(w, h, isNarrow(), worldPxW(world.w), worldPxH(world.h), lamNet);
+  const nen = [worldPxW(world.w), worldPxH(world.h), lamNet] as const;
+  return laDienThoai() ? [zoomDienThoai(w, h, isNarrow(), ...nen)] : computeZoomOptions(w, h, isNarrow(), ...nen);
 }
 
 export function setZoomLevel(level: ZoomLevel): boolean {
+  if (laDienThoai()) {
+    return false;
+  }
   const prevZoom = zoom;
   const prevActive = activeZoomLevel;
   preferredZoomLevel = level;
@@ -638,9 +662,14 @@ export function resize() {
         : Math.min(w, h * 1.3) / (isNarrow() ? 300 : 430);
     zoom = Math.max(1, Math.round(k));
   } else {
-    const res = resolveZoom(w, h, isNarrow(), preferredZoomLevel, worldPxW(world.w), worldPxH(world.h), moi);
-    zoom = res.zoom;
-    activeZoomLevel = res.activeLevel;
+    const nen = [worldPxW(world.w), worldPxH(world.h), moi] as const;
+    if (laDienThoai()) {
+      ({ zoom, level: activeZoomLevel } = zoomDienThoai(w, h, isNarrow(), ...nen));
+    } else {
+      const res = resolveZoom(w, h, isNarrow(), preferredZoomLevel, ...nen);
+      zoom = res.zoom;
+      activeZoomLevel = res.activeLevel;
+    }
   }
   // nấc nửa thì lấy số chẵn cho canvas ra đúng số nguyên điểm
   const chan = zoom % 1 ? 2 : 1;

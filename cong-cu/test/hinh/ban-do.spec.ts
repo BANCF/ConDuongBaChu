@@ -569,23 +569,24 @@ test.describe('dien-thoai-ngang 844x390: bản đồ nhỏ tròn 62, chạm mở
 test.describe('dien-thoai-doc 390x844 dpr 3: khung hình mức xa ở Bạch Hổ Nhai, chạm bản đồ nhỏ mở bản đồ lớn, chụp ảnh', () => {
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
 
-  test('đổi hết mức khung hình kể cả Bạch Hổ Nhai mức xa, mở bản đồ lớn bằng chạm và kiểm 4 khu', async ({ page }, info) => {
+  test('khung hình cố định mức xa kể cả Bạch Hổ Nhai, mở bản đồ lớn bằng chạm và kiểm 4 khu', async ({ page }, info) => {
     const errors = await openBangThienWorld(page, true);
     await expect(page.locator('#stick')).toBeVisible();
 
-    // 390x844 dpr 3 ở thôn: 3 mức [4, 3, 2], mặc định Vừa = 3
+    // Luật mới (T114): điện thoại chỉ có mức Xa = 2, Cài đặt không bày hàng nút khung hình
     const stThon = await page.evaluate(() => (window as any).T.info());
-    expect(stThon.zoom).toBe(3);
-    expect(stThon.zoomOptions.map((o: any) => o.zoom)).toEqual([4, 3, 2]);
-    await expectNoBgEdgeExposed(page, '390x844 dpr3 bt_thon vua');
+    expect(stThon.zoom).toBe(2);
+    expect(stThon.zoomLevel).toBe('xa');
+    expect(stThon.zoomOptions.map((o: any) => o.zoom)).toEqual([2]);
+    await expectNoBgEdgeExposed(page, '390x844 dpr3 bt_thon');
 
-    // Đổi sang Xa (2) trong Cài đặt: điện thoại dọc phải mở Mục trước (docs/31)
+    // điện thoại dọc phải mở Mục trước mới thấy Cài đặt (docs/31)
     await page.locator('#bMenu').tap();
     await page.locator('#bPause').tap();
     await expect(page.locator('#ov')).toBeVisible();
-    await page.locator('#zoomRow [data-zoom="xa"]').tap();
-    await playFor(page, 120);
-    expect((await expectNoBgEdgeExposed(page, '390x844 dpr3 bt_thon xa')).zoom).toBe(2);
+    await expect(page.locator('#optSnd')).toBeVisible();
+    await expect(page.locator('#zoomRow')).toHaveCount(0);
+    expect(await page.evaluate(() => (window as any).T.setZoomLevel('gan'))).toBe(false);
     await page.getByRole('button', { name: 'Chơi tiếp' }).tap();
     await expect(page.locator('#ov')).toBeHidden();
 
