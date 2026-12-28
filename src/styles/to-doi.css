@@ -248,6 +248,10 @@ body.touch #moiTo {
 body.touch #game:has(#moiTo:not([hidden])) :is(#news, #theNhanh, #noiNhanh, #bNoi, #bTalk, #bDi) {
   visibility: hidden;
 }
+/* tin báo nằm đúng chỗ dòng chờ cứu, cả khi cầm ngang lẫn cầm dọc: nhường tới khi đứng dậy */
+body.touch #game:has(#gucBox:not([hidden])) #news {
+  visibility: hidden;
+}
 /* màn thấp: cột trái hết chỗ, mặt đồng đội nằm ngang ở mép trên, giữa thanh sinh lực và hàng nút góc phải */
 @media (max-height: 560px) and (orientation: landscape) {
   #toDoi {
@@ -329,10 +333,6 @@ body.touch #game:has(#moiTo:not([hidden])) :is(#news, #theNhanh, #noiNhanh, #bNo
   }
   #gucBox {
     top: calc(50% + 100px);
-  }
-  /* tin báo nằm đúng chỗ dòng chờ cứu: nhường tới khi đứng dậy */
-  body.touch #game:has(#gucBox:not([hidden])) #news {
-    visibility: hidden;
   }
 }
 @media (prefers-reduced-motion: reduce) {

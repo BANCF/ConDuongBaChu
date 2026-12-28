@@ -10,7 +10,7 @@ import { BACH_HO_PILLAR_BONUS } from './bach-ho';
 import { BODY_Y, DODGE_SAFE } from './constants';
 import { chiaPhan, themThu } from './cung-san';
 import { gucXuong } from './cuu';
-import { addFx, addSparks, floatText, later, shakeScreen, skillCtx } from './effects';
+import { addFx, DAY_NHO, addSparks, floatText, later, manDay, shakeScreen, skillCtx } from './effects';
 import { emit } from './events';
 import { isNarrow } from './env';
 import { foeSpriteInfo, headHeight } from './foes';
@@ -245,7 +245,7 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   // mỗi quái chỉ một bộ hình trúng đòn (tia, quầng, vạch chéo) trong HIT_VFX_GAP giây: chiêu nhiều
   // phát mà chồng quầng cộng sáng lên quái đang chớp sẽ thành đám mây trắng che mất quái (T23)
   const last = lastHitVfx.get(e) ?? -1;
-  if (game.t - last >= HIT_VFX_GAP || game.t < last) {
+  if ((game.t - last >= HIT_VFX_GAP || game.t < last) && !manDay(DAY_NHO)) {
     lastHitVfx.set(e, game.t);
     if (cr) {
       playVfx('bao_kich', e.x, hy, { el: el || 'trang', s: 0.55, v: 1.6, r: o.a || 0, a: 0.85, d: DEPTH_TOP + 62 });

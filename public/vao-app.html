@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Quay lại game, Con Đường Bá Chủ</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #14101a; color: #ece3cf; font: 17px/1.6 'Be Vietnam Pro', system-ui, sans-serif; }
+  main { max-width: 420px; padding: 24px 20px; text-align: center; }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 8px; color: #fff4dc; }
+  p { margin: 0 0 20px; }
+  a { display: inline-block; min-width: 200px; padding: 14px 24px; border-radius: 10px; background: #b8862f; color: #14101a; font-weight: 600; text-decoration: none; }
+</style>
+</head>
+<body>
+<!-- Đăng nhập Google từ app Android xong thì về đây rồi trở lại app (T116). Mã này chỉ app đã mở đăng nhập mới dùng được. -->
+<main>
+<h1 id="tieu">Đăng nhập xong</h1>
+<p id="loi">Bấm nút dưới để quay lại game.</p>
+<a id="ve" href="./index.html">Quay lại game</a>
+</main>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var ma = q.get('code') || '';
+    var dung = /^[\w-]{8,200}$/.test(ma);
+    var ve = document.getElementById('ve');
+    history.replaceState(null, '', location.pathname);
+    if (!dung) {
+      document.getElementById('tieu').textContent = 'Chưa đăng nhập được';
+      document.getElementById('loi').textContent = 'Quay lại game rồi bấm đăng nhập lần nữa.';
+    }
+    ve.href = 'intent://dang-nhap' + (dung ? '?code=' + ma : '') + '#Intent;scheme=conduongbachu;package=vn.conduongbachu.thu;end';
+    if (dung && /Android/i.test(navigator.userAgent)) location.href = ve.href;
+  })();
+</script>
+</body>
+</html>

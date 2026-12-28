@@ -1,7 +1,15 @@
 // Cổng tài khoản (AuthPort), bản tắt (off) và bản Supabase nạp động bằng import().
 import { createSupabaseCharacters, type CharacterPort, type DbClient } from './characters';
 import { moKenhMang, type MayKenh, type MoKenh } from './kenh-khu';
-import { cleanRedirectUrl, oauthErrorMessage, readOAuthCallback, stripOAuthParams, type NetConfig } from './config';
+import {
+  appRedirectUrl,
+  cleanRedirectUrl,
+  isGameApp,
+  oauthErrorMessage,
+  readOAuthCallback,
+  stripOAuthParams,
+  type NetConfig,
+} from './config';
 
 export interface Account {
   id: string;
@@ -256,7 +264,7 @@ export function createSupabaseAuth(config: NetConfig, opts: SupabaseAuthOptions 
       keepErrorUntilSignIn = false;
       try {
         const c = await withTimeout(ensureClient(), timeoutMs);
-        const redirectTo = cleanRedirectUrl(loc.href);
+        const redirectTo = isGameApp() ? appRedirectUrl(loc.href) : cleanRedirectUrl(loc.href);
         const res = await c.auth.signInWithOAuth({
           provider: 'google',
           options: { redirectTo },

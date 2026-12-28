@@ -3,7 +3,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { VFX_ANIM, VFX_FRAMES } from '../../../src/assets';
 import { VFX_MAX, hasVfx, mixTone, playVfx, setFxLite, toneOf, vfxIndex, vfxTime } from '../../../src/combat/vfx';
+import { burstFx, pillarFx } from '../../../src/combat/fx';
 import { hitFoe } from '../../../src/core/damage';
+import { DAY_LON, addFx } from '../../../src/core/effects';
 import { game } from '../../../src/core/state';
 import { ELEMENTS } from '../../../src/data/elements';
 import { HIT_VFX_GAP, VFX_BURST, VFX_PILLAR, VFX_SPIKE, VFX_TONE } from '../../../src/data/vfx';
@@ -144,5 +146,27 @@ describe('trần số hình cùng lúc', () => {
     expect(live()).toHaveLength(VFX_MAX);
     expect(live().some((o) => o.vfx == 2)).toBe(false);
     expect(live()[0]).toBe(first);
+  });
+});
+
+describe('màn đã dày vật thì hình trang trí thôi nở thêm', () => {
+  it('đòn vẫn trúng và trừ máu như thường, chỉ không thêm đốm; vật của chiêu vẫn thêm được', () => {
+    open({ wp: ['kiem', 'dao'] });
+    dummies([[40, 0]]);
+    const e = game.foes[0];
+    game.fx = [];
+    game.shots = [];
+    burstFx(0, 0, 12, 'hoa');
+    expect(game.fx.length, 'màn trống thì nở').toBeGreaterThan(0);
+    game.fx = [];
+    for (let i = 0; i < DAY_LON; i++) addFx({ l: 1 });
+    const hp = e.hp;
+    burstFx(0, 0, 60, 'hoa');
+    pillarFx(0, 0, 'loi');
+    hitFoe(e, 1, null, {});
+    expect(e.hp).toBeLessThan(hp);
+    expect(game.fx).toHaveLength(DAY_LON);
+    addFx({ l: 1 });
+    expect(game.fx).toHaveLength(DAY_LON + 1);
   });
 });

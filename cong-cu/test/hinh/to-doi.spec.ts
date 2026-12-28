@@ -225,6 +225,8 @@ for (const s of SCREENS)
       G.hurtHero(9e6);
     });
     await expect(b.page.locator('#gucBox')).toBeVisible();
+    // tin mới hiện đúng lúc đang gục: không được đè lên bảng chờ cứu
+    await b.page.evaluate(() => (window as any).T.pushNews('Nhặt được một món đồ hiếm có'));
     await playFor(b.page, 400);
     await b.page.screenshot({ path: info.outputPath(`guc-${s.name}.png`) });
     expect(await soat(b.page, '#gucBox', `${COT_TRAI}, ${KHOI}, #toDoi, #news`)).toEqual([]);

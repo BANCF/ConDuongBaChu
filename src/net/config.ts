@@ -35,6 +35,16 @@ export function cleanRedirectUrl(href: string): string {
   return u.toString();
 }
 
+/** Đang chạy trong app Android của game (T116): vỏ app cắm sẵn cầu nối AppGame */
+export function isGameApp(w: unknown = typeof window !== 'undefined' ? window : undefined): boolean {
+  return !!(w as { AppGame?: unknown } | undefined)?.AppGame;
+}
+
+/** Google chặn đăng nhập trong khung web của app, nên app mở trình duyệt của máy rồi quay về qua trang này. */
+export function appRedirectUrl(href: string): string {
+  return new URL('./vao-app.html', cleanRedirectUrl(href)).toString();
+}
+
 export function readNetConfig(env: EnvSource = import.meta.env as EnvSource, protocol?: string): NetConfig | null {
   if (isFileProtocol(protocol)) {
     return null;

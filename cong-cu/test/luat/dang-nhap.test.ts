@@ -2,7 +2,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   createOffAuth,
   createSupabaseAuth,
@@ -12,7 +12,9 @@ import {
   type SupabaseClientLike,
 } from '../../../src/net/auth';
 import {
+  appRedirectUrl,
   cleanRedirectUrl,
+  isGameApp,
   isInAppBrowser,
   oauthErrorMessage,
   readNetConfig,
@@ -118,6 +120,36 @@ describe('cấu hình và URL OAuth', () => {
       'https://game.example.com/',
     );
     expect(oauthErrorMessage('access_denied')).toContain('hủy đăng nhập');
+  });
+
+  it('trong app Android thì đăng nhập xong quay về trang trung gian, trang đó gọi đúng app', async () => {
+    expect(appRedirectUrl('https://conduongbachu.io.vn/index.html?a=1#b')).toBe('https://conduongbachu.io.vn/vao-app.html');
+    expect(isGameApp({})).toBe(false);
+    expect(isGameApp({ AppGame: { luu: () => undefined } })).toBe(true);
+
+    const vo = readFileSync(join(ROOT, 'cong-cu/app/AndroidManifest.xml'), 'utf8');
+    const trang = readFileSync(join(ROOT, 'public/vao-app.html'), 'utf8');
+    const goi = /package="([\w.]+)"/.exec(vo)![1];
+    const lop = /android:scheme="(\w+)" android:host="([\w-]+)"/.exec(vo)!;
+    expect(trang).toContain(`intent://${lop[2]}`);
+    expect(trang).toContain(`scheme=${lop[1]};package=${goi};end`);
+
+    const mock = makeMockClient();
+    vi.stubGlobal('window', { AppGame: {} });
+    try {
+      const port = createSupabaseAuth(
+        { url: 'https://abc.supabase.co', key: 'sb_publishable_1' },
+        {
+          loadClient: async () => mock.client,
+          loc: { href: 'https://conduongbachu.io.vn/index.html', search: '', hash: '' },
+          hist: { replaceState: () => undefined },
+        },
+      );
+      await port.signIn();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(mock.getLastOAuth()?.redirectTo).toBe('https://conduongbachu.io.vn/vao-app.html');
   });
 
   it('nhận diện trình duyệt trong Zalo, Facebook, Messenger và không chặn Chrome/Safari', () => {

@@ -1,10 +1,11 @@
-// Vỏ Android (T94, docs/101): mở game nằm sẵn trong app, toàn màn hình, khóa ngang, không cần mạng để chơi thử.
+// Vỏ Android (T94, T116, docs/101): mở game từ tên miền, toàn màn hình, khóa ngang; đăng nhập Google ở trình duyệt của máy.
 package vn.conduongbachu.thu;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -20,25 +21,28 @@ import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.util.HashMap;
-import java.util.Map;
 
 public class ManGame extends Activity {
-  /** Tên miền Android dành riêng cho file trong app: có https nên game dùng được đủ tính năng của trình duyệt */
-  private static final String GOC = "https://appassets.androidplatform.net/";
+  /** Chỉ trang ở tên miền này được chạy trong app */
+  private static final String GOC = "https://conduongbachu.io.vn/";
+  private static final String MAT_MANG =
+      "<meta name=viewport content='width=device-width'><body style='margin:0;height:100vh;display:grid;place-content:center;"
+          + "text-align:center;background:#0b0814;color:#ece3cf;font:18px/1.6 sans-serif'><p>Chưa nối được mạng.</p>"
+          + "<a href='" + GOC + "index.html' style='padding:14px 24px;border-radius:10px;background:#b8862f;color:#14101a;"
+          + "text-decoration:none'>Thử lại</a>";
   private static final int CHON_FILE = 7;
   private static final long HAI_LAN = 2000;
+  private static final String CHO_MA = "choMaDangNhap";
 
   /** Trang tải file bằng liên kết blob:, WebView không tự lưu được nên chuyển sang app lưu */
   private static final String NOI_LUU =
@@ -48,21 +52,6 @@ public class ManGame extends Activity {
           + "r.onload=()=>AppGame.luu(ten,String(r.result).split(',')[1]||'');r.readAsDataURL(x.response)};x.send();return}"
           + "return cu.call(this)}})()";
 
-  private static final Map<String, String> LOAI = new HashMap<>();
-
-  static {
-    LOAI.put("html", "text/html");
-    LOAI.put("js", "text/javascript");
-    LOAI.put("css", "text/css");
-    LOAI.put("json", "application/json");
-    LOAI.put("webmanifest", "application/manifest+json");
-    LOAI.put("webp", "image/webp");
-    LOAI.put("png", "image/png");
-    LOAI.put("svg", "image/svg+xml");
-    LOAI.put("mp3", "audio/mpeg");
-    LOAI.put("woff2", "font/woff2");
-  }
-
   private WebView web;
   private ValueCallback<Uri[]> doiFile;
   private long lanLui;
@@ -71,10 +60,42 @@ public class ManGame extends Activity {
   protected void onCreate(Bundle luu) {
     super.onCreate(luu);
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-    dungWeb();
+    dungWeb(trangDau(maDangNhap(getIntent())));
   }
 
-  private void dungWeb() {
+  // App đang mở thì trình duyệt trả mã đăng nhập vào đây
+  @Override
+  protected void onNewIntent(Intent i) {
+    super.onNewIntent(i);
+    String ma = maDangNhap(i);
+    if (ma != null) {
+      web.loadUrl(trangDau(ma));
+    }
+  }
+
+  private SharedPreferences nho() {
+    return getSharedPreferences("app", MODE_PRIVATE);
+  }
+
+  /** Chỉ nhận mã khi app vừa mở trang đăng nhập, mỗi lần một mã: mã cũ hay mã lạ mà nạp vào thì mất phiên đang có */
+  private String maDangNhap(Intent i) {
+    Uri u = i == null ? null : i.getData();
+    if (u == null || !"conduongbachu".equals(u.getScheme()) || !u.isHierarchical() || !nho().getBoolean(CHO_MA, false)) {
+      return null;
+    }
+    String ma = u.getQueryParameter("code");
+    if (ma == null || !ma.matches("[A-Za-z0-9_-]{8,200}")) {
+      return null;
+    }
+    nho().edit().putBoolean(CHO_MA, false).commit();
+    return ma;
+  }
+
+  private static String trangDau(String ma) {
+    return GOC + "index.html" + (ma == null ? "" : "?code=" + ma);
+  }
+
+  private void dungWeb(String url) {
     web = new WebView(this);
     web.setBackgroundColor(0xff0b0814);
     web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -91,7 +112,7 @@ public class ManGame extends Activity {
     web.setWebChromeClient(new Khung());
     setContentView(web);
     phuKin();
-    web.loadUrl(GOC + "index.html");
+    web.loadUrl(url);
   }
 
   private void phuKin() {
@@ -176,27 +197,15 @@ public class ManGame extends Activity {
   }
 
   private final class Trang extends WebViewClient {
+    // Mất mạng lúc mở game: hiện nút thử lại thay cho trang lỗi của Android
     @Override
-    public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-      String url = r.getUrl().toString();
-      if (!url.startsWith(GOC)) {
-        return null;
-      }
-      String duong = r.getUrl().getPath().substring(1);
-      if (duong.isEmpty()) {
-        duong = "index.html";
-      }
-      String duoi = duong.substring(duong.lastIndexOf('.') + 1);
-      String loai = LOAI.containsKey(duoi) ? LOAI.get(duoi) : "application/octet-stream";
-      try {
-        return new WebResourceResponse(loai, "utf-8", getAssets().open("www/" + duong));
-      } catch (IOException e) {
-        return new WebResourceResponse(
-            "text/plain", "utf-8", 404, "Not Found", new HashMap<>(), new ByteArrayInputStream(new byte[0]));
+    public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+      if (r.isForMainFrame()) {
+        v.loadDataWithBaseURL(null, MAT_MANG, "text/html", "utf-8", null);
       }
     }
 
-    // Chỉ trang trong app được chạy ở đây; địa chỉ ngoài mở bằng trình duyệt của máy
+    // Chỉ trang của game được chạy ở đây; địa chỉ ngoài mở bằng trình duyệt của máy
     @Override
     public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
       if (r.getUrl().toString().startsWith(GOC)) {
@@ -204,6 +213,9 @@ public class ManGame extends Activity {
       }
       try {
         startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl()));
+        if (String.valueOf(r.getUrl().getPath()).endsWith("/auth/v1/authorize")) {
+          nho().edit().putBoolean(CHO_MA, true).commit();
+        }
       } catch (ActivityNotFoundException e) {
         bao("Máy không có ứng dụng mở địa chỉ này");
       }
@@ -212,6 +224,10 @@ public class ManGame extends Activity {
 
     @Override
     public void onPageFinished(WebView v, String url) {
+      // vào tới màn game thì nút lùi không đưa về trang trước nữa
+      if (!url.startsWith(GOC) || url.startsWith(GOC + "index.html")) {
+        v.clearHistory();
+      }
       v.evaluateJavascript(NOI_LUU, null);
     }
 
@@ -219,7 +235,7 @@ public class ManGame extends Activity {
     @Override
     public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
       v.destroy();
-      dungWeb();
+      dungWeb(trangDau(null));
       return true;
     }
   }

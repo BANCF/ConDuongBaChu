@@ -5,7 +5,7 @@ import { heroBodyY } from './hits';
 import { fxLite, playVfx, vfxTime } from './vfx';
 import { BODY_Y } from '../core/constants';
 import { reducedMotion } from '../core/env';
-import { addFx, addSparks } from '../core/effects';
+import { DAY_LON, DAY_NHO, addFx, addSparks, manDay } from '../core/effects';
 import { TAU, clamp, rand } from '../core/math';
 import { game } from '../core/state';
 import { currentRegion } from '../core/world';
@@ -35,6 +35,9 @@ export const ringFx = (x: number, y: number, r: number, c: string, l = 0.35, lay
 
 export const burstFx = (x: number, y: number, r: number, el: ElementId, sc = 1) => {
   thuBatXacTuBurst(x, y, BODY_Y, REGIONS[currentRegion()].el, reducedMotion);
+  if (manDay(r >= 26 ? DAY_LON : DAY_NHO)) {
+    return;
+  }
   const c = ELEMENTS[el].c;
   if (net.bat()) {
     const rad = Math.max(12, r * 1.18 * sc);
@@ -117,6 +120,9 @@ export const boomFx = (x: number, y: number, r: number, el: ElementId) => {
 export const spikeFx = (x: number, y: number, el: ElementId, s = 1, hold = 0.25) => {
   const fx = rand() < 0.5;
   const l = 0.45 + hold;
+  if (manDay(DAY_LON)) {
+    return;
+  }
   if (net.bat()) {
     let didHat = false;
     addFx({
@@ -171,6 +177,9 @@ export const spikeFx = (x: number, y: number, el: ElementId, s = 1, hold = 0.25)
 };
 
 export const pillarFx = (x: number, y: number, el: ElementId, s = 1) => {
+  if (manDay(DAY_LON)) {
+    return;
+  }
   if (net.bat()) {
     const l = 0.56;
     let didHat = false;
@@ -234,7 +243,7 @@ export const boltFx = (a: Point, b: Point, c: string, z = BODY_Y, ve = true) => 
       a.y - z + ((b.y - a.y) * i) / n + (i % n ? rand(-7, 7) : 0),
     ]);
   }
-  if (!ve) {
+  if (!ve || manDay(DAY_LON)) {
     return;
   }
   let didHat = false;

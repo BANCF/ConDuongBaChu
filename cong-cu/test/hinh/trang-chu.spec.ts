@@ -66,8 +66,10 @@ for (const s of CO_MAN) {
       const errors = await moTrangChu(page);
 
       await expect(page.locator('.nut-chinh')).toHaveAttribute('href', './index.html');
-      // file cài không nằm trong bản dựng này thì nút tải phải ẩn, không dẫn vào trang lỗi
-      await expect(page.locator('#taiApk')).toBeHidden();
+      // nút tải app chỉ hiện khi file cài thật sự nằm cạnh trang (T116), file đó phải là gói Android
+      await expect(page.locator('#taiApk')).toBeVisible();
+      const goi = await page.request.get((await page.locator('#taiApk').evaluate((a: HTMLAnchorElement) => a.href))!);
+      expect((await goi.body()).subarray(0, 2).toString()).toBe('PK');
       expect(await kiemBoCuc(page)).toEqual([]);
 
       // Cuộn nhẹ để kích hoạt ảnh lazy trước khi chụp trọn trang
@@ -95,6 +97,14 @@ for (const s of CO_MAN) {
 }
 
 test.describe('tương tác và quy chuẩn trang chủ', () => {
+  test('không có file cài thì ẩn nút tải app', async ({ page }) => {
+    await page.route('**/tai/*.apk', (r) => r.fulfill({ status: 404, body: '' }));
+    const hoi = page.waitForResponse('**/tai/*.apk');
+    await moTrangChu(page);
+    await hoi;
+    await expect(page.locator('#taiApk')).toBeHidden();
+  });
+
   test.use({ viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true });
 
   test('không tràn ngang ở 360px', async ({ page }) => {
