@@ -1,6 +1,6 @@
 # 120. Thiết kế trải nghiệm: kiếp trước, hồi sinh, mã quà
 
-Thầy chốt ngày 29/12/2026: (1) nhìn rõ khi đánh; (2) mở đầu là một trận thua rồi trùng sinh làm lại từ đầu, cốt truyện rõ ràng; (3) có chức năng hồi sinh, từ Nguyên Anh thì có nguyên anh trong cơ thể; (4) không rải quà vài phút một lần, thay bằng mã quà đầu game, vì vậy cân bằng lại; (5) trùm có màn riêng. Thứ tự làm: T122 nhìn rõ, T124 hồi sinh, T123 kiếp trước, T125 mã quà và cân bằng, T126 trùm. T124 đứng trước T123 vì màn mở đầu dùng lại cảnh tiểu Nguyên Anh thoát thể.
+Thầy chốt ngày 29/12/2026: (1) nhìn rõ khi đánh; (2) mở đầu là một trận thua rồi trùng sinh làm lại từ đầu, cốt truyện rõ ràng; (3) có chức năng hồi sinh, từ Nguyên Anh thì có nguyên anh trong cơ thể; (4) không rải quà vài phút một lần, thay bằng mã quà đầu game, vì vậy cân bằng lại; (5) trùm có màn riêng. Thầy thêm cùng ngày: (6) cửa hàng và nhiệm vụ khó của Hệ Thống; (7) vòng quay mười ô, bớt vật rác. Thứ tự làm: T122 nhìn rõ, T124 hồi sinh, T123 kiếp trước, T127 Hệ Thống, T128 vòng quay, T125 mã quà và cân bằng, T126 trùm. T125 đứng sau T127, T128 để chỉ phải cân bằng một lần khi đã có đủ nguồn đồ mạnh. T124 đứng trước T123 vì màn mở đầu dùng lại cảnh tiểu Nguyên Anh thoát thể.
 
 ## Lấy gì từ truyện
 
@@ -67,3 +67,45 @@ Từ Nguyên Anh Sơ kỳ, trong đan điền có tiểu Nguyên Anh mang dáng 
 - Ra mắt 2 tới 3 giây, tên lớn, bỏ qua được từ lần thứ hai. Một tuyệt chiêu có báo trước riêng cho mỗi trùm. Hạ xong thì chậm hình, đồ rơi tỏa sáng theo phẩm.
 - Thua thì báo trùm còn bao nhiêu phần sinh lực, đòn nào vừa hạ mình và cách né, kỷ lục tốt nhất.
 - Thua hai lần thì mở một việc phụ gần đó, thưởng món khắc chế đúng trùm ấy. Không hạ sức trùm.
+
+## T127. Hệ Thống: nhiệm vụ khó và cửa hàng
+
+**Điểm Hệ Thống** chỉ có từ nhiệm vụ của Hệ Thống. Không mua được bằng linh thạch, Duyên Ngọc hay tiền thật, không bán lại, không chuyển cho người khác. Ai có đồ Hệ Thống là người đã làm được việc khó.
+
+**Nhiệm vụ khó**
+- Mỗi ngày Hệ Thống đưa ba việc, chọn một; làm xong thì được chọn thêm một, tối đa hai việc một ngày. Bỏ dở không mất gì.
+- Ba bậc: Khó (10 điểm), Cực khó (25), Nghịch thiên (60). Hiện rõ điều kiện, phần thưởng và kỷ lục của mình trước khi nhận.
+- Mỗi đại cảnh giới có một **việc lớn** làm một lần, thưởng một món chỉ có ở đó, thêm 100 điểm.
+- Khó vì phải chơi giỏi, không khó vì phải cày lâu: hạ trùm vùng không trúng đòn nào; hạ trùm dưới 60 giây; chỉ dùng đòn thường; không uống bình; hạ tinh anh hơn mình một kỳ; dẫn quái này đánh quái kia; né đúng lúc 15 đòn liền; giữ một trận nhãn 90 giây; hạ ba tinh anh cùng lúc. Một việc làm trong 3 tới 10 phút.
+- Ít nhất 36 việc, chia theo cảnh giới. Việc nào cũng phải có bằng chứng làm được: người chơi máy né giỏi làm được ít nhất 2 trên 10 lượt, né vụng dưới 1 trên 10 với bậc Nghịch thiên.
+- Giọng Hệ Thống: ngắn, lạnh, hơi châm chọc, chỉ giao việc và chấm việc. Không kể lai lịch, không nói hàng ở đâu ra.
+
+**Cửa hàng Hệ Thống**
+- Mở từ lúc xong việc đầu tiên của Hệ Thống. Giao diện khác hẳn Đa Bảo Các: không có người bán, không khung gỗ; nền đêm tối, chữ mảnh, vật phẩm trôi lơ lửng trong ánh lam lạnh.
+- Đa Bảo Các bán đồ thường dùng. Cửa hàng Hệ Thống chỉ bán thứ nơi khác không có, mỗi món một cơ chế riêng chứ không chỉ cộng chỉ số to:
+
+| Loại | Số món | Ví dụ |
+| --- | --- | --- |
+| Hệ Thống khí (vũ khí, giáp, pháp bảo) | 16, hai món mỗi đại cảnh giới | Đồng hồ cát: né đúng lúc thì đòn vừa rồi được hoàn hồi chiêu |
+| Bí thuật (vũ kỹ, công pháp) | 8 | Phân thân đứng lại chịu đòn thay |
+| Đan nghịch thiên | 5 | Hồi Hồn Đan, đan đổi linh căn |
+| Ngoại trang | 4 | Chỉ để đẹp, không cộng sức |
+
+- Sức một món Hệ Thống khí hơn món mạnh nhất cùng cảnh giới mua ở Đa Bảo Các, Tàng Kinh Các khoảng 25%. Chỉ mang được **hai món Hệ Thống cùng lúc**, để không ai mặc cả bộ rồi đứng yên thắng trùm.
+- Năm món cố định theo cảnh giới, ba món đổi mỗi ngày. Giá 40 tới 300 điểm. Món thích thì ghim được một món, ngày sau vẫn còn.
+- Trùm khó thắng nhờ kỹ năng vẫn là luật trên hết: mang hai món Hệ Thống mà né vụng thì vẫn thua trùm quá nửa số trận.
+
+## T128. Vòng quay mười ô
+
+Mỗi kỳ 14 ngày, mười ô, không có ô linh thạch, yêu cốt hay thuốc hồi máu thường:
+
+| Ô | Số ô | Gồm |
+| --- | --- | --- |
+| Kỳ trân | 2 | Đôi kỳ trân Cực phẩm của kỳ, như cũ |
+| Quý | 4 | Một vũ khí hoặc giáp, một công pháp, một vũ kỹ, một ngoại trang; đều Thượng phẩm trở lên, hợp cảnh giới, đổi theo kỳ |
+| Hữu dụng | 4 | Hai Hồi Hồn Đan; ba lệnh bí cảnh; đá tinh thạch bậc cao đủ một lần cường hóa từ +8; ngọc khảm bậc cao |
+
+- Vẫn quay trúng ô nào thì ô đó rời đĩa, nên quay đủ mười lượt là lấy hết. Giá mười lượt: 10, 15, 20, 30, 45, 60, 80, 105, 135, 170 Duyên Ngọc (tổng 670, sáu ô cũ tổng 630).
+- Tỉ lệ từng ô hiện ngay trên màn hình và đúng với tỉ lệ thật. Trúng công pháp, vũ kỹ đã biết thì đổi sang món khác cùng phẩm chưa có, hết mới bù ngọc.
+- Đang quay dở kỳ cũ lúc cập nhật thì trả lại ngọc đã tiêu, món đã lấy giữ nguyên.
+- Duyên Ngọc hiện chỉ có từ chơi. Khi nào bán ngọc bằng tiền thật thì vòng quay phải xét lại theo luật (P01, P02).
