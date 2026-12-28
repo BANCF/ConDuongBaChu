@@ -5,11 +5,15 @@ import type { DangId, ElementId, Seal } from '../types';
 import { veAnCam } from './an-bo-cam';
 import { veAnHoan } from './an-bo-hoan';
 import { veAnLiem } from './an-bo-liem';
+import { veAnLoanDao } from './an-bo-loandao';
+import { veAnNhuyenKiem } from './an-bo-nhuyenkiem';
 import { veAnNo } from './an-bo-no';
 import { veAnPhatTran } from './an-bo-phattran';
 import { veAnPhiDao } from './an-bo-phidao';
 import { veAnPhien } from './an-bo-phien';
+import { veAnSongKiem } from './an-bo-songkiem';
 import { veAnTrao } from './an-bo-trao';
+import { veAnTrongKiem } from './an-bo-trongkiem';
 import { gfx, net } from './view';
 
 /** k: độ rõ 0 tới 1 (hiện dần, tan dần), i trên n: thứ tự trong các ấn đang có. net.bat() sai là máy đang ở mức Gọn: phải vẽ nhẹ bằng gfx. */
@@ -24,6 +28,10 @@ export const VE_AN_BO: Partial<Record<DangId, VeAn>> = {
   hoan: veAnHoan,
   no: veAnNo,
   phi_dao: veAnPhiDao,
+  song_kiem: veAnSongKiem,
+  trong_kiem: veAnTrongKiem,
+  nhuyen_kiem: veAnNhuyenKiem,
+  loan_dao: veAnLoanDao,
 };
 
 /** Bộ chưa vẽ riêng: một đốm sáng theo hệ nằm trên vòng nhỏ */
