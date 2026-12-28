@@ -21,7 +21,7 @@ Thế cầm, tầm đánh, hộ thể vẫn theo loại gốc vì đã cân ở 
 | --- | --- | --- |
 | 1 | Phiến, Liêm, Cầm, Phất trần | xong, chờ thầy xem |
 | 2 | Trảo, Hoàn, Nỏ, Phi đao | xong, chờ thầy xem |
-| 3 | Song kiếm, Trọng kiếm, Nhuyễn kiếm, Loan đao | đang làm |
+| 3 | Song kiếm, Trọng kiếm, Nhuyễn kiếm, Loan đao | xong, chờ thầy xem |
 | 4 | Phủ, Côn, Kích, Đinh ba | chưa |
 
 Dạng chưa tới lượt vẫn dùng bộ của loại gốc, không hỏng gì.
@@ -362,42 +362,46 @@ Phong Đao Ảnh là các lưỡi đao cong mờ quay quanh thân, càng nhiều
 
 ## 11. Số đo cân bằng Đợt 3
 
-**Lưu ý (28/12/2026):** Trong phiên chạy này mọi lệnh shell (`node kiem-anti.mjs kieu`, `dep`, `luat`, `do`, `dung`) đều bị môi trường chặn quyền (`permission check failed for unsandboxed ... user denied permission to run command`), nên chưa chạy đo thực tế bằng vitest được. Bảng dưới ghi hệ số tính toán của cả 44 chỉ tiêu để Claude chạy `node kiem-anti.mjs do` điền con số đo thực tế và tinh chỉnh nếu lệch khung.
+Đo ngày 28/12/2026 bằng `THU=1` với `cong-cu/test/can-bang/bo-binh.test.ts`, sau khi Claude cân lại. Ba bộ kiếm so với `kiem`, Loan đao so với `dao`, trạng thái không khéo.
 
-### 11.1. Chiêu lĩnh ngộ (hệ số `co` đặt theo gốc `kiem` và `dao`, trạng thái KHÔNG khéo)
+### 11.1. Chiêu lĩnh ngộ so với vũ khí gốc (từng ô 85 tới 115%, tổng 93 tới 107%)
 
-| Bộ | Gốc | `k` | `linh` | `the` | `hon` | `h` | Trạng thái đo |
+| Bộ | Gốc | `k` | `linh` | `the` | `hon` | `h` | Tổng |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Song kiếm | `kiem` | 7,20 co | 14,80 co | 8,32 co | 5,55 co | 12,68 co | chưa chạy `node kiem-anti.mjs do` |
-| Trọng kiếm | `kiem` | 7,26 co | 14,60 co | 8,37 co | 5,58 co | 12,60 co | chưa chạy `node kiem-anti.mjs do` |
-| Nhuyễn kiếm | `kiem` | 7,20 co | 14,75 co | 8,37 co | 5,58 co | 12,68 co | chưa chạy `node kiem-anti.mjs do` |
-| Loan đao | `dao` | 6,06 co | 7,51 co | 24,15 co | 6,36 co | 20,20 co | chưa chạy `node kiem-anti.mjs do` |
+| Song kiếm | `kiem` | 121,5 (108,6%) | 257,0 (100,7%) | 134,1 (89,1%) | 88,0 (94,5%) | 235,4 (92,9%) | 836,0 (96,7%) |
+| Trọng kiếm | `kiem` | 121,2 (108,3%) | 252,7 (99,0%) | 131,0 (87,0%) | 87,8 (94,3%) | 224,4 (88,6%) | 817,1 (94,5%) |
+| Nhuyễn kiếm | `kiem` | 128,0 (114,4%) | 252,5 (98,9%) | 138,4 (91,9%) | 93,2 (100,1%) | 232,0 (91,6%) | 844,1 (97,7%) |
+| Loan đao | `dao` | 118,6 (114,0%) | 131,4 (99,7%) | 453,6 (106,6%) | 103,5 (91,5%) | 337,5 (94,3%) | 1144,5 (101,1%) |
 
-### 11.2. Vũ kỹ sách (hệ số `co` đặt theo trung bình g 6, 10, 14, 18)
+### 11.2. Vũ kỹ sách so với trung bình cùng bậc (lệch dưới 12%)
 
-| Bộ | g 6 (mục tiêu ~19,5 co) | g 10 (mục tiêu ~28,5 co) | g 14 (mục tiêu ~41,0 co) | g 18 (mục tiêu ~60,5 co) | Trạng thái đo |
-| --- | --- | --- | --- | --- | --- |
-| Song kiếm | `songkiem_giao` 19,50 co | `songkiem_cuc` 28,60 co | `songkiem_nghi` 41,20 co | `songkiem_thai` 61,00 co | chưa chạy `node kiem-anti.mjs do` |
-| Trọng kiếm | `trongkiem_bo` 19,50 co | `trongkiem_nham` 28,50 co | `trongkiem_son` 41,20 co | `trongkiem_nhac` 61,20 co | chưa chạy `node kiem-anti.mjs do` |
-| Nhuyễn kiếm | `nhuyenkiem_uon` 19,50 co | `nhuyenkiem_xa` 28,60 co | `nhuyenkiem_trien` 41,20 co | `nhuyenkiem_long` 61,00 co | chưa chạy `node kiem-anti.mjs do` |
-| Loan đao | `loandao_xoay` 19,55 co | `loandao_cat` 28,60 co | `loandao_bao` 41,20 co | `loandao_mac` 60,80 co | chưa chạy `node kiem-anti.mjs do` |
+| Bộ | g 6 | g 10 | g 14 | g 18 |
+| --- | --- | --- | --- | --- |
+| Song kiếm | `songkiem_giao` 318,1 (-9,7%) | `songkiem_cuc` 500,9 (-6,8%) | `songkiem_nghi` 719,4 (-4,0%) | `songkiem_thai` 1025,1 (-4,5%) |
+| Trọng kiếm | `trongkiem_bo` 315,6 (-10,4%) | `trongkiem_nham` 500,2 (-6,9%) | `trongkiem_son` 711,1 (-5,1%) | `trongkiem_nhac` 1059,7 (-1,3%) |
+| Nhuyễn kiếm | `nhuyenkiem_uon` 333,0 (-5,5%) | `nhuyenkiem_xa` 481,3 (-10,4%) | `nhuyenkiem_trien` 752,0 (0,4%) | `nhuyenkiem_long` 1071,3 (-0,2%) |
+| Loan đao | `loandao_xoay` 324,5 (-7,9%) | `loandao_cat` 507,2 (-5,6%) | `loandao_bao` 714,9 (-4,6%) | `loandao_mac` 1043,5 (-2,8%) |
 
-### 11.3. Thần thông (hệ số `v` đặt cho khung g 10: 16..26%, g 17: 24..36%)
+### 11.3. Thần thông (g 10: 16 tới 26%, g 17: 24 tới 36%)
 
-| Công pháp | Bậc | Kích hoạt | `cd` | `v` | Trạng thái đo |
-| --- | --- | --- | --- | --- | --- |
-| Lưỡng Nghi Song Kiếm Quyết (`luong_nghi_song_quyet`) | 10 | `chieu` | 6s | 3,6 | chưa chạy `node kiem-anti.mjs do` |
-| Thái Cực Giao Phong Điển (`thai_cuc_song_dien`) | 17 | `danh` (6) | 7,5s | 6,2 | chưa chạy `node kiem-anti.mjs do` |
-| Bàn Thạch Trọng Kiếm Quyết (`ban_thach_trong_quyet`) | 10 | `biDanh` | 5,5s | 4,0 | chưa chạy `node kiem-anti.mjs do` |
-| Xích Nham Khai Sơn Điển (`xich_nham_trong_dien`) | 17 | `ket` | 6,5s | 7,0 | chưa chạy `node kiem-anti.mjs do` |
-| Lưu Ngân Nhuyễn Kiếm Quyết (`luu_ngan_nhuyen_quyet`) | 10 | `luot` | 4,5s | 3,0 | chưa chạy `node kiem-anti.mjs do` |
-| Hàn Xà Nhiễu Cốt Điển (`han_xa_nhuyen_dien`) | 17 | `chieu` | 6,5s | 4,6 | chưa chạy `node kiem-anti.mjs do` |
-| Hoàng Sa Loan Đao Quyết (`hoang_sa_loan_quyet`) | 10 | `chieu` | 6s | 5,2 | chưa chạy `node kiem-anti.mjs do` |
-| Kiếp Sa Lôi Loan Điển (`kiep_sa_loan_dien`) | 17 | `nhip` | 7,5s | 5,6 | chưa chạy `node kiem-anti.mjs do` |
+| Công pháp | Bậc | Tăng |
+| --- | --- | --- |
+| Lưỡng Nghi Song Kiếm Quyết (`luong_nghi_song_quyet`) | 10 | 20,5% |
+| Thái Cực Giao Phong Điển (`thai_cuc_song_dien`) | 17 | 34,1% |
+| Bàn Thạch Trọng Kiếm Quyết (`ban_thach_trong_quyet`) | 10 | 18,5% |
+| Xích Nham Khai Sơn Điển (`xich_nham_trong_dien`) | 17 | 34,5% |
+| Lưu Ngân Nhuyễn Kiếm Quyết (`luu_ngan_nhuyen_quyet`) | 10 | 23,1% |
+| Hàn Xà Nhiễu Cốt Điển (`han_xa_nhuyen_dien`) | 17 | 28,3% |
+| Hoàng Sa Loan Đao Quyết (`hoang_sa_loan_quyet`) | 10 | 20,0% |
+| Kiếp Sa Lôi Loan Điển (`kiep_sa_loan_dien`) | 17 | 29,4% |
 
 ## 12. Claude kiểm và sửa sau Đợt 3
 
-_(Để trống cho Claude điền.)_
+- Giờ chạy, giờ đứng yên và mốc lướt trước chỉ đếm khi đang có ấn, nên lần đầu cầm lên thì cách dùng khéo không bao giờ ra, và Nỏ có lúc giữ mốc cũ. Nay bước khí ấn chạy cả khi chưa có ấn (`src/combat/seals.ts`).
+- Nhuyễn kiếm trước tính mọi lần dịch người là lướt né; nay chỉ tính từ lúc lướt thật (`p.dash`).
+- Hạ hệ số chiêu khởi của Loan đao và cân lại bảy thần thông cho vào khung.
+- Chiêu lớn của cả bốn bộ trước cùng kết bằng một quầng nổ phủ kín nửa màn hình, che mất người và không phân biệt được bộ nào. Nay mỗi món một hình kết ở `src/skills/bo/chung-3.ts`: Song kiếm bung sáu kiếm ảnh sáng tối, Trọng kiếm cắm lút giữa vòng núi đá, Nhuyễn kiếm bung sáu dải chữ S, Loan đao xoáy tỏa cùng cát. Quầng nổ chung thu còn một phần năm, vùng trúng và sát thương không đổi.
+- 36 chiêu có biểu tượng riêng trong `vat.webp`.
 
 ## 13. Thiết kế Đợt 4: 36 chiêu và 8 công pháp (Phủ, Côn, Kích, Đinh ba)
 

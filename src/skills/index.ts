@@ -97,7 +97,7 @@ export function castNow(k: string, T: Target) {
   }
   if (ult) {
     screenFlash(ELEMENTS[el].c, ULT_FLASH);
-    playVfx('chop_sang', p.x, p.y - BODY_Y, { el, rad: 34, v: 1.4, glow: 30 });
+    playVfx('chop_sang', p.x, p.y - BODY_Y, { el, rad: 15, v: 1.6, glow: 26, a: 0.4 });
     shakeScreen(5);
   }
   ghiDong(DONG.chieu, k, p.aim, T);
