@@ -1,4 +1,5 @@
 // Mảnh ghép dùng chung của cuốn sách (T31): ô đồ, quyển sách trên kệ, thanh, bảng thuộc tính của từng loại món.
+import { boCam, boCua, boTen, meCua } from '../core/bo-binh';
 import { HO_CHU, KHI_LINH } from '../data/ban-menh';
 import { ARTS, ART_GRADES, SKILL_RANKS, MASTERY_TIERS } from '../data/cong-phap';
 import { DANG_BINH } from '../data/dang-binh';
@@ -21,7 +22,7 @@ import {
   type GearStat,
 } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
-import type { ElementId, WeaponId } from '../types';
+import type { ElementId, BoId } from '../types';
 import { bmStep, trongName } from '../core/ban-menh';
 import { takenText } from '../core/char-sheet';
 import { artFitsRoot, artLines, artMaxTier, artNeed, artSlotOf, powerValue } from '../core/cong-phap';
@@ -146,7 +147,7 @@ export const rowsHtml = (list: [string, string, string?][]) =>
 
 /* Hình bìa của công pháp, vũ kỹ */
 export const artCover = (id: string) => `bk/${ARTS[id].el ?? 'khong'}/${ARTS[id].g}`;
-export const skillCover = (k: string) => `tg/${WEAPONS[k.split('_')[0]] ? k.split('_')[0] : 'khac'}/${skillGrade(k)}`;
+export const skillCover = (k: string) => `tg/${boCua(k) ? meCua(boCua(k)!) : 'khac'}/${skillGrade(k)}`;
 
 export const skillKind = (k: string) => {
   if (isBeastSkill(k)) {
@@ -393,7 +394,7 @@ export function gearRows(i: GearItem, old?: GearItem | null): string {
 }
 
 /** Dòng nói vì sao chiêu chưa dùng được, hoặc rỗng */
-export function skillLock(k: string, w: WeaponId): string {
+export function skillLock(k: string, w: BoId): string {
   if (skillOpen(k, w)) {
     return '';
   }
@@ -403,12 +404,12 @@ export function skillLock(k: string, w: WeaponId): string {
   const need = skillNeedTier(k);
   const t = MASTERY_TIERS[need - 1].n;
   if (SKILLS[k].mon && !prog.books.includes(k)) {
-    return `Đổi bằng công ở kho của ${tenNoi(SKILLS[k].mon)}, rồi thuần thục ${WEAPONS[w].t.toLowerCase()} tới ${t}.`;
+    return `Đổi bằng công ở kho của ${tenNoi(SKILLS[k].mon)}, rồi thuần thục ${boTen(w).toLowerCase()} tới ${t}.`;
   }
   if (needsBook(k) && !prog.books.includes(k)) {
     return `${offPath(k) ? 'Trái đại đạo: cần' : 'Cần'} học sách ở Tàng Kinh Các, và thuần thục ${t}.`;
   }
-  return k == ORIGINS[build.org].sk ? `Mở khi một vũ khí tới ${t}.` : `Mở khi thuần thục ${WEAPONS[w].t.toLowerCase()} tới ${t}.`;
+  return k == ORIGINS[build.org].sk ? `Mở khi một vũ khí tới ${t}.` : `Mở khi thuần thục ${boTen(w).toLowerCase()} tới ${t}.`;
 }
 
 /** Bản thể đang có: nét riêng và bốn chiêu khi hóa hình (T19) */
@@ -426,7 +427,7 @@ export const linhLucChieu = (k: string): string => {
   return `${Math.ceil(v)} (${Math.round((v / linhLucMax(prog.realm, prog.stage)) * 100)}% khí hải)`;
 };
 
-export function skillTip(k: string, w: WeaponId): string {
+export function skillTip(k: string, w: BoId): string {
   const D = SKILLS[k];
   const g = skillGrade(k);
   const c = gradeColor(g);
@@ -441,7 +442,7 @@ export function skillTip(k: string, w: WeaponId): string {
     head(
       c,
       D.n,
-      `Vũ kỹ · ${gradeName(g)}<br>Chiêu ${skillKind(k).toLowerCase()} · ${esc(ORIGINS[k] ? ORIGINS[k].n : isBeastSkill(k) ? `${beastKit().ten}, khi hóa hình` : isCommon(k) ? 'Mọi vũ khí' : WEAPONS[w].t)}`,
+      `Vũ kỹ · ${gradeName(g)}<br>Chiêu ${skillKind(k).toLowerCase()} · ${esc(ORIGINS[k] ? ORIGINS[k].n : isBeastSkill(k) ? `${beastKit().ten}, khi hóa hình` : isCommon(k) ? 'Mọi vũ khí' : boTen(boCua(k) ?? w))}`,
       `<img alt="" src="${skillSrc(k)}" width="80" height="80">`,
     ) +
       `<section>${esc(D.d)}</section>` +
@@ -526,6 +527,9 @@ export function artTip(id: string, note = ''): string {
         })
         .join('')}<span class="mo">${k && slot !== null ? 'Đang vận' : 'Tính khi làm chủ tu'}</span></section>` +
       tuViSection(d.g) +
+      (d.bo
+        ? `<section class="${boCam() == d.bo ? '' : 'mo'}">Thần thông vận khi cầm <b class="vang">${boTen(d.bo)}</b></section>`
+        : '') +
       powerHtml(id) +
       (d.mon ? tranSection(d.mon, TRUYEN_THUA.art, 'Đang vận') : '') +
       (el

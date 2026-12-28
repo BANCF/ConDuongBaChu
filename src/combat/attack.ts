@@ -1,4 +1,5 @@
 // Chọn nhịp kế tiếp của chuỗi đòn thường.
+import { anKieu, boCam } from '../core/bo-binh';
 import { COMBO_MOVES } from './combos';
 import { DANG_CAN_MOVES, songKiemDash } from './dang-can';
 import { DANG_CAN_B_MOVES } from './dang-can-b';
@@ -103,12 +104,13 @@ export function heroAttack() {
   ghiDong(DONG.danh, p.step, a, T);
   (dang ? DANG_MOVES[dang] : COMBO_MOVES[w])[p.step](a, el, c, s.coef);
   onAttackPower(a);
-  if (p.step == C.length - 1 && w != 'tay') {
+  const bo = boCam();
+  if (p.step == C.length - 1 && bo != 'tay') {
     later(dang ? DANG_BINH[dang].anTre : w == 'dao' ? 0.34 : w == 'truong' ? 0.28 : w == 'cung' ? 0.3 : 0.2, () => {
       const X = w == 'truong' || w == 'cung' ? T.x : p.x + Math.cos(a) * (w == 'thuong' ? 66 : 32);
       const Y = w == 'truong' || w == 'cung' ? T.y : p.y + Math.sin(a) * (w == 'thuong' ? 66 : 32);
-      if (w != 'cung') {
-        addSeal(w, X, Y, {
+      if (anKieu(bo) != 'quai') {
+        addSeal(bo, X, Y, {
           a,
         });
       } else {
@@ -120,7 +122,7 @@ export function heroAttack() {
           60,
         );
         if (e) {
-          addSeal(w, X, Y, {
+          addSeal(bo, X, Y, {
             e,
           });
         }

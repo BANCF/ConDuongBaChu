@@ -5,7 +5,7 @@ import { foeTag } from '../core/loot';
 import { clamp, dist } from '../core/math';
 import { GIO_CAO, gioCao } from '../core/cot-gio';
 import { dongDao, hieuCua } from '../core/dong-dao';
-import { heroTitle, shownNt } from '../core/ngoai-trang';
+import { heroTitle, shownNt, type HieuVe } from '../core/ngoai-trang';
 import { npcHere } from '../core/packs';
 import { game, heroName, trongVan } from '../core/state';
 import { getZone, world } from '../core/world';
@@ -15,6 +15,7 @@ import { TO_MAU } from '../data/to-doi';
 import { getNpcLivePosition } from './dan-lang';
 import { MAU_GUC, doiTheoPhien, drawMuiTen, thanhMau } from './dong-doi';
 import { beastTall } from './hero-pose';
+import { khoHieu, veHieu } from './khung-hieu';
 import { cuoiCao } from './thu-cuoi';
 import { drawFoeBarsAndMarks, drawQuestMarkerHiRes } from './quai-thanh';
 import { biaNames } from './thap';
@@ -77,6 +78,23 @@ function drawName(text: string, wx: number, wy: number, o: NameStyle) {
   textCtx.fillText(text, at.x, at.y);
 }
 
+/** Danh hiệu có khung (T108), vướng chữ khác thì nhích lên một dòng */
+function drawHieu(h: HieuVe, wx: number, wy: number, alpha: number) {
+  const size = Math.round(13 * dpr);
+  textCtx.font = `700 ${size}px "Be Vietnam Pro",system-ui,sans-serif`;
+  const chu = widthOf(h.n, textCtx.font);
+  const kho = khoHieu(h, chu, size);
+  const x = (toPxX(wx) - cam.sx) * zoom;
+  const y = (toPxY(wy) - cam.sy) * zoom;
+  // chân biển thấp hơn chân chữ một khoảng, chỗ giữ phải tính cả phần đó
+  const duoi = kho ? kho.h - kho.tren - size * 0.35 : 0;
+  const at = placeLabel(taken, { x, y, w: kho?.w ?? chu, h: kho ? kho.h * 0.86 : size }, 1);
+  if (at) {
+    textCtx.globalAlpha = alpha;
+    veHieu(textCtx, h, at.x, at.y - duoi * 0.86, chu, size);
+  }
+}
+
 /** Câu mình vừa nói, và lúc hết (O07A) */
 let loiMinh: { chu: string; het: number } | null = null;
 export function datLoiMinh(chu: string): void {
@@ -134,7 +152,7 @@ function drawDongDaoTen() {
     drawName(o.gt.ten, g.p.x, y, { color, alpha: 0.95 * o.hien, lift: n ? 3 : 1 });
     const hieu = dist(game.p, g.p) < 130 ? hieuCua(o) : null;
     if (hieu) {
-      drawName(hieu.n, g.p.x, y - 7, { color: hieu.c, size: 13, alpha: o.hien, lift: 1 });
+      drawHieu(hieu, g.p.x, y - 7, o.hien);
     }
     if (o.noi) {
       drawLoi(o.noi.chu, g.p.x, y - (hieu ? 19 : 12), Math.min(1, o.noi.t * 3) * o.hien);
@@ -220,7 +238,7 @@ export function drawText(dt = 1 / 60, rt = game.t) {
       drawName(heroName, game.p.x, game.p.y - 31 - cao, { color: '#ffffff', alpha: 0.92 });
       const title = heroTitle();
       if (title) {
-        drawName(title.n, game.p.x, game.p.y - 38 - cao, { color: title.c, size: 13, weight: 700, lift: 1 });
+        drawHieu(title, game.p.x, game.p.y - 38 - cao, 0.96);
       }
     }
     drawDongDaoTen();

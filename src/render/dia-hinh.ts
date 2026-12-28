@@ -75,7 +75,7 @@ function drawWhirl(b0: TerrainTrap, T: number, still: boolean): void {
     const h = i / 26;
     const a = (still ? 0 : T * 7) + i * 0.9;
     const w = b.r * (0.24 + 0.76 * h);
-    drawSprite('px', b.x + Math.cos(a) * w, b.y + Math.sin(a) * w * 0.4, {
+    drawSprite('cham', b.x + Math.cos(a) * w, b.y + Math.sin(a) * w * 0.4, {
       z: h * 78,
       s: 0.7 + h * 1.1,
       a: 0.62 - h * 0.3,
@@ -130,7 +130,7 @@ function drawFlame(b: TerrainTrap, T: number, still: boolean): void {
     const l = Math.floor(t);
     const a = spot(i + l * 7, b.x) * TAU;
     const d = Math.sqrt(spot(i + l * 3, b.y)) * b.r * 0.9;
-    drawSprite('px', b.x + Math.cos(a) * d + (still ? 0 : Math.sin(T * 9 + i) * 1.2), b.y + Math.sin(a) * d * TRAP_FLAT, {
+    drawSprite('cham', b.x + Math.cos(a) * d + (still ? 0 : Math.sin(T * 9 + i) * 1.2), b.y + Math.sin(a) * d * TRAP_FLAT, {
       z: k * 20,
       s: 1.5 * (1 - k * 0.65),
       a: 0.95 * (1 - k * k),
@@ -161,7 +161,7 @@ function drawWind(g: WindColumn, T: number, still: boolean): void {
       }
       const q = q0 - i * 0.17;
       const w = R * (0.96 - 0.42 * h);
-      drawSprite('px', x + Math.cos(q) * w, y + Math.sin(q) * w * 0.44, {
+      drawSprite('cham', x + Math.cos(q) * w, y + Math.sin(q) * w * 0.44, {
         z: h * 92,
         s: 2 - i * 0.1,
         a: (0.8 - i * 0.045) * Math.min(1, h * 6) * Math.min(1, (1 - h) * 3),
@@ -189,7 +189,7 @@ function drawFlight(T: number): void {
     const h = i / 22;
     const q = T * 9 + i * 0.8;
     const w = 15 - h * 7;
-    drawSprite('px', p.x + Math.cos(q) * w, p.y + Math.sin(q) * w * 0.4, {
+    drawSprite('cham', p.x + Math.cos(q) * w, p.y + Math.sin(q) * w * 0.4, {
       z: z * (0.25 + 0.75 * h),
       s: 0.8 + h * 0.7,
       a: 0.25 + 0.5 * h,
@@ -251,7 +251,7 @@ function drawTran(at: Point, on: boolean, T: number, still: boolean): void {
   for (let i = 0; i < n; i++) {
     const k = (T * 0.5 + spot(i, 3)) % 1;
     const q = spot(i, 7) * TAU + T * 0.5;
-    drawSprite('px', at.x + Math.cos(q) * TRAN_R * 0.86, at.y + Math.sin(q) * TRAN_R * 0.86 * F, {
+    drawSprite('cham', at.x + Math.cos(q) * TRAN_R * 0.86, at.y + Math.sin(q) * TRAN_R * 0.86 * F, {
       z: k * 46,
       s: 0.55,
       a: (1 - k) * 0.85,

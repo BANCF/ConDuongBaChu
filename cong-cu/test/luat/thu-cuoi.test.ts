@@ -68,7 +68,7 @@ describe('dữ liệu thú', () => {
     }
     expect(new Set(THU_IDS.map((id) => THU[id].n)).size).toBe(THU_IDS.length);
   });
-  it('tọa kỵ chỉ thêm tốc chạy, không quá một nửa; mỗi linh thú một công năng riêng, không cái nào là sức đánh', () => {
+  it('tọa kỵ chỉ thêm tốc chạy, không quá một nửa; mỗi linh thú một công năng', () => {
     for (const id of THU_KY_IDS) {
       expect(THU[id].toc, id).toBeGreaterThan(0);
       expect(THU[id].toc, id).toBeLessThanOrEqual(0.5);
@@ -255,14 +255,22 @@ describe('linh thú theo người', () => {
 
 describe('bản lưu', () => {
   it('bản 18 lên bản 19 thì sổ thú trống, còn lại giữ nguyên', () => {
-    expect(SAVE_VERSION).toBe(25);
+    expect(SAVE_VERSION).toBe(26);
     const s = createNewSave(1700000000000, undefined, 'Tô Diệp');
     s.progress.coin = 77;
     const { thu: _thu, ...cu } = s.progress;
     const m = migrateSave({ ...s, version: 18, progress: cu });
     expect(m.status == 'ok' && m.save.progress.thu).toEqual(thuMoi());
     expect(m.status == 'ok' && m.save.progress.coin).toBe(77);
-    s.progress.thu = { co: ['o_van', 'lam_ho'], duyen: { tu_su: 12 }, ky: 'o_van', linh: 'lam_ho', cuoi: true };
+    s.progress.thu = {
+      co: ['o_van', 'lam_ho'],
+      duyen: { tu_su: 12 },
+      ky: 'o_van',
+      linh: 'lam_ho',
+      cuoi: true,
+      nuoi: {},
+      phien: 0,
+    };
     const v = validateSave(JSON.parse(JSON.stringify(s)));
     expect(v.ok && v.value.progress.thu).toEqual(s.progress.thu);
   });
@@ -274,7 +282,10 @@ describe('bản lưu', () => {
       linh: 'o_van',
       cuoi: true,
     });
-    expect(t).toEqual({ ok: true, value: { co: ['o_van'], duyen: { tu_su: THU.tu_su.can }, ky: null, linh: null, cuoi: false } });
+    expect(t).toEqual({
+      ok: true,
+      value: { co: ['o_van'], duyen: { tu_su: THU.tu_su.can }, ky: null, linh: null, cuoi: false, nuoi: {}, phien: 0 },
+    });
     for (const x of [{ ...thuMoi(), duyen: { o_van: -1 } }, { ...thuMoi(), co: [3] }, { ...thuMoi(), ky: 4 }, 'a', null]) {
       expect(validateThu(x).ok, JSON.stringify(x)).toBe(false);
     }

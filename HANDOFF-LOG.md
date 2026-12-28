@@ -42,6 +42,47 @@ Mới nhất ở trên. Mẫu:
 - Kiểm: tsc sạch; luật và quy chuẩn 1713, riêng `than-thong` quá 20 giây khi chạy chung, chạy riêng xanh; bài hình `trang-chu`, `dang-nhap`, `phat-hanh` 40/40. Đo thật trên card Intel UHD 630: 30 khung mỗi giây ở 1440x857.
 - Chưa kiểm: điện thoại thật. Chưa gộp, chờ thầy xem hình.
 
+## 2026-12-28, T112 hạt sáng, tuyết, mưa tròn mềm, Claude, Chờ duyệt
+- Đã làm: hạt sáng lúc trúng đòn, tuyết, mưa, cát, đom đóm, khói bếp, đốm lửa, hạt không khí của bí cảnh và tháp trước đây là ô vuông đặc; nay là chấm tròn mềm. Một tấm chấm nhỏ dựng sẵn lúc mở game (`dungCham` trong `src/render/sac-canh.ts`), không thêm file hình, không thêm vật vẽ.
+- Giữ ô vuông xoay cho sao choáng, dấu linh căn trên đầu quái, mảnh đá, vệt sáng của khí ấn: đó là hình có chủ ý.
+- File chính: `src/render/sac-canh.ts`, `view.ts`, `troi.ts`, `frame.ts`, `scene.ts`, `dong-dao.ts`, `bi-canh.ts`, `thap.ts`, `thien-kiep.ts`, `dia-hinh.ts`, `nhiem-vu.ts`.
+- Nhánh `viec/T112-net-not` gộp sẵn T92, T84, T108, T111 đợt 1 và 2, T77.
+- Kiểm: tsc sạch, luật và quy chuẩn 1957/1957, bài hình khong-khi, thien-kiep, troi, van-tam-thap 23/23 (hai bài cuối chạy lại riêng vì lượt đầu bị cắt giờ). Đã chụp so sánh cũ, mới ở cả mức Gọn và mức nét cao.
+- Chưa kiểm: chưa đo riêng giờ vẽ trước và sau; điện thoại thật.
+- Đề xuất, chờ thầy: xem ảnh so sánh rồi mới gộp.
+
+## 2026-12-28, T77 lát lại sân đá và làm nét nền trên máy yếu, Claude, Chờ duyệt
+- Đã làm: sân gạch vuông của 35 khu được lát lại thành phiến đá bằng shader lúc làm nét nền (`latDa` trong `src/render/chat-dat.ts`), chỗ nào lát thì đọc mặt nạ nhỏ `public/assets/nen/da/` (cả thảy khoảng 35 KB); viền sẫm quanh đường và mép tuyết mềm lại.
+- Lỗi cũ tìm ra trong lúc kiểm: trên card Intel UHD 630 nền khu gần như không bao giờ được làm nét (sau 35 giây vẫn là tấm gốc), có từ trước T77. Mỗi dải phải chờ khoảng 5 khung hình mới biết xong rồi mới giao dải sau, và cứ chờ là dải lại nhỏ đi. Nay giao gối đầu mỗi khung một dải (nhiều nhất 6 dải nằm chờ), cỡ dải theo giờ card thật sự tốn.
+- File chính: `src/render/chat-dat.ts`, `lam-net.ts`, `nen-khu.ts`, `src/data/san-da.ts`, `cong-cu/hinh/ve_da.py`, docs/74 mục 6.
+- Kiểm: đo trong game trên Intel UHD 630, 1600x900, Anti chạy cùng lúc: Trấn Hải Thành nét xong sau 13,2 giây, Hàn Nguyệt Thành 12,4 giây, `hs_thanh` 8,6 giây (trước: quá 35 giây chưa xong). Khung hình trung bình lúc đang làm 39 tới 45 mili giây, lúc đã xong 34 tới 44. tsc sạch, quy chuẩn 46/46, bài luật về nền và làm nét 22/22.
+- Chưa kiểm: card rời (RTX 2060 ở máy nhà), điện thoại thật.
+- Đề xuất, chờ thầy: xem ảnh sân đá mới rồi mới gộp.
+
+## 2026-12-28, T111 đợt 2: bộ riêng Trảo, Hoàn, Nỏ, Phi đao, Antigravity và Claude, Chờ duyệt
+- Đã làm: Antigravity viết 4 khí ấn, 20 chiêu lĩnh ngộ, 16 vũ kỹ sách, 8 công pháp kèm thần thông. Claude kiểm, sửa hình, sửa chỗ nặng máy, ghép 36 biểu tượng chiêu.
+- Claude sửa: xem docs/117 mục 9. Đáng kể nhất là bớt vật vẽ chồng (`phidao_quat` 115 còn 53, `no_xuyen` 93 còn 54), tàn ảnh thay hộp xám, vệt vuốt thay chuỗi hạt. Chiêu hợp của mọi vũ khí cũng nhẹ hơn vì cả bầy nổ phản ứng thì chỉ hai con đầu vẽ sóng chấn; sát thương không đổi.
+- Đổi tên một công pháp chưa phát hành: `xich_anh_trao_dien` thành `han_anh_trao_dien` (hệ Băng mà tên là đỏ), `liet_anh_trao_quyet` thành `liep_anh_trao_quyet`.
+- File chính: `src/data/bo/{trao,hoan,no,phidao}.ts`, `src/skills/bo/`, `src/combat/an-bo-*.ts`, `src/render/an-bo-*.ts`, `src/combat/fx.ts`, `src/core/damage.ts`, `cong-cu/hinh/{dong_binh,ghep_bo}.py`, docs/117.
+- Kiểm: tsc sạch, luật 1902/1902, quy chuẩn 46/46, `can-bang/bo-binh` 3/3 (đủ 44 chỉ tiêu, bảng số ở docs/117 mục 8), bài hình bốn bộ đợt 2 xanh, đã xem ảnh từng chiêu.
+- Chưa kiểm: các bài cân bằng khác sau khi đổi cách vẽ phản ứng (đang chạy), điện thoại thật.
+- Đề xuất, chờ thầy: xem ảnh bốn bộ rồi mới gộp.
+
+## 2026-12-28, T111 đợt 1: bộ riêng cho Phiến, Liêm, Cầm, Phất trần, Claude và Antigravity, Chờ duyệt
+- Đã làm: mỗi dạng có 5 chiêu lĩnh ngộ, 4 vũ kỹ sách, 1 khí ấn, 2 công pháp kèm thần thông, thuần thục riêng, tranh vũ khí và biểu tượng chiêu riêng. 12 dạng còn lại vẫn mượn loại gốc tới khi làm xong đợt 2, 3, 4.
+- File chính: `src/core/bo-binh.ts`, `src/data/bo-binh.ts`, `src/data/bo/`, `src/skills/bo/`, `src/combat/an-bo*.ts`, `src/render/an-bo*.ts`, `cong-cu/hinh/ghep_bo.py`, docs/117.
+- Lỗi lõi đã sửa: chiêu hợp của bộ riêng không ra khi bấm phím; trùm giữ hai công pháp chỉ rơi quyển đầu; số 0 trên đầu quái khi bị cứa nhẹ.
+- Kiểm: 35 file cân bằng xanh, quy chuẩn 46/46, luật xanh hết (vài bài quá giờ lúc máy chạy nhiều việc, chạy riêng lại xanh), bài hình bốn bộ xanh và đã xem ảnh.
+- Bài kiểm cũ có sửa: số đếm sách ở `than-thong.test.ts`, `y-canh.test.ts` cộng thêm sách bộ mới; `cong-phap-tan-c.test.ts` cho công pháp theo bộ được chung trùm vì trùm nay rơi được nhiều quyển; bài thần thông gây sát thương chia bốn phần cho khỏi quá giờ, vẫn đo đủ. Không nới khung số nào.
+- Dung lượng `public/assets` 49,5 triệu byte. 44 nền ngoài Hoang Sa làm tròn màu bậc 8 để lấy chỗ.
+
+## 2026-12-28, T92, T84 và T108 (đóng tranh), Claude và Antigravity, Chờ duyệt
+- Đã làm: 90 biểu tượng vẽ riêng cho đồ mặc và pháp bảo T92, bốn thần thú con T84 (tranh chạy bốn nhịp và ô biểu tượng), năm khung danh hiệu T108. Ba việc gộp chung một nhánh vì cùng sửa `vat.webp`, `atlas.webp`.
+- File chính: `public/assets/hinh/vat.webp`, `atlas.webp`, `hinh/hieu/`, `hinh/ky/au_*.webp`, `src/data/danh-hieu.ts`, `src/data/thu-tam.ts`, `cong-cu/hinh/dong_mac.py`, `dong_hieu.py`.
+- Kiểm: luật 1795 bài xanh (hai bài quá giờ lúc máy tải nặng, chạy riêng lại xanh), quy chuẩn 46/46, đủ 34 file cân bằng xanh (`ky-tran` quá giờ lúc chạy chung, chạy riêng xanh sau 174 giây), bài hình `danh-hieu`, `trang-bi-them`, `than-thu`, `thu-cuoi`, `hanh-trang` xanh. Đã xem ảnh ở cỡ máy tính.
+- Dung lượng `public/assets` 49,9 triệu byte, sát trần 50 triệu. T111 nén lại năm nền Hoang Sa để lấy chỗ.
+- Chờ thầy: danh hiệu có cộng sức hay không (bản có sức ở nhánh `viec/T108-hieu-suc`, trái luật docs/88 nên chưa gộp).
+
 ## 2026-12-28, T110, Antigravity và Claude, Chờ duyệt
 - Đã làm: 24 công pháp mới (8 Thiên cấp, 16 Linh cấp). Thần thông có hai thức: thức một đánh nhẹ và để lại một vật trên sân từ 3 tới 5 giây, người chơi làm đúng việc của vật đó (lướt qua, đánh trúng, đứng trong, dụ quái, đổi vũ khí, tung chiêu qua, rời xa) thì thức hai bung.
 - File chính: `src/data/cong-phap-tan-c.ts`, `src/data/than-thong-tan-c.ts`, `src/skills/than-thong-hai-thuc.ts`, `src/skills/than-thong-tan-c-1.ts` tới `-3.ts`.

@@ -163,7 +163,7 @@ function drawVent(v: FireVent, l: Rule<'lua'>, see: See, T: number) {
       const y = v.y0 + uy * i * 26;
       if (see({ x, y }, 40) && !reducedMotion) {
         const c = (T * 1.7 + spot(i, v.x0)) % 1;
-        drawSprite('px', x + (spot(i, 5) - 0.5) * 18, y, { z: c * 26 * k, s: 0.7, a: (1 - c) * k, t: '#ffb357', add: 1 });
+        drawSprite('cham', x + (spot(i, 5) - 0.5) * 18, y, { z: c * 26 * k, s: 0.7, a: (1 - c) * k, t: '#ffb357', add: 1 });
       }
     }
     return;
@@ -287,7 +287,7 @@ function drawAir(k: SecretRule['k'], T: number) {
     const wrap = (v: number, m: number) => ((v % m) + m) % m;
     const x = wrap(i * 97.3 * 3 + T * A.vx * z + Math.sin(T * 0.9 + i) * 10 - cam.sx * (0.7 + z * 0.15), viewW + 20) - 10;
     const y = wrap(i * 97.3 * 5 + T * A.vy * z - cam.sy * (0.7 + z * 0.15), viewH + 20) - 10;
-    drawSprite('px', (x + cam.sx - PAD_X) / UNIT, (y + cam.sy - PAD_Y) / UNIT, {
+    drawSprite('cham', (x + cam.sx - PAD_X) / UNIT, (y + cam.sy - PAD_Y) / UNIT, {
       s: A.s * z,
       t: A.t,
       a: A.a * (0.45 + 0.55 * Math.sin(T * 2.2 + i * 1.7) ** 2),

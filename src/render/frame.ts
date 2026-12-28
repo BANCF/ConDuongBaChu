@@ -456,7 +456,7 @@ export function drawFrame() {
           SMOKE_OPT.s = 0.85 + cyc * 0.75;
           SMOKE_OPT.a = Math.sin(cyc * Math.PI) * 0.28;
           SMOKE_OPT.z = rise;
-          drawSprite('px', q.x + 12 + drift * 0.6, q.y, SMOKE_OPT);
+          drawSprite('cham', q.x + 12 + drift * 0.6, q.y, SMOKE_OPT);
         }
       }
     }
@@ -496,7 +496,7 @@ export function drawFrame() {
             EMBER_OPT.z = 10 + cyc * 24;
             EMBER_OPT.a = (1 - cyc) * 0.82;
             EMBER_OPT.s = 0.35 + (1 - cyc) * 0.2;
-            drawSprite('px', q.x + Math.sin(RT * 5 + s * 2.2) * 4, q.y, EMBER_OPT);
+            drawSprite('cham', q.x + Math.sin(RT * 5 + s * 2.2) * 4, q.y, EMBER_OPT);
           }
         }
       } else if (q.l === 2) {
@@ -632,7 +632,7 @@ export function drawFrame() {
   }
   for (let i = 0; i < game.particles.length; i++) {
     const q = game.particles[i];
-    drawSprite('px', q.x, q.y, {
+    drawSprite('cham', q.x, q.y, {
       s: q.s / 4,
       a: 1 - (q.t / q.l) ** 2,
       t: q.c,
@@ -689,7 +689,7 @@ export function drawFrame() {
         SNOW_OPT.a = f == 'ember' ? 0.5 + 0.5 * Math.sin(RT * 5 + i) : 0.8;
         SNOW_OPT.add = f == 'ember';
       }
-      drawSprite('px', (x + X - PAD_X) / UNIT, (y + Y - PAD_Y) / UNIT, SNOW_OPT);
+      drawSprite('cham', (x + X - PAD_X) / UNIT, (y + Y - PAD_Y) / UNIT, SNOW_OPT);
     }
     const sun = (1 - nd) * (1 - (sky.sky?.k ?? 0));
     if (!reducedMotion && !onCloud && sun > 0.05 && r.pk != 'ember' && r.pk != 'snow') {

@@ -1,5 +1,6 @@
 // Công pháp, phẩm cấp, thuần thục vũ khí và cảnh giới vũ kỹ (T29, docs/35). Chỉ dữ liệu.
-import type { ElementId, RegionId } from '../types';
+import type { DangId, ElementId, RegionId } from '../types';
+import { ARTS_BO } from './bo';
 import { CAO_ARTS } from './cong-phap-cao';
 import { MON_ARTS } from './cong-phap-mon';
 import { TAN_ARTS } from './cong-phap-tan';
@@ -73,6 +74,8 @@ export interface ArtDef {
   vung?: RegionId;
   /** chỉ thế lực này truyền cho người của mình (T39) */
   mon?: string;
+  /** thần thông chỉ vận khi cầm dạng binh khí này (T111) */
+  bo?: DangId;
 }
 
 export const ARTS: Record<string, ArtDef> = {
@@ -421,6 +424,7 @@ export const ARTS: Record<string, ArtDef> = {
   ...CAO_ARTS,
   ...TAN_ARTS,
   ...TAN_ARTS_B,
+  ...ARTS_BO,
   ...TAN_ARTS_C,
 };
 

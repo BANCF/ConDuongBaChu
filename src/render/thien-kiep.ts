@@ -172,7 +172,7 @@ function gather(r: KiepRun, T: number) {
     const c = reducedMotion ? spot(i, 9) : (spot(i, 9) + T * (0.5 + 0.5 * k)) % 1;
     const d = (1 - c) * 150;
     const a = spot(i, 4) * TAU + c * 4.2;
-    drawSprite('px', p.x + Math.cos(a) * d, p.y + Math.sin(a) * d * FLAT, {
+    drawSprite('cham', p.x + Math.cos(a) * d, p.y + Math.sin(a) * d * FLAT, {
       z: 8 + c * 18,
       s: 0.5 + c * 0.6,
       a: Math.sin(c * Math.PI) * 0.95,
@@ -227,7 +227,7 @@ function gates(see: See, T: number) {
     }
     for (let i = 0; i < 7; i++) {
       const c = (T * 0.45 + spot(i, 2)) % 1;
-      drawSprite('px', g.x + (spot(i, 6) - 0.5) * 46 + Math.sin(T * 3 + i) * 3, y, {
+      drawSprite('cham', g.x + (spot(i, 6) - 0.5) * 46 + Math.sin(T * 3 + i) * 3, y, {
         z: 12 + c * 58,
         s: 0.5,
         a: Math.sin(c * Math.PI) * 0.9,

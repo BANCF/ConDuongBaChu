@@ -176,7 +176,8 @@ describe('chỉ tiêu và dữ liệu công pháp mới đợt 4 (T110)', () => 
     const oldArtIds = new Set(Object.keys(ARTS).filter((id) => !(id in TAN_ARTS_C)));
     const oldBosses = new Set(
       Object.entries(ARTS)
-        .filter(([id]) => !(id in TAN_ARTS_C))
+        // công pháp theo bộ binh khí (T111) được chung trùm: quyển nào cũng rơi được, xem vu-ky.test.ts
+        .filter(([id, a]) => !(id in TAN_ARTS_C) && !a.bo)
         .map(([, a]) => a.boss)
         .filter(Boolean),
     );

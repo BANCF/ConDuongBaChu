@@ -1,4 +1,8 @@
 // Vẽ khí ấn trên sân.
+import { VE_AN_BO, anThuong } from './an-bo';
+import { anKieu, boCam } from '../core/bo-binh';
+import { BO_PRE } from '../data/bo-binh';
+import type { BoId, DangId } from '../types';
 import { sealsOf, swordAt } from '../combat/seals';
 import { BODY_Y } from '../core/constants';
 import { addSparks } from '../core/effects';
@@ -78,6 +82,8 @@ function anNet(o: Seal, el: ElementId, k: number): boolean {
   return false;
 }
 
+const laDang = (w: BoId): w is DangId => Object.hasOwn(BO_PRE, w);
+
 export function drawSeals() {
   const p = game.p;
   const T = game.t;
@@ -100,6 +106,16 @@ export function drawSeals() {
     const k = Math.min(1, o.t * 1.5) * Math.min(1, o.b * 6);
     const x = o.x;
     const y = o.y;
+    if (laDang(o.w)) {
+      if (anKieu(o.w) == 'than' && boCam() != o.w) {
+        continue;
+      }
+      const l = sealsOf(o.w);
+      (VE_AN_BO[o.w] ?? anThuong)(o, k, el, l.indexOf(o), l.length);
+      const g = anKieu(o.w) == 'than' ? p : (o.e ?? o);
+      gfx.light(g.x, g.y, 40, c, 0.7 * k);
+      continue;
+    }
     if (o.w == 'quyen' && heldWeapon() != 'quyen') {
       continue;
     }

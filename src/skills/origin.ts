@@ -1,5 +1,6 @@
 // Chiêu của ba xuất thân. Chiêu khi ở yêu hình nằm ở yeu-ho-ly.ts, yeu-ho.ts, yeu-xa.ts.
-import type { SkillCast, WeaponId } from '../types';
+import { boCam } from '../core/bo-binh';
+import type { SkillCast, BoId } from '../types';
 import { boomFx, ringFx } from '../combat/fx';
 import { SEAL_MAX, ensureSeals, sealCount } from '../combat/seals';
 import { beastRise } from '../combat/yeu-hinh';
@@ -10,13 +11,12 @@ import { addFx, addSparks, shakeScreen } from '../core/effects';
 import { emit } from '../core/events';
 import { TAU } from '../core/math';
 import { heroBeast } from '../core/ngoai-hinh';
-import { heldWeapon } from '../core/rules';
 import { game } from '../core/state';
 import { BEASTS } from '../data/ngoai-hinh';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 
 // chiêu xuất thân chỉ ra được khi đã có vũ khí nên ở đây không bao giờ là tay không
-const heldSealWeapon = () => heldWeapon() as WeaponId;
+const heldSealWeapon = () => boCam() as BoId;
 
 export const ORIGIN_SKILLS: Record<string, SkillCast> = {
   // ===== XUẤT THÂN =====

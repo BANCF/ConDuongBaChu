@@ -1,9 +1,10 @@
 // Trạng thái và luật nối liên chiêu trong bộ nhớ (T107, docs/114). Không lưu vào bản lưu; chỉ chạy trong thế giới.
-import type { Foe, HeldId, Target, WeaponId } from '../types';
+import { boCam, boCua, boPhu } from './bo-binh';
+import type { Foe, Target, BoId } from '../types';
 import { LC_DONG, LC_MO, LIEN_CHIEU, type LienChieuDef } from '../data/lien-chieu';
 import { on } from './events';
 import { dist } from './math';
-import { castSlots, heldWeapon, isCommon, skillsOf, spareWeapon } from './rules';
+import { castSlots, skillsOf } from './rules';
 import { game } from './state';
 import { skillOpen } from './vu-ky';
 
@@ -16,7 +17,7 @@ interface UngVien {
   /** Đã trúng ít nhất một đòn thường từ sau chiêu trước */
   daDanh: boolean;
   /** Vũ khí đang cầm lúc ra chiêu trước */
-  vk: HeldId;
+  vk: BoId | 'tay';
   /** Vị trí người chơi lúc ra chiêu trước */
   x0: number;
   y0: number;
@@ -73,14 +74,8 @@ on('zone', lcXoa);
 on('guc', lcXoa);
 on('mode', lcXoa);
 
-function vkCuaChieu(k: string, def: LienChieuDef, idx: number): WeaponId {
-  if (!isCommon(k)) {
-    const p = k.split('_')[0];
-    if (p == 'kiem' || p == 'dao' || p == 'thuong' || p == 'quyen' || p == 'cung' || p == 'truong') {
-      return p;
-    }
-  }
-  return def.vk[Math.min(idx, def.vk.length - 1)];
+function vkCuaChieu(k: string, def: LienChieuDef, idx: number): BoId {
+  return boCua(k) ?? def.vk[Math.min(idx, def.vk.length - 1)];
 }
 
 /** Kiểm tra người chơi đã học đủ mọi chiêu trong chuỗi của liên chiêu chưa */
@@ -119,7 +114,7 @@ function datNhip(def: LienChieuDef, u: UngVien, T?: Target): boolean {
     return u.daDanh;
   }
   if (def.nhip === 'doi') {
-    const cur = heldWeapon();
+    const cur = boCam();
     return cur !== 'tay' && cur !== u.vk;
   }
   if (def.nhip === 'luot') {
@@ -166,7 +161,7 @@ function taoUng(ma: string, buoc: number): UngVien {
     buoc,
     luc: game.t,
     daDanh: false,
-    vk: heldWeapon(),
+    vk: boCam(),
     x0: p.x,
     y0: p.y,
     dodge0: p.dodgeT,
@@ -261,7 +256,7 @@ export function lcDang(): LcDangState | null {
     return null;
   }
   const curSlots = new Set(castSlots());
-  const sp = spareWeapon();
+  const sp = boPhu();
   const spareSlots = sp ? new Set(skillsOf(sp)) : new Set<string>();
   const diem = (u: UngVien) => {
     const def = getLc(u.ma);
@@ -305,6 +300,6 @@ export function lcGoi(): LcGoi | null {
     return null;
   }
   const ke = def.chuoi[u.buoc];
-  const doi = def.nhip === 'doi' && heldWeapon() === u.vk;
+  const doi = def.nhip === 'doi' && boCam() === u.vk;
   return { ma: d.ma, ke, doi, san: !doi && game.t - u.luc >= LC_MO && datNhip(def, u), phan: d.conLai / LC_DONG };
 }

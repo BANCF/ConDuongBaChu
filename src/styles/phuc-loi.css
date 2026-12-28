@@ -678,15 +678,27 @@
   padding: 0 10px;
 }
 .nt-hieu {
-  padding: 0 6px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  border: solid transparent;
   font-size: 15px;
   font-weight: 800;
   text-align: center;
+  white-space: nowrap;
   text-shadow:
     1px 1px 0 var(--ink),
     -1px 1px 0 var(--ink),
     1px -1px 0 var(--ink),
     -1px -1px 0 var(--ink);
+}
+.nt-hieu i {
+  font-style: normal;
+}
+.nt-anh .nt-hieu {
+  font-size: 14px;
 }
 .nt-nguon {
   display: grid;

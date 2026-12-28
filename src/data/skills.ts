@@ -2,6 +2,7 @@
 // Mã chiêu: <vũ khí>_k khởi, _linh/_the/_hon nối, _h hợp. Có trường g là vũ kỹ học từ sách: <vũ khí>_<tên>, hoặc chung_<tên>.
 import type { SkillInfo } from '../types';
 import { SKILLS_CAO } from './skills-cao';
+import { SKILLS_BO } from './bo';
 import { SKILLS_TAN } from './skills-tan';
 import { SKILLS_TRAN } from './tran-phai';
 
@@ -539,6 +540,7 @@ export const SKILLS: Record<string, SkillInfo> = {
   ...SKILLS_CAO,
   // 60 vũ kỹ mới chia năm bậc (T91)
   ...SKILLS_TAN,
+  ...SKILLS_BO,
   // trấn phái (T47): chỉ đổi bằng công ở đúng nơi đó
   ...SKILLS_TRAN,
 };

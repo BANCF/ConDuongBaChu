@@ -1,13 +1,14 @@
 // Tàng Kinh Các (T31, docs/37; T33, docs/39): chép công pháp, học vũ kỹ bằng linh thạch. Giá theo phẩm cấp, tính ở core/gia.ts.
+import { boCua, boMang } from './bo-binh';
 import { ARTS, STARTER_ART } from '../data/cong-phap';
 import { SKILLS } from '../data/skills';
-import type { PathId, RegionId, WeaponId } from '../types';
+import type { PathId, RegionId } from '../types';
 import { learnArt } from './cong-phap';
 import { emit } from './events';
 import { giaSach } from './gia';
 import { thieuKy } from './linh-luc';
 import { prog } from './progress';
-import { isCommon } from './rules';
+import { isCommon, linkSkill } from './rules';
 import { build } from './state';
 import { landRegion } from './world';
 import { pushNews } from './tin';
@@ -53,12 +54,11 @@ export const bookShelf = (): ShopItem[] => {
   if (!build.wp.length) {
     return [];
   }
-  const own = Object.keys(SKILLS).filter(
-    (k) => isBookSkill(k) && !SKILLS[k].mon && !isCommon(k) && build.wp.includes(k.split('_')[0] as WeaponId),
-  );
+  const bo = boMang();
+  const own = Object.keys(SKILLS).filter((k) => isBookSkill(k) && !SKILLS[k].mon && !isCommon(k) && bo.includes(boCua(k)!));
   const common = Object.keys(SKILLS).filter(isCommon);
-  const off = build.wp.flatMap((w) =>
-    (['linh', 'the', 'hon'] as PathId[]).filter((p) => !build.path.includes(p)).map((p) => `${w}_${p}`),
+  const off = bo.flatMap((w) =>
+    (['linh', 'the', 'hon'] as PathId[]).filter((p) => !build.path.includes(p)).map((p) => linkSkill(w, p)),
   );
   return [...own, ...common, ...off]
     .map((id) => ({

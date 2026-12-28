@@ -5,7 +5,7 @@ import { ARTS, ART_GRADES, MASTERY_TIERS, SKILL_RANKS } from '../data/cong-phap'
 import { BM } from '../data/ban-menh';
 import { SECRETS } from '../data/bi-canh';
 import { DAN } from '../data/dan-duoc';
-import { THU, THU_IDS, THU_KY_IDS } from '../data/thu-cuoi';
+import { THU, THU_IDS, THU_KY_IDS, THU_LINH_IDS } from '../data/thu-cuoi';
 import { DI_IDS, DI_SAN, DI_VAT } from '../data/di-vat';
 import { ELEMENTS } from '../data/elements';
 import { NGOAI_TRANG } from '../data/ngoai-trang';
@@ -195,6 +195,12 @@ export function nhanVatThu(c: ChonThu = CHON_DAU, now = Date.now(), cho?: SaveWo
     ky: c.muc == 'full' ? THU_KY_IDS[THU_KY_IDS.length - 1] : 'o_van',
     linh: c.muc == 'full' ? 'lam_ho' : null,
     cuoi: true,
+    // linh thú nuôi dở, đủ phiến để thử học yêu kỹ (T84)
+    nuoi:
+      c.muc == 'full'
+        ? Object.fromEntries(THU_LINH_IDS.map((t, i) => [t, { cap: 30 + i * 3, exp: 0, sao: i % 6, xit: 0, ky: [] }]))
+        : {},
+    phien: 99,
   };
   p.nv.done = QUEST_LIST.map((q) => q.id);
   p.nv.diem = 999;

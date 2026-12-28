@@ -14,6 +14,10 @@ export const THU_TAM: Record<ThuId, [number, number, number, number]> = {
   ngan_ho: [116, 78, 60, 71],
   kim_dieu: [94, 86, 61, 74],
   lam_ho: [122, 84, 79, 75],
+  au_long: [132, 110, 69, 100],
+  au_tuoc: [98, 94, 68, 87],
+  au_quy: [126, 78, 71, 72],
+  au_ho: [126, 90, 64, 79],
   ...BAY_TAM,
 };
 
@@ -27,6 +31,10 @@ export const THU_MOT: ThuId[] = [
   'ngan_ho',
   'kim_dieu',
   'lam_ho',
+  'au_long',
+  'au_tuoc',
+  'au_quy',
+  'au_ho',
   'bang_con',
 ];
 

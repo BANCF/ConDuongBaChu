@@ -1,4 +1,5 @@
 // Lướt né, đổi vũ khí, uống thuốc.
+import { boCam, boPhu } from './bo-binh';
 import { ringFx } from '../combat/fx';
 import { swapBurst } from '../combat/seals';
 import { DAN_HOI } from '../data/dan-duoc';
@@ -11,8 +12,8 @@ import { addSparks, floatText } from './effects';
 import { emit } from './events';
 import { DONG, ghiDong } from './ghi-dong';
 import { moveInput } from './input';
-import { onDodgePassive } from './noi-tai';
-import { heldWeapon, refreshHeroStats, spareWeapon } from './rules';
+import { onDodgePassive, onSwapPassive } from './noi-tai';
+import { refreshHeroStats } from './rules';
 import { game } from './state';
 import { TRUM } from '../data/canh-gioi';
 import { duocLuc } from './uy-trum';
@@ -53,8 +54,8 @@ export const dodgeRoll = () => {
 
 export const swapWeapon = () => {
   const p = game.p;
-  const w0 = heldWeapon();
-  const w1 = spareWeapon();
+  const w0 = boCam();
+  const w1 = boPhu();
   if (p.form > 0 || game.over || game.guc || w0 == 'tay' || !w1) {
     return;
   }
@@ -64,6 +65,7 @@ export const swapWeapon = () => {
   // mỗi vũ khí có món riêng nên chỉ số đổi theo món đang cầm (T31)
   refreshHeroStats();
   swapBurst(w0, w1);
+  onSwapPassive();
   p.attackT = Math.max(p.attackT, 0.12);
   p.swing = null;
   p.combo = 0;

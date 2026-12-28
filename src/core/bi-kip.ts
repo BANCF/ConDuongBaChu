@@ -1,6 +1,7 @@
 // Bí kíp công pháp rơi ra (T29, docs/35): tinh anh, trùm, rương bí cảnh. Nhặt là lĩnh ngộ ngay.
 import { ARTS, ART_DROP, ART_GRADES, STARTER_ART } from '../data/cong-phap';
 import { playSound } from './audio';
+import { boCam } from './bo-binh';
 import { learnArt } from './cong-phap';
 import { addSparks, floatText } from './effects';
 import { rand } from './math';
@@ -8,8 +9,19 @@ import { prog } from './progress';
 import { dropThing } from './roi';
 import { game } from './state';
 
-/** Công pháp riêng của trùm theo mã quái, nếu có */
-export const bossArtOf = (loai?: string) => (loai ? Object.keys(ARTS).find((id) => ARTS[id].boss == loai) : undefined);
+/** Mọi công pháp riêng của trùm theo mã quái; một trùm có thể giữ vài quyển (T110, T111) */
+export const bossArtsOf = (loai?: string): string[] => (loai ? Object.keys(ARTS).filter((id) => ARTS[id].boss == loai) : []);
+
+/** Quyển sắp rơi: ưu tiên quyển chưa có hợp binh khí đang cầm, rồi quyển chưa có mà ai cũng vận được, rồi quyển chưa có khác */
+export function bossArtOf(loai?: string): string | undefined {
+  const own = bossArtsOf(loai);
+  const moi = own.filter((id) => !prog.arts.known[id]);
+  if (!moi.length) {
+    return own.length > 1 ? own[Math.floor(rand(own.length)) % own.length] : own[0];
+  }
+  const bo = boCam();
+  return moi.find((id) => ARTS[id].bo && ARTS[id].bo == bo) ?? moi.find((id) => !ARTS[id].bo) ?? moi[0];
+}
 
 /** Công pháp rơi ngẫu nhiên: không phải của trùm, không phải nhập môn, không riêng rương nào, không phải loại chỉ bán */
 const POOL = Object.keys(ARTS).filter(

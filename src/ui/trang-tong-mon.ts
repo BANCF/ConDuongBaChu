@@ -1,4 +1,5 @@
 // Thẻ Tông môn trong trang Giang hồ (T39, docs/46): chưa vào đâu thì xem điều kiện và xin vào; vào rồi thì nhận việc, trả việc, đổi đồ.
+import { boCua } from '../core/bo-binh';
 import {
   canJoin,
   canWash,
@@ -41,7 +42,6 @@ import { POWERS } from '../data/than-thong';
 import { TRUYEN_THUA } from '../data/tran-phai';
 import { GEAR, PASSIVES } from '../data/trang-bi';
 import { WEAPONS } from '../data/weapons';
-import type { WeaponId } from '../types';
 import { pct1 } from '../core/trang-bi';
 import { art, artCover, artTip, bar, esc, gearTip, skillSrc, skillTip, vnd, type Tip } from './sach-mon';
 
@@ -220,7 +220,7 @@ export const monSig = () => [
 export function monTip(key: string): Tip | null {
   const [a, id, pham] = key.split(':');
   if (a == 'vu' && SKILLS[id]) {
-    return { html: skillTip(id, id.split('_')[0] as WeaponId) };
+    return { html: skillTip(id, boCua(id)!) };
   }
   if (a == 'bi' && GEAR[id]) {
     const i: GearItem = { b: id, g: GEAR[id].cap * 4 + +pham, r: 0, af: [] };

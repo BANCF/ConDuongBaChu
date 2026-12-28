@@ -1,5 +1,6 @@
 // Công thức chỉ số nhân vật, bộ chiêu của từng vũ khí và quy tắc chia linh căn cho từng chiêu.
-import type { HeldId, PathId, WeaponId } from '../types';
+import type { BoId, HeldId, PathId, WeaponId } from '../types';
+import { boCam, boCua, boPre } from './bo-binh';
 import { build, game } from './state';
 import { ORIGINS, PATH_SHARE } from '../data/builds';
 import { THAN_TRAN } from '../data/canh-gioi';
@@ -10,6 +11,7 @@ import { gearBonus } from './trang-bi';
 import { danBonus } from './dan-duoc';
 import { thapBonus } from './thap-phuc';
 import { tpStat } from './kinh-mach';
+import { thuStat } from './than-thu';
 import { monBonus } from './tong-mon-bac';
 import { beastElement, beastKit, inBeast, isBeastSkill } from './yeu-than';
 
@@ -29,6 +31,10 @@ export function heroStats(goc = false) {
   const G = gearBonus();
   // thiên phú kinh mạch (T81): chưa học gì thì mọi số là 0
   for (const [k, v] of Object.entries(tpStat())) {
+    a[k] += v;
+  }
+  // linh thú đang theo (T84): không nuôi con nào thì không thêm gì
+  for (const [k, v] of Object.entries(thuStat())) {
     a[k] += v;
   }
   const tay = { ...a };
@@ -103,21 +109,26 @@ export const isCommon = (k: string) => k.startsWith('chung_');
 /** Mã ô nối của một chiêu: 'kiem_linh' là 'linh', 'kiem_vu' là 'vu', 'chung_an' giữ nguyên */
 export const linkCode = (k: string) => (isCommon(k) ? k : k.slice(k.indexOf('_') + 1));
 /** Chiêu ứng với mã ô nối khi cầm vũ khí w */
-export const linkSkill = (w: WeaponId, q: string) => (isCommon(q) ? q : `${w}_${q}`);
+export const linkSkill = (w: BoId, q: string) => (isCommon(q) ? q : `${boPre(w)}_${q}`);
 
 /** Mã các chiêu nối đang đặt trong ô của vũ khí w. Chưa thay gì thì theo đúng đại đạo đã chọn. */
-export function linkPaths(w: WeaponId): string[] {
+export function linkPaths(w: BoId): string[] {
   const s = prog.sets[w];
   return s && s.length == build.path.length ? s : build.path;
 }
 
-const kit = (w: WeaponId, link: string[]) => [w + '_k', ...link.map((q) => linkSkill(w, q)), w + '_h', ORIGINS[build.org].sk];
+const kit = (w: BoId, link: string[]) => [
+  linkSkill(w, 'k'),
+  ...link.map((q) => linkSkill(w, q)),
+  linkSkill(w, 'h'),
+  ORIGINS[build.org].sk,
+];
 
 /** Khởi, các chiêu nối đang đặt, hợp, xuất thân */
-export const skillsOf = (w: WeaponId) => kit(w, linkPaths(w));
+export const skillsOf = (w: BoId) => kit(w, linkPaths(w));
 
 /** Bộ chiêu tự lĩnh ngộ theo thuần thục: đúng đại đạo, không kể đã thay chiêu */
-export const defaultSkills = (w: WeaponId) => kit(w, build.path);
+export const defaultSkills = (w: BoId) => kit(w, build.path);
 
 /** Món đang cầm. Chưa có vũ khí thì là tay không. */
 export const heldWeapon = (): HeldId => build.wp[game ? game.p.weaponIdx : 0] ?? 'tay';
@@ -127,7 +138,7 @@ export const spareWeapon = (): WeaponId | null => (build.wp.length > 1 ? build.w
 
 /** Các ô chiêu của món đang cầm. Tay không thì chưa có chiêu nào. */
 export const skillSlots = (): string[] => {
-  const w = heldWeapon();
+  const w = boCam();
   return w == 'tay' ? [] : skillsOf(w);
 };
 
@@ -141,8 +152,8 @@ export const skillElement = (k: string) => {
   }
   const q = k.split('_')[1];
   // chiêu nối lấy linh căn theo vị trí ô đang đặt, nên chiêu trái đạo vẫn có hệ (T31)
-  const w = isCommon(k) ? heldWeapon() : (k.split('_')[0] as WeaponId);
-  const at = q && !'kh'.includes(q) && w != 'tay' ? linkPaths(w).indexOf(linkCode(k)) : -1;
+  const w = isCommon(k) ? boCam() : boCua(k);
+  const at = q && !'kh'.includes(q) && w && w != 'tay' ? linkPaths(w).indexOf(linkCode(k)) : -1;
   const i = q && !'kh'.includes(q) ? 1 + (at >= 0 ? at : Math.max(0, build.path.indexOf(q as PathId))) : 0;
   return ORIGINS[k] ? null : build.root[i] || build.root[i - 2] || build.root[build.root.length > 1 ? 1 : 0] || build.root[0];
 };

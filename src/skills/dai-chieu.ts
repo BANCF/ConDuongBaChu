@@ -2,7 +2,7 @@
 // Máy có card đồ họa thì vẽ bằng lớp nét cao và tranh hư ảnh; máy không có thì còn vòng sáng, vụ nổ và binh khí điểm ảnh.
 import type { ElementId, Foe, WeaponId } from '../types';
 import { elementVerb } from '../combat/element-verbs';
-import { boomFx, burstFx, ringFx } from '../combat/fx';
+import { boomFx, burstFx, noTrung, ringFx } from '../combat/fx';
 import { nutDat } from '../combat/hu-anh';
 import { haSangCanh } from '../combat/vfx';
 import { playSound } from '../core/audio';
@@ -476,7 +476,7 @@ export function bay(
             ? { noReact: 1, a, stun: o.stun, knockback: o.knock, lifesteal: o.hut }
             : { sk: 1, a, stun: o.stun, knockback: o.knock, lifesteal: o.hut },
         );
-        burstFx(e.x, e.y - 8, 16, el, 0.9);
+        noTrung(e, 16, el, 0.9);
         if (o.keo && !e.dead && e.k != 'coc' && e.k != 'boss') {
           e.pull = { x: x + Math.cos(a) * 26, y: y + Math.sin(a) * 26, t: 0.2 };
         }

@@ -5,12 +5,12 @@ import { boomFx, burstFx, dustFx, pillarFx, ringFx, slashFx } from '../combat/fx
 import { addSeal, ensureSeals, sealCount } from '../combat/seals';
 import { BO_COT, GROUND_D, playVfx } from '../combat/vfx';
 import { playSound } from '../core/audio';
+import { anKieu, boCam } from '../core/bo-binh';
 import { BODY_Y } from '../core/constants';
 import { addShield, hitArea, hitFoe } from '../core/damage';
 import { addFx, addShot, addSparks, later, shakeScreen } from '../core/effects';
 import { nearestFoe } from '../core/foes';
 import { TAU, angleTo, clamp, dist } from '../core/math';
-import { heldWeapon } from '../core/rules';
 import { game } from '../core/state';
 import { DEPTH_TOP, drawSprite, gfx } from '../render/view';
 import { AS_SKILL, foesIn } from './shared';
@@ -412,9 +412,10 @@ export const SACH_XA: Record<string, SkillCast> = {
       boomFx(p1.x, p1.y, 40, el);
       hitArea(p1.x, p1.y, 50, 1.6, el, { sk: 1, stun: 0.5, knockback: 60 });
       elementVerb(el, { t: 'ring', x: p1.x, y: p1.y, a: z, r: 34, w: 'kiem', sm: 1 }, foesIn(p1.x, p1.y, 50));
-      const w = heldWeapon();
-      if (w != 'tay' && (w != 'cung' || e)) {
-        addSeal(w, p1.x, p1.y, w == 'cung' ? { e: e! } : { a: z });
+      const w = boCam();
+      const quai = w != 'tay' && anKieu(w) == 'quai';
+      if (w != 'tay' && (!quai || e)) {
+        addSeal(w, p1.x, p1.y, quai ? { e: e! } : { a: z });
       }
       shakeScreen(5);
       playSound('hit_heavy', 1.2, 0.45);

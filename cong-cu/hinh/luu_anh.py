@@ -1,6 +1,7 @@
 """Lưu ảnh game dạng WebP không mất chất lượng (O03): nhẹ hơn PNG mà giống hệt từng điểm ảnh.
 Nền khu dùng luu_nen(): làm tròn mỗi kênh màu về bội số của BUOC trước khi lưu. T51 dùng 3 (lệch nhiều nhất 1/255, nhẹ thêm 3 tới 14%);
 T91 lên 6 (lệch nhiều nhất 3/255, mắt không thấy, nhẹ thêm 8 tới 14% nữa) để lấy chỗ cho hình vũ khí và vũ kỹ mới.
+T111 làm lại 44 nền ngoài Hoang Sa với BUOC 8; Hoang Sa giữ 6 vì cát mịn, làm tròn mạnh hơn là thấy ngả màu.
 Chạy thẳng: python cong-cu/hinh/luu_anh.py <tên nền>... để làm nhẹ lại nền đã có trong public/assets/nen/.
 
 Mọi ảnh trong public/assets/hinh/ và nen/ dùng hàm này. Riêng hinh/than/ vẫn là PNG vì bài kiểm đọc từng điểm ảnh.

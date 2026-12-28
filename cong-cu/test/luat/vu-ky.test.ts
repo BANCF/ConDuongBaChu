@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { DEFAULT_LOOK } from '../../../src/data/ngoai-hinh';
 import { seedSeals } from '../../../src/combat/seals';
-import { bossArtOf, rollArtDrop } from '../../../src/core/bi-kip';
+import { bossArtOf, bossArtsOf, rollArtDrop } from '../../../src/core/bi-kip';
 import { guideText } from '../../../src/core/chi-dan';
 import {
   artBonus,
@@ -214,6 +214,24 @@ describe('công pháp', () => {
     expect(n / 400).toBeGreaterThan(0.2);
     expect(n / 400).toBeLessThan(0.4);
     expect(rollArtDrop('soi', false)).toBeNull();
+  });
+
+  it('trùm giữ nhiều công pháp: quyển nào cũng lấy được, quyển chưa có rơi trước', () => {
+    const trum = [...new Set(Object.values(ARTS).flatMap((d) => d.boss ?? []))];
+    expect(trum.some((l) => bossArtsOf(l).length > 1)).toBe(true);
+    for (const l of trum) {
+      freshWorld();
+      const co = new Set<string>();
+      for (let i = 0; i < 200 && co.size < bossArtsOf(l).length; i++) {
+        const id = rollArtDrop(l, true);
+        if (id) {
+          expect(co.has(id), `${l} rơi lại ${id} khi còn quyển chưa có`).toBe(false);
+          co.add(id);
+          learnArt(id);
+        }
+      }
+      expect([...co].sort(), l).toEqual(bossArtsOf(l).sort());
+    }
   });
 
   it('chỉ dẫn nhắc vận công pháp mới khi còn ô trống', () => {

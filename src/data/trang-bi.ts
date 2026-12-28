@@ -2,6 +2,7 @@
 import type { ArtStat } from './cong-phap';
 import type { ElementId, WeaponId } from '../types';
 import type { DangId } from './dang-binh';
+import type { KhuonMoi } from './khuon-moi';
 import { PASSIVES_BO } from './do-bo';
 import { PASSIVES_DI } from './di-vat';
 import { GEAR_KY, PASSIVES_KY, type KyDoi } from './ky-tran';
@@ -11,6 +12,7 @@ import { GEAR_DIA, PASSIVES_DIA } from './trang-bi-dia';
 import { GEAR_HUYEN, PASSIVES_HUYEN } from './trang-bi-huyen';
 import { GEAR_LINH, PASSIVES_LINH } from './trang-bi-linh';
 import { GEAR_THIEN, PASSIVES_THIEN } from './trang-bi-thien';
+import { GEAR_THEM, PASSIVES_THEM } from './trang-bi-them';
 import { GEAR_TRAN } from './tran-phai';
 
 export type GearSlot = 'wp' | 'wp2' | 'mu' | 'ao' | 'giay' | 'gang' | 'dai' | 'ngoc' | 'phapBao';
@@ -102,7 +104,7 @@ export interface PhuNoiTai {
 }
 
 /** Nội tại: lúc nào chạy, số liệu, giây nghỉ. Câu mô tả có {v} là phần trăm đã tính cả tương hợp, {w} là của nhịp thứ hai. */
-export type PassiveWhen = 'bao' | 'ha' | 'biDanh' | 'luot' | 'chieu' | 'hop' | 'satThuong';
+export type PassiveWhen = 'bao' | 'ha' | 'biDanh' | 'luot' | 'chieu' | 'hop' | 'satThuong' | 'neDung' | 'doiVuKhi';
 export interface PassiveDef {
   n: string;
   when: PassiveWhen;
@@ -111,6 +113,7 @@ export interface PassiveDef {
   d: string;
   khuon?: KhuonNoiTai;
   phu?: PhuNoiTai;
+  moi?: KhuonMoi;
 }
 export type PassiveCapDef = PassiveDef & { khuon: KhuonNoiTai };
 
@@ -150,6 +153,7 @@ export const PASSIVES: Record<string, PassiveDef> = {
   ...PASSIVES_KY,
   ...PASSIVES_DI,
   ...PASSIVES_BO,
+  ...PASSIVES_THEM,
 };
 export type PassiveId = keyof typeof PASSIVES & string;
 
@@ -623,6 +627,7 @@ export const GEAR: Record<string, GearDef> = {
   ...GEAR_DANG_B,
   ...GEAR_TRAN,
   ...GEAR_KY,
+  ...GEAR_THEM,
 };
 
 /** Dòng phụ: giá trị ở Cực phẩm, trọng số chọn; không trùng chỉ số chính của món */

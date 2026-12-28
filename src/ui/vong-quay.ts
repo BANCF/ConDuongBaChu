@@ -1,4 +1,5 @@
 // Giao diện Vòng quay cơ duyên trong trang Phúc lợi (T57, docs/64): đĩa đồng sáu ô, kim quay 2,6 giây, thẻ món và thẻ nhận thưởng.
+import { boCua, boO } from '../core/bo-binh';
 import { playSound } from '../core/audio';
 import { $, reducedMotion } from '../core/env';
 import { clockText, dayText, now } from '../core/gio';
@@ -6,8 +7,6 @@ import { shortNum } from '../core/math';
 import { phamOf } from '../core/pham-cap';
 import { quaList } from '../core/phuc-loi';
 import { prog, type GearItem } from '../core/progress';
-import { isCommon } from '../core/rules';
-import { build } from '../core/state';
 import { slotsFor } from '../core/trang-bi';
 import {
   syncVq,
@@ -30,7 +29,6 @@ import { ARTS } from '../data/cong-phap';
 import { DUYEN_NGOC } from '../data/ngoai-trang';
 import { GEAR } from '../data/trang-bi';
 import { VQ_BU_NGOC, VQ_KY, VQ_MIEN_MAX, VQ_MOC, type VqMon } from '../data/vong-quay';
-import type { WeaponId } from '../types';
 import { renderBook } from './sach';
 import { art, artCover, artTip, esc, gearTip, skillCover, skillTip, thingTip, vnd, type Tip } from './sach-mon';
 
@@ -412,7 +410,7 @@ export function vqTip(k: string): Tip | null {
         : '';
       return { html: artTip(m.id, note) };
     }
-    const w = isCommon(m.id) ? (build.wp[0] ?? 'kiem') : (m.id.split('_')[0] as WeaponId);
+    const w = boCua(m.id) ?? boO(0) ?? 'kiem';
     const note = vqDaBiet(m)
       ? `<section class="vang">Đã biết vũ kỹ này: quay trúng sẽ đổi thành ${VQ_BU_NGOC} ${DUYEN_NGOC.n}.</section>`
       : '';

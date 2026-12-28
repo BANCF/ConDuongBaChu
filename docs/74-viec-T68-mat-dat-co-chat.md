@@ -52,3 +52,13 @@ Vẽ nền khu mới: chạy lại `xuat_chat_dat.py` rồi prettier file dữ l
 
 1. Vào Thanh Lam Trúc Hải, Cốt Long Sa Hải, Hàn Uyên Tuyết Nguyên: cỏ, cát, tuyết có vân, không thấy ô lặp.
 2. Đi qua năm cổng liên tiếp: màn tối rồi sáng đều, không đứng hình.
+
+## 6. Sân lát đá (T77, 28/12/2026)
+
+Sân trong thôn, thành trước là gạch kẻ hàng như bức tường nằm dưới đất. Nay 35 khu lát lại bằng phiến đá không đều: mỗi viên một sắc, cạnh vát theo nắng, khe có rêu, cát hay tuyết của vùng lấn vào, vài viên nứt.
+
+- Card đồ họa lát một lần lúc làm nét tấm nền (`latDa` trong `src/render/chat-dat.ts`), lúc chơi không tốn thêm. Màu viên đá lấy từ chính chỗ đó nên giữ được vệt sáng, bóng tối của tranh gốc.
+- Chỗ nào là sân thì ghi ở mặt nạ `public/assets/nen/da/<khu>.webp` (35 file, 35 KB), do `cong-cu/hinh/ve_da.py` dựng. Danh sách ở `src/data/san-da.ts`.
+- 14 khu giữ gạch cũ vì sân có hoa văn vẽ đè dày (tổ ong, vòng trận, rễ cây); tên khu ở `GIU_NGUYEN` trong `ve_da.py`.
+- Thử nhanh một mảng nền không cần mở game: `node cong-cu/hinh/thu_san.mjs <nền> <ra.png> x y rộng cao [0 là gạch cũ]`.
+- Nét viền sẫm quanh đường và mép tuyết được làm mềm đi.

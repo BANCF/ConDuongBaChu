@@ -1,22 +1,38 @@
 // Tọa kỵ và linh thú theo người (T59, docs/87): tên, bậc, hai đường có được (cày đủ duyên hoặc đổi Duyên Ngọc), công năng. Chỉ dữ liệu.
-// Không con nào thêm sức đánh hay sức đỡ. Bậc và màu bậc dùng chung với ngoại trang (NT_PHAM).
+// Tọa kỵ không thêm sức đánh; linh thú thì có, theo cấp và sao (T84, data/than-thu.ts). Bậc và màu bậc dùng chung với ngoại trang (NT_PHAM).
 import type { RegionId } from '../types';
+import type { YeuKyId } from './than-thu';
 
 export const THU_KY_IDS = ['o_van', 'bach_kiem', 'tuyet_ung', 'viem_lan', 'thien_ma', 'tu_su', 'bang_con'] as const;
-export const THU_LINH_IDS = ['giap_quy', 'ngan_ho', 'kim_dieu', 'lam_ho'] as const;
+export const THU_LINH_IDS = ['giap_quy', 'ngan_ho', 'kim_dieu', 'lam_ho', 'au_long', 'au_tuoc', 'au_quy', 'au_ho'] as const;
 export const THU_IDS = [...THU_KY_IDS, ...THU_LINH_IDS] as const;
 export type ThuId = (typeof THU_IDS)[number];
+export type LinhId = (typeof THU_LINH_IDS)[number];
 
 /** Công năng của linh thú: hút đồ rơi xa hơn, thêm linh thạch rơi, ngồi thiền nhanh hơn, ngoài trận hồi sinh lực nhanh hơn */
 export type ThuPhuc = 'nhat' | 'thach' | 'thien' | 'hoi';
 
-/** Sổ thú của nhân vật: con đã ký khế ước, duyên đang gom với từng con, tọa kỵ và linh thú đang chọn, đang muốn cưỡi hay không */
+/** Một yêu kỹ thú đang giữ: mã, bậc 0 tới 2, 1 là đang khóa */
+export type KyGiu = [YeuKyId, number, 0 | 1];
+/** Một linh thú đang nuôi (T84): cấp, kinh nghiệm trong cấp, sao, số lần xịt ở nấc sao này, yêu kỹ */
+export interface NuoiThu {
+  cap: number;
+  exp: number;
+  sao: number;
+  xit: number;
+  ky: KyGiu[];
+}
+
+/** Sổ thú của nhân vật: con đã ký khế ước, duyên đang gom với từng con, tọa kỵ và linh thú đang chọn, đang muốn cưỡi hay không,
+ * linh thú đang nuôi và số Thú Ngữ Phiến (T84) */
 export interface SoThu {
   co: ThuId[];
   duyen: Partial<Record<ThuId, number>>;
   ky: ThuId | null;
-  linh: ThuId | null;
+  linh: LinhId | null;
   cuoi: boolean;
+  nuoi: Partial<Record<LinhId, NuoiThu>>;
+  phien: number;
 }
 
 export interface ThuDef {
@@ -178,6 +194,54 @@ export const THU: Record<ThuId, ThuDef> = {
     le: 8000,
     dat: 'truc',
     phuc: ['thien', 0.12],
+  },
+  au_long: {
+    loai: 'linh',
+    n: 'Thanh Lân Ấu Long',
+    ic: 'm/thu_au_long',
+    d: 'Rồng con vảy xanh, sừng mới nhú, thở ra toàn sinh khí của rừng già.',
+    ph: 4,
+    gia: 0,
+    can: 0,
+    le: 0,
+    nap: true,
+    phuc: ['thien', 0.18],
+  },
+  au_tuoc: {
+    loai: 'linh',
+    n: 'Phần Thiên Ấu Tước',
+    ic: 'm/thu_au_tuoc',
+    d: 'Chim lửa mới thay lông, đậu đâu cỏ chỗ ấy ấm lên.',
+    ph: 4,
+    gia: 0,
+    can: 0,
+    le: 0,
+    nap: true,
+    phuc: ['nhat', 2],
+  },
+  au_quy: {
+    loai: 'linh',
+    n: 'Trấn Hải Ấu Quy',
+    ic: 'm/thu_au_quy',
+    d: 'Rùa con mai đen, đuôi là một con rắn lam luôn thức canh phía sau.',
+    ph: 4,
+    gia: 0,
+    can: 0,
+    le: 0,
+    nap: true,
+    phuc: ['hoi', 0.75],
+  },
+  au_ho: {
+    loai: 'linh',
+    n: 'Canh Kim Ấu Hổ',
+    ic: 'm/thu_au_ho',
+    d: 'Hổ con vằn vàng, vuốt sắc như thép, thấy kẻ mạnh lại càng hăng.',
+    ph: 4,
+    gia: 0,
+    can: 0,
+    le: 0,
+    nap: true,
+    phuc: ['thach', 0.18],
   },
 };
 

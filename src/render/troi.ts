@@ -92,7 +92,7 @@ function stepFlash(s: Sky, dt: number) {
   }
 }
 
-const DROP: SpriteOptions = { sx: 0.25, sy: 3, r: 0.22, t: '#c4e0f2', a: 0.5, d: DEPTH_TOP + 296 };
+const DROP: SpriteOptions = { sx: 0.4, sy: 3, r: 0.22, t: '#c4e0f2', a: 0.5, d: DEPTH_TOP + 296 };
 const SAND: SpriteOptions = { sx: 4, sy: 0.25, r: 0.08, t: '#ffe6b8', a: 0.5, d: DEPTH_TOP + 296 };
 const VEIL: SpriteOptions = { t: '#d8a868', a: 0.1, d: DEPTH_TOP + 288 };
 const BUG: SpriteOptions = { s: 0.5, t: '#e6ff9a', a: 1, add: 1, d: DEPTH_TOP + 205, z: 0 };
@@ -100,7 +100,8 @@ const BUG: SpriteOptions = { s: 0.5, t: '#e6ff9a', a: 1, add: 1, d: DEPTH_TOP + 
 /** Đưa một điểm về trong khung nhìn, trôi theo camera như mọi hạt không khí khác */
 const wrap = (v: number, cam: number, size: number) => ((((v - cam) % size) + size) % size) - 10;
 
-const at = (x: number, y: number, o: SpriteOptions) => drawSprite('px', (x - PAD_X) / UNIT, (y - PAD_Y) / UNIT, o);
+const at = (x: number, y: number, o: SpriteOptions) =>
+  drawSprite(o === VEIL ? 'px' : 'cham', (x - PAD_X) / UNIT, (y - PAD_Y) / UNIT, o);
 
 /** Mưa: hạt rơi xiên và gợn nước loang trên đất */
 function drawRain(k: number, X: number, Y: number, RT: number) {

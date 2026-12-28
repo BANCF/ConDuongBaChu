@@ -1,7 +1,9 @@
 // Hạ quái: nhận tu vi, linh khí vào đan điền, món rơi nằm trên đất tự hút vào người (docs/11).
+import { boCam } from './bo-binh';
 import { growWeapon } from './ban-menh';
 import { noteDi } from './di-vat';
 import { noteCtHa } from './cong-tich';
+import { noteNuoi } from './than-thu';
 import { noteThu } from './thu-cuoi';
 import { noteBeastKill } from './do-giam';
 import { keyLabel } from './tuy-chon';
@@ -39,7 +41,6 @@ import {
 import { dropScroll, rollArtDrop } from './bi-kip';
 import { dropLoot, dropMat, dropThing } from './roi';
 import { countForStock } from './quay-quy';
-import { heldWeapon } from './rules';
 import { build, game } from './state';
 import { pushNews } from './tin';
 import { noteMonKill } from './tong-mon';
@@ -88,7 +89,7 @@ export function onFoeKilled(e: Foe, phan = 1) {
   // công pháp tăng tu vi từ quái (T29)
   const exp = killExp(k, { org: build.org, roots: build.root.length }) * (game.p.expMul ?? 1) * phan;
   // thuần thục vũ khí đang cầm: thường 1, tinh anh 3, trùm 10, theo độ chênh như tu vi (T29)
-  const w = heldWeapon();
+  const w = boCam();
   if (w != 'tay') {
     gainMastery(w, KILL_KIND[k.cls] * diffRow(kyDiff(k)).exp * phan);
   }
@@ -114,6 +115,7 @@ export function onFoeKilled(e: Foe, phan = 1) {
   // quái trong bí cảnh không rơi lẻ, phần thưởng nằm trong rương (T28)
   if (e.secret) {
     noteKill(e);
+    noteNuoi(foeClass(e), k.realm, false);
     noteBeastKill(e);
     noteMonKill(e);
     noteCtHa(e);
@@ -147,6 +149,7 @@ export function onFoeKilled(e: Foe, phan = 1) {
   noteMonKill(e);
   noteDi(e, cls);
   noteThu(cls);
+  noteNuoi(cls, k.realm, exp > 0);
   noteCtHa(e);
 }
 

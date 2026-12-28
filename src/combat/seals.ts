@@ -1,5 +1,7 @@
 // Khí ấn: tạo, tiêu, chuyển khi đổi vũ khí.
-import type { Point, Seal, WeaponId } from '../types';
+import { AN_BO } from './an-bo';
+import { anKieu, boCam } from '../core/bo-binh';
+import type { DangId, Point, Seal, BoId } from '../types';
 import { boltFx, burstFx } from './fx';
 import { BODY_Y } from '../core/constants';
 import { hitFoe } from '../core/damage';
@@ -11,9 +13,9 @@ import { game } from '../core/state';
 import { world } from '../core/world';
 import { ELEMENTS } from '../data/elements';
 
-export const sealsOf = (w: WeaponId) => game.seals.filter((o) => o.w == w);
+export const sealsOf = (w: BoId) => game.seals.filter((o) => o.w == w);
 
-export const sealCount = (w: WeaponId) => {
+export const sealCount = (w: BoId) => {
   let n = 0;
   for (const o of game.seals) {
     if (o.w == w) {
@@ -28,7 +30,7 @@ export const SEAL_MAX = 6;
 export const SEAL_LIFE = 15;
 
 /** Thêm khí ấn. Quá 6 thì cái cũ nhất mất; đang Huyết Ngục thì sinh gấp đôi */
-export function addSeal(w: WeaponId, x: number, y: number, o: Partial<Seal> = {}) {
+export function addSeal(w: BoId, x: number, y: number, o: Partial<Seal> = {}) {
   const p = game.p;
   const put = () => {
     const l = sealsOf(w);
@@ -60,17 +62,17 @@ export function addSeal(w: WeaponId, x: number, y: number, o: Partial<Seal> = {}
 }
 
 /** Lấy hết khí ấn ra dùng, trả về danh sách */
-export const spendSeals = (w: WeaponId) => {
+export const spendSeals = (w: BoId) => {
   const l = sealsOf(w);
   game.seals = game.seals.filter((o) => o.w != w);
   return l;
 };
 /** Bảo đảm có ít nhất n khí ấn để chiêu nối luôn chạy được */
-export const ensureSeals = (w: WeaponId, n: number, T: Point) => {
+export const ensureSeals = (w: BoId, n: number, T: Point) => {
   while (sealCount(w) < n) {
     const i = sealCount(w);
     const z = (i * TAU) / 3 + 0.5;
-    if (w == 'cung') {
+    if (anKieu(w) == 'quai') {
       const e =
         game.foes.filter((e) => !e.dead && !game.seals.some((o) => o.e === e)).sort((a, b) => dist(a, T) - dist(b, T))[0] ||
         nearestFoe(T, 260);
@@ -88,12 +90,12 @@ export const ensureSeals = (w: WeaponId, n: number, T: Point) => {
   }
 };
 
-export const seedSeals = (w: WeaponId, n: number) => {
+export const seedSeals = (w: BoId, n: number) => {
   const T = game.foes[0];
   // sân hết quái thì không có chỗ cắm ấn
   for (let i = 0; T && i < n; i++) {
     const z = (i * TAU) / n + 0.6;
-    if (w == 'cung') {
+    if (anKieu(w) == 'quai') {
       addSeal(w, 0, 0, {
         e: game.foes[i % game.foes.length],
       });
@@ -137,6 +139,14 @@ export function stepSeals(dt: number) {
     }
   }
   game.seals = game.seals.filter((o) => o.t > 0);
+  const bo = boCam();
+  const buoc = AN_BO[bo as DangId];
+  if (buoc && game.mode != 'menu') {
+    const m = sealsOf(bo as DangId);
+    if (m.length) {
+      buoc(dt, m);
+    }
+  }
   const l = heldWeapon() == 'kiem' && game.mode != 'menu' ? sealsOf('kiem').filter((o) => !(o.off > game.t)) : [];
   if (l.length && game.t > (p.fly || 0)) {
     const e = nearestFoe(p, 95);
@@ -163,7 +173,7 @@ export function stepSeals(dt: number) {
   }
 }
 /** Đổi vũ khí: ấn cũ bắn ra, một nửa chuyển sang món mới */
-export function swapBurst(w0: WeaponId, w1: WeaponId) {
+export function swapBurst(w0: BoId, w1: BoId) {
   const p = game.p;
   const l = spendSeals(w0);
   if (!l.length) {
@@ -174,7 +184,7 @@ export function swapBurst(w0: WeaponId, w1: WeaponId) {
   l.forEach((o, i) =>
     later(i * 0.05, () => {
       const q =
-        o.w == 'kiem' || o.w == 'quyen'
+        anKieu(o.w) == 'than'
           ? {
               x: p.x,
               y: p.y,
@@ -197,7 +207,7 @@ export function swapBurst(w0: WeaponId, w1: WeaponId) {
   const T = pickTarget(170);
   for (let i = 0; i < n; i++) {
     const z = (i * TAU) / n + 0.5;
-    if (w1 == 'cung') {
+    if (anKieu(w1) == 'quai') {
       const e = nearestFoe(T, 120);
       if (e) {
         addSeal(w1, 0, 0, {

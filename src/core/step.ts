@@ -13,11 +13,13 @@ import { emit } from './events';
 import { nearestFoe, spawnFoe, stepFoe } from './foes';
 import { heldPads, keys, mouse, moveInput } from './input';
 import { angleTo, rand } from './math';
-import { passiveSpeed } from './noi-tai';
+import { passiveSpeed, stepPassives } from './noi-tai';
 import { stepPacks } from './packs';
 import { terrainSpeed } from './bay';
 import { noteCtBuoc, stepCt } from './cong-tich';
+import { stepHieu } from './danh-hieu';
 import { cuoiToc, stepThu } from './thu-cuoi';
+import { stepLinhThu } from './than-thu-tran';
 import { stepGio, stepGioNhac } from './cot-gio';
 import { stepSecret } from './bi-canh';
 import { stepThap } from './thap';
@@ -102,6 +104,7 @@ export function stepGame(dt: number) {
     p.ma = Math.atan2(m.y, m.x);
   }
   stepThu(dt);
+  stepLinhThu(dt);
   const sp =
     96 *
     (p.spdMul ?? 1) *
@@ -171,6 +174,7 @@ export function stepGame(dt: number) {
     if (game.mode == 'world' && !fading) {
       noteCtBuoc(Math.hypot(p.x - ox, p.y - oy));
       stepCt();
+      stepHieu();
     }
   }
   if (game.guc) {
@@ -293,6 +297,7 @@ export function stepGame(dt: number) {
     stepDi(dt);
     stepKiep(dt);
     stepDan(dt);
+    stepPassives(dt);
     stepPowers();
     stepWeaponSpirit();
     stepQuests(dt);

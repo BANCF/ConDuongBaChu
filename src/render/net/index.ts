@@ -189,7 +189,7 @@ export const net = {
     });
   },
 
-  /** Vệt chém trăng khuyết sắc nét kèm 2-3 vệt kiếm khí lệch pha */
+  /** Vệt chém trăng khuyết sắc nét kèm 2-3 vệt kiếm khí lệch pha. tranh: phần nét kiếm khí vẽ tay phủ lên, 1 là đủ, 0 là bỏ */
   chem(
     x: number,
     y: number,
@@ -204,7 +204,7 @@ export const net = {
     const pt = worldToScreenPx(x, y, o.z ?? 0, curVp);
     const rr = worldLenToPx(r, curVp);
     const mau = chonMau(o.el, o.el2);
-    if (r >= 34) {
+    if (r >= 34 && o.tranh !== 0) {
       tranhChem(pt.x, pt.y, rr, rot, age, o);
     }
     he.themPhanTu(

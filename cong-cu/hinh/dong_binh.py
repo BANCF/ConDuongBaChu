@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).parent))
 from tach_nen import cat_o, hop, khoa  # noqa: E402
@@ -51,7 +51,29 @@ O = {
     'thap': ('thu-1', 8, 0, 240),
     'an': ('thu-1', 11, 0, 240),
     'dinh': ('h2', 8, 0, 240),
+    # mười sáu dạng binh khí (T111): tên theo tiền tố mã chiêu trong src/data/bo-binh.ts
+    'phien': ('dang-1a', 0, 90, 270),
+    'liem': ('dang-1b', 1, 45, 290),
+    'cam': ('dang-1a', 2, 45, 290),
+    'phattran': ('dang-1a', 3, 45, 270),
+    'trao': ('dang-1a', 4, 45, 240),
+    'hoan': ('dang-1b', 5, 45, 220),
+    'no': ('dang-1a', 6, 45, 270),
+    'phidao': ('dang-1a', 7, 45, 240),
+    'songkiem': ('dang-1a', 8, 90, 250),
+    'trongkiem': ('dang-1a', 9, 45, 290),
+    'nhuyenkiem': ('dang-1a', 10, 45, 270),
+    'loandao': ('dang-1a', 11, 45, 280),
+    'phu': ('dang-1a', 12, 45, 280),
+    'con': ('dang-1a', 13, 45, 290),
+    'kich': ('dang-1a', 14, 45, 300),
+    'dinhba': ('dang-1a', 15, 45, 300),
+    # một thanh lẻ tách từ chùm phi đao, dùng cho dao đang bay
+    'phidao1': ('dang-1a', 7, 45, 140),
 }
+
+# khoanh đa giác sau khi xoay và cắt sát: chỉ giữ phần bên trong
+KHOANH = {'phidao1': [(58, 138.5), (96, 138), (109, 130), (198, 140), (198, 146), (110, 159), (96, 152), (58, 152)]}
 
 
 def xoay(t, goc):
@@ -77,6 +99,13 @@ def main():
         q = xoay(to[t][o], goc)
         x0, y0, x1, y1 = hop(q, 0.12)
         q = q[y0:y1, x0:x1]
+        if ten in KHOANH:
+            m = Image.new('L', (q.shape[1] * 4, q.shape[0] * 4))
+            ImageDraw.Draw(m).polygon([(a * 4, b * 4) for a, b in KHOANH[ten]], fill=255)
+            q = q.copy()
+            q[..., 3] *= np.asarray(m.resize((q.shape[1], q.shape[0]), Image.LANCZOS), np.float32) / 255
+            x0, y0, x1, y1 = hop(q, 0.12)
+            q = q[y0:y1, x0:x1]
         k = min(1, dai / max(q.shape[:2]))
         im = Image.fromarray((q * 255 + 0.5).astype(np.uint8), 'RGBA')
         if k < 1:

@@ -25,6 +25,10 @@ export const HAO_THU: Record<ThuId, HaoDef> = {
   ngan_ho: { c: '#b8d0f0', h: '#cfe8ff', k: 'sao', m: 0.6 },
   kim_dieu: { c: '#ffc23c', h: '#fff0b8', k: 'sao', m: 0.6 },
   lam_ho: { c: '#5fa4ff', h: '#e4ccff', k: 'lua', m: 0.7 },
+  au_long: { c: '#38d890', h: '#e0ffc8', k: 'la', m: 1 },
+  au_tuoc: { c: '#ff7a2a', h: '#ffe08a', k: 'lua', m: 1 },
+  au_quy: { c: '#3fa8e8', h: '#cff2ff', k: 'may', m: 0.95 },
+  au_ho: { c: '#ffcf4a', h: '#fff8d8', k: 'sao', m: 1 },
 };
 
 /** Cánh nét cao theo mã ở nguoi-net.ts */

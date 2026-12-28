@@ -3,6 +3,8 @@
 import type { BodySheet } from './render/ngoai-hinh';
 import { BODIES } from './data/ngoai-hinh';
 import { giaiNuoc } from './core/mat-nuoc';
+import { HIEU_KHUNG } from './data/danh-hieu';
+import { SAN_DA } from './data/san-da';
 import type { AtlasFrame, RegionId, VfxAnim } from './types';
 
 export const ATLAS: Record<string, AtlasFrame> = {};
@@ -29,6 +31,15 @@ export const REGION_IDS: RegionId[] = ['tuyet', 'truc', 'viem', 'dao'];
 const REGION_SET = new Set<string>(REGION_IDS);
 const zoneLoads = new Map<string, Promise<void>>();
 
+/** Mặt nạ sân lát đá (T77): thiếu thì sân giữ gạch kẻ sẵn trong tấm nền */
+const sanDa = async (bgKey: string): Promise<void> => {
+  if (SAN_DA.includes(bgKey) && !IMAGES['da/' + bgKey]) {
+    await taiHinh(`nen/da/${bgKey}.webp`)
+      .then((i) => (IMAGES['da/' + bgKey] = i))
+      .catch(() => undefined);
+  }
+};
+
 /** Nạp theo yêu cầu ảnh nền và mặt nạ nước của một khu (gộp các lần gọi trùng nhau). */
 export function loadZoneAssets(bgKey: string): Promise<void> {
   if (IMAGES[bgKey] && WATER_MASK[bgKey]) {
@@ -50,6 +61,7 @@ export function loadZoneAssets(bgKey: string): Promise<void> {
   if (!WATER_MASK[bgKey]) {
     jobs.push(bytes(`nen/${bgKey}.nuoc`).then((b) => (WATER_MASK[bgKey] = giaiNuoc(new Uint8Array(b)))));
   }
+  jobs.push(sanDa(bgKey));
   const p = Promise.all(jobs)
     .then(() => undefined)
     .finally(() => {
@@ -166,6 +178,9 @@ export const taiHinh = (file: string): Promise<HTMLImageElement> =>
     return img;
   });
 
+/** Tranh khung danh hiệu theo độ quý */
+export const hieuTep = (ph: number): string => `hinh/hieu/hieu_${ph}.webp`;
+
 /** Nạp mọi thứ cần trước khi mở game. onPart nhận phần đã tải, từ 0 tới 1. */
 export async function loadAssets(onPart: (part: number) => void = () => undefined): Promise<void> {
   const jobs: Promise<unknown>[] = [
@@ -182,6 +197,14 @@ export async function loadAssets(onPart: (part: number) => void = () => undefine
       .then((i) => (IMAGES.chanDung = i))
       .catch(() => undefined),
   );
+  // khung danh hiệu (T108): thiếu thì chỉ còn dòng chữ như cũ
+  for (const ph of HIEU_KHUNG.keys()) {
+    jobs.push(
+      taiHinh(hieuTep(ph))
+        .then((i) => (IMAGES[`hieu${ph}`] = i))
+        .catch(() => undefined),
+    );
+  }
   // vân mặt đất (T68): thiếu thì nền trơn như cũ
   jobs.push(
     taiHinh('hinh/chat-dat.webp')
@@ -189,6 +212,7 @@ export async function loadAssets(onPart: (part: number) => void = () => undefine
       .catch(() => undefined),
   );
   for (const r of REGION_IDS) {
+    jobs.push(sanDa(r));
     jobs.push(taiHinh(`nen/${r}.webp`).then((i) => (IMAGES[r] = i)));
     jobs.push(bytes(`nen/${r}.nuoc`).then((b) => (WATER_MASK[r] = giaiNuoc(new Uint8Array(b)))));
   }

@@ -1,4 +1,5 @@
 // Mọi thay đổi máu, khiên, trạng thái và phản ứng thuộc tính đi qua đây.
+import { boCam } from './bo-binh';
 import type { ElementId, Foe, HitOptions } from '../types';
 import { boltFx, burstFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
 import { shadowGone } from '../combat/bong';
@@ -21,7 +22,7 @@ import { heTrum } from './to-doi';
 import { onFoeKilled } from './loot';
 import { noteCt, noteCtBiDanh } from './cong-tich';
 import { noteDodge, noteFeat, noteHurt } from './nhiem-vu';
-import { onCrit, onHurtPassive, passiveDmg } from './noi-tai';
+import { onCrit, onHurtPassive, onPerfectDodge, passiveDmg, passiveTakeMul } from './noi-tai';
 import { chiuHuyen } from './noi-tai-huyen';
 import { tpChiu, tpDmg } from './kinh-mach-luc';
 import { uyAp } from './progress';
@@ -92,10 +93,13 @@ export function applyDamage(e: Foe, d: number, c = '#fff', big?: boolean) {
     themThu(e, '', d);
   }
   game.dmgLog.push([game.t, d]);
-  floatText(e.x, e.y - headHeight(e) + 4, shortNum(d), c, big ? 1.5 : 1);
-  if (big) {
-    // chữ bạo kích to hơn, có viền và nảy lên (render/text.ts)
-    game.texts[game.texts.length - 1].cr = 1;
+  // vết cứa quá nhỏ thì không hiện số 0 lên đầu quái
+  if (d >= 0.5) {
+    floatText(e.x, e.y - headHeight(e) + 4, shortNum(d), c, big ? 1.5 : 1);
+    if (big) {
+      // chữ bạo kích to hơn, có viền và nảy lên (render/text.ts)
+      game.texts[game.texts.length - 1].cr = 1;
+    }
   }
   if (e.k != 'coc' && e.hp <= 0) {
     if (e.tach !== undefined) {
@@ -207,7 +211,7 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
     // cảnh giới vũ kỹ của chiêu sinh ra đòn này, công pháp tăng chiêu (T29)
     d *= skillDmgMul(skillCtx) * skillLuc(skillCtx) * (p.skillMul ?? 1);
   } else {
-    d *= masteryHitMul(heldWeapon()) * (p.comboMul ?? 1);
+    d *= masteryHitMul(boCam()) * (p.comboMul ?? 1);
     if (!o.noReact && !o.phu && !skillCtx) {
       lcTrung();
     }
@@ -337,6 +341,11 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   };
 }
 
+/** Đếm phản ứng nổ cùng lúc, chỉ để vẽ */
+let songGame: unknown = null;
+let songT = -9;
+let songN = 0;
+
 export function triggerReaction(e: Foe, k: string, a: number) {
   const p = game.p;
   const x = e.x;
@@ -365,9 +374,17 @@ export function triggerReaction(e: Foe, k: string, a: number) {
   noteFeat('phan_ung');
   noteCt('phanUng');
   shakeScreen(4);
-  // hai linh căn gặp nhau: sóng chấn pha màu hai hệ dưới đất và chớp sáng ở thân quái (T23)
-  playVfx('song_chan', x, y, { tone: mixTone(eu as ElementId, ev as ElementId), rad: 52, v: 1.4, d: GROUND_D + 2 });
-  playVfx('chop_sang', x, y - BODY_Y, { tone: mixTone(ev as ElementId, eu as ElementId), rad: 26, v: 1.6, phu: true });
+  // hai linh căn gặp nhau: sóng chấn pha màu hai hệ dưới đất và chớp sáng ở thân quái (T23).
+  // cả bầy cùng nổ một lúc thì chỉ hai con đầu vẽ, khỏi chồng vòng lên nhau (T111)
+  if (game !== songGame || Math.abs(game.t - songT) > 0.2) {
+    songGame = game;
+    songT = game.t;
+    songN = 0;
+  }
+  if (songN++ < 2) {
+    playVfx('song_chan', x, y, { tone: mixTone(eu as ElementId, ev as ElementId), rad: 52, v: 1.4, d: GROUND_D + 2 });
+    playVfx('chop_sang', x, y - BODY_Y, { tone: mixTone(ev as ElementId, eu as ElementId), rad: 26, v: 1.6, phu: true });
+  }
   if (k == 'bang+thuy') {
     playVfx('vong_bang', x, y, { tone: mixTone('bang', 'thuy'), rad: 58, v: 0.9, d: GROUND_D + 3, light: 80 });
   }
@@ -381,7 +398,7 @@ export function triggerReaction(e: Foe, k: string, a: number) {
     let n = 0;
     for (const q of game.foes) {
       if (!q.dead && q !== e && dist(e, q) < 110 && n++ < 4) {
-        boltFx(c, q, v);
+        boltFx(c, q, v, BODY_Y, songN <= 2);
         q.burn = 4;
         hitFoe(q, 0.6, null, {
           noReact: 1,
@@ -481,6 +498,7 @@ function canBeHurt(): boolean {
   if (p.invulnT > 0 || game.over || game.guc || game.talk || (game.mode == 'world' && inSafeZone(p, world.zone))) {
     if (p.invulnT > 0 && dodging()) {
       noteDodge();
+      onPerfectDodge();
     }
     return false;
   }
@@ -495,6 +513,7 @@ export function hurtHero(d: number, nang = 1) {
       ((d * d) / (d + p.df * formMul('df') * (p.steel > 0 ? 1.8 : 1))) *
         HO_THE[heldWeapon()] *
         chiuHuyen() *
+        passiveTakeMul() *
         tpChiu() *
         nangTruocTrum(d) *
         nang,

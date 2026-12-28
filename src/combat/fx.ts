@@ -1,6 +1,6 @@
 // Mẫu hiệu ứng dùng lại: vệt chém, nổ, gai, cột sét, vòng.
 // T23: có tấm vfx.webp thì dùng hình PVFX tô theo linh căn; không có thì vẽ hình cũ.
-import type { ElementId, Point } from '../types';
+import type { ElementId, Foe, Point } from '../types';
 import { heroBodyY } from './hits';
 import { fxLite, playVfx, vfxTime } from './vfx';
 import { BODY_Y } from '../core/constants';
@@ -97,6 +97,17 @@ export const burstFx = (x: number, y: number, r: number, el: ElementId, sc = 1) 
     },
   });
 };
+
+const noLuc = new WeakMap<Foe, number>();
+/** Đốm nổ trên thân quái vừa trúng đòn. Nhiều tia cùng trúng một con trong 0,22 giây thì chỉ nở một đốm, khỏi chồng trắng và tốn máy */
+export function noTrung(e: Foe, r: number, el: ElementId, sc = 1): void {
+  const t = noLuc.get(e);
+  if (t !== undefined && game.t >= t && game.t - t < 0.22) {
+    return;
+  }
+  noLuc.set(e, game.t);
+  burstFx(e.x, e.y - BODY_Y, r, el, sc);
+}
 
 export const boomFx = (x: number, y: number, r: number, el: ElementId) => {
   burstFx(x, y - 6, r, el);
@@ -213,7 +224,8 @@ export const pillarFx = (x: number, y: number, el: ElementId, s = 1) => {
   });
 };
 
-export const boltFx = (a: Point, b: Point, c: string, z = BODY_Y) => {
+/** ve: sai thì chỉ gieo số như thường mà không vẽ (cả bầy cùng nổ phản ứng một lúc) */
+export const boltFx = (a: Point, b: Point, c: string, z = BODY_Y, ve = true) => {
   const n = 8;
   const q: [number, number][] = [];
   for (let i = 0; i <= n; i++) {
@@ -221,6 +233,9 @@ export const boltFx = (a: Point, b: Point, c: string, z = BODY_Y) => {
       a.x + ((b.x - a.x) * i) / n + (i % n ? rand(-7, 7) : 0),
       a.y - z + ((b.y - a.y) * i) / n + (i % n ? rand(-7, 7) : 0),
     ]);
+  }
+  if (!ve) {
+    return;
   }
   let didHat = false;
   addFx({
