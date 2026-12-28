@@ -241,6 +241,7 @@ export const NO_CAST: Record<string, SkillCast> = {
         });
         const h = banTiaNoThang(x0, y0, z, 190, 26, (i === 1 ? 1.98 : 1.56) * mul, el, {
           day: 3.4,
+          an: true,
           stun: i === 2 ? 0.35 : 0,
           sunder: 2.5,
         });

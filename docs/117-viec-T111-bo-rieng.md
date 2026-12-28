@@ -20,8 +20,8 @@ Thế cầm, tầm đánh, hộ thể vẫn theo loại gốc vì đã cân ở 
 | Đợt | Dạng | Trạng thái |
 | --- | --- | --- |
 | 1 | Phiến, Liêm, Cầm, Phất trần | xong, chờ thầy xem |
-| 2 | Trảo, Hoàn, Nỏ, Phi đao | đang làm |
-| 3 | Song kiếm, Trọng kiếm, Nhuyễn kiếm, Loan đao | chưa |
+| 2 | Trảo, Hoàn, Nỏ, Phi đao | xong, chờ thầy xem |
+| 3 | Song kiếm, Trọng kiếm, Nhuyễn kiếm, Loan đao | đang làm |
 | 4 | Phủ, Côn, Kích, Đinh ba | chưa |
 
 Dạng chưa tới lượt vẫn dùng bộ của loại gốc, không hỏng gì.
@@ -175,8 +175,8 @@ Dấu Vuốt là ba vệt cào sáng theo màu linh căn bám trên thân con m�
 | `trao_san` | Vạn Thú Liệp Vực | Thiên thượng (g 14) | 15s / 194 | Mở săn trường 2,5s với 6 bóng trảo viền, vồ chớp giữa các Dấu Vuốt rồi xé đôi sân | Có con chảy máu hay từ 4 Dấu Vuốt mạnh thêm 44% |
 | `trao_cuong` | Thái Cổ Thú Hoàng Giới | Linh thượng (g 18) | 20s / 280 | Đại giới săn mồi 3,4s với 8 đại trảo viền, nhịp lặng rồi bóng mãnh thú giáng năm vệt rách trời | Có con chảy máu hay từ 4 Dấu Vuốt mạnh thêm 45% |
 
-- **Công pháp g 10 (`liet_anh_trao_quyet`)**: Liệp Ảnh Trảo Tâm Quyết (Tàng Kinh Các Hoàng Sa, hệ Hỏa) / Thần thông **Tật Trảo Đột Bối** (đòn kết): vồ nhanh cào bốn vệt rách và khắc Dấu Vuốt; đánh sau lưng hay địch chảy máu tăng 44%.
-- **Công pháp g 17 (`xich_anh_trao_dien`)**: Xích Ảnh Liệp Trảo Điển (rơi từ Tinh Dực Nga Mẫu `nga_mau`, hệ Băng) / Thần thông **Cuồng Thú Trục Ấn** (bạo kích): gọi bóng mãnh thú cào xuyên qua quái mang Dấu Vuốt và hồi 3% máu; địch chảy máu tăng 45%.
+- **Công pháp g 10 (`liep_anh_trao_quyet`)**: Liệp Ảnh Trảo Tâm Quyết (Tàng Kinh Các Hoàng Sa, hệ Hỏa) / Thần thông **Tật Trảo Đột Bối** (đòn kết): vồ nhanh cào bốn vệt rách và khắc Dấu Vuốt; đánh sau lưng hay địch chảy máu tăng 44%.
+- **Công pháp g 17 (`han_anh_trao_dien`)**: Hàn Ảnh Liệp Trảo Điển (rơi từ Tinh Dực Nga Mẫu `nga_mau`, hệ Băng) / Thần thông **Cuồng Thú Trục Ấn** (bạo kích): gọi bóng mãnh thú cào xuyên qua quái mang Dấu Vuốt và hồi 3% máu; địch chảy máu tăng 45%.
 
 ### 7.2. Hoàn (`hoan`, khí ấn: Hoàn Ảnh, xoay quanh thân)
 
@@ -237,35 +237,46 @@ Cơ Quan là cỗ nỏ máy nhỏ sáng bánh răng và cánh nỏ đặt trên 
 
 ## 8. Số đo cân bằng Đợt 2
 
-Đo ngày 28/12/2026 theo đúng cấu hình và công thức của `cong-cu/test/can-bang/bo-binh.test.ts` (4 cọc gỗ `RING`, 4 hạt giống, xếp sẵn 3 khí ấn, trạng thái KHÔNG khéo; Trảo và Hoàn so với `quyen`, Nỏ và Phi đao so với `cung`; vũ kỹ sách so với trung bình `SKILLS_TAN + SKILLS_CAO` cùng bậc `g 6 = 352,3`, `g 10 = 537,4`, `g 14 = 749,2`, `g 18 = 1073,9`). Do `npx.ps1` trên PowerShell máy này bị chặn ExecutionPolicy, toàn bộ 44 chỉ tiêu (4 bộ x 11 mục) đã được chạy xác nhận xanh qua hàm `kiemCanBangBo` trong `cong-cu/test/luat/bo-dot-2.test.ts` bằng `node kiem-anti.mjs luat` (Claude chạy thêm `THU=1 npx vitest run --project can-bang cong-cu/test/can-bang/bo-binh.test.ts` để in bảng đầy đủ nếu cần).
+Đo ngày 28/12/2026 bằng `THU=1` với `cong-cu/test/can-bang/bo-binh.test.ts`, sau khi Claude sửa hình. Trảo và Hoàn so với `quyen`, Nỏ và Phi đao so với `cung`, trạng thái không khéo.
 
 ### 8.1. Chiêu lĩnh ngộ so với vũ khí gốc (từng ô 85 tới 115%, tổng 93 tới 107%)
 
-| Bộ | Gốc | `k` | `linh` | `the` | `hon` | `h` | Tổng | Kết quả |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Trảo | `quyen` | đạt khung | đạt khung | đạt khung | đạt khung | đạt khung | đạt 93 tới 107% | Xanh (`bo-dot-2.test.ts`) |
-| Hoàn | `quyen` | đạt khung | đạt khung | đạt khung | đạt khung | đạt khung | đạt 93 tới 107% | Xanh (`bo-dot-2.test.ts`) |
-| Nỏ | `cung` | 76,7 (90,4%) | 237,7 (97,2%) | 116,2 (98,1%) | 172,1 (94,4%) | 262,8 (104,0%) | 98,0% | Xanh (`bo-dot-2.test.ts`) |
-| Phi đao | `cung` | 84,6 (99,7%) | 244,3 (99,9%) | 119,2 (100,7%) | 188,3 (103,2%) | đạt khung (đã chỉnh từ 116,0%) | đạt 93 tới 107% | Xanh (`bo-dot-2.test.ts`) |
+| Bộ | Gốc | `k` | `linh` | `the` | `hon` | `h` | Tổng |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Trảo | `quyen` | 202,2 (99,5%) | 139,0 (101,3%) | 128,1 (98,6%) | 233,1 (99,4%) | 392,5 (99,4%) | 1094,8 (99,6%) |
+| Hoàn | `quyen` | 202,3 (99,5%) | 137,6 (100,3%) | 130,4 (100,4%) | 237,8 (101,4%) | 392,3 (99,3%) | 1100,4 (100,1%) |
+| Nỏ | `cung` | 76,7 (90,4%) | 237,7 (97,2%) | 116,2 (98,1%) | 172,1 (94,4%) | 262,8 (104,0%) | 865,5 (98,0%) |
+| Phi đao | `cung` | 84,6 (99,7%) | 244,3 (99,9%) | 119,2 (100,7%) | 188,3 (103,2%) | 256,6 (101,6%) | 893,0 (101,1%) |
 
 ### 8.2. Vũ kỹ sách so với trung bình cùng bậc (lệch dưới 12%)
 
-| Bộ | g 6 (tb 352,3) | g 10 (tb 537,4) | g 14 (tb 749,2) | g 18 (tb 1073,9) |
+| Bộ | g 6 | g 10 | g 14 | g 18 |
 | --- | --- | --- | --- | --- |
-| Trảo | `trao_xe` (đạt <12%) | `trao_vo` (đạt <12%) | `trao_san` (đạt <12%) | `trao_cuong` (đạt <12%) |
-| Hoàn | `hoan_song` (đạt <12%) | `hoan_long` (đạt <12%) | `hoan_vuc` (đạt <12%) | `hoan_gioi` (đạt <12%) |
+| Trảo | `trao_xe` 355,4 (0,9%) | `trao_vo` 548,1 (2,0%) | `trao_san` 761,8 (1,7%) | `trao_cuong` 1084,8 (1,0%) |
+| Hoàn | `hoan_song` 353,6 (0,4%) | `hoan_long` 520,5 (-3,1%) | `hoan_vuc` 733,1 (-2,1%) | `hoan_gioi` 1056,8 (-1,6%) |
 | Nỏ | `no_xuyen` 331,4 (-5,9%) | `no_bay` 523,0 (-2,7%) | `no_tran` 737,6 (-1,5%) | `no_than` 1037,5 (-3,4%) |
-| Phi đao | `phidao_quat` 364,7 (+3,5%) | `phidao_thuan` 519,1 (-3,4%) | `phidao_vuc` 731,4 (-2,4%) | `phidao_thien` 1063,4 (-1,0%) |
+| Phi đao | `phidao_quat` 364,7 (3,5%) | `phidao_thuan` 519,1 (-3,4%) | `phidao_vuc` 731,4 (-2,4%) | `phidao_thien` 1063,4 (-1,0%) |
 
 ### 8.3. Thần thông (g 10: 16 tới 26%, g 17: 24 tới 36%)
 
-| Công pháp | Bộ | Bậc | Nguồn / Hệ | Kết quả đo |
-| --- | --- | --- | --- | --- |
-| `liet_trao_huyet_quyet` | Trảo | 10 | Tàng Kinh Các Hoàng Sa / Hỏa | Xanh (16 tới 26%) |
-| `bang_trao_cuc_dien` | Trảo | 17 | Tinh Dực Nga Mẫu (`nga_mau`) / Băng | Xanh (24 tới 36%) |
-| `kim_luan_hoan_quyet` | Hoàn | 10 | Tàng Kinh Các Băng Thiên / Thổ | Xanh (16 tới 26%) |
-| `ngoc_hoan_tinh_dien` | Hoàn | 17 | Thủ Điện Ngọc Tướng (`ngoc_tuong`) / Kim | Xanh (24 tới 36%) |
-| `thien_co_no_quyet` | Nỏ | 10 | Tàng Kinh Các U Nguyên / Mộc | Xanh (16 tới 26%, `v = 2,6`) |
-| `loi_co_no_dien` | Nỏ | 17 | Cửu Khúc Lôi Man (`loi_man`) / Lôi | Xanh (24 tới 36%, `v = 2,8`) |
-| `u_anh_phidao_quyet` | Phi đao | 10 | Tàng Kinh Các Hải Châu / Thủy | Xanh (16 tới 26%, `v = 1,75`) |
-| `anh_nhan_phong_dien` | Phi đao | 17 | Bách Vĩ Diên Vương (`dien_vuong`) / Phong | Xanh (24 tới 36%, `v = 6,4`) |
+| Công pháp | Bậc | Tăng |
+| --- | --- | --- |
+| Liệp Ảnh Trảo Tâm Quyết (`liep_anh_trao_quyet`) | 10 | 22,9% |
+| Hàn Ảnh Liệp Trảo Điển (`han_anh_trao_dien`) | 17 | 29,4% |
+| Kim Luân Hồi Hoàn Quyết (`kim_luan_hoan_quyet`) | 10 | 22,9% |
+| Ngọc Luân Chuyển Hoàn Điển (`ngoc_hoan_tinh_dien`) | 17 | 32,7% |
+| Thiên Cơ Liên Nỏ Quyết (`thien_co_no_quyet`) | 10 | 19,3% |
+| Cửu Lôi Cơ Quan Điển (`loi_co_no_dien`) | 17 | 28,6% |
+| U Ảnh Phi Nhận Quyết (`u_anh_phidao_quyet`) | 10 | 21,5% |
+| Ảnh Nhận Tật Phong Điển (`anh_nhan_phong_dien`) | 17 | 30,1% |
+
+## 9. Claude kiểm và sửa sau Đợt 2
+
+- Ba chiêu sinh quá 60 vật vẽ cùng lúc vì mỗi tia trúng mỗi quái nở một đốm nổ. Có `noTrung` trong `src/combat/fx.ts`: mỗi quái nhiều nhất một đốm trong 0,14 giây; `phidao_quat` từ 115 còn 53, `no_xuyen` từ 93 còn 54.
+- Cả bầy cùng nổ phản ứng ngũ hành một lúc thì chỉ hai con đầu vẽ sóng chấn, chớp, sét nối. Sát thương không đổi, vũ khí nào cũng nhẹ hơn.
+- Ảnh Nhận trước là hộp xám: nay là tàn ảnh của chính nhân vật, nhuộm tối, viền sáng theo hệ (`bongToiVienSang`).
+- Dao đang bay trước vẽ bằng cả chùm dao: thêm hình một thanh lẻ `phidao1` tách từ tờ gốc.
+- Vệt cào của Trảo trước là chuỗi hạt: nay mỗi vuốt một lưỡi liềm mảnh, xếp đồng tâm (`vetCaoTrao`).
+- Hoàn Ảnh quanh người trước mất hút trên nền tuyết: nay là vòng vẽ tay bay quanh thân.
+- Chiêu hợp của Trảo cho phần nổ linh căn nối sau cú xé 0,38 giây cho rõ nhịp.
+- 36 chiêu có biểu tượng riêng trong `vat.webp`.

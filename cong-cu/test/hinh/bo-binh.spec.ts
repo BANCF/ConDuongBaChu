@@ -121,7 +121,9 @@ test.describe('Ảnh khí ấn và 9 chiêu của các bộ binh khí riêng (T1
       });
       await playFor(page, 1200);
 
-      // 1 ảnh khí ấn
+      // 1 ảnh khí ấn; dựng sân một lần rồi chờ cho vầng sáng đột phá tan hết mới chụp
+      await datSan(page, d);
+      await playFor(page, 3500);
       await datSan(page, d);
       await chupQuanhNguoi(page, 12, `${OUT}/an-${d}.png`);
 

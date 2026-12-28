@@ -1,6 +1,6 @@
 // Khí ấn Hoàn Ảnh của bộ Hoàn (T111, docs/117): vòng bay ra đập nảy giữa quái hoặc mép sân rồi quay về; bước vào đường về thì bắt được vòng, thêm ấn và cường hóa chiêu kế.
 import type { ElementId, Foe, Seal } from '../types';
-import { burstFx, ringFx } from './fx';
+import { noTrung, ringFx } from './fx';
 import { addSeal } from './seals';
 import { playSound } from '../core/audio';
 import { BODY_Y } from '../core/constants';
@@ -174,7 +174,7 @@ export function phongVongNay(
           daTrung.add(e);
           const dmgCo = dangVe ? co * 0.72 : co;
           hitFoe(e, dmgCo, el, o.noReact ? { noReact: 1, a: Math.atan2(vy, vx) } : { sk: 1, a: Math.atan2(vy, vx) });
-          burstFx(e.x, e.y - BODY_Y, 14, el, 0.85);
+          noTrung(e, 14, el, 0.85);
           if (!dangVe) {
             if (daNay < maxNay) {
               const ke = game.foes

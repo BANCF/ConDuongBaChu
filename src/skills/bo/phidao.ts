@@ -44,7 +44,7 @@ function muaDaoTreo(x: number, y: number, r: number, so: number, tre: number, el
         if (roi > 0.05) {
           gfx.line(1, '#10121c', dx, py - 22, dx, py + 4, 2.6, 0.45 * k);
         }
-        veBinhBo('phidao', el, dx, py, Math.PI * 0.5, 22, 0.92 * k);
+        veBinhBo('phidao1', el, dx, py, Math.PI * 0.5, 28, 0.92 * k);
       }
     },
   });
@@ -223,7 +223,7 @@ export const PHIDAO_CAST: Record<string, SkillCast> = {
       screenFlash(c, net.bat() ? 0.2 : 0.1);
       const h = foesIn(x, y, 78);
       for (const e of h) {
-        danhBo(e, (1.22 + 0.1 * n) * mul * P, el, { stun: 0.55 });
+        danhBo(e, (1.22 + 0.1 * n) * mul * P, el, { stun: 0.55, noReact: 1 });
         e.sunder = Math.max(e.sunder, 3);
       }
       noLonBo(x, y, 78, el, (1.18 + 0.09 * n) * mul * P, {
@@ -264,20 +264,21 @@ export const PHIDAO_CAST: Record<string, SkillCast> = {
         const sy = p.y;
         const d2 = angleTo(p, T);
         vungBinh('phidao', sx, sy - BODY_Y, 56, d2, el, 0.3, 1.0);
-        for (const off of goc) {
-          const z = d2 + off;
-          const x1 = sx + Math.cos(z) * 165;
-          const y1 = sy + Math.sin(z) * 165;
+        const tia = goc.map((off) => ({ off, x: sx + Math.cos(d2 + off) * 165, y: sy + Math.sin(d2 + off) * 165 }));
+        for (const { off, x: x1, y: y1 } of tia) {
           phongHangDao(sx, sy, x1, y1, 18, (dot === 1 ? 0.82 : 0.67) * mul, el, {
             stun: dot === 1 && off === 0 ? 0.35 : 0,
-          });
-          addFx({
-            l: 0.26,
-            draw() {
-              hangDaoManh(sx, sy - BODY_Y, x1, y1 - BODY_Y, 3, el, 1 - this.t / 0.26, 18);
-            },
+            an: true,
           });
         }
+        addFx({
+          l: 0.3,
+          draw() {
+            for (const q of tia) {
+              hangDaoManh(sx, sy - BODY_Y, q.x, q.y - BODY_Y, 3, el, 1 - this.t / 0.3, 22);
+            }
+          },
+        });
         playSound('sword_swing', 1.44 + dot * 0.14, 0.42);
         if (dot === 1) {
           const ax = T.x + Math.cos(d2) * 34;
@@ -329,7 +330,7 @@ export const PHIDAO_CAST: Record<string, SkillCast> = {
         for (let i = 0; i < 4; i++) {
           const [ox, oy] = vongTron(x, y, 70 * pop, i, 4, a + t * 0.9);
           bongToiVienSang(ox, oy, 32 * pop, el, 0.9 * k, t * 5 + i);
-          veBinhBo('phidao', el, ox, oy - 24, angleTo({ x: ox, y: oy }, { x, y }), 24, 0.9 * k);
+          veBinhBo('phidao1', el, ox, oy - 24, angleTo({ x: ox, y: oy }, { x, y }), 24, 0.9 * k);
         }
         gfx.light(x, y - 10, 155, c, 0.78 * k);
       },
@@ -367,7 +368,7 @@ export const PHIDAO_CAST: Record<string, SkillCast> = {
       (vx, vy, i, u, k, t) => {
         const dir = angleTo({ x: vx, y: vy }, { x, y });
         bongToiVienSang(vx, vy, 36 * u, el, 0.92 * k, t * 4 + i);
-        veBinhBo('phidao', el, vx, vy - 26 * u, dir, 30 * u, 0.92 * k);
+        veBinhBo('phidao1', el, vx, vy - 26 * u, dir, 30 * u, 0.92 * k);
       },
       0.34,
     );
@@ -444,7 +445,7 @@ export const PHIDAO_CAST: Record<string, SkillCast> = {
       (vx, vy, i, u, k, t, lang) => {
         const dir = angleTo({ x: vx, y: vy }, { x, y });
         bongToiVienSang(vx, vy, 40 * u * (1 + lang * 0.14), el, 0.94 * k, t * 4.5 + i);
-        veBinhBo('phidao', el, vx, vy - 28 * u, dir, 34 * u * (1 + lang * 0.14), 0.95 * k);
+        veBinhBo('phidao1', el, vx, vy - 28 * u, dir, 34 * u * (1 + lang * 0.14), 0.95 * k);
       },
       0.42,
     );

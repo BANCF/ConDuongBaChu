@@ -67,5 +67,9 @@ export const HINH_NET: string[] = [
   'k/cam_trung', 'k/liem_h', 'k/liem_hoanh', 'k/liem_hon', 'k/liem_k', 'k/liem_linh', 'k/liem_minh', 'k/liem_nguyet',
   'k/liem_the', 'k/liem_truy', 'k/phattran_gioi', 'k/phattran_h', 'k/phattran_hon', 'k/phattran_k', 'k/phattran_la', 'k/phattran_linh',
   'k/phattran_quat', 'k/phattran_the', 'k/phattran_trien', 'k/phien_cuc', 'k/phien_h', 'k/phien_hon', 'k/phien_k', 'k/phien_lan',
-  'k/phien_linh', 'k/phien_the', 'k/phien_thien', 'k/phien_thoi',
+  'k/phien_linh', 'k/phien_the', 'k/phien_thien', 'k/phien_thoi', 'k/hoan_gioi', 'k/hoan_h', 'k/hoan_hon', 'k/hoan_k',
+  'k/hoan_linh', 'k/hoan_long', 'k/hoan_song', 'k/hoan_the', 'k/hoan_vuc', 'k/no_bay', 'k/no_h', 'k/no_hon',
+  'k/no_k', 'k/no_linh', 'k/no_than', 'k/no_the', 'k/no_tran', 'k/no_xuyen', 'k/phidao_h', 'k/phidao_hon',
+  'k/phidao_k', 'k/phidao_linh', 'k/phidao_quat', 'k/phidao_the', 'k/phidao_thien', 'k/phidao_thuan', 'k/phidao_vuc', 'k/trao_cuong',
+  'k/trao_h', 'k/trao_hon', 'k/trao_k', 'k/trao_linh', 'k/trao_san', 'k/trao_the', 'k/trao_vo', 'k/trao_xe',
 ];

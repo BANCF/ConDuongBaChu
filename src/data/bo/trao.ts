@@ -82,7 +82,7 @@ export const TRAO_CHIEU: Record<string, SkillInfo> = {
 };
 
 export const TRAO_PHAP: Record<string, ArtDef> = {
-  liet_anh_trao_quyet: {
+  liep_anh_trao_quyet: {
     n: 'Liệp Ảnh Trảo Tâm Quyết',
     g: 10,
     el: 'hoa',
@@ -93,8 +93,8 @@ export const TRAO_PHAP: Record<string, ArtDef> = {
     shop: 1,
     vung: 'viem',
   },
-  xich_anh_trao_dien: {
-    n: 'Xích Ảnh Liệp Trảo Điển',
+  han_anh_trao_dien: {
+    n: 'Hàn Ảnh Liệp Trảo Điển',
     g: 17,
     el: 'bang',
     bo: 'trao',
@@ -106,14 +106,14 @@ export const TRAO_PHAP: Record<string, ArtDef> = {
 };
 
 export const TRAO_THAN: Record<string, PowerDef> = {
-  liet_anh_trao_quyet: {
+  liep_anh_trao_quyet: {
     n: 'Tật Trảo Đột Bối',
     when: 'ket',
     cd: 6,
     v: 2.9,
     d: 'Đòn kết cầm Trảo vồ nhanh cào bốn vệt rách gây {v} công và khắc Dấu Vuốt; đánh sau lưng hay địch chảy máu tăng 44%.',
   },
-  xich_anh_trao_dien: {
+  han_anh_trao_dien: {
     n: 'Cuồng Thú Trục Ấn',
     when: 'bao',
     cd: 6.5,

@@ -1,6 +1,6 @@
 // Khí ấn Cơ Quan của bộ Nỏ (T111, docs/117): nỏ máy đặt trên sân tự bắn tên mảnh theo nhịp thưa, chiêu bắn xuyên qua Cơ Quan nạp loạt tên phụ, đứng yên 0,6s lên dây mạnh thêm.
 import type { ElementId, Foe, Seal } from '../types';
-import { burstFx, ringFx } from './fx';
+import { noTrung, ringFx } from './fx';
 import { SEAL_LIFE, sealsOf } from './seals';
 import { playSound } from '../core/audio';
 import { BODY_Y } from '../core/constants';
@@ -88,7 +88,7 @@ export function banTiaNoThang(
   rong: number,
   co: number,
   el: ElementId,
-  o: { day?: number; stun?: number; sunder?: number; noReact?: boolean; l?: number } = {},
+  o: { day?: number; stun?: number; sunder?: number; noReact?: boolean; l?: number; an?: boolean } = {},
 ): Foe[] {
   const ex = x0 + Math.cos(a) * len;
   const ey = y0 + Math.sin(a) * len;
@@ -107,8 +107,11 @@ export function banTiaNoThang(
       if (o.sunder) {
         e.sunder = Math.max(e.sunder, o.sunder);
       }
-      burstFx(e.x, e.y - BODY_Y, 13, el, 0.8);
+      noTrung(e, 13, el, 0.8);
     }
+  }
+  if (o.an) {
+    return trung;
   }
   addFx({
     l: dur,

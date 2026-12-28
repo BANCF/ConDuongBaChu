@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).parent))
 from tach_nen import cat_o, hop, khoa  # noqa: E402
@@ -68,7 +68,12 @@ O = {
     'con': ('dang-1a', 13, 45, 290),
     'kich': ('dang-1a', 14, 45, 300),
     'dinhba': ('dang-1a', 15, 45, 300),
+    # một thanh lẻ tách từ chùm phi đao, dùng cho dao đang bay
+    'phidao1': ('dang-1a', 7, 45, 140),
 }
+
+# khoanh đa giác sau khi xoay và cắt sát: chỉ giữ phần bên trong
+KHOANH = {'phidao1': [(58, 138.5), (96, 138), (109, 130), (198, 140), (198, 146), (110, 159), (96, 152), (58, 152)]}
 
 
 def xoay(t, goc):
@@ -94,6 +99,13 @@ def main():
         q = xoay(to[t][o], goc)
         x0, y0, x1, y1 = hop(q, 0.12)
         q = q[y0:y1, x0:x1]
+        if ten in KHOANH:
+            m = Image.new('L', (q.shape[1] * 4, q.shape[0] * 4))
+            ImageDraw.Draw(m).polygon([(a * 4, b * 4) for a, b in KHOANH[ten]], fill=255)
+            q = q.copy()
+            q[..., 3] *= np.asarray(m.resize((q.shape[1], q.shape[0]), Image.LANCZOS), np.float32) / 255
+            x0, y0, x1, y1 = hop(q, 0.12)
+            q = q[y0:y1, x0:x1]
         k = min(1, dai / max(q.shape[:2]))
         im = Image.fromarray((q * 255 + 0.5).astype(np.uint8), 'RGBA')
         if k < 1:

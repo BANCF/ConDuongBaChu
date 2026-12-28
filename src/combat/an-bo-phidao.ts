@@ -1,6 +1,6 @@
 // Khí ấn Ảnh Nhận của bộ Phi đao (T111, docs/117): dao cắm đất có bóng mờ đứng cạnh, thuấn thân hoán chỗ (dùng walkTo, không xuyên tường) mở 1s cường hóa và gọi các Ảnh Nhận đồng loạt phóng dao.
 import type { ElementId, Foe, Point, Seal } from '../types';
-import { burstFx, ringFx } from './fx';
+import { noTrung, ringFx } from './fx';
 import { SEAL_LIFE, sealsOf } from './seals';
 import { playSound } from '../core/audio';
 import { BODY_Y } from '../core/constants';
@@ -121,7 +121,7 @@ export function phongHangDao(
   rong: number,
   co: number,
   el: ElementId,
-  o: { stun?: number; slow?: number; sunder?: number; noReact?: boolean; l?: number } = {},
+  o: { stun?: number; slow?: number; sunder?: number; noReact?: boolean; l?: number; an?: boolean } = {},
 ): Foe[] {
   const c = ELEMENTS[el].c;
   const dur = o.l ?? 0.24;
@@ -141,8 +141,11 @@ export function phongHangDao(
       if (o.sunder) {
         e.sunder = Math.max(e.sunder, o.sunder);
       }
-      burstFx(e.x, e.y - BODY_Y, 12, el, 0.78);
+      noTrung(e, 12, el, 0.78);
     }
+  }
+  if (o.an) {
+    return trung;
   }
   addFx({
     l: dur,

@@ -303,7 +303,7 @@ export const TRAO_CAST: Record<string, SkillCast> = {
         dat: 'nut',
       });
       tanTro(x, y - 12, el, 18, 155);
-      rootsBurst(x, y, 54, 'quyen', h);
+      later(0.38, () => rootsBurst(x, y, 54, 'quyen', h));
     });
   },
 

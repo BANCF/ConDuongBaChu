@@ -12,10 +12,10 @@ export const veAnPhiDao: VeAn = (o, k, el) => {
   gfx.ring(0, '#0e1019', o.x, o.y, 13, 8.2, 2.4, 0.52 * k);
   gfx.ring(0, c, o.x, o.y, 12, 7.6, 1.3, 0.85 * k);
   // Bóng người mờ viền sáng đứng ngay cạnh lưỡi dao cắm đất
-  bongToiVienSang(o.x + 8, o.y - 2, 24, el, 0.8 * k, pha);
+  bongToiVienSang(o.x + 9, o.y - 1, 30, el, 0.85 * k, pha);
   // Thanh phi đao cắm nghiêng xuống đất
   if (net.bat()) {
-    veBinhBo('phidao', el, o.x - 3, o.y - 8, Math.PI * 0.42, 22, 0.94 * k);
+    veBinhBo('phidao1', el, o.x - 3, o.y - 8, Math.PI * 0.42, 24, 0.94 * k);
   } else {
     gfx.line(1, c, o.x - 7, o.y - 17, o.x, o.y, 2.4, 0.9 * k);
     gfx.line(1, '#ffffff', o.x - 6, o.y - 16, o.x, o.y, 1.1, 0.95 * k);

@@ -5,7 +5,9 @@ import { addFx } from '../../core/effects';
 import { TAU, clamp } from '../../core/math';
 import { game } from '../../core/state';
 import { ELEMENTS } from '../../data/elements';
-import { LoaiHat, UNIT, gfx, net, toPxX, toPxY } from '../../render/view';
+import { heroFrame } from '../../render/hero-pose';
+import { nguoiNet } from '../../render/nguoi-net';
+import { LoaiHat, UNIT, drawSprite, gfx, net, toPxX, toPxY } from '../../render/view';
 import { luoiTrangKhuyet, netThuyMac } from '../sach-tan-chung';
 import { bongMem, hien, noLon, quaDa, vongTron } from '../dai-chieu';
 
@@ -417,18 +419,28 @@ export function vetCaoTrao(
   const dy = Math.sin(rot);
   const nx = -dy;
   const ny = dx;
-  if (net.bat() && dai >= 30) {
-    net.chem(x, y, Math.min(dai * 0.62, 68), rot, clamp(age, 0, 1), {
-      el,
-      el2: 'am',
-      lat: cong >= 0 ? 1 : -1,
-      cung: 1.45,
-      day: 0.58,
-      alpha: 0.42 * a,
-      tranh: 0.2,
-    });
-  }
   const cach = Math.max(4.5, Math.min(9.5, dai * 0.12));
+  if (net.bat()) {
+    // mỗi vuốt một lưỡi liềm mảnh dài, xếp đồng tâm như dấu cào thật; bẻ thành nhiều đoạn thẳng thì ra chuỗi hạt
+    const lat = cong >= 0 ? 1 : -1;
+    const R = dai * 1.05;
+    const cx = x + nx * lat * R;
+    const cy = y + ny * lat * R;
+    const goc = Math.atan2(-ny * lat, -nx * lat);
+    for (let s = 0; s < so; s++) {
+      const giua = s - (so - 1) * 0.5;
+      net.chem(cx, cy, R + giua * cach, goc + giua * 0.05, clamp(age, 0, 1), {
+        el,
+        el2: 'trang',
+        lat,
+        cung: 1.12 - Math.abs(giua) * 0.12,
+        day: 0.13 * (day / 2.4),
+        alpha: Math.min(1, 1.05 * a),
+        tranh: 0,
+      });
+    }
+    return;
+  }
   const segs = 6;
   for (let s = 0; s < so; s++) {
     const lech = (s - (so - 1) * 0.5) * cach;
@@ -569,24 +581,23 @@ export function muiTenThang(x0: number, y0: number, x1: number, y1: number, day:
   gfx.line(1, '#ffffff', x1, y1, bx - nx * canh * 0.48, by - ny * canh * 0.48, Math.max(1.3, day * 0.8), 0.95 * alpha);
 }
 
-/** Bóng tàn ảnh tối viền sáng theo hệ (đặc trưng Phi đao): không dùng khối đặc che quái */
+/** Bóng tàn ảnh của chính nhân vật (đặc trưng Phi đao): dáng người tô tối, viền sáng theo hệ, chân đặt ở (x, y) */
 export function bongToiVienSang(x: number, y: number, cao: number, el: ElementId, alpha = 1, pha = 0): void {
   if (alpha <= 0.02) {
     return;
   }
   const c = ELEMENTS[el].c;
-  const lay = Math.sin(pha) * 2.2;
-  const dauY = y - cao + lay;
-  const vaiY = y - cao * 0.68 + lay * 0.6;
-  const rong = cao * 0.28;
-  // Lõi bóng tối mờ thanh mảnh và viền sáng sắc gọn theo linh căn
-  gfx.line(1, '#0e1019', x, y, x, dauY + 4, rong * 1.15, 0.56 * alpha);
-  gfx.ring(1, c, x, dauY, cao * 0.14, cao * 0.14, 1.4, 0.88 * alpha);
-  gfx.line(1, c, x - rong, vaiY, x + rong, vaiY, 1.6, 0.85 * alpha);
-  gfx.line(1, c, x - rong * 0.85, vaiY, x - rong * 0.55, y, 1.5, 0.76 * alpha);
-  gfx.line(1, c, x + rong * 0.85, vaiY, x + rong * 0.55, y, 1.5, 0.76 * alpha);
-  gfx.line(1, '#ffffff', x, dauY + 3, x, y - 3, 1.0, 0.42 * alpha);
-  gfx.ring(0, c, x, y, rong * 1.45, rong * 0.72, 1.3, 0.62 * alpha);
+  const ten = nguoiNet();
+  const f = ten ? `${ten}/1/0` : heroFrame(game.p, 1, 0);
+  const s = cao / 40;
+  const z = 1 + Math.sin(pha) * 0.8;
+  const o = { sx: s, sy: s, z, d: 99 + toPxY(y) };
+  drawSprite('sh', x, y, { d: 21, a: 0.4 * alpha, sx: 0.5 * s, sy: 0.5 * s });
+  for (const lech of [-0.8, 0.8]) {
+    drawSprite(f, x + lech, y, { ...o, a: 0.45 * alpha, fill: c, d: o.d - 0.1 });
+  }
+  drawSprite(f, x, y, { ...o, a: 0.88 * alpha, t: '#56608c' });
+  gfx.ring(0, c, x, y, cao * 0.34, cao * 0.17, 1.2, 0.5 * alpha);
 }
 
 /** Hàng nhiều phi đao mảnh nhỏ xếp thẳng hàng kèm vệt bóng tối viền sáng */
@@ -624,7 +635,7 @@ export function hangDaoManh(
     const u = n === 1 ? 0.6 : (i + 0.5) / n;
     const px = x0 + dx * u;
     const py = y0 + dy * u;
-    veBinhBo('phidao', el, px, py, a, dai, 0.92 * alpha);
+    veBinhBo('phidao1', el, px, py, a, dai * 1.3, 0.95 * alpha);
     gfx.line(1, '#ffffff', px - ux * 5, py - uy * 5, px + ux * 7, py + uy * 7, 1.2, 0.92 * alpha);
   }
 }

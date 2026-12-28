@@ -17,7 +17,7 @@ import { hoiMauBo, noLonBo, tiaRachTrao, veBinhBo, vetCaoTrao } from './chung';
 
 export const TRAO_POWER: Record<string, PowerRun> = {
   // 1. Liệp Ảnh Trảo Tâm Quyết (Địa g=10, ket): vồ nhanh cào bốn vệt rách và khắc Dấu Vuốt; sau lưng hay chảy máu +44%
-  liet_anh_trao_quyet(v, q) {
+  liep_anh_trao_quyet(v, q) {
     const p = game.p;
     const gan = near(p, 130, 1)[0];
     if (!gan) {
@@ -52,8 +52,8 @@ export const TRAO_POWER: Record<string, PowerRun> = {
     });
   },
 
-  // 2. Xích Ảnh Liệp Trảo Điển (Linh g=17, bao): bạo kích gọi bóng mãnh thú cào xuyên qua quái mang Dấu Vuốt và hồi 3% máu; địch chảy máu +45%
-  xich_anh_trao_dien(v, q) {
+  // 2. Hàn Ảnh Liệp Trảo Điển (Linh g=17, bao): bạo kích gọi bóng mãnh thú cào xuyên qua quái mang Dấu Vuốt và hồi 3% máu; địch chảy máu +45%
+  han_anh_trao_dien(v, q) {
     const e = q.e;
     if (!e) {
       return false;

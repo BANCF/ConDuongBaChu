@@ -2,7 +2,7 @@
 import type { ElementId, SkillCast } from '../../types';
 import { chanDanHoan, dungTiepHoan, phongVongNay } from '../../combat/an-bo-hoan';
 import { elementVerb } from '../../combat/element-verbs';
-import { burstFx, ringFx } from '../../combat/fx';
+import { noTrung, ringFx } from '../../combat/fx';
 import { addSeal, ensureSeals, sealsOf, spendSeals } from '../../combat/seals';
 import { haSangCanh, screenFlash } from '../../combat/vfx';
 import { playSound } from '../../core/audio';
@@ -180,7 +180,7 @@ export const HOAN_CAST: Record<string, SkillCast> = {
           tick++;
           for (const e of foesIn(x, y, 88)) {
             danhBo(e, (0.56 + 0.05 * n) * mul * P, el, { a: angleTo({ x, y }, e) + 1.2 });
-            burstFx(e.x, e.y - 10, 14, el, 0.85);
+            noTrung(e, 14, el, 0.85);
           }
           playSound('swing', 1.0 + tick * 0.12, 0.4);
           shakeScreen(4);
