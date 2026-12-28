@@ -140,6 +140,21 @@ if (san && 'IntersectionObserver' in window) {
   ).observe(san);
 }
 
+// khẩu quyết: từng câu loang ra một lần khi cuộn tới
+const khauQuyet = lay('khau-quyet');
+if (khauQuyet && 'IntersectionObserver' in window) {
+  khauQuyet.classList.add('cho-hien');
+  const xem = new IntersectionObserver(
+    (muc) => {
+      if (!muc.some((m) => m.isIntersecting)) return;
+      khauQuyet.classList.add('hien');
+      xem.disconnect();
+    },
+    { threshold: 0.3 },
+  );
+  xem.observe(khauQuyet);
+}
+
 giamDong.addEventListener('change', dongBoClip);
 
 nutDung?.addEventListener('click', () => {

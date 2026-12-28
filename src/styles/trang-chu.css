@@ -600,6 +600,108 @@ section:focus-visible {
   }
 }
 
+/* Khẩu quyết: tờ giấy sáng duy nhất trên trang tối, chữ mực viết tay, dấu son */
+.kq {
+  position: relative;
+  overflow: hidden;
+  color: #1d1512;
+  background: radial-gradient(120% 90% at 50% 45%, #f1e8d5 0%, #e6dac1 58%, #cfbf9f 100%), #e9dfca;
+}
+
+.kq-nui {
+  position: absolute;
+  inset: 0;
+  background: url('/assets/hinh/dang-nhap/nen-ngang.webp') 50% 38% / cover no-repeat;
+  opacity: 0.3;
+  filter: grayscale(1) contrast(1.25);
+  mix-blend-mode: multiply;
+}
+
+.kq-than {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(28px, 5vw, 76px);
+  margin-block: 0;
+  padding-block: clamp(56px, 7vw, 104px);
+}
+
+.kq-an {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 10px 14px;
+  font:
+    700 26px/1.25 Charm,
+    'Be Vietnam Pro',
+    serif;
+  color: #fbeee0;
+  background: #b3271a;
+  border-radius: 5px 3px 6px 4px;
+  box-shadow:
+    inset 0 0 0 2px #b3271a,
+    inset 0 0 0 3px #f6dccb;
+  transform: rotate(-2deg);
+}
+
+.kq-tho {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 0 clamp(36px, 7vw, 110px);
+  margin: 0;
+}
+
+.kq-kho {
+  margin: 0;
+  font:
+    700 clamp(30px, 3.7vw, 52px)/1.5 Charm,
+    'Be Vietnam Pro',
+    serif;
+}
+
+/* khổ sau lệch xuống như câu đối treo so le */
+.kq-kho + .kq-kho {
+  margin-top: 1.5em;
+}
+
+.kq-kho span {
+  display: block;
+  white-space: nowrap;
+}
+
+.kq-kho + .kq-kho span:last-child {
+  color: #a92316;
+}
+
+.kq-lung {
+  color: #7d6a52;
+}
+
+.kq-nguon {
+  position: absolute;
+  right: max(20px, 4vw);
+  bottom: 14px;
+  margin: 0;
+  font-size: 14px;
+  color: #4b3c2e;
+}
+
+/* mực loang dần từng câu khi cuộn tới; không có mã thì chữ vẫn hiện sẵn */
+.kq.cho-hien .kq-kho span {
+  opacity: 0;
+  filter: blur(7px);
+}
+
+.kq.hien .kq-kho span {
+  opacity: 1;
+  filter: none;
+  transition:
+    opacity 0.9s ease calc(var(--i) * 0.24s),
+    filter 1.1s ease calc(var(--i) * 0.24s);
+}
+
 /* Binh khí */
 .muc-bk {
   background: var(--nen);
@@ -1320,6 +1422,26 @@ section:focus-visible {
 }
 
 @media (max-width: 700px) {
+  .kq-than {
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+  }
+  .kq-an {
+    flex-direction: row;
+    gap: 7px;
+    padding: 6px 16px 8px;
+  }
+  .kq-tho {
+    grid-template-columns: auto;
+    text-align: center;
+  }
+  .kq-kho {
+    font-size: clamp(29px, 8.6vw, 38px);
+  }
+  .kq-kho + .kq-kho {
+    margin-top: 0.9em;
+  }
   .man-dau {
     min-height: calc(100svh - 52px);
   }
@@ -1431,6 +1553,12 @@ section:focus-visible {
 
   .the:hover > img {
     transform: none;
+  }
+
+  .kq.cho-hien .kq-kho span {
+    opacity: 1;
+    filter: none;
+    transition: none;
   }
 
   .nut,

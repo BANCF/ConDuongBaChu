@@ -17,6 +17,12 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 28/12/2026 (tối): khẩu quyết trên trang giới thiệu, Claude
+
+- Thầy đưa tám câu khẩu quyết, bảo đặt vào web cho khác biệt. Đặt ngay trước mục Từ Luyện Khí tới Độ Kiếp: dải giấy sáng duy nhất trên trang tối, chữ Charm như viết tay, dấu son, từng câu loang ra khi cuộn tới (bật giảm chuyển động thì hiện sẵn). Không thêm hình.
+- Tám câu này có nguyên văn trong truyện (chương 4), nên trang ghi "Trích truyện Con Đường Bá Chủ". Đây là ngoại lệ do thầy quyết cho luật không chép lời truyện; cần tác giả đồng ý trước khi mở rộng cho người lạ.
+- Kiểm: bài hình trang chủ 20/20, quy chuẩn 47/47, đã xem ảnh ba cỡ màn.
+
 ## 28/12/2026 (tối): T119, làm lại trang giới thiệu, Claude
 
 - Thầy bảo chỉnh giao diện web, học cách bày của trang Bát Hoang Lục. Chỉ học cách bày (hình game thật ở mọi mục, thẻ tranh cho cảnh giới, lịch hôm nay, mới cập nhật, thanh trên dính theo trang); hình và chữ là của game mình.

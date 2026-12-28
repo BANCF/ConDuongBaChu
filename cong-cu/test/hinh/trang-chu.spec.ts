@@ -154,6 +154,28 @@ test('nút Dừng giữ clip đứng yên, bấm lại thì chạy', async ({ pa
   await expect.poll(dung).toBe(false);
 });
 
+for (const giam of [false, true])
+  test(`khẩu quyết đủ câu, cuộn tới thì hiện rõ${giam ? ' (giảm chuyển động)' : ''}`, async ({ page }, info) => {
+    if (giam) await page.emulateMedia({ reducedMotion: 'reduce' });
+    const errors = await moTrangChu(page);
+    const cau = page.locator('.kq-kho span');
+    await expect(cau).toHaveText([
+      'Thế nào Phàm?',
+      'Thế nào Tiên?',
+      'Truy cầu Bất Hủ',
+      'Vạn linh bình đẳng',
+      '…',
+      'Không cần thể chất',
+      'Không nhìn thiên tư',
+      'Truy cầu Diễn Sinh',
+      'Tâm tính duy nhất.',
+    ]);
+    await page.locator('#khau-quyet').scrollIntoViewIfNeeded();
+    await expect.poll(() => cau.last().evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
+    await page.locator('#khau-quyet').screenshot({ path: info.outputPath('khau-quyet.png') });
+    expect(errors).toEqual([]);
+  });
+
 test('mục Hôm nay có đủ lượt kỳ ngộ, lễ và vòng quay', async ({ page }) => {
   const errors = await moTrangChu(page);
   await expect(page.locator('#hnLich li')).toHaveCount(5);
