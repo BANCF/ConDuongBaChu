@@ -181,8 +181,12 @@ describe('chỉ tiêu và dữ liệu công pháp mới đợt 4 (T110)', () => 
         .filter(Boolean),
     );
     const otherNames = new Set([
-      ...Object.entries(ARTS).filter(([id]) => !(id in TAN_ARTS_C)).map(([, a]) => a.n),
-      ...Object.entries(POWERS).filter(([id]) => !(id in TAN_POWERS_C)).map(([, p]) => p.n),
+      ...Object.entries(ARTS)
+        .filter(([id]) => !(id in TAN_ARTS_C))
+        .map(([, a]) => a.n),
+      ...Object.entries(POWERS)
+        .filter(([id]) => !(id in TAN_POWERS_C))
+        .map(([, p]) => p.n),
       ...Object.values(SKILLS).map((s) => s.n),
       ...Object.values(GEAR).map((g) => g.n),
       ...Object.values(PASSIVES).map((p) => p.n),
@@ -250,14 +254,26 @@ describe('chỉ tiêu và dữ liệu công pháp mới đợt 4 (T110)', () => 
         const nhom = IDS.filter((id) => TAN_ARTS_C[id].g == g);
         expect(nhom, `bậc g=${g}`).toHaveLength(4);
         expect(new Set(nhom.map((id) => TAN_ARTS_C[id].el)).size, `không trùng hệ g=${g}`).toBe(4);
-        expect(nhom.filter((id) => TAN_ARTS_C[id].shop == 1), `shop g=${g}`).toHaveLength(2);
-        expect(nhom.filter((id) => !!TAN_ARTS_C[id].boss), `boss g=${g}`).toHaveLength(2);
+        expect(
+          nhom.filter((id) => TAN_ARTS_C[id].shop == 1),
+          `shop g=${g}`,
+        ).toHaveLength(2);
+        expect(
+          nhom.filter((id) => !!TAN_ARTS_C[id].boss),
+          `boss g=${g}`,
+        ).toHaveLength(2);
       }
       for (const el of ELEMENTS_ALL) {
-        expect(IDS.filter((id) => TAN_ARTS_C[id].el == el), `hệ ${el}`).toHaveLength(3);
+        expect(
+          IDS.filter((id) => TAN_ARTS_C[id].el == el),
+          `hệ ${el}`,
+        ).toHaveLength(3);
       }
       for (const v of ['tuyet', 'truc', 'viem', 'dao']) {
-        expect(IDS.filter((id) => TAN_ARTS_C[id].shop == 1 && TAN_ARTS_C[id].vung == v), `vung ${v}`).toHaveLength(3);
+        expect(
+          IDS.filter((id) => TAN_ARTS_C[id].shop == 1 && TAN_ARTS_C[id].vung == v),
+          `vung ${v}`,
+        ).toHaveLength(3);
       }
       for (const w of ALL_WHEN) {
         const n = IDS.filter((id) => TAN_POWERS_C[id].when == w).length;

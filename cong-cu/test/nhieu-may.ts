@@ -1,9 +1,9 @@
 // Nhiều máy chơi trong một tiến trình (O07B): mỗi máy nạp một bản mã riêng nên ván, tiến trình, tổ đội của nó không dính gì tới máy khác,
 // nối với nhau qua đường truyền giả có độ trễ. Đồng hồ là giờ giả, chạy nhanh hơn giờ thật.
-import { readFileSync } from 'node:fs';
 import { vi } from 'vitest';
 import type { Build } from '../../src/types';
 import type { KenhKhu, MoKenh } from '../../src/net/kenh-khu';
+import { docNuoc } from './doc-nuoc';
 
 type Tin = { toi: number; kenh: string; tu: May; chu: string };
 
@@ -36,6 +36,7 @@ async function nap() {
     tuyChon,
     loot,
     knLich,
+    bienDi,
   ] = await Promise.all([
     import('./san'),
     import('../../src/core/state'),
@@ -62,6 +63,7 @@ async function nap() {
     import('../../src/core/tuy-chon'),
     import('../../src/core/loot'),
     import('../../src/core/ky-ngo-lich'),
+    import('../../src/core/bien-di'),
   ]);
   return {
     san,
@@ -89,6 +91,7 @@ async function nap() {
     tuyChon,
     loot,
     knLich,
+    bienDi,
   };
 }
 type Ma = Awaited<ReturnType<typeof nap>>;
@@ -249,7 +252,7 @@ export function vaoKhu(
     m.tienTrinh.setProgress({ ...m.tienTrinh.defaultProgress(), realm: o.realm ?? 2, stage: o.stage ?? 1 });
     m.san.open({ wp: ['kiem', 'truong'], root: ['hoa'], ...o.b }, 'world', o.seed ?? 7);
     m.state.setHeroName(x.ten);
-    m.assets.WATER_MASK[khu] ??= new Uint8Array(readFileSync(`${m.san.ROOT}public/assets/nen/${khu}.nuoc.bin`));
+    m.assets.WATER_MASK[khu] ??= docNuoc(`${m.san.ROOT}public/assets/nen/${khu}.nuoc`);
     m.packs.enterZone(khu, null, '', at);
     m.khu.dungKenh(x.mang.moCho(x));
   });

@@ -2,7 +2,7 @@
 import type { Pack, TerrainTrap, Zone, ZoneId } from './types-khu';
 import type { KiepRun } from './types-kiep';
 import type { Cau, QuestPickup, TalkState } from './types-nv';
-import type { RoiThu } from './types-to';
+import type { DangerZone, RoiThu } from './types-to';
 
 export * from './types-kiep';
 export * from './types-luu';
@@ -69,31 +69,6 @@ export interface IcePillar {
   r: number;
   broken: boolean;
   respawnT: number;
-}
-
-/** Vùng đỏ báo trước đang hiện trên sân của Bạch Hổ (dùng chung cho vẽ, sát thương và bot né) */
-export interface DangerZone {
-  id: number;
-  kind: 'circle' | 'fan' | 'line' | 'ring_gap' | 'vanh';
-  x: number;
-  y: number;
-  /** thời điểm xuất hiện trên mặt đất và tổng thời gian báo trước */
-  createdAt: number;
-  endAt: number;
-  r: number;
-  /** góc hướng (quạt, dải lao, hoặc hướng khe thoát vòng gai băng) */
-  a?: number;
-  /** nửa góc mở quạt hoặc nửa góc khe thoát */
-  arc?: number;
-  /** chiều dài và nửa bề rộng cho dải lao húc */
-  len?: number;
-  halfW?: number;
-  /** bán kính lõi: vòng gai băng thì lõi cũng trúng, vành khăn ('vanh') thì lõi là chỗ đứng được */
-  innerR?: number;
-  /** của con nào, mạnh gấp mấy công của nó, đã báo cho đồng đội chưa (O07B) */
-  cua?: Foe;
-  cong?: number;
-  bao?: boolean;
 }
 
 /** [x, y, rộng, cao, neo x, neo y] trong public/assets/hinh/atlas.webp */

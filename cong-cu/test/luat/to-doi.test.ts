@@ -182,6 +182,31 @@ describe('một con thú, hai máy', () => {
     expect([b.mark, b.slow > 0]).toEqual([null, false]);
   });
 
+  it('thủ lĩnh biến dị: máy kia đổi theo máy giữ, cùng phần máu; sang tay nhau vẫn là nó; máy kia tưởng biến dị mà không phải thì về con thường', () => {
+    cung();
+    const [a, b] = [A.thu(SOI)!, B.thu(SOI)!];
+    const goc = { max: b.max, at: b.at, r: b.r };
+    mang.trong(A, () => A.m.bienDi.hoaBien(a, 'cuong'));
+    mang.chay(1, khoe);
+    expect(theo(B, A, SOI)).toBe(true);
+    expect([b.bien?.id, b.max, b.at]).toEqual(['cuong', a.max, a.at]);
+    // dưới ngưỡng thì chỉ máy giữ nổi cuồng, máu hai bên vẫn khớp
+    danh(A, SOI, a.max * 0.5);
+    danh(B, SOI, b.max * 0.12);
+    mang.chay(0.6, khoe);
+    expect([theo(B, A, SOI), a.bien?.no]).toEqual([true, true]);
+    expect(b.hp / b.max).toBeCloseTo(a.hp / a.max, 2);
+    mang.trong(B, () => B.m.bienDi.doiBien(b, 0));
+    expect(b.bien).toBeUndefined();
+    expect([b.max, Math.round(b.at * 100), Math.round(b.r * 100)]).toEqual([
+      goc.max,
+      Math.round(goc.at * 100),
+      Math.round(goc.r * 100),
+    ]);
+    mang.chay(0.4, khoe);
+    expect(b.bien?.id).toBe('cuong');
+  });
+
   it('ai gây thù nhiều hơn hẳn thì nó quay sang người đó; đánh ngang nhau thì không đổi qua đổi lại', () => {
     cung({ b: [700, 500] });
     const s = B.thu(SOI)!;
@@ -628,10 +653,13 @@ describe('trận thật, có mạng chập chờn', () => {
       if (!x.g.guc) x.m.botNe.bamPhim(muc(), w, san, i, 3, true, { cho: true });
     };
   };
-  const gan = (x: May) =>
-    x.g.foes
-      .filter((e) => !e.dead && e.ma)
-      .sort((a, b) => Math.hypot(a.x - x.p.x, a.y - x.p.y) - Math.hypot(b.x - x.p.x, b.y - x.p.y))[0];
+  /** Con gần x nhất; có ban thì chỉ chọn con ở quanh bạn, để hai người đi cùng nhau và luôn trong tầm chia phần */
+  const gan = (x: May, ban?: May) => {
+    const xa = (e: Foe, y: May) => Math.hypot(e.x - y.p.x, e.y - y.p.y);
+    const con = x.g.foes.filter((e) => !e.dead && e.ma);
+    const canh = ban ? con.filter((e) => xa(e, ban) < TO_XA * 0.6) : con;
+    return canh.length ? canh.sort((a, b) => xa(a, x) - xa(b, x))[0] : con.sort((a, b) => xa(a, ban!) - xa(b, ban!))[0];
+  };
 
   it('hai người quét bầy sói 40 giây: số con hạ khớp nhau, không con nào kẹt vô chủ, tin gọn và thưa', () => {
     mang.xoa();
@@ -643,7 +671,7 @@ describe('trận thật, có mạng chập chờn', () => {
     lapTo(mang, A, B);
     const san = { x: 480, y: 400, r: 4000 };
     bot(A, 'kiem', san, () => gan(A));
-    bot(B, 'cung', san, () => gan(B));
+    bot(B, 'cung', san, () => gan(B, A));
     for (const x of [A, B]) x.gui.length = 0;
     const voChu = new Map<string, number>();
     let lau = 0;
@@ -657,8 +685,6 @@ describe('trận thật, có mạng chập chờn', () => {
       }
     });
     expect(A.g.kills).toBeGreaterThan(25);
-    // hai người luôn trong tầm chia phần nên đếm gần như nhau
-    expect(Math.abs(A.g.kills - B.g.kills)).toBeLessThanOrEqual(2);
     expect(lau / 60, 'lúc giao qua lại thì vô chủ không quá nửa giây').toBeLessThan(0.5);
     for (const x of [A, B]) {
       const to = x.gui.filter((q) => q.kenh.startsWith('to:'));
@@ -666,10 +692,15 @@ describe('trận thật, có mạng chập chờn', () => {
       expect(Math.max(...to.map((q) => q.chu.length)), 'lô nặng nhất').toBeLessThan(3000);
       expect(x.gui.length - to.length, 'kênh khu gần như im').toBeLessThan(20);
     }
-    // bỏ chạy hết thì đâu lại vào đấy: con đang đuổi phải chạy hết 260 đơn vị rồi mới quay về, mất tới chín giây
+    // ngừng tay một giây cho tin báo gục cuối cùng tới nơi; hai người luôn trong tầm chia phần nên đếm gần như nhau
     for (const x of [A, B]) {
       x.lam = null;
       x.m.san.release();
+    }
+    mang.chay(1, khoe);
+    expect(Math.abs(A.g.kills - B.g.kills)).toBeLessThanOrEqual(2);
+    // bỏ chạy hết thì đâu lại vào đấy: con đang đuổi phải chạy hết 260 đơn vị rồi mới quay về, mất tới chín giây
+    for (const x of [A, B]) {
       dat(x, 3000, 2600);
       x.g.foes = x.g.foes.filter((e) => Math.hypot(e.x - 3000, e.y - 2600) > 300);
     }

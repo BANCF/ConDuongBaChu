@@ -3,6 +3,7 @@
 import { TO_THU } from '../data/to-doi';
 import type { DangerZone, Foe, LoSan, Point, TinBay, TinChet, TinDan, TinDon, TinGiao, TinThu, TinVung } from '../types';
 import { resetBachHoFight, soiCua, vetCot, voCotTheoTin } from './bach-ho';
+import { doiBien, soBien } from './bien-di';
 import { datCuu, dangCuu } from './cuu';
 import { killFoe } from './damage';
 import { dienBay, dienDan, dienVung } from './dien-lai';
@@ -365,7 +366,7 @@ function tinCua(e: Foe, xong: [string, number][]): TinThu {
     ((e.invulnT ?? 0) > 0 ? CT.bat : 0) |
     ((e.pullT ?? 0) > 0 ? CT.hut : 0);
   const a = e.st == 'go' ? angleTo(e, game.p) : (e.a ?? 0);
-  return { ma: e.ma!, x: e.x, y: e.y, a, hp, co, bac: bacCua(e), an: anCua(e), goc };
+  return { ma: e.ma!, x: e.x, y: e.y, a, hp, co, bac: bacCua(e), an: anCua(e), goc, bien: soBien(e) || undefined };
 }
 
 /** Vùng đỏ, đạn, vệt lửa mới của những con mình giữ */
@@ -510,6 +511,7 @@ function nhanThu(tu: string, t: number, q: TinThu, xong: number, nghi: boolean, 
     }
     theoTin(e, tu, gio, q.hp);
   }
+  doiBien(e, q.bien ?? 0);
   nhanMoc(e, t, q, gio, xong);
 }
 

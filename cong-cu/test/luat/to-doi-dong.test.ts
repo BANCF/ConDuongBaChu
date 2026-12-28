@@ -134,7 +134,7 @@ describe('khuôn tin của tổ', () => {
     so: 12,
     nghi: false,
     xong: [[Y, 7]],
-    quai: [{ ma: 'bt_nguyen_soi_2#4', x: 600.5, y: 480, a: 1.25, hp: 0.1234, co: 5, bac: 2, an: 3, goc: 0 }],
+    quai: [{ ma: 'bt_nguyen_soi_2#4', x: 600.5, y: 480, a: 1.25, hp: 0.1234, co: 5, bac: 2, an: 3, goc: 0, bien: 2 }],
     don: [
       {
         ma: 'bt_nhai_boss#0:soi1',

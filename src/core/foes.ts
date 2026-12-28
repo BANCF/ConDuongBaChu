@@ -267,7 +267,7 @@ export function stepFoe(e: Foe, dt: number) {
       }
     }
   }
-  if (e.bien) {
+  if (e.bien && !e.chu) {
     stepBien(e, dt);
   }
   if (e.k == 'coc') {

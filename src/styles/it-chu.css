@@ -1,4 +1,5 @@
 /* Màn chơi ít chữ (T52, docs/59): nút và trạng thái chỉ có hình, tên hiện trong nhãn khi rê chuột, đi phím Tab, hoặc giữ ngón tay */
+@import './to-doi.css';
 
 /* chữ chỉ dành cho trình đọc màn hình */
 .an-mat {

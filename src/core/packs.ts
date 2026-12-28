@@ -1,31 +1,30 @@
 // Bãi quái thế giới mở, bỏ cuộc, hồi bãi, vùng an toàn, qua cổng và tỉnh lại ở thôn (docs/23, docs/24).
-import type { Foe, Need, Pack, Point, Zone, ZoneGate, ZoneId, ZoneNpc } from '../types';
+import type { Foe, Pack, Point, Zone, ZoneGate, ZoneId } from '../types';
 import { HOI_MAU } from '../data/canh-gioi';
 import { LORDS } from '../data/chua-vung';
-import { REGIONS } from '../data/regions';
 import { MONG } from '../data/tu-vi';
-import { realmName } from './char-sheet';
-import { prog } from './progress';
 import { playSound } from './audio';
 import { initIcePillars, resetBachHoFight, stepIcePillars } from './bach-ho';
 import { stepTerrain } from './bay';
 import { secretRun } from './bi-canh-goi';
 import { thuBien } from './bien-di';
+import { canResume, checkGateNeed, gateDeny, npcHere } from './dieu-kien-khu';
 import { nhuongThu } from './cung-san';
 import { emit } from './events';
-import { WILD_CLOSED, wildClosed } from './giang-ho';
+import { wildClosed } from './giang-ho';
 import { spawnFoe } from './foes';
 import { TAU, clamp, dist, rand } from './math';
-import { inSpan, initPickups, isActive, isDone, potionCap, questOf } from './nhiem-vu';
+import { initPickups, potionCap } from './nhiem-vu';
 import { phucThu } from './phuc-thu';
 import { build, game } from './state';
 import { khiBaoKhu } from './linh-khi';
-import { kiepDeny, kiepRunning } from './thien-kiep';
+import { kiepRunning } from './thien-kiep';
 import { stepTran } from './truyen-tong';
 import { GATE_SAFE_R, inSafeZone, keepOutOfSanctuaries, nearAnyGate } from './vung-lanh';
 import { buildMap, continentOf, currentRegion, getZone, landRegion, mapObstacles, world } from './world';
 
 export { GATE_SAFE_R, inSafeZone, keepOutOfSanctuaries, nearAnyGate };
+export { canResume, checkGateNeed, gateDeny, npcHere };
 
 export const AGGRO_R = 130;
 export const SLEEP_AGGRO_R = 70;
@@ -65,57 +64,6 @@ export function gateStandT(): number {
   return world.zone?.thap || (r && r.phase !== 'thang' && r.phase !== 'thua') ? GATE_QUIT_T : GATE_STAND_T;
 }
 
-/** Kiểm điều kiện need của cổng. Trả về câu thông báo nếu chưa đạt, hoặc null nếu đi qua được. */
-export function checkGateNeed(need?: Need): string | null {
-  if (!need) {
-    return null;
-  }
-  if (need.realm) {
-    const [reqR, reqS] = need.realm;
-    // cảnh giới thật của nhân vật (T02)
-    const curR = prog.realm;
-    const curS = prog.stage;
-    if (curR < reqR || (curR === reqR && curS < reqS)) {
-      return `Cần đạt ${realmName(build.path[0], reqR, reqS)} để qua cổng này.`;
-    }
-  }
-  if (need.kiep) {
-    const why = kiepDeny();
-    if (why) {
-      return why;
-    }
-  }
-  if (need.lenh && (prog.lenh[need.lenh] ?? 0) < 1) {
-    return `Cần 1 Bí cảnh lệnh ${REGIONS[need.lenh].dl.replace(' Đại Lục', '')} để vào. Tinh anh và trùm có thể rơi lệnh.`;
-  }
-  if (need.done && !isDone(need.done)) {
-    return `Cần hoàn thành nhiệm vụ ${questOf(need.done)?.ten ?? need.done} để qua cổng này.`;
-  }
-  if (need.quest && !isActive(need.quest) && !isDone(need.quest)) {
-    return `Cần nhận nhiệm vụ ${questOf(need.quest)?.ten ?? need.quest} để qua cổng này.`;
-  }
-  if (need.luc && !inSpan(need.luc)) {
-    return 'Chưa tới lúc.';
-  }
-  return null;
-}
-
-/** Lý do cổng này chưa cho qua: điều kiện của cổng, hoặc Hiểm Địa Tứ Lục đang bị chiếm (T35 bước 3) */
-export function gateDeny(g: Pick<ZoneGate, 'to' | 'need'>): string | null {
-  if (wildClosed() && getZone(g.to)?.region == 'giua' && currentRegion() != 'giua') {
-    return WILD_CLOSED;
-  }
-  return checkGateNeed(g.need);
-}
-
-/** Mở bản lưu thì đứng lại chỗ cũ được không. Hiểm Địa Tứ Lục đang bị chiếm thì phải về khu 1 quê nhà. */
-export function canResume(id: ZoneId): boolean {
-  const z = getZone(id);
-  return !!z && !(z.region == 'giua' && wildClosed());
-}
-
-/** Nhân vật này đang có mặt trong khu không (T14) */
-export const npcHere = (n: ZoneNpc): boolean => checkGateNeed(n.need) === null && !(n.tru && inSpan(n.tru));
 /** Bãi quái này đang có không: bãi của nhiệm vụ chỉ có trong lúc làm việc đó */
 const packOn = (pack: Pack): boolean => checkGateNeed(pack.need) === null;
 

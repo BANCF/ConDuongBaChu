@@ -1,5 +1,5 @@
 // Kiểu dữ liệu của tổ đội và cùng săn (O07B, docs/58): khuôn tin về yêu thú giữa các máy trong tổ, và phần dựng lại một con thú do máy khác giữ.
-import type { DangerZone, Point } from './types';
+import type { Foe, Point } from './types';
 import type { TerrainTrap } from './types-khu';
 
 /** Một mốc của con thú do người giữ báo. t theo đồng hồ của họ. */
@@ -57,6 +57,8 @@ export interface TinThu {
   an: number;
   /** nhận lại từ ai: thứ tự của người đó trong `xong` của lô, -1 là tự kéo từ bãi */
   goc: number;
+  /** thủ lĩnh biến dị kiểu mấy (core/bien-di.ts soBien), không có là con thường (T96) */
+  bien?: number;
 }
 
 /** Phần mình đánh vào con thú người khác giữ */
@@ -136,4 +138,29 @@ export interface LoSan {
   cuu: [string, number] | null;
   /** cột băng nào đang vỡ trên sân Bạch Hổ, mỗi cột một bit */
   cot: number;
+}
+
+/** Vùng đỏ báo trước đang hiện trên sân của Bạch Hổ (dùng chung cho vẽ, sát thương và bot né) */
+export interface DangerZone {
+  id: number;
+  kind: 'circle' | 'fan' | 'line' | 'ring_gap' | 'vanh';
+  x: number;
+  y: number;
+  /** thời điểm xuất hiện trên mặt đất và tổng thời gian báo trước */
+  createdAt: number;
+  endAt: number;
+  r: number;
+  /** góc hướng (quạt, dải lao, hoặc hướng khe thoát vòng gai băng) */
+  a?: number;
+  /** nửa góc mở quạt hoặc nửa góc khe thoát */
+  arc?: number;
+  /** chiều dài và nửa bề rộng cho dải lao húc */
+  len?: number;
+  halfW?: number;
+  /** bán kính lõi: vòng gai băng thì lõi cũng trúng, vành khăn ('vanh') thì lõi là chỗ đứng được */
+  innerR?: number;
+  /** của con nào, mạnh gấp mấy công của nó, đã báo cho đồng đội chưa (O07B) */
+  cua?: Foe;
+  cong?: number;
+  bao?: boolean;
 }

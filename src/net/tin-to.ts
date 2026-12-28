@@ -4,6 +4,7 @@ import type { NguoiTo } from '../core/to-doi';
 import { CT_MAX, SO_HE } from '../core/roi-thu';
 import type { DangerZone, LoSan, TerrainTrap, TinBay, TinChet, TinDan, TinDon, TinGiao, TinThu, TinVung } from '../types';
 import type { LoTin } from '../core/dong-dao';
+import { BIEN_ID } from '../data/linh-trieu';
 import { checkNameForm } from '../save/name';
 import { BAN_TIN, MA, docLo, goiLo, laRec, so, tron } from './tin-khu';
 
@@ -52,7 +53,18 @@ export function goiSanChung(id: string, phien: string, hp: number, lo: LoTin, s:
     n: s.so,
     g: s.nghi ? 1 : 0,
     x: s.xong,
-    q: s.quai.map((q) => [q.ma, tron(q.x, 10), tron(q.y, 10), tron(q.a, 100), tron(q.hp, 1e5), q.co, q.bac, q.an, q.goc]),
+    q: s.quai.map((q) => [
+      q.ma,
+      tron(q.x, 10),
+      tron(q.y, 10),
+      tron(q.a, 100),
+      tron(q.hp, 1e5),
+      q.co,
+      q.bac,
+      q.an,
+      q.goc,
+      ...(q.bien ? [q.bien] : []),
+    ]),
     o: s.don.map((d) => [
       d.ma,
       tron(d.d, 1e5),
@@ -130,7 +142,8 @@ function docThu(q: unknown[]): TinThu | null {
   }
   const [x, y, a, hp, ...m] = n;
   const [co, bac, an, goc] = m.map(Math.round);
-  return { ma: q[0], x, y, a, hp, co, bac, an, goc };
+  const bien = Math.round(so(q[9], 0, BIEN_ID.length) ?? 0);
+  return { ma: q[0], x, y, a, hp, co, bac, an, goc, ...(bien ? { bien } : {}) };
 }
 
 function docDon(q: unknown[]): TinDon | null {

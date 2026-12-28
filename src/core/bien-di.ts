@@ -31,6 +31,34 @@ export function hoaBien(e: Foe, id: BienId): void {
   e.bien = { id, hp: e.hp, t: 0 };
 }
 
+/** Cùng tổ (O07B): người giữ báo con này biến dị kiểu gì (0 là không) thì máy mình đổi theo, phần sinh lực còn lại giữ nguyên */
+export function doiBien(e: Foe, so: number): void {
+  const cu = e.bien;
+  if (so === soBien(e)) {
+    return;
+  }
+  const con = e.hp / e.max;
+  if (cu) {
+    const b = BIEN_DI[cu.id];
+    const no = cu.no ? BIEN.cuong : null;
+    e.max = Math.round(e.max / b.hp);
+    e.at /= b.at * (no?.at ?? 1);
+    e.df /= b.df;
+    e.sp /= b.sp * (no?.sp ?? 1);
+    e.nhip = (e.nhip ?? 1) / (b.nhip * (no?.nhip ?? 1));
+    e.to = undefined;
+    e.r /= 1.15;
+    e.bien = undefined;
+  }
+  if (so) {
+    hoaBien(e, BIEN_ID[so - 1]);
+  }
+  e.hp = e.max * con;
+}
+
+/** Mã gửi đi của kiểu biến dị, 0 là con thường */
+export const soBien = (e: Foe): number => (e.bien ? BIEN_ID.indexOf(e.bien.id) + 1 : 0);
+
 /** Mỗi nhịp của thủ lĩnh: cuồng lên khi yếu, lành lại khi được ngơi */
 export function stepBien(e: Foe, dt: number): void {
   const b = e.bien!;
