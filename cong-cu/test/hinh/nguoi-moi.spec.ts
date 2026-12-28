@@ -213,6 +213,8 @@ test('bị Thiên Kiếp đánh bật: Hệ Thống bày cách né sét, lần s
   expect(await theXau(page)).toEqual([]);
   await the.getByRole('button', { name: 'Đã rõ' }).click();
   await lenDai();
+  // vừa sang khu thì màn còn che trong lúc làm nét nền, phím E chỉ nhận khi màn đã mở
+  await page.waitForFunction(() => !(window as any).T.game.travel?.fade, null, { timeout: 12000 * SLOW });
   await page.keyboard.press('KeyE');
   await expect(page.locator('#kiepDlg')).toBeVisible();
   // linh căn Lôi: 22% nhẹ đi một phần năm, trượt rồi vẫn y vậy
