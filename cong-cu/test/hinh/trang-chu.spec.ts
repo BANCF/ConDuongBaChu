@@ -97,12 +97,13 @@ for (const s of CO_MAN) {
 }
 
 test.describe('tương tác và quy chuẩn trang chủ', () => {
-  test('không có file cài thì ẩn nút tải app', async ({ page }) => {
+  test('không có file cài thì ẩn cả hai nút tải app', async ({ page }) => {
     await page.route('**/tai/*.apk', (r) => r.fulfill({ status: 404, body: '' }));
     const hoi = page.waitForResponse('**/tai/*.apk');
     await moTrangChu(page);
     await hoi;
     await expect(page.locator('#taiApk')).toBeHidden();
+    await expect(page.locator('#taiApk2')).toBeHidden();
   });
 
   test.use({ viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true });
@@ -137,6 +138,56 @@ test('đổi sáu binh khí cập nhật clip và mô tả đúng', async ({ pag
 
   expect(errors).toEqual([]);
 });
+
+test('nút Dừng giữ clip đứng yên, bấm lại thì chạy', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await moTrangChu(page);
+  await page.locator('#bkSan').scrollIntoViewIfNeeded();
+  const dung = () => page.locator('#bkVideo').evaluate((el) => (el as HTMLVideoElement).paused);
+  await expect.poll(dung).toBe(false);
+  await page.locator('#bkDung').click();
+  await expect.poll(dung).toBe(true);
+  await page.locator('[data-bk="cung"]').click();
+  await expect(page.locator('#bkVideo.co-clip')).toBeVisible();
+  expect(await dung()).toBe(true);
+  await page.locator('#bkDung').click();
+  await expect.poll(dung).toBe(false);
+});
+
+test('mục Hôm nay có đủ lượt kỳ ngộ, lễ và vòng quay', async ({ page }) => {
+  const errors = await moTrangChu(page);
+  await expect(page.locator('#hnLich li')).toHaveCount(5);
+  await expect(page.locator('#hnTinh')).toContainText(/Kỳ ngộ (đang mở|lúc \d\d:\d\d)/);
+  await expect(page.locator('#leNgay')).toContainText(/Đang mở, đến hết|Mở ngày/);
+  await expect(page.locator('#vqCon')).toContainText(/Còn \d+ ngày|Ngày cuối/);
+  expect(errors).toEqual([]);
+});
+
+for (const [w, h] of [
+  [1440, 900],
+  [1100, 800],
+  [844, 390],
+  [390, 844],
+])
+  test(`linh thú không che chữ, chữ nằm gọn trong thẻ (${w}x${h})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await moTrangChu(page);
+    const loi = await page.evaluate(() => {
+      const ra: string[] = [];
+      for (const lk of document.querySelectorAll('.lk')) {
+        const thu = lk.querySelector('.lk-thu')!.getBoundingClientRect();
+        const chu = lk.querySelector('.the-chu > *')!.getBoundingClientRect();
+        if (thu.bottom > chu.top + 14) ra.push(`${lk.getAttribute('data-lk')} che ${Math.round(thu.bottom - chu.top)}`);
+      }
+      for (const the of document.querySelectorAll('.the, .lk')) {
+        const t = the.getBoundingClientRect();
+        const c = the.querySelector('.the-chu')!.getBoundingClientRect();
+        if (c.top < t.top || c.height > t.height * 0.72) ra.push(`chữ quá nửa thẻ: ${the.querySelector('h3')!.textContent}`);
+      }
+      return ra;
+    });
+    expect(loi).toEqual([]);
+  });
 
 test('giảm chuyển động tắt hoạt ảnh nền và không tự chạy clip', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

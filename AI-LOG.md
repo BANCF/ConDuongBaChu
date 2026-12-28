@@ -130,3 +130,4 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 28/12/2026 | Claude | T116: app Android vỏ nhẹ mở game từ tên miền, trang `vao-app.html` đưa đăng nhập Google về app, chặn hình trang trí khi màn dày vật | chờ thầy Bằng thử trên điện thoại |
 | 28/12/2026 | Claude | T117: đưa nền động của trang giới thiệu sang màn đăng nhập | chờ thầy Bằng |
 | 28/12/2026 | Claude | T118: thu nhỏ chữ trên điện thoại, cả trong bảng lẫn trong cảnh | chờ thầy Bằng |
+| 28/12/2026 | Claude | T119: làm lại trang giới thiệu bằng ảnh thật trong game, thêm lịch hôm nay | chờ thầy Bằng |

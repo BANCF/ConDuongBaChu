@@ -17,6 +17,7 @@ import ve_do
 import ve_huyen
 from chung import AX, AY, CH, CW, DX, DY, G, H, L, bare, cell48, cell64, cells, hue
 from dung_yen import cham_mat, dung
+from luu_anh import luu_bang_mau
 from than import _HERO_ORG, BANG_AO, BANG_DA, BANG_TOC, NGUON_THAN, NHOM_MAU_DANG, TAY, hex_to_rgb, region_mask, sample_ramp, sample_skin_ramp
 
 RA = os.path.join(G, "..", "..", "public", "assets", "hinh", "than")
@@ -310,7 +311,7 @@ def xuat():
                     f = cham_mat(f, b, r, k, dau[b][r][0], dau[b][r][k])
                 sh.paste(f, (k * 64, r * 64))
                 sh.paste(mask(b, f, src, r, k, n, (dau[b][r][k] or dau[b][r][0])[0]), (k * 64, (r + 3) * 64))
-        sh.save(os.path.join(RA, b + ".png"), optimize=True)
+        luu_bang_mau(sh, os.path.join(RA, b + ".png"))
         hexs = lambda l: "".join("%02x%02x%02x" % tuple(c) for c in l)
         out["dang"][b] = {
             "n": n,

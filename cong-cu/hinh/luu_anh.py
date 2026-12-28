@@ -23,6 +23,23 @@ def luu_webp(im, duong_dan):
     return os.path.getsize(duong_dan)
 
 
+def luu_bang_mau(im, duong_dan):
+    """PNG theo bảng màu cho ảnh không quá 256 màu (hình thân, T119): giống hệt từng điểm ảnh, nhẹ hơn PNG thường 60%."""
+    ro = im.convert("RGBA")
+    a = np.asarray(ro)
+    mau, vt = np.unique(a.reshape(-1, 4), axis=0, return_inverse=True)
+    assert len(mau) <= 256, f"{duong_dan} có {len(mau)} màu"
+    thu = np.argsort(mau[:, 3], kind="stable")
+    cho = np.empty_like(thu)
+    cho[thu] = np.arange(len(thu))
+    p = Image.fromarray(cho[vt.reshape(a.shape[:2])].astype(np.uint8))
+    p.putpalette(mau[thu][:, :3].tobytes())
+    p.save(duong_dan, "PNG", optimize=True, transparency=bytes(mau[thu][:, 3].tolist()))
+    with Image.open(duong_dan) as lai:
+        assert lai.convert("RGBA").tobytes() == ro.tobytes(), f"{duong_dan} khác ảnh gốc"
+    return os.path.getsize(duong_dan)
+
+
 BUOC = 6
 
 

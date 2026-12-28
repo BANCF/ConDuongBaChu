@@ -17,6 +17,20 @@
 <body>
 <a class="bo-qua" href="#noi-dung">Tới nội dung chính</a>
 
+<header class="thanh-tren" id="thanhTren">
+ <div class="khung tt-hang">
+  <a class="tt-ten" href="#dau" aria-label="Con Đường Bá Chủ, về đầu trang"><img src="./assets/hinh/dang-nhap/logo.webp" alt="" width="600" height="320" decoding="async"></a>
+  <nav class="tt-noi" aria-label="Điều hướng trong trang">
+   <a href="#binh-khi">Binh khí</a>
+   <a href="#hom-nay">Hôm nay</a>
+   <a href="#tu-hanh">Cảnh giới</a>
+   <a href="#co-gi">Có gì chơi</a>
+   <a href="#the-gioi">Thế giới</a>
+  </nav>
+  <a class="tt-choi" href="./index.html">Chơi ngay</a>
+ </div>
+</header>
+
 <section class="man-dau" id="dau" aria-label="Giới thiệu game">
  <div class="md-nen" aria-hidden="true">
   <picture class="md-tranh">
@@ -27,17 +41,6 @@
   <div class="md-khi"><i></i><i></i><i></i><i></i><i></i><i></i></div>
  </div>
 
- <header class="thanh-tren">
-  <div class="khung tt-hang">
-   <a class="tt-ten" href="#dau">Con Đường Bá Chủ</a>
-   <nav class="tt-noi" aria-label="Điều hướng trong trang">
-    <a href="#binh-khi">Binh khí</a>
-    <a href="#the-gioi">Thế giới</a>
-    <a href="#tu-hanh">Tu hành</a>
-    <a href="#vao-game">Vào game</a>
-   </nav>
-  </div>
- </header>
 
  <div class="khung md-than">
   <div class="md-noi">
@@ -45,171 +48,110 @@
     <img id="tcLogoImg" src="./assets/hinh/dang-nhap/logo.webp" alt="Con Đường Bá Chủ" decoding="async">
     <span id="tcLogoChu" class="md-logo-chu" hidden>Con Đường Bá Chủ</span>
    </h1>
-   <p class="md-dan">Tu tiên hành động trên Việt Long Tinh, chơi ngay trên trình duyệt.</p>
+   <p class="md-dan">Tu tiên hành động trên Việt Long Tinh. Cầm binh khí, luyện linh căn, đi từ Luyện Khí tới Độ Kiếp.</p>
    <div class="md-nut">
-    <a class="nut nut-chinh" href="./index.html">Chơi ngay</a>
-    <div class="md-nut-phu">
-     <a class="nut nut-phu" href="#huong-dan-android">Chơi trên Android</a>
-     <a class="nut nut-nhe" href="#huong-dan-iphone">Chơi trên iPhone</a>
-    </div>
+    <a class="nut nut-chinh" href="./index.html">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>
+     <span><b>Chơi ngay</b><small>Trên trình duyệt</small></span>
+    </a>
+    <a class="nut nut-phu" id="taiApk" href="./tai/con-duong-ba-chu.apk" download hidden>
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9h4l-5 5.5L7 12h4zM4 19h16v2H4z"/></svg>
+     <span><b>Tải app Android</b><small>Từ Android 8, chưa tới 1 MB</small></span>
+    </a>
+    <a class="nut nut-phu" href="#huong-dan-iphone">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 3v12h10V5zm4 13.5v1.5h2v-1.5z"/></svg>
+     <span><b>Chơi trên iPhone</b><small>Mở bằng Safari</small></span>
+    </a>
    </div>
+   <a class="md-moi" href="#hom-nay"><b>Mới</b><span id="moiNhat">28/12: có app Android, chữ gọn lại</span></a>
   </div>
  </div>
 </section>
 
 <main id="noi-dung">
  <section class="muc muc-bk" id="binh-khi" aria-labelledby="tieu-bk">
-  <div class="bk-mo-dau" aria-hidden="true">
-   <img src="./assets/hinh/the-gioi.webp" alt="" width="900" height="550" loading="lazy">
-  </div>
   <div class="khung">
    <div class="dau-muc">
-    <p class="nhan-muc">Lục đại binh khí</p>
-    <h2 id="tieu-bk">Chọn binh khí</h2>
-    <p class="phu-muc">Mỗi món một nhịp đánh, một khí ấn riêng, kết hợp tám linh căn.</p>
+    <h2 id="tieu-bk">Cầm món nào, đánh kiểu ấy</h2>
+    <p class="phu-muc">Mỗi binh khí một nhịp đánh, một bộ chiêu, một khí ấn. Bấm từng món để xem chiêu thật trong game.</p>
    </div>
-
-   <div class="bk-luoi">
-    <div class="bk-ds" role="tablist" aria-label="Sáu loại binh khí">
-     <button type="button" class="bk-nut" role="tab" id="tab-kiem" aria-controls="bkSan" aria-selected="true" data-bk="kiem">
-      <span class="bk-so">01</span>
-      <span class="bk-ten">Kiếm</span>
-      <span class="bk-hieu">Kiếm Ảnh</span>
-     </button>
-     <button type="button" class="bk-nut" role="tab" id="tab-dao" aria-controls="bkSan" aria-selected="false" tabindex="-1" data-bk="dao">
-      <span class="bk-so">02</span>
-      <span class="bk-ten">Đao</span>
-      <span class="bk-hieu">Đoạn Nhạc</span>
-     </button>
-     <button type="button" class="bk-nut" role="tab" id="tab-thuong" aria-controls="bkSan" aria-selected="false" tabindex="-1" data-bk="thuong">
-      <span class="bk-so">03</span>
-      <span class="bk-ten">Thương</span>
-      <span class="bk-hieu">Phá Trận</span>
-     </button>
-     <button type="button" class="bk-nut" role="tab" id="tab-quyen" aria-controls="bkSan" aria-selected="false" tabindex="-1" data-bk="quyen">
-      <span class="bk-so">04</span>
-      <span class="bk-ten">Quyền</span>
-      <span class="bk-hieu">Kình Khí</span>
-     </button>
-     <button type="button" class="bk-nut" role="tab" id="tab-cung" aria-controls="bkSan" aria-selected="false" tabindex="-1" data-bk="cung">
-      <span class="bk-so">05</span>
-      <span class="bk-ten">Cung</span>
-      <span class="bk-hieu">Truy Tinh</span>
-     </button>
-     <button type="button" class="bk-nut" role="tab" id="tab-truong" aria-controls="bkSan" aria-selected="false" tabindex="-1" data-bk="truong">
-      <span class="bk-so">06</span>
-      <span class="bk-ten">Trượng</span>
-      <span class="bk-hieu">Linh Trận</span>
-     </button>
+   <div class="bk-san" id="bkSan" role="tabpanel" aria-labelledby="tab-kiem" data-ma="kiem">
+    <div class="bk-khung-clip">
+     <img id="bkNenImg" class="bk-nen" src="./assets/trang-chu/kiem.webp" alt="" width="720" height="405" loading="lazy">
+     <video id="bkVideo" class="bk-clip" muted loop playsinline preload="none" poster="./assets/trang-chu/kiem.webp">
+      <source id="bkSource" src="./assets/trang-chu/kiem.webm" type="video/webm">
+     </video>
+     <button type="button" class="bk-dung" id="bkDung" aria-pressed="false">Dừng</button>
     </div>
-
-    <div class="bk-san" id="bkSan" role="tabpanel" aria-labelledby="tab-kiem" data-ma="kiem">
-     <div class="bk-khung-clip">
-      <div class="bk-nen-tranh" aria-hidden="true">
-       <img id="bkNenImg" src="./assets/hinh/the-gioi-tuyet.webp" alt="" width="720" height="440" loading="lazy">
-       <div class="bk-lop-muc"></div>
-       <div class="bk-dau-chu">
-        <span class="bk-chu-lon" id="bkChuLon">Kiếm</span>
-        <span class="bk-chu-phu" id="bkChuHieu">Kiếm Ảnh</span>
-       </div>
-      </div>
-      <video id="bkVideo" class="bk-clip" muted loop playsinline preload="none" poster="./assets/trang-chu/kiem.webp">
-       <source id="bkSource" src="./assets/trang-chu/kiem.webm" type="video/webm">
-      </video>
-      <div class="bk-goc" aria-hidden="true"></div>
-     </div>
-     <div class="bk-chi-tiet" aria-live="polite">
-      <div class="bk-dong-ten">
-       <h3 id="bkTenDay">Thái Hư Lưu Quang Kiếm</h3>
-       <span class="bk-an" id="bkAn">Khí ấn: Phi kiếm</span>
-      </div>
-      <p class="bk-mo-ta" id="bkMoTa">Bốn nhịp chém đâm linh hoạt, phóng kiếm khí và gọi phi kiếm bay quanh thân.</p>
-     </div>
+    <div class="bk-chi-tiet" aria-live="polite">
+     <h3 id="bkTenDay">Thái Hư Lưu Quang Kiếm</h3>
+     <p class="bk-mo-ta" id="bkMoTa">Bốn nhịp chém đâm linh hoạt, phóng kiếm khí và gọi phi kiếm bay quanh thân.</p>
+     <dl class="bk-bang">
+      <div><dt>Bộ chiêu</dt><dd id="bkChuHieu">Kiếm Ảnh</dd></div>
+      <div><dt>Khí ấn</dt><dd id="bkAn">Phi kiếm</dd></div>
+      <div><dt>Tầm đánh</dt><dd id="bkTam">Gần và giữa</dd></div>
+     </dl>
+     <a class="nut-nho" href="./index.html">Cầm thử <span id="bkChuLon">Kiếm</span></a>
     </div>
+   </div>
+   <div class="bk-ds" role="tablist" aria-label="Sáu loại binh khí gốc">
+    <button type="button" class="bk-nut" role="tab" id="tab-kiem" aria-controls="bkSan" aria-selected="true" data-bk="kiem"><i class="bi" style="--o: 0" aria-hidden="true"></i><span>Kiếm</span></button>
+    <button type="button" class="bk-nut" role="tab" id="tab-dao" aria-controls="bkSan" aria-selected="false" tabindex="-1" data-bk="dao"><i class="bi" style="--o: 1" aria-hidden="true"></i><span>Đao</span></button>
+    <button type="button" class="bk-nut" role="tab" id="tab-thuong" aria-controls="bkSan" aria-selected="false" tabindex="-1" data-bk="thuong"><i class="bi" style="--o: 2" aria-hidden="true"></i><span>Thương</span></button>
+    <button type="button" class="bk-nut" role="tab" id="tab-quyen" aria-controls="bkSan" aria-selected="false" tabindex="-1" data-bk="quyen"><i class="bi" style="--o: 3" aria-hidden="true"></i><span>Quyền</span></button>
+    <button type="button" class="bk-nut" role="tab" id="tab-cung" aria-controls="bkSan" aria-selected="false" tabindex="-1" data-bk="cung"><i class="bi" style="--o: 4" aria-hidden="true"></i><span>Cung</span></button>
+    <button type="button" class="bk-nut" role="tab" id="tab-truong" aria-controls="bkSan" aria-selected="false" tabindex="-1" data-bk="truong"><i class="bi" style="--o: 5" aria-hidden="true"></i><span>Trượng</span></button>
+   </div>
+   <div class="bk-them">
+    <h3>Mười sáu loại nữa trên đường đi</h3>
+    <ul class="bk-dang">
+    <li><i class="bi" style="--o: 6" aria-hidden="true"></i>Song kiếm</li>
+    <li><i class="bi" style="--o: 7" aria-hidden="true"></i>Trọng kiếm</li>
+    <li><i class="bi" style="--o: 8" aria-hidden="true"></i>Phủ</li>
+    <li><i class="bi" style="--o: 9" aria-hidden="true"></i>Liêm</li>
+    <li><i class="bi" style="--o: 10" aria-hidden="true"></i>Côn</li>
+    <li><i class="bi" style="--o: 11" aria-hidden="true"></i>Trảo</li>
+    <li><i class="bi" style="--o: 12" aria-hidden="true"></i>Nỏ</li>
+    <li><i class="bi" style="--o: 13" aria-hidden="true"></i>Phiến</li>
+    <li><i class="bi" style="--o: 14" aria-hidden="true"></i>Nhuyễn kiếm</li>
+    <li><i class="bi" style="--o: 15" aria-hidden="true"></i>Loan đao</li>
+    <li><i class="bi" style="--o: 16" aria-hidden="true"></i>Kích</li>
+    <li><i class="bi" style="--o: 17" aria-hidden="true"></i>Đinh ba</li>
+    <li><i class="bi" style="--o: 18" aria-hidden="true"></i>Hoàn</li>
+    <li><i class="bi" style="--o: 19" aria-hidden="true"></i>Phi đao</li>
+    <li><i class="bi" style="--o: 20" aria-hidden="true"></i>Cầm</li>
+    <li><i class="bi" style="--o: 21" aria-hidden="true"></i>Phất trần</li>
+    </ul>
    </div>
   </div>
  </section>
 
- <section class="muc muc-tg" id="the-gioi" aria-labelledby="tieu-tg">
+ <section class="muc muc-hn" id="hom-nay" aria-labelledby="tieu-hn">
   <div class="khung">
    <div class="dau-muc">
-    <p class="nhan-muc">Việt Long Tinh</p>
-    <h2 id="tieu-tg">Thế giới</h2>
-    <p class="phu-muc">Bốn đại lục quanh Hiểm Địa Tứ Lục, trên cao là Thượng Không Phù Châu.</p>
+    <h2 id="tieu-hn">Hôm nay trên Việt Long Tinh</h2>
    </div>
-
-   <figure class="tg-toan-canh">
-    <img src="./assets/hinh/the-gioi.webp" alt="Bản đồ Việt Long Tinh gồm bốn đại lục, Hiểm Địa Tứ Lục ở giữa và Thượng Không Phù Châu trên mây" width="900" height="550" loading="lazy">
-    <figcaption>Bắc Băng Thiên, tây U Nguyên, đông Hoàng Sa, nam Hải Châu.</figcaption>
-   </figure>
-
-   <div class="tg-bon-luc">
-    <article class="tg-tranh tg-rong">
-     <img src="./assets/hinh/the-gioi-tuyet.webp" alt="Bản đồ Băng Thiên Đại Lục phủ tuyết trắng" width="720" height="440" loading="lazy">
-     <div class="tg-chu">
-      <span class="tg-huong">Phía Bắc</span>
-      <h3>Băng Thiên Đại Lục</h3>
-      <p>Tuyết trắng, hồ băng. Linh thú canh giữ: Hàn Uyên Bạch Hổ.</p>
+   <div class="hn-luoi">
+    <div class="hn-trai">
+     <article class="the hn-chinh">
+      <img src="./assets/trang-chu/co-trum.webp" alt="" width="640" height="360" loading="lazy" decoding="async">
+      <div class="the-chu"><span id="hnTinh">Kỳ ngộ, 20 phút một lượt</span><h3 id="hnTen">Linh Triều</h3><p id="hnChu">Linh khí trào khỏi mặt đất, kết thành đốm sáng quanh người.</p></div>
+     </article>
+     <ol class="hn-lich" id="hnLich" aria-label="Các lượt kỳ ngộ sắp tới"></ol>
+    </div>
+    <div class="hn-phai">
+     <div class="hn-hai">
+      <div class="hn-o"><h3 id="leTen">Lễ hội theo mùa</h3><b id="leNgay"></b><p id="leChu"></p></div>
+      <div class="hn-o"><h3>Vòng quay cơ duyên</h3><b id="vqCon"></b><p id="vqTen">Hai tuần một kỳ, mỗi kỳ một đôi kỳ trân.</p></div>
      </div>
-    </article>
-
-    <article class="tg-tranh tg-vua">
-     <img src="./assets/hinh/the-gioi-truc.webp" alt="Bản đồ U Nguyên Đại Lục với hoang nguyên và rừng cổ thụ" width="720" height="440" loading="lazy">
-     <div class="tg-chu">
-      <span class="tg-huong">Phía Tây</span>
-      <h3>U Nguyên Đại Lục</h3>
-      <p>Hoang nguyên, cổ thụ. Linh thú canh giữ: Thanh Lam Thương Long.</p>
-     </div>
-    </article>
-
-    <article class="tg-tranh tg-vua">
-     <img src="./assets/hinh/the-gioi-viem.webp" alt="Bản đồ Hoàng Sa Đại Lục với sa mạc mênh mông" width="720" height="440" loading="lazy">
-     <div class="tg-chu">
-      <span class="tg-huong">Phía Đông</span>
-      <h3>Hoàng Sa Đại Lục</h3>
-      <p>Sa mạc mênh mông. Linh thú canh giữ: Xích Sa Chu Tước.</p>
-     </div>
-    </article>
-
-    <article class="tg-tranh tg-rong">
-     <img src="./assets/hinh/the-gioi-dao.webp" alt="Bản đồ Hải Châu Đại Lục với biển lớn và quần đảo" width="720" height="440" loading="lazy">
-     <div class="tg-chu">
-      <span class="tg-huong">Phía Nam</span>
-      <h3>Hải Châu Đại Lục</h3>
-      <p>Biển lớn, quần đảo. Linh thú canh giữ: Thương Lãng Huyền Vũ.</p>
-     </div>
-    </article>
-   </div>
-
-   <div class="tg-ngan"><span>Vùng cảnh giới cao</span></div>
-
-   <div class="tg-hai-vung">
-    <article class="tg-tranh tg-dac-biet">
-     <img src="./assets/hinh/the-gioi-giua.webp" alt="Bản đồ Hiểm Địa Tứ Lục ở giữa bốn đại lục" width="720" height="440" loading="lazy">
-     <div class="tg-chu">
-      <span class="tg-huong">Trung tâm, Kim Đan</span>
-      <h3>Hiểm Địa Tứ Lục</h3>
-      <p>Địa thế hiểm trở, hung thú vô số. Đất hoang giữa bốn đại lục.</p>
-     </div>
-    </article>
-
-    <article class="tg-tranh tg-dac-biet">
-     <img src="./assets/hinh/the-gioi-troi.webp" alt="Bản đồ Thượng Không Phù Châu với các đảo nổi trên biển mây" width="720" height="440" loading="lazy">
-     <div class="tg-chu">
-      <span class="tg-huong">Biển mây, Nguyên Anh</span>
-      <h3>Thượng Không Phù Châu</h3>
-      <p>Gió mạnh, sét nhiều, đảo trôi. Đảo nổi trên biển mây.</p>
-     </div>
-    </article>
-
-    <article class="tg-tranh tg-dac-biet">
-     <img src="./assets/hinh/the-gioi-sao.webp" alt="Bản đồ Tinh Không Cổ Chiến Trường với xác chiến hạm và núi xương giữa trời sao" width="720" height="440" loading="lazy">
-     <div class="tg-chu">
-      <span class="tg-huong">Trời sao, Hóa Thần trở lên</span>
-      <h3>Tinh Không Cổ Chiến Trường</h3>
-      <p>Giáp rỉ, xác hạm, núi xương, cổng sét. Mảnh chiến trường thượng cổ.</p>
-     </div>
-    </article>
+     <h3 class="hn-dau">Mới cập nhật</h3>
+     <ol class="hn-moi">
+      <li><time datetime="2026-12-28">28/12</time><div><b>App Android, chữ gọn trên điện thoại</b><p>Cài app chưa tới 1 MB, đăng nhập Google rồi chơi tiếp trên máy khác.</p></div></li>
+      <li><time datetime="2026-12-28">28/12</time><div><b>Tổ đội cùng săn</b><p>Tổ bốn người, gục thì đồng đội cứu dậy, trùm chia phần cho cả tổ.</p></div></li>
+      <li><time datetime="2026-12-28">28/12</time><div><b>Mười sáu bộ chiêu mới</b><p>Mỗi loại binh khí mới có bộ chiêu, khí ấn và công pháp riêng.</p></div></li>
+      <li><time datetime="2026-12-27">27/12</time><div><b>Treo máy ngồi thiền</b><p>Rời máy tu vi vẫn nhích. Chiêu thức vẽ lại bằng tranh động.</p></div></li>
+     </ol>
+    </div>
    </div>
   </div>
  </section>
@@ -217,122 +159,140 @@
  <section class="muc muc-th" id="tu-hanh" aria-labelledby="tieu-th">
   <div class="khung">
    <div class="dau-muc">
-    <p class="nhan-muc">Bát đại cảnh giới</p>
-    <h2 id="tieu-th">Đường tu hành</h2>
-    <p class="phu-muc">Mỗi cảnh giới chia bốn kỳ: Sơ kỳ, Trung kỳ, Hậu kỳ, Viên mãn. Linh tu và Thể tu cùng bậc, cùng sức mạnh.</p>
+    <h2 id="tieu-th">Từ Luyện Khí tới Độ Kiếp</h2>
+    <p class="phu-muc">Mỗi cảnh giới bốn kỳ: Sơ, Trung, Hậu, Viên mãn. Lên cảnh giới mới là mở ra một vùng đất mới.</p>
    </div>
-
-   <ol class="th-duong" aria-label="Tám đại cảnh giới từ thấp lên cao">
-    <li class="th-bac" style="--b: 1">
-     <div class="th-ten">
-      <span class="th-so">Bậc I</span>
-      <strong>Luyện Khí</strong>
-      <span class="th-the">Nhất Chuyển</span>
-     </div>
-     <span class="th-moc" aria-hidden="true"></span>
-     <span class="th-tru" aria-hidden="true"></span>
+   <ol class="cg-luoi" aria-label="Tám đại cảnh giới từ thấp lên cao">
+    <li class="the cg-the">
+     <img src="./assets/trang-chu/cg-luyen-khi.webp" alt="Cảnh Tuyết Khê Thôn trong game" width="400" height="460" loading="lazy" decoding="async">
+     <div class="the-chu"><h3>Luyện Khí</h3><span>Tuyết Khê Thôn</span><p>Tỉnh giữa gió tuyết, nhận món binh khí đầu tiên rồi ra bìa thôn.</p></div>
     </li>
-    <li class="th-bac" style="--b: 2">
-     <div class="th-ten">
-      <span class="th-so">Bậc II</span>
-      <strong>Trúc Cơ</strong>
-      <span class="th-the">Nhị Chuyển</span>
-     </div>
-     <span class="th-moc" aria-hidden="true"></span>
-     <span class="th-tru" aria-hidden="true"></span>
+    <li class="the cg-the">
+     <img src="./assets/trang-chu/cg-truc-co.webp" alt="Cảnh Xích Diễm Hiệp trong game" width="400" height="460" loading="lazy" decoding="async">
+     <div class="the-chu"><h3>Trúc Cơ</h3><span>Xích Diễm Hiệp</span><p>Đi khắp bốn đại lục, luyện hóa dị vật thiên địa, gia nhập tông môn.</p></div>
     </li>
-    <li class="th-bac" style="--b: 3">
-     <div class="th-ten">
-      <span class="th-so">Bậc III</span>
-      <strong>Kim Đan</strong>
-      <span class="th-the">Tam Chuyển</span>
-     </div>
-     <span class="th-moc" aria-hidden="true"></span>
-     <span class="th-tru" aria-hidden="true"></span>
+    <li class="the cg-the">
+     <img src="./assets/trang-chu/cg-kim-dan.webp" alt="Cảnh Xích Chướng Đại Trạch trong game" width="400" height="460" loading="lazy" decoding="async">
+     <div class="the-chu"><h3>Kim Đan</h3><span>Xích Chướng Đại Trạch</span><p>Vào Hiểm Địa Tứ Lục, nơi bầy yêu thú không chờ người.</p></div>
     </li>
-    <li class="th-bac" style="--b: 4">
-     <div class="th-ten">
-      <span class="th-so">Bậc IV</span>
-      <strong>Nguyên Anh</strong>
-      <span class="th-the">Tứ Chuyển</span>
-     </div>
-     <span class="th-moc" aria-hidden="true"></span>
-     <span class="th-tru" aria-hidden="true"></span>
+    <li class="the cg-the">
+     <img src="./assets/trang-chu/cg-nguyen-anh.webp" alt="Cảnh Lôi Trì Vân Uyên trong game" width="400" height="460" loading="lazy" decoding="async">
+     <div class="the-chu"><h3>Nguyên Anh</h3><span>Lôi Trì Vân Uyên</span><p>Lên Thượng Không Phù Châu, đánh nhau trên biển mây giữa sấm sét.</p></div>
     </li>
-    <li class="th-bac" style="--b: 5">
-     <div class="th-ten">
-      <span class="th-so">Bậc V</span>
-      <strong>Hóa Thần</strong>
-      <span class="th-the">Ngũ Chuyển</span>
-     </div>
-     <span class="th-moc" aria-hidden="true"></span>
-     <span class="th-tru" aria-hidden="true"></span>
+    <li class="the cg-the">
+     <img src="./assets/trang-chu/cg-hoa-than.webp" alt="Cảnh Táng Giáp Nguyên trong game" width="400" height="460" loading="lazy" decoding="async">
+     <div class="the-chu"><h3>Hóa Thần</h3><span>Táng Giáp Nguyên</span><p>Bước ra Tinh Không Cổ Chiến Trường, giáp rỉ còn biết đi.</p></div>
     </li>
-    <li class="th-bac" style="--b: 6">
-     <div class="th-ten">
-      <span class="th-so">Bậc VI</span>
-      <strong>Luyện Hư</strong>
-      <span class="th-the">Lục Chuyển</span>
-     </div>
-     <span class="th-moc" aria-hidden="true"></span>
-     <span class="th-tru" aria-hidden="true"></span>
+    <li class="the cg-the">
+     <img src="./assets/trang-chu/cg-luyen-hu.webp" alt="Cảnh Trầm Hạm Hải trong game" width="400" height="460" loading="lazy" decoding="async">
+     <div class="the-chu"><h3>Luyện Hư</h3><span>Trầm Hạm Hải</span><p>Xác chiến hạm chìm giữa trời sao, có thứ vẫn canh khoang.</p></div>
     </li>
-    <li class="th-bac" style="--b: 7">
-     <div class="th-ten">
-      <span class="th-so">Bậc VII</span>
-      <strong>Hợp Thể</strong>
-      <span class="th-the">Thất Chuyển</span>
-     </div>
-     <span class="th-moc" aria-hidden="true"></span>
-     <span class="th-tru" aria-hidden="true"></span>
+    <li class="the cg-the">
+     <img src="./assets/trang-chu/cg-hop-the.webp" alt="Cảnh Cự Cốt Lĩnh trong game" width="400" height="460" loading="lazy" decoding="async">
+     <div class="the-chu"><h3>Hợp Thể</h3><span>Cự Cốt Lĩnh</span><p>Đi trên xương của thứ từng lớn hơn cả dãy núi.</p></div>
     </li>
-    <li class="th-bac th-dinh" style="--b: 8">
-     <div class="th-ten">
-      <span class="th-so">Bậc VIII</span>
-      <strong>Độ Kiếp</strong>
-      <span class="th-the">Bát Chuyển</span>
-     </div>
-     <span class="th-moc" aria-hidden="true"></span>
-     <span class="th-tru" aria-hidden="true"></span>
+    <li class="the cg-the">
+     <img src="./assets/trang-chu/cg-do-kiep.webp" alt="Cảnh Đoạn Thiên Môn trong game" width="400" height="460" loading="lazy" decoding="async">
+     <div class="the-chu"><h3>Độ Kiếp</h3><span>Đoạn Thiên Môn</span><p>Cửa trời đã gãy. Vượt được Thiên Kiếp thì đứng ở đỉnh.</p></div>
     </li>
    </ol>
+  </div>
+ </section>
+
+ <section class="muc muc-cg" id="co-gi" aria-labelledby="tieu-cg">
+  <div class="khung">
+   <div class="dau-muc">
+    <h2 id="tieu-cg">Vào đó có gì chơi?</h2>
+   </div>
+   <div class="co-luoi">
+    <article class="the co-rong">
+     <img src="./assets/trang-chu/co-phuong.webp" alt="Người chơi né vệt đỏ của Xích Sa Chu Tước" width="720" height="400" loading="lazy" decoding="async">
+     <div class="the-chu"><h3>Trùm khó, thắng bằng tay nghề</h3><p>Vệt đỏ báo trước chỗ sắp ăn đòn. Đồ xịn không đè được trùm, phải biết né.</p></div>
+    </article>
+    <article class="the co-cao">
+     <img src="./assets/trang-chu/co-thap.webp" alt="Vấn Tâm Tháp giữa thành" width="400" height="640" loading="lazy" decoding="async">
+     <div class="the-chu"><h3>Vấn Tâm Tháp</h3><p>Mỗi tầng một luật lạ, càng lên càng gắt. Tầng cao gặp chính cái bóng của mình.</p></div>
+    </article>
+    <article class="the">
+     <img src="./assets/trang-chu/co-thu.webp" alt="Cưỡi Bắc Minh Băng Côn qua cánh đồng hoa" width="480" height="400" loading="lazy" decoding="async">
+     <div class="the-chu"><h3>Thú cưỡi, linh thú</h3><p>Mười lăm con để cưỡi. Linh thú ra trận cùng chủ.</p></div>
+    </article>
+    <article class="the">
+     <img src="./assets/trang-chu/co-thien.webp" alt="Ngồi thiền hút linh khí" width="480" height="400" loading="lazy" decoding="async">
+     <div class="the-chu"><h3>Ngồi thiền, treo máy</h3><p>Chỗ nhiều linh khí thì hồi nhanh. Rời máy, tu vi vẫn nhích lên.</p></div>
+    </article>
+   </div>
+   <ul class="co-ds">
+    <li><b>Đi tổ bốn người</b> cứu nhau dậy, chia phần khi cùng săn</li>
+    <li><b>Dị vật thiên địa</b> lần dấu, đấu hình hóa rồi luyện vào người</li>
+    <li><b>Cường hóa +15</b> đập xịt là mất đồ thật</li>
+    <li><b>Kinh mạch, khảm ngọc, tẩy luyện</b> mỗi người một lối dựng</li>
+    <li><b>Tông môn hai phe</b> chính đạo hay phản diện đều có đường vào</li>
+    <li><b>Bí cảnh</b> mỗi nơi một luật, một con trùm riêng</li>
+   </ul>
+  </div>
+ </section>
+
+ <section class="muc muc-tg" id="the-gioi" aria-labelledby="tieu-tg">
+  <div class="khung">
+   <div class="dau-muc">
+    <h2 id="tieu-tg">Bốn đại lục, bốn linh thú trấn giữ</h2>
+    <p class="phu-muc">Ở giữa là Hiểm Địa Tứ Lục, trên cao là Thượng Không Phù Châu, xa hơn nữa là Tinh Không Cổ Chiến Trường.</p>
+   </div>
+   <div class="lk-luoi">
+    <article class="lk" data-lk="bac">
+     <img class="lk-nen" src="./assets/hinh/the-gioi-tuyet.webp" alt="" width="720" height="440" loading="lazy" decoding="async">
+     <div class="lk-thu" role="img" aria-label="Hàn Uyên Bạch Hổ"></div>
+     <div class="the-chu"><span>Phía Bắc</span><h3>Băng Thiên Đại Lục</h3><p>Tuyết trắng, hồ băng. Hàn Uyên Bạch Hổ trấn giữ.</p></div>
+    </article>
+    <article class="lk" data-lk="tay">
+     <img class="lk-nen" src="./assets/hinh/the-gioi-truc.webp" alt="" width="720" height="440" loading="lazy" decoding="async">
+     <div class="lk-thu" role="img" aria-label="Thanh Lam Thương Long"></div>
+     <div class="the-chu"><span>Phía Tây</span><h3>U Nguyên Đại Lục</h3><p>Hoang nguyên, rừng cổ thụ. Thanh Lam Thương Long trấn giữ.</p></div>
+    </article>
+    <article class="lk" data-lk="dong">
+     <img class="lk-nen" src="./assets/hinh/the-gioi-viem.webp" alt="" width="720" height="440" loading="lazy" decoding="async">
+     <div class="lk-thu" role="img" aria-label="Xích Sa Chu Tước"></div>
+     <div class="the-chu"><span>Phía Đông</span><h3>Hoàng Sa Đại Lục</h3><p>Sa mạc mênh mông. Xích Sa Chu Tước trấn giữ.</p></div>
+    </article>
+    <article class="lk" data-lk="nam">
+     <img class="lk-nen" src="./assets/hinh/the-gioi-dao.webp" alt="" width="720" height="440" loading="lazy" decoding="async">
+     <div class="lk-thu" role="img" aria-label="Thương Lãng Huyền Vũ"></div>
+     <div class="the-chu"><span>Phía Nam</span><h3>Hải Châu Đại Lục</h3><p>Biển lớn, quần đảo. Thương Lãng Huyền Vũ trấn giữ.</p></div>
+    </article>
+   </div>
   </div>
  </section>
 
  <section class="muc muc-vg" id="vao-game" aria-labelledby="tieu-vg">
   <div class="khung">
    <div class="dau-muc">
-    <p class="nhan-muc">Ba lối nhập môn</p>
     <h2 id="tieu-vg">Vào game trong một phút</h2>
    </div>
-
    <div class="vg-ba-loi">
     <section class="vg-loi" aria-labelledby="loi-web">
      <h3 id="loi-web">Trình duyệt</h3>
      <ol class="vg-buoc">
       <li>Mở game bằng Chrome, Edge hoặc Safari.</li>
       <li>Đăng nhập Google để giữ nhân vật, hoặc chọn Chơi thử.</li>
-      <li>Xoay ngang điện thoại rồi tạo nhân vật và vào trận.</li>
+      <li>Tạo nhân vật rồi vào trận. Trên điện thoại thì xoay ngang.</li>
      </ol>
-     <a class="vg-link" href="./index.html">Mở game trên trình duyệt</a>
+     <a class="vg-link" href="./index.html">Mở game</a>
     </section>
-
     <section class="vg-loi" id="huong-dan-android" tabindex="-1" aria-labelledby="loi-android">
      <h3 id="loi-android">Android</h3>
      <ol class="vg-buoc">
-      <li>Mở trang game bằng trình duyệt Chrome.</li>
-      <li>Bấm dấu ba chấm ở góc trên bên phải.</li>
-      <li>Chọn Thêm vào màn hình chính để mở toàn màn như app.</li>
+      <li>Tải app, mở file vừa tải.</li>
+      <li>Máy hỏi thì cho phép cài từ trình duyệt.</li>
+      <li>Mở app, đăng nhập Google rồi chơi.</li>
      </ol>
-     <a class="vg-link" href="./index.html">Mở game bằng Chrome</a>
-     <a class="vg-link" id="taiApk" href="./tai/con-duong-ba-chu.apk" download hidden>Tải app cho Android</a>
+     <a class="vg-link" id="taiApk2" href="./tai/con-duong-ba-chu.apk" download hidden>Tải app Android</a>
     </section>
-
     <section class="vg-loi" id="huong-dan-iphone" tabindex="-1" aria-labelledby="loi-iphone">
      <h3 id="loi-iphone">iPhone</h3>
      <ol class="vg-buoc">
-      <li>Mở trang game bằng trình duyệt Safari.</li>
-      <li>Bấm nút Chia sẻ ở thanh dưới của Safari.</li>
+      <li>Mở trang game bằng Safari.</li>
+      <li>Bấm nút Chia sẻ ở thanh dưới.</li>
       <li>Chọn Thêm vào MH chính để mở toàn màn như app.</li>
      </ol>
      <a class="vg-link" href="./index.html">Mở game bằng Safari</a>
@@ -344,8 +304,7 @@
  <section class="muc muc-hd" id="hoi-dap" aria-labelledby="tieu-hd">
   <div class="khung khung-hep">
    <div class="dau-muc">
-    <p class="nhan-muc">Giải đáp</p>
-    <h2 id="tieu-hd">Hỏi đáp</h2>
+    <h2 id="tieu-hd">Hỏi nhanh</h2>
    </div>
 
    <div class="hd-ds">

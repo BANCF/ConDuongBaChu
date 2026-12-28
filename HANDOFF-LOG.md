@@ -17,6 +17,16 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 28/12/2026 (tối): T119, làm lại trang giới thiệu, Claude
+
+- Thầy bảo chỉnh giao diện web, học cách bày của trang Bát Hoang Lục. Chỉ học cách bày (hình game thật ở mọi mục, thẻ tranh cho cảnh giới, lịch hôm nay, mới cập nhật, thanh trên dính theo trang); hình và chữ là của game mình.
+- Màn đầu: ba nút lớn có biểu tượng, nút tải app nằm ngay đó. Mục binh khí: phim to, hàng sáu biểu tượng, thêm dải mười sáu loại mới, nút Dừng. Tám cảnh giới và mục Có gì chơi dùng ảnh chụp thật trong game. Bốn đại lục có linh thú đứng tràn khỏi thẻ. Bỏ bản đồ lớn và bậc thang chữ.
+- Mục Hôm nay (`src/trang-chu-lich.ts`) đọc thẳng bảng số của game: kỳ ngộ 20 phút một lượt, lễ hội, vòng quay. Có bài kiểm so với `core/`. Phần Mới cập nhật viết tay trong `trang-chu.html`, mỗi lần phát hành nhớ thêm dòng.
+- Sửa lỗi cũ: phim Kiếm lúc mới mở trang không bao giờ tự chạy (`preload="none"` mà không ai gọi nạp).
+- Lấy chỗ cho hình: bảy tấm thân nhân vật lưu PNG theo bảng màu (`luu_bang_mau`), bản đồ nén kỹ hơn, tất cả giống hệt từng điểm ảnh. Tổng `public/assets` còn trống khoảng 12 KB, đợt hình sau phải lấy chỗ trước.
+- Dựng lại hình trang: chụp 1280x800 trong game rồi `python cong-cu/hinh/trang_chu.py <thư mục ảnh>`.
+- Kiểm: `kiem-tra` 2128/2128; bài hình trang chủ 18/18, tạo nhân vật, bản đồ, đăng nhập 18/18; đã xem ảnh ba cỡ màn.
+
 ## 28/12/2026 (tối): T118, chữ trên điện thoại nhỏ lại, Claude
 
 - Thầy thử app trên điện thoại và chê chữ quá to, đau mắt; tên quái với số sát thương cũng vậy. Màn điện thoại cầm ngang chỉ cao 360 tới 430 đơn vị mà chữ vẫn dùng cỡ của máy tính.
