@@ -1,6 +1,7 @@
 // Màn mở đầu đăng nhập Google và chế độ chơi thử không cần tài khoản.
 import { $ } from '../core/env';
 import type { AuthState } from '../net/auth';
+import { taoNenDong, type NenDong } from '../trang-chu-nen';
 import { copyText } from './chep';
 
 export interface LoginUiCallbacks {
@@ -105,6 +106,9 @@ export function renderLogin(state: AuthState, focusFirst = false) {
   }
 }
 
+/** Mây trôi, rồng uốn, sét ở nền màn đăng nhập (T117); rời màn là gỡ để game khỏi phải nuôi */
+let nen: NenDong | null = null;
+
 export function showLoginScreen(state: AuthState) {
   const login = $('#login') as HTMLElement | null;
   const saves = $('#saves') as HTMLElement | null;
@@ -123,6 +127,8 @@ export function showLoginScreen(state: AuthState) {
   document.body.classList.remove('play');
   if (login) {
     login.hidden = false;
+    nen ??= taoNenDong({ man: '#login', nen: '.dn-nen', phu: '.dn-phu', canY: 0.5, doSau: 4 });
+    nen?.mo();
   }
   renderLogin(state, wasHidden || state.status === 'guest' || state.status === 'error');
 }
@@ -132,4 +138,5 @@ export function hideLoginScreen() {
   if (login) {
     login.hidden = true;
   }
+  nen?.dong();
 }

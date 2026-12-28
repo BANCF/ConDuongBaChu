@@ -1,10 +1,26 @@
-// Nền động WebGL thuần cho màn đầu trang chủ (T113): tự thích ứng dọc ngang, máy yếu và giảm chuyển động.
+// Nền động WebGL thuần cho màn đầu trang chủ (T113) và màn đăng nhập (T117): tự thích ứng dọc ngang, máy yếu và giảm chuyển động.
 import { taoChuongTrinhNen, taoTextureNen, type UniformMap } from './trang-chu-shader';
 
 interface BoAnhNen {
   tranh: HTMLImageElement;
   matNa: HTMLImageElement;
   doc: boolean;
+}
+
+interface ChoDatNen {
+  /** màn chứa nền, lớp nền, và lớp phủ tối nằm ngay trên canvas */
+  man: string;
+  nen: string;
+  phu: string;
+  /** phần dọc của object-position, để canvas trùng khít ảnh tĩnh bên dưới */
+  canY: number;
+  /** đo máy yếu sau chừng này giây: lúc game còn nạp hình thì khung nào cũng chậm */
+  doSau: number;
+}
+export interface NenDong {
+  mo(): void;
+  /** gỡ hẳn canvas, trả bộ nhớ hình cho game */
+  dong(): void;
 }
 
 const KHUNG_VAI_NGANG: readonly [number, number, number, number] = [0.535, 0.44, 0.628, 0.635];
@@ -35,10 +51,14 @@ function tinhCuongDoSet(dt: number): number {
 }
 
 export function khoiTaoNenDongTrangChu(): void {
-  const manDau = document.querySelector<HTMLElement>('.man-dau');
-  const khungNen = manDau?.querySelector<HTMLElement>('.md-nen');
-  const lopPhu = khungNen?.querySelector<HTMLElement>('.md-phu');
-  if (!manDau || !khungNen || !lopPhu) return;
+  taoNenDong({ man: '.man-dau', nen: '.md-nen', phu: '.md-phu', canY: 0.42, doSau: 0 })?.mo();
+}
+
+export function taoNenDong(cho: ChoDatNen): NenDong | null {
+  const manDau = document.querySelector<HTMLElement>(cho.man);
+  const khungNen = manDau?.querySelector<HTMLElement>(cho.nen);
+  const lopPhu = khungNen?.querySelector<HTMLElement>(cho.phu);
+  if (!manDau || !khungNen || !lopPhu) return null;
 
   const giamDong = window.matchMedia('(prefers-reduced-motion: reduce)');
   const huongDoc = window.matchMedia('(orientation: portrait)');
@@ -57,6 +77,7 @@ export function khoiTaoNenDongTrangChu(): void {
 
   // Trạng thái khung hình, hiệu năng, sét (lần đầu ~1,9s rồi cách nhau 4,3..8,8s) và chuột
   const st = {
+    dangMo: false,
     rafId: 0,
     loadToken: 0,
     thatBai: false,
@@ -128,12 +149,12 @@ export function khoiTaoNenDongTrangChu(): void {
     }
     gl.viewport(0, 0, bw, bh);
 
-    // Khớp đúng object-fit: cover và object-position: center 42% của thẻ img cũ
+    // Khớp đúng object-fit: cover và object-position của thẻ img bên dưới
     const rc = st.cssW / st.cssH;
     const ri = st.anhW / Math.max(1, st.anhH);
     if (rc > ri) {
       const sy = ri / rc;
-      st.cover = [0, 0.42 * (1 - sy), 1, sy];
+      st.cover = [0, cho.canY * (1 - sy), 1, sy];
     } else {
       const sx = rc / ri;
       st.cover = [0.5 * (1 - sx), 0, sx, 1];
@@ -182,7 +203,7 @@ export function khoiTaoNenDongTrangChu(): void {
     if (!gl || !st.sanSang || !st.trongKhung || document.hidden) return;
 
     // Đo 40 khung đầu: trung bình quá 28 ms thì hạ độ phân giải một nấc, vẫn chậm thì về ảnh tĩnh
-    if (st.choDo && !st.daDo) {
+    if (st.choDo && !st.daDo && st.t >= cho.doSau) {
       const matMs = now - st.mocBatDau;
       st.choDo = false;
       if (matMs > 0 && matMs < 250) {
@@ -280,6 +301,7 @@ export function khoiTaoNenDongTrangChu(): void {
       if (texMatNa) gl.deleteTexture(texMatNa);
       if (vbo) gl.deleteBuffer(vbo);
       if (program) gl.deleteProgram(program);
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
       texTranh = texMatNa = null;
       vbo = null;
       program = null;
@@ -294,7 +316,7 @@ export function khoiTaoNenDongTrangChu(): void {
   }
 
   function batDau(): void {
-    if (st.thatBai || giamDong.matches || canvas) return;
+    if (!st.dangMo || st.thatBai || giamDong.matches || canvas) return;
     const el = document.createElement('canvas');
     el.className = 'md-canvas';
     el.setAttribute('aria-hidden', 'true');
@@ -365,5 +387,17 @@ export function khoiTaoNenDongTrangChu(): void {
   }
 
   giamDong.addEventListener('change', () => (giamDong.matches ? veAnhTinh(false) : batDau()));
-  if (!giamDong.matches) batDau();
+  return {
+    mo() {
+      st.dangMo = true;
+      batDau();
+    },
+    dong() {
+      if (st.dangMo) {
+        st.dangMo = false;
+        veAnhTinh(false);
+        khoAnh.clear();
+      }
+    },
+  };
 }

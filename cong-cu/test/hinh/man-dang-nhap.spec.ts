@@ -130,3 +130,36 @@ test('trạng thái lỗi và bấm nút hoạt động đúng', async ({ page }
   await expect(page.locator('#saves')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+for (const s of [CO_MAN[1], CO_MAN[2], CO_MAN[4]]) {
+  test.describe(`nền động màn đăng nhập ${s.name}`, () => {
+    test.use({ viewport: { width: s.width, height: s.height }, hasTouch: s.touch, isMobile: s.touch });
+
+    test('nền chuyển động, vào màn chọn nhân vật thì gỡ hẳn', async ({ page }, info) => {
+      const errors = await moDangNhap(page);
+      const canvas = page.locator('#login canvas.md-canvas.san-sang');
+      await expect(canvas).toBeVisible();
+      await page.waitForTimeout(700);
+      const anh1 = await page.screenshot({ path: info.outputPath(`nen-1-${s.name}.png`) });
+      const khung = Number(await canvas.getAttribute('data-khung'));
+      await page.waitForTimeout(1500);
+      const anh2 = await page.screenshot({ path: info.outputPath(`nen-2-${s.name}.png`) });
+      expect(Number(await canvas.getAttribute('data-khung'))).toBeGreaterThan(khung);
+      expect(anh1.equals(anh2)).toBe(false);
+      expect(await loiBoCuc(page)).toEqual([]);
+
+      await page.locator('#login [data-act="guest"]').click();
+      await expect(page.locator('#saves')).toBeVisible();
+      await expect(page.locator('.md-canvas')).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+  });
+}
+
+test('bật giảm chuyển động thì màn đăng nhập giữ ảnh tĩnh', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await moDangNhap(page);
+  await page.waitForTimeout(500);
+  await expect(page.locator('.md-canvas')).toHaveCount(0);
+  await expect(page.locator('#login .dn-tranh img')).toBeVisible();
+});

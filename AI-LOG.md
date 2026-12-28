@@ -128,3 +128,4 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 28/12/2026 | Claude Opus 5.6 | Gộp T77, T84, T92, T108, T111, T112, T113 vào `main`: `src/core/hero-actions.ts`, `than-thu-tran.ts`, `src/data/hinh-net.ts`, `supabase/migrations/0003_noi_tran_ban_luu.sql`, `chia-se.jpg`, `app-180.png`, bài kiểm, docs/08, 15, 115, phat-hanh.md | thầy Bằng duyệt hình |
 | 28/12/2026 | Claude Opus 5.6 | T115: `.github/workflows/phat-hanh.yml`, `src/net/noi-khu.ts`, `index.html`, `trang-chu.html`, bài kiểm, docs/08, 105, sổ tay phát hành | chờ thầy Bằng |
 | 28/12/2026 | Claude | T116: app Android vỏ nhẹ mở game từ tên miền, trang `vao-app.html` đưa đăng nhập Google về app, chặn hình trang trí khi màn dày vật | chờ thầy Bằng thử trên điện thoại |
+| 28/12/2026 | Claude | T117: đưa nền động của trang giới thiệu sang màn đăng nhập | chờ thầy Bằng |

@@ -46,6 +46,36 @@ body.co-ban-moi #login {
   image-rendering: auto;
 }
 
+/* Nền động (T117) vẽ đè lên tranh tĩnh: tranh đứng yên cho khớp, đốm linh khí nhường cho hạt trong canvas */
+.dn-nen.dang-tai-nen .dn-tranh,
+.dn-nen.co-nen-dong .dn-tranh {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: none;
+  transform: none;
+  will-change: auto;
+}
+
+.dn-nen .md-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.dn-nen .md-canvas.san-sang {
+  opacity: 1;
+}
+
+.dn-nen.co-nen-dong .dn-khi {
+  display: none;
+}
+
 /* Lớp tối mềm ở vùng đặt chữ và mép dưới để giữ độ tương phản cao trên tranh */
 .dn-phu {
   position: absolute;

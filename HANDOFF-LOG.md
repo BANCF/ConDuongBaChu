@@ -17,6 +17,13 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 28/12/2026 (tối): T117, nền động ở màn đăng nhập, Claude
+
+- Thầy hỏi sao nền trang chủ không động: nền động của T113 mới gắn ở `trang-chu.html`, màn đăng nhập của game vẫn là ảnh tĩnh. Giờ dùng chung một mã (`src/trang-chu-nen.ts`, hàm `taoNenDong`), không thêm hình.
+- Rời màn đăng nhập thì gỡ hẳn canvas, trả bộ nhớ hình cho game. Bốn giây đầu không đo máy yếu vì game còn đang nạp hình. Máy yếu, mất WebGL hoặc bật giảm chuyển động thì về ảnh tĩnh như cũ.
+- App Android dựng lại một lần nữa: mở thẳng địa chỉ gốc, vì Cloudflare tự bỏ đuôi `.html`. Đã thử trên trang thật: trong app thì đăng nhập quay về `vao-app.html`, trình duyệt thường về trang chủ, file cài tải được.
+- Kiểm: `kiem-tra` 2122/2122; bài hình đăng nhập và trang chủ 33/33, đã xem ảnh ba cỡ màn.
+
 ## 28/12/2026 (tối, tiếp): T116, app Android mở game từ tên miền, đăng nhập được; Supabase xong, Claude
 
 - App cũ gói cả game (51,6 MB), không đăng nhập được. App mới là vỏ 0,24 MB mở `https://conduongbachu.io.vn`, nên game đổi thì app đổi theo, không phải cài lại. Cần mạng để chơi.
