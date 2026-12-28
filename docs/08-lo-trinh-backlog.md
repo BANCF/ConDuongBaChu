@@ -74,14 +74,14 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T74 | Chiêu lớn vẽ bằng tranh hư ảnh: 20 thần thông, 27 vũ kỹ cấp cao; mức Gọn cũng có tranh (Antigravity làm chiêu, Claude làm lớp vẽ nhẹ và kiểm 26/12/2026) | T56 | [78](78-viec-T56-cong-phap-cao.md) | Chờ duyệt |
 | T75 | Bóng đổ theo nắng: nhà, cây, người, quái in bóng đúng dáng, dài ngắn theo giờ trong ngày (Claude làm 26/12/2026) | T72 | [82](82-viec-T75-bong-do.md) | Chờ duyệt |
 | T76 | Thanh chiêu bỏ chữ phím (rê chuột vẫn thấy, bật lại được trong Cài đặt), khử cú khựng ở chiêu đầu (Claude làm 26/12/2026) | T53, T69 | [83](83-viec-T76-thanh-chieu.md) | Chờ duyệt |
-| T77 | Cầu ván có thớ gỗ; sân gạch 35 khu lát lại thành phiến đá không đều | T68 | [74](74-viec-T68-mat-dat-co-chat.md) | Chờ duyệt |
+| T77 | Cầu ván có thớ gỗ; sân gạch 35 khu lát lại thành phiến đá không đều | T68 | [74](74-viec-T68-mat-dat-co-chat.md) | Xong, thầy duyệt hình 28/12/2026 |
 | T78 | Trùm khó hẳn, thắng nhờ né chứ không nhờ đồ; chuẩn bị đủ và né khá thắng tầm 4/8 (thầy giao, Claude làm 26/12/2026) | T54, T55 | [84](84-viec-T78-trum-kho.md) | Chờ duyệt |
 | T79 | Sổ công tích: 54 công tích, sáu bậc, chín danh hiệu (thầy giao tự thêm tính năng 26/12/2026) | T41, T42 | [88](88-viec-T79-so-cong-tich.md) | Chờ duyệt |
 | T80 | Chiêu thức nét hơn: hư ảnh đặc, nét vòng và vệt sắc mép, độ nét tự nâng lại khi máy hết khựng (thầy giao 26/12/2026) | T64 | [70](70-viec-T64-hieu-ung-net.md) | Chờ duyệt |
 | T81 | Kinh mạch đồ: xung đại huyệt theo tỉ lệ, 36 thiên phú ba mạch chín nhánh (thầy duyệt 26/12/2026) | T02 | [89](89-viec-T81-kinh-mach-do.md) | Chờ duyệt |
 | T82 | Cường hóa tới +15: +6, +7 xịt tụt bậc, từ +8 xịt vỡ mất đồ; Hộ Khí Phù; cảnh rèn búa đập; vũ khí tỏa sáng bốn mức (thầy chốt 26/12/2026) | T31, T79 | [90](90-viec-T82-cuong-hoa-15.md) | Chờ duyệt |
 | T83 | Tẩy luyện dòng phụ, khảm ngọc sáu loại tám bậc, mười lăm bộ trang bị có thưởng (thầy chốt 26/12/2026) | T82 | [91](91-viec-T83-tay-luyen-ngoc-do-bo.md) | Chờ duyệt |
-| T84 | Thần thú: linh thú tự đánh, lên cấp, lên sao, học yêu kỹ; bốn con độc quyền nạp (thầy chốt 26/12/2026) | T59, T83 | [113](113-viec-T84-than-thu.md) | Chờ duyệt |
+| T84 | Thần thú: linh thú tự đánh, lên cấp, lên sao, học yêu kỹ; bốn con độc quyền nạp (thầy chốt 26/12/2026) | T59, T83 | [113](113-viec-T84-than-thu.md) | Xong, thầy duyệt hình 28/12/2026 |
 | T87 | Mười sáu dạng binh khí mới, 80 món đủ năm cấp, hình dựng bằng Blender (thầy giao 26/12/2026) | T83 | [95](95-viec-T87-dang-binh-khi.md) | Chờ duyệt |
 | T88 | Tọa kỵ bay Bắc Minh Băng Côn: nhìn ngang, 12 nhịp vỗ vây, dải cực quang, cảnh lên xuống lưng; độc quyền nạp (thầy giao 26/12/2026) | T59 | [96](96-viec-T88-bang-con.md) | Chờ duyệt |
 | T85 | Tu vi cần để luyện từng phẩm, cưỡng vận và phản phệ, thứ gì mạnh cũng tốn linh lực, đánh có nhịp (thầy giao 26/12/2026) | T56, T55 | [94](94-viec-T85-linh-luc-tu-vi.md) | Chờ duyệt |
@@ -89,7 +89,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T90 | Hào quang lấp lánh quanh tọa kỵ, linh thú và cánh: quầng ôm sát hình, đốm sáng bay vòng, hạt riêng từng con (thầy giao 26/12/2026) | T59, T63, T88 | [98](98-viec-T90-hao-quang.md) | Chờ duyệt |
 | T96 | Linh triều: từ Kim Đan yêu thú khắp nơi lên bậc theo người chơi, năm loại thủ lĩnh biến dị (thầy giao 27/12/2026) | T55, T49 | [102](102-viec-T96-linh-trieu.md) | Chờ duyệt |
 | T91 | 60 vũ kỹ và 16 công pháp mới, chia rõ năm cấp (thầy giao 27/12/2026) | T85, T86 | [97](97-viec-T91-vu-ky-tan.md) | Chờ duyệt |
-| T92 | 90 món đồ mặc, pháp bảo mới và 15 đồ bộ năm cấp, mỗi món một nội tại và một biểu tượng vẽ riêng (Antigravity làm, Claude kiểm) | T56, T79 | [99](99-viec-T92-trang-bi-them.md) | Chờ duyệt |
+| T92 | 90 món đồ mặc, pháp bảo mới và 15 đồ bộ năm cấp, mỗi món một nội tại và một biểu tượng vẽ riêng (Antigravity làm, Claude kiểm) | T56, T79 | [99](99-viec-T92-trang-bi-them.md) | Xong, thầy duyệt hình 28/12/2026 |
 | T93 | Đổi tên Con Đường Bá Chủ, logo, màn đăng nhập, biểu tượng và tệp khai báo app (thầy giao 27/12/2026) | O02 | [100](100-viec-T93-ten-logo-dang-nhap.md) | Chờ duyệt |
 | T94 | Bản cài thử trên điện thoại: file APK và thêm vào màn hình chính (thầy giao 27/12/2026) | T93 | [101](101-viec-T94-app-dien-thoai.md) | Chờ duyệt |
 | T95 | Trang giới thiệu trên web (thầy giao 27/12/2026) | T93 | [103](103-viec-T95-trang-chu.md) | Chờ duyệt |
@@ -101,16 +101,16 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T104 | Cân lại Vấn Tâm Tháp theo từng vũ khí: tay trơn nắm vũ khí nào cũng leo gần như nhau | T43, T97 | [48](48-viec-T43-van-tam-thap.md) | Chờ duyệt |
 | T105 | Ý cảnh vũ kỹ: chiêu tới Đại thành chọn một trong hai lối, 40 ý cảnh năm bậc (Antigravity làm, Claude kiểm) | T91 | [111](111-viec-T105-y-canh.md) | Chờ duyệt |
 | T106 | Nén bản đồ nước của nền khu, kho hình nhẹ thêm 0,55 MB | T18 | [112](112-viec-T106-ban-do-nuoc.md) | Chờ duyệt |
-| T108 | Danh hiệu có khung vẽ tay theo độ quý, mười bốn danh hiệu mới mở theo mốc tu hành (thầy chốt thứ tự 26/12/2026) | T42, T79 | [115](115-viec-T108-danh-hieu.md) | Chờ duyệt |
+| T108 | Danh hiệu có khung vẽ tay theo độ quý, mười bốn danh hiệu mới mở theo mốc tu hành, không cộng sức (thầy chốt 28/12/2026) | T42, T79 | [115](115-viec-T108-danh-hieu.md) | Xong, thầy duyệt hình 28/12/2026 |
 | T107 | Liên chiêu vũ kỹ: 48 chuỗi hai và ba chiêu, đúng nhịp thì nổ cú chốt riêng (Antigravity làm, Claude kiểm và làm giao diện) | T105 | [114](114-viec-T107-lien-chieu.md) | Chờ duyệt |
 | T109 | Ngồi thiền mạnh dần theo cảnh giới, hiện tu vi mỗi phút (thầy giao 27/12/2026) | T102 | [109](109-viec-T102-treo-may.md) | Chờ duyệt |
 | T110 | 24 công pháp bậc Thiên và Linh, thần thông hai thức: thức một để lại vật, người chơi làm đúng việc thì thức hai bung (Antigravity làm, Claude kiểm và cân) | T86, T97 | [116](116-viec-T110-cong-phap-dot-4.md) | Chờ duyệt |
 | T114 | Điện thoại, máy tính bảng cố định khung hình mức Xa, bỏ hàng nút chọn trong Cài đặt; máy tính giữ ba mức | T20, T69 | HANDOFF-LOG | Xong 28/12/2026 |
-| T111 | Bộ chiêu, khí ấn, thuần thục, vũ kỹ, công pháp riêng cho 16 dạng binh khí mới, không mượn sáu vũ khí gốc. Đợt 1: Phiến, Liêm, Cầm, Phất trần. Đợt 2: Trảo, Hoàn, Nỏ, Phi đao. Đợt 3: Song kiếm, Trọng kiếm, Nhuyễn kiếm, Loan đao. Đợt 4: Phủ, Côn, Kích, Đinh ba (Antigravity làm nội dung, Claude làm lõi, sửa hình và kiểm) | T87, T110 | [117](117-viec-T111-bo-rieng.md) | Chờ duyệt |
-| T112 | Hạt sáng, tuyết, mưa, cát, khói, đốm lửa thành chấm tròn mềm thay ô vuông | T77 |  | Chờ duyệt |
+| T111 | Bộ chiêu, khí ấn, thuần thục, vũ kỹ, công pháp riêng cho 16 dạng binh khí mới, không mượn sáu vũ khí gốc. Đợt 1: Phiến, Liêm, Cầm, Phất trần. Đợt 2: Trảo, Hoàn, Nỏ, Phi đao. Đợt 3: Song kiếm, Trọng kiếm, Nhuyễn kiếm, Loan đao. Đợt 4: Phủ, Côn, Kích, Đinh ba (Antigravity làm nội dung, Claude làm lõi, sửa hình và kiểm) | T87, T110 | [117](117-viec-T111-bo-rieng.md) | Xong, thầy duyệt hình 28/12/2026 |
+| T112 | Hạt sáng, tuyết, mưa, cát, khói, đốm lửa thành chấm tròn mềm thay ô vuông | T77 | HANDOFF-LOG | Xong, thầy duyệt hình 28/12/2026 |
 | T98 | Sẵn sàng phát hành: phông trong kho, báo lỗi tải hình, màn chơi điện thoại gọn lại (thầy giao 27/12/2026) | T93 | [105](105-viec-T98-san-sang-phat-hanh.md) | Chờ duyệt |
 | T99 | Lớp chạm người chơi: góp ý, nhắc nghỉ, thêm vào màn hình chính, nội quy (thầy giao 27/12/2026) | T93 | [106](106-viec-T99-lop-phat-hanh.md) | Chờ duyệt |
-| T113 | Nền động WebGL màn đầu trang chủ: mây sương hai pha, rồng uốn, sét hai nhịp, vải tóc lá, cổng thở sáng, hạt linh khí và lệch lớp theo chuột (thầy giao 28/12/2026) | T95 | [118](118-viec-T113-nen-dong.md) | Chờ duyệt |
+| T113 | Nền động WebGL màn đầu trang chủ: mây sương hai pha, rồng uốn, sét hai nhịp, vải tóc lá, cổng thở sáng, hạt linh khí và lệch lớp theo chuột (thầy giao 28/12/2026) | T95 | [118](118-viec-T113-nen-dong.md) | Xong, thầy duyệt hình 28/12/2026 |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |
@@ -134,7 +134,7 @@ Xong khi 10 người thử kín cùng ở trong một thế giới cả buổi k
 | Mã | Việc | Cần xong trước | Gói việc | Trạng thái |
 | --- | --- | --- | --- | --- |
 | O07A | Thấy nhau trong khu: người chơi khác hiện ra, đi, đánh, tung chiêu có hiệu ứng, tám câu nói có sẵn, thẻ xem người. Đi qua kênh Realtime của Supabase nên chưa cần máy chủ riêng (Claude tách ra làm trước 25/12/2026) | O02 | [55](55-viec-O07A-thay-nhau.md) | Chờ duyệt |
-| O07B | Tổ đội tối đa bốn người: mời nhau, cùng hạ một con thú và chia phần, cứu nhau dậy, thấy mặt và sinh lực đồng đội (Claude tách ra làm trước 25/12/2026) | O07A | [58](58-viec-O07B-to-doi.md) | Chờ duyệt |
+| O07B | Tổ đội tối đa bốn người: mời nhau, cùng hạ một con thú và chia phần, cứu nhau dậy, thấy mặt và sinh lực đồng đội (Claude tách ra làm trước 25/12/2026) | O07A | [58](58-viec-O07B-to-doi.md) | Xong, thầy duyệt hình 28/12/2026 |
 | O04 | Nhiều nhân vật trong một khu, sửa bên trong lõi | O03 | [17](17-viec-O04-nhieu-nhan-vat.md) | Chưa làm |
 | O05 | Luật đánh chung, tổ đội | O04 | [18](18-viec-O05-luat-danh-chung.md), viết lại | Chưa làm |
 | O06 | Máy chủ thế giới, mỗi khu một phòng | O05 | [19](19-viec-O06-may-chu-tran.md), viết lại | Chưa làm |

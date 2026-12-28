@@ -287,3 +287,25 @@ describe('bản lưu 26', () => {
     expect(la.ok && la.value.nuoi.lam_ho!.ky).toEqual([['hau_bi', 0, 0]]);
   });
 });
+
+describe('chủ gục trong tổ (O07B)', () => {
+  it('chủ nằm chờ cứu thì thú không đánh thay', () => {
+    vao();
+    cho('ngan_ho', { cap: 20 });
+    const e = coc(50);
+    const danh = (buoc: () => void) => {
+      const cu = e.hp;
+      for (let i = 0; i < 240; i++) {
+        Object.assign(e, { x: game.p.x + 50, y: game.p.y, aggro: true, retreat: false });
+        buoc();
+      }
+      return cu - e.hp;
+    };
+    expect(danh(() => run(1 / 60))).toBeGreaterThan(0);
+    game.guc = { t: 0, k: 0 };
+    expect(danh(() => stepLinhThu(1 / 60))).toBe(0);
+    expect(diTheo(game.p).dich).toBeNull();
+    game.guc = null;
+    expect(danh(() => run(1 / 60))).toBeGreaterThan(0);
+  });
+});

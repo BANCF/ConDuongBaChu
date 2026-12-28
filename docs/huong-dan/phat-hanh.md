@@ -19,6 +19,30 @@ Cần có trước: [bật đăng nhập Google](bat-dang-nhap-google.md), [bậ
 5. **Đọc lại trang riêng tư** ở `public/rieng-tu.html`. Trang này nói thay thầy với người chơi, chỗ nào chưa đúng thì sửa trước khi mời.
 6. **Chọn nhãn độ tuổi** (Điều 38 Nghị định 147/2024) rồi điền vào `AGE_LABEL` trong `src/ui/ban-thu.ts`. Để trống thì màn mở đầu chỉ ghi "Bản thử kín".
 
+## Dùng tên miền riêng
+
+Trang vẫn đặt ở GitHub Pages, chỉ đổi địa chỉ. HTTPS miễn phí. Nên đưa lên địa chỉ `bancf.github.io` chạy ổn trước rồi hãy đổi. Ví dụ dưới đây dùng `tenmien.com`.
+
+1. **Mua tên miền** ở nhà đăng ký bất kỳ. Nhớ bật tự gia hạn.
+2. **Trỏ tên miền.** Trong trang quản lý DNS của nơi bán, thêm:
+
+   | Loại | Tên | Giá trị |
+   | --- | --- | --- |
+   | CNAME | `www` | `bancf.github.io` |
+   | A | `@` | `185.199.108.153` |
+   | A | `@` | `185.199.109.153` |
+   | A | `@` | `185.199.110.153` |
+   | A | `@` | `185.199.111.153` |
+
+   Bốn số trên là của GitHub, đối chiếu lại ở https://docs.github.com/pages (mục custom domain) trước khi điền.
+3. **Khai với GitHub.** Kho, **Settings**, **Pages**, ô **Custom domain** điền `www.tenmien.com`, bấm **Save**. Chờ kiểm DNS xong (vài phút tới một ngày) thì đánh dấu **Enforce HTTPS**. Mở thử địa chỉ `bancf.github.io` cũ xem có tự chuyển sang tên miền mới không.
+4. **Cho đăng nhập ở địa chỉ mới.** Supabase, **Authentication**, **URL Configuration**: đổi **Site URL** thành `https://www.tenmien.com/`, thêm đúng địa chỉ đó vào **Redirect URLs**. Quên bước này thì bấm đăng nhập Google xong bị đưa về địa chỉ cũ.
+5. **Báo Claude tên miền** để đổi địa chỉ ảnh chia sẻ trong `index.html` và bài kiểm đi kèm, rồi phát hành lại.
+
+**Khi nào phải rời GitHub Pages:** GitHub không cho dùng Pages để buôn bán, và giới hạn mềm 100 GB mỗi tháng. Trước khi bán linh thú hay nhận nạp, hoặc khi đông người, chuyển sang Cloudflare Pages (mục cuối), tên miền giữ nguyên.
+
+Nhân vật đã lưu lên tài khoản không bị ảnh hưởng. Bản chơi thử chưa đăng nhập và các mục Cài đặt nằm trong trình duyệt theo từng địa chỉ, nên đổi địa chỉ là bắt đầu lại. Vì vậy đổi tên miền trước khi mời đông người.
+
 ## Đưa bản mới lên
 
 1. Kho trên GitHub, thẻ **Actions**, bên trái chọn **Phát hành**, bấm **Run workflow**, ô "Để trống…" cứ để trống, bấm **Run workflow**.

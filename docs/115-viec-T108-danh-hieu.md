@@ -26,6 +26,8 @@ Thầy khen phần danh hiệu của game kia và chốt làm (26/12/2026). Trư
 
 Tổng cộng 33 danh hiệu. Bản lưu không đổi.
 
+**Danh hiệu chỉ để khoe, không cộng sức** (thầy chốt 28/12/2026). Đừng thêm chỉ số vào danh hiệu; muốn đổi phải hỏi thầy.
+
 ## Chờ thầy quyết
 
 Danh hiệu **vẫn không thêm sức**, đúng luật ở docs/88. Có sẵn một bản danh hiệu có sức (đeo thì thêm 1 tới 10% tùy độ quý, cất trong tủ góp một phần mười) ở nhánh `viec/T108-hieu-suc`, chưa gộp vì trái luật ấy. Thầy muốn thì gộp thêm.

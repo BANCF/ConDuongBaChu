@@ -82,7 +82,8 @@ describe('mời và vào tổ', () => {
     expect([ten(A), ten(B)]).toEqual([['Tô Nguyệt'], ['Vân Hạc']]);
     expect(A.m.toDoi.maTo()).toBe(B.m.toDoi.maTo());
     expect(tin(A)).toContain('Tô Nguyệt vào tổ');
-    expect(tin(B)).toEqual(['Đã vào tổ của Vân Hạc']);
+    // nhân vật Trúc Cơ được trao danh hiệu lúc vào khu (T108), tin đó không thuộc phần tổ đội
+    expect(tin(B).filter((q) => !q.startsWith('Ngoại trang mới'))).toEqual(['Đã vào tổ của Vân Hạc']);
     expect(A.m.to.denyMoi(idB())).toBe('Đang cùng tổ');
     expect([A.g.others![0].to, A.m.toDoi.nguoiTo()[0].khu]).toEqual([true, 'bt_nguyen']);
     mang.trong(B, () => B.m.to.roiTo());

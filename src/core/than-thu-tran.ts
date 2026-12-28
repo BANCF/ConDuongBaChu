@@ -184,7 +184,7 @@ export function stepLinhThu(dt: number): void {
   chieu -= dt;
   ho -= dt;
   tim -= dt;
-  if (p.dead || game.over || game.talk || game.gio || game.cuoi || isMeditating()) {
+  if (p.dead || game.over || game.guc || game.talk || game.gio || game.cuoi || isMeditating()) {
     s.dich = null;
     return;
   }
