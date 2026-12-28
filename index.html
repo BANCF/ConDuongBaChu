@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* T120: ai mở tên miền bằng trình duyệt thì xem trang giới thiệu trước. App Android, game đã cài ra màn hình chính, đường dẫn có ?choi
+   hay mã đăng nhập, và lần tải lại trang đều vào thẳng game. Máy nhà (localhost) cũng vào thẳng. */
+(function () {
+  var l = location, n = (performance.getEntriesByType('navigation') || [])[0];
+  if (!/(^|\.)conduongbachu\.io\.vn$/.test(l.hostname) || l.pathname !== '/' || l.search || /=/.test(l.hash)) return;
+  if (window.AppGame || navigator.standalone || !matchMedia('(display-mode: browser)').matches || (n && n.type === 'reload')) return;
+  l.replace('/trang-chu' + l.hash);
+})();
+</script>
 <title>Con Đường Bá Chủ</title>
 <meta name="description" content="Game tu tiên hành động nhìn từ trên xuống, chạy trên trình duyệt.">
 <meta property="og:title" content="Con Đường Bá Chủ">

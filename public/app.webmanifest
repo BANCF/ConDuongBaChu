@@ -4,7 +4,7 @@
   "description": "Game tu tiên hành động nhìn từ trên xuống.",
   "lang": "vi",
   "id": "./",
-  "start_url": "./index.html",
+  "start_url": "./?choi",
   "scope": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],

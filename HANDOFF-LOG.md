@@ -17,6 +17,15 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 28/12/2026 (tối): T120, trang giới thiệu ra trước, phim binh khí và công pháp Linh cấp, Claude
+
+- **Lối vào:** trình duyệt mở `conduongbachu.io.vn` thì sang `/trang-chu`; app Android, bản ghim màn hình, tải lại trang, và mọi địa chỉ có `?` hay mã đăng nhập ở `#` thì ở lại game. Đoạn mã nhỏ nằm đầu `index.html`, chỉ chạy ở tên miền thật; máy ở nhà vẫn mở thẳng game. Mọi nút vào game trỏ `./?choi` (Cloudflare bỏ đuôi `index.html` nên không dùng được). `keepInGame` ở `src/net/config.ts` giữ dấu này qua lượt đăng nhập Google. App không cần cài lại.
+- **Phim:** 12 phim ở `public/phim/`: 6 binh khí (khoảng 9 giây, đòn thường và hai chiêu), 6 công pháp Linh cấp (khoảng 4 giây, thần thông). Quay từ game bằng `cong-cu/hinh/phim/quay.mjs`, đồng hồ game do máy quay giữ. Máy phát ở `src/trang-chu-phim.ts`, chỉ tải phim khi cuộn tới. Thay cho clip 1,5 giây cũ.
+- **Dung lượng:** phim (khoảng 10,7 MB) nằm ngoài `public/assets` và có trần riêng 14 MB, vì game không tải thư mục này. Trần 50 MB của `assets` giữ nguyên.
+- **Bẫy đã gặp:** nén VP9 mà để dải màu đủ (`pc`) thì card đồ họa báo lỗi giải mã sau 0,1 giây, phần mềm giải mã thì vẫn chạy. Phải ghi dải thường (`tv`, bt709); có bài kiểm đọc ô Range của từng file. Gọi `video.load()` là trình duyệt tải ngay dù có `preload="none"`.
+- Sửa kèm: thẻ kỳ ngộ lớn trên điện thoại bị chữ che gần hết ảnh khi tới lượt Linh Triều.
+- Kiểm: `kiem-tra` 2133/2133, bài hình trang giới thiệu 30/30, màn đăng nhập và vào app 60/60, 12 phim đều phát được bằng card đồ họa trong Chrome, đã xem ảnh ba cỡ màn. Chưa thử trên iPhone: máy nào không mở được webm thì hiện ảnh bìa.
+
 ## 28/12/2026 (tối): khẩu quyết trên trang giới thiệu, Claude
 
 - Thầy đưa tám câu khẩu quyết, bảo đặt vào web cho khác biệt. Đặt ngay trước mục Từ Luyện Khí tới Độ Kiếp: dải giấy sáng duy nhất trên trang tối, chữ Charm như viết tay, dấu son, từng câu loang ra khi cuộn tới (bật giảm chuyển động thì hiện sẵn). Không thêm hình.

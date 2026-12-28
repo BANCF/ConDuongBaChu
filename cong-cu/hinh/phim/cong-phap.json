@@ -1,0 +1,162 @@
+[
+  {
+    "ten": "khai_thien",
+    "art": null,
+    "wp": ["kiem", "truong"],
+    "root": ["kim"],
+    "khu": "ct_mon",
+    "mac": ["ao_long_de", "lung_hao_quang"],
+    "gio": {
+      "h": 20,
+      "n": "trời quang"
+    },
+    "shot": [
+      {
+        "giay": 1.0,
+        "doi": 0.2,
+        "can": 0.6,
+        "lam": [[0.05, "van", "khai_thien"]]
+      },
+      {
+        "giay": 3.4,
+        "bay": [7, 70],
+        "doi": 0.6,
+        "lam": [[0.25, "than", "chieu", 1]]
+      }
+    ]
+  },
+  {
+    "ten": "thanh_tieu_loi_dien",
+    "art": null,
+    "wp": ["kiem", "truong"],
+    "root": ["loi"],
+    "khu": "pc_loi",
+    "mac": ["ao_loi_dinh", "lung_loi_dinh"],
+    "gio": {
+      "h": 20,
+      "n": "trời quang"
+    },
+    "shot": [
+      {
+        "giay": 1.0,
+        "doi": 0.2,
+        "can": 0.6,
+        "lam": [[0.05, "van", "thanh_tieu_loi_dien"]]
+      },
+      {
+        "giay": 3.1,
+        "bay": [7, 70],
+        "doi": 0.6,
+        "lam": [[0.25, "than", "ha", 1]],
+        "cham": [0.3, 2.8]
+      }
+    ]
+  },
+  {
+    "ten": "tinh_ha",
+    "art": null,
+    "wp": ["kiem", "truong"],
+    "root": ["bang"],
+    "khu": "pc_nhai",
+    "mac": ["ao_tinh_ha", "lung_mong_diep"],
+    "gio": {
+      "h": 20,
+      "n": "trời quang"
+    },
+    "shot": [
+      {
+        "giay": 1.0,
+        "doi": 0.2,
+        "can": 0.6,
+        "lam": [[0.05, "van", "tinh_ha"]]
+      },
+      {
+        "giay": 4,
+        "bay": [7, 70],
+        "doi": 0.6,
+        "lam": [[0.25, "than", "nhip", 1]]
+      }
+    ]
+  },
+  {
+    "ten": "han_tuy_nguyet_dien",
+    "art": null,
+    "wp": ["kiem", "truong"],
+    "root": ["bang"],
+    "khu": "bt_vuc",
+    "mac": ["ao_bang_phach", "lung_bang_tinh"],
+    "gio": {
+      "h": 20,
+      "n": "trời quang"
+    },
+    "shot": [
+      {
+        "giay": 1.0,
+        "doi": 0.2,
+        "can": 0.6,
+        "lam": [[0.05, "van", "han_tuy_nguyet_dien"]]
+      },
+      {
+        "giay": 3.2,
+        "bay": [7, 70],
+        "doi": 0.6,
+        "lam": [[0.25, "than", "biDanh", 1]],
+        "cham": [0.3, 2.4]
+      }
+    ]
+  },
+  {
+    "ten": "hao_kim_phap_kinh",
+    "art": null,
+    "wp": ["kiem", "truong"],
+    "root": ["kim"],
+    "khu": "hs_thanh",
+    "mac": ["ao_long_de", "lung_hao_quang"],
+    "gio": {
+      "h": 20,
+      "n": "trời quang"
+    },
+    "shot": [
+      {
+        "giay": 1.0,
+        "doi": 0.2,
+        "can": 0.6,
+        "lam": [[0.05, "van", "hao_kim_phap_kinh"]]
+      },
+      {
+        "giay": 3.7,
+        "bay": [7, 70],
+        "doi": 0.6,
+        "lam": [[0.25, "than", "ket", 1]],
+        "cham": [0.3, 2.4]
+      }
+    ]
+  },
+  {
+    "ten": "kim_o_huy_dien",
+    "art": null,
+    "wp": ["kiem", "truong"],
+    "root": ["hoa"],
+    "khu": "hs_dai",
+    "mac": ["ao_kim_o", "lung_phuong_hoang"],
+    "gio": {
+      "h": 20,
+      "n": "trời quang"
+    },
+    "shot": [
+      {
+        "giay": 1.0,
+        "doi": 0.2,
+        "can": 0.6,
+        "lam": [[0.05, "van", "kim_o_huy_dien"]]
+      },
+      {
+        "giay": 3.2,
+        "bay": [7, 70],
+        "doi": 0.6,
+        "lam": [[0.25, "than", "chieu", 1]],
+        "cham": [0.3, 2.7]
+      }
+    ]
+  }
+]

@@ -22,12 +22,13 @@
   <a class="tt-ten" href="#dau" aria-label="Con Đường Bá Chủ, về đầu trang"><img src="./assets/hinh/dang-nhap/logo.webp" alt="" width="600" height="320" decoding="async"></a>
   <nav class="tt-noi" aria-label="Điều hướng trong trang">
    <a href="#binh-khi">Binh khí</a>
+   <a href="#cong-phap">Công pháp</a>
    <a href="#hom-nay">Hôm nay</a>
    <a href="#tu-hanh">Cảnh giới</a>
    <a href="#co-gi">Có gì chơi</a>
    <a href="#the-gioi">Thế giới</a>
   </nav>
-  <a class="tt-choi" href="./index.html">Chơi ngay</a>
+  <a class="tt-choi" href="./?choi">Chơi ngay</a>
  </div>
 </header>
 
@@ -50,7 +51,7 @@
    </h1>
    <p class="md-dan">Tu tiên hành động trên Việt Long Tinh. Cầm binh khí, luyện linh căn, đi từ Luyện Khí tới Độ Kiếp.</p>
    <div class="md-nut">
-    <a class="nut nut-chinh" href="./index.html">
+    <a class="nut nut-chinh" href="./?choi">
      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>
      <span><b>Chơi ngay</b><small>Trên trình duyệt</small></span>
     </a>
@@ -73,26 +74,7 @@
   <div class="khung">
    <div class="dau-muc">
     <h2 id="tieu-bk">Cầm món nào, đánh kiểu ấy</h2>
-    <p class="phu-muc">Mỗi binh khí một nhịp đánh, một bộ chiêu, một khí ấn. Bấm từng món để xem chiêu thật trong game.</p>
-   </div>
-   <div class="bk-san" id="bkSan" role="tabpanel" aria-labelledby="tab-kiem" data-ma="kiem">
-    <div class="bk-khung-clip">
-     <img id="bkNenImg" class="bk-nen" src="./assets/trang-chu/kiem.webp" alt="" width="720" height="405" loading="lazy">
-     <video id="bkVideo" class="bk-clip" muted loop playsinline preload="none" poster="./assets/trang-chu/kiem.webp">
-      <source id="bkSource" src="./assets/trang-chu/kiem.webm" type="video/webm">
-     </video>
-     <button type="button" class="bk-dung" id="bkDung" aria-pressed="false">Dừng</button>
-    </div>
-    <div class="bk-chi-tiet" aria-live="polite">
-     <h3 id="bkTenDay">Thái Hư Lưu Quang Kiếm</h3>
-     <p class="bk-mo-ta" id="bkMoTa">Bốn nhịp chém đâm linh hoạt, phóng kiếm khí và gọi phi kiếm bay quanh thân.</p>
-     <dl class="bk-bang">
-      <div><dt>Bộ chiêu</dt><dd id="bkChuHieu">Kiếm Ảnh</dd></div>
-      <div><dt>Khí ấn</dt><dd id="bkAn">Phi kiếm</dd></div>
-      <div><dt>Tầm đánh</dt><dd id="bkTam">Gần và giữa</dd></div>
-     </dl>
-     <a class="nut-nho" href="./index.html">Cầm thử <span id="bkChuLon">Kiếm</span></a>
-    </div>
+    <p class="phu-muc">Phim quay thẳng trong game. Bấm từng món để xem, bấm tên chiêu để tua tới chiêu đó.</p>
    </div>
    <div class="bk-ds" role="tablist" aria-label="Sáu loại binh khí gốc">
     <button type="button" class="bk-nut" role="tab" id="tab-kiem" aria-controls="bkSan" aria-selected="true" data-bk="kiem"><i class="bi" style="--o: 0" aria-hidden="true"></i><span>Kiếm</span></button>
@@ -101,6 +83,29 @@
     <button type="button" class="bk-nut" role="tab" id="tab-quyen" aria-controls="bkSan" aria-selected="false" tabindex="-1" data-bk="quyen"><i class="bi" style="--o: 3" aria-hidden="true"></i><span>Quyền</span></button>
     <button type="button" class="bk-nut" role="tab" id="tab-cung" aria-controls="bkSan" aria-selected="false" tabindex="-1" data-bk="cung"><i class="bi" style="--o: 4" aria-hidden="true"></i><span>Cung</span></button>
     <button type="button" class="bk-nut" role="tab" id="tab-truong" aria-controls="bkSan" aria-selected="false" tabindex="-1" data-bk="truong"><i class="bi" style="--o: 5" aria-hidden="true"></i><span>Trượng</span></button>
+   </div>
+   <div class="bk-san" id="bkSan" role="tabpanel" aria-labelledby="tab-kiem" data-ma="kiem">
+    <div class="rap" id="bkRap">
+     <img class="rap-bia" src="./phim/kiem.webp" alt="" width="960" height="540" loading="lazy">
+     <video id="bkVideo" class="rap-phim" muted playsinline preload="none">
+      <source id="bkSource" src="./phim/kiem.webm" type="video/webm">
+     </video>
+     <p class="rap-chu" aria-hidden="true"></p>
+     <button type="button" class="rap-dung" id="bkDung" aria-pressed="false">Dừng</button>
+    </div>
+    <div class="rap-canh" id="bkCanh" role="group" aria-label="Các chiêu trong phim"></div>
+    <div class="bk-chi-tiet" id="bkChiTiet">
+     <div class="bk-loi">
+      <h3 id="bkTenDay">Thái Hư Lưu Quang Kiếm</h3>
+      <p class="bk-mo-ta" id="bkMoTa">Bốn nhịp chém đâm linh hoạt, phóng kiếm khí và gọi phi kiếm bay quanh thân.</p>
+     </div>
+     <dl class="bk-bang">
+      <div><dt>Bộ chiêu</dt><dd id="bkChuHieu">Kiếm Ảnh</dd></div>
+      <div><dt>Khí ấn</dt><dd id="bkAn">Phi kiếm</dd></div>
+      <div><dt>Tầm đánh</dt><dd id="bkTam">Gần và giữa</dd></div>
+     </dl>
+     <a class="nut-nho" href="./?choi">Cầm thử <span id="bkChuLon">Kiếm</span></a>
+    </div>
    </div>
    <div class="bk-them">
     <h3>Mười sáu loại nữa trên đường đi</h3>
@@ -126,6 +131,41 @@
   </div>
  </section>
 
+ <section class="muc muc-cp" id="cong-phap" aria-labelledby="tieu-cp">
+  <div class="khung">
+   <div class="dau-muc">
+    <h2 id="tieu-cp">Công pháp Linh cấp</h2>
+    <p class="phu-muc">Bậc cao nhất trong game, dành cho cảnh giới Độ Kiếp. Vận quyển nào, thần thông quyển ấy tự ra giữa trận.</p>
+   </div>
+   <div class="cp-luoi">
+    <div class="cp-ds" role="tablist" aria-label="Sáu công pháp Linh cấp" aria-orientation="vertical">
+      <button type="button" class="cp-nut" role="tab" id="tab-khai_thien" aria-controls="cpSan" aria-selected="true" data-cp="khai_thien"><i aria-hidden="true">Đạo</i><span><b>Khai Thiên Diễn Đạo Kinh</b><small>Cực phẩm</small></span></button>
+      <button type="button" class="cp-nut" role="tab" id="tab-thanh_tieu_loi_dien" aria-controls="cpSan" aria-selected="false" tabindex="-1" data-cp="thanh_tieu_loi_dien"><i aria-hidden="true">Lôi</i><span><b>Thanh Tiêu Kiếp Lôi Điển</b><small>Cực phẩm</small></span></button>
+      <button type="button" class="cp-nut" role="tab" id="tab-tinh_ha" aria-controls="cpSan" aria-selected="false" tabindex="-1" data-cp="tinh_ha"><i aria-hidden="true">Tinh</i><span><b>Tinh Hà Vạn Tượng Kinh</b><small>Thượng phẩm</small></span></button>
+      <button type="button" class="cp-nut" role="tab" id="tab-han_tuy_nguyet_dien" aria-controls="cpSan" aria-selected="false" tabindex="-1" data-cp="han_tuy_nguyet_dien"><i aria-hidden="true">Băng</i><span><b>Hàn Tủy Vọng Nguyệt Điển</b><small>Trung phẩm</small></span></button>
+      <button type="button" class="cp-nut" role="tab" id="tab-kim_o_huy_dien" aria-controls="cpSan" aria-selected="false" tabindex="-1" data-cp="kim_o_huy_dien"><i aria-hidden="true">Hỏa</i><span><b>Kim Ô Diệu Thiên Điển</b><small>Hạ phẩm</small></span></button>
+      <button type="button" class="cp-nut" role="tab" id="tab-hao_kim_phap_kinh" aria-controls="cpSan" aria-selected="false" tabindex="-1" data-cp="hao_kim_phap_kinh"><i aria-hidden="true">Kim</i><span><b>Hạo Kim Pháp Tướng Kinh</b><small>Hạ phẩm</small></span></button>
+    </div>
+    <div class="cp-san" id="cpSan" role="tabpanel" aria-labelledby="tab-khai_thien" data-cp="khai_thien">
+     <div class="rap" id="cpRap">
+      <img class="rap-bia" src="./phim/khai_thien.webp" alt="" width="960" height="540" loading="lazy">
+      <video id="cpVideo" class="rap-phim" muted playsinline preload="none">
+       <source src="./phim/khai_thien.webm" type="video/webm">
+      </video>
+      <p class="rap-chu" aria-hidden="true"></p>
+      <button type="button" class="rap-dung" id="cpDung" aria-pressed="false">Dừng</button>
+     </div>
+     <div class="cp-loi" id="cpLoi">
+      <p class="cp-ke" id="cpKe">Một niệm mở đường giữa cõi hỗn mang, rạch ngang bầu trời tách đôi sáng tối.</p>
+      <p class="cp-tt"><b id="cpTt">Nhất Niệm Khai Thiên</b> <span id="cpKhi">Ra khi tung chiêu.</span></p>
+      <ul class="cp-so" id="cpSo" aria-label="Chỉ số tầng một"></ul>
+      <p class="cp-lay" id="cpLay"></p>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>
+
  <section class="muc muc-hn" id="hom-nay" aria-labelledby="tieu-hn">
   <div class="khung">
    <div class="dau-muc">
@@ -146,6 +186,7 @@
      </div>
      <h3 class="hn-dau">Mới cập nhật</h3>
      <ol class="hn-moi">
+      <li><time datetime="2026-12-28">28/12</time><div><b>Phim binh khí và công pháp Linh cấp</b><p>Mười hai đoạn phim quay trong game, xem trước chiêu rồi hãy chọn đường tu.</p></div></li>
       <li><time datetime="2026-12-28">28/12</time><div><b>App Android, chữ gọn trên điện thoại</b><p>Cài app chưa tới 1 MB, đăng nhập Google rồi chơi tiếp trên máy khác.</p></div></li>
       <li><time datetime="2026-12-28">28/12</time><div><b>Tổ đội cùng săn</b><p>Tổ bốn người, gục thì đồng đội cứu dậy, trùm chia phần cho cả tổ.</p></div></li>
       <li><time datetime="2026-12-28">28/12</time><div><b>Mười sáu bộ chiêu mới</b><p>Mỗi loại binh khí mới có bộ chiêu, khí ấn và công pháp riêng.</p></div></li>
@@ -300,7 +341,7 @@
       <li>Đăng nhập Google để giữ nhân vật, hoặc chọn Chơi thử.</li>
       <li>Tạo nhân vật rồi vào trận. Trên điện thoại thì xoay ngang.</li>
      </ol>
-     <a class="vg-link" href="./index.html">Mở game</a>
+     <a class="vg-link" href="./?choi">Mở game</a>
     </section>
     <section class="vg-loi" id="huong-dan-android" tabindex="-1" aria-labelledby="loi-android">
      <h3 id="loi-android">Android</h3>
@@ -318,7 +359,7 @@
       <li>Bấm nút Chia sẻ ở thanh dưới.</li>
       <li>Chọn Thêm vào MH chính để mở toàn màn như app.</li>
      </ol>
-     <a class="vg-link" href="./index.html">Mở game bằng Safari</a>
+     <a class="vg-link" href="./?choi">Mở game bằng Safari</a>
     </section>
    </div>
   </div>
@@ -374,7 +415,7 @@
   <div class="chan-phai">
    <a href="./noi-quy.html">Nội quy</a>
    <a href="./rieng-tu.html">Thông tin riêng tư</a>
-   <a href="./index.html">Chơi ngay</a>
+   <a href="./?choi">Chơi ngay</a>
   </div>
  </div>
 </footer>

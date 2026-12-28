@@ -166,6 +166,19 @@ describe('tài nguyên', () => {
     const totalAll = allAssets.reduce((a, f) => a + sizeOf(f), 0);
     expect(totalAll, 'tổng public/assets/').toBeLessThan(50e6);
 
+    // Phim của trang giới thiệu (T120) nằm riêng ở public/phim/: game không bao giờ tải, trang chỉ tải phim đang xem.
+    // Có trần riêng để trang mở trên 4G vẫn nhanh.
+    const phim = readdirSync(join(ROOT, 'public/phim'));
+    const co = (f: string) => statSync(join(ROOT, 'public/phim', f)).size;
+    for (const f of phim) {
+      expect(f).toMatch(/^[a-z_]+\.(webm|webp)$/);
+      expect(co(f), f).toBeLessThan(f.endsWith('.webm') ? 1.8e6 : 130e3);
+    }
+    expect(
+      phim.reduce((a, f) => a + co(f), 0),
+      'tổng public/phim/',
+    ).toBeLessThan(14e6);
+
     // Atlas rộng tối đa 2048, cao tối đa 4096
     const [rong, cao] = webpSize(join(dir, 'hinh/atlas.webp'));
     expect(rong).toBeLessThanOrEqual(2048);

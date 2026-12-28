@@ -65,7 +65,7 @@ for (const s of CO_MAN) {
     test('chụp trọn trang, không tràn ngang, nút đủ to và không lỗi', async ({ page }, info) => {
       const errors = await moTrangChu(page);
 
-      await expect(page.locator('.nut-chinh')).toHaveAttribute('href', './index.html');
+      await expect(page.locator('.nut-chinh')).toHaveAttribute('href', './?choi');
       // nút tải app chỉ hiện khi file cài thật sự nằm cạnh trang (T116), file đó phải là gói Android
       await expect(page.locator('#taiApk')).toBeVisible();
       const goi = await page.request.get((await page.locator('#taiApk').evaluate((a: HTMLAnchorElement) => a.href))!);
@@ -115,44 +115,158 @@ test.describe('tương tác và quy chuẩn trang chủ', () => {
   });
 });
 
-test('đổi sáu binh khí cập nhật clip và mô tả đúng', async ({ page }) => {
+test('đổi binh khí thì đổi phim, lời và ba chiêu; bấm tên chiêu thì tua tới', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   const errors = await moTrangChu(page);
 
   await page.locator('[data-bk="dao"]').click();
   await expect(page.locator('[data-bk="dao"]')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#bkTenDay')).toHaveText('Đoạn Nhạc Huyền Sát Đao');
-  await expect(page.locator('#bkSource')).toHaveAttribute('src', './assets/trang-chu/dao.webm');
-  await expect(page.locator('#bkVideo')).toHaveAttribute('poster', './assets/trang-chu/dao.webp');
+  await expect(page.locator('#bkSource')).toHaveAttribute('src', './phim/dao.webm');
+  await expect(page.locator('#bkRap img')).toHaveAttribute('src', './phim/dao.webp');
+  await expect(page.locator('#bkCanh button')).toHaveText(['Đòn thường', 'Huyết Hải Vô Nhai', 'Hồng Hoang Phá Nhật']);
 
+  // Phím mũi tên từ Trượng quay vòng về Kiếm
   await page.locator('[data-bk="truong"]').click();
-  await expect(page.locator('[data-bk="truong"]')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#bkTenDay')).toHaveText('Cửu Khúc Linh Khu Trượng');
-  await expect(page.locator('#bkSource')).toHaveAttribute('src', './assets/trang-chu/truong.webm');
-  await expect(page.locator('#bkVideo')).toHaveAttribute('poster', './assets/trang-chu/truong.webp');
-
-  // Dùng bàn phím mũi tên chuyển từ Trượng quay vòng về Kiếm
-  await page.locator('[data-bk="truong"]').focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('[data-bk="kiem"]')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#bkTenDay')).toHaveText('Thái Hư Lưu Quang Kiếm');
 
+  await page.locator('#bkRap').scrollIntoViewIfNeeded();
+  await expect(page.locator('#bkVideo.co-clip')).toBeVisible();
+  await page.locator('#bkCanh button').nth(2).click();
+  await expect(page.locator('#bkRap .rap-chu')).toHaveText('Vạn Kiếm Thần Vực');
+  expect(await page.locator('#bkVideo').evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThanOrEqual(4.8);
   expect(errors).toEqual([]);
 });
 
-test('nút Dừng giữ clip đứng yên, bấm lại thì chạy', async ({ page }) => {
+test('hết phim thì tự sang món kế; đã tự chọn thì phim đó chiếu lại', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await moTrangChu(page);
-  await page.locator('#bkSan').scrollIntoViewIfNeeded();
+  const toiCuoi = () => page.locator('#bkVideo').evaluate((v: HTMLVideoElement) => (v.currentTime = v.duration - 0.2));
+  await page.locator('#bkRap').scrollIntoViewIfNeeded();
+  await expect(page.locator('#bkVideo.co-clip')).toBeVisible();
+  await toiCuoi();
+  await expect(page.locator('[data-bk="dao"]')).toHaveAttribute('aria-selected', 'true');
+  await page.locator('[data-bk="cung"]').click();
+  await expect(page.locator('#bkVideo.co-clip')).toBeVisible();
+  await toiCuoi();
+  await expect.poll(() => page.locator('#bkVideo').evaluate((v: HTMLVideoElement) => v.currentTime < 3 && !v.paused)).toBe(true);
+  await expect(page.locator('[data-bk="cung"]')).toHaveAttribute('aria-selected', 'true');
+});
+
+test('tên binh khí và công pháp nằm gọn trong nút ở mọi bề ngang', async ({ page }) => {
+  await moTrangChu(page);
+  for (const w of [1440, 1021, 1020, 844, 821, 820, 701, 700, 390, 360]) {
+    await page.setViewportSize({ width: w, height: 844 });
+    const tran = await page.evaluate(() =>
+      [...document.querySelectorAll('.bk-nut, .cp-nut')]
+        .filter((n) => {
+          const o = n.getBoundingClientRect();
+          return [...n.querySelectorAll('span, i')].some((c) => {
+            const r = c.getBoundingClientRect();
+            return r.right > o.right - 1 || r.left < o.left - 1 || c.scrollWidth > c.clientWidth + 1;
+          });
+        })
+        .map((n) => n.textContent),
+    );
+    expect(tran, `rộng ${w}`).toEqual([]);
+  }
+});
+
+test('chưa cuộn tới thì không tải phim; cuộn tới chỉ tải đúng phim đang xem', async ({ page }) => {
+  const phim: string[] = [];
+  page.on('request', (r) => r.url().endsWith('.webm') && phim.push(r.url().split('/').pop()!));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await moTrangChu(page);
+  await page.waitForTimeout(500);
+  expect(phim).toEqual([]);
+  await page.locator('#bkRap').scrollIntoViewIfNeeded();
+  await expect(page.locator('#bkVideo.co-clip')).toBeVisible();
+  expect(new Set(phim)).toEqual(new Set(['kiem.webm']));
+});
+
+test('nút Dừng giữ phim đứng yên, bấm lại thì chạy; ra khỏi màn hình thì phim nghỉ', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await moTrangChu(page);
   const dung = () => page.locator('#bkVideo').evaluate((el) => (el as HTMLVideoElement).paused);
+  await page.locator('#bkRap').scrollIntoViewIfNeeded();
   await expect.poll(dung).toBe(false);
   await page.locator('#bkDung').click();
   await expect.poll(dung).toBe(true);
   await page.locator('[data-bk="cung"]').click();
-  await expect(page.locator('#bkVideo.co-clip')).toBeVisible();
+  await page.waitForTimeout(400);
   expect(await dung()).toBe(true);
   await page.locator('#bkDung').click();
   await expect.poll(dung).toBe(false);
+  await page.locator('#hoi-dap, footer').first().scrollIntoViewIfNeeded();
+  await expect.poll(dung).toBe(true);
 });
+
+test('sáu công pháp Linh cấp: đổi phim, thần thông, chỉ số và nơi lấy', async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const errors = await moTrangChu(page);
+  await expect(page.locator('.cp-nut')).toHaveCount(6);
+  await page.locator('#cpRap').scrollIntoViewIfNeeded();
+  for (const [ma, tt] of [
+    ['thanh_tieu_loi_dien', 'Kiếp Lôi Diệt Thế'],
+    ['hao_kim_phap_kinh', 'Hạo Kim Lưỡng Chưởng'],
+  ]) {
+    await page.locator(`.cp-nut[data-cp="${ma}"]`).click();
+    await expect(page.locator('#cpTt')).toHaveText(tt);
+    await expect(page.locator('#cpSo li')).toHaveCount(4);
+    await expect(page.locator('#cpLay')).toContainText('Nơi lấy: ');
+    await expect(page.locator('#cpVideo source')).toHaveAttribute('src', `./phim/${ma}.webm`);
+    await expect(page.locator('#cpVideo.co-clip')).toBeVisible();
+    await expect(page.locator('#cpRap .rap-chu')).toHaveText(tt);
+  }
+  await page.locator('#cong-phap').screenshot({ path: info.outputPath('cong-phap.png') });
+  expect(errors).toEqual([]);
+});
+
+test('phim hỏng thì còn ảnh bìa, trang không lỗi', async ({ page }) => {
+  await page.route('**/phim/*.webm', (r) => r.abort());
+  const errors = await moTrangChu(page);
+  await page.locator('#bkRap').scrollIntoViewIfNeeded();
+  await expect(page.locator('#bkDung')).toBeHidden();
+  await expect(page.locator('#bkRap img')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+/** Màn đầu của game: có máy chủ thì là đăng nhập, không có (bản dựng để kiểm) thì là ô nhân vật */
+const manGame = (page: Page) => page.locator('#login, #slotList').filter({ visible: true }).first();
+
+// Tên miền thật được dựng lại ngay trên máy: mọi địa chỉ của nó lấy file từ trang đang kiểm
+for (const [ten, duong, vaoGame, app] of [
+  ['trình duyệt mở tên miền thì ra trang giới thiệu', '/', false, false],
+  ['bấm Chơi ngay thì vào game', '/?choi', true, false],
+  ['Google trả mã về thì vào game', '/?code=abcdefgh12', true, false],
+  ['app Android mở tên miền thì vào thẳng game', '/', true, true],
+] as const)
+  test(`lối vào: ${ten}`, async ({ page, baseURL }) => {
+    const goc = 'https://conduongbachu.io.vn';
+    await page.route(`${goc}/**`, async (r) => {
+      const u = new URL(r.request().url());
+      const tep = u.pathname === '/trang-chu' ? 'trang-chu.html' : u.pathname.slice(1);
+      await r.fulfill({ response: await page.request.get(new URL(tep + u.search, baseURL).href) });
+    });
+    if (app) await page.addInitScript(() => Object.assign(window, { AppGame: {} }));
+    await page.goto(goc + duong);
+    if (vaoGame) await expect(manGame(page)).toBeVisible({ timeout: 20_000 });
+    else await expect(page.locator('#binh-khi')).toBeAttached();
+    expect(new URL(page.url()).pathname).toBe(vaoGame ? '/' : '/trang-chu');
+    if (!vaoGame) {
+      await page.locator('.nut-chinh').click();
+      await expect(manGame(page)).toBeVisible({ timeout: 20_000 });
+      await page.goBack();
+      await expect(page.locator('#binh-khi')).toBeAttached();
+    } else if (duong === '/?choi') {
+      await page.reload();
+      await expect(manGame(page)).toBeVisible({ timeout: 20_000 });
+    }
+    // game còn tải hình ở nền; bỏ các lượt đang dở để bài sau không bị vạ lây
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+  });
 
 for (const giam of [false, true])
   test(`khẩu quyết đủ câu, cuộn tới thì hiện rõ${giam ? ' (giảm chuyển động)' : ''}`, async ({ page }, info) => {
@@ -210,6 +324,22 @@ for (const [w, h] of [
     });
     expect(loi).toEqual([]);
   });
+
+test('lượt kỳ ngộ nào lên thẻ lớn thì chữ cũng không che quá phần ảnh', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const goc = Date.UTC(2026, 11, 28, 3, 1);
+  const ten = new Set<string>();
+  for (let i = 0; i < 4; i++) {
+    await page.clock.setFixedTime(goc + i * 20 * 60_000);
+    await moTrangChu(page);
+    ten.add(await page.locator('#hnTen').innerText());
+    const phan = await page
+      .locator('.hn-chinh')
+      .evaluate((e) => e.querySelector('.the-chu')!.getBoundingClientRect().height / e.getBoundingClientRect().height);
+    expect(phan, [...ten].join(', ')).toBeLessThan(0.72);
+  }
+  expect(ten.size).toBe(4);
+});
 
 test('giảm chuyển động tắt hoạt ảnh nền và không tự chạy clip', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

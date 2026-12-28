@@ -92,6 +92,15 @@ export function stripOAuthParams(href: string): string {
   return u.toString();
 }
 
+/** Gốc tên miền để trống là trang giới thiệu (T120), nên đăng nhập xong thì giữ dấu ?choi để mở lại thẻ vẫn ở trong game. */
+export function keepInGame(href: string): string {
+  const u = new URL(href);
+  if (u.hostname.endsWith('conduongbachu.io.vn') && u.pathname === '/' && !u.search) {
+    u.search = 'choi';
+  }
+  return u.toString();
+}
+
 export function oauthErrorMessage(error: string, _description?: string | null): string {
   if (error === 'access_denied') {
     return 'Bạn đã hủy đăng nhập Google. Bạn có thể thử lại hoặc chơi thử không cần tài khoản.';

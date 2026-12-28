@@ -5,6 +5,7 @@ import {
   appRedirectUrl,
   cleanRedirectUrl,
   isGameApp,
+  keepInGame,
   oauthErrorMessage,
   readOAuthCallback,
   stripOAuthParams,
@@ -166,7 +167,7 @@ export function createSupabaseAuth(config: NetConfig, opts: SupabaseAuthOptions 
 
   const replaceCleanUrl = () => {
     try {
-      const cleaned = stripOAuthParams(loc.href);
+      const cleaned = keepInGame(stripOAuthParams(loc.href));
       if (cleaned !== loc.href) {
         hist.replaceState(null, '', cleaned);
       }

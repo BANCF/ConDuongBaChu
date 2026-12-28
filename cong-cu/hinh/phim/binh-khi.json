@@ -1,0 +1,236 @@
+[
+  {
+    "ten": "kiem",
+    "wp": ["kiem", "truong"],
+    "root": ["bang"],
+    "khu": "bt_ho",
+    "mac": ["ao_bang_phach", "lung_bang_tinh"],
+    "shot": [
+      {
+        "giay": 2,
+        "nut": "Kiếm Ảnh",
+        "can": 0.7,
+        "bay": [5, 52],
+        "danh": [0.05, 2]
+      },
+      {
+        "giay": 2.9,
+        "nut": "Vạn Kiếm Quy Khư",
+        "bay": [7, 75],
+        "lam": [
+          [0.05, "an", "kiem", 4],
+          [0.12, "chieu", "kiem_luan", 1, 0]
+        ]
+      },
+      {
+        "giay": 4.9,
+        "nut": "Vạn Kiếm Thần Vực",
+        "bay": [8, 90],
+        "lam": [
+          [0.05, "an", "kiem", 4],
+          [0.15, "chieu", "kiem_vuc", 1, 0]
+        ],
+        "nhanh": [0.9, 1.9]
+      }
+    ],
+    "gio": {
+      "h": 20,
+      "n": "trời quang"
+    }
+  },
+  {
+    "ten": "dao",
+    "wp": ["dao", "truong"],
+    "root": ["hoa"],
+    "khu": "hs_coc",
+    "mac": ["ao_huyet_nguyet", "lung_hac_long"],
+    "shot": [
+      {
+        "giay": 2,
+        "nut": "Đoạn Nhạc",
+        "can": 0.7,
+        "bay": [5, 52],
+        "danh": [0.05, 2]
+      },
+      {
+        "giay": 2.9,
+        "nut": "Huyết Hải Vô Nhai",
+        "bay": [7, 75],
+        "lam": [
+          [0.05, "an", "dao", 4],
+          [0.12, "chieu", "dao_huyethai", 1, 0]
+        ]
+      },
+      {
+        "giay": 4.5,
+        "nut": "Hồng Hoang Phá Nhật",
+        "bay": [8, 90],
+        "lam": [
+          [0.05, "an", "dao", 4],
+          [0.15, "chieu", "dao_hoang", 1, 0]
+        ],
+        "nhanh": [0.9, 1.9]
+      }
+    ],
+    "gio": {
+      "h": 20,
+      "n": "trời quang"
+    }
+  },
+  {
+    "ten": "thuong",
+    "wp": ["thuong", "truong"],
+    "root": ["loi"],
+    "khu": "pc_loi",
+    "mac": ["ao_loi_dinh", "lung_loi_dinh"],
+    "shot": [
+      {
+        "giay": 2,
+        "nut": "Phá Trận",
+        "can": 0.7,
+        "bay": [5, 52],
+        "danh": [0.05, 2]
+      },
+      {
+        "giay": 2.9,
+        "nut": "Thái Cổ Long Hồn Thương",
+        "bay": [7, 75],
+        "lam": [
+          [0.05, "an", "thuong", 4],
+          [0.12, "chieu", "thuong_co", 1, 0]
+        ]
+      },
+      {
+        "giay": 4.5,
+        "nut": "Cửu Thiên Lôi Thương",
+        "bay": [8, 90],
+        "lam": [
+          [0.05, "an", "thuong", 4],
+          [0.15, "chieu", "thuong_trien", 1, 0]
+        ],
+        "nhanh": [0.9, 1.9]
+      }
+    ],
+    "gio": {
+      "h": 20,
+      "n": "trời quang"
+    }
+  },
+  {
+    "ten": "quyen",
+    "wp": ["quyen", "truong"],
+    "root": ["kim"],
+    "khu": "hs_lau",
+    "mac": ["ao_kim_o", "lung_hao_quang"],
+    "shot": [
+      {
+        "giay": 2,
+        "nut": "Kình Khí",
+        "can": 0.7,
+        "bay": [5, 52],
+        "danh": [0.05, 2]
+      },
+      {
+        "giay": 2.9,
+        "nut": "Cửu Sơn Trấn Thế",
+        "bay": [7, 75],
+        "lam": [
+          [0.05, "an", "quyen", 4],
+          [0.12, "chieu", "quyen_son", 1, 0]
+        ]
+      },
+      {
+        "giay": 4.5,
+        "nut": "Bất Hủ Kim Vực",
+        "bay": [8, 90],
+        "lam": [
+          [0.05, "an", "quyen", 4],
+          [0.15, "chieu", "quyen_de", 1, 0]
+        ],
+        "nhanh": [0.9, 1.9]
+      }
+    ],
+    "gio": {
+      "h": 19,
+      "n": "trời quang"
+    }
+  },
+  {
+    "ten": "cung",
+    "wp": ["cung", "truong"],
+    "root": ["thuy"],
+    "khu": "ct_ham",
+    "mac": ["ao_tinh_ha", "lung_mong_diep"],
+    "shot": [
+      {
+        "giay": 2,
+        "nut": "Truy Tinh",
+        "can": 0.7,
+        "bay": [5, 52],
+        "danh": [0.05, 2]
+      },
+      {
+        "giay": 2.9,
+        "nut": "Cửu Nhật Phần Không",
+        "bay": [7, 75],
+        "lam": [
+          [0.05, "an", "cung", 4],
+          [0.12, "chieu", "cung_cuunhat", 1, 0]
+        ]
+      },
+      {
+        "giay": 4.5,
+        "nut": "Ngân Hà Xạ Nhật",
+        "bay": [8, 90],
+        "lam": [
+          [0.05, "an", "cung", 4],
+          [0.15, "chieu", "cung_ngan", 1, 0]
+        ],
+        "nhanh": [0.9, 1.9]
+      }
+    ],
+    "gio": {
+      "h": 20,
+      "n": "trời quang"
+    }
+  },
+  {
+    "ten": "truong",
+    "wp": ["truong", "kiem"],
+    "root": ["moc"],
+    "khu": "un_truc",
+    "mac": ["ao_thanh_loan", "lung_cuu_vi"],
+    "shot": [
+      {
+        "giay": 2,
+        "nut": "Linh Trận",
+        "can": 0.7,
+        "bay": [5, 52],
+        "danh": [0.05, 2]
+      },
+      {
+        "giay": 2.9,
+        "nut": "Tứ Tượng Hồng Hoang",
+        "bay": [7, 75],
+        "lam": [
+          [0.05, "an", "truong", 4],
+          [0.12, "chieu", "truong_tutuong", 1, 0]
+        ]
+      },
+      {
+        "giay": 4.5,
+        "nut": "Kiến Mộc Thần Vực",
+        "bay": [8, 90],
+        "lam": [
+          [0.05, "an", "truong", 4],
+          [0.15, "chieu", "truong_lam", 1, 0]
+        ],
+        "nhanh": [0.9, 1.9]
+      }
+    ],
+    "gio": {
+      "h": 20,
+      "n": "trời quang"
+    }
+  }
+]

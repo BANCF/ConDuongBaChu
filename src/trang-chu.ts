@@ -1,143 +1,131 @@
-// Tương tác cho trang chủ tĩnh: đổi sáu binh khí, bật clip khi vào khung nhìn, lịch hôm nay và cuộn mượt.
+// Tương tác cho trang chủ tĩnh: phim binh khí, phim công pháp Linh cấp, khẩu quyết, lịch hôm nay và cuộn mượt.
 import './styles/chu.css';
 import './styles/trang-chu.css';
 import { gioPhut, leTrang, luotToi, quayTrang, tinhTrang } from './trang-chu-lich';
 import { khoiTaoNenDongTrangChu } from './trang-chu-nen';
+import { BINH_KHI, CONG_PHAP, dungRap, type MaBinhKhi } from './trang-chu-phim';
 
 khoiTaoNenDongTrangChu();
 
-type MaBinhKhi = 'kiem' | 'dao' | 'thuong' | 'quyen' | 'cung' | 'truong';
-type MucBinhKhi = readonly [ngan: string, day: string, hieu: string, an: string, moTa: string, tam: string];
-
-const BINH_KHI: Record<MaBinhKhi, MucBinhKhi> = {
-  kiem: [
-    'Kiếm',
-    'Thái Hư Lưu Quang Kiếm',
-    'Kiếm Ảnh',
-    'Phi kiếm',
-    'Bốn nhịp chém đâm linh hoạt, phóng kiếm khí và gọi phi kiếm bay quanh thân.',
-    'Gần và giữa',
-  ],
-  dao: [
-    'Đao',
-    'Đoạn Nhạc Huyền Sát Đao',
-    'Đoạn Nhạc',
-    'Vết nứt',
-    'Ba nhịp bổ nặng tay, nhảy chém nứt đất rồi kích nổ từ các khe nứt.',
-    'Gần, bổ nặng',
-  ],
-  thuong: [
-    'Thương',
-    'Phá Quân Kinh Hồng Thương',
-    'Phá Trận',
-    'Thương cắm',
-    'Bốn nhịp đâm xuyên tầm trung, trúng đầu mũi đau hơn, cắm thương làm mốc nối trận.',
-    'Giữa',
-  ],
-  quyen: [
-    'Quyền',
-    'Huyền Nhạc Trấn Ma Thủ',
-    'Kình Khí',
-    'Quyền cương',
-    'Năm nhịp áp sát đánh càng trúng càng nhanh, phát kình tạo khiên và tích quyền cương.',
-    'Áp sát',
-  ],
-  cung: [
-    'Cung',
-    'Trục Nguyệt Xuyên Tiêu Cung',
-    'Truy Tinh',
-    'Tinh ấn',
-    'Bắn xa càng đau với mũi đơn và ba mũi tỏa, gắn tinh ấn tăng sát thương.',
-    'Xa',
-  ],
-  truong: [
-    'Trượng',
-    'Cửu Khúc Linh Khu Trượng',
-    'Linh Trận',
-    'Trận nhãn',
-    'Phóng linh cầu và dộng trượng nổ vùng, đặt trận nhãn để các chiêu sau cùng phát.',
-    'Xa, đánh vùng',
-  ],
+const giamDong = window.matchMedia('(prefers-reduced-motion: reduce)');
+const lay = (id: string): HTMLElement | null => document.getElementById(id);
+const datChu = (id: string, chu: string): void => {
+  const el = lay(id);
+  if (el) el.textContent = chu;
 };
 
-const giamDong = window.matchMedia('(prefers-reduced-motion: reduce)');
-const nutList = [...document.querySelectorAll<HTMLButtonElement>('[data-bk]')];
-const lay = (id: string): HTMLElement | null => document.getElementById(id);
-const san = lay('bkSan');
-const video = lay('bkVideo') as HTMLVideoElement | null;
-const source = lay('bkSource') as HTMLSourceElement | null;
-const nenImg = lay('bkNenImg') as HTMLImageElement | null;
-
-const nutDung = lay('bkDung');
-
-let trongKhung = false;
-let coClip = false;
-let tuDung = false;
-
-function dongBoClip(): void {
-  if (!video) return;
-  if (trongKhung && coClip && !tuDung && !giamDong.matches) void video.play().catch(() => {});
-  else video.pause();
-}
-
-function chonBinhKhi(ma: MaBinhKhi, datFocus = false): void {
-  const [ngan, day, hieu, an, moTa, tam] = BINH_KHI[ma];
-  for (const nut of nutList) {
-    const chon = nut.dataset.bk === ma;
-    nut.setAttribute('aria-selected', String(chon));
-    nut.tabIndex = chon ? 0 : -1;
-    if (chon && datFocus) nut.focus();
-  }
-  if (san) {
-    san.dataset.ma = ma;
-    san.setAttribute('aria-labelledby', `tab-${ma}`);
-  }
-  if (nenImg) nenImg.src = `./assets/trang-chu/${ma}.webp`;
-  const datChu = (id: string, chu: string): void => {
-    const el = lay(id);
-    if (el) el.textContent = chu;
+/** Hàng nút chọn phim: bấm hoặc phím mũi tên; hết phim thì tự sang phim kế tới khi người xem tự chọn */
+function hangPhim(nutList: HTMLButtonElement[], ma: (n: HTMLButtonElement) => string, doi: (ma: string) => void) {
+  let tuChon = false;
+  let dang = 0;
+  const chon = (i: number): void => {
+    dang = i;
+    nutList.forEach((n, k) => {
+      n.setAttribute('aria-selected', String(k === i));
+      n.tabIndex = k === i ? 0 : -1;
+    });
+    doi(ma(nutList[i]));
   };
-  datChu('bkChuLon', ngan);
-  datChu('bkChuHieu', hieu);
-  datChu('bkTenDay', day);
-  datChu('bkAn', an);
-  datChu('bkTam', tam);
-  datChu('bkMoTa', moTa);
-  if (video && source) {
-    coClip = false;
-    video.classList.remove('co-clip');
-    video.pause();
-    video.poster = `./assets/trang-chu/${ma}.webp`;
-    source.src = `./assets/trang-chu/${ma}.webm`;
-    video.load();
-  }
+  nutList.forEach((nut, i) => {
+    nut.addEventListener('click', () => {
+      tuChon = true;
+      chon(i);
+    });
+    nut.addEventListener('keydown', (e: KeyboardEvent) => {
+      const n = nutList.length;
+      const ke =
+        e.key === 'ArrowRight' || e.key === 'ArrowDown'
+          ? (i + 1) % n
+          : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+            ? (i - 1 + n) % n
+            : e.key === 'Home'
+              ? 0
+              : e.key === 'End'
+                ? n - 1
+                : -1;
+      if (ke < 0) return;
+      e.preventDefault();
+      tuChon = true;
+      chon(ke);
+      nutList[ke].focus();
+    });
+  });
+  return { chon, het: () => chon(tuChon ? dang : (dang + 1) % nutList.length) };
 }
 
-if (video) {
-  video.addEventListener('loadeddata', () => {
-    coClip = true;
-    video.classList.add('co-clip');
-    dongBoClip();
-  });
-  video.addEventListener('error', () => {
-    coClip = false;
-    video.classList.remove('co-clip');
-  });
-}
-
-if (san && 'IntersectionObserver' in window) {
-  new IntersectionObserver(
-    (muc) => {
-      trongKhung = muc.some((m) => m.isIntersecting);
-      // clip khai preload="none": lần đầu tới nơi phải tự gọi nạp, không thì nó đứng mãi ở ảnh bìa
-      if (trongKhung && video && video.preload == 'none' && !giamDong.matches) {
-        video.preload = 'auto';
-        video.load();
-      }
-      dongBoClip();
+// ===== Binh khí =====
+const bkRap = lay('bkRap');
+const bkCanh = lay('bkCanh');
+if (bkRap && bkCanh) {
+  const hang = hangPhim(
+    [...document.querySelectorAll<HTMLButtonElement>('[data-bk]')],
+    (n) => n.dataset.bk!,
+    (ma) => {
+      const m = BINH_KHI[ma as MaBinhKhi];
+      const san = lay('bkSan')!;
+      san.dataset.ma = ma;
+      san.setAttribute('aria-labelledby', `tab-${ma}`);
+      datChu('bkChuLon', m.ngan);
+      datChu('bkChuHieu', m.hieu);
+      datChu('bkTenDay', m.day);
+      datChu('bkAn', m.an);
+      datChu('bkTam', m.tam);
+      datChu('bkMoTa', m.moTa);
+      bkCanh.replaceChildren(
+        ...m.canh.map(([tu, ten]) => {
+          const nut = document.createElement('button');
+          nut.type = 'button';
+          nut.textContent = ten;
+          nut.addEventListener('click', () => rap.tua(tu));
+          return nut;
+        }),
+      );
+      rap.chieu(ma, m.canh);
     },
-    { threshold: 0.25 },
-  ).observe(san);
+  );
+  const rap = dungRap(bkRap, giamDong, {
+    het: hang.het,
+    canh: (i, phan) =>
+      [...bkCanh.children].forEach((n, k) => {
+        n.classList.toggle('dang', k === i);
+        (n as HTMLElement).style.setProperty('--p', String(k < i ? 1 : k === i ? phan : 0));
+      }),
+  });
+  hang.chon(0);
+}
+
+// ===== Công pháp Linh cấp =====
+const cpRap = lay('cpRap');
+if (cpRap) {
+  const hang = hangPhim(
+    [...document.querySelectorAll<HTMLButtonElement>('.cp-nut')],
+    (n) => n.dataset.cp!,
+    (ma) => {
+      const m = CONG_PHAP[ma];
+      const san = lay('cpSan')!;
+      san.dataset.cp = ma;
+      san.setAttribute('aria-labelledby', `tab-${ma}`);
+      datChu('cpKe', m.ke);
+      datChu('cpTt', m.tt);
+      datChu('cpKhi', m.khi);
+      datChu('cpLay', `Nơi lấy: ${m.lay}`);
+      lay('cpSo')?.replaceChildren(
+        ...m.so.map(([ten, so]) => {
+          const li = document.createElement('li');
+          const b = document.createElement('b');
+          b.textContent = `+${String(so).replace('.', ',')}%`;
+          li.append(b, ` ${ten}`);
+          return li;
+        }),
+      );
+      rap.chieu(ma, [
+        [0, ''],
+        [1, m.tt],
+      ]);
+    },
+  );
+  const rap = dungRap(cpRap, giamDong, { het: hang.het });
+  hang.chon(0);
 }
 
 // khẩu quyết: từng câu loang ra một lần khi cuộn tới
@@ -154,38 +142,6 @@ if (khauQuyet && 'IntersectionObserver' in window) {
   );
   xem.observe(khauQuyet);
 }
-
-giamDong.addEventListener('change', dongBoClip);
-
-nutDung?.addEventListener('click', () => {
-  tuDung = !tuDung;
-  nutDung.setAttribute('aria-pressed', String(tuDung));
-  nutDung.textContent = tuDung ? 'Phát' : 'Dừng';
-  dongBoClip();
-});
-
-nutList.forEach((nut, i) => {
-  nut.addEventListener('click', () => {
-    const ma = nut.dataset.bk as MaBinhKhi | undefined;
-    if (ma && ma in BINH_KHI) chonBinhKhi(ma);
-  });
-  nut.addEventListener('keydown', (e: KeyboardEvent) => {
-    const ke =
-      e.key === 'ArrowRight' || e.key === 'ArrowDown'
-        ? (i + 1) % nutList.length
-        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
-          ? (i - 1 + nutList.length) % nutList.length
-          : e.key === 'Home'
-            ? 0
-            : e.key === 'End'
-              ? nutList.length - 1
-              : -1;
-    if (ke < 0) return;
-    e.preventDefault();
-    const ma = nutList[ke].dataset.bk as MaBinhKhi | undefined;
-    if (ma && ma in BINH_KHI) chonBinhKhi(ma, true);
-  });
-});
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
   link.addEventListener('click', (e: MouseEvent) => {
