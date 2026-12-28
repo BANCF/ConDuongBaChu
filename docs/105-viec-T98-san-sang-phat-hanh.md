@@ -39,7 +39,7 @@ Các trang sổ: bảng chỉ số một cột khi nửa trang hẹp, hàng th�
 
 1. GitHub, Settings, Pages: đổi Source sang **GitHub Actions**. Hiện trang bancf.github.io đang bày mã nguồn thô nên không chơi được.
 2. GitHub, Settings, Secrets and variables, Actions, thẻ Variables: thêm `VITE_SUPABASE_URL` và `VITE_SUPABASE_KEY` (khóa công khai `sb_publishable_`).
-3. Supabase: thêm địa chỉ trang vào Authentication, URL Configuration; chạy `supabase/migrations/0002_xoa_tai_khoan.sql`.
+3. Supabase: thêm địa chỉ trang vào Authentication, URL Configuration; chạy `supabase/migrations/0002_xoa_tai_khoan.sql` rồi `0003_noi_tran_ban_luu.sql`.
 4. Đọc và duyệt trang riêng tư, nội quy; chọn nhãn tuổi (`AGE_LABEL` ở `src/ui/ban-thu.ts`).
 5. Văn bản đồng ý của tác giả truyện trước khi mở rộng rãi.
 6. Actions, Phát hành, Run workflow.

@@ -17,6 +17,18 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 28/12/2026 (chiều): gộp các nhánh thầy đã duyệt hình
+
+- Thầy duyệt hết ảnh. Nhập vào `main`: T113 (trang chủ nền động), T77, T92, T84, T108, T112, T111 đủ bốn đợt.
+- Thầy chốt danh hiệu **không cộng sức**. Nhánh `viec/T108-hieu-suc` bỏ, không gộp.
+- Lúc nhập, `src/core/hero-actions.ts` giữ cả hai ý: đổi vũ khí theo bộ chiêu riêng, và gục thì không đổi được.
+- Sửa thêm: chủ gục chờ đồng đội cứu thì linh thú vẫn đánh tiếp; giờ thú dừng lại, có bài luật canh.
+- Tổng hình vượt trần 50 triệu byte sau khi gộp. Nén lại `chia-se.jpg` (chất lượng 82), `app-180.png` (256 màu), hình trong game không đổi điểm ảnh nào. Còn trống khoảng 42 nghìn byte, thêm hình mới thì phải dọn trước.
+- `docs/huong-dan/phat-hanh.md` thêm mục "Dùng tên miền riêng".
+- Lượt kiểm trên GitHub đỏ mấy ngày nay vì bài dung lượng bản lưu ở `cong-cu/test/csdl` (trước giờ chưa chạy trên máy). Nhân vật đầy đồ nặng 38.526 byte, quá nửa trần 64.000. Thêm `supabase/migrations/0003_noi_tran_ban_luu.sql` nâng trần lên 128.000; thầy chạy file này cùng `0002`. Từ nay kiểm trên máy phải kèm `--project csdl`.
+- Kiểm: tsc, prettier sạch; luật, quy chuẩn, csdl xanh (GitHub cũng xanh phần này); cân bằng 35/35 tệp; bài hình liên quan 114 xanh, 4 đỏ lúc máy đang chạy cân bằng, chạy lại lúc rảnh thì xanh. Bài `to-doi.test.ts` bỏ qua dòng tin "Ngoại trang mới" vì T108 trao danh hiệu Trúc Cơ lúc vào khu.
+- Còn lại: thầy làm các bước bật trang ở `docs/huong-dan/phat-hanh.md`; đo số tin mỗi giây của tổ đội; thử hai máy thật.
+
 ## 28/12/2026 (chiều): O07B, tổ đội cùng săn
 
 - Đã nhập `main` mới (linh triều, thủ lĩnh biến dị, trùm khó, mười sáu dạng binh khí) và gộp. Luật ở docs/58.
