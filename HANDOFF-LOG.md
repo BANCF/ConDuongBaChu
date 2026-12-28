@@ -24,7 +24,8 @@ Mới nhất ở trên. Mẫu:
 - Ảnh chia sẻ trong `index.html`, `trang-chu.html` đổi sang địa chỉ mới. Sổ tay phát hành viết lại.
 - Sửa lỗi chơi chung: người đứng yên chỉ báo chỗ 4 giây một lần nên người mới vào khu không thấy ngay. Giờ trả lời chào thì gửi kèm chỗ đứng (`src/net/noi-khu.ts`), có bài luật canh.
 - Kiểm: `kiem-tra` 2119/2119. Bài hình `bo-binh` xanh hết trên máy nhà (trên GitHub năm bộ quá 60 vật, chưa rõ vì sao lệch), `to-doi`, `phat-hanh` xanh. `thay-nhau` chạy riêng xanh 3/3, chạy cùng 20 bài khác thì đỏ một lần ở bước chờ chiêu của người kia.
-- Còn lại: Supabase (thêm địa chỉ mới, chạy `0002`, `0003`), tắt GitHub Pages cũ, thử đăng nhập trên máy tính và điện thoại.
+- Đã tắt GitHub Pages cũ (Settings, Pages, Branch: None).
+- Còn lại: Supabase (thêm địa chỉ mới, chạy `0002`, `0003`), thử đăng nhập trên máy tính và điện thoại.
 
 ## 28/12/2026 (chiều): gộp các nhánh thầy đã duyệt hình
 
