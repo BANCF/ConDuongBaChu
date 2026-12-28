@@ -170,7 +170,7 @@ afterEach(() => {
 
 describe('chỉ tiêu và dữ liệu công pháp mới đợt 4 (T110)', () => {
   it('đủ dữ liệu song song giữa TAN_ARTS_C và TAN_POWERS_C, không trùng mã/tên/boss, câu chữ và hồi chiêu đúng luật', () => {
-    expect(IDS.length).toBeGreaterThanOrEqual(8);
+    expect(IDS).toHaveLength(24);
     expect(Object.keys(TAN_POWERS_C).sort()).toEqual([...IDS].sort());
 
     const oldArtIds = new Set(Object.keys(ARTS).filter((id) => !(id in TAN_ARTS_C)));
@@ -181,12 +181,8 @@ describe('chỉ tiêu và dữ liệu công pháp mới đợt 4 (T110)', () => 
         .filter(Boolean),
     );
     const otherNames = new Set([
-      ...Object.entries(ARTS)
-        .filter(([id]) => !(id in TAN_ARTS_C))
-        .map(([, a]) => a.n),
-      ...Object.entries(POWERS)
-        .filter(([id]) => !(id in TAN_POWERS_C))
-        .map(([, p]) => p.n),
+      ...Object.entries(ARTS).filter(([id]) => !(id in TAN_ARTS_C)).map(([, a]) => a.n),
+      ...Object.entries(POWERS).filter(([id]) => !(id in TAN_POWERS_C)).map(([, p]) => p.n),
       ...Object.values(SKILLS).map((s) => s.n),
       ...Object.values(GEAR).map((g) => g.n),
       ...Object.values(PASSIVES).map((p) => p.n),
@@ -258,16 +254,10 @@ describe('chỉ tiêu và dữ liệu công pháp mới đợt 4 (T110)', () => 
         expect(nhom.filter((id) => !!TAN_ARTS_C[id].boss), `boss g=${g}`).toHaveLength(2);
       }
       for (const el of ELEMENTS_ALL) {
-        expect(
-          IDS.filter((id) => TAN_ARTS_C[id].el == el),
-          `hệ ${el}`,
-        ).toHaveLength(3);
+        expect(IDS.filter((id) => TAN_ARTS_C[id].el == el), `hệ ${el}`).toHaveLength(3);
       }
       for (const v of ['tuyet', 'truc', 'viem', 'dao']) {
-        expect(
-          IDS.filter((id) => TAN_ARTS_C[id].shop == 1 && TAN_ARTS_C[id].vung == v),
-          `vung ${v}`,
-        ).toHaveLength(3);
+        expect(IDS.filter((id) => TAN_ARTS_C[id].shop == 1 && TAN_ARTS_C[id].vung == v), `vung ${v}`).toHaveLength(3);
       }
       for (const w of ALL_WHEN) {
         const n = IDS.filter((id) => TAN_POWERS_C[id].when == w).length;

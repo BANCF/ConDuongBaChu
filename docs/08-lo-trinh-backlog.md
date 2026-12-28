@@ -101,6 +101,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T106 | Nén bản đồ nước của nền khu, kho hình nhẹ thêm 0,55 MB | T18 | [112](112-viec-T106-ban-do-nuoc.md) | Chờ duyệt |
 | T107 | Liên chiêu vũ kỹ: 48 chuỗi hai và ba chiêu, đúng nhịp thì nổ cú chốt riêng (Antigravity làm, Claude kiểm và làm giao diện) | T105 | [114](114-viec-T107-lien-chieu.md) | Chờ duyệt |
 | T109 | Ngồi thiền mạnh dần theo cảnh giới, hiện tu vi mỗi phút (thầy giao 27/12/2026) | T102 | [109](109-viec-T102-treo-may.md) | Chờ duyệt |
+| T110 | 24 công pháp bậc Thiên và Linh, thần thông hai thức: thức một để lại vật, người chơi làm đúng việc thì thức hai bung (Antigravity làm, Claude kiểm và cân) | T86, T97 | [116](116-viec-T110-cong-phap-dot-4.md) | Chờ duyệt |
 | T98 | Sẵn sàng phát hành: phông trong kho, báo lỗi tải hình, màn chơi điện thoại gọn lại (thầy giao 27/12/2026) | T93 | [105](105-viec-T98-san-sang-phat-hanh.md) | Chờ duyệt |
 | T99 | Lớp chạm người chơi: góp ý, nhắc nghỉ, thêm vào màn hình chính, nội quy (thầy giao 27/12/2026) | T93 | [106](106-viec-T99-lop-phat-hanh.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |

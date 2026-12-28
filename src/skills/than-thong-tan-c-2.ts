@@ -67,24 +67,33 @@ export const TAN_C_POWER_2: Record<string, (v: number, q: PowerCtx) => boolean |
             const k = hien(this.t, L, 0.08, 0.3);
             const pop = quaDa(clamp(u * 3.4, 0, 1));
             const rot = this.t * 7.5;
-            netThuyMac(vat.x, vat.y - 12, 92 * pop, rot, u, 'kim', { cung: 3.1, day: 2.1, alpha: k });
+            netThuyMac(vat.x, vat.y - 12, 92 * pop, rot, u, 'kim', { cung: 3.1, day: 1.45, alpha: 0.82 * k });
             luoiTrangKhuyet(vat.x, vat.y - 12, 86 * pop, rot + Math.PI, u, 'kim', {
-              el2: 'trang',
+              el2: 'tho',
               lat: -1,
               cung: 2.8,
-              day: 1.9,
-              alpha: k,
+              day: 1.35,
+              alpha: 0.82 * k,
             });
             for (const s of [-1, 1]) {
               const z = rot + (s > 0 ? 0 : Math.PI);
-              veBinh('thuong', 'kim', vat.x + Math.cos(z) * 44, vat.y - 12 + Math.sin(z) * 30, z + Math.PI / 2, 64, 0.92 * k, 1.6);
+              veBinh(
+                'thuong',
+                'kim',
+                vat.x + Math.cos(z) * 44,
+                vat.y - 12 + Math.sin(z) * 30,
+                z + Math.PI / 2,
+                64,
+                0.92 * k,
+                1.6,
+              );
             }
-            gfx.light(vat.x, vat.y - 12, 195, c, 0.86 * k);
+            gfx.light(vat.x, vat.y - 12, 195, c, 0.55 * k);
           },
         });
         for (const e of vungHt(vat.x, vat.y, 98, v * 0.55, 'kim', { stun: 0.42, knockback: 75 })) {
           e.sunder = Math.max(e.sunder, 4.5);
-          burstFx(e.x, e.y - 10, 24, 'kim', 0.98);
+          burstFx(e.x, e.y - 10, 12, 'kim', 0.98);
         }
         tanTro(vat.x, vat.y - 12, 'kim', 20, 130);
         dauDat(vat.x, vat.y, 84, 'kim', 'nut', 1.4);
@@ -364,16 +373,19 @@ export const TAN_C_POWER_2: Record<string, (v: number, q: PowerCtx) => boolean |
                 gfx.ring(1, c, rx, ry - 12, 22, 16, 3, 0.85 * k);
               }
             }
-            luoiTrangKhuyet(cx, cy - 12, 88, dir, u, 'phong', { el2: 'trang', cung: 2.75, day: 2.1, alpha: k });
-            gfx.light(cx, cy - 10, 190, c, 0.85 * k);
+            luoiTrangKhuyet(cx, cy - 12, 88, dir, u, 'phong', { el2: 'thuy', cung: 2.75, day: 1.45, alpha: 0.82 * k });
+            gfx.light(cx, cy - 10, 190, c, 0.55 * k);
           },
         });
         const da = new Set<Foe>();
-        for (const e of [...trongDai(vat.x - Math.cos(dir) * 16, vat.y - Math.sin(dir) * 16, dir, 145, 58, 0), ...foesIn(vat.x, vat.y, 82)]) {
+        for (const e of [
+          ...trongDai(vat.x - Math.cos(dir) * 16, vat.y - Math.sin(dir) * 16, dir, 145, 58, 0),
+          ...foesIn(vat.x, vat.y, 82),
+        ]) {
           if (!da.has(e)) {
             da.add(e);
             danhHt(e, v * 0.55, 'phong', { a: dir, stun: 0.42, knockback: 75 });
-            burstFx(e.x, e.y - 10, 22, 'phong', 0.96);
+            burstFx(e.x, e.y - 10, 12, 'phong', 0.96);
           }
         }
         tanTro(vat.x + Math.cos(dir) * 40, vat.y - 10 + Math.sin(dir) * 40, 'phong', 20, 130);

@@ -10,9 +10,11 @@ import { game } from '../core/state';
 import { world } from '../core/world';
 import { ELEMENTS } from '../data/elements';
 import { gfx, net } from '../render/view';
-import { tanTro } from './sach-tan-chung';
+import { bay } from './dai-chieu';
+import { luoiTrangKhuyet, tanTro } from './sach-tan-chung';
 import { foesIn } from './shared';
 import { hurt } from './than-thong-chung';
+import { trongDai } from './tran-phai-chung';
 
 /** Bảy loại việc người chơi phải làm với vật để lại trên sân để bung thức hai */
 export type ViecHaiThuc = 'luot_qua' | 'danh_trung' | 'dung_trong' | 'du_quai' | 'doi_vu_khi' | 'chieu_qua' | 'roi_xa';
@@ -126,6 +128,94 @@ export function hoiMauHt(phan: number): void {
   healHero(game.p.max * clamp(phan, 0, 0.05));
 }
 
+/** Gọn cú pháp thêm hiệu ứng chỉ có hàm vẽ */
+export const fxHt = (l: number, draw: (t: number, u: number) => void) =>
+  addFx({
+    l,
+    draw() {
+      draw(this.t, this.t / l);
+    },
+  });
+
+/** Vẽ vòng sóng xung kích lớp nét cao hoặc vòng dự phòng */
+export function veSongHt(x: number, y: number, r: number, u: number, el: ElementId, manh: number, a: number, el2?: string) {
+  if (net.bat()) {
+    net.song(x, y, r, u, { el: el2 ?? el, el2: el, manh, alpha: a });
+  } else {
+    gfx.ring(1, el2 == 'trang' ? '#ffffff' : ELEMENTS[el].c, x, y, r, r * 0.68, 3, a);
+  }
+}
+
+/** Vẽ khung đa giác khép kín từ danh sách đỉnh */
+export function veKhungHt(lay: 0 | 1, col: string, pts: readonly [number, number][], lw: number, a: number, dy = 0) {
+  for (let i = 0; i < pts.length; i++) {
+    const [ax, ay] = pts[i];
+    const [bx, by] = pts[(i + 1) % pts.length];
+    gfx.line(lay, col, ax, ay + dy, bx, by + dy, lw, a);
+  }
+}
+
+/** Đánh diện rộng kèm bùng hạt trên từng quái trúng đòn */
+export function danhBungHt(
+  x: number,
+  y: number,
+  r: number,
+  v: number,
+  el: ElementId,
+  o: HitOptions = {},
+  sau?: (e: Foe) => void,
+  hat = 20,
+): Foe[] {
+  const ds = vungHt(x, y, r, v, el, o);
+  for (const e of ds) {
+    sau?.(e);
+    burstFx(e.x, e.y - 10, hat, el, hat > 20 ? 1 : 0.94);
+  }
+  return ds;
+}
+
+/** Đánh dải dọc theo hướng dir kết hợp vùng quanh vật, mỗi quái chịu đòn một lần */
+export function danhDaiHt(
+  vat: VatHaiThuc,
+  dir: number,
+  dai: number,
+  rong: number,
+  rTron: number,
+  v: number,
+  el: ElementId,
+  o: HitOptions,
+  sau?: (e: Foe) => void,
+  them: Foe[] = [],
+): void {
+  const da = new Set<Foe>();
+  const ox = Math.cos(dir) * 20;
+  const oy = Math.sin(dir) * 20;
+  for (const f of [...trongDai(vat.x - ox, vat.y - oy, dir, dai, rong, 0), ...foesIn(vat.x, vat.y, rTron), ...them]) {
+    if (!da.has(f)) {
+      da.add(f);
+      danhHt(f, v, el, { a: dir, ...o });
+      sau?.(f);
+      burstFx(f.x, f.y - 10, 13, el, 0.9);
+    }
+  }
+}
+
+/** Phóng tỏa so lưỡi trăng khuyết ra xung quanh vật */
+export function toaTrangHt(vat: VatHaiThuc, so: number, xa: number, v: number, el: ElementId): void {
+  for (let i = 0; i < so; i++) {
+    const z = (i * TAU) / so + 0.16;
+    bay(
+      0.5,
+      (u) => [vat.x + Math.cos(z) * xa * u, vat.y + Math.sin(z) * xa * 0.72 * u, z],
+      26,
+      v,
+      el,
+      { noReact: true, toiDa: 1 },
+      (X, Y, r, k) => luoiTrangKhuyet(X, Y - 12, 28, r, 0.26, el, { el2: 'trang', cung: 2, day: 1.35, alpha: k }),
+    );
+  }
+}
+
 /** Chọn điểm đặt vật lệch khỏi đám quái để người chơi phải chủ động dụ quái vào */
 export function diemLech(x: number, y: number, a: number, khoang = 64): { x: number; y: number } {
   const goc = [a + Math.PI * 0.52, a - Math.PI * 0.52, a + Math.PI, a];
@@ -231,8 +321,7 @@ export function datVatHaiThuc(opts: DatVatOpts): VatHaiThuc {
   const p0 = game.p;
   const x = clamp(opts.x, 48, Math.max(80, world.w - 48));
   const y = clamp(opts.y, 76, Math.max(100, world.h - 40));
-  const can =
-    opts.can ?? (opts.viec == 'dung_trong' ? 1 : opts.viec == 'roi_xa' ? 95 : opts.viec == 'du_quai' ? 1 : 0);
+  const can = opts.can ?? (opts.viec == 'dung_trong' ? 1 : opts.viec == 'roi_xa' ? 95 : opts.viec == 'du_quai' ? 1 : 0);
 
   let song = true;
   let px = p0.x;
@@ -324,8 +413,7 @@ export function datVatHaiThuc(opts: DatVatOpts): VatHaiThuc {
       } else if (vat.viec == 'danh_trung') {
         if (vat.t >= 0.08) {
           const vuaVung = !!p.swing && p.swing !== prevSwing;
-          const ganHoacHuong =
-            d <= vat.r + 42 || (d <= 145 && angleDiff(p.aim, angleTo(p, vat)) <= 0.9);
+          const ganHoacHuong = d <= vat.r + 42 || (d <= 145 && angleDiff(p.aim, angleTo(p, vat)) <= 0.9);
           if (vuaVung && ganHoacHuong) {
             kichBung();
             return;
