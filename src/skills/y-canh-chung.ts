@@ -1,4 +1,5 @@
 // Mảnh ghép đánh, bảo vệ trần chỉ số và hiệu ứng vẽ dùng chung cho 40 ý cảnh vũ kỹ (T105).
+import { boCua, meCua } from '../core/bo-binh';
 import type { ElementId, Foe, HitOptions, Target, WeaponId } from '../types';
 import { burstFx } from '../combat/fx';
 import { BODY_Y } from '../core/constants';
@@ -6,7 +7,7 @@ import { addShield, healHero, hitFoe } from '../core/damage';
 import { addFx } from '../core/effects';
 import { tonChieu } from '../core/linh-luc';
 import { TAU, angleDiff, angleTo, clamp, dist } from '../core/math';
-import { heldWeapon, isCommon } from '../core/rules';
+import { heldWeapon } from '../core/rules';
 import { game, napLinh } from '../core/state';
 import { skillCdMul, skillMpMul } from '../core/vu-ky';
 import { ELEMENTS } from '../data/elements';
@@ -40,11 +41,9 @@ export type YcRun = (ctx: YcCtx) => void;
 
 /** Vũ khí hiển thị cho chiêu k */
 export function binhCuaChieu(k: string): WeaponId {
-  if (!isCommon(k)) {
-    const p = k.split('_')[0];
-    if (p == 'kiem' || p == 'dao' || p == 'thuong' || p == 'quyen' || p == 'cung' || p == 'truong') {
-      return p;
-    }
+  const b = boCua(k);
+  if (b) {
+    return meCua(b);
   }
   const h = heldWeapon();
   return h == 'tay' ? 'kiem' : h;

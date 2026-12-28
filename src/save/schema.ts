@@ -1,4 +1,5 @@
 // Khuôn dữ liệu bản lưu và hàm kiểm chặt từng trường (không dùng any).
+import { BO_PRE } from '../data/bo-binh';
 import { ORIGINS, PATHS } from '../data/builds';
 import type { SoDiVat } from '../data/di-vat';
 import type { SoCongTich } from '../data/cong-tich';
@@ -35,6 +36,7 @@ import type {
   TuNgoaiTrang,
   WeaponId,
   ZoneId,
+  BoId,
 } from '../types';
 import { checkNameForm } from './name';
 import { cloneTrove, createTrove, gonSo, validateTrove, type SaveTrove } from './hanh-trang';
@@ -73,7 +75,7 @@ export interface SaveProgress extends SaveTrove {
   lenh: Partial<Record<RegionId, number>>;
   secrets: Record<string, number>;
   /** Từ bản 5 (T29, docs/35): thuần thục vũ khí, số lần dùng chiêu, công pháp */
-  mastery: Partial<Record<WeaponId, number>>;
+  mastery: Partial<Record<BoId, number>>;
   skillXp: Record<string, number>;
   arts: SaveArts;
   nv: SaveQuests;
@@ -412,13 +414,13 @@ function validateGrowth(raw: Record<string, unknown>): ValidationResult<Pick<Sav
   if (!isRecord(mastery) || !isRecord(skillXp) || !isRecord(arts)) {
     return { ok: false, error: 'Thuần thục vũ khí hoặc công pháp không hợp lệ.' };
   }
-  const m: Partial<Record<WeaponId, number>> = {};
+  const m: Partial<Record<BoId, number>> = {};
   for (const [w, n] of Object.entries(mastery)) {
     if (!isNonNegFinite(n)) {
       return { ok: false, error: 'Điểm thuần thục vũ khí không hợp lệ.' };
     }
-    if (Object.hasOwn(WEAPONS, w)) {
-      m[w as WeaponId] = n;
+    if (Object.hasOwn(WEAPONS, w) || Object.hasOwn(BO_PRE, w)) {
+      m[w as BoId] = n;
     }
   }
   const sx: Record<string, number> = {};

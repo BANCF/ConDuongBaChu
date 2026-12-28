@@ -1,4 +1,5 @@
 // Lướt né, đổi vũ khí, uống thuốc.
+import { boCam, boPhu } from './bo-binh';
 import { ringFx } from '../combat/fx';
 import { swapBurst } from '../combat/seals';
 import { DAN_HOI } from '../data/dan-duoc';
@@ -12,7 +13,7 @@ import { emit } from './events';
 import { DONG, ghiDong } from './ghi-dong';
 import { moveInput } from './input';
 import { onDodgePassive, onSwapPassive } from './noi-tai';
-import { heldWeapon, refreshHeroStats, spareWeapon } from './rules';
+import { refreshHeroStats } from './rules';
 import { game } from './state';
 import { TRUM } from '../data/canh-gioi';
 import { duocLuc } from './uy-trum';
@@ -53,8 +54,8 @@ export const dodgeRoll = () => {
 
 export const swapWeapon = () => {
   const p = game.p;
-  const w0 = heldWeapon();
-  const w1 = spareWeapon();
+  const w0 = boCam();
+  const w1 = boPhu();
   if (p.form > 0 || game.over || w0 == 'tay' || !w1) {
     return;
   }

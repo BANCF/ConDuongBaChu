@@ -20,6 +20,7 @@ import { HUYEN_POWER } from './than-thong-huyen';
 import { LINH_POWER } from './than-thong-linh';
 import { BEAST_POWER } from './than-thong-linh-thu';
 import { MON_POWER } from './than-thong-mon';
+import { BO_POWER } from './bo';
 import { TAN_DIA_POWER } from './than-thong-tan-dia';
 import { TAN_LINH_POWER } from './than-thong-tan-linh';
 import { TAN_THIEN_POWER } from './than-thong-tan-thien';
@@ -456,6 +457,7 @@ export const POWER_RUN: Record<string, (v: number, q: PowerCtx) => boolean | voi
   ...TAN_LINH_POWER,
   ...TAN_B_POWER_1,
   ...TAN_B_POWER_2,
+  ...BO_POWER,
 
   kiem_y(v, q) {
     const p = game.p;

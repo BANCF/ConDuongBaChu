@@ -1,4 +1,5 @@
 // Mọi thay đổi máu, khiên, trạng thái và phản ứng thuộc tính đi qua đây.
+import { boCam } from './bo-binh';
 import type { ElementId, Foe, HitOptions } from '../types';
 import { boltFx, burstFx, pillarFx, ringFx, spikeFx } from '../combat/fx';
 import { shadowGone } from '../combat/bong';
@@ -192,7 +193,7 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
     // cảnh giới vũ kỹ của chiêu sinh ra đòn này, công pháp tăng chiêu (T29)
     d *= skillDmgMul(skillCtx) * skillLuc(skillCtx) * (p.skillMul ?? 1);
   } else {
-    d *= masteryHitMul(heldWeapon()) * (p.comboMul ?? 1);
+    d *= masteryHitMul(boCam()) * (p.comboMul ?? 1);
     if (!o.noReact && !o.phu && !skillCtx) {
       lcTrung();
     }

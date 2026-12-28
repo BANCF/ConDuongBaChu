@@ -3,6 +3,7 @@
 import { burstFx, ringFx } from '../combat/fx';
 import { castCircle, playVfx } from '../combat/vfx';
 import { playSound } from '../core/audio';
+import { boCam } from '../core/bo-binh';
 import { activeArts, powerValue } from '../core/cong-phap';
 import { BODY_Y } from '../core/constants';
 import { addFx, addSparks, floatText, later, setSkillCtx } from '../core/effects';
@@ -53,7 +54,10 @@ export function powerCount(id: string): [number, number] | null {
   return every ? [(powerState().n[id] ?? 0) % every, every] : null;
 }
 
-const running = (id: string) => activeArts().some(([k]) => k == id);
+/** Công pháp theo binh khí chỉ vận khi đang cầm đúng dạng ấy (T111) */
+const hopBo = (id: string) => !ARTS[id].bo || boCam() == ARTS[id].bo;
+
+const running = (id: string) => hopBo(id) && activeArts().some(([k]) => k == id);
 /** Vật bay quanh người chừng nào công pháp còn được vận. f vẽ một vật theo góc. */
 function orbiting(
   id: string,
@@ -110,7 +114,7 @@ export function firePowers(when: PowerWhen, q: Partial<PowerCtx> = {}) {
   }
   for (const [id, slot] of activeArts()) {
     const d = POWERS[id];
-    if (!d || d.when != when) {
+    if (!d || d.when != when || !hopBo(id)) {
       continue;
     }
     if (d.every) {

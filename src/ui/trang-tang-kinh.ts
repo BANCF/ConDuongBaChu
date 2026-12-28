@@ -1,4 +1,5 @@
 // Tàng Kinh Các (T31): Tô Mặc Thư giữ kệ. Bên trái là quyển đang xem và nút chép, bên phải là kệ sách.
+import { boCua, boO, boTen } from '../core/bo-binh';
 import { artFitsRoot } from '../core/cong-phap';
 import { artShelf, bookShelf, buy, canBuy, type ShopItem } from '../core/cua-hang';
 import { tuViCan } from '../core/linh-luc';
@@ -17,8 +18,7 @@ import { REGIONS } from '../data/regions';
 import { SKILLS } from '../data/skills';
 import { keeperOf } from '../core/vai-tro';
 import { SACH_REALM, TRAI_DAO_MUL, type GearStat } from '../data/trang-bi';
-import { WEAPONS } from '../data/weapons';
-import type { RegionId, WeaponId } from '../types';
+import type { RegionId } from '../types';
 import type { BookPage } from './sach';
 import { chanDung } from './chan-dung';
 import {
@@ -82,7 +82,7 @@ function left(): string {
   const isArt = i.type == 'art';
   const g = gOf(i);
   const d = isArt ? ARTS[i.id] : null;
-  const w = i.id.split('_')[0] as WeaponId;
+  const w = boCua(i.id);
   const rows: [string, string][] = d
     ? [
         ...(Object.entries(d.fx) as [GearStat, number][]).map(([s, v]): [string, string] => [
@@ -92,7 +92,7 @@ function left(): string {
         ['Tu vi cần', tuViCan(g)],
       ]
     : [
-        ['Vũ khí', isCommon(i.id) ? 'Món nào cũng được' : WEAPONS[w].t],
+        ['Vũ khí', isCommon(i.id) ? 'Món nào cũng được' : w ? boTen(w) : ''],
         ['Hồi chiêu', `${String(SKILLS[i.id].cd).replace('.', ',')} giây`],
         ['Linh lực', linhLucChieu(i.id)],
         ['Tu vi cần', tuViCan(g)],
@@ -168,9 +168,7 @@ export const libraryPage: BookPage = {
   right,
   tip(k) {
     const id = k.slice(3);
-    return k.startsWith('cp:')
-      ? { html: artTip(id) }
-      : { html: skillTip(id, isCommon(id) ? build.wp[0] : (id.split('_')[0] as WeaponId)) };
+    return k.startsWith('cp:') ? { html: artTip(id) } : { html: skillTip(id, boCua(id) ?? boO(0)!) };
   },
   pick(k) {
     picked = k.slice(3);

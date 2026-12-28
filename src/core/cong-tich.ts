@@ -18,7 +18,7 @@ import { QUEST_LIST } from '../data/nhiem-vu';
 import { SKILLS } from '../data/skills';
 import { CONTINENTS, ZONES } from '../data/the-gioi/dai-luc';
 import { THU_KY_IDS, THU_LINH_IDS } from '../data/thu-cuoi';
-import type { Foe, WeaponId, ZoneId } from '../types';
+import type { Foe, ZoneId, BoId } from '../types';
 import { playSound } from './audio';
 import { artMaxTier } from './cong-phap';
 import { beasts } from './do-giam';
@@ -189,7 +189,7 @@ export function doChiSo(): Record<CtChiSo, number> {
   }
 
   let vkBac = build.wp.length ? 1 : 0;
-  for (const w of Object.keys(prog.mastery) as WeaponId[]) {
+  for (const w of Object.keys(prog.mastery) as BoId[]) {
     const t = masteryTier(w);
     if (t > vkBac) {
       vkBac = t;

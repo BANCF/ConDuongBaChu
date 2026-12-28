@@ -1,11 +1,11 @@
 // Dòng chỉ dẫn dưới thanh máu (T30): luôn nói người chơi nên làm gì tiếp, xếp theo việc gấp nhất.
+import { boCam, boCua, boTen } from './bo-binh';
 import { BM } from '../data/ban-menh';
 import { SECRETS } from '../data/bi-canh';
 import { ARTS } from '../data/cong-phap';
 import { MASTERY_TIERS } from '../data/cong-phap';
 import { SKILLS } from '../data/skills';
 import { ITEM_NAMES, MACH_ITEM } from '../data/tu-vi';
-import { WEAPONS } from '../data/weapons';
 import type { PathId } from '../types';
 import { bmItem } from './ban-menh';
 import { secretRun } from './bi-canh';
@@ -13,7 +13,7 @@ import { sideOpen } from './cong-phap';
 import { junkValue } from './da-bao';
 import { chuLinhThach } from './gia';
 import { canRefine, danDienCap, expNeed, lenhCount, prog, waitingBreakthrough } from './progress';
-import { defaultSkills, heldWeapon, isCommon, linkCode, linkPaths } from './rules';
+import { defaultSkills, isCommon, linkCode, linkPaths } from './rules';
 import { huntZone } from './san-o';
 import { build, game } from './state';
 import { chapterDone, mainId, questOf } from './nhiem-vu';
@@ -47,14 +47,14 @@ export function chuaVan(touch: boolean): string | null {
 
 /** Học vũ kỹ mới mà chưa đặt vào ô nào thì nhắc (T33), đã thử qua rồi thì thôi */
 export function chuaDung(touch: boolean): string | null {
-  const w = heldWeapon();
+  const w = boCam();
   if (w == 'tay') {
     return null;
   }
   const idle = prog.books.find(
     (k) =>
       isBookSkill(k) &&
-      (isCommon(k) || k.startsWith(w + '_')) &&
+      (isCommon(k) || boCua(k) == w) &&
       !prog.skillXp[k] &&
       skillOpen(k, w) &&
       !linkPaths(w).includes(linkCode(k)),
@@ -105,7 +105,7 @@ export function guideText(touch: boolean, urgent = false): string | null {
   if (junk >= 10 && world.zone?.npcs?.some((n) => n.id == keeperOf('bao').id)) {
     return `Túi có tạp vật đáng giá ${chuLinhThach(junk)}: ghé Đa Bảo Các bán cho ${keeperOf('bao').name}`;
   }
-  const w = heldWeapon();
+  const w = boCam();
   if (w != 'tay') {
     const idle = chuaDung(touch);
     if (idle) {
@@ -117,7 +117,7 @@ export function guideText(touch: boolean, urgent = false): string | null {
     const m = masteryInfo(w);
     const next = defaultSkills(w).find((k) => skillNeedTier(k) == m.tier + 1);
     if (m.to !== null && next) {
-      return `Thuần thục ${WEAPONS[w].t.toLowerCase()} ${Math.floor(m.pts)}/${m.to}: lên ${MASTERY_TIERS[m.tier].n} lĩnh ngộ ${SKILLS[next].n}`;
+      return `Thuần thục ${boTen(w).toLowerCase()} ${Math.floor(m.pts)}/${m.to}: lên ${MASTERY_TIERS[m.tier].n} lĩnh ngộ ${SKILLS[next].n}`;
     }
   }
   if (urgent) {

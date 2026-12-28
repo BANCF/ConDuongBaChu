@@ -28,18 +28,7 @@ import { chepTreo, treoMoi } from './so-treo';
 import { chepYc, ycMoi, type SoYCanh } from './so-y-canh';
 import { chepThu, thuMoi } from './so-thu';
 import { chepThap, thapMoi } from './so-thap';
-import type {
-  ElementId,
-  PathId,
-  PhucLoi,
-  QuestLog,
-  RegionId,
-  SoThap,
-  SoVongQuay,
-  TuNgoaiTrang,
-  WeaponId,
-  ZoneId,
-} from '../types';
+import type { ElementId, PathId, PhucLoi, QuestLog, RegionId, SoThap, SoVongQuay, TuNgoaiTrang, ZoneId, BoId } from '../types';
 import { REGIONS } from '../data/regions';
 import type { GearSlot, GearStat } from '../data/trang-bi';
 import type { NgocId } from '../data/ngoc-kham';
@@ -176,7 +165,7 @@ export interface Progress {
   /** số giây nhanh nhất mỗi bí cảnh đã qua */
   secrets: Record<string, number>;
   /** điểm thuần thục từng vũ khí (T29) */
-  mastery: Partial<Record<WeaponId, number>>;
+  mastery: Partial<Record<BoId, number>>;
   /** số lần dùng từng chiêu khi có quái gần (T29) */
   skillXp: Record<string, number>;
   arts: ArtsState;
@@ -185,7 +174,7 @@ export interface Progress {
   gear: GearState;
   mat: ForgeMat;
   books: string[];
-  sets: Partial<Record<WeaponId, string[]>>;
+  sets: Partial<Record<BoId, string[]>>;
   /** tạp vật để bán, khóa 'nanh.0' là món và phẩm (T32) */
   junk: Record<string, number>;
   /** các khu có Truyền Tống Trận đã kích hoạt (T24) */

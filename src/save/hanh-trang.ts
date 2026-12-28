@@ -1,5 +1,6 @@
 // Phần linh thạch, trang bị, nguyên liệu rèn, sách chiêu và bộ chiêu nối trong bản lưu (từ bản 6, T31); tạp vật từ bản 7 (T32), trận đã mở từ bản 8 (T24), đan dược và quầy quý từ bản 9 (T34).
 // Mã lạ thì bỏ món đó, không làm hỏng cả bản lưu. Số sai kiểu thì báo hỏng như các phần khác.
+import { BO_PRE } from '../data/bo-binh';
 import { BM, THANG_PHAM } from '../data/ban-menh';
 import { DAN } from '../data/dan-duoc';
 import { ELEMENTS } from '../data/elements';
@@ -11,7 +12,7 @@ import { TAP_VAT, TAP_VAT_PHAM } from '../data/tap-vat';
 import { AFFIX, GEAR, GEAR_BAG_CAP, GEAR_SLOTS, REN, type GearSlot, type GearStat } from '../data/trang-bi';
 import { ZONES } from '../data/the-gioi/dai-luc';
 import { WEAPONS } from '../data/weapons';
-import type { ElementId, PathId, WeaponId } from '../types';
+import type { ElementId, PathId, BoId } from '../types';
 import { isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult } from './kiem';
 
 export interface SaveGearItem {
@@ -34,7 +35,7 @@ export interface SaveTrove {
   /** sách chiêu trái đạo đã học */
   books: string[];
   /** bộ chiêu nối đang đặt cho từng vũ khí, chỉ ghi khi khác đại đạo */
-  sets: Partial<Record<WeaponId, string[]>>;
+  sets: Partial<Record<BoId, string[]>>;
   /** tạp vật chờ bán: 'nanh.0' là món và phẩm */
   junk: Record<string, number>;
   /** khu có Truyền Tống Trận đã kích hoạt, từ bản 8 (T24) */
@@ -163,8 +164,8 @@ function readItem(raw: unknown): SaveGearItem | null | undefined {
 }
 
 /** Mã ô nối có thật với vũ khí w: chiêu của đại đạo, vũ kỹ từ sách, hoặc vũ kỹ dùng chung (T33) */
-const isLinkCode = (w: WeaponId, q: string) =>
-  q != 'k' && q != 'h' && Object.hasOwn(SKILLS, q.startsWith('chung_') ? q : `${w}_${q}`);
+const isLinkCode = (w: BoId, q: string) =>
+  q != 'k' && q != 'h' && Object.hasOwn(SKILLS, q.startsWith('chung_') ? q : `${BO_PRE[w] ?? w}_${q}`);
 
 /** Đan dược và quầy quý (T34): đan lạ, món lạ thì bỏ, số hỏng thì báo hỏng */
 function validateShop(raw: Record<string, unknown>): ValidationResult<Pick<SaveTrove, 'dan' | 'danT' | 'quay'>> {
@@ -276,13 +277,13 @@ export function validateTrove(raw: Record<string, unknown>): ValidationResult<Sa
   for (const [w, v] of Object.entries(sets)) {
     // bộ chiêu lạ hoặc trùng thì bỏ, về lại bộ theo đại đạo
     if (
-      Object.hasOwn(WEAPONS, w) &&
+      (Object.hasOwn(WEAPONS, w) || Object.hasOwn(BO_PRE, w)) &&
       Array.isArray(v) &&
       v.length <= 3 &&
       new Set(v).size == v.length &&
-      v.every((p) => typeof p == 'string' && isLinkCode(w as WeaponId, p))
+      v.every((p) => typeof p == 'string' && isLinkCode(w as BoId, p))
     ) {
-      st[w as WeaponId] = [...v];
+      st[w as BoId] = [...v];
     }
   }
   if (!isRecord(junk)) {

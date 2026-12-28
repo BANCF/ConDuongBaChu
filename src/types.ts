@@ -1,8 +1,10 @@
 // Từ điển kiểu dữ liệu của game. Tên trường ngắn trong vòng lặp nóng được giải nghĩa ở đây.
 import type { Pack, TerrainTrap, Zone, ZoneId } from './types-khu';
 import type { KiepRun } from './types-kiep';
+import type { BoId, HeldId, WeaponId } from './types-binh';
 import type { Cau, QuestPickup, TalkState } from './types-nv';
 
+export * from './types-binh';
 export * from './types-kiep';
 export * from './types-luu';
 export * from './types-khu';
@@ -15,9 +17,6 @@ export type HomeRegion = Exclude<RegionId, 'giua' | 'troi' | 'sao'>;
 export type OriginId = 'tien' | 'ma' | 'yeu';
 export type PathId = 'linh' | 'the' | 'hon';
 export type ElementId = 'kim' | 'moc' | 'thuy' | 'hoa' | 'tho' | 'bang' | 'phong' | 'loi';
-export type WeaponId = 'kiem' | 'dao' | 'thuong' | 'quyen' | 'cung' | 'truong';
-/** Thứ đang cầm: một vũ khí, hoặc 'tay' khi chưa có món nào */
-export type HeldId = WeaponId | 'tay';
 /** truc = áp sát, den = bắn xa, da = húc, coc = cọc gỗ luyện công */
 export type FoeKind = 'truc' | 'den' | 'da' | 'boss' | 'coc';
 export type FoeHabit = 'dao' | 'ngu' | 'canh';
@@ -438,7 +437,7 @@ export interface Shot extends Point {
 
 /** Khí ấn: xem docs/04-he-chieu-thuc.md */
 export interface Seal extends Point {
-  w: WeaponId;
+  w: BoId;
   id: number;
   t: number;
   /** tuổi */

@@ -5,13 +5,16 @@ import { ORIGINS } from '../data/builds';
 import { SUC_CHIEU } from '../data/linh-luc';
 import { SKILLS } from '../data/skills';
 import { SACH_TIER, TRAI_DAO_MUL, TRAI_DAO_TIER, VU_KY_PHAM } from '../data/trang-bi';
+import { BO_PRE, BO_RIENG } from '../data/bo-binh';
+import { DANG_BINH, DANG_IDS } from '../data/dang-binh';
 import { WEAPONS } from '../data/weapons';
-import type { PathId, WeaponId } from '../types';
+import type { BoId, PathId, WeaponId } from '../types';
 import { playSound } from './audio';
+import { boCam, boCua, boMang, boTen, meCua } from './bo-binh';
 import { emit } from './events';
 import { sucChieu } from './linh-luc';
 import { prog } from './progress';
-import { defaultSkills, heldWeapon, isCommon, linkPaths, linkSkill } from './rules';
+import { defaultSkills, isCommon, linkPaths, linkSkill } from './rules';
 import { build, game } from './state';
 import { pushNews } from './tin';
 import { truyenThuaMul } from './truyen-thua';
@@ -23,10 +26,13 @@ export const glowUntil: Record<string, number> = {};
 /** Giây ô chiêu mới mở sáng lên */
 export const GLOW_SEC = 3;
 
-export const masteryPts = (w: WeaponId) => prog.mastery[w] ?? 0;
+const laBo = (w: string): w is BoId => Object.hasOwn(WEAPONS, w) || Object.hasOwn(BO_PRE, w);
+
+/** Bộ riêng chưa luyện lần nào thì khởi đầu bằng căn cơ của loại gốc, hạ con quái đầu tiên là tách hẳn (T111) */
+export const masteryPts = (w: BoId): number => prog.mastery[w] ?? prog.mastery[meCua(w)] ?? 0;
 
 /** Tầng thuần thục, đếm từ 1 */
-export function masteryTier(w: WeaponId): number {
+export function masteryTier(w: BoId): number {
   const x = masteryPts(w);
   let t = 1;
   MASTERY_TIERS.forEach((q, i) => {
@@ -37,8 +43,12 @@ export function masteryTier(w: WeaponId): number {
   return t;
 }
 
+/** Tầng cao nhất của một loại vũ khí, tính cả các dạng có bộ riêng thuộc loại ấy (T111) */
+export const tangLoai = (w: WeaponId): number =>
+  Math.max(masteryTier(w), ...DANG_IDS.filter((d) => BO_RIENG[d] && DANG_BINH[d].me == w).map(masteryTier));
+
 /** Tầng cao nhất trong các vũ khí đang có */
-const bestTier = () => Math.max(1, ...build.wp.map(masteryTier));
+const bestTier = () => Math.max(1, ...boMang().map(masteryTier));
 
 /** Chiêu xuất thân không theo vũ khí: mở khi có vũ khí bất kỳ tới Tiểu thành (tầng 3) */
 export const ORIGIN_TIER = 3;
@@ -87,7 +97,7 @@ export function skillNeedTier(k: string): number {
 }
 
 /** Chiêu đã mở chưa. Ngoài thế giới (sân luyện công, đánh đợt) mở đủ như trước. */
-export function skillOpen(k: string, w?: WeaponId): boolean {
+export function skillOpen(k: string, w?: BoId): boolean {
   if (!game || game.mode != 'world') {
     return true;
   }
@@ -98,15 +108,15 @@ export function skillOpen(k: string, w?: WeaponId): boolean {
   if (ORIGINS[build.org]?.sk == k) {
     return bestTier() >= need;
   }
-  const wp = w ?? (isCommon(k) ? heldWeapon() : (k.split('_')[0] as WeaponId));
-  return wp != 'tay' && masteryTier(wp) >= need && (!needsBook(k) || prog.books.includes(k));
+  const wp = w ?? (isCommon(k) ? boCam() : boCua(k));
+  return !!wp && wp != 'tay' && masteryTier(wp) >= need && (!needsBook(k) || prog.books.includes(k));
 }
 
 /** Chiêu nối đã học, đặt vào ô được */
-export const linkLearned = (w: WeaponId, q: string) => !!SKILLS[linkSkill(w, q)] && skillOpen(linkSkill(w, q), w);
+export const linkLearned = (w: BoId, q: string) => !!SKILLS[linkSkill(w, q)] && skillOpen(linkSkill(w, q), w);
 
 /** Đặt chiêu nối có mã p vào ô nối thứ i của vũ khí w. Chiêu đang ở ô khác thì hai ô đổi chỗ. */
-export function setLink(w: WeaponId, i: number, p: string): boolean {
+export function setLink(w: BoId, i: number, p: string): boolean {
   const cur = [...linkPaths(w)];
   if (i < 0 || i >= cur.length || !linkLearned(w, p)) {
     return false;
@@ -130,8 +140,8 @@ export function setLink(w: WeaponId, i: number, p: string): boolean {
 }
 
 /** Cộng điểm thuần thục. Lên tầng thì báo và làm sáng các ô chiêu vừa mở. */
-export function gainMastery(w: WeaponId, n: number) {
-  if (n <= 0 || !WEAPONS[w]) {
+export function gainMastery(w: BoId, n: number) {
+  if (n <= 0 || !laBo(w)) {
     return;
   }
   const before = masteryTier(w);
@@ -141,7 +151,7 @@ export function gainMastery(w: WeaponId, n: number) {
   if (after <= before) {
     return;
   }
-  pushNews(`Thuần thục ${WEAPONS[w].t.toLowerCase()} lên ${MASTERY_TIERS[after - 1].n}`, '#ffd98a');
+  pushNews(`Thuần thục ${boTen(w).toLowerCase()} lên ${MASTERY_TIERS[after - 1].n}`, '#ffd98a');
   const t = game ? game.t : 0;
   for (const k of defaultSkills(w)) {
     const need = skillNeedTier(k);
@@ -154,7 +164,7 @@ export function gainMastery(w: WeaponId, n: number) {
     }
   }
   if (MASTERY_TIERS[after - 1].bonus > MASTERY_TIERS[before - 1].bonus) {
-    pushNews(`Đòn thường ${WEAPONS[w].t.toLowerCase()} +${Math.round(MASTERY_TIERS[after - 1].bonus * 100)}%`, '#ffd98a');
+    pushNews(`Đòn thường ${boTen(w).toLowerCase()} +${Math.round(MASTERY_TIERS[after - 1].bonus * 100)}%`, '#ffd98a');
   }
   emit('loadout');
   emit('progress');
@@ -203,14 +213,14 @@ export const skillMpMul = (k: string) => (game?.mode == 'world' ? SKILL_RANKS[sk
 
 /** Sát thương đòn thường và trọng kích thêm theo tầng thuần thục của vũ khí đang cầm */
 export function masteryHitMul(w: string): number {
-  if (game?.mode != 'world' || !WEAPONS[w]) {
+  if (game?.mode != 'world' || !laBo(w)) {
     return 1;
   }
-  return 1 + MASTERY_TIERS[masteryTier(w as WeaponId) - 1].bonus;
+  return 1 + MASTERY_TIERS[masteryTier(w) - 1].bonus;
 }
 
 /** Số liệu cho bảng Tu luyện: điểm đang có, điểm tầng sau (null nếu đã tối đa) */
-export function masteryInfo(w: WeaponId) {
+export function masteryInfo(w: BoId) {
   const t = masteryTier(w);
   const next = MASTERY_TIERS[t];
   return {

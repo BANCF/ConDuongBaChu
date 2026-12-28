@@ -1,9 +1,7 @@
 // Dữ liệu mười sáu dạng binh khí Đợt A và Đợt B (T87): mã, tên, loại mẹ, mô tả nhịp, tên trọng kích và bảng nhịp đòn thường. Chỉ dữ liệu.
-import type { ComboStep, WeaponId } from '../types';
+import type { ComboStep, DangId, DangIdA, DangIdB, WeaponId } from '../types';
 
-export type DangIdA = 'song_kiem' | 'trong_kiem' | 'phu' | 'liem' | 'con' | 'trao' | 'no' | 'phien';
-export type DangIdB = 'nhuyen_kiem' | 'loan_dao' | 'kich' | 'dinh_ba' | 'hoan' | 'phi_dao' | 'cam' | 'phat_tran';
-export type DangId = DangIdA | DangIdB;
+export type { DangId, DangIdA, DangIdB };
 
 export interface DangBinhDef {
   id: DangId;

@@ -1,4 +1,5 @@
 // Trọng kích: giữ để tụ, thả để đánh, mang linh căn thứ hai.
+import { anKieu, boCam } from '../core/bo-binh';
 import type { Foe, Target } from '../types';
 import { DANG_CAN_HEAVY } from './dang-can';
 import { DANG_CAN_B_HEAVY } from './dang-can-b';
@@ -105,15 +106,17 @@ export function releaseHeavy(lv: 1 | 2, a: number, T: Target) {
     HEAVY_ATTACK[w](a, el, ELEMENTS[el].c, lv, T);
   }
   game.heavies = (game.heavies || 0) + 1;
-  if (lv > 1) {
+  const bo = boCam();
+  if (lv > 1 && bo != 'tay') {
     later(0.4, () => {
       const e = nearestFoe(T, 60);
-      if (w != 'cung') {
-        addSeal(w, w == 'kiem' || w == 'quyen' ? p.x : T.x, w == 'kiem' || w == 'quyen' ? p.y : T.y, {
+      const than = anKieu(bo) == 'than';
+      if (anKieu(bo) != 'quai') {
+        addSeal(bo, than ? p.x : T.x, than ? p.y : T.y, {
           a,
         });
       } else if (e) {
-        addSeal(w, e.x, e.y, {
+        addSeal(bo, e.x, e.y, {
           e,
         });
       }

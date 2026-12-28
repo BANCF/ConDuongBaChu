@@ -1,4 +1,6 @@
 // Thanh máu, linh lực, khí ấn và hàng nút chiêu.
+import { anCua, boCam, boPhu, dangCuaO } from '../core/bo-binh';
+import { GEAR } from '../data/trang-bi';
 import { SEAL_MAX, sealCount } from '../combat/seals';
 import { khiLine } from '../core/linh-khi';
 import { danDienCap, expNeed, prog } from '../core/progress';
@@ -27,8 +29,8 @@ import { WAVES } from '../data/foes';
 import { HEAVY_ICON, WEAPON_ICON } from '../data/icons';
 import { REGIONS } from '../data/regions';
 import { SKILLS } from '../data/skills';
-import { HEAVY_TEXT, SEAL_INFO, WEAPONS } from '../data/weapons';
-import type { BeastId, ElementId, WeaponId } from '../types';
+import { HEAVY_TEXT, WEAPONS } from '../data/weapons';
+import type { BeastId, ElementId, BoId } from '../types';
 import { heroBeast } from '../core/ngoai-hinh';
 import { inChuPhim, keyLabel, opts } from '../core/tuy-chon';
 import { bareIcon, oChieu, oSkill } from './icons';
@@ -48,12 +50,20 @@ const BEAST_HIT: Record<BeastId, string> = { ho_ly: 'ho', ho: 'ho', xa: 'ran', u
 
 let vongO = '';
 
+/** Hình món đang mặc ở ô vũ khí thứ i: dạng binh khí mới thì nút đánh mang đúng hình món ấy (T111) */
+const hinhMon = (i: number) => GEAR[prog.gear.eq[i ? 'wp2' : 'wp']!.b].ic;
+const tenO = (i: number) => {
+  const d = dangCuaO(i);
+  return d ? DANG_BINH[d].n : WEAPONS[build.wp[i]].t;
+};
+
 export function buildPads() {
   const p = game.p;
   const f = p.form > 0;
   const ks = castSlots();
   const w = heldWeapon();
   const w2 = spareWeapon();
+  const b2 = boPhu();
   const dang = dangCam();
   const goc = rootAt(0);
   const L: any[] = [
@@ -68,7 +78,11 @@ export function buildPads() {
             beastKit().doc ? 0 : 1,
             beastKit().doc ? -0.6 : 0,
           )
-        : oChieu('k/atk_' + (w == 'tay' ? 'quyen' : w), WEAPON_ICON[w == 'tay' ? 'quyen' : w], w == 'tay' ? null : goc),
+        : oChieu(
+            dang ? hinhMon(p.weaponIdx) : 'k/atk_' + (w == 'tay' ? 'quyen' : w),
+            WEAPON_ICON[w == 'tay' ? 'quyen' : w],
+            w == 'tay' ? null : goc,
+          ),
       f ? beastKit().don : w == 'tay' ? 'Tay không' : dang ? DANG_BINH[dang].n : WEAPONS[w].t,
       goc,
     ],
@@ -85,7 +99,17 @@ export function buildPads() {
         ]),
     ...ks.map((k, i) => ['s' + i, 'Digit' + (i + 1), oSkill(k, skillElement(k)), SKILLS[k].n, skillElement(k)]),
     ['dash', 'Space', oChieu('k/dash', 'i/boot', 'phong'), 'Lướt né', 'phong'],
-    ...(w2 ? [['swap', 'KeyQ', oChieu('k/atk_' + w2, WEAPON_ICON[w2], null), 'Đổi: ' + WEAPONS[w2].t, null]] : []),
+    ...(w2 && b2
+      ? [
+          [
+            'swap',
+            'KeyQ',
+            oChieu(dangCuaO(p.weaponIdx ^ 1) ? hinhMon(p.weaponIdx ^ 1) : 'k/atk_' + w2, WEAPON_ICON[w2], null),
+            'Đổi: ' + tenO(p.weaponIdx ^ 1),
+            null,
+          ],
+        ]
+      : []),
     ['pot', 'KeyH', oChieu('k/pot', 'i/potion', 'moc'), 'Hồi sinh lực', 'moc'],
   ];
   const steps = dang ? DANG_BINH[dang].buoc : COMBOS[w];
@@ -133,7 +157,7 @@ let tipWait = 0;
 function watchSkill(el: HTMLElement) {
   el.addEventListener('pointerenter', (e: PointerEvent) => {
     const k = el.dataset.k;
-    const w = heldWeapon();
+    const w = boCam();
     if (e.pointerType != 'mouse' || !k || w == 'tay' || !SKILLS[k]) {
       return;
     }
@@ -234,7 +258,7 @@ export function drawHud() {
         }
       }
       q.el.dataset.k = k;
-      no = !open || p.mp < tonChieu(k) * skillMpMul(k) || (k.endsWith('_h') && sealCount(heldWeapon() as WeaponId) < 3);
+      no = !open || p.mp < tonChieu(k) * skillMpMul(k) || (k.endsWith('_h') && sealCount(boCam() as BoId) < 3);
     } else if (q.id == 'dash') {
       t = p.dodgeT;
       m = dodgeCd();
@@ -275,7 +299,7 @@ export function drawHud() {
     q.el.classList.toggle('dem', q.id == 'pot' && t <= 0.05);
   }
   capNoi(padButtons);
-  const ow = heldWeapon();
+  const ow = boCam();
   const on = ow == 'tay' ? 0 : sealCount(ow);
   const ok2 = ow + on;
   $('#ob').hidden = ow == 'tay';
@@ -284,9 +308,10 @@ export function drawHud() {
     const cu = padButtons.seals?.startsWith(ow) ? +padButtons.seals.slice(ow.length) : on;
     padButtons.seals = ok2;
     $('#ob').classList.toggle('du', on >= SEAL_MAX);
-    Object.assign($('#ob').dataset, { nhan: SEAL_INFO[ow].n, phu: SEAL_INFO[ow].d });
+    const an = anCua(ow);
+    Object.assign($('#ob').dataset, { nhan: an.n, phu: an.d });
     $('#ob').innerHTML =
-      `<img src="${bareIcon(30, SEAL_INFO[ow].ic, rootAt(0), ow == 'thuong' ? 0.7 : ow == 'dao' ? 0.8 : 1, ow == 'kiem' || ow == 'thuong' || ow == 'dao' ? -0.8 : 0)}" alt="">${Array.from(
+      `<img src="${bareIcon(30, an.ic, rootAt(0), ow == 'thuong' ? 0.7 : ow == 'dao' ? 0.8 : 1, ow == 'kiem' || ow == 'thuong' || ow == 'dao' ? -0.8 : 0)}" alt="">${Array.from(
         {
           length: SEAL_MAX,
         },

@@ -22,6 +22,7 @@ import { beastNeed, isBeastSkill, isBeastUlt } from '../core/yeu-than';
 import { ULT_FLASH } from '../data/vfx';
 import { SEAL_INFO } from '../data/weapons';
 import { CUNG_SKILLS } from './cung';
+import { BO_CAST } from './bo';
 import { DAO_SKILLS } from './dao';
 import { SACH_CAN } from './sach-can';
 import { SACH_DIA } from './sach-dia';
@@ -66,6 +67,7 @@ export const SKILL_CAST = {
   ...SACH_DIA_XA,
   ...SACH_THIEN,
   ...SACH_LINH,
+  ...BO_CAST,
   ...TRAN_PHAI_KIEM,
   ...TRAN_PHAI_CAN,
   ...TRAN_PHAI_CUNG,

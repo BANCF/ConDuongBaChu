@@ -1,4 +1,5 @@
 // Hạ quái: nhận tu vi, linh khí vào đan điền, món rơi nằm trên đất tự hút vào người (docs/11).
+import { boCam } from './bo-binh';
 import { growWeapon } from './ban-menh';
 import { noteDi } from './di-vat';
 import { noteCtHa } from './cong-tich';
@@ -38,7 +39,6 @@ import {
 import { dropScroll, rollArtDrop } from './bi-kip';
 import { dropLoot, dropMat, dropThing } from './roi';
 import { countForStock } from './quay-quy';
-import { heldWeapon } from './rules';
 import { build, game } from './state';
 import { pushNews } from './tin';
 import { noteMonKill } from './tong-mon';
@@ -79,7 +79,7 @@ export function onFoeKilled(e: Foe) {
   // công pháp tăng tu vi từ quái (T29)
   const exp = killExp(k, { org: build.org, roots: build.root.length }) * (game.p.expMul ?? 1);
   // thuần thục vũ khí đang cầm: thường 1, tinh anh 3, trùm 10, theo độ chênh như tu vi (T29)
-  const w = heldWeapon();
+  const w = boCam();
   if (w != 'tay') {
     gainMastery(w, KILL_KIND[k.cls] * diffRow(kyDiff(k)).exp);
   }

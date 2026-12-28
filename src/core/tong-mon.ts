@@ -1,4 +1,5 @@
 // Gia nhập tông môn, gia tộc (T39, docs/46): xét điều kiện, vào, rời, nhận và trả việc, góp công lên bậc, kho đổi đồ, phe phản diện.
+import { boCua } from './bo-binh';
 import { ART_GRADES, ART_STAT_NAME, ARTS, MASTERY_TIERS, type ArtStat } from '../data/cong-phap';
 import { ORIGINS, PATHS } from '../data/builds';
 import { SECRETS } from '../data/bi-canh';
@@ -48,7 +49,7 @@ import { pushNews } from './tin';
 import { addGear, dropPool, makeGear, pct1 } from './trang-bi';
 import { bonusOf, curMon, monBac, monBacName } from './tong-mon-bac';
 import { binhTran, vuTran } from './truyen-thua';
-import { masteryTier } from './vu-ky';
+import { tangLoai } from './vu-ky';
 import { currentRegion, getZone, landRegion, world } from './world';
 
 export const MON_COLOR = '#ffd98a';
@@ -92,7 +93,7 @@ function check(d: DieuKien): Dieu {
       return { ok: build.path.includes(d.v), chu: `Đi con đường ${PATHS[d.v].n}` };
     case 'wp':
       return {
-        ok: build.wp.includes(d.v) && masteryTier(d.v) >= d.t,
+        ok: build.wp.includes(d.v) && tangLoai(d.v) >= d.t,
         chu: `Dùng ${WEAPONS[d.v].t.toLowerCase()}, thuần thục từ bậc ${MASTERY_TIERS[d.t - 1].n}`,
       };
     case 'ha':
@@ -420,7 +421,7 @@ export function khoList(): KhoMon[] {
   const known = prog.arts.known[m.art];
   const bac = monBac();
   const vu = SKILLS[vuTran(m.id)];
-  const wpn = WEAPONS[vuTran(m.id).split('_')[0]];
+  const wpn = WEAPONS[boCua(vuTran(m.id))!];
   const face: Record<KhoId, Pick<KhoMon, 'n' | 'sub' | 'ic' | 'tone' | 'c'> | null> = {
     art: known ? null : { n: A.n, sub: 'Công pháp trấn phái', ic: `bk/${A.el ?? 'khong'}/${A.g}`, c: ART_GRADES[A.g].c },
     tam:

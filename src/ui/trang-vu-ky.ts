@@ -1,6 +1,7 @@
 // Trang Vũ kỹ (T31): bên trái là ô chiêu của vũ khí đang xem và đường thuần thục, bên phải là kệ trúc giản.
+import { boCua, boMang, boO, boTen } from '../core/bo-binh';
 import { homeName, keeperOf } from '../core/vai-tro';
-import { isCommon, linkCode, linkPaths, linkSkill, skillElement, skillsOf } from '../core/rules';
+import { isCommon, linkCode, linkPaths, linkSkill, skillElement, skillsOf, defaultSkills } from '../core/rules';
 import { build, game } from '../core/state';
 import { prog } from '../core/progress';
 import {
@@ -22,8 +23,7 @@ import { ORIGINS } from '../data/builds';
 import { ELEMENTS } from '../data/elements';
 import { SKILLS } from '../data/skills';
 import { TRAI_DAO_MUL } from '../data/trang-bi';
-import { WEAPONS } from '../data/weapons';
-import type { WeaponId } from '../types';
+import type { BoId } from '../types';
 import type { BookPage } from './sach';
 import {
   bar,
@@ -44,15 +44,15 @@ import { ycHtml, ycNhan } from './the-y-canh';
 import { wornCell, wornTip } from './trang-nhan-vat';
 
 /** Vũ khí đang xem; không có thì theo món đang cầm */
-let sel: WeaponId | null = null;
+let sel: BoId | null = null;
 /** Vũ kỹ đang mở bảng ý cảnh; trống thì bên trái là ô chiêu như thường */
 let yc: string | null = null;
 /** Đang mở danh sách liên chiêu của vũ khí đang xem (T107) */
 let lc = false;
 
-const cur = (): WeaponId | null => {
-  if (!sel || !build.wp.includes(sel)) {
-    sel = build.wp[game?.p.weaponIdx ?? 0] ?? build.wp[0] ?? null;
+const cur = (): BoId | null => {
+  if (!sel || !boMang().includes(sel)) {
+    sel = boO(game?.p.weaponIdx ?? 0) ?? boO(0);
   }
   return sel;
 };
@@ -60,12 +60,12 @@ const cur = (): WeaponId | null => {
 const isLink = (k: string) => skillKind(k) == 'Nối';
 
 /** Các tầng thuần thục và thứ mỗi tầng mở ra */
-function ladder(w: WeaponId): string {
+function ladder(w: BoId): string {
   const m = masteryInfo(w);
-  const kit = [`${w}_k`, ...build.path.map((p) => `${w}_${p}`), `${w}_h`, ORIGINS[build.org].sk];
+  const kit = defaultSkills(w);
   return `<ol class="s-bac">${MASTERY_TIERS.map((t, i) => {
     const got = kit.filter((k) => skillNeedTier(k) == i + 1).map((k) => SKILLS[k].n);
-    const text = got.length ? got.join(', ') : `Đòn thường ${WEAPONS[w].t.toLowerCase()} +${Math.round(t.bonus * 100)}%`;
+    const text = got.length ? got.join(', ') : `Đòn thường ${boTen(w).toLowerCase()} +${Math.round(t.bonus * 100)}%`;
     return `<li class="${m.tier > i ? 'xong' : m.tier == i ? 'toi' : ''}"><b>${esc(t.n)}</b><span>${esc(text)}</span></li>`;
   }).join('')}</ol>`;
 }
@@ -83,13 +83,14 @@ function left(): string {
   }
   const m = masteryInfo(w);
   const list = skillsOf(w);
-  const idx = build.wp.indexOf(w);
+  const mang = boMang();
+  const idx = mang.indexOf(w);
   const tabs =
-    build.wp.length > 1
-      ? `<div class="s-loc">${build.wp
+    mang.length > 1
+      ? `<div class="s-loc">${mang
           .map(
             (q) =>
-              `<button type="button" data-do="vk" data-arg="${q}" class="${q == w ? 'on' : ''}" aria-pressed="${q == w}">${WEAPONS[q].t}</button>`,
+              `<button type="button" data-do="vk" data-arg="${q}" class="${q == w ? 'on' : ''}" aria-pressed="${q == w}">${boTen(q)}</button>`,
           )
           .join('')}</div>`
       : '';
@@ -127,13 +128,13 @@ function left(): string {
           .join('')}</div>`
       : '';
   const v = m.to === null ? 1 : (m.pts - m.from) / (m.to - m.from);
-  return `<h3>${WEAPONS[w].t} đang luyện</h3>${tabs}<div class="s-vk">${wornCell(idx ? 'wp2' : 'wp', 'lon')}<div><b>${esc(
+  return `<h3>${boTen(w)} đang luyện</h3>${tabs}<div class="s-vk">${wornCell(idx ? 'wp2' : 'wp', 'lon')}<div><b>${esc(
     m.name,
   )}</b> <span class="s-nhat">tầng ${m.tier}/${MASTERY_TIERS.length}</span>${bar(
     v,
     '#e0a03c',
     m.to === null ? 'Đã tới tầng cao nhất' : `Thuần thục ${num1(m.pts)} / ${m.to}`,
-  )}<p class="s-ghi">Hạ yêu thú khi cầm ${WEAPONS[w].t.toLowerCase()} để thuần thục</p></div></div>
+  )}<p class="s-ghi">Hạ yêu thú khi cầm ${boTen(w).toLowerCase()} để thuần thục</p></div></div>
 <h3>Ô chiêu</h3><div class="s-chieu" style="--n:${list.length}">${slots}</div>
 <p class="s-ghi">Kéo chiêu nối ở kệ vào ô nối, hoặc bấm vào chiêu rồi chọn ô</p>
 <button type="button" class="s-nut lc-nut" data-do="lcmo">Liên chiêu</button>
@@ -147,14 +148,14 @@ function right(): string {
   }
   // chiêu tự lĩnh ngộ trước, rồi vũ kỹ học từ sách: đã học đứng trước, chưa học vẫn bày để biết đường tìm
   const books = Object.keys(SKILLS)
-    .filter((k) => isBookSkill(k) && (isCommon(k) || k.startsWith(w + '_')))
+    .filter((k) => isBookSkill(k) && (isCommon(k) || boCua(k) == w))
     // vũ kỹ trấn phái chỉ bày khi đã học, hoặc là của nơi đang theo (T47)
     .filter((k) => !SKILLS[k].mon || prog.books.includes(k) || SKILLS[k].mon == prog.mon.id)
     .sort((a, b) => +prog.books.includes(b) - +prog.books.includes(a));
   const all = [
-    `${w}_k`,
+    linkSkill(w, 'k'),
     ...['linh', 'the', 'hon'].map((q) => linkSkill(w, q)),
-    `${w}_h`,
+    linkSkill(w, 'h'),
     ORIGINS[build.org].sk,
     ...(build.org == 'yeu' ? beastKit().sk : []),
     ...books,
@@ -245,7 +246,7 @@ export const skillPage: BookPage = {
   },
   act(name, arg) {
     if (name == 'vk') {
-      sel = arg as WeaponId;
+      sel = arg as BoId;
       yc = null;
     } else if (name == 'yc' && yc) {
       chonYc(yc, arg);

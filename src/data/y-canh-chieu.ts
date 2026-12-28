@@ -1,7 +1,10 @@
 // Bảng gán tay hai ý cảnh [thiên đánh, thiên giữ mình] và hệ số quy đổi lực cho từng vũ kỹ có g (T105, docs/111). Chỉ dữ liệu.
 
+import { YC_BO } from './bo';
+
 /** Bảng gán tay hai ý cảnh [thiên đánh, thiên giữ mình] cho từng vũ kỹ có g theo dáng chiêu */
 export const YC_CHIEU: Record<string, readonly [string, string]> = {
+  ...YC_BO,
   // ===== Hoàng cấp (22 chiêu, g = 0..3) =====
   kiem_vu: ['h_tu', 'h_giu'],
   kiem_tran: ['h_tu', 'h_giu'],
