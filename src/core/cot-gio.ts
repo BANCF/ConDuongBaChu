@@ -91,7 +91,7 @@ export function stepGio(dt: number): boolean {
     }
     return true;
   }
-  if (game.mode != 'world' || game.over || game.talk || game.travel?.fade || !world.zone?.gio) {
+  if (game.mode != 'world' || game.over || game.guc || game.talk || game.travel?.fade || !world.zone?.gio) {
     return false;
   }
   const g = gioAt(p);

@@ -1,5 +1,6 @@
-// Đường truyền tin trong một khu (O07A, docs/55). Hai bản cùng một khuôn: BroadcastChannel giữa các cửa sổ của cùng một máy (chơi thử),
+// Đường truyền tin trong một khu (O07A, docs/55) hoặc trong một tổ (O07B, docs/58). Hai bản cùng một khuôn: BroadcastChannel giữa các cửa sổ của cùng một máy (chơi thử),
 // và kênh Realtime của Supabase khi đã đăng nhập. Sau này có máy chủ riêng (O06) thì thêm bản thứ ba, phần còn lại giữ nguyên.
+import { clamp } from '../core/math';
 
 export interface KenhKhu {
   /** đã nối xong, gửi được chưa */
@@ -7,9 +8,13 @@ export interface KenhKhu {
   gui(tin: unknown): void;
   dong(): void;
 }
+/** khu: mã khu, hoặc `to:<mã tổ>` */
 export type MoKenh = (khu: string, nhan: (tin: unknown) => void) => KenhKhu;
 
-const TEN = (khu: string) => `lkk:khu:${khu}`;
+const TEN = (khu: string) => (khu.includes(':') ? `lkk:${khu}` : `lkk:khu:${khu}`);
+
+/** Bao lâu gửi một lô, theo số người đang nghe: mỗi tin đi tới mọi người nên tổng số tin tăng theo bình phương số người */
+export const nhipGui = (nguoi: number): number => clamp((nguoi * nguoi) / 80, 0.16, 1.2) * 1000;
 
 /** Các cửa sổ mở cùng một trang trên máy này */
 export const moKenhMay: MoKenh = (khu, nhan) => {

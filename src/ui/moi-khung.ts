@@ -10,6 +10,7 @@ import { drawBook } from './sach';
 import { tickNhacNghi } from './nhac-nghi';
 import { drawNhan } from './nhan-nut';
 import { drawTheNhanh } from './the-nhanh';
+import { drawToDoi } from './to-doi';
 import { drawThienButton } from './thien-nut';
 import { drawThuButton } from './thu-nut';
 import { drawKiepPanel } from './thien-kiep';
@@ -20,6 +21,7 @@ import { drawTrack } from './viec-hud';
 export function drawUi(): void {
   drawHud();
   drawDongDaoHud();
+  drawToDoi();
   drawMinimap();
   drawBigMap();
   drawTrack();

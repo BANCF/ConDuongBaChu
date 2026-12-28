@@ -36,6 +36,8 @@ import { drawSprite, gfx, toWorld } from '../render/view';
 import { castSlot } from '../skills/index';
 import { stepPowers } from '../skills/than-thong';
 import { stepWeaponSpirit } from './ban-menh';
+import { stepCuu } from './cuu';
+import { stepSan } from './cung-san';
 import { stepDan } from './dan-duoc';
 import { stepGuide } from './chi-duong';
 import { stepWalk } from './tu-di';
@@ -89,7 +91,7 @@ export function stepGame(dt: number) {
   const fading = !!game.travel?.fade && (game.travel.fade.phase === 'out' || !!game.travel.loading);
   const bay = stepGio(dt);
   const m =
-    game.over || fading || game.talk || bay
+    game.over || game.guc || fading || game.talk || bay
       ? {
           x: 0,
           y: 0,
@@ -171,7 +173,9 @@ export function stepGame(dt: number) {
       stepCt();
     }
   }
-  if (!autoAim && mouse.on && game.mode != 'menu') {
+  if (game.guc) {
+    // nằm lại chờ cứu thì không quay ngang quay dọc
+  } else if (!autoAim && mouse.on && game.mode != 'menu') {
     const w = toWorld(mouse.x, mouse.y);
     p.aim = Math.atan2(w.y - p.y + BODY_Y, w.x - p.x);
   } else if ((!p.swing || p.swing.spin) && !(p.castT > 0)) {
@@ -184,7 +188,7 @@ export function stepGame(dt: number) {
   }
   if (game.mode == 'menu') {
     stepDemo(dt);
-  } else if (!game.over && !fading && !game.talk && !bay) {
+  } else if (!game.over && !game.guc && !fading && !game.talk && !bay) {
     p.heavy = keys.KeyK || mouse.r || heldPads.hv;
     if (keys.KeyJ || mouse.down || heldPads.atk || p.buf > 0) {
       heroAttack();
@@ -280,6 +284,8 @@ export function stepGame(dt: number) {
     }
   } else if (game.mode == 'world') {
     stepPacks(dt);
+    stepSan();
+    stepCuu(dt);
     stepGioNhac();
     stepSecret(dt);
     stepThap(dt);

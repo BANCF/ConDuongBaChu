@@ -45,6 +45,7 @@ import './styles/vong-quay.css';
 import './styles/thap.css';
 import './styles/the-nhanh.css';
 import './styles/dong-dao.css';
+import './styles/to-doi.css';
 import './styles/it-chu.css';
 import './styles/net.css';
 import './styles/dang-nhap.css';

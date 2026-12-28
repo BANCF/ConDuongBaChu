@@ -57,6 +57,14 @@ function pullHero(e: Foe, k: BeastKit, dt: number): void {
   }
 }
 
+/** Con thú do đồng đội giữ đang quay xoáy: mình đứng trong đài thì cũng bị hút (O07B) */
+export function keoVaoGiua(e: Foe, dt: number): void {
+  const k = BEASTS[e.loai ?? ''];
+  if (k && dist(game.p, beastArena()) < beastArena().r + 40) {
+    pullHero(e, k, dt);
+  }
+}
+
 /** Một bước AI của linh thú */
 export function stepBeast(e: Foe, dt: number): void {
   const k = BEASTS[e.loai!];

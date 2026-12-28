@@ -18,6 +18,7 @@ import { clamp, dist } from './math';
 import { defaultProgress } from './progress';
 import { heldWeapon } from './rules';
 import { game, moVanKhac, trongVan, type VanKhac } from './state';
+import { laDongDoi } from './to-doi';
 
 /** Lời giới thiệu: đủ để vẽ một người và hiện thẻ của họ */
 export interface GioiThieu {
@@ -35,7 +36,7 @@ export interface GioiThieu {
 }
 
 /** Cờ kèm theo mỗi mốc */
-export const CO = { yeu: 1, thien: 2, phu: 4, cuoi: 8 } as const;
+export const CO = { yeu: 1, thien: 2, phu: 4, cuoi: 8, guc: 16 } as const;
 
 /** Một mốc trên đường đi */
 export interface Moc {
@@ -76,6 +77,10 @@ export interface DongDao {
   xa: number;
   /** có được dựng hình không (chỉ mấy người gần nhất) */
   gan: boolean;
+  /** cùng tổ với mình (O07B) */
+  doi: boolean;
+  /** động tác mới nhất đã nhận, theo giờ của họ: tin tới qua cả kênh khu lẫn kênh tổ thì không diễn hai lần */
+  dongT: number;
 }
 
 /** Theo dõi tối đa bấy nhiêu người, dựng hình cho bấy nhiêu người gần nhất */
@@ -137,7 +142,7 @@ export function gapDongDao(id: string, gt: GioiThieu, bayGio: number): void {
     cu.nghe = bayGio;
     return;
   }
-  if (ds.size >= TOI_DA) {
+  if (ds.size >= TOI_DA && !laDongDoi(id)) {
     return;
   }
   ds.set(id, {
@@ -155,6 +160,8 @@ export function gapDongDao(id: string, gt: GioiThieu, bayGio: number): void {
     roi: false,
     xa: Infinity,
     gan: false,
+    doi: laDongDoi(id),
+    dongT: -Infinity,
   });
 }
 
@@ -168,8 +175,8 @@ export function nhanLo(id: string, lo: LoTin, bayGio: number): boolean {
     return false;
   }
   const lech = bayGio - lo.t;
-  // tin nào tới nhanh nhất thì sát giờ thật nhất; chậm dần thì trôi theo từ từ
-  o.lech = lech < o.lech ? lech : o.lech + (lech - o.lech) * 0.04;
+  // tin nào tới nhanh nhất thì sát giờ thật nhất; chậm dần thì trôi theo từ từ. Nhảy hẳn một quãng là máy họ vừa bị treo: tính lại từ đầu.
+  o.lech = lech < o.lech || lech - o.lech > 1200 ? lech : o.lech + (lech - o.lech) * 0.04;
   const cach = bayGio - o.nghe;
   if (cach < 1800) {
     o.tre += (clamp(cach * 1.15 + 80, 150, 1400) - o.tre) * 0.22;
@@ -183,7 +190,15 @@ export function nhanLo(id: string, lo: LoTin, bayGio: number): boolean {
     }
   }
   o.moc.sort((a, b) => a.t - b.t);
-  o.dong.push(...lo.dong.filter((d) => d.t > o.dang));
+  const tu = o.dongT + 2;
+  for (const d of lo.dong) {
+    if (d.t > tu) {
+      o.dongT = Math.max(o.dongT, d.t);
+      if (d.t > o.dang) {
+        o.dong.push(d);
+      }
+    }
+  }
   o.dong.sort((a, b) => a.t - b.t);
   o.moc.splice(0, Math.max(0, o.moc.length - 60));
   o.dong.splice(0, Math.max(0, o.dong.length - 40));
@@ -355,7 +370,8 @@ function stepMot(o: DongDao, dt: number, hien: boolean): void {
   game.dmgLog.length = 0;
   p.hp = p.max;
   p.flash = 0;
-  p.dead = 0;
+  // gục giữa trận thì nằm xuống, chờ người trong tổ cứu (O07B)
+  p.dead = (o.moc[0]?.co ?? 0) & CO.guc ? 1 : 0;
 }
 
 /** Mỗi khung hình: phát tiếp phần của từng người. bayGio là đồng hồ mili giây của máy mình. */
@@ -386,10 +402,11 @@ export function stepDongDao(bayGio: number, dt: number, chieu = true): void {
       o.noi = null;
     }
     o.xa = dist(o.van.game.p, minh);
+    o.doi = laDongDoi(o.id);
   }
   const gan = dongDao()
     .filter((o) => o.moc.length)
-    .sort((a, b) => a.xa - b.xa);
+    .sort((a, b) => +b.doi - +a.doi || a.xa - b.xa);
   gan.forEach((o, i) => {
     const co = i < DUNG_HINH;
     if (!co) {
@@ -406,7 +423,7 @@ export function stepDongDao(bayGio: number, dt: number, chieu = true): void {
     g.nghe = clamp(0.55 * (1 - (o.xa - 60) / 380), 0, 0.55);
     trongVan(o.van, () => stepMot(o, dt, chieu && o.gan && o.xa < XA_CHIEU));
   }
-  game.others = gan.map((o) => ({ id: o.id, name: o.gt.ten, x: o.van.game.p.x, y: o.van.game.p.y }));
+  game.others = gan.map((o) => ({ id: o.id, name: o.gt.ten, x: o.van.game.p.x, y: o.van.game.p.y, to: o.doi }));
 }
 
 /** Danh hiệu của một người, để ghi dưới tên */

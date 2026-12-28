@@ -1,49 +1,7 @@
 // Bài kiểm trình duyệt O07A (docs/55): hai cửa sổ cùng đứng một khu thì thấy nhau đi lại, đánh, nói; xem thẻ, ẩn người; tắt được trong Cài đặt.
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { SCREENS, SLOW, T, fullSave, playFor } from './chung';
-import { createNewSave } from '../../../src/save/schema';
-
-const moi = createNewSave(
-  1734800000000,
-  {
-    reg: 'tuyet',
-    org: 'tien',
-    path: ['linh'],
-    root: ['bang', 'phong'],
-    wp: ['truong', 'cung'],
-    look: { sex: 'nu', body: 'tuyet_nu', hair: 2, cloth: 3, skin: 0 },
-  },
-  'Tô Nguyệt',
-);
-const NGUOI: Record<number, any> = {
-  1: fullSave({ world: { zone: 'bt_nguyen', x: 560, y: 470 } }),
-  2: { ...moi, progress: { ...moi.progress, realm: 2, stage: 1 }, world: { ...moi.world, zone: 'bt_nguyen', x: 520, y: 452 } },
-};
-
-async function vao(
-  ctx: BrowserContext,
-  o: 1 | 2,
-  size?: { width: number; height: number },
-): Promise<{ page: Page; errors: string[] }> {
-  const page = await ctx.newPage();
-  page.setDefaultTimeout(15000 * SLOW);
-  if (size) await page.setViewportSize(size);
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
-  await page.addInitScript((s) => {
-    for (const [k, v] of Object.entries(s))
-      if (!localStorage.getItem('lkk.o' + k)) localStorage.setItem('lkk.o' + k, JSON.stringify(v));
-  }, NGUOI);
-  await page.goto('./?thu');
-  await page.waitForSelector('#saves:not([hidden])');
-  await page.locator(`#slot-${o} [data-act="play"]`).click({ timeout: 15000 * SLOW });
-  await page.waitForSelector('#game:not([hidden])');
-  await page.waitForFunction(() => (window as any).T?.world?.zone?.id && !(window as any).T.game?.travel?.loading);
-  await page.waitForFunction(() => !(window as any).T.game?.travel?.fade);
-  return { page, errors };
-}
-const nguoi = (p: Page) => T<string[]>(p, 'T.dongDao().filter((o) => o.hien > 0.9).map((o) => o.gt.ten)');
+import { expect, test } from '@playwright/test';
+import { SCREENS, SLOW, T, playFor } from './chung';
+import { chamNguoi, nguoi, vao } from './hai-nguoi';
 
 test('hai cửa sổ cùng khu: thấy nhau, thấy nhau đi, đánh, tung chiêu, nói; xem thẻ rồi ẩn người', async ({ browser }, info) => {
   test.setTimeout(120000 * SLOW);
@@ -94,11 +52,7 @@ test('hai cửa sổ cùng khu: thấy nhau, thấy nhau đi, đánh, tung chiê
   await a.page.screenshot({ path: info.outputPath('noi.png') });
 
   // bấm vào người thì hiện thẻ
-  const at = await T<{ x: number; y: number }>(
-    a.page,
-    'T.toScreen(T.dongDao()[0].van.game.p.x, T.dongDao()[0].van.game.p.y - 12)',
-  );
-  await a.page.mouse.click(at.x, at.y);
+  await chamNguoi(a.page);
   const the = a.page.locator('#theDao');
   await expect(the).toBeVisible();
   await expect(the).toContainText('Tô Nguyệt');
@@ -167,12 +121,7 @@ for (const s of SCREENS)
     await a.page.screenshot({ path: info.outputPath(`noi-${s.name}.png`) });
     await a.page.locator('#noiNhanh button').first().click();
     await expect.poll(() => T<string | null>(b.page, 'T.dongDao()[0]?.noi?.chu ?? null')).toBe('Chào đạo hữu!');
-    const at = await T<{ x: number; y: number }>(
-      a.page,
-      'T.toScreen(T.dongDao()[0].van.game.p.x, T.dongDao()[0].van.game.p.y - 12)',
-    );
-    if (s.touch) await a.page.touchscreen.tap(at.x, at.y);
-    else await a.page.mouse.click(at.x, at.y);
+    await chamNguoi(a.page, s.touch);
     await expect(a.page.locator('#theDao')).toBeVisible();
     expect(await do_('#theDao')).toEqual([]);
     await playFor(a.page, 200);

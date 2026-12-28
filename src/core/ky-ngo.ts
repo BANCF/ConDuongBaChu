@@ -6,6 +6,7 @@ import { QUAI } from '../data/quai';
 import { REGIONS } from '../data/regions';
 import type { Foe, MinimapMarker, Pack, Point, Zone } from '../types';
 import { playSound } from './audio';
+import { daChet } from './cung-san';
 import { smiteHero } from './damage';
 import { addSparks, floatText, shakeScreen } from './effects';
 import { emit, on } from './events';
@@ -93,9 +94,19 @@ function start(z: Zone, l: Luot): KnRun {
   return r;
 }
 
-/** Thả một con của kỳ ngộ quanh chỗ đang diễn ra */
-function drop(p: Pack, r: KnRun, at: Point): Foe {
+/** Số của Thú Vương trong lượt; bầy nó gọi thêm là 'g-…', quái mỗi đợt là '<đợt>-…' */
+const SO_VUONG = 'v-0';
+
+/** Thả một con của kỳ ngộ quanh chỗ đang diễn ra. so: con thứ mấy của lượt, để các máy trong tổ gọi cùng một con bằng cùng một mã (O07B). */
+function drop(p: Pack, r: Point & { luot: number }, at: Point, so: string): Foe {
+  const ma = `${PACK}${r.luot}.${so}:${p.id}`;
+  const cu = game.foes.find((q) => !q.dead && q.ma == ma);
+  if (cu) {
+    // đồng đội đã thả con này trước
+    return cu;
+  }
   const e = spawnFoe(p.k, at.x, at.y, p.loai, [p.realm, p.stage]);
+  e.ma = ma;
   e.born = 0.8;
   e.bornDur = 0.8;
   e.packId = PACK;
@@ -104,7 +115,34 @@ function drop(p: Pack, r: KnRun, at: Point): Foe {
   e.home = { x: r.x, y: r.y };
   e.aggro = false;
   keepOutOfSanctuaries(e);
+  if (so == SO_VUONG) {
+    e.hp = Math.round(e.hp * KN_VUONG.hp);
+    e.max = e.hp;
+    e.at = Math.round(e.at * KN_VUONG.at);
+    e.r *= 1.25;
+    e.to = KN_VUONG.to;
+    e.them = 'Vương';
+    e.scale = 3;
+    e.nep = 'canh';
+  } else if (daChet(ma)) {
+    // đồng đội vừa hạ con này rồi, đợt này coi như đã qua nó
+    e.dead = true;
+    e.hp = 1;
+  }
   return e;
+}
+
+/** Đồng đội báo một con của kỳ ngộ mà máy mình chưa thả: lượt của mình có thể ở khu khác, hoặc đã xong, vẫn đánh giúp được (O07B) */
+export function thuKyNgo(ma: string, at: Point): Foe | null {
+  const z = world.zone;
+  const m = /^kn(\d+)\.((?:\d|g|v)-\d+):(.+)$/.exec(ma);
+  const l = now() ? luotAt(now()) : null;
+  if (!z || !m || !l || +m[1] !== l.luot || !isOpen(l)) {
+    return null;
+  }
+  const p = knPacks(z).find((q) => q.id === m[3]);
+  const r = knRun();
+  return p ? drop(p, { luot: l.luot, x: r?.x ?? at.x, y: r?.y ?? at.y }, at, m[2]) : null;
 }
 
 /** Tan đi, không tính là bị hạ */
@@ -209,11 +247,11 @@ const STEP: Record<KnId, (r: KnRun, dt: number, z: Zone) => void> = {
     const n = KN_THU.dot[r.at];
     for (let i = 0; i < n; i++) {
       const q = freeSpot(r, 110, KN_THU.tam - 40, 18) ?? r;
-      r.vua = drop(kinds[i % kinds.length], r, q);
+      r.vua = drop(kinds[i % kinds.length], r, q, `${r.at}-${i}`);
       r.vua.aggro = true;
     }
     if (elite && r.at == r.can - 1) {
-      r.vua = drop(elite, r, freeSpot(r, 110, KN_THU.tam - 40, 18) ?? r);
+      r.vua = drop(elite, r, freeSpot(r, 110, KN_THU.tam - 40, 18) ?? r, `${r.at}-${n}`);
       r.vua.aggro = true;
     }
     game.zoneBanner = { name: `Đợt ${r.at + 1} / ${r.can}`, sub: KY_NGO.thu.n, t: 1.4 };
@@ -266,16 +304,7 @@ const STEP: Record<KnId, (r: KnRun, dt: number, z: Zone) => void> = {
     if (!e) {
       const s = sites(z, luotAt(now()));
       const p = s.find((q) => q.x == r.x && q.y == r.y) ?? s[0];
-      const b = drop(p, r, r);
-      b.hp = Math.round(b.hp * KN_VUONG.hp);
-      b.max = b.hp;
-      b.at = Math.round(b.at * KN_VUONG.at);
-      b.r *= 1.25;
-      b.to = KN_VUONG.to;
-      b.them = 'Vương';
-      b.scale = 3;
-      b.nep = 'canh';
-      r.vua = b;
+      r.vua = drop(p, r, r, SO_VUONG);
       return;
     }
     if (e.dead) {
@@ -286,6 +315,11 @@ const STEP: Record<KnId, (r: KnRun, dt: number, z: Zone) => void> = {
       }
       return;
     }
+    if (e.chu) {
+      // đồng đội đang giữ nó: máy họ gọi bầy và ra đòn
+      r.goi ||= e.hp < e.max * 0.5;
+      return;
+    }
     if (!e.aggro || e.born > 0 || e.stun > 0 || e.frozen > 0) {
       return;
     }
@@ -293,7 +327,7 @@ const STEP: Record<KnId, (r: KnRun, dt: number, z: Zone) => void> = {
       r.goi = true;
       const kin = knPacks(z).find((p) => !(p.loai && QUAI[p.loai]?.elite)) ?? knPacks(z)[0];
       for (let i = 0; i < KN_VUONG.goi; i++) {
-        drop(kin, r, freeSpot(e, 50, 120, 18) ?? e).aggro = true;
+        drop(kin, r, freeSpot(e, 50, 120, 18) ?? e, `g-${i}`).aggro = true;
       }
       floatText(e.x, e.y - 70, 'Gọi bầy', KY_NGO.vuong.c, 1.1);
       playSound('boss_roar', 0.9, 0.5);

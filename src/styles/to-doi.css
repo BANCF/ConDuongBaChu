@@ -1,0 +1,316 @@
+/* Tổ đội (O07B, docs/58): mặt đồng đội ở cột trái, lời mời vào tổ, bảng lúc nằm chờ cứu */
+#toDoi {
+  display: flex;
+  gap: 8px;
+  width: fit-content;
+  margin: 6px 3px 4px;
+}
+#toDoi[hidden],
+#moiTo[hidden],
+#gucBox[hidden] {
+  display: none;
+}
+/* chỉ có mặt và thanh sinh lực (T52): tên nằm trong nhãn rê chuột */
+.to-mat {
+  width: 46px;
+  height: 52px;
+  padding: 0;
+  background: none;
+  pointer-events: auto;
+}
+.to-hinh {
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 42px;
+  margin: 0 auto;
+  background: center bottom / contain no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(1px 0 0 #140f1e) drop-shadow(-1px 0 0 #140f1e) drop-shadow(0 -1px 0 #140f1e);
+}
+.to-hinh.la {
+  background-image: var(--to-la);
+  background-position: center;
+  background-size: 30px 26px;
+}
+.to-mau {
+  display: block;
+  height: 5px;
+  margin: 2px 2px 0;
+  overflow: hidden;
+  background: #140f1e;
+  box-shadow: 0 0 0 1px #140f1e;
+}
+.to-mau b {
+  display: block;
+  height: 100%;
+  background: #8dffb0;
+  transform-origin: 0 0;
+}
+.to-mau b.it {
+  background: #ff6a4a;
+}
+.to-mat:hover .to-hinh {
+  filter: brightness(1.2) drop-shadow(0 0 5px #8dffb0cc);
+}
+/* ở khu khác */
+.to-mat.xa .to-hinh {
+  filter: brightness(0.55) drop-shadow(0 0 1px #140f1e);
+}
+.to-mat.im {
+  opacity: 0.45;
+}
+.to-mat.im .to-hinh {
+  filter: grayscale(1);
+}
+.to-mat.guc .to-hinh {
+  filter: drop-shadow(0 0 3px #ff5a3a) drop-shadow(0 0 7px #ff5a3a);
+  animation: toGuc 0.7s ease-in-out infinite alternate;
+}
+@keyframes toGuc {
+  to {
+    opacity: 0.55;
+  }
+}
+.to-mat:focus-visible,
+#moiTo button:focus-visible,
+#gucBox button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Lời mời: tờ giấy nhỏ bên phải, không chắn chỗ đang đánh */
+#moiTo {
+  right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 172px);
+  z-index: 7;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: center;
+  width: min(310px, 92vw);
+  padding: 11px 14px 15px;
+  color: #2b1a10;
+  text-shadow: none;
+  background: #ead9b0;
+  box-shadow:
+    inset 0 0 0 2px #8a5a30,
+    inset 0 0 0 4px #ead9b0,
+    inset 0 0 0 5px #b58a58,
+    0 8px 24px #000a;
+  animation: toMoi 0.25s ease-out;
+}
+@keyframes toMoi {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+#moiTo .to-hinh {
+  grid-row: span 2;
+  width: 66px;
+  height: 63px;
+  filter: none;
+}
+#moiTo p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+#moiTo p b {
+  color: #7a1f14;
+}
+#moiTo div {
+  display: flex;
+  gap: 8px;
+}
+#moiTo button {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2b1a10;
+  background: #d2b67e;
+}
+#moiTo button.chinh {
+  color: #fff4d2;
+  background: var(--son);
+}
+.to-gio {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 7px;
+  height: 3px;
+}
+.to-gio b {
+  display: block;
+  height: 100%;
+  background: #b5702a;
+  transform-origin: 0 0;
+}
+
+/* Nằm chờ cứu: số giây và nút về thôn, không khung; đứng dưới vòng cứu để không che người đang tới cứu */
+#gucBox {
+  left: 50%;
+  top: calc(50% + 142px);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: 94vw;
+  text-shadow:
+    0 0 4px #000,
+    0 1px 3px #000;
+  transform: translateX(-50%);
+}
+#gucBox b {
+  min-width: 40px;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  text-align: right;
+  color: #ff9a7a;
+}
+#gucBox p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+#gucBox button {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2b1a10;
+  text-shadow: none;
+  background: #ead9b0;
+  box-shadow:
+    inset 0 0 0 2px #8a5a30,
+    0 4px 12px #0008;
+}
+#gucBox button:hover {
+  background: #fff0c8;
+}
+
+/* thẻ người: lý do nút chính đang mờ, và mặt đồng đội ở khu khác */
+.dd-ly {
+  margin: 10px 0 0;
+  font-size: 13px;
+  text-align: right;
+  color: #7a1f14;
+}
+.dd-tren .to-hinh {
+  width: 88px;
+  height: 84px;
+  filter: none;
+}
+.dd-tren .to-hinh.la {
+  background-size: 60px 52px;
+}
+.dd-nut {
+  flex-wrap: wrap;
+}
+#theDao button:disabled {
+  opacity: 0.5;
+}
+
+/* bản đồ: đồng đội là hình thoi lục */
+.dot-doi {
+  width: 10px !important;
+  height: 10px !important;
+  margin: 0 1px;
+  background: #8dffb0;
+  box-shadow: inset 0 0 0 1px var(--ink);
+  transform: rotate(45deg);
+}
+.tg-khu.doi::before,
+.tg-ten.doi::before {
+  content: '';
+  position: absolute;
+  left: calc(50% + 12px);
+  top: 0;
+  width: 11px;
+  height: 11px;
+  background: #8dffb0;
+  box-shadow: 0 0 0 2px var(--ink);
+  transform: rotate(45deg);
+}
+
+/* màn chạm: lời mời nằm giữa cột trái và cụm nút chiêu, các khối khác ở chỗ đó nhường tới khi trả lời */
+body.touch #moiTo {
+  left: calc(env(safe-area-inset-left, 0px) + 284px);
+  right: calc(env(safe-area-inset-right, 0px) + 242px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  width: auto;
+}
+body.touch #game:has(#moiTo:not([hidden])) :is(#news, #theNhanh, #noiNhanh, #bNoi, #bTalk, #bDi) {
+  visibility: hidden;
+}
+/* màn thấp: cột trái hết chỗ, mặt đồng đội nằm ngang ở mép trên, giữa thanh sinh lực và hàng nút góc phải */
+@media (max-height: 560px) and (orientation: landscape) {
+  #toDoi {
+    position: absolute;
+    left: calc(100% + 12px);
+    top: -4px;
+    margin: 0;
+  }
+  /* tên khu lúc mới vào nằm dưới hàng mặt, dưới cả thanh máu trùm */
+  #game:has(#toDoi:not([hidden])) #mid {
+    top: calc(env(safe-area-inset-top, 0px) + 62px);
+  }
+  #game:has(#boss:not([hidden])) #mid {
+    top: calc(env(safe-area-inset-top, 0px) + 108px);
+  }
+  #gucBox {
+    top: calc(50% + 76px);
+  }
+}
+@media (max-width: 780px) and (orientation: landscape) {
+  body.touch #moiTo {
+    left: calc(env(safe-area-inset-left, 0px) + 84px);
+  }
+  /* hàng nút góc phải lấn tới gần: mặt nhỏ lại cho đủ ba người một hàng */
+  #toDoi {
+    gap: 2px;
+  }
+  .to-mat {
+    width: 44px;
+    height: 46px;
+  }
+  #toDoi .to-hinh {
+    width: 38px;
+    height: 36px;
+  }
+  body.touch #gucBox p {
+    display: none;
+  }
+}
+/* hẹp hơn nữa: hàng mặt lùi sang trái tới sát hàng nút góc phải, cạnh đạo hiệu; cảnh giới xem trong nhãn của trang nhân vật */
+@media (max-width: 720px) and (max-height: 560px) and (orientation: landscape) {
+  #toDoi {
+    left: calc(100vw - 480px);
+  }
+  #game:has(#toDoi:not([hidden])) #whoRealm {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #moiTo,
+  body.touch #moiTo {
+    left: 8px;
+    right: 8px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 318px);
+    width: auto;
+  }
+  #gucBox {
+    top: calc(50% + 100px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #moiTo,
+  .to-mat.guc .to-hinh {
+    animation: none;
+  }
+}

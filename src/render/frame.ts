@@ -20,6 +20,7 @@ import { drawFoe } from './foes';
 import { coAnhNhe } from './hu-anh-nhe';
 import { buocVaVeXacQuai, ghiQuaiCpuMs } from './quai-dong';
 import { drawDongDao } from './dong-dao';
+import { drawVongCuu } from './dong-doi';
 import { drawHero } from './hero';
 import { drawSeals } from './seals';
 import { drawShot } from './shots';
@@ -611,6 +612,7 @@ export function drawFrame() {
   }
   ghiQuaiCpuMs(performance.now() - tQuai0);
   if (game.mode === 'world') {
+    drawVongCuu();
     drawDongDao(see);
   }
   if (!game.hideP) {

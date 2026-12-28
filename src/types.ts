@@ -2,11 +2,13 @@
 import type { Pack, TerrainTrap, Zone, ZoneId } from './types-khu';
 import type { KiepRun } from './types-kiep';
 import type { Cau, QuestPickup, TalkState } from './types-nv';
+import type { RoiThu } from './types-to';
 
 export * from './types-kiep';
 export * from './types-luu';
 export * from './types-khu';
 export * from './types-nv';
+export * from './types-to';
 
 /** Bốn đại lục, 'giua' là Hiểm Địa Tứ Lục (T35), 'troi' là Thượng Không Phù Châu (T49), 'sao' là Tinh Không Cổ Chiến Trường (T97): ba nơi sau không chọn làm quê */
 export type RegionId = 'tuyet' | 'truc' | 'viem' | 'dao' | 'giua' | 'troi' | 'sao';
@@ -88,6 +90,10 @@ export interface DangerZone {
   halfW?: number;
   /** bán kính lõi: vòng gai băng thì lõi cũng trúng, vành khăn ('vanh') thì lõi là chỗ đứng được */
   innerR?: number;
+  /** của con nào, mạnh gấp mấy công của nó, đã báo cho đồng đội chưa (O07B) */
+  cua?: Foe;
+  cong?: number;
+  bao?: boolean;
 }
 
 /** [x, y, rộng, cao, neo x, neo y] trong public/assets/hinh/atlas.webp */
@@ -375,6 +381,16 @@ export interface Foe extends Point {
   tach?: number;
   /** Hỏa Linh: lần tách sau còn mấy đốm lửa, đốm đã dập thì mất hẳn (T78) */
   conDom?: number;
+  /** mã chung của con này giữa các máy trong tổ: bãi#số (O07B, docs/58) */
+  ma?: string;
+  /** mã phiên của đồng đội đang giữ nó: máy họ chạy trí khôn của nó, máy mình dựng lại theo tin */
+  chu?: string;
+  roi?: RoiThu;
+  /** đang giữ: thù của từng người ('' là mình), lần nhận giữ gần nhất */
+  thu?: Record<string, number>;
+  giaoLuc?: number;
+  /** gục theo tin của đồng đội: mình được mấy phần, 0 là đứng quá xa */
+  chia?: number;
 }
 
 /** Mục tiêu có thể là quái thật hoặc một điểm trước mặt (none = 1) */
@@ -524,6 +540,8 @@ export interface MinimapMarker {
 export interface OtherPlayer extends Point {
   id: string;
   name?: string;
+  /** cùng tổ với mình (O07B) */
+  to?: boolean;
 }
 
 export interface GameState {
@@ -560,7 +578,7 @@ export interface GameState {
   /** đang giẫm địa hình nguy hiểm nào, còn bao lâu tới nhịp sau; loại nào đã nhắc rồi; vệt lửa tạm tự tắt khi đồng hồ ván tới `het` (T24) */
   trap?: { k: TerrainTrap['k']; t: number } | null;
   trapTold?: Partial<Record<TerrainTrap['k'], boolean>>;
-  bayTam?: (TerrainTrap & { het: number })[];
+  bayTam?: (TerrainTrap & { het: number; bao?: boolean })[];
   /** đang bay theo cột gió: từ đâu tới đâu, bay được bao lâu; vừa đáp thì phải ra khỏi vòng gió mới bay tiếp; đã nhắc chưa (T49) */
   gio?: { x0: number; y0: number; x1: number; y1: number; t: number; d: number } | null;
   gioKhoa?: boolean;
@@ -606,6 +624,8 @@ export interface GameState {
   dangerZones?: DangerZone[];
   /** trận Thiên Kiếp đang diễn ra ở Vấn Kiếp Đài (T03) */
   kiep?: KiepRun | null;
+  /** gục giữa trận, chờ đồng đội cứu: đã nằm bấy lâu, được cứu tới đâu (O07B) */
+  guc?: { t: number; k: number } | null;
   [k: string]: any;
 }
 

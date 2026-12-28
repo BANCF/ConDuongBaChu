@@ -11,7 +11,9 @@ import { game, heroName, trongVan } from '../core/state';
 import { getZone, world } from '../core/world';
 import { BIEN_DI } from '../data/linh-trieu';
 import { NPCS } from '../data/the-gioi/nguoi';
+import { TO_MAU } from '../data/to-doi';
 import { getNpcLivePosition } from './dan-lang';
+import { MAU_GUC, doiTheoPhien, drawMuiTen, thanhMau } from './dong-doi';
 import { beastTall } from './hero-pose';
 import { cuoiCao } from './thu-cuoi';
 import { drawFoeBarsAndMarks, drawQuestMarkerHiRes } from './quai-thanh';
@@ -114,15 +116,22 @@ const nhac = () => {
   return (gioCao() * GIO_CAO + cuoiCao()) / UNIT + beastTall() + nt;
 };
 
-/** Tên người chơi khác: xanh nhạt cho khác tên nhân vật phụ; đứng gần thì thêm danh hiệu */
+/** Tên người chơi khác: xanh nhạt cho khác tên nhân vật phụ; đứng gần thì thêm danh hiệu. Đồng đội tên màu lục, có thanh sinh lực. */
 function drawDongDaoTen() {
+  const doi = doiTheoPhien();
   for (const o of dongDao()) {
     const g = o.van.game;
-    if (!o.gan || o.hien <= 0 || dist(game.p, g.p) > 420) {
+    const n = doi.get(o.id);
+    if (!o.gan || o.hien <= 0 || (!n && dist(game.p, g.p) > 420)) {
       continue;
     }
-    const y = g.p.y - 31 - trongVan(o.van, nhac);
-    drawName(o.gt.ten, g.p.x, y, { color: '#a8d4ff', alpha: 0.95 * o.hien, lift: 1 });
+    let y = g.p.y - 31 - trongVan(o.van, nhac);
+    if (n) {
+      thanhMau(textCtx, (toPxX(g.p.x) - cam.sx) * zoom, (toPxY(y) - cam.sy) * zoom, n.guc ? 0 : n.hp, 0.95 * o.hien);
+      y -= 2.5;
+    }
+    const color = n ? (n.guc ? MAU_GUC : TO_MAU) : '#a8d4ff';
+    drawName(o.gt.ten, g.p.x, y, { color, alpha: 0.95 * o.hien, lift: n ? 3 : 1 });
     const hieu = dist(game.p, g.p) < 130 ? hieuCua(o) : null;
     if (hieu) {
       drawName(hieu.n, g.p.x, y - 7, { color: hieu.c, size: 13, alpha: o.hien, lift: 1 });
@@ -216,6 +225,7 @@ export function drawText(dt = 1 / 60, rt = game.t) {
     }
     drawDongDaoTen();
     drawFoeNames();
+    drawMuiTen(textCtx);
     textCtx.globalAlpha = 1;
   }
   for (const t of game.texts) {

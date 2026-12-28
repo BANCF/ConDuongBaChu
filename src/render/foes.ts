@@ -1,6 +1,7 @@
 // Vẽ quái, boss và gọi chuyển động, hiện ra, khí thế, trạng thái (T70).
 import type { Foe, SpriteOptions } from '../types';
 import { reducedMotion } from '../core/env';
+import { nguoiBiDuoi } from '../core/cung-san';
 import { foeSpriteInfo } from '../core/foes';
 import { build, game } from '../core/state';
 import { currentRegion, world } from '../core/world';
@@ -29,8 +30,9 @@ const BODY_OPT: SpriteOptions = { lit: 1, diem: 1 };
 export function drawFoe(e: Foe, dt = 1 / 60, rt = game.t) {
   const T = game.t;
   const st = e.stun > 0 || e.frozen > 0;
-  // cá voi đang lao thì quay mặt theo hướng lao, còn lại quái nhìn về phía người
-  const L = e.pha && e.pha !== 'ruot' && e.loai === 'cot_kinh' ? Math.cos(e.a ?? 0) < 0 : game.p.x < e.x;
+  // cá voi đang lao thì quay mặt theo hướng lao, còn lại quái nhìn về phía người nó đang đuổi
+  const ai = nguoiBiDuoi(e);
+  const L = e.pha && e.pha !== 'ruot' && e.loai === 'cot_kinh' ? Math.cos(e.a ?? 0) < 0 : ai.x < e.x;
   if (e.k == 'coc') {
     SH_OPT.a = 0.4;
     SH_OPT.sx = 0.6;
@@ -170,7 +172,7 @@ export function drawFoe(e: Foe, dt = 1 / 60, rt = game.t) {
     drawMirror(e, BODY_OPT);
   } else if (info.art) {
     if (info.aim) {
-      const ang = e.st == 'win' || e.st == 'run' ? (e.a ?? 0) : Math.atan2(game.p.y - e.y, game.p.x - e.x);
+      const ang = e.st == 'win' || e.st == 'run' ? (e.a ?? 0) : Math.atan2(ai.y - e.y, ai.x - e.x);
       BODY_OPT.r = ang;
       BODY_OPT.z = (BODY_OPT.z ?? 0) + 12;
       gfx.glow(drawX, drawY - 18 - z, 12, '#b8d0f0', 0.3 * born);
