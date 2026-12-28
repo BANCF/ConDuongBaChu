@@ -138,9 +138,9 @@ export const HIEU_MOC: readonly [id: string, moc: CtChiSo, can: number][] = [
 
 /** Khung biển của danh hiệu theo độ quý, tranh ở hinh/hieu/<độ quý>.webp: bề rộng, bề cao, đầu không giãn mỗi bên, tim dòng chữ, bề dày thân biển (điểm ảnh của tranh) */
 export const HIEU_KHUNG: readonly { w: number; h: number; dau: number; tim: number; than: number }[] = [
-  { w: 300, h: 96, dau: 100, tim: 48, than: 46 },
-  { w: 300, h: 96, dau: 100, tim: 48, than: 46 },
-  { w: 300, h: 96, dau: 100, tim: 48, than: 46 },
-  { w: 300, h: 96, dau: 100, tim: 48, than: 46 },
-  { w: 300, h: 96, dau: 100, tim: 48, than: 46 },
+  { w: 157, h: 96, dau: 67, tim: 47, than: 78 },
+  { w: 222, h: 96, dau: 99, tim: 48, than: 87 },
+  { w: 334, h: 96, dau: 155, tim: 48, than: 86 },
+  { w: 306, h: 96, dau: 141, tim: 50, than: 84 },
+  { w: 318, h: 96, dau: 147, tim: 53, than: 67 },
 ];
