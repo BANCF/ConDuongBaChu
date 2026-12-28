@@ -74,7 +74,7 @@ def build_share_image() -> Path:
     out_path = DIR / "chia-se.jpg"
     data = b""
     chosen_q = 0
-    for q in range(88, 54, -2):
+    for q in range(82, 54, -2):
         buf = BytesIO()
         final_rgb.save(buf, format="JPEG", quality=q, optimize=True, progressive=True, subsampling="4:2:0")
         raw = buf.getvalue()
