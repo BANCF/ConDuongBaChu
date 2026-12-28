@@ -100,8 +100,8 @@ export const DINHBA_PHAP: Record<string, ArtDef> = {
     bo: 'dinh_ba',
     fx: { df: 0.11, skill: 0.09, cd: 0.055, el: 0.175 },
     d: 'Ngộ hàn triều cuộn xoáy của Hàn Tủy Hóa Hình, xoáy nước tự dựng ba cột triều lạnh làm chậm bầy.',
-    src: 'Hạ Hàn Tủy Hóa Hình ở Vô Quang Băng Uyên',
-    boss: 'di_bang',
+    src: 'Hạ Trọng Thủy Hóa Hình ở Vô Đáy Hải Uyên',
+    boss: 'di_thuy',
   },
 };
 

@@ -271,13 +271,17 @@ describe('Bộ Phủ: nét riêng Lưỡi Phủ Cắm bật bay về tay, đòn 
 
   it('Phủ không choáng trùm, giữ trần 60 vật và dọn sạch khi đổi khu', () => kiemKhongChoangVaDonKhu('phu'));
 
-  it('đo cân bằng cho Phủ (lĩnh ngộ, vũ kỹ sách, thần thông)', () =>
-    kiemCanBangBo('phu', [
-      ['phu_che', 6],
-      ['phu_don', 10],
-      ['phu_lam', 14],
-      ['phu_khai', 18],
-    ]));
+  it(
+    'đo cân bằng cho Phủ (lĩnh ngộ, vũ kỹ sách, thần thông)',
+    () =>
+      kiemCanBangBo('phu', [
+        ['phu_che', 6],
+        ['phu_don', 10],
+        ['phu_lam', 14],
+        ['phu_khai', 18],
+      ]),
+    90_000,
+  );
 });
 
 describe('Bộ Côn: nét riêng Côn Ảnh Hộ Thân đỡ đạn/đòn vỡ một khúc, đánh nhịp ba không ngắt quá 5 giây và 9 cách dùng khéo', () => {
@@ -328,13 +332,17 @@ describe('Bộ Côn: nét riêng Côn Ảnh Hộ Thân đỡ đạn/đòn vỡ m
 
   it('Côn không choáng trùm, giữ trần 60 vật và dọn sạch khi đổi khu', () => kiemKhongChoangVaDonKhu('con'));
 
-  it('đo cân bằng cho Côn (lĩnh ngộ, vũ kỹ sách, thần thông)', () =>
-    kiemCanBangBo('con', [
-      ['con_hoa', 6],
-      ['con_dai', 10],
-      ['con_vien', 14],
-      ['con_thien', 18],
-    ]));
+  it(
+    'đo cân bằng cho Côn (lĩnh ngộ, vũ kỹ sách, thần thông)',
+    () =>
+      kiemCanBangBo('con', [
+        ['con_hoa', 6],
+        ['con_dai', 10],
+        ['con_vien', 14],
+        ['con_thien', 18],
+      ]),
+    90_000,
+  );
 });
 
 describe('Bộ Kích: nét riêng Chiến Kỳ Ấn, lưỡi ngạnh móc kéo quái về, đánh từ cách >= 90 hay vừa lao tới và 9 cách dùng khéo', () => {
@@ -400,13 +408,17 @@ describe('Bộ Kích: nét riêng Chiến Kỳ Ấn, lưỡi ngạnh móc kéo q
 
   it('Kích không choáng trùm, giữ trần 60 vật và dọn sạch khi đổi khu', () => kiemKhongChoangVaDonKhu('kich'));
 
-  it('đo cân bằng cho Kích (lĩnh ngộ, vũ kỹ sách, thần thông)', () =>
-    kiemCanBangBo('kich', [
-      ['kich_moc', 6],
-      ['kich_xung', 10],
-      ['kich_tran', 14],
-      ['kich_tuong', 18],
-    ]));
+  it(
+    'đo cân bằng cho Kích (lĩnh ngộ, vũ kỹ sách, thần thông)',
+    () =>
+      kiemCanBangBo('kich', [
+        ['kich_moc', 6],
+        ['kich_xung', 10],
+        ['kich_tran', 14],
+        ['kich_tuong', 18],
+      ]),
+    90_000,
+  );
 });
 
 describe('Bộ Đinh ba: nét riêng Xoáy Triều hút nhẹ, ba lớp sóng nối nhau kích Tam Trùng Triều và 9 cách dùng khéo', () => {
@@ -449,13 +461,17 @@ describe('Bộ Đinh ba: nét riêng Xoáy Triều hút nhẹ, ba lớp sóng n�
 
   it('Đinh ba không choáng trùm, giữ trần 60 vật và dọn sạch khi đổi khu', () => kiemKhongChoangVaDonKhu('dinh_ba'));
 
-  it('đo cân bằng cho Đinh ba (lĩnh ngộ, vũ kỹ sách, thần thông)', () =>
-    kiemCanBangBo('dinh_ba', [
-      ['dinhba_ba', 6],
-      ['dinhba_xoay', 10],
-      ['dinhba_trieu', 14],
-      ['dinhba_hai', 18],
-    ]));
+  it(
+    'đo cân bằng cho Đinh ba (lĩnh ngộ, vũ kỹ sách, thần thông)',
+    () =>
+      kiemCanBangBo('dinh_ba', [
+        ['dinhba_ba', 6],
+        ['dinhba_xoay', 10],
+        ['dinhba_trieu', 14],
+        ['dinhba_hai', 18],
+      ]),
+    90_000,
+  );
 });
 
 describe('bấm ô chiêu thật khi cầm binh khí Đợt 4', () => {

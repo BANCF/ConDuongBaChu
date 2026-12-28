@@ -275,13 +275,17 @@ describe('Bộ Song kiếm: nét riêng Song Kiếm Ảnh, Âm Dương luân phi
 
   it('Song kiếm không choáng trùm, giữ trần 60 vật và dọn sạch khi đổi khu', () => kiemKhongChoangVaDonKhu('song_kiem'));
 
-  it('đo cân bằng cho Song kiếm (lĩnh ngộ, vũ kỹ sách, thần thông)', () =>
-    kiemCanBangBo('song_kiem', [
-      ['songkiem_giao', 6],
-      ['songkiem_cuc', 10],
-      ['songkiem_nghi', 14],
-      ['songkiem_thai', 18],
-    ]));
+  it(
+    'đo cân bằng cho Song kiếm (lĩnh ngộ, vũ kỹ sách, thần thông)',
+    () =>
+      kiemCanBangBo('song_kiem', [
+        ['songkiem_giao', 6],
+        ['songkiem_cuc', 10],
+        ['songkiem_nghi', 14],
+        ['songkiem_thai', 18],
+      ]),
+    90_000,
+  );
 });
 
 describe('Bộ Trọng kiếm: nét riêng Thạch Trụ vỡ bắn mảnh đá, chịu đòn (hoặc khiên đỡ) trả trong 2 giây và 9 cách dùng khéo', () => {
@@ -330,13 +334,17 @@ describe('Bộ Trọng kiếm: nét riêng Thạch Trụ vỡ bắn mảnh đá,
 
   it('Trọng kiếm không choáng trùm, giữ trần 60 vật và dọn sạch khi đổi khu', () => kiemKhongChoangVaDonKhu('trong_kiem'));
 
-  it('đo cân bằng cho Trọng kiếm (lĩnh ngộ, vũ kỹ sách, thần thông)', () =>
-    kiemCanBangBo('trong_kiem', [
-      ['trongkiem_bo', 6],
-      ['trongkiem_nham', 10],
-      ['trongkiem_son', 14],
-      ['trongkiem_nhac', 18],
-    ]));
+  it(
+    'đo cân bằng cho Trọng kiếm (lĩnh ngộ, vũ kỹ sách, thần thông)',
+    () =>
+      kiemCanBangBo('trong_kiem', [
+        ['trongkiem_bo', 6],
+        ['trongkiem_nham', 10],
+        ['trongkiem_son', 14],
+        ['trongkiem_nhac', 18],
+      ]),
+    90_000,
+  );
 });
 
 describe('Bộ Nhuyễn kiếm: nét riêng Ngân Xà Ấn, đường cong chữ S, giật kéo tụ bầy, sau lướt né 1,5 giây và 9 cách dùng khéo', () => {
@@ -386,13 +394,17 @@ describe('Bộ Nhuyễn kiếm: nét riêng Ngân Xà Ấn, đường cong chữ
 
   it('Nhuyễn kiếm không choáng trùm, giữ trần 60 vật và dọn sạch khi đổi khu', () => kiemKhongChoangVaDonKhu('nhuyen_kiem'));
 
-  it('đo cân bằng cho Nhuyễn kiếm (lĩnh ngộ, vũ kỹ sách, thần thông)', () =>
-    kiemCanBangBo('nhuyen_kiem', [
-      ['nhuyenkiem_uon', 6],
-      ['nhuyenkiem_xa', 10],
-      ['nhuyenkiem_trien', 14],
-      ['nhuyenkiem_long', 18],
-    ]));
+  it(
+    'đo cân bằng cho Nhuyễn kiếm (lĩnh ngộ, vũ kỹ sách, thần thông)',
+    () =>
+      kiemCanBangBo('nhuyen_kiem', [
+        ['nhuyenkiem_uon', 6],
+        ['nhuyenkiem_xa', 10],
+        ['nhuyenkiem_trien', 14],
+        ['nhuyenkiem_long', 18],
+      ]),
+    90_000,
+  );
 });
 
 describe('Bộ Loan đao: nét riêng Phong Đao Ảnh tự cứa gộp nhịp, chạy liên tục 0,6 giây, vừa chạy vừa xoay và 9 cách dùng khéo', () => {
@@ -441,13 +453,17 @@ describe('Bộ Loan đao: nét riêng Phong Đao Ảnh tự cứa gộp nhịp, 
 
   it('Loan đao không choáng trùm, giữ trần 60 vật và dọn sạch khi đổi khu', () => kiemKhongChoangVaDonKhu('loan_dao'));
 
-  it('đo cân bằng cho Loan đao (lĩnh ngộ, vũ kỹ sách, thần thông)', () =>
-    kiemCanBangBo('loan_dao', [
-      ['loandao_xoay', 6],
-      ['loandao_cat', 10],
-      ['loandao_bao', 14],
-      ['loandao_mac', 18],
-    ]));
+  it(
+    'đo cân bằng cho Loan đao (lĩnh ngộ, vũ kỹ sách, thần thông)',
+    () =>
+      kiemCanBangBo('loan_dao', [
+        ['loandao_xoay', 6],
+        ['loandao_cat', 10],
+        ['loandao_bao', 14],
+        ['loandao_mac', 18],
+      ]),
+    90_000,
+  );
 });
 
 describe('bấm ô chiêu thật khi cầm binh khí Đợt 3', () => {

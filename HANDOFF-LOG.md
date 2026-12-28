@@ -17,6 +17,15 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 28/12/2026 (chiều): T111 đợt 4, Phủ, Côn, Kích, Đinh ba
+
+- Nhánh `viec/T111-dot-4`, chứa cả ba đợt trước. Antigravity viết nội dung và hình, Claude kiểm, cân số, sửa hình, ghép 36 biểu tượng. Đủ mười sáu dạng có bộ riêng.
+- Claude sửa: thưởng móc từ xa của Kích chưa từng ra; ba công pháp hiếm trùng trùm rơi; lá cờ chỉ có khung dây; chữ "tam trùng triều" hiện trên từng con quái. Chi tiết ở docs/117 mục 15.
+- Kiểm: tsc sạch. Luật và quy chuẩn chạy chung còn 9 bài đỏ: một lỗi thật (trùng trùm rơi, đã sửa), tám bài quá giờ khi máy bận; chạy lại riêng các tệp đó đều xanh. `can-bang/bo-binh` 3/3. Bài hình bốn bộ 4/4.
+- Bài đo cân bằng trong nhóm luật của đợt 2, 3, 4 được 90 giây thay cho 20 giây; khung số giữ nguyên.
+- Tài nguyên 49,85 triệu byte trên trần 50 triệu: còn rất ít chỗ, thêm hình mới thì phải bớt hình cũ.
+- Chưa gộp: chờ thầy xem ảnh ở `anh-duyet-28-12`.
+
 ## 2026-12-28, T111 đợt 3: bộ riêng Song kiếm, Trọng kiếm, Nhuyễn kiếm, Loan đao, Antigravity và Claude, Chờ duyệt
 - Đã làm: Antigravity viết 4 khí ấn, 20 chiêu lĩnh ngộ, 16 vũ kỹ sách, 8 công pháp kèm thần thông. Claude chạy kiểm, sửa lỗi, cân số, vẽ hình kết riêng, ghép 36 biểu tượng.
 - Claude sửa: xem docs/117 mục 12. Đáng kể nhất là lỗi đếm giờ khí ấn (cách dùng khéo của lần đầu không ra, dính cả Nỏ đợt 2) và chiêu lớn của bốn bộ kết giống hệt nhau, che mất người.

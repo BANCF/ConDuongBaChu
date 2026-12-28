@@ -280,13 +280,17 @@ describe('Bộ Trảo: nét riêng Dấu Vuốt, vồ nhảy theo dấu, sau lư
 
   it('Trảo không choáng trùm, giữ trần 60 vật và dọn sạch khi đổi khu', () => kiemKhongChoangVaDonKhu('trao'));
 
-  it('đo cân bằng cho Trảo (lĩnh ngộ, vũ kỹ sách, thần thông)', () =>
-    kiemCanBangBo('trao', [
-      ['trao_xe', 6],
-      ['trao_vo', 10],
-      ['trao_san', 14],
-      ['trao_cuong', 18],
-    ]));
+  it(
+    'đo cân bằng cho Trảo (lĩnh ngộ, vũ kỹ sách, thần thông)',
+    () =>
+      kiemCanBangBo('trao', [
+        ['trao_xe', 6],
+        ['trao_vo', 10],
+        ['trao_san', 14],
+        ['trao_cuong', 18],
+      ]),
+    90_000,
+  );
 });
 
 describe('Bộ Hoàn: nét riêng Hoàn Ảnh, nảy quái, bắt vòng và bắt hụt, khóa chậm, chặn đạn và 9 cách dùng khéo', () => {
@@ -338,13 +342,17 @@ describe('Bộ Hoàn: nét riêng Hoàn Ảnh, nảy quái, bắt vòng và bắ
 
   it('Hoàn không choáng trùm, giữ trần 60 vật và dọn sạch khi đổi khu', () => kiemKhongChoangVaDonKhu('hoan'));
 
-  it('đo cân bằng cho Hoàn (lĩnh ngộ, vũ kỹ sách, thần thông)', () =>
-    kiemCanBangBo('hoan', [
-      ['hoan_song', 6],
-      ['hoan_long', 10],
-      ['hoan_vuc', 14],
-      ['hoan_gioi', 18],
-    ]));
+  it(
+    'đo cân bằng cho Hoàn (lĩnh ngộ, vũ kỹ sách, thần thông)',
+    () =>
+      kiemCanBangBo('hoan', [
+        ['hoan_song', 6],
+        ['hoan_long', 10],
+        ['hoan_vuc', 14],
+        ['hoan_gioi', 18],
+      ]),
+    90_000,
+  );
 });
 
 describe('Bộ Nỏ: nét riêng Cơ Quan tự bắn, xuyên nạp loạt tên, đứng yên 0,6s lên dây, bật lùi đặt bẫy và 9 cách dùng khéo', () => {
@@ -400,13 +408,17 @@ describe('Bộ Nỏ: nét riêng Cơ Quan tự bắn, xuyên nạp loạt tên, 
 
   it('Nỏ không choáng trùm, giữ trần 60 vật và dọn sạch khi đổi khu', () => kiemKhongChoangVaDonKhu('no'));
 
-  it('đo cân bằng cho Nỏ (lĩnh ngộ, vũ kỹ sách, thần thông)', () =>
-    kiemCanBangBo('no', [
-      ['no_xuyen', 6],
-      ['no_bay', 10],
-      ['no_tran', 14],
-      ['no_than', 18],
-    ]));
+  it(
+    'đo cân bằng cho Nỏ (lĩnh ngộ, vũ kỹ sách, thần thông)',
+    () =>
+      kiemCanBangBo('no', [
+        ['no_xuyen', 6],
+        ['no_bay', 10],
+        ['no_tran', 14],
+        ['no_than', 18],
+      ]),
+    90_000,
+  );
 });
 
 describe('Bộ Phi đao: nét riêng Ảnh Nhận cắm đất, thuấn thân hoán chỗ mở 1s cường hóa, tề phóng dao và 9 cách dùng khéo', () => {
@@ -459,13 +471,17 @@ describe('Bộ Phi đao: nét riêng Ảnh Nhận cắm đất, thuấn thân ho
 
   it('Phi đao không choáng trùm, giữ trần 60 vật và dọn sạch khi đổi khu', () => kiemKhongChoangVaDonKhu('phi_dao'));
 
-  it('đo cân bằng cho Phi đao (lĩnh ngộ, vũ kỹ sách, thần thông)', () =>
-    kiemCanBangBo('phi_dao', [
-      ['phidao_quat', 6],
-      ['phidao_thuan', 10],
-      ['phidao_vuc', 14],
-      ['phidao_thien', 18],
-    ]));
+  it(
+    'đo cân bằng cho Phi đao (lĩnh ngộ, vũ kỹ sách, thần thông)',
+    () =>
+      kiemCanBangBo('phi_dao', [
+        ['phidao_quat', 6],
+        ['phidao_thuan', 10],
+        ['phidao_vuc', 14],
+        ['phidao_thien', 18],
+      ]),
+    90_000,
+  );
 });
 
 describe('bấm ô chiêu thật khi cầm binh khí Đợt 2', () => {

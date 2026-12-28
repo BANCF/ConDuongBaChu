@@ -22,9 +22,9 @@ Thế cầm, tầm đánh, hộ thể vẫn theo loại gốc vì đã cân ở 
 | 1 | Phiến, Liêm, Cầm, Phất trần | xong, chờ thầy xem |
 | 2 | Trảo, Hoàn, Nỏ, Phi đao | xong, chờ thầy xem |
 | 3 | Song kiếm, Trọng kiếm, Nhuyễn kiếm, Loan đao | xong, chờ thầy xem |
-| 4 | Phủ, Côn, Kích, Đinh ba | chưa |
+| 4 | Phủ, Côn, Kích, Đinh ba | xong, chờ thầy xem |
 
-Dạng chưa tới lượt vẫn dùng bộ của loại gốc, không hỏng gì.
+Đủ mười sáu dạng.
 
 ## 3. Phần mã
 
@@ -422,7 +422,7 @@ Lưỡi Phủ Cắm là lưỡi rìu cắm nghiêng chỗ vừa bổ, còn rung 
 | `phu_khai` | Khai Hoang Cự Phủ Giới | Linh thượng (g 18) | 20s / 280 | Đại giới chẻ đất 3,4 giây với 8 cự phủ viền, nhịp lặng rồi một nhát phủ khổng lồ chẻ đôi sân | Địch còn dưới 40% sinh lực chịu thêm 45% |
 
 - **Công pháp g 10 (`khai_moc_phu_quyet`)**: Khai Mộc Đoạn Sơn Quyết (Tàng Kinh Các Hoàng Sa, hệ Thổ) / Thần thông **Phủ Ảnh Đốn Hạ** (tung chiêu): gọi bóng lưỡi phủ bổ chẻ thẳng một đường và cắm 1 Lưỡi Phủ; địch dưới 40% sinh lực tăng 44%.
-- **Công pháp g 17 (`xich_phu_khai_dien`)**: Xích Diễm Phách Địa Điển (rơi từ Địa Viêm Hóa Hình `di_hoa`, hệ Hỏa) / Thần thông **Liệt Hỏa Hồi Phủ** (đòn kết): gọi mọi Lưỡi Phủ xoay lửa về tay rồi bổ chẻ đôi; địch dưới 40% sinh lực tăng 45%.
+- **Công pháp g 17 (`xich_phu_khai_dien`)**: Xích Diễm Phách Địa Điển (rơi từ Mẫu Thổ Hóa Hình `di_tho`, hệ Hỏa) / Thần thông **Liệt Hỏa Hồi Phủ** (đòn kết): gọi mọi Lưỡi Phủ xoay lửa về tay rồi bổ chẻ đôi; địch dưới 40% sinh lực tăng 45%.
 
 ### 13.2. Côn (`con`, khí ấn: Côn Ảnh Hộ Thân, xoay quanh người)
 
@@ -460,7 +460,7 @@ Chiến Kỳ Ấn là cờ chiến dấu móc cắm trên thân con mồi. Lư�
 | `kich_tuong` | Thái Cổ Chiến Tướng Giới | Linh thượng (g 18) | 20s / 280 | Đại giới chiến tướng 3,4 giây với 8 chiến kỳ phất viền, nhịp lặng rồi đại kích kèm ngạnh xuyên sân | Đánh con mang cờ từ cách 90 trở lên hay vừa lao tới +45% |
 
 - **Công pháp g 10 (`chien_ky_kich_quyet`)**: Chiến Kỳ Phá Trận Quyết (Tàng Kinh Các Băng Thiên, hệ Kim) / Thần thông **Xung Phong Phất Kỳ** (lướt né): mở đường lửa bụi kèm lưỡi ngạnh móc đâm và cắm Chiến Kỳ Ấn; đánh con mang cờ tăng 44%.
-- **Công pháp g 17 (`loi_tuong_kich_dien`)**: Lôi Tướng Hoành Kích Điển (rơi từ Lôi Tương Hóa Hình `di_loi`, hệ Lôi) / Thần thông **Lôi Kỳ Câu Xuyên** (bạo kích): phất bóng chiến kỳ sấm sét móc kéo rồi đâm xuyên; đánh từ cách 90 hay vừa lao tới tăng 45%.
+- **Công pháp g 17 (`loi_tuong_kich_dien`)**: Lôi Tướng Hoành Kích Điển (rơi từ Canh Kim Hóa Hình `di_kim`, hệ Lôi) / Thần thông **Lôi Kỳ Câu Xuyên** (bạo kích): phất bóng chiến kỳ sấm sét móc kéo rồi đâm xuyên; đánh từ cách 90 hay vừa lao tới tăng 45%.
 
 ### 13.4. Đinh ba (`dinh_ba`, khí ấn: Xoáy Triều, đặt trên sân)
 
@@ -479,39 +479,49 @@ Xoáy Triều là xoáy nước nhỏ (màu theo linh căn, có đường nướ
 | `dinhba_hai` | Thái Cổ Triều Hải Giới | Linh thượng (g 18) | 20s / 280 | Đại giới triều dâng 3,4 giây với 8 xoáy nước viền, nhịp lặng rồi ba tầng hải triều bọt cuộn sập tâm | Con trúng đủ ba lớp sóng chịu thêm 45% |
 
 - **Công pháp g 10 (`tam_trieu_dinhba_quyet`)**: Tam Triều Ngự Xoa Quyết (Tàng Kinh Các Hải Châu, hệ Thủy) / Thần thông **Tam Lãng Bồi Triều** (tung chiêu): đẩy ba lớp sóng cuộn có ngọn bọt và đặt 1 Xoáy Triều; địch đủ ba lớp triều tăng 44%.
-- **Công pháp g 17 (`han_tuy_dinhba_dien`)**: Hàn Tủy Phá Triều Điển (rơi từ Hàn Tủy Hóa Hình `di_bang`, hệ Băng) / Thần thông **Băng Tuyền Tam Cột** (tự vận mỗi 6,5 giây): khuấy xoáy nước dựng ba cột triều lạnh làm chậm; địch đủ ba lớp triều hay từ 3 ấn tăng 45%.
+- **Công pháp g 17 (`han_tuy_dinhba_dien`)**: Hàn Tủy Phá Triều Điển (rơi từ Trọng Thủy Hóa Hình `di_thuy`, hệ Băng) / Thần thông **Băng Tuyền Tam Cột** (tự vận mỗi 6,5 giây): khuấy xoáy nước dựng ba cột triều lạnh làm chậm; địch đủ ba lớp triều hay từ 3 ấn tăng 45%.
 
 ## 14. Số đo cân bằng Đợt 4
 
-**Lưu ý (28/12/2026):** Môi trường chạy từ chối quyền gọi lệnh shell (`permission check failed for unsandboxed "node kiem-anti.mjs kieu": user denied permission to run command`), nên chưa chạy đo thực tế bằng vitest được. Bảng dưới ghi đầy đủ hệ số tính toán cho cả 44 chỉ tiêu (tính theo công thức `castPowerBo` trên 4 cọc gỗ `RING`, trạng thái KHÔNG khéo; riêng Kích đã tính thêm hệ số `TINH_AN` +6% của ấn bám quái) để Claude chạy `node kiem-anti.mjs do` điền con số đo thực tế và tinh chỉnh nếu lệch khung.
+Đo ngày 28/12/2026 bằng `THU=1` với `cong-cu/test/can-bang/bo-binh.test.ts`, sau khi Claude cân lại. Phủ so với `dao`, ba bộ kia so với `thuong`, trạng thái không khéo.
 
-### 14.1. Chiêu lĩnh ngộ (hệ số `co` đặt theo gốc `dao` và `thuong`, trạng thái KHÔNG khéo)
+### 14.1. Chiêu lĩnh ngộ so với vũ khí gốc (từng ô 85 tới 115%, tổng 93 tới 107%)
 
-| Bộ | Gốc | `k` | `linh` | `the` | `hon` | `h` | Trạng thái đo |
+| Bộ | Gốc | `k` | `linh` | `the` | `hon` | `h` | Tổng |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Phủ | `dao` | 5,91 co (3×1,97) | 6,48 co (~1,44+5,04 +ev) | 22,56 co (4×4×1,41 +ev) | 5,40 co (3×1,80 +ev) | 19,08 co (2,48+16,60 +roots) | chưa chạy `node kiem-anti.mjs do` |
-| Côn | `thuong` | 5,68 co (2×4×0,71) | 12,48 co (6×4×0,52 +ev) | 6,00 co (3×4×0,50 +ev) | 6,30 co (3×2,10 +ev) | 20,92 co (8,64+12,28 +roots) | chưa chạy `node kiem-anti.mjs do` |
-| Kích | `thuong` | 5,40 co (hiệu dụng ~5,72) | 11,82 co (hiệu dụng ~12,40 +ev) | 5,76 co (hiệu dụng ~6,02 +ev) | 5,94 co (hiệu dụng ~6,30 +ev) | 20,88 co (2,60+18,28 +roots) | chưa chạy `node kiem-anti.mjs do` |
-| Đinh ba | `thuong` | 5,67 co (3×3×0,63) | 12,36 co (3×4×1,03 +ev) | 6,00 co (3×4×0,50 +ev) | 6,30 co (3×3×0,70 +ev) | 20,88 co (8,64+12,24 +roots) | chưa chạy `node kiem-anti.mjs do` |
+| Phủ | `dao` | 98,6 (94,9%) | 132,2 (100,3%) | 427,2 (100,4%) | 100,0 (88,5%) | 363,5 (101,5%) | 1121,4 (99,0%) |
+| Côn | `thuong` | 95,7 (102,6%) | 233,4 (96,3%) | 121,9 (102,4%) | 115,0 (102,9%) | 387,7 (100,4%) | 953,7 (100,2%) |
+| Kích | `thuong` | 95,5 (102,4%) | 214,2 (88,4%) | 104,4 (87,7%) | 115,5 (103,4%) | 393,9 (102,0%) | 923,4 (97,0%) |
+| Đinh ba | `thuong` | 94,6 (101,4%) | 224,3 (92,6%) | 115,6 (97,2%) | 117,8 (105,4%) | 386,0 (100,0%) | 938,3 (98,5%) |
 
-### 14.2. Vũ kỹ sách (hệ số `co` đặt theo trung bình g 6, 10, 14, 18)
+### 14.2. Vũ kỹ sách so với trung bình cùng bậc (lệch dưới 12%)
 
-| Bộ | g 6 (cd 10 / mp 60) | g 10 (cd 11,5 / mp 116) | g 14 (cd 15 / mp 194) | g 18 (cd 20 / mp 280) | Trạng thái đo |
-| --- | --- | --- | --- | --- | --- |
-| Phủ | `phu_che` 18,60 co (+ev) | `phu_don` 28,52 co (+ket) | `phu_lam` 40,60 co (+ket) | `phu_khai` 59,20 co (+ket) | chưa chạy `node kiem-anti.mjs do` |
-| Côn | `con_hoa` 18,60 co (+ev) | `con_dai` 28,52 co (+ket) | `con_vien` 40,60 co (+ket) | `con_thien` 59,20 co (+ket) | chưa chạy `node kiem-anti.mjs do` |
-| Kích | `kich_moc` 17,80 co (~18,60 +ev) | `kich_xung` 27,32 co (~28,55 +ket) | `kich_tran` 38,92 co (~40,67 +ket) | `kich_tuong` 56,72 co (~59,27 +ket) | chưa chạy `node kiem-anti.mjs do` |
-| Đinh ba | `dinhba_ba` 18,60 co (+ev) | `dinhba_xoay` 28,52 co (+ket) | `dinhba_trieu` 40,60 co (+ket) | `dinhba_hai` 59,20 co (+ket) | chưa chạy `node kiem-anti.mjs do` |
+| Bộ | g 6 | g 10 | g 14 | g 18 |
+| --- | --- | --- | --- | --- |
+| Phủ | `phu_che` 314,1 (-10,9%) | `phu_don` 515,9 (-4,0%) | `phu_lam` 807,8 (7,8%) | `phu_khai` 1135,6 (5,7%) |
+| Côn | `con_hoa` 333,0 (-5,5%) | `con_dai` 514,3 (-4,3%) | `con_vien` 726,2 (-3,1%) | `con_thien` 1013,0 (-5,7%) |
+| Kích | `kich_moc` 318,4 (-9,6%) | `kich_xung` 518,6 (-3,5%) | `kich_tran` 808,8 (8,0%) | `kich_tuong` 1135,7 (5,8%) |
+| Đinh ba | `dinhba_ba` 329,4 (-6,5%) | `dinhba_xoay` 514,8 (-4,2%) | `dinhba_trieu` 718,3 (-4,1%) | `dinhba_hai` 1012,5 (-5,7%) |
 
-### 14.3. Thần thông (hệ số `v` đặt cho khung g 10: 16..26%, g 17: 24..36%)
+### 14.3. Thần thông (g 10: 16 tới 26%, g 17: 24 tới 36%)
 
-| Công pháp | Bậc | Kích hoạt | `cd` | `v` | Trạng thái đo |
-| --- | --- | --- | --- | --- | --- |
-| Khai Mộc Đoạn Sơn Quyết (`khai_moc_phu_quyet`) | 10 | `chieu` | 6s | 6,2 | chưa chạy `node kiem-anti.mjs do` |
-| Xích Diễm Phách Địa Điển (`xich_phu_khai_dien`) | 17 | `ket` | 6,5s | 7,6 | chưa chạy `node kiem-anti.mjs do` |
-| Viên Hoa Mật Côn Quyết (`vien_hoa_con_quyet`) | 10 | `biDanh` | 4,5s | 6,4 | chưa chạy `node kiem-anti.mjs do` |
-| Phong Tủy Lưu Côn Điển (`phong_tuy_con_dien`) | 17 | `danh` (6) | 7,5s | 4,3 | chưa chạy `node kiem-anti.mjs do` |
-| Chiến Kỳ Phá Trận Quyết (`chien_ky_kich_quyet`) | 10 | `luot` | 4,5s | 2,9 | chưa chạy `node kiem-anti.mjs do` |
-| Lôi Tướng Hoành Kích Điển (`loi_tuong_kich_dien`) | 17 | `bao` | 6s | 7,2 | chưa chạy `node kiem-anti.mjs do` |
-| Tam Triều Ngự Xoa Quyết (`tam_trieu_dinhba_quyet`) | 10 | `chieu` | 6s | 4,2 | chưa chạy `node kiem-anti.mjs do` |
-| Hàn Tủy Phá Triều Điển (`han_tuy_dinhba_dien`) | 17 | `nhip` | 6,5s | 5,4 | chưa chạy `node kiem-anti.mjs do` |
+| Công pháp | Bậc | Tăng |
+| --- | --- | --- |
+| Khai Mộc Đoạn Sơn Quyết (`khai_moc_phu_quyet`) | 10 | 17,7% |
+| Xích Diễm Phách Địa Điển (`xich_phu_khai_dien`) | 17 | 32,8% |
+| Viên Hoa Mật Côn Quyết (`vien_hoa_con_quyet`) | 10 | 21,8% |
+| Phong Tủy Lưu Côn Điển (`phong_tuy_con_dien`) | 17 | 29,1% |
+| Chiến Kỳ Phá Trận Quyết (`chien_ky_kich_quyet`) | 10 | 20,8% |
+| Lôi Tướng Hoành Kích Điển (`loi_tuong_kich_dien`) | 17 | 33,3% |
+| Tam Triều Ngự Xoa Quyết (`tam_trieu_dinhba_quyet`) | 10 | 19,1% |
+| Hàn Tủy Phá Triều Điển (`han_tuy_dinhba_dien`) | 17 | 31,8% |
+
+## 15. Claude kiểm và sửa sau Đợt 4
+
+- Kích: thưởng đánh con mang cờ từ xa trước không bao giờ ra, vì con mồi bị móc về gần rồi mới xét khoảng cách. Nay xét trước khi kéo và giữ 1,5 giây (`src/combat/an-bo-kich.ts`).
+- Ba công pháp hiếm của Phủ, Kích, Đinh ba trùng trùm rơi với công pháp đợt T91. Đổi sang Mẫu Thổ, Canh Kim, Trọng Thủy Hóa Hình.
+- Cân lại năm hệ số chiêu và sáu thần thông cho vào khung.
+- Lá cờ của Kích trước chỉ có khung dây, nay là vải đặc phất theo gió, đuôi xẻ nheo.
+- Chữ "tam trùng triều" trước hiện trên từng con quái, nay cả bầy đủ ba lớp cùng lúc thì hiện một chữ.
+- 36 chiêu có biểu tượng riêng trong `vat.webp`.
+- Bài đo cân bằng nằm trong nhóm luật của đợt 2, 3, 4 được 90 giây thay cho 20 giây, vì máy bận thì quá giờ. Khung số giữ nguyên.

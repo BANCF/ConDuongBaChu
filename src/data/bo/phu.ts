@@ -100,8 +100,8 @@ export const PHU_PHAP: Record<string, ArtDef> = {
     bo: 'phu',
     fx: { atk: 0.095, crit: 0.055, pen: 0.08, el: 0.175 },
     d: 'Ngộ lửa nứt đá của Địa Viêm Hóa Hình, đòn kết kéo mọi Lưỡi Phủ xoay lửa về tay rồi bổ chẻ đôi.',
-    src: 'Hạ Địa Viêm Hóa Hình ở Phần Thiên Hỏa Ngục',
-    boss: 'di_hoa',
+    src: 'Hạ Mẫu Thổ Hóa Hình ở Táng Cốt Cổ Đạo',
+    boss: 'di_tho',
   },
 };
 

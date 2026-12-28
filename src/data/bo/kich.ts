@@ -100,8 +100,8 @@ export const KICH_PHAP: Record<string, ArtDef> = {
     bo: 'kich',
     fx: { atk: 0.095, crit: 0.06, pen: 0.08, el: 0.175 },
     d: 'Ngộ thế sấm xung trận của Lôi Tương Hóa Hình, đòn chí mạng phất chiến kỳ móc kéo rồi đâm xuyên.',
-    src: 'Hạ Lôi Tương Hóa Hình ở Lôi Trì Vân Uyên',
-    boss: 'di_loi',
+    src: 'Hạ Canh Kim Hóa Hình ở Phùng Thiên Đài',
+    boss: 'di_kim',
   },
 };
 
