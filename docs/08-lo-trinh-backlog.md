@@ -128,7 +128,7 @@ Xong khi 10 người thử kín cùng ở trong một thế giới cả buổi k
 | Mã | Việc | Cần xong trước | Gói việc | Trạng thái |
 | --- | --- | --- | --- | --- |
 | O07A | Thấy nhau trong khu: người chơi khác hiện ra, đi, đánh, tung chiêu có hiệu ứng, tám câu nói có sẵn, thẻ xem người. Đi qua kênh Realtime của Supabase nên chưa cần máy chủ riêng (Claude tách ra làm trước 25/12/2026) | O02 | [55](55-viec-O07A-thay-nhau.md) | Chờ duyệt |
-| O07B | Tổ đội tối đa bốn người: mời nhau, cùng hạ một con thú và chia phần, cứu nhau dậy, thấy mặt và sinh lực đồng đội (Claude tách ra làm trước 25/12/2026) | O07A | [58](58-viec-O07B-to-doi.md) | Đang làm |
+| O07B | Tổ đội tối đa bốn người: mời nhau, cùng hạ một con thú và chia phần, cứu nhau dậy, thấy mặt và sinh lực đồng đội (Claude tách ra làm trước 25/12/2026) | O07A | [58](58-viec-O07B-to-doi.md) | Chờ duyệt |
 | O04 | Nhiều nhân vật trong một khu, sửa bên trong lõi | O03 | [17](17-viec-O04-nhieu-nhan-vat.md) | Chưa làm |
 | O05 | Luật đánh chung, tổ đội | O04 | [18](18-viec-O05-luat-danh-chung.md), viết lại | Chưa làm |
 | O06 | Máy chủ thế giới, mỗi khu một phòng | O05 | [19](19-viec-O06-may-chu-tran.md), viết lại | Chưa làm |

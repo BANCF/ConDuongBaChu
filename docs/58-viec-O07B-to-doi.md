@@ -63,7 +63,7 @@ Mã tổ đi kèm trong lời mời qua kênh chung của khu, và mỗi máy t�
 
 ## Nghiệm thu
 
-- [ ] `luat/to-doi`: hai máy giả chạy hai bản mã riêng nối qua kênh giả có độ trễ: mời, vào, đủ người, rời; cùng một con thú cùng máu; ai đuổi ai; nhường, giành, rời khu, mất mạng, tạm dừng; vùng đỏ và đạn trúng đúng người; chia phần; cứu.
-- [ ] Đi một mình: `can-bang` không đổi một số nào.
-- [ ] `hinh/to-doi`: hai cửa sổ thật mời nhau, cùng hạ một con; khung tổ, lời mời, thanh cứu không đè, không tràn ở bốn cỡ màn.
+- [x] `luat/to-doi`: hai máy giả chạy hai bản mã riêng nối qua kênh giả có độ trễ: mời, vào, đủ người, rời; cùng một con thú cùng máu; ai đuổi ai; nhường, giành, rời khu, mất mạng, tạm dừng; vùng đỏ và đạn trúng đúng người; chia phần; cứu.
+- [x] Đi một mình: `can-bang` không đổi một số nào.
+- [x] `hinh/to-doi`: hai cửa sổ thật mời nhau, cùng hạ một con; khung tổ, lời mời, thanh cứu không đè, không tràn ở bốn cỡ màn.
 - [ ] Số tin mỗi giây không tăng so với O07A.

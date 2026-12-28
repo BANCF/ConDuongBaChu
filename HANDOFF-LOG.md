@@ -17,6 +17,16 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 28/12/2026 (chiều): O07B, tổ đội cùng săn
+
+- Đã nhập `main` mới (linh triều, thủ lĩnh biến dị, trùm khó, mười sáu dạng binh khí) và gộp. Luật ở docs/58.
+- Thêm cờ `CO.guc: 16` trong tin con thú, số kiểu biến dị (`soBien`, `doiBien`), tách `src/core/dieu-kien-khu.ts` khỏi `packs.ts`. `to-doi.css` nạp qua `it-chu.css`.
+- Hai bài luật đỏ trước đây là do bài đặt sai tình huống (người gây nhiều thù hơn, hai người đứng quá xa để chia phần); sửa tình huống, giữ nguyên mức chênh.
+- Khung tổ: hàng mặt, đạo hiệu, thanh máu trùm, tin báo không đè nhau ở bảy cỡ màn. Sửa luôn chỗ thanh máu trùm lấn cột sinh lực ở điện thoại hẹp và máy 1280. Đang có tổ thì điện thoại ngang không hiện cảnh giới cạnh đạo hiệu.
+- Rà trùm khó (T78): đòn báo trước, đạn, bẫy của trùm ngoài thế giới đều đi qua `warnStrike`, `capBossRawAt` nên luật "trúng liền thì đau dần" vẫn đúng ở máy đồng đội; đòn mạnh nhất 1,25 công, dưới trần 1,6 của tin.
+- Kiểm: tsc sạch; luật và quy chuẩn 1747/1748, bài còn lại quá giờ, chạy riêng xanh; toàn bộ 32 tệp cân bằng xanh trước khi nhập T114; bài hình `to-doi man-hinh nguoi-moi ten-noi` 36/36.
+- Chưa làm: đo số tin mỗi giây so với O07A; chưa thử qua Supabase thật với hai máy; thần thú (T84) chưa vào `main` nên lúc gộp T84 phải rà lại tin tổ.
+
 ## 28/12/2026 (chiều): T114, điện thoại cố định khung hình mức Xa
 
 - Thầy yêu cầu: điện thoại nhìn gần thì hình to quá, chỉ để mức xa.

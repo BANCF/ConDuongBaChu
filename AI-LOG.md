@@ -116,3 +116,4 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 27/12/2026 | Claude Code | T109: ngồi thiền mạnh dần theo cảnh giới, hiện tu vi mỗi phút | chờ thầy Bằng |
 | 28/12/2026 | Antigravity, Claude Opus 5.6 | T110: `src/data/cong-phap-tan-c.ts`, `src/data/than-thong-tan-c.ts`, `src/skills/than-thong-hai-thuc.ts`, `src/skills/than-thong-tan-c-*.ts`, bài kiểm, docs/116 | chờ thầy Bằng |
 | 28/12/2026 | Claude Opus 5.6 | T114: `src/render/view.ts`, `src/ui/cai-dat.ts`, `cong-cu/test/luat/khung-hinh.test.ts`, `cong-cu/test/hinh/ban-do.spec.ts` | thầy Bằng yêu cầu |
+| 28/12/2026 | Claude Opus 5.6 | O07B tổ đội: `src/core/cung-san.ts`, `src/core/to-doi.ts`, `src/core/cuu.ts`, `src/core/roi-thu.ts`, `src/core/dien-lai.ts`, `src/net/noi-to.ts`, `src/net/tin-to.ts`, `src/ui/to-doi.ts`, `src/styles/to-doi.css`, bài kiểm, docs/58 | chờ thầy Bằng |
