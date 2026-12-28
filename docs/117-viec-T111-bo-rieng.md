@@ -155,3 +155,4 @@ Các Nút Vân Ti nối nhau bằng sợi tơ trắng căng; quái băng qua tơ
 - Vệt lưỡi hái cháy thành mảng trắng: dùng `vetGat`, `mucGat` trong `src/skills/bo/chung.ts`, `net.chem` có thêm `tranh` để giảm nét vẽ tay phủ lên. Dây đàn, tơ vẽ bằng `gfx.line` cho liền nét.
 - Mười sáu dạng binh khí có tranh vẽ riêng trong `binh-khi.webp`, 36 chiêu có biểu tượng trong `vat.webp`.
 - 44 nền khu ngoài Hoang Sa làm tròn màu về bội số của 8 để lấy chỗ, vẫn lưu không mất chất lượng.
+- Trùm giữ hai công pháp (T110 và T111 chọn trùng bốn trùm) trước chỉ rơi quyển đầu. Giờ quyển chưa có rơi trước, ưu tiên quyển hợp binh khí đang cầm.
