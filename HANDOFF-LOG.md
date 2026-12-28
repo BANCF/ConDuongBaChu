@@ -17,6 +17,19 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 28/12/2026 (tối, tiếp): T116, app Android mở game từ tên miền, đăng nhập được; Supabase xong, Claude
+
+- App cũ gói cả game (51,6 MB), không đăng nhập được. App mới là vỏ 0,24 MB mở `https://conduongbachu.io.vn`, nên game đổi thì app đổi theo, không phải cài lại. Cần mạng để chơi.
+- Đăng nhập trong app: bấm đăng nhập thì mở trình duyệt của máy, xong về `public/vao-app.html`, trang này gọi lại app kèm mã dùng một lần. App chỉ nhận mã khi vừa mở trang đăng nhập. Không phải thêm địa chỉ nào ở Supabase: đã hỏi thử máy chủ, trang cùng tên miền với Site URL thì được nhận, địa chỉ lạ thì bị đẩy về trang chủ.
+- File cài nằm ở `public/tai/con-duong-ba-chu.apk`, trang chủ tự hiện nút **Tải app cho Android**. Chỉ dựng lại khi sửa `cong-cu/app/`.
+- Supabase: thầy đồng ý, đã chạy `0001`, `0002`, `0003`, thêm địa chỉ mới, mời tài khoản đầu tiên. Kiểm lại thấy đủ hai bảng, bốn quyền, trần bản lưu 128.000.
+- Hiệu ứng: màn đã dày vật (36 với chiêu nhỏ, 46 với chiêu lớn) thì hình trang trí thôi nở thêm, nên hai bộ nỏ và phi đao từng lên 71 và 61 vật giờ tối đa 47 và 44. Chiêu và sát thương không đổi.
+- Tổ đội: lúc gục trên điện thoại ngang, bảng gục không còn bị dòng tin đè.
+- Kiểm: `kiem-tra` 2122/2122; cân bằng 35 tệp xanh hết; bài hình đăng nhập, trang chủ, phát hành, tổ đội, hiệu ứng 55/55, trang chủ chạy lại 12/12.
+- Chưa có điện thoại nối vào máy nên app **chưa chạy trên máy thật**. Cần thử: cài, đăng nhập Google rồi tự quay lại app, thoát ra vào lại còn phiên, nút lùi, tắt mạng rồi mở.
+- Sửa lỗi chia phần trong tổ (`src/core/packs.ts`): con vừa hồi sinh lấy lại đúng số của con vừa gục, máy bạn tưởng tin báo gục là tin cũ nên mất phần, có trận thiếu 5 con trong 40 giây. Giờ chừa số vừa gục ra. Có bài luật canh, bài này đỏ khi bỏ phần sửa.
+- Bài "hai người quét bầy sói" thỉnh thoảng đỏ trên GitHub là do lỗi trên, cộng thêm bài tính cả con bị cung hạ cách bạn quá 520 (đúng luật là không chia). Giờ bài trừ các con đó rồi mới so, mức lệch cho phép giữ nguyên 2.
+
 ## 28/12/2026 (tối): T115, game lên conduongbachu.io.vn, Claude
 
 - Thầy mua tên miền `conduongbachu.io.vn` ở P.A Việt Nam. Đã trỏ về Cloudflare, tạo dự án Pages `conduongbachu` nối với kho này, gắn tên miền. Trang mở được bằng HTTPS, bản đầu là `9f73b65`. Tên miền `poj.com.vn` trong cùng tài khoản là web khác của thầy: không động vào.

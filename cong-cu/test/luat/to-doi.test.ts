@@ -298,6 +298,34 @@ describe('hạ chung', () => {
     expect(tuVi(B)).toBeCloseTo(truoc[1], 5);
   });
 
+  it('con vừa gục thì con hồi sinh ngay sau đó mang số khác, để máy bạn không tưởng tin báo gục là tin cũ', () => {
+    cung();
+    for (const x of [A, B]) {
+      x.g.foes = [];
+      x.g.kills = 0;
+      dat(x, 1400, 1400);
+      const bai = x.g.packs!.find((q) => q.pack.id === 'bt_nguyen_soi_2')!;
+      bai.pendingRespawns = [0.05];
+    }
+    const con = () => A.g.foes.find((e) => !e.dead && e.packId === 'bt_nguyen_soi_2');
+    const maDa: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      expect(mang.cho_(1, () => !!con() && con()!.born <= 0)).toBe(true);
+      const e = con()!;
+      maDa.push(e.ma!);
+      for (const x of [A, B]) {
+        dat(x, e.x + 200, e.y);
+        x.g.packs!.find((q) => q.pack.id === 'bt_nguyen_soi_2')!.pendingRespawns = [];
+      }
+      danh(A, e.ma!, 9e9);
+      dat(A, 1400, 1400);
+      dat(B, 1400, 1400);
+      mang.chay(0.4);
+      A.g.packs!.find((q) => q.pack.id === 'bt_nguyen_soi_2')!.pendingRespawns = [0.05];
+    }
+    expect(new Set(maDa).size, maDa.join(' ')).toBe(3);
+  }, 20000);
+
   it('yêu thú cao hơn mình nhiều thì người yếu chỉ được tính như nó cao hơn bốn kỳ', () => {
     cung();
     A.prog.realm = 2;
@@ -693,13 +721,21 @@ describe('trận thật, có mạng chập chờn', () => {
       expect(Math.max(...to.map((q) => q.chu.length)), 'lô nặng nhất').toBeLessThan(3000);
       expect(x.gui.length - to.length, 'kênh khu gần như im').toBeLessThan(20);
     }
-    // ngừng tay một giây cho tin báo gục cuối cùng tới nơi; hai người luôn trong tầm chia phần nên đếm gần như nhau
+    // ngừng tay một giây cho tin báo gục cuối cùng tới nơi
     for (const x of [A, B]) {
       x.lam = null;
       x.m.san.release();
     }
     mang.chay(1, khoe);
-    expect(Math.abs(A.g.kills - B.g.kills)).toBeLessThanOrEqual(2);
+    // tên của cung bay xa: con gục cách bạn hơn tầm chia thì chỉ người hạ được tính, trừ ra rồi mới so
+    const rieng = (x: May) => {
+      const ma = x.gui
+        .filter((q) => q.kenh.startsWith('to:'))
+        .flatMap((q) => (JSON.parse(q.chu).c ?? []) as [string, string[]][])
+        .filter(([, chia]) => chia.length === 1);
+      return ma.length / 2; // mỗi con báo hai lần
+    };
+    expect(Math.abs(A.g.kills - rieng(A) - (B.g.kills - rieng(B)))).toBeLessThanOrEqual(2);
     // bỏ chạy hết thì đâu lại vào đấy: con đang đuổi phải chạy hết 260 đơn vị rồi mới quay về, mất tới chín giây
     for (const x of [A, B]) {
       dat(x, 3000, 2600);

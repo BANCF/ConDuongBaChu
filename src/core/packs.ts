@@ -9,7 +9,7 @@ import { stepTerrain } from './bay';
 import { secretRun } from './bi-canh-goi';
 import { thuBien } from './bien-di';
 import { canResume, checkGateNeed, gateDeny, npcHere } from './dieu-kien-khu';
-import { nhuongThu } from './cung-san';
+import { daChet, nhuongThu } from './cung-san';
 import { emit } from './events';
 import { wildClosed } from './giang-ho';
 import { spawnFoe } from './foes';
@@ -247,9 +247,17 @@ function pickPackPoint(pack: Pack, zone: Zone, avoidHero: boolean): Point | null
   return { x: pack.x, y: pack.y };
 }
 
-/** Số trống nhỏ nhất trong bãi, để các máy trong tổ gọi cùng một con bằng cùng một mã (O07B) */
-function maTrong(id: string): string {
+/**
+ * Số trống nhỏ nhất trong bãi, để các máy trong tổ gọi cùng một con bằng cùng một mã (O07B).
+ * Chừa số của con vừa gục: dùng lại ngay thì máy bạn tưởng tin báo gục lần sau là tin cũ, mất phần (T116).
+ */
+function maTrong(id: string, n: number): string {
   const co = new Set(game.foes.filter((e) => !e.dead && e.packId === id).map((e) => e.ma));
+  for (let i = 0; i < n; i++) {
+    if (!co.has(`${id}#${i}`) && !daChet(`${id}#${i}`)) {
+      return `${id}#${i}`;
+    }
+  }
   let i = 0;
   while (co.has(`${id}#${i}`)) {
     i++;
@@ -275,7 +283,7 @@ function spawnOneFromPack(pack: Pack, zone: Zone, isRespawn: boolean, dau = fals
   if (!pt) {
     return null;
   }
-  const ma = maTrong(pack.id);
+  const ma = maTrong(pack.id, pack.n);
   const sc = pack.scale ?? 1;
   const e = spawnFoe(pack.k, pt.x, pt.y, pack.loai, [pack.realm, pack.stage]);
   if (sc !== 1) {
