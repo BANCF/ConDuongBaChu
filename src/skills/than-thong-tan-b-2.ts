@@ -1,17 +1,19 @@
 // Thần thông 8 công pháp mới đợt 2 (2 Thiên cuối và 6 Linh cấp, T91, docs/97): đều có điều kiện kích và thưởng chơi khéo.
 import type { Foe } from '../types';
-import { burstFx, ringFx } from '../combat/fx';
+import { burstFx, noTrung, ringFx } from '../combat/fx';
 import { haSangCanh, screenFlash } from '../combat/vfx';
 import { playSound } from '../core/audio';
 import { addShield } from '../core/damage';
 import { addFx, later, shakeScreen } from '../core/effects';
-import { clamp } from '../core/math';
+import { clamp, dist } from '../core/math';
 import { game, napLinh } from '../core/state';
 import { OAnh, gfx, net } from '../render/view';
 import { dauDat, giang, hien, noLon, quaDa, tuoi, veAnhDac, veBinh, vongTron } from './dai-chieu';
 import { foesIn } from './shared';
-import { cotTuDinh, luoiTrangKhuyet, netThuyMac, tanTro, tuSauLung } from './sach-tan-chung';
-import { aim, color, hurt, near, type PowerCtx } from './than-thong-chung';
+import { luoiTrangKhuyet, netThuyMac, tanTro, tuSauLung } from './sach-tan-chung';
+import { aim, area, color, hurt, near, type PowerCtx } from './than-thong-chung';
+import { veThanhTieuLoiDien, type DiemSet } from './than-thong-linh-ve';
+import { veHanTuyNguyetDien, veKimOHuyDien } from './than-thong-linh-ve-2';
 import { coAnHoacTrangThai, vuaNeSat } from './than-thong-tan-dia';
 import { trongDai } from './tran-phai-chung';
 
@@ -95,7 +97,7 @@ export const TAN_B_POWER_2: Record<string, (v: number, q: PowerCtx) => boolean |
     );
   },
 
-  // 11. Kim Ô Diệu Thiên Điển (Linh g=16, chieu): dồn >=2 quái -> vầng dương Kim Ô giáng đốt; đang nối chiêu +45%
+  // 11. Kim Ô Diệu Thiên Điển (Linh g=16, chieu, T121): chim lửa ba chân dang cánh bay chéo qua sân từ một góc, kéo dải lửa, quái cháy theo vệt
   kim_o_huy_dien(v, q) {
     const p = game.p;
     const T = aim(q.a, 82);
@@ -107,38 +109,18 @@ export const TAN_B_POWER_2: Record<string, (v: number, q: PowerCtx) => boolean |
     const cx = list.reduce((s, e) => s + e.x, 0) / list.length;
     const cy = list.reduce((s, e) => s + e.y, 0) / list.length;
     playSound('fireball', 0.62, 0.65);
-    haSangCanh(1.25);
-    giang(
-      cx,
-      cy,
-      88,
-      'hoa',
-      { t: 0.4, h: 116 },
-      (X, Y, k, u) => {
-        veAnhDac(OAnh.NHAT, 'hoa', X, Y - 18, (64 + 18 * u) * quaDa(clamp(u * 3, 0, 1)), k, {
-          rot: u * 2.2,
-          nhuom: 0.06,
-          sang: 1.34,
-          nen: 0.54,
-        });
-      },
-      () => {
-        screenFlash('#ffe4a8', net.bat() ? 0.2 : 0.1);
-        const trung = noLon(cx, cy, 90, 'hoa', v * mul, {
-          noReact: true,
-          stun: 0.55,
-          cot: 205,
-          rung: 13,
-          khung: 0.07,
-          dat: 'chay',
-          anh: OAnh.DUNG_NHAM,
-          nhuomAnh: 0.08,
-        });
-        for (const e of trung) {
-          e.burn = Math.max(e.burn, 4);
-        }
-      },
-    );
+    veKimOHuyDien(cx, cy, q.a, 0.34, () => {
+      const trung = foesIn(cx, cy, 90);
+      area(cx, cy, 90, v * mul, 'hoa', { stun: 0.55 });
+      for (const e of trung) {
+        e.burn = Math.max(e.burn, 4);
+        noTrung(e, 14, 'hoa', 0.85);
+      }
+      shakeScreen(11);
+      game.stop = Math.max(game.stop ?? 0, 0.06);
+      playSound('explosion', 0.82, 0.58);
+      return trung;
+    });
   },
 
   // 12. Bạch Đế Liệt Tinh Kinh (Linh g=17, danh every=8): đứng yên 8 đòn -> 5 cự kiếm thủy mặc chém xuyên; sau lưng/có ấn +45%
@@ -182,7 +164,7 @@ export const TAN_B_POWER_2: Record<string, (v: number, q: PowerCtx) => boolean |
     });
   },
 
-  // 13. Hàn Tủy Vọng Nguyệt Điển (Linh g=17, biDanh): đứng yên hay >=2 quái vây -> khiên 18% và nổ băng vực; dưới 60% máu +45%
+  // 13. Hàn Tủy Vọng Nguyệt Điển (Linh g=17, biDanh, T121): vầng trăng lớn mờ sau lưng, sương bò đất nở 6 cánh hoa băng, quái đóng băng tại chỗ rồi vỡ
   han_tuy_nguyet_dien(v) {
     const p = game.p;
     if (p.moving && foesIn(p.x, p.y, 82).length < 2) {
@@ -192,48 +174,20 @@ export const TAN_B_POWER_2: Record<string, (v: number, q: PowerCtx) => boolean |
     const mul = yeu ? 1.45 : 1;
     addShield(p.max * 0.18 * mul, 6);
     const { x, y } = p;
-    const c = color('bang');
     const R = 92;
-    const L = 0.92;
     playSound('freeze', 0.62, 0.64);
-    haSangCanh(1.2);
-    dauDat(x, y, R, 'bang', 'bang', 1.55);
-    addFx({
-      l: L,
-      draw() {
-        const u = this.t / L;
-        const k = hien(this.t, L, 0.12, 0.28);
-        veAnhDac(OAnh.TRANG, 'bang', x, y - 48, 56 * quaDa(clamp(u * 3.2, 0, 1)), 0.9 * k, {
-          tuoi: tuoi(this.t, L, 0.3),
-          nhuom: 0.12,
-          sang: 1.32,
-          nen: 0.52,
-        });
-        if (net.bat()) {
-          net.song(x, y, R * u + 16, u, { el: 'bang', el2: 'trang', manh: 1.35, alpha: k });
-        } else {
-          gfx.ring(1, c, x, y, R * u + 14, (R * u + 14) * 0.66, 3.8, 0.88 * k);
-        }
-        gfx.light(x, y - 18, 195, c, 0.86 * k);
-      },
-    });
-    later(0.28, () => {
-      screenFlash('#d8f8ff', net.bat() ? 0.18 : 0.1);
-      const trung = noLon(x, y, R, 'bang', v * mul, {
-        noReact: true,
-        stun: 0.6,
-        knock: 120,
-        cot: 185,
-        rung: 11,
-        khung: 0.06,
-        anh: OAnh.BANG_NO,
-        nhuomAnh: 0.08,
-        dat: 'bang',
-      });
+    veHanTuyNguyetDien(x, y, R, 0.38, () => {
+      const trung = foesIn(x, y, R);
+      area(x, y, R, v * mul, 'bang', { stun: 0.6, knockback: 120 });
       for (const e of trung) {
         e.slow = Math.max(e.slow, 3.5);
         e.frozen = Math.max(e.frozen ?? 0, e.k == 'boss' ? 0.5 : 1.2);
+        noTrung(e, 13, 'bang', 0.85);
       }
+      shakeScreen(9);
+      game.stop = Math.max(game.stop ?? 0, 0.06);
+      playSound('freeze', 0.85, 0.58);
+      return trung;
     });
   },
 
@@ -288,7 +242,7 @@ export const TAN_B_POWER_2: Record<string, (v: number, q: PowerCtx) => boolean |
     });
   },
 
-  // 15. Thanh Tiêu Kiếp Lôi Điển (Linh g=19, ha): hạ quái khi còn địch gần -> cột kiếp lôi từ đỉnh trời; choáng/ấn +45%
+  // 15. Thanh Tiêu Kiếp Lôi Điển (Linh g=19, ha, T121): xoáy mây đen tím trên cao, sét phân nhánh giáng lần lượt vào từng quái, tia cuối to nhất, đất còn vết cháy hình nhánh
   thanh_tieu_loi_dien(v, q) {
     const x = q.e?.x ?? q.x;
     const y = q.e?.y ?? q.y;
@@ -298,16 +252,47 @@ export const TAN_B_POWER_2: Record<string, (v: number, q: PowerCtx) => boolean |
     }
     const coLucRa = new Set<Foe>(list.filter((f) => f.stun > 0 || !!f.mark));
     const R = 98;
-    playSound('magic_hit', 0.62, 0.68);
-    haSangCanh(1.25);
-    dauDat(x, y, R, 'loi', 'nut', 1.55);
-    cotTuDinh(x, y, 'loi', true, 0.82, 68);
-    later(0.24, () => {
-      screenFlash('#e2d4ff', net.bat() ? 0.2 : 0.1);
-      for (const e of foesIn(x, y, R + 10)) {
-        hurt(e, v * (coLucRa.has(e) ? 1.45 : 1), 'loi', { stun: 0.6 });
+    const trongTam = foesIn(x, y, R + 10);
+    // Xếp thứ tự theo vòng cung rồi đẩy con gần tâm (x, y) nhất xuống cuối làm tia cuối to nhất
+    const sap = [...(trongTam.length ? trongTam : list.slice(0, 5))].sort((a, b) => dist(b, { x, y }) - dist(a, { x, y }));
+    const daDanh = new Set<Foe>();
+    const diem: DiemSet[] = sap.map((e, idx) => ({
+      x: e.x,
+      y: e.y,
+      onHit() {
+        if (!e.dead && trongTam.includes(e) && !daDanh.has(e)) {
+          daDanh.add(e);
+          hurt(e, v * (coLucRa.has(e) ? 1.45 : 1), 'loi', { stun: 0.6 });
+          noTrung(e, 14, 'loi', 0.85);
+        }
+        playSound('magic_hit', idx === sap.length - 1 ? 0.58 : 1.05 + idx * 0.08, idx === sap.length - 1 ? 0.68 : 0.36);
+        shakeScreen(idx === sap.length - 1 ? 11 : 4);
+      },
+    }));
+    // Nếu bầy ít hơn 3 con vẫn thêm 2 tia mồi quanh tâm trước tia cuối để thấy rõ nhịp giáng lần lượt
+    if (diem.length < 3) {
+      const cuoi = diem.pop()!;
+      for (let i = 0; i < 2; i++) {
+        const g = (i === 0 ? -0.8 : 0.8) + 0.3;
+        diem.push({ x: x + Math.cos(g) * 44, y: y + Math.sin(g) * 26 });
       }
-      noLon(x, y, R, 'loi', 0.25, { noReact: true, nut: false, cot: 235, anh: OAnh.SET_TIM });
+      diem.push(cuoi);
+    }
+    const mx = diem.reduce((s, d) => s + d.x, 0) / diem.length;
+    const my = diem.reduce((s, d) => s + d.y, 0) / diem.length;
+    playSound('portal', 0.48, 0.55);
+    veThanhTieuLoiDien(mx, Math.min(my, game.p.y) - 96, diem, 0.32, () => {
+      // Bảo đảm mọi quái trong tầm R + 10 đều nhận đủ sát thương dù vừa bước vào, cộng đợt dư chấn 0,25 như cũ
+      for (const e of foesIn(x, y, R + 10)) {
+        if (!daDanh.has(e)) {
+          daDanh.add(e);
+          hurt(e, v * (coLucRa.has(e) ? 1.45 : 1), 'loi', { stun: 0.6 });
+          noTrung(e, 14, 'loi', 0.85);
+        }
+      }
+      area(x, y, R, 0.25, 'loi');
+      game.stop = Math.max(game.stop ?? 0, 0.06);
+      playSound('explosion', 0.8, 0.55);
     });
   },
 

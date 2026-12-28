@@ -149,8 +149,8 @@ export interface AnhXaVfx {
  */
 export const VFX_MAP: Record<string, AnhXaVfx> = {
   phu_van: { kieu: KieuPhanTu.TRAN, co: 1.05, p1: 1, p2: 0.7 },
-  trung: { kieu: KieuPhanTu.NO, co: 0.85, p1: 0.75, p2: 1.0, hat: 6 },
-  bao_kich: { kieu: KieuPhanTu.NO, co: 1.15, p1: 1.15, p2: 1.4, song: 0.85, hat: 10 },
+  trung: { kieu: KieuPhanTu.NO, co: 0.56, p1: 0.75, p2: 0.85, hat: 4 },
+  bao_kich: { kieu: KieuPhanTu.NO, co: 0.72, p1: 0.9, p2: 0.98, hat: 6 },
   song_chan: { kieu: KieuPhanTu.SONG, co: 1.15, p1: 0.7, p2: 1.1 },
   chop_sang: { kieu: KieuPhanTu.NO, co: 1.0, p1: 1.0, p2: 1.3, song: 0.7 },
   canh_bao: { kieu: KieuPhanTu.SONG, co: 1.0, p1: 0.7, p2: 0.85 },

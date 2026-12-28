@@ -539,11 +539,14 @@ void main() {
   float outDiss = smoothstep(vAge * 1.05 - 0.35, vAge * 1.05 + 0.15, n + than * 0.55);
   float fade = inMask * mix(1.0, outDiss, smoothstep(0.50, 1.0, vAge));
 
-  // Bo mềm 4 cạnh của quad và tăng tương phản giữ nguyên chi tiết vẽ tay của tấm ảnh
+  // Bo mềm 4 cạnh của quad, hỗ trợ làm mờ dần phần đáy khi cần (catDuoi gói trong phần nguyên của vP1)
+  float catDuoi = floor(vP1) * 0.01;
+  float nhuom = fract(vP1);
   float edge = smoothstep(1.0, 0.82, max(abs(p.x), abs(p.y)));
+  float duoiMask = catDuoi > 0.005 ? smoothstep(1.0 - catDuoi, 1.0 - catDuoi - 0.28, p.y) : 1.0;
   vec3 vivid = pow(tex, vec3(0.94)) * 1.16;
-  vec3 tinted = mix(vivid, triColor(clamp(lum * 1.05, 0.0, 1.0), 0.25) * (0.3 + lum * 0.9), clamp(vP1, 0.0, 0.65));
-  float k = fade * edge * clamp(vAlpha, 0.0, 1.0);
+  vec3 tinted = mix(vivid, triColor(clamp(lum * 1.05, 0.0, 1.0), 0.25) * (0.3 + lum * 0.9), clamp(nhuom, 0.0, 0.65));
+  float k = fade * edge * duoiMask * clamp(vAlpha, 0.0, 1.0);
 
   if (uPass < 0.5) {
     float a = smoothstep(0.10, 0.42, than) * 0.94 * k;

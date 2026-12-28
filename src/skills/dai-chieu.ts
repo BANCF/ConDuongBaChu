@@ -88,6 +88,8 @@ export interface TuyChonAnh {
   /** độ tối lớp lót sau lưng hư ảnh để giữ nét vẽ trên nền sáng (0 tới 0.8) */
   nen?: number;
   el2?: string;
+  /** làm mờ dần phần đáy hư ảnh từ 0 tới 0.95 để không đè nhân vật hay cắt vòng chân */
+  catDuoi?: number;
 }
 
 /** Hư ảnh vẽ tay, giữ nét gốc với nhuom mặc định thấp và lớp nền tối tùy chọn cho nổi khối */
@@ -107,6 +109,7 @@ export function veAnh(o: OAnh, el: string, x: number, y: number, r: number, a = 
       rot: q.rot,
       lat: q.lat,
       seed: q.seed ?? 0.4,
+      catDuoi: q.catDuoi,
     });
     return;
   }

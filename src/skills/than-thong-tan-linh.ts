@@ -1,6 +1,6 @@
 // Thần thông của năm công pháp Linh cấp mới (T86 đợt 1, docs/93): thiên tượng sắc nét, mỗi cảnh dưới 1,5 giây.
 import type { Foe } from '../types';
-import { burstFx, ringFx } from '../combat/fx';
+import { burstFx, noTrung, ringFx } from '../combat/fx';
 import { ranhDat } from '../combat/hu-anh';
 import { haSangCanh, screenFlash } from '../combat/vfx';
 import { playSound } from '../core/audio';
@@ -8,14 +8,15 @@ import { addFx, later, shakeScreen } from '../core/effects';
 import { angleTo, clamp } from '../core/math';
 import { game } from '../core/state';
 import { LoaiHat, OAnh, gfx, net } from '../render/view';
-import { bay, bongMem, bungNhanh, dauDat, giang, hien, noLon, quaDa, tuoi, veAnh, veAnhDac, veThu, vongTron } from './dai-chieu';
+import { bay, bongMem, bungNhanh, dauDat, hien, quaDa, tuoi, veAnh, veAnhDac, veThu, vongTron } from './dai-chieu';
 import { foesIn } from './shared';
-import { aim, color, hurt, near, type PowerCtx } from './than-thong-chung';
+import { aim, area, color, hurt, near, type PowerCtx } from './than-thong-chung';
+import { veHaoKimPhapKinh } from './than-thong-linh-ve-3';
 import { vuaNeSat } from './than-thong-tan-dia';
 import { trongDai } from './tran-phai-chung';
 
 export const TAN_LINH_POWER: Record<string, (v: number, q: PowerCtx) => boolean | void> = {
-  // 20. Hạo Kim Pháp Tướng Kinh: đòn kết khi dồn >=2 quái trước mặt -> Kim Thân giáng đôi chưởng; có khiên/dưới 65% máu +45%
+  // 20. Hạo Kim Pháp Tướng Kinh (T121): pháp tướng vàng nhiều tay cao lớn sau lưng rõ mặt mũi, đôi bàn tay khổng lồ khép từ hai bên ép quái vào giữa, không cục xoáy vàng
   hao_kim_phap_kinh(v, q) {
     const p = game.p;
     const T = aim(q.a, 78);
@@ -27,62 +28,34 @@ export const TAN_LINH_POWER: Record<string, (v: number, q: PowerCtx) => boolean 
     const mul = bonus ? 1.45 : 1;
     const cx = list.reduce((s, e) => s + e.x, 0) / list.length;
     const cy = list.reduce((s, e) => s + e.y, 0) / list.length;
-    const c = color('kim');
-    const L = 1.18;
     playSound('magic_cast', 0.55, 0.62);
-    haSangCanh(1.28);
-    addFx({
-      l: L,
-      draw() {
-        const k = hien(this.t, L, 0.16, 0.34);
-        const pop = quaDa(clamp(this.t / 0.26, 0, 1));
-        veAnhDac(OAnh.KIM_THAN, 'kim', cx, cy - 66, 62 * pop, 0.82 * k, {
-          tuoi: tuoi(this.t, L, 0.36),
-          nhuom: 0.12,
-          sang: 1.28,
-          nen: 0.48,
-        });
-        gfx.light(cx, cy - 40, 200, c, 0.85 * k);
+    veHaoKimPhapKinh(
+      p.x,
+      p.y,
+      cx,
+      cy,
+      0.4,
+      () => {
+        const trung = foesIn(cx - 18, cy + 6, 70);
+        area(cx - 18, cy + 6, 70, v * 0.45, 'kim', { stun: 0.25 });
+        for (const e of trung) {
+          noTrung(e, 13, 'kim', 0.85);
+        }
+        shakeScreen(6);
+        game.stop = Math.max(game.stop ?? 0, 0.03);
+        playSound('hit_heavy', 0.72, 0.52);
       },
-    });
-    const buoc: [dx: number, dy: number, tre: number, luc: number][] = [
-      [-18, 6, 0.06, v * 0.45],
-      [14, -4, 0.44, v * 0.55 * mul],
-    ];
-    buoc.forEach(([dx, dy, tre, luc], i) => {
-      later(tre, () =>
-        giang(
-          cx + dx,
-          cy + dy,
-          i ? 86 : 68,
-          'kim',
-          { t: 0.34, h: 108, tran: i == 0 },
-          (X, Y, k, u) => {
-            veAnhDac(OAnh.CHUONG_AP, 'kim', X, Y - 14, (i ? 74 : 58) * quaDa(clamp(u * 3, 0, 1)), 0.96 * k, {
-              lat: i == 1,
-              nhuom: 0.1,
-              sang: 1.32,
-              nen: 0.54,
-            });
-          },
-          () => {
-            if (i == 1) {
-              screenFlash('#fff0b8', net.bat() ? 0.18 : 0.1);
-            }
-            noLon(cx + dx, cy + dy, i ? 88 : 70, 'kim', luc, {
-              noReact: true,
-              stun: i ? 0.6 : 0.25,
-              cot: i ? 190 : 125,
-              rung: i ? 12 : 7,
-              khung: i ? 0.07 : 0.03,
-              dat: 'an',
-              anh: OAnh.CHEM_VANG,
-              nhuomAnh: 0.14,
-            });
-          },
-        ),
-      );
-    });
+      () => {
+        const trung = foesIn(cx + 14, cy - 4, 88);
+        area(cx + 14, cy - 4, 88, v * 0.55 * mul, 'kim', { stun: 0.6 });
+        for (const e of trung) {
+          noTrung(e, 14, 'kim', 0.9);
+        }
+        shakeScreen(12);
+        game.stop = Math.max(game.stop ?? 0, 0.07);
+        playSound('explosion', 0.62, 0.6);
+      },
+    );
   },
 
   // 21. Chu Diễm Liệt Không Kinh: đứng yên đánh đủ 8 đòn thường -> Hỏa Kỳ Lân phi vòng cung, để lại 3 vết lửa; cháy/ấn +45%

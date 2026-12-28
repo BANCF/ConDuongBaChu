@@ -17,6 +17,16 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 29/12/2026 (đêm): T121, sáu thần thông Linh cấp mỗi quyển một dáng, Anti làm, Claude kiểm
+
+- **Cách làm mới từ đêm nay:** Claude ra đề và kiểm, Anti làm. T121 qua hai vòng: vòng 1 hết cháy trắng nhưng pháp tướng che kín người, chim lửa rơi que thẳng, chòm sao rối; vòng 2 mới đạt.
+- **Hình mới:** Khai Thiên là đường sáng vạch chéo màn hình rồi rách thành khe tối; Thanh Tiêu là xoáy mây giáng sét lần lượt; Tinh Hà là chòm Bắc Đẩu rơi từng sao; Hàn Tủy là trăng và cánh hoa băng; Kim Ô là chim lửa bổ nhào chéo sân; Hạo Kim là pháp tướng và hai bàn tay khép. Phần vẽ ở `src/skills/than-thong-linh-ve*.ts`. Sát thương, tầm, hồi chiêu không đổi.
+- **Dùng chung cho mọi chiêu:** đốm trúng đòn nhỏ và tan nhanh; dấu choáng trên đầu quái là một sao nhỏ thay cho ba đốm vàng mờ.
+- **Số đo:** cháy trắng quanh nhân vật từ 79 tới 98% còn cao nhất 2%. Bài hình mới đo cả phần thân nhân vật nhìn rõ (ít nhất 60%).
+- **Còn yếu:** mép khe tối của Khai Thiên còn gãy khúc cứng khi nhìn gần (đưa vào T122); Kim Ô chưa có hình ba chân riêng.
+- **Thiết kế:** docs/120 thêm T127 (nhiệm vụ khó, cửa hàng Hệ Thống) và T128 (vòng quay mười ô).
+- Kiểm: bài luật, quy chuẩn và cơ sở dữ liệu 2147/2147, cân bằng 121/121 (hai bài quá giờ khi chạy chung hai bộ, chạy riêng thì qua), 62 bài hình liên quan tới chiêu và quái.
+
 ## 28/12/2026 (tối): T120, trang giới thiệu ra trước, phim binh khí và công pháp Linh cấp, Claude
 
 - **Lối vào:** trình duyệt mở `conduongbachu.io.vn` thì sang `/trang-chu`; app Android, bản ghim màn hình, tải lại trang, và mọi địa chỉ có `?` hay mã đăng nhập ở `#` thì ở lại game. Đoạn mã nhỏ nằm đầu `index.html`, chỉ chạy ở tên miền thật; máy ở nhà vẫn mở thẳng game. Mọi nút vào game trỏ `./?choi` (Cloudflare bỏ đuôi `index.html` nên không dùng được). `keepInGame` ở `src/net/config.ts` giữ dấu này qua lượt đăng nhập Google. App không cần cài lại.

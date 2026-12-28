@@ -69,7 +69,6 @@ let theoZone = '';
 let theoMode = '';
 
 const XAC_OPT: SpriteOptions = { lit: 1, diem: 1 };
-const STAR_OPT: SpriteOptions = { t: '#ffe48a', d: DEPTH_TOP + 30 };
 
 /** Vẽ hiệu ứng hiện ra theo từng loại vùng + bóng đáp đất cho trùm */
 export function veHienRaQuai(
@@ -375,20 +374,19 @@ export function veTrangThaiQuai(
   }
 
   if (e.stun > 0 && e.frozen <= 0) {
-    const starR = isBeast ? 17 : e.loai === 'soi_dau_dan' ? 13 : 10;
-    const baseY = e.y + bd.oy - H - z / UNIT;
-    for (let j = 0; j < 3; j++) {
-      const q = rt * 5.2 + j * ((Math.PI * 2) / 3) + e.ph;
-      const sx = e.x + bd.ox + Math.cos(q) * starR;
-      const sy = baseY + Math.sin(q) * 3.6;
-      if (netOn) {
-        const starSz = isBeast ? 11 : 8;
-        net.denLua(KieuDenLua.DEN, sx, sy, 0, starSz, starSz, j * 2.1, 1.05, 1.35, '#ffe47a', 0.92);
-      } else {
-        STAR_OPT.s = isBeast ? 0.75 : 0.5;
-        drawSprite('px', sx, sy, STAR_OPT);
-      }
-    }
+    // Một dấu sao choáng gọn, sắc nét sát đầu quái (thay cho 3 đốm đèn mờ to trước T121)
+    const r = isBeast ? 5.2 : 3.8;
+    const sx = e.x + bd.ox;
+    const sy = e.y + bd.oy - H - z / UNIT + 2;
+    const q = rt * 4.5 + e.ph;
+    const c = Math.cos(q) * r;
+    const s = Math.sin(q) * r;
+    gfx.ring(1, '#1c1408', sx, sy, r + 1.4, (r + 1.4) * 0.45, 2.2, 0.78);
+    gfx.ring(1, '#f4c84a', sx, sy, r + 1.2, (r + 1.2) * 0.45, 1.1, 0.92);
+    gfx.line(1, '#1c1408', sx - c, sy - s, sx + c, sy + s, 2.4, 0.85);
+    gfx.line(1, '#1c1408', sx + s, sy - c, sx - s, sy + c, 2.4, 0.85);
+    gfx.line(1, '#ffe878', sx - c, sy - s, sx + c, sy + s, 1.2, 0.96);
+    gfx.line(1, '#ffe878', sx + s, sy - c, sx - s, sy + c, 1.2, 0.96);
   }
 
   const hasPoison = (e.doc?.t ?? 0) > 0;

@@ -133,3 +133,4 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 28/12/2026 | Claude | T119: làm lại trang giới thiệu bằng ảnh thật trong game, thêm lịch hôm nay | chờ thầy Bằng |
 | 28/12/2026 | Claude | Đặt khẩu quyết vào trang giới thiệu | chờ thầy Bằng |
 | 28/12/2026 | Claude | T120: trình duyệt vào trang giới thiệu trước, phim binh khí, mục công pháp Linh cấp | chờ thầy Bằng |
+| 29/12/2026 | Anti làm, Claude kiểm | T121: sáu thần thông Linh cấp mỗi quyển một dáng, đốm trúng đòn gọn | chờ thầy Bằng |

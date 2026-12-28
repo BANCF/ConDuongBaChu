@@ -1,7 +1,7 @@
 // Thần thông của công pháp đang vận (T33, docs/39): lúc nào chạy, hồi bao lâu, hình bay quanh người.
 // Chỉ chạy trong thế giới; sân luyện công và bài đo cân bằng không tính.
 import { burstFx, ringFx } from '../combat/fx';
-import { castCircle, playVfx } from '../combat/vfx';
+import { castCircle } from '../combat/vfx';
 import { playSound } from '../core/audio';
 import { boCam } from '../core/bo-binh';
 import { activeArts, powerValue } from '../core/cong-phap';
@@ -158,14 +158,10 @@ function flourish(id: string, i: number) {
     const p = game.p;
     const el = ARTS[id].el;
     const c = el ? color(el) : '#ffe6a0';
-    castCircle(p, el ?? rootAt(0), undefined, true);
-    ringFx(p.x, p.y, 46, c, 0.6, 0);
-    if (el) {
-      burstFx(p.x, p.y - BODY_Y, 30, el);
-    } else {
-      playVfx('chop_sang', p.x, p.y - BODY_Y, { tone: c, rad: 34, v: 1.2, glow: 34 });
-    }
-    addSparks(p.x, p.y - 4, c, 22, 90, { up: 90, l: 1.6 });
+    castCircle(p, el ?? rootAt(0), undefined, false);
+    ringFx(p.x, p.y, 44, c, 0.55, 0);
+    burstFx(p.x, p.y - BODY_Y, 16, el ?? rootAt(0));
+    addSparks(p.x, p.y - 4, c, 16, 85, { up: 85, l: 1.2 });
     floatText(p.x, p.y - 64, `Vận ${ARTS[id].n}`, c, 1.15);
     playSound('level_up', 1.5, 0.3);
   });
@@ -239,26 +235,28 @@ export function stepPowers() {
       'tinh_ha',
       7,
       (i, x, y, _front, k) => {
-        const c = i % 2 ? '#ffe6a0' : '#c6d8ff';
+        const c = i % 2 ? '#8f84ff' : '#6a7eff';
         if (net.bat()) {
           if (i == 0) {
             const p = game.p;
-            net.toiNen(p.x, p.y - BODY_Y, 40 * k, 0.34, 0.26 * k);
-            net.anh(OAnh.TINH_VAN, p.x, p.y - BODY_Y, 36 * k, 0.34, {
-              el: 'loi',
-              det: 0.5,
-              alpha: 0.42 * k,
-              nhuom: 0.1,
-              sang: 1.2,
-              rot: game.t * 0.7,
+            net.anh(OAnh.TINH_VAN, p.x, p.y - BODY_Y, 30 * k, 0.34, {
+              el: '#4f5de0',
+              det: 0.46,
+              alpha: 0.28 * k,
+              nhuom: 0.45,
+              sang: 0.65,
+              rot: game.t * 0.6,
             });
           }
-          net.cau(x, y, 5.8 * k, game.t * 2.4 + i, { el: i % 2 ? 'kim' : 'trang', alpha: 0.92 * k, duoi: 1.4 });
+          const d = 4.2 * k;
+          net.doanTia(x - d, y, x + d, y, 1.2, { el: c, alpha: 0.72 * k });
+          net.doanTia(x, y - d, x, y + d, 1.2, { el: c, alpha: 0.72 * k });
+          net.no(x, y, 3.2 * k, 0.32, { el: c, alpha: 0.65 * k, manh: 0.72, mem: true });
         } else {
-          gfx.glow(x, y, 8, c, 0.85 * k);
-          gfx.ell(1, '#ffffff', x, y, 2.5 * k, 2.5 * k, 0.95 * k);
+          gfx.glow(x, y, 6, c, 0.42 * k);
+          gfx.ell(1, '#c8d0ff', x, y, 1.8 * k, 1.8 * k, 0.82 * k);
         }
-        gfx.light(x, y, 18, c, 0.45 * k);
+        gfx.light(x, y, 14, c, 0.28 * k);
       },
       35,
       1.5,

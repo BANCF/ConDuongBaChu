@@ -265,23 +265,9 @@ export const net = {
     const rr = worldLenToPx(r, curVp);
     const mau = chonMau(o.el, o.el2);
     if (o.toiNen && o.toiNen > 0) {
-      he.themPhanTu(
-        KieuPhanTu.KHOI,
-        pt.x,
-        pt.y,
-        rr * 1.35,
-        rr * 1.1,
-        0,
-        age,
-        o.toiNen * curMo,
-        o.seed ?? hashPos(x, y),
-        mau,
-        9,
-        0,
-        0,
-      );
+      he.themPhanTu(KieuPhanTu.KHOI, pt.x, pt.y, rr * 1.35, rr * 1.1, 0, age, o.toiNen * curMo, 0, mau, 9, 0, 0);
     }
-    const con = r < 9 || o.mem ? 1 : tranhChieu('no', pt.x, pt.y, rr * 2.15, age, r >= 58, o);
+    const con = r < 16 || o.mem || o.tranh === 0 ? 1 : tranhChieu('no', pt.x, pt.y, rr * 2.15, age, r >= 58, o);
     he.themPhanTu(
       KieuPhanTu.NO,
       pt.x,
@@ -512,7 +498,7 @@ export const net = {
     y: number,
     r: number,
     age: number,
-    o: ThamSoChung & { nhuom?: number; sang?: number; det?: number; lat?: boolean } = {},
+    o: ThamSoChung & { nhuom?: number; sang?: number; det?: number; lat?: boolean; catDuoi?: number } = {},
   ): void {
     if (!this.bat()) {
       return;
@@ -525,6 +511,8 @@ export const net = {
     const rx = worldLenToPx(r, curVp);
     const ry = rx * (o.det ?? 1);
     const mau = chonMau(o.el, o.el2);
+    const nhuom = Math.min(0.9, Math.max(0, o.nhuom ?? 0.25));
+    const p1 = nhuom + (o.catDuoi ? Math.round(Math.min(0.95, Math.max(0, o.catDuoi)) * 100) : 0);
     he.themPhanTu(
       KieuPhanTu.ANH,
       pt.x,
@@ -537,7 +525,7 @@ export const net = {
       o.seed ?? hashPos(x, y),
       mau,
       oAnh,
-      o.nhuom ?? 0.25,
+      p1,
       o.sang ?? 0.85,
     );
   },
@@ -658,22 +646,20 @@ export const net = {
     }
     const r = Math.max(8, rad * (m.co ?? 1));
     const bt = m.bienThe ?? bienTheTuHe(o.el);
-    const baseOpts: ThamSoChung = {
-      el: o.el,
-      el2: o.el2,
-      alpha: o.alpha,
-      rot: o.rot,
-      z: o.z,
-      seed: o.seed,
-      bienThe: bt,
-    };
+    const baseOpts: ThamSoChung = { el: o.el, el2: o.el2, alpha: o.alpha, rot: o.rot, z: o.z, seed: o.seed, bienThe: bt };
     if (m.kieu === KieuPhanTu.CHEM) {
       this.chem(x, y, r, o.rot ?? 0, age, { ...baseOpts, cung: m.p1, lat: o.fy ? -1 : 1, day: m.p2 });
     } else if (m.kieu === KieuPhanTu.SONG) {
       this.song(x, y, r, age, { ...baseOpts, det: m.p1 ?? 0.7, manh: m.p2 ?? 1 });
     } else if (m.kieu === KieuPhanTu.NO) {
-      this.no(x, y, r, age, { ...baseOpts, manh: m.p2 ?? 1.15, toiNen: m.toiNen });
-      if (m.song && age < 0.75) {
+      const dom = name === 'trung' || name === 'bao_kich';
+      this.no(x, y, dom ? Math.min(16, r) : r, age, {
+        ...baseOpts,
+        manh: m.p2 ?? 1.15,
+        toiNen: m.toiNen,
+        tranh: dom ? 0 : undefined,
+      });
+      if (m.song && !dom && age < 0.75) {
         this.song(x, y + r * 0.2, r * m.song, age / 0.75, { ...baseOpts, alpha: (o.alpha ?? 1) * 0.7 });
       }
     } else if (m.kieu === KieuPhanTu.COT) {

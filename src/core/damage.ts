@@ -248,9 +248,9 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   if ((game.t - last >= HIT_VFX_GAP || game.t < last) && !manDay(DAY_NHO)) {
     lastHitVfx.set(e, game.t);
     if (cr) {
-      playVfx('bao_kich', e.x, hy, { el: el || 'trang', s: 0.55, v: 1.6, r: o.a || 0, a: 0.85, d: DEPTH_TOP + 62 });
+      playVfx('bao_kich', e.x, hy, { el: el || 'trang', s: 0.42, v: 3.4, r: o.a || 0, a: 0.74, d: DEPTH_TOP + 62 });
     } else {
-      playVfx('trung', e.x, hy, { el: el || 'trang', s: 0.6, v: 2.2, r: o.a || 0, a: 0.8, d: DEPTH_TOP + 62, phu: true });
+      playVfx('trung', e.x, hy, { el: el || 'trang', s: 0.45, v: 3.2, r: o.a || 0, a: 0.68, d: DEPTH_TOP + 62, phu: true });
     }
     addFx({
       l: 0.14,

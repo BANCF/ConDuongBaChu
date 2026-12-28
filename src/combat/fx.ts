@@ -35,11 +35,41 @@ export const ringFx = (x: number, y: number, r: number, c: string, l = 0.35, lay
 
 export const burstFx = (x: number, y: number, r: number, el: ElementId, sc = 1) => {
   thuBatXacTuBurst(x, y, BODY_Y, REGIONS[currentRegion()].el, reducedMotion);
-  if (manDay(r >= 26 ? DAY_LON : DAY_NHO)) {
+  const coGoc = r * sc;
+  const nho = coGoc <= 28;
+  if (manDay(nho ? DAY_NHO : DAY_LON)) {
     return;
   }
   const c = ELEMENTS[el].c;
   if (net.bat()) {
+    if (nho) {
+      const rad = Math.min(14, Math.max(7, coGoc * 0.56));
+      const l = 0.2;
+      let didHat = false;
+      addFx({
+        l,
+        draw() {
+          const k = this.t / l;
+          if (!didHat) {
+            didHat = true;
+            net.hat({
+              x,
+              y,
+              el,
+              soLuong: Math.min(6, Math.max(3, Math.round(rad * 0.4))),
+              tocDo: 68 + rad * 1.8,
+              co: Math.max(2.2, rad * 0.16),
+              doi: 0.22,
+              bayLen: 24,
+              alpha: 0.78,
+            });
+          }
+          net.no(x, y, rad, k, { el, alpha: 0.72, manh: 0.8, toiNen: 0, tranh: 0 });
+          gfx.light(x, y, rad * 1.7, c, 0.38 * (1 - k));
+        },
+      });
+      return;
+    }
     const rad = Math.max(12, r * 1.18 * sc);
     let didHat = false;
     addFx({
@@ -62,11 +92,50 @@ export const burstFx = (x: number, y: number, r: number, el: ElementId, sc = 1) 
         if (rad >= 26) {
           net.khoi(x, y + rad * 0.18, rad * 0.78, k, { el: el === 'tho' ? 'bui' : 'khoi', alpha: 0.38 });
         }
-        net.no(x, y, rad, k, { el, alpha: 0.88, manh: rad >= 38 ? 1.05 : 0.92, toiNen: rad >= 34 ? 0.34 : 0 });
+        net.no(x, y, rad, k, {
+          el,
+          alpha: 0.88,
+          manh: rad >= 38 ? 1.05 : 0.92,
+          toiNen: rad >= 34 ? 0.34 : 0,
+          tranh: el === 'kim' && coGoc <= 36 ? 0 : undefined,
+        });
         if (k < 0.78) {
           net.song(x, y + rad * 0.15, rad * 1.05, k / 0.78, { el, alpha: 0.62 });
         }
         gfx.light(x, y, r * 2.6, c, 0.95 * (1 - k));
+      },
+    });
+    return;
+  }
+  if (nho) {
+    const rad = Math.min(13, Math.max(7, coGoc * 0.5));
+    const l = 0.2;
+    const [n, k0, dy] = VFX_BURST[el];
+    const body =
+      el === 'kim'
+        ? null
+        : playVfx(n, x, y + rad * dy, {
+            el,
+            rad: rad * k0 * 0.82,
+            v: 3.1,
+            a: 0.72,
+            fx: (Math.round(x) + Math.round(y)) & 1,
+            d: DEPTH_TOP + 40,
+          });
+    addFx({
+      l,
+      draw() {
+        const k = this.t / l;
+        const a = 1 - k;
+        if (!body) {
+          const d = rad * (0.45 + 0.55 * k);
+          gfx.line(1, c, x - d, y, x + d, y, 2.2 * a + 0.6, 0.85 * a);
+          gfx.line(1, c, x, y - d, x, y + d, 2.2 * a + 0.6, 0.85 * a);
+          gfx.line(1, '#fff4cc', x - d * 0.65, y - d * 0.65, x + d * 0.65, y + d * 0.65, 1.3 * a + 0.4, 0.8 * a);
+          gfx.line(1, '#fff4cc', x - d * 0.65, y + d * 0.65, x + d * 0.65, y - d * 0.65, 1.3 * a + 0.4, 0.8 * a);
+        }
+        gfx.glow(x, y, rad * 0.9 * (1 - k * 0.5), c, 0.18 * a);
+        gfx.light(x, y, rad * 1.6, c, 0.4 * a);
       },
     });
     return;
@@ -109,7 +178,8 @@ export function noTrung(e: Foe, r: number, el: ElementId, sc = 1): void {
     return;
   }
   noLuc.set(e, game.t);
-  burstFx(e.x, e.y - BODY_Y, r, el, sc);
+  const co = Math.min(15, Math.max(8, Math.min(r * sc, e.r * 1.1)));
+  burstFx(e.x, e.y - BODY_Y, co, el, 1);
 }
 
 export const boomFx = (x: number, y: number, r: number, el: ElementId) => {
