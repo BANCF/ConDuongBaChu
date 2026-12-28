@@ -87,7 +87,7 @@ export const PHATTRAN_CAST: Record<string, SkillCast> = {
       },
     });
     for (let i = 0; i < 3; i++) {
-      later(0.08 + i * 0.14, () => {
+      later(0.08 + i * 0.19, () => {
         const h = giatSoiTo(0.56, el, { heSo: mul, rQuet: 46 });
         if (!h.length) {
           for (const e of foesIn(T.x, T.y, 68)) {
@@ -97,7 +97,7 @@ export const PHATTRAN_CAST: Record<string, SkillCast> = {
         }
       });
     }
-    later(0.44, () => elementVerb(el, { t: 'ring', x: T.x, y: T.y, a, r: 58, w: 'truong', sm: 1 }, foesIn(T.x, T.y, 68)));
+    later(0.56, () => elementVerb(el, { t: 'ring', x: T.x, y: T.y, a, r: 58, w: 'truong', sm: 1 }, foesIn(T.x, T.y, 68)));
   },
 
   // 3. Nối Thể: xoay màn tơ tròn khoác khiên 14%, cuốn đạn địch hóa Nút Vân Ti mới. Cuốn đạn hay >=4 nút +42%

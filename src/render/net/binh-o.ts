@@ -55,4 +55,5 @@ export const BINH_O: Record<string, readonly [number, number, number, number]> =
   con: [12, 2268, 276, 29],
   kich: [12, 1751, 289, 93],
   dinhba: [322, 2079, 285, 75],
+  phidao1: [312, 2268, 140, 28],
 };

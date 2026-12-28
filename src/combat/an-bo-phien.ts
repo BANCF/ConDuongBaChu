@@ -1,6 +1,6 @@
 // Khí ấn Mắt Gió của bộ Phiến (T111, docs/117): hút nhẹ quái gần, bị chiêu quạt đẩy bay cắt quái, hai ấn chạm nhau nhập thành lốc to hơn.
 import type { ElementId, Foe, Seal } from '../types';
-import { burstFx, ringFx } from './fx';
+import { burstFx, noTrung, ringFx } from './fx';
 import { SEAL_LIFE, sealsOf } from './seals';
 import { playSound } from '../core/audio';
 import { hitArea, hitFoe } from '../core/damage';
@@ -205,7 +205,7 @@ export function anPhienBuoc(dt: number, l: Seal[]): void {
         if (game.t - prev >= 0.22) {
           s.catLuc.set(e, game.t);
           hitFoe(e, s.cong * (s.cap >= 2 ? 1.35 : 1), s.el, { sk: 1, noReact: 1, knockback: 28, a: Math.atan2(s.vy, s.vx) });
-          burstFx(e.x, e.y - 10, 14, s.el, 0.8);
+          noTrung(e, 14, s.el, 0.8);
         }
       }
     }

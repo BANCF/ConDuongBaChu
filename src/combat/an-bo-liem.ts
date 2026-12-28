@@ -1,6 +1,6 @@
 // Khí ấn Hồn Ngân của bộ Liêm (T111, docs/117): bám sau lưng quái, trúng rìa lưỡi khắc thêm, chiêu gặt thu về chém dọc đường và hồi máu.
 import type { ElementId, Foe, Seal } from '../types';
-import { burstFx, ringFx } from './fx';
+import { noTrung, ringFx } from './fx';
 import { addSeal, sealsOf, spendSeals } from './seals';
 import { playSound } from '../core/audio';
 import { BODY_Y } from '../core/constants';
@@ -105,7 +105,7 @@ export function gatHonNgan(
       const m = f === s.e ? mulYeu : heSoGatYeu(f);
       const stun = o.stun && f.k !== 'boss' ? Math.min(0.6, o.stun) : 0;
       hitFoe(f, coMoiAn * heSo * m, el, { sk: 1, a: dir, stun: stun || undefined });
-      burstFx(f.x, f.y - BODY_Y, 15, el, 0.85);
+      noTrung(f, 15, el, 0.85);
     }
     const dur = clamp(0.24 + d / 780, 0.24, 0.44);
     addFx({

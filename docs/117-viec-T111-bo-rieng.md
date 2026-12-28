@@ -20,8 +20,8 @@ Thế cầm, tầm đánh, hộ thể vẫn theo loại gốc vì đã cân ở 
 | Đợt | Dạng | Trạng thái |
 | --- | --- | --- |
 | 1 | Phiến, Liêm, Cầm, Phất trần | xong, chờ thầy xem |
-| 2 | Trảo, Hoàn, Nỏ, Phi đao | đang làm |
-| 3 | Song kiếm, Trọng kiếm, Nhuyễn kiếm, Loan đao | chưa |
+| 2 | Trảo, Hoàn, Nỏ, Phi đao | xong, chờ thầy xem |
+| 3 | Song kiếm, Trọng kiếm, Nhuyễn kiếm, Loan đao | đang làm |
 | 4 | Phủ, Côn, Kích, Đinh ba | chưa |
 
 Dạng chưa tới lượt vẫn dùng bộ của loại gốc, không hỏng gì.
@@ -156,3 +156,128 @@ Các Nút Vân Ti nối nhau bằng sợi tơ trắng căng; quái băng qua tơ
 - Mười sáu dạng binh khí có tranh vẽ riêng trong `binh-khi.webp`, 36 chiêu có biểu tượng trong `vat.webp`.
 - 44 nền khu ngoài Hoang Sa làm tròn màu về bội số của 8 để lấy chỗ, vẫn lưu không mất chất lượng.
 - Trùm giữ hai công pháp (T110 và T111 chọn trùng bốn trùm) trước chỉ rơi quyển đầu. Giờ quyển chưa có rơi trước, ưu tiên quyển hợp binh khí đang cầm.
+
+## 7. Thiết kế Đợt 2: 36 chiêu và 8 công pháp (Trảo, Hoàn, Nỏ, Phi đao)
+
+### 7.1. Trảo (`trao`, khí ấn: Dấu Vuốt, bám trên quái)
+
+Dấu Vuốt là ba vệt cào sáng theo màu linh căn bám trên thân con mồi; chiêu vồ nhảy liên tiếp từ con mồi này sang con mồi khác theo Dấu Vuốt (dùng `walkTo`, không xuyên tường); vồ từ sau lưng hoặc vồ con đang chảy máu (vết rách của đòn thường) mạnh thêm 42 tới 45%.
+
+| Mã | Tên | Bậc | Hồi / MP | Dáng chiêu & hình chính | Cách dùng khéo (+42 tới 45%) |
+| --- | --- | --- | --- | --- | --- |
+| `trao_k` | Liệp Ảnh Khắc Trảo | Lĩnh ngộ (khởi) | 5s / 18 | Lao nhanh cào chéo bốn vệt rách liên tiếp khắc 3 Dấu Vuốt sáng lên con mồi | Cào từ sau lưng hay con đang chảy máu mạnh thêm 42% |
+| `trao_linh` | Truy Ảnh Liên Phác | Lĩnh ngộ (Linh) | 6s / 24 | Vồ nhảy liên tiếp qua tối đa bốn con mồi mang Dấu Vuốt, mỗi bước cào ba vệt rách | Vồ từ sau lưng hay con đang chảy máu mạnh thêm 44% |
+| `trao_the` | Hổ Bộ Nhiễu Bối | Lĩnh ngộ (Thể) | 7s / 22 | Lách vòng ra sau lưng mục tiêu gần nhất, khoác khiên 12%, tăng tốc chạy 3s và cào xoay quanh thân | Lách trúng sau lưng hay con đang chảy máu mạnh thêm 42% |
+| `trao_hon` | Đoạn Cân Liệp Hồn | Lĩnh ngộ (Hồn) | 7s / 24 | Nhảy bổ khóa gân con mồi mang Dấu Vuốt làm chậm 3s, khựng 0,55s (không choáng trùm) và phá giáp | Bổ từ sau lưng hay con đang chảy máu mạnh thêm 44% |
+| `trao_h` | Cuồng Thú Xé Bầy | Lĩnh ngộ (Hợp) | 15s / 40 | Tiêu hết Dấu Vuốt (từ 3 ấn), bóng mãnh thú mờ vồ liên hoàn qua các mục tiêu rồi xé năm vệt lớn, hồi 5% máu | Vồ sau lưng, con chảy máu hay tiêu từ 4 ấn mạnh thêm 45% |
+| `trao_xe` | Tứ Trảo Toái Phong | Huyền thượng (g 6, U Nguyên) | 10s / 60 | Lướt sát cào chéo bốn vệt tạo chữ X sắc lẹm rồi vồ bồi sau lưng | Cào từ sau lưng hay con đang chảy máu mạnh thêm 42% |
+| `trao_vo` | Bôn Thú Liệt Hầu | Địa thượng (g 10, Hoàng Sa) | 11,5s / 116 | Bóng mãnh thú vồ hai lượt hình chữ Z để rãnh cào sáng 1,6s rồi xé nổ | Vồ từ sau lưng hay con đang chảy máu mạnh thêm 44% |
+| `trao_san` | Vạn Thú Liệp Vực | Thiên thượng (g 14) | 15s / 194 | Mở săn trường 2,5s với 6 bóng trảo viền, vồ chớp giữa các Dấu Vuốt rồi xé đôi sân | Có con chảy máu hay từ 4 Dấu Vuốt mạnh thêm 44% |
+| `trao_cuong` | Thái Cổ Thú Hoàng Giới | Linh thượng (g 18) | 20s / 280 | Đại giới săn mồi 3,4s với 8 đại trảo viền, nhịp lặng rồi bóng mãnh thú giáng năm vệt rách trời | Có con chảy máu hay từ 4 Dấu Vuốt mạnh thêm 45% |
+
+- **Công pháp g 10 (`liep_anh_trao_quyet`)**: Liệp Ảnh Trảo Tâm Quyết (Tàng Kinh Các Hoàng Sa, hệ Hỏa) / Thần thông **Tật Trảo Đột Bối** (đòn kết): vồ nhanh cào bốn vệt rách và khắc Dấu Vuốt; đánh sau lưng hay địch chảy máu tăng 44%.
+- **Công pháp g 17 (`han_anh_trao_dien`)**: Hàn Ảnh Liệp Trảo Điển (rơi từ Tinh Dực Nga Mẫu `nga_mau`, hệ Băng) / Thần thông **Cuồng Thú Trục Ấn** (bạo kích): gọi bóng mãnh thú cào xuyên qua quái mang Dấu Vuốt và hồi 3% máu; địch chảy máu tăng 45%.
+
+### 7.2. Hoàn (`hoan`, khí ấn: Hoàn Ảnh, xoay quanh thân)
+
+Hoàn Ảnh là các vòng kim loại sáng nhỏ quay quanh thân; chiêu ném vòng bay ra đập nảy giữa quái hoặc mép sân rồi quay về; người chơi bước vào đúng đường vòng về thì bắt được vòng, được thêm 1 Hoàn Ảnh và mở trạng thái tiếp hoàn trong 4 giây giúp chiêu kế mạnh thêm 42 tới 45%; bắt hụt thì vòng rơi tắt.
+
+| Mã | Tên | Bậc | Hồi / MP | Dáng chiêu & hình chính | Cách dùng khéo (+42 tới 45%) |
+| --- | --- | --- | --- | --- | --- |
+| `hoan_k` | Khởi Hoàn Toàn Ảnh | Lĩnh ngộ (khởi) | 5s / 18 | Phóng đôi vòng hoa văn nảy giữa hai quái rồi quay về để bắt, tích 3 Hoàn Ảnh quanh thân | Vừa bắt được vòng mạnh thêm 42% |
+| `hoan_linh` | Liên Hoàn Khởi Bích | Lĩnh ngộ (Linh) | 6s / 24 | Ném đại hoàn nảy liên tiếp qua tối đa bốn quái hoặc mép sân rồi quay về để bắt | Vừa bắt được vòng mạnh thêm 44% |
+| `hoan_the` | Trùng Hoàn Hộ Tịch | Lĩnh ngộ (Thể) | 7s / 22 | Dựng ba vòng kim loại lồng nhau xoay quanh thân khoác khiên 14%, chặn đạn địch và đẩy quái | Chặn được đạn hay vừa bắt vòng mạnh thêm 42% |
+| `hoan_hon` | Tỏa Mạch Đại Hoàn | Lĩnh ngộ (Hồn) | 7s / 24 | Ném vòng lớn trùm từ trên xuống khóa chậm 3,2s và khựng 0,55s (không choáng trùm) rồi bật về để bắt | Vừa bắt vòng hay quái đang chậm mạnh thêm 44% |
+| `hoan_h` | Cửu Hoàn Quy Tâm | Lĩnh ngộ (Hợp) | 15s / 40 | Tiêu hết Hoàn Ảnh (từ 3 ấn) tung dàn vòng lồng nhau đan chéo nảy khắp bầy rồi hội tâm ép nổ | Vừa bắt vòng hay tiêu từ 4 ấn mạnh thêm 45% |
+| `hoan_song` | Song Luân Hồi Toàn | Huyền thượng (g 6, Hải Châu) | 10s / 60 | Tung hai vòng ngược chiều cắt số 8 quanh mục tiêu, chặn đạn rồi cùng bay về tay để bắt | Vừa bắt vòng hay từ 4 Hoàn Ảnh mạnh thêm 42% |
+| `hoan_long` | Ngũ Hoàn Khóa Ảnh | Địa thượng (g 10, Băng Thiên) | 11,5s / 116 | Năm vòng lồng tầng quay trên sân 1,7s cắt chặn đạn rồi thu gọn nổ tâm, bật vòng về để bắt | Vừa bắt vòng hay từ 4 Hoàn Ảnh mạnh thêm 44% |
+| `hoan_vuc` | Kim Luân Toàn Vực | Thiên thượng (g 14) | 15s / 194 | Mở vực hoàn 2,5s với 6 đại hoàn dựng viền, vòng nảy liên hoàn rồi lồng khép nổ tâm | Vừa bắt vòng hay từ 4 Hoàn Ảnh mạnh thêm 44% |
+| `hoan_gioi` | Vạn Hoàn Quy Nhất Giới | Linh thượng (g 18) | 20s / 280 | Đại giới 3,4s với 8 vòng hoa văn viền, chặn đạn, nhịp lặng rồi chín vòng lồng trời ép sập | Vừa bắt vòng hay từ 4 Hoàn Ảnh mạnh thêm 45% |
+
+- **Công pháp g 10 (`kim_luan_hoan_quyet`)**: Kim Luân Hồi Hoàn Quyết (Tàng Kinh Các Băng Thiên, hệ Thổ) / Thần thông **Hoàn Ảnh Chặn Phong** (tung chiêu): phóng vòng xoay chặn đạn nảy giữa quái rồi bay về để bắt; vừa bắt vòng tăng 44%.
+- **Công pháp g 17 (`ngoc_hoan_tinh_dien`)**: Ngọc Luân Chuyển Hoàn Điển (rơi từ Thủ Điện Ngọc Tướng `ngoc_tuong`, hệ Kim) / Thần thông **Trùng Luân Phá Giáp** (đủ 6 đòn thường): dựng đôi vòng ngọc lồng xoay cắt quái và chặn đạn; từ 3 Hoàn Ảnh hay vừa bắt vòng tăng 45%.
+
+### 7.3. Nỏ (`no`, khí ấn: Cơ Quan, đặt trên sân)
+
+Cơ Quan là cỗ nỏ máy nhỏ sáng bánh răng và cánh nỏ đặt trên đất, tự động bắn tên mảnh thẳng tắp vào quái gần nhất theo nhịp thưa; chiêu bắn tên xuyên qua Cơ Quan thì Cơ Quan nạp thêm và bắn một loạt cùng hướng; đứng yên từ 0,6 giây (đã lên dây) thì chiêu mạnh thêm 42 tới 45%.
+
+| Mã | Tên | Bậc | Hồi / MP | Dáng chiêu & hình chính | Cách dùng khéo (+42 tới 45%) |
+| --- | --- | --- | --- | --- | --- |
+| `no_k` | Bố Trận Cơ Nỏ | Lĩnh ngộ (khởi) | 5s / 18 | Bắn loạt tên thẳng và dựng 3 Cơ Quan nỏ máy hình tam giác trên đất tự tỉa quái | Đứng yên từ 0,6s hay xuyên Cơ Quan mạnh thêm 42% |
+| `no_linh` | Liên Châu Vũ Tiễn | Lĩnh ngộ (Linh) | 6,5s / 24 | Mưa tên nỏ thân thẳng trút xuống vùng chọn, nạp mọi Cơ Quan gần cùng bắn loạt | Đứng yên từ 0,6s hay xuyên Cơ Quan mạnh thêm 44% |
+| `no_the` | Thoái Bộ Tàng Cơ | Lĩnh ngộ (Thể) | 6,5s / 22 | Bật lùi khoác khiên 12%, bỏ lại bẫy răng cưa trên đất làm chậm và đặt thêm 1 Cơ Quan | Đứng yên từ 0,6s hay bẫy kích nổ mạnh thêm 42% |
+| `no_hon` | Thiết Tỏa Cơ Giáp | Lĩnh ngộ (Hồn) | 7s / 24 | Bắn mũi tên neo xích xuyên qua Cơ Quan làm chậm 3s, khựng 0,55s (không choáng trùm) và phá giáp | Đứng yên từ 0,6s hay xuyên Cơ Quan mạnh thêm 44% |
+| `no_h` | Cự Nỏ Phá Thành | Lĩnh ngộ (Hợp) | 15s / 40 | Tiêu hết Cơ Quan (từ 3 ấn) dựng cỗ nỏ thần khổng lồ lên dây, phóng mũi cự tiễn thẳng tắp xuyên hàng | Đứng yên từ 0,6s hay tiêu từ 4 ấn mạnh thêm 45% |
+| `no_xuyen` | Xuyên Giáp Trọng Tiễn | Huyền thượng (g 6, Băng Thiên) | 10s / 60 | Bắn ba mũi tên nặng thân thẳng xuyên hàng, qua Cơ Quan kích hoạt loạt bắn phụ | Đứng yên từ 0,6s hay xuyên Cơ Quan mạnh thêm 42% |
+| `no_bay` | Bát Môn Cơ Hãm | Địa thượng (g 10, Hải Châu) | 11,5s / 116 | Dựng vòng bánh răng cơ quan 1,7s liên tục phóng tên thẳng chéo vào tâm rồi kích nổ | Đứng yên từ 0,6s hay có Cơ Quan trong vòng mạnh thêm 44% |
+| `no_tran` | Thiên Cơ Liên Nỏ Vực | Thiên thượng (g 14) | 15s / 194 | Mở trận địa cơ quan 2,5s với 6 nỏ máy viền xả tên thẳng vào tâm rồi bắn cự tiễn chốt | Đứng yên từ 0,6s hay từ 3 Cơ Quan mạnh thêm 44% |
+| `no_than` | Thần Cơ Diệt Thế Giới | Linh thượng (g 18) | 20s / 280 | Đại trận 3,4s với 8 tháp nỏ viền, bánh răng xoay, nhịp lặng rồi cỗ nỏ thần bắn xuyên trời | Đứng yên từ 0,6s hay từ 3 Cơ Quan mạnh thêm 45% |
+
+- **Công pháp g 10 (`thien_co_no_quyet`)**: Thiên Cơ Liên Nỏ Quyết (Tàng Kinh Các U Nguyên, hệ Mộc) / Thần thông **Cơ Nỏ Đồng Phát** (tung chiêu): nạp mọi Cơ Quan bắn loạt tên thẳng vào mục tiêu; đứng yên từ 0,6s tăng 44%.
+- **Công pháp g 17 (`loi_co_no_dien`)**: Cửu Lôi Cơ Quan Điển (rơi từ Cửu Khúc Lôi Man `loi_man`, hệ Lôi) / Thần thông **Lôi Nỏ Tề Xạ** (đòn kết): dựng nỏ lôi bắn mũi cự tiễn xuyên thẳng và phá giáp; đứng yên từ 0,6s tăng 45%.
+
+### 7.4. Phi đao (`phi_dao`, khí ấn: Ảnh Nhận, đặt trên sân)
+
+Ảnh Nhận là thanh phi đao cắm đất có bóng người mờ đứng cạnh; chiêu thuấn thân hoán chỗ với một Ảnh Nhận (dùng `walkTo`, không xuyên tường), vừa tới nơi thì trong 1 giây ra chiêu mạnh thêm 42 tới 45%; các Ảnh Nhận đồng loạt phóng nhiều dao mảnh thẳng hàng về cùng một mục tiêu.
+
+| Mã | Tên | Bậc | Hồi / MP | Dáng chiêu & hình chính | Cách dùng khéo (+42 tới 45%) |
+| --- | --- | --- | --- | --- | --- |
+| `phidao_k` | Bố Ảnh Tàng Nhận | Lĩnh ngộ (khởi) | 5s / 18 | Phóng chùm dao mảnh thẳng hàng cắm 3 Ảnh Nhận quanh mục tiêu để bóng mờ đứng chờ | Vừa thuấn thân trong 1s mạnh thêm 42% |
+| `phidao_linh` | Quần Ảnh Tề Phi | Lĩnh ngộ (Linh) | 6,5s / 24 | Mọi Ảnh Nhận trên sân đồng loạt phóng loạt phi đao mảnh thẳng hàng tụ vào một mục tiêu | Vừa thuấn thân trong 1s mạnh thêm 44% |
+| `phidao_the` | Hoán Ảnh Thoát Thân | Lĩnh ngộ (Thể) | 6,5s / 22 | Thuấn thân hoán chỗ với Ảnh Nhận xa quái nhất, khoác khiên 12%, bỏ bóng nổ đẩy chậm và mở 1s cường hóa | Hoán trúng Ảnh Nhận hay từ 3 ấn mạnh thêm 42% |
+| `phidao_hon` | Ám Ảnh Xuyên Tỏa | Lĩnh ngộ (Hồn) | 7s / 24 | Thuấn thân tới Ảnh Nhận gần mục tiêu rồi phóng dao bóng khóa chậm 3s và khựng 0,55s (không choáng trùm) | Vừa thuấn thân trong 1s mạnh thêm 44% |
+| `phidao_h` | Thiên Nhận Huyền Không | Lĩnh ngộ (Hợp) | 15s / 40 | Tiêu hết Ảnh Nhận (từ 3 ấn), treo hàng chục phi đao mảnh trên không rồi đồng loạt giáng xuống nổ bóng | Vừa thuấn thân trong 1s hay tiêu từ 4 ấn mạnh thêm 45% |
+| `phidao_quat` | Phiến Ảnh Mạn Nhận | Huyền thượng (g 6, Hoàng Sa) | 10s / 60 | Lướt chéo phóng hai đợt phi đao xòe quạt mảnh thẳng hàng và cắm 1 Ảnh Nhận cuối tầm | Vừa thuấn thân trong 1s mạnh thêm 42% |
+| `phidao_thuan` | Thuấn Ảnh Liên Nhận | Địa thượng (g 10, U Nguyên) | 11,5s / 116 | Bốn tàn ảnh bóng đen đứng vây mục tiêu 1,6s liên tục phóng dao cắt chéo rồi hoán bóng chốt | Vừa thuấn thân trong 1s mạnh thêm 44% |
+| `phidao_vuc` | U Ảnh Nhận Vực | Thiên thượng (g 14) | 15s / 194 | Mở vực bóng 2,5s với 6 tàn ảnh viền phóng dao hội tụ nhiều hồi rồi đồng loạt thuấn chém tâm | Vừa thuấn thân trong 1s hay từ 3 ấn mạnh thêm 44% |
+| `phidao_thien` | Vô Ảnh Thiên Nhận Giới | Linh thượng (g 18) | 20s / 280 | Đại giới bóng 3,4s với 8 tàn ảnh viền, nhịp lặng nghìn phi đao treo kín trời rồi đồng loạt giáng xuống | Vừa thuấn thân trong 1s hay từ 3 ấn mạnh thêm 45% |
+
+- **Công pháp g 10 (`u_anh_phidao_quyet`)**: U Ảnh Phi Nhận Quyết (Tàng Kinh Các Hải Châu, hệ Thủy) / Thần thông **Tàn Ảnh Loạn Nhận** (lướt né): để lại tàn ảnh phóng loạt dao mảnh và mở 1s cường hóa; có Ảnh Nhận tăng 44%.
+- **Công pháp g 17 (`anh_nhan_phong_dien`)**: Ảnh Nhận Tật Phong Điển (rơi từ Bách Vĩ Diên Vương `dien_vuong`, hệ Phong) / Thần thông **Thiên Ảnh Tề Phóng** (tung chiêu): gọi ba bóng tàn ảnh phóng quạt dao xuyên tụ; vừa thuấn thân trong 1s tăng 45%.
+
+## 8. Số đo cân bằng Đợt 2
+
+Đo ngày 28/12/2026 bằng `THU=1` với `cong-cu/test/can-bang/bo-binh.test.ts`, sau khi Claude sửa hình. Trảo và Hoàn so với `quyen`, Nỏ và Phi đao so với `cung`, trạng thái không khéo.
+
+### 8.1. Chiêu lĩnh ngộ so với vũ khí gốc (từng ô 85 tới 115%, tổng 93 tới 107%)
+
+| Bộ | Gốc | `k` | `linh` | `the` | `hon` | `h` | Tổng |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Trảo | `quyen` | 202,2 (99,5%) | 139,0 (101,3%) | 128,1 (98,6%) | 233,1 (99,4%) | 392,5 (99,4%) | 1094,8 (99,6%) |
+| Hoàn | `quyen` | 202,3 (99,5%) | 137,6 (100,3%) | 130,4 (100,4%) | 237,8 (101,4%) | 392,3 (99,3%) | 1100,4 (100,1%) |
+| Nỏ | `cung` | 76,7 (90,4%) | 237,7 (97,2%) | 116,2 (98,1%) | 172,1 (94,4%) | 262,8 (104,0%) | 865,5 (98,0%) |
+| Phi đao | `cung` | 84,6 (99,7%) | 244,3 (99,9%) | 119,2 (100,7%) | 188,3 (103,2%) | 256,6 (101,6%) | 893,0 (101,1%) |
+
+### 8.2. Vũ kỹ sách so với trung bình cùng bậc (lệch dưới 12%)
+
+| Bộ | g 6 | g 10 | g 14 | g 18 |
+| --- | --- | --- | --- | --- |
+| Trảo | `trao_xe` 355,4 (0,9%) | `trao_vo` 548,1 (2,0%) | `trao_san` 761,8 (1,7%) | `trao_cuong` 1084,8 (1,0%) |
+| Hoàn | `hoan_song` 353,6 (0,4%) | `hoan_long` 520,5 (-3,1%) | `hoan_vuc` 733,1 (-2,1%) | `hoan_gioi` 1056,8 (-1,6%) |
+| Nỏ | `no_xuyen` 331,4 (-5,9%) | `no_bay` 523,0 (-2,7%) | `no_tran` 737,6 (-1,5%) | `no_than` 1037,5 (-3,4%) |
+| Phi đao | `phidao_quat` 364,7 (3,5%) | `phidao_thuan` 519,1 (-3,4%) | `phidao_vuc` 731,4 (-2,4%) | `phidao_thien` 1063,4 (-1,0%) |
+
+### 8.3. Thần thông (g 10: 16 tới 26%, g 17: 24 tới 36%)
+
+| Công pháp | Bậc | Tăng |
+| --- | --- | --- |
+| Liệp Ảnh Trảo Tâm Quyết (`liep_anh_trao_quyet`) | 10 | 22,9% |
+| Hàn Ảnh Liệp Trảo Điển (`han_anh_trao_dien`) | 17 | 29,4% |
+| Kim Luân Hồi Hoàn Quyết (`kim_luan_hoan_quyet`) | 10 | 22,9% |
+| Ngọc Luân Chuyển Hoàn Điển (`ngoc_hoan_tinh_dien`) | 17 | 32,7% |
+| Thiên Cơ Liên Nỏ Quyết (`thien_co_no_quyet`) | 10 | 19,3% |
+| Cửu Lôi Cơ Quan Điển (`loi_co_no_dien`) | 17 | 28,6% |
+| U Ảnh Phi Nhận Quyết (`u_anh_phidao_quyet`) | 10 | 21,5% |
+| Ảnh Nhận Tật Phong Điển (`anh_nhan_phong_dien`) | 17 | 30,1% |
+
+## 9. Claude kiểm và sửa sau Đợt 2
+
+- Ba chiêu sinh quá 60 vật vẽ cùng lúc vì mỗi tia trúng mỗi quái nở một đốm nổ. Có `noTrung` trong `src/combat/fx.ts`: mỗi quái nhiều nhất một đốm trong 0,22 giây; `phidao_quat` từ 115 còn 53, `no_xuyen` từ 93 còn 54.
+- Cả bầy cùng nổ phản ứng ngũ hành một lúc thì chỉ hai con đầu vẽ sóng chấn, chớp, sét nối. Sát thương không đổi, vũ khí nào cũng nhẹ hơn.
+- Ảnh Nhận trước là hộp xám: nay là tàn ảnh của chính nhân vật, nhuộm tối, viền sáng theo hệ (`bongToiVienSang`).
+- Dao đang bay trước vẽ bằng cả chùm dao: thêm hình một thanh lẻ `phidao1` tách từ tờ gốc.
+- Vệt cào của Trảo trước là chuỗi hạt: nay mỗi vuốt một lưỡi liềm mảnh, xếp đồng tâm (`vetCaoTrao`).
+- Hoàn Ảnh quanh người trước mất hút trên nền tuyết: nay là vòng vẽ tay bay quanh thân.
+- Chiêu hợp của Trảo cho phần nổ linh căn nối sau cú xé 0,38 giây cho rõ nhịp.
+- 36 chiêu có biểu tượng riêng trong `vat.webp`.
+- Trần vật vẽ có bài kiểm riêng `cong-cu/test/luat/bo-dem.test.ts` cho mọi bộ: năm cọc, ba linh căn, chiêu thường tới 60, chiêu hợp tới 80. Ba chiêu đợt 1 (`phien_linh`, `phien_thoi`, `phattran_linh`) vượt nên cũng đã sửa.

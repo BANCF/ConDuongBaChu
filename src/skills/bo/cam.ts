@@ -2,7 +2,7 @@
 import type { ElementId, SkillCast } from '../../types';
 import { gayAmCam } from '../../combat/an-bo-cam';
 import { elementVerb } from '../../combat/element-verbs';
-import { burstFx, ringFx } from '../../combat/fx';
+import { noTrung, ringFx } from '../../combat/fx';
 import { addSeal, ensureSeals, spendSeals } from '../../combat/seals';
 import { haSangCanh, screenFlash } from '../../combat/vfx';
 import { playSound } from '../../core/audio';
@@ -124,7 +124,7 @@ export const CAM_CAST: Record<string, SkillCast> = {
       later(0.1 + i * 0.18, () => {
         for (const e of trongDai(x0, y0, a, 162, 42, -4)) {
           danhBo(e, 1.24 * he, el, { a, knockback: 38 });
-          burstFx(e.x, e.y - 10, 14, el, 0.85);
+          noTrung(e, 14, el, 0.85);
         }
       });
     }

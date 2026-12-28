@@ -2,7 +2,7 @@
 import type { ElementId, Foe, SkillCast } from '../../types';
 import { coLocNhap, dayMatGio, nhapHaiMatGio, thoiBatDan, trangThaiMatGio } from '../../combat/an-bo-phien';
 import { elementVerb, pullTo } from '../../combat/element-verbs';
-import { burstFx, ringFx } from '../../combat/fx';
+import { noTrung, ringFx } from '../../combat/fx';
 import { SEAL_LIFE, addSeal, ensureSeals, sealsOf, spendSeals } from '../../combat/seals';
 import { haSangCanh, screenFlash } from '../../combat/vfx';
 import { playSound } from '../../core/audio';
@@ -117,7 +117,7 @@ export const PHIEN_CAST: Record<string, SkillCast> = {
         const h = trongDai(x0, y0, a, LEN, 34, -4);
         for (const e of h) {
           danhBo(e, 0.71 * mul, el, { a, knockback: 65 });
-          burstFx(e.x, e.y - 10, 14, el, 0.85);
+          noTrung(e, 14, el, 0.85);
         }
         hatGio(x0 + Math.cos(a) * (46 + i * 42), y0 + Math.sin(a) * (46 + i * 42) - 8, el, 6, 115);
       });

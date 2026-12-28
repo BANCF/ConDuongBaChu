@@ -25,6 +25,15 @@ Mới nhất ở trên. Mẫu:
 - Chưa kiểm: card rời (RTX 2060 ở máy nhà), điện thoại thật.
 - Đề xuất, chờ thầy: xem ảnh sân đá mới rồi mới gộp.
 
+## 2026-12-28, T111 đợt 2: bộ riêng Trảo, Hoàn, Nỏ, Phi đao, Antigravity và Claude, Chờ duyệt
+- Đã làm: Antigravity viết 4 khí ấn, 20 chiêu lĩnh ngộ, 16 vũ kỹ sách, 8 công pháp kèm thần thông. Claude kiểm, sửa hình, sửa chỗ nặng máy, ghép 36 biểu tượng chiêu.
+- Claude sửa: xem docs/117 mục 9. Đáng kể nhất là bớt vật vẽ chồng (`phidao_quat` 115 còn 53, `no_xuyen` 93 còn 54), tàn ảnh thay hộp xám, vệt vuốt thay chuỗi hạt. Chiêu hợp của mọi vũ khí cũng nhẹ hơn vì cả bầy nổ phản ứng thì chỉ hai con đầu vẽ sóng chấn; sát thương không đổi.
+- Đổi tên một công pháp chưa phát hành: `xich_anh_trao_dien` thành `han_anh_trao_dien` (hệ Băng mà tên là đỏ), `liet_anh_trao_quyet` thành `liep_anh_trao_quyet`.
+- File chính: `src/data/bo/{trao,hoan,no,phidao}.ts`, `src/skills/bo/`, `src/combat/an-bo-*.ts`, `src/render/an-bo-*.ts`, `src/combat/fx.ts`, `src/core/damage.ts`, `cong-cu/hinh/{dong_binh,ghep_bo}.py`, docs/117.
+- Kiểm: tsc sạch, luật 1902/1902, quy chuẩn 46/46, `can-bang/bo-binh` 3/3 (đủ 44 chỉ tiêu, bảng số ở docs/117 mục 8), bài hình bốn bộ đợt 2 xanh, đã xem ảnh từng chiêu.
+- Chưa kiểm: các bài cân bằng khác sau khi đổi cách vẽ phản ứng (đang chạy), điện thoại thật.
+- Đề xuất, chờ thầy: xem ảnh bốn bộ rồi mới gộp.
+
 ## 2026-12-28, T111 đợt 1: bộ riêng cho Phiến, Liêm, Cầm, Phất trần, Claude và Antigravity, Chờ duyệt
 - Đã làm: mỗi dạng có 5 chiêu lĩnh ngộ, 4 vũ kỹ sách, 1 khí ấn, 2 công pháp kèm thần thông, thuần thục riêng, tranh vũ khí và biểu tượng chiêu riêng. 12 dạng còn lại vẫn mượn loại gốc tới khi làm xong đợt 2, 3, 4.
 - File chính: `src/core/bo-binh.ts`, `src/data/bo-binh.ts`, `src/data/bo/`, `src/skills/bo/`, `src/combat/an-bo*.ts`, `src/render/an-bo*.ts`, `cong-cu/hinh/ghep_bo.py`, docs/117.

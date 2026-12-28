@@ -1,7 +1,7 @@
 // Hai thần thông của bộ Phất trần (T111, docs/117): Ngân Ti Phản Phược (g 10) và Ngân Ti Phược Lôi (g 17).
 import type { PowerRun } from './index';
 import { cuonDanThanhTo } from '../../combat/an-bo-phattran';
-import { burstFx, ringFx } from '../../combat/fx';
+import { noTrung, ringFx } from '../../combat/fx';
 import { sealsOf } from '../../combat/seals';
 import { haSangCanh } from '../../combat/vfx';
 import { playSound } from '../../core/audio';
@@ -43,7 +43,7 @@ export const PHATTRAN_POWER: Record<string, PowerRun> = {
       for (const e of foesIn(x, y, 104)) {
         hurt(e, v * mul, 'thuy', { stun: e.k === 'boss' ? 0 : 0.3 });
         e.slow = Math.max(e.slow, 2.8);
-        burstFx(e.x, e.y - 10, 18, 'thuy', 0.9);
+        noTrung(e, 18, 'thuy', 0.9);
       }
       ringFx(x, y, 98, c, 0.34, 0);
       shakeScreen(6);

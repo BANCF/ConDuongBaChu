@@ -326,6 +326,11 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
   };
 }
 
+/** Đếm phản ứng nổ cùng lúc, chỉ để vẽ */
+let songGame: unknown = null;
+let songT = -9;
+let songN = 0;
+
 export function triggerReaction(e: Foe, k: string, a: number) {
   const p = game.p;
   const x = e.x;
@@ -354,9 +359,17 @@ export function triggerReaction(e: Foe, k: string, a: number) {
   noteFeat('phan_ung');
   noteCt('phanUng');
   shakeScreen(4);
-  // hai linh căn gặp nhau: sóng chấn pha màu hai hệ dưới đất và chớp sáng ở thân quái (T23)
-  playVfx('song_chan', x, y, { tone: mixTone(eu as ElementId, ev as ElementId), rad: 52, v: 1.4, d: GROUND_D + 2 });
-  playVfx('chop_sang', x, y - BODY_Y, { tone: mixTone(ev as ElementId, eu as ElementId), rad: 26, v: 1.6, phu: true });
+  // hai linh căn gặp nhau: sóng chấn pha màu hai hệ dưới đất và chớp sáng ở thân quái (T23).
+  // cả bầy cùng nổ một lúc thì chỉ hai con đầu vẽ, khỏi chồng vòng lên nhau (T111)
+  if (game !== songGame || Math.abs(game.t - songT) > 0.2) {
+    songGame = game;
+    songT = game.t;
+    songN = 0;
+  }
+  if (songN++ < 2) {
+    playVfx('song_chan', x, y, { tone: mixTone(eu as ElementId, ev as ElementId), rad: 52, v: 1.4, d: GROUND_D + 2 });
+    playVfx('chop_sang', x, y - BODY_Y, { tone: mixTone(ev as ElementId, eu as ElementId), rad: 26, v: 1.6, phu: true });
+  }
   if (k == 'bang+thuy') {
     playVfx('vong_bang', x, y, { tone: mixTone('bang', 'thuy'), rad: 58, v: 0.9, d: GROUND_D + 3, light: 80 });
   }
@@ -370,7 +383,7 @@ export function triggerReaction(e: Foe, k: string, a: number) {
     let n = 0;
     for (const q of game.foes) {
       if (!q.dead && q !== e && dist(e, q) < 110 && n++ < 4) {
-        boltFx(c, q, v);
+        boltFx(c, q, v, BODY_Y, songN <= 2);
         q.burn = 4;
         hitFoe(q, 0.6, null, {
           noReact: 1,

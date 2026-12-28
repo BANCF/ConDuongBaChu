@@ -1,6 +1,6 @@
 // Khí ấn Nút Vân Ti của bộ Phất trần (T111, docs/117): các nút nối nhau bằng sợi tơ trắng căng, cứa và làm chậm quái băng qua; hỗ trợ giật tơ, siết vòng và cuốn đạn.
 import type { ElementId, Foe, Seal } from '../types';
-import { burstFx, ringFx } from './fx';
+import { noTrung, ringFx } from './fx';
 import { addSeal, sealsOf } from './seals';
 import { playSound } from '../core/audio';
 import { BODY_Y } from '../core/constants';
@@ -78,7 +78,7 @@ export function anPhatTranBuoc(dt: number, l: Seal[]): void {
         cuaCd.set(e, game.t + 0.85);
         e.slow = Math.max(e.slow, 2.2);
         hitFoe(e, 0.018, el, { sk: 1, noReact: 1 });
-        burstFx(e.x, e.y - BODY_Y, 10, el, 0.7);
+        noTrung(e, 10, el, 0.7);
         ptStats.soCuaTo++;
         break;
       }
@@ -131,7 +131,7 @@ export function giatSoiTo(co: number, el: ElementId, o: { heSo?: number; stun?: 
           const ty = a.y + (b.y - a.y) * 0.5;
           e.pull = { x: tx, y: ty, t: 0.3 };
         }
-        burstFx(e.x, e.y - BODY_Y, 14, el, 0.85);
+        noTrung(e, 14, el, 0.85);
       }
     }
   }
