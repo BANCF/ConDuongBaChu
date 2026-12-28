@@ -394,3 +394,120 @@ Phong Đao Ảnh là các lưỡi đao cong mờ quay quanh thân, càng nhiều
 | Hàn Xà Nhiễu Cốt Điển (`han_xa_nhuyen_dien`) | 17 | `chieu` | 6,5s | 4,6 | chưa chạy `node kiem-anti.mjs do` |
 | Hoàng Sa Loan Đao Quyết (`hoang_sa_loan_quyet`) | 10 | `chieu` | 6s | 5,2 | chưa chạy `node kiem-anti.mjs do` |
 | Kiếp Sa Lôi Loan Điển (`kiep_sa_loan_dien`) | 17 | `nhip` | 7,5s | 5,6 | chưa chạy `node kiem-anti.mjs do` |
+
+## 12. Claude kiểm và sửa sau Đợt 3
+
+_(Để trống cho Claude điền.)_
+
+## 13. Thiết kế Đợt 4: 36 chiêu và 8 công pháp (Phủ, Côn, Kích, Đinh ba)
+
+### 13.1. Phủ (`phu`, khí ấn: Lưỡi Phủ Cắm, đặt trên sân)
+
+Lưỡi Phủ Cắm là lưỡi rìu cắm nghiêng chỗ vừa bổ, còn rung nhẹ trên đất. Chiêu nối gọi mọi Lưỡi Phủ đang cắm bật lên bay xoay về tay, trúng quái trên đường về. Quái còn dưới 40% sinh lực chịu chiêu mạnh thêm 42 tới 45% (đòn đốn hạ; với trùm cũng tính nhưng không giết thẳng). Hình: vệt bổ đứng từ trên xuống tóe hai bên, thân gỗ và đất bị chẻ đôi theo một đường thẳng, dăm gỗ văng; khác Trọng kiếm (núi đá trồi).
+
+| Mã | Tên | Bậc | Hồi / MP | Dáng chiêu & hình chính | Cách dùng khéo (+42 tới 45%) |
+| --- | --- | --- | --- | --- | --- |
+| `phu_k` | Khai Mộc Lập Phủ | Lĩnh ngộ (khởi) | 5s / 18 | Bổ đứng từ trên xuống chẻ đôi đất gỗ tóe dăm sang hai bên, cắm 3 Lưỡi Phủ Cắm rung quanh mục tiêu | Địch còn dưới 40% sinh lực chịu thêm 42% |
+| `phu_linh` | Hồi Phủ Toàn Nhận | Lĩnh ngộ (Linh) | 6,5s / 24 | Gọi mọi Lưỡi Phủ đang cắm bật lên bay xoay về tay, cắt xuyên mọi quái trên đường về | Địch còn dưới 40% sinh lực chịu thêm 44% |
+| `phu_the` | Hoành Phủ Hộ Lâm | Lĩnh ngộ (Thể) | 7s / 22 | Khoác khiên 13%, chẻ ngang hai vòng tóe dăm gỗ đẩy bầy quanh thân và cắm thêm 1 Lưỡi Phủ | Địch còn dưới 40% sinh lực chịu thêm 42% |
+| `phu_hon` | Đoạn Căn Trầm Phủ | Lĩnh ngộ (Hồn) | 7s / 24 | Bổ đứng chẻ sâu gốc rễ dưới chân mục tiêu, làm chậm 3 giây, khựng 0,55 giây và phá giáp 3 giây | Địch còn dưới 40% sinh lực chịu thêm 44% |
+| `phu_h` | Phách Mộc Phân Địa | Lĩnh ngộ (Hợp) | 15s / 40 | Tiêu hết Lưỡi Phủ (từ 3 ấn), thu xoay mọi lưỡi rồi giáng đại phủ chẻ đôi cả sân, dăm văng tứ phía | Địch còn dưới 40% sinh lực hay tiêu từ 4 ấn mạnh thêm 45% |
+| `phu_che` | Liệt Mộc Song Phách | Huyền thượng (g 6, Hoàng Sa) | 10s / 60 | Hai nhát bổ đứng liên hoàn chẻ đôi đất gỗ tóe dăm hai sườn, cắm thêm 1 Lưỡi Phủ cuối đường | Địch còn dưới 40% sinh lực chịu thêm 42% |
+| `phu_don` | Đốn Sơn Phủ Lộ | Địa thượng (g 10, U Nguyên) | 11,5s / 116 | Mở đường rãnh chẻ thẳng trên sân 1,7 giây, dăm gỗ và lưỡi phủ bay hai mép rồi bổ sập chốt | Địch còn dưới 40% sinh lực chịu thêm 44% |
+| `phu_lam` | Phá Lâm Chiến Phủ Vực | Thiên thượng (g 14) | 15s / 194 | Lĩnh vực đốn hạ 2,5 giây với 6 Lưỡi Phủ cắm viền, lưỡi bay xoay cắt rồi bổ chẻ đôi sân | Địch còn dưới 40% sinh lực chịu thêm 44% |
+| `phu_khai` | Khai Hoang Cự Phủ Giới | Linh thượng (g 18) | 20s / 280 | Đại giới chẻ đất 3,4 giây với 8 cự phủ viền, nhịp lặng rồi một nhát phủ khổng lồ chẻ đôi sân | Địch còn dưới 40% sinh lực chịu thêm 45% |
+
+- **Công pháp g 10 (`khai_moc_phu_quyet`)**: Khai Mộc Đoạn Sơn Quyết (Tàng Kinh Các Hoàng Sa, hệ Thổ) / Thần thông **Phủ Ảnh Đốn Hạ** (tung chiêu): gọi bóng lưỡi phủ bổ chẻ thẳng một đường và cắm 1 Lưỡi Phủ; địch dưới 40% sinh lực tăng 44%.
+- **Công pháp g 17 (`xich_phu_khai_dien`)**: Xích Diễm Phách Địa Điển (rơi từ Địa Viêm Hóa Hình `di_hoa`, hệ Hỏa) / Thần thông **Liệt Hỏa Hồi Phủ** (đòn kết): gọi mọi Lưỡi Phủ xoay lửa về tay rồi bổ chẻ đôi; địch dưới 40% sinh lực tăng 45%.
+
+### 13.2. Côn (`con`, khí ấn: Côn Ảnh Hộ Thân, xoay quanh người)
+
+Côn Ảnh Hộ Thân là các khúc côn ảnh dựng đứng quanh thân như hàng rào, đỡ một phần đạn địch hoặc đòn đánh thì vỡ một khúc (gạt đạn hoặc giảm đòn bằng lớp chắn nhanh). Mỗi chiêu thứ BA trong chuỗi chiêu Côn không ngắt quá 5 giây mạnh thêm 42 tới 45%. Hình: côn quay thành đĩa mờ, đầu côn điểm từng chấm tròn sóng khí, côn dài ra quét ngang; tròn, đều, gọn, không có lưỡi sắc nào.
+
+| Mã | Tên | Bậc | Hồi / MP | Dáng chiêu & hình chính | Cách dùng khéo (+42 tới 45%) |
+| --- | --- | --- | --- | --- | --- |
+| `con_k` | Tam Hoàn Khởi Côn | Lĩnh ngộ (khởi) | 5s / 18 | Múa côn hoa thành đĩa mờ tròn đều quanh thân, điểm ba chấm sóng khí, dựng 3 Côn Ảnh Hộ Thân | Chiêu thứ ba trong chuỗi không ngắt quá 5 giây +42% |
+| `con_linh` | Điểm Hoa Liên Côn | Lĩnh ngộ (Linh) | 6,5s / 24 | Đầu côn phóng dài điểm liên tiếp sáu chấm tròn sóng khí đều tay xuyên qua bầy quái | Chiêu thứ ba trong chuỗi không ngắt quá 5 giây +44% |
+| `con_the` | Mật Hoa Hộ Côn | Lĩnh ngộ (Thể) | 6,5s / 22 | Múa côn hoa kín thân thành đĩa mờ khoác khiên 14%, gạt sạch đạn địch và đẩy đều bầy quái | Chiêu thứ ba trong chuỗi không ngắt quá 5 giây +42% |
+| `con_hon` | Định Tâm Điểm Huyệt | Lĩnh ngộ (Hồn) | 7s / 24 | Đầu côn phóng dài điểm tròn sóng khí khóa chậm 3 giây, khựng 0,55 giây và phá giáp 3 giây | Chiêu thứ ba trong chuỗi không ngắt quá 5 giây +44% |
+| `con_h` | Cửu Chuyển Đại Côn Hoa | Lĩnh ngộ (Hợp) | 15s / 40 | Tiêu hết Côn Ảnh (từ 3 ấn), dựng đại đĩa côn hoa xoay tròn quét dài rồi điểm chấn tròn giữa tâm | Chiêu thứ ba trong chuỗi 5 giây hay tiêu từ 4 ấn +45% |
+| `con_hoa` | Song Hoa Quét Địa | Huyền thượng (g 6, U Nguyên) | 10s / 60 | Côn dài ra quét ngang hai vòng tròn đều đối xứng, đầu côn điểm sóng khí và gạt đạn địch | Chiêu thứ ba trong chuỗi không ngắt quá 5 giây +42% |
+| `con_dai` | Trường Côn Hoành Tảo | Địa thượng (g 10, Băng Thiên) | 11,5s / 116 | Xoay côn dài mở vòng sóng khí 1,7 giây, điểm ba hồi chấm tròn đều rồi quét ngang chốt | Chiêu thứ ba trong chuỗi không ngắt quá 5 giây +44% |
+| `con_vien` | Viên Mãn Côn Hoa Vực | Thiên thượng (g 14) | 15s / 194 | Lĩnh vực tròn đều 2,5 giây với 6 hàng rào côn viền, đĩa mờ xoay đều và điểm sóng khí nhiều hồi | Chiêu thứ ba trong chuỗi không ngắt quá 5 giây +44% |
+| `con_thien` | Hỗn Nguyên Côn Hoa Giới | Linh thượng (g 18) | 20s / 280 | Đại giới côn hoa 3,4 giây với 8 trụ côn viền, gạt đạn, nhịp lặng rồi cự côn dài quét tròn sân | Chiêu thứ ba trong chuỗi không ngắt quá 5 giây +45% |
+
+- **Công pháp g 10 (`vien_hoa_con_quyet`)**: Viên Hoa Mật Côn Quyết (Tàng Kinh Các U Nguyên, hệ Mộc) / Thần thông **Côn Hoa Phản Chấn** (khi bị đánh): khoác khiên 10%, xoay đĩa côn hoa gạt đạn đẩy chấn quanh thân; đang ở nhịp ba tăng 44%.
+- **Công pháp g 17 (`phong_tuy_con_dien`)**: Phong Tủy Lưu Côn Điển (rơi từ Phong Tủy Hóa Hình `di_phong`, hệ Phong) / Thần thông **Tam Điệp Điểm Côn** (đủ 6 đòn thường): phóng dài đầu côn điểm ba chấm tròn sóng khí; ở nhịp ba hay từ 3 ấn tăng 45%.
+
+### 13.3. Kích (`kich`, khí ấn: Chiến Kỳ Ấn, bám trên quái)
+
+Chiến Kỳ Ấn là cờ chiến dấu móc cắm trên thân con mồi. Lưỡi ngạnh của kích móc kéo con mồi về gần rồi đâm xuyên. Đánh con đang mang Chiến Kỳ Ấn từ cách 90 đơn vị trở lên, hoặc ngay sau khi lao tới nó (trong 1,5 giây sau lướt né hoặc xung phong), thì mạnh thêm 42 tới 45%. Hình: vệt đâm dài thẳng kèm lưỡi liềm ngạnh nhỏ ở đầu, bóng chiến kỳ phất sau lưng, đường xung phong để lại vệt lửa bụi; khác Thương gốc (cắm thương làm mốc) ở cú móc ngược và lá cờ.
+
+| Mã | Tên | Bậc | Hồi / MP | Dáng chiêu & hình chính | Cách dùng khéo (+42 tới 45%) |
+| --- | --- | --- | --- | --- | --- |
+| `kich_k` | Lập Kỳ Xung Kích | Lĩnh ngộ (khởi) | 5s / 18 | Phất chiến kỳ đâm dài kèm lưỡi ngạnh móc kéo quái về, cắm 3 Chiến Kỳ Ấn lên con mồi | Đánh con mang cờ từ cách 90 trở lên hay vừa lao tới +42% |
+| `kich_linh` | Câu Ngạnh Xuyên Trận | Lĩnh ngộ (Linh) | 6,5s / 24 | Lưỡi ngạnh kích móc ngược kéo mọi con mang Chiến Kỳ Ấn về hàng trước rồi đâm xuyên nhiều nhịp | Đánh con mang cờ từ cách 90 trở lên hay vừa lao tới +44% |
+| `kich_the` | Hồng Kỳ Xung Phong | Lĩnh ngộ (Thể) | 6s / 22 | Khoác khiên 13%, phất bóng chiến kỳ sau lưng lao xung phong để lại vệt lửa bụi và móc đẩy bầy | Đánh con mang cờ từ cách 90 trở lên hay vừa lao tới +42% |
+| `kich_hon` | Đoạt Kỳ Câu Hồn | Lĩnh ngộ (Hồn) | 7s / 24 | Giật lưỡi ngạnh móc con mang Chiến Kỳ Ấn về gần, làm chậm 3 giây, khựng 0,55 giây và phá giáp | Đánh con mang cờ từ cách 90 trở lên hay vừa lao tới +44% |
+| `kich_h` | Chiến Tướng Phá Quân | Lĩnh ngộ (Hợp) | 15s / 40 | Tiêu hết Chiến Kỳ Ấn (từ 3 ấn), dựng bóng chiến kỳ phất sau lưng, móc gom rồi đại kích đâm xuyên | Từ cách 90, vừa lao tới hay tiêu từ 4 ấn mạnh thêm 45% |
+| `kich_moc` | Nguyệt Ngạnh Hồi Câu | Huyền thượng (g 6, Băng Thiên) | 10s / 60 | Đâm dài thẳng rồi giật lưỡi liềm ngạnh móc ngược kéo bầy về trước mũi, cắm thêm 1 Chiến Kỳ Ấn | Đánh con mang cờ từ cách 90 trở lên hay vừa lao tới +42% |
+| `kich_xung` | Phong Hỏa Xung Kỳ | Địa thượng (g 10, Hoàng Sa) | 11,5s / 116 | Mở đường xung phong lửa bụi 1,7 giây kèm bóng chiến kỳ phất, móc kéo hai nhịp rồi đâm xuyên chốt | Đánh con mang cờ từ cách 90 trở lên hay vừa lao tới +44% |
+| `kich_tran` | Bá Tướng Chiến Kỳ Vực | Thiên thượng (g 14) | 15s / 194 | Chiến trận 2,5 giây với 6 chiến kỳ phất viền, lưỡi ngạnh móc kéo nhiều hồi rồi đại kích xung xuyên | Đánh con mang cờ từ cách 90 trở lên hay vừa lao tới +44% |
+| `kich_tuong` | Thái Cổ Chiến Tướng Giới | Linh thượng (g 18) | 20s / 280 | Đại giới chiến tướng 3,4 giây với 8 chiến kỳ phất viền, nhịp lặng rồi đại kích kèm ngạnh xuyên sân | Đánh con mang cờ từ cách 90 trở lên hay vừa lao tới +45% |
+
+- **Công pháp g 10 (`chien_ky_kich_quyet`)**: Chiến Kỳ Phá Trận Quyết (Tàng Kinh Các Băng Thiên, hệ Kim) / Thần thông **Xung Phong Phất Kỳ** (lướt né): mở đường lửa bụi kèm lưỡi ngạnh móc đâm và cắm Chiến Kỳ Ấn; đánh con mang cờ tăng 44%.
+- **Công pháp g 17 (`loi_tuong_kich_dien`)**: Lôi Tướng Hoành Kích Điển (rơi từ Lôi Tương Hóa Hình `di_loi`, hệ Lôi) / Thần thông **Lôi Kỳ Câu Xuyên** (bạo kích): phất bóng chiến kỳ sấm sét móc kéo rồi đâm xuyên; đánh từ cách 90 hay vừa lao tới tăng 45%.
+
+### 13.4. Đinh ba (`dinh_ba`, khí ấn: Xoáy Triều, đặt trên sân)
+
+Xoáy Triều là xoáy nước nhỏ (màu theo linh căn, có đường nước cuộn và ngọn bọt, không bầu dục phẳng) hút nhẹ quái gần. Chiêu luôn đi thành ba mũi song song hoặc ba lớp sóng cuộn nối nhau; con nào trúng đủ ba lớp sóng thì mang trạng thái Tam Trùng Triều và chịu chiêu mạnh thêm 42 tới 45%. Hình: ba vệt song song, sóng cuộn có ngọn bọt, xoáy tròn dưới đất, cột nước xoắn ở bậc cao.
+
+| Mã | Tên | Bậc | Hồi / MP | Dáng chiêu & hình chính | Cách dùng khéo (+42 tới 45%) |
+| --- | --- | --- | --- | --- | --- |
+| `dinhba_k` | Tam Xoa Khởi Triều | Lĩnh ngộ (khởi) | 5s / 18 | Đâm ba mũi song song đẩy ba lớp sóng cuộn có ngọn bọt, mở 3 Xoáy Triều hút nhẹ trên sân | Con trúng đủ ba lớp sóng chịu thêm 42% |
+| `dinhba_linh` | Tam Trùng Phá Lãng | Lĩnh ngộ (Linh) | 6,5s / 24 | Phóng ba lớp sóng cuộn nối nhau qua mọi Xoáy Triều, ngọn bọt cắt dài liên tiếp | Con trúng đủ ba lớp sóng chịu thêm 44% |
+| `dinhba_the` | Hồi Triều Ngự Lãng | Lĩnh ngộ (Thể) | 6,5s / 22 | Khoác khiên 13%, gọi ba vòng sóng cuộn đồng tâm từ trong ra ngoài đẩy bầy và đặt 1 Xoáy Triều | Con trúng đủ ba lớp sóng chịu thêm 42% |
+| `dinhba_hon` | Hải Tuyền Hấp Hồn | Lĩnh ngộ (Hồn) | 7s / 24 | Khuấy mạnh mọi Xoáy Triều hút quái tụ tâm, ba lớp xoáy dâng chậm 3 giây và khựng 0,55 giây | Con trúng đủ ba lớp sóng chịu thêm 44% |
+| `dinhba_h` | Cửu Hải Tam Triều Nộ | Lĩnh ngộ (Hợp) | 15s / 40 | Tiêu hết Xoáy Triều (từ 3 ấn), gọi ba đợt đại triều cuộn bọt rồi dựng ba cột nước xoắn sập tâm | Con trúng đủ ba lớp sóng hay tiêu từ 4 ấn +45% |
+| `dinhba_ba` | Tam Phong Tiệt Ba | Huyền thượng (g 6, Hải Châu) | 10s / 60 | Phóng ba vệt đinh ba song song kéo ba lớp sóng cuộn nối tiếp, để lại 1 Xoáy Triều cuối tầm | Con trúng đủ ba lớp sóng chịu thêm 42% |
+| `dinhba_xoay` | Tam Tuyền Quyển Hải | Địa thượng (g 10, Hải Châu) | 11,5s / 116 | Dựng ba xoáy triều lồng vòng 1,7 giây hút nhẹ và cuộn ba lớp sóng bọt rồi phun cột nước chốt | Con trúng đủ ba lớp sóng chịu thêm 44% |
+| `dinhba_trieu` | Vạn Lãng Tam Triều Vực | Thiên thượng (g 14) | 15s / 194 | Thủy vực 2,5 giây với 6 xoáy triều viền, ba đợt sóng cuộn nối nhau rồi ba cột nước xoắn dâng chốt | Con trúng đủ ba lớp sóng chịu thêm 44% |
+| `dinhba_hai` | Thái Cổ Triều Hải Giới | Linh thượng (g 18) | 20s / 280 | Đại giới triều dâng 3,4 giây với 8 xoáy nước viền, nhịp lặng rồi ba tầng hải triều bọt cuộn sập tâm | Con trúng đủ ba lớp sóng chịu thêm 45% |
+
+- **Công pháp g 10 (`tam_trieu_dinhba_quyet`)**: Tam Triều Ngự Xoa Quyết (Tàng Kinh Các Hải Châu, hệ Thủy) / Thần thông **Tam Lãng Bồi Triều** (tung chiêu): đẩy ba lớp sóng cuộn có ngọn bọt và đặt 1 Xoáy Triều; địch đủ ba lớp triều tăng 44%.
+- **Công pháp g 17 (`han_tuy_dinhba_dien`)**: Hàn Tủy Phá Triều Điển (rơi từ Hàn Tủy Hóa Hình `di_bang`, hệ Băng) / Thần thông **Băng Tuyền Tam Cột** (tự vận mỗi 6,5 giây): khuấy xoáy nước dựng ba cột triều lạnh làm chậm; địch đủ ba lớp triều hay từ 3 ấn tăng 45%.
+
+## 14. Số đo cân bằng Đợt 4
+
+**Lưu ý (28/12/2026):** Môi trường chạy từ chối quyền gọi lệnh shell (`permission check failed for unsandboxed "node kiem-anti.mjs kieu": user denied permission to run command`), nên chưa chạy đo thực tế bằng vitest được. Bảng dưới ghi đầy đủ hệ số tính toán cho cả 44 chỉ tiêu (tính theo công thức `castPowerBo` trên 4 cọc gỗ `RING`, trạng thái KHÔNG khéo; riêng Kích đã tính thêm hệ số `TINH_AN` +6% của ấn bám quái) để Claude chạy `node kiem-anti.mjs do` điền con số đo thực tế và tinh chỉnh nếu lệch khung.
+
+### 14.1. Chiêu lĩnh ngộ (hệ số `co` đặt theo gốc `dao` và `thuong`, trạng thái KHÔNG khéo)
+
+| Bộ | Gốc | `k` | `linh` | `the` | `hon` | `h` | Trạng thái đo |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Phủ | `dao` | 5,91 co (3×1,97) | 6,48 co (~1,44+5,04 +ev) | 22,56 co (4×4×1,41 +ev) | 5,40 co (3×1,80 +ev) | 19,08 co (2,48+16,60 +roots) | chưa chạy `node kiem-anti.mjs do` |
+| Côn | `thuong` | 5,68 co (2×4×0,71) | 12,48 co (6×4×0,52 +ev) | 6,00 co (3×4×0,50 +ev) | 6,30 co (3×2,10 +ev) | 20,92 co (8,64+12,28 +roots) | chưa chạy `node kiem-anti.mjs do` |
+| Kích | `thuong` | 5,40 co (hiệu dụng ~5,72) | 11,82 co (hiệu dụng ~12,40 +ev) | 5,76 co (hiệu dụng ~6,02 +ev) | 5,94 co (hiệu dụng ~6,30 +ev) | 20,88 co (2,60+18,28 +roots) | chưa chạy `node kiem-anti.mjs do` |
+| Đinh ba | `thuong` | 5,67 co (3×3×0,63) | 12,36 co (3×4×1,03 +ev) | 6,00 co (3×4×0,50 +ev) | 6,30 co (3×3×0,70 +ev) | 20,88 co (8,64+12,24 +roots) | chưa chạy `node kiem-anti.mjs do` |
+
+### 14.2. Vũ kỹ sách (hệ số `co` đặt theo trung bình g 6, 10, 14, 18)
+
+| Bộ | g 6 (cd 10 / mp 60) | g 10 (cd 11,5 / mp 116) | g 14 (cd 15 / mp 194) | g 18 (cd 20 / mp 280) | Trạng thái đo |
+| --- | --- | --- | --- | --- | --- |
+| Phủ | `phu_che` 18,60 co (+ev) | `phu_don` 28,52 co (+ket) | `phu_lam` 40,60 co (+ket) | `phu_khai` 59,20 co (+ket) | chưa chạy `node kiem-anti.mjs do` |
+| Côn | `con_hoa` 18,60 co (+ev) | `con_dai` 28,52 co (+ket) | `con_vien` 40,60 co (+ket) | `con_thien` 59,20 co (+ket) | chưa chạy `node kiem-anti.mjs do` |
+| Kích | `kich_moc` 17,80 co (~18,60 +ev) | `kich_xung` 27,32 co (~28,55 +ket) | `kich_tran` 38,92 co (~40,67 +ket) | `kich_tuong` 56,72 co (~59,27 +ket) | chưa chạy `node kiem-anti.mjs do` |
+| Đinh ba | `dinhba_ba` 18,60 co (+ev) | `dinhba_xoay` 28,52 co (+ket) | `dinhba_trieu` 40,60 co (+ket) | `dinhba_hai` 59,20 co (+ket) | chưa chạy `node kiem-anti.mjs do` |
+
+### 14.3. Thần thông (hệ số `v` đặt cho khung g 10: 16..26%, g 17: 24..36%)
+
+| Công pháp | Bậc | Kích hoạt | `cd` | `v` | Trạng thái đo |
+| --- | --- | --- | --- | --- | --- |
+| Khai Mộc Đoạn Sơn Quyết (`khai_moc_phu_quyet`) | 10 | `chieu` | 6s | 6,2 | chưa chạy `node kiem-anti.mjs do` |
+| Xích Diễm Phách Địa Điển (`xich_phu_khai_dien`) | 17 | `ket` | 6,5s | 7,6 | chưa chạy `node kiem-anti.mjs do` |
+| Viên Hoa Mật Côn Quyết (`vien_hoa_con_quyet`) | 10 | `biDanh` | 4,5s | 6,4 | chưa chạy `node kiem-anti.mjs do` |
+| Phong Tủy Lưu Côn Điển (`phong_tuy_con_dien`) | 17 | `danh` (6) | 7,5s | 4,3 | chưa chạy `node kiem-anti.mjs do` |
+| Chiến Kỳ Phá Trận Quyết (`chien_ky_kich_quyet`) | 10 | `luot` | 4,5s | 2,9 | chưa chạy `node kiem-anti.mjs do` |
+| Lôi Tướng Hoành Kích Điển (`loi_tuong_kich_dien`) | 17 | `bao` | 6s | 7,2 | chưa chạy `node kiem-anti.mjs do` |
+| Tam Triều Ngự Xoa Quyết (`tam_trieu_dinhba_quyet`) | 10 | `chieu` | 6s | 4,2 | chưa chạy `node kiem-anti.mjs do` |
+| Hàn Tủy Phá Triều Điển (`han_tuy_dinhba_dien`) | 17 | `nhip` | 6,5s | 5,4 | chưa chạy `node kiem-anti.mjs do` |
