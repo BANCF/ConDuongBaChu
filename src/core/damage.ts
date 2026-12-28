@@ -12,6 +12,7 @@ import { emit } from './events';
 import { isNarrow } from './env';
 import { foeSpriteInfo, headHeight } from './foes';
 import { napKhi } from './linh-luc';
+import { lcTrung } from './lien-chieu';
 import { clamp, dist, rand, shortNum } from './math';
 import { tinhThuc } from './thap';
 import { onFoeKilled } from './loot';
@@ -192,6 +193,9 @@ export function hitFoe(e: Foe, co: number, el: ElementId | null, o: HitOptions =
     d *= skillDmgMul(skillCtx) * skillLuc(skillCtx) * (p.skillMul ?? 1);
   } else {
     d *= masteryHitMul(heldWeapon()) * (p.comboMul ?? 1);
+    if (!o.noReact && !o.phu && !skillCtx) {
+      lcTrung();
+    }
   }
   if (el && p.elMul?.[el]) {
     d *= 1 + p.elMul[el]!;

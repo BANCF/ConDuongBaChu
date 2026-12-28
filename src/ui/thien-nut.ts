@@ -4,7 +4,7 @@ import { $ } from '../core/env';
 import { canRefine, danDienCap, prog, waitingBreakthrough } from '../core/progress';
 import { game, build, running } from '../core/state';
 import { canMeditate, isMeditating, thienSo, toggleThien } from '../core/thien';
-import { chuGio, treoCon } from '../core/treo-may';
+import { chuGio, chuNhip, nhipNay, treoCon } from '../core/treo-may';
 import { keyLabel } from '../core/tuy-chon';
 import { bareIcon } from './icons';
 
@@ -29,7 +29,9 @@ function drawSo(inWorld: boolean) {
   if (!s) {
     return;
   }
-  const cho = waitingBreakthrough() ? 'Tu vi đã đầy' : `Tu vi +${Math.floor(s.duoc).toLocaleString('vi-VN')}`;
+  const cho = waitingBreakthrough()
+    ? 'Tu vi đã đầy'
+    : `Tu vi +${Math.floor(s.duoc).toLocaleString('vi-VN')} · ${chuNhip(s.nhip)}/phút`;
   const chu = `${dongHo(s.t)} · ${cho}`;
   if (o.textContent != chu) {
     o.textContent = chu;
@@ -63,7 +65,8 @@ export function drawThienButton() {
     btn.setAttribute('aria-label', touch() ? label : `${label} (${keyLabel('KeyV')})`);
   }
   const con = treoCon();
-  const phu = con > 0 ? `Hôm nay còn ${chuGio(con)} đủ nhịp` : 'Kinh mạch đã no, mai lại đủ nhịp';
+  const nhanh = waitingBreakthrough() ? 'Tu vi đã đầy' : `Hấp thu ${chuNhip(nhipNay())} tu vi mỗi phút`;
+  const phu = `${nhanh}. ${con > 0 ? `Hôm nay còn ${chuGio(con)} đủ nhịp` : 'Kinh mạch đã no, mai lại đủ nhịp'}`;
   if (btn.dataset.phu != phu) {
     btn.dataset.phu = phu;
   }

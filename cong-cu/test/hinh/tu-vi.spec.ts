@@ -107,7 +107,7 @@ for (const s of SCREENS) {
       await playFor(page, 600);
       await page.screenshot({ path: info.outputPath('dang-thien.png') });
       // T102: dòng nhỏ dưới chỗ ngồi, không đè nút nào; rời máy hai tiếng quay lại thì được bù, vẫn đang ngồi
-      await expect(page.locator('#thienSo')).toHaveText(/^0:0\d · Tu vi \+\d+$/);
+      await expect(page.locator('#thienSo')).toHaveText(/^0:0\d · Tu vi \+\d+ · [\d.,]+\/phút$/);
       expect(await overlaps(page, '#thienSo, #bThien, #bTalk, .sk, .pad, #top button, #hp, #minimapBox, #bMap')).toEqual([]);
       const truoc = await prog(page);
       await page.evaluate(() => ((window as any).T.prog.treo.moc -= 7200e3));
