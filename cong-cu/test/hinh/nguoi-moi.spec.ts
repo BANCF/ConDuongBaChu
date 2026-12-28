@@ -143,7 +143,8 @@ test('đang đánh hay đang mở sách thì thẻ không chen vào', async ({ p
   await expect(the).toBeVisible();
   await page.evaluate(() => ((window as any).T.game.lastCombatT = (window as any).T.game.t));
   await expect(the).toBeHidden();
-  await expect(the).toBeVisible();
+  // thẻ trở lại sau vài giây tính theo giờ trong game, máy chậm thì giờ đó trôi chậm theo
+  await expect(the).toBeVisible({ timeout: 10000 * SLOW });
   expect(errors).toEqual([]);
 });
 

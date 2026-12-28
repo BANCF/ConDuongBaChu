@@ -521,6 +521,10 @@ Vạn Cổ Hàn Tủy (Hàn Tủy Ngưng Uyên, Hàn Tủy Hóa Hình), Xích T�
 
 Dị Hỏa Bảng trong thẻ Dị vật **theo truyện**: mười hai tên và hạng, đặc tính viết lại bằng lời của mình.
 
+## Liên chiêu (T107, Tự đặt)
+
+Bốn mươi tám tên ở `src/data/lien-chieu.ts`, đã dò không có trong truyện: Khai Hạp Lưu Quang, Chiết Ảnh Khai Giang, Hấp Phong Đoạn Lãng, Nguyệt Luân Liệt Cốt, Định Trận Phá Điểm, Toàn Long Hồi Thứ, Chưởng Ấn Toái Cốt, Hổ Khiếu Song Phách, Xuyên Vân Phá Phong, Hồi Cung Dẫn Lôi, Linh Cầu Khai Ba, Dẫn Triều Trấn Tháp, Mặc Giang Sương Trủng, Bạch Hổ Phần Ngục, Phượng Vũ Lôi Hải, Huyền Quy Nộ Đỉnh, Trúc Lâm Hàn Nguyệt, Thanh Liên Trấn Đỉnh, Trúc Lâm Mặc Kiếm, Tử Lôi Tu La, Băng Hỏa Phá Vân, Khai Sơn Bão Long, Bắc Đẩu Thanh Loan, Âm Dương Vạn Đằng, Vạn Kiếm Thái Hư, U Minh Hồng Nhật, Cửu Lôi Long Khung, Kim Đài Băng Sơn, Sương Vực Ngân Hà, Kiến Mộc Huyền Cơ, Tam Tầng Kiếm Hải, Cuồng Long Đoạn Thiên, Giao Long Quán Nhật, Kim Thân Cửu Sơn, Tinh Nguyệt Cửu Dương, Băng Tinh Quy Trận, Kiếm Dẫn Đao Phân, Đao Khai Thương Phá, Kinh Lôi Phá Quyền, Băng Quyền Nhật Tiễn, Tinh Vũ Hải Trận, Cửu Cung Kiếm Trận, Kiếm Hải Thương Lâm, Long Thủ Phụng Tiễn, Lôi Võng Liên Kiếm, Lôi Đao Cách Quyền, Bất Hủ Tứ Tượng, Quy Khư Huyết Đao.
+
 ## Tọa kỵ và linh thú (T59)
 
 Mười con ở `src/data/thu-cuoi.ts`. **Theo truyện** (tên giống loài và nét tả, không phải con riêng của nhân vật nào): Bạch Kiếm Mã, Phong Tuyết Ưng, Đạp Tuyết Thiên Mã, Tử Dực Sư Vương. **Tự đặt**, đã dò không có trong truyện: Ô Vân Mã, Viêm Lân Câu, Bích Giáp Quy, Ngân Vân Hổ, Tiểu Kim Điêu, Lam Vĩ Hồ. "Duyên" với thú và lễ ký khế ước là luật của game; khế ước chủ tớ thì truyện có.

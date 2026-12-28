@@ -15,6 +15,7 @@ import { heldPads, setHeldPads } from '../core/input';
 import { tonChieu } from '../core/linh-luc';
 import { clamp } from '../core/math';
 import { inSafeZone } from '../core/packs';
+import { capNoi, quenNoi } from './noi-nut';
 import { castSlots, heldWeapon, rootAt, skillElement, spareWeapon } from '../core/rules';
 import { beastKit, beastNeedShort, dodgeCd, isBeastSkill } from '../core/yeu-than';
 import { build, game } from '../core/state';
@@ -106,6 +107,7 @@ export function buildPads() {
   hideTip();
   padButtons.forEach((b) => b.id[0] == 's' && b.id != 'swap' && watchSkill(b.el));
   placePads();
+  quenNoi();
   setHeldPads({});
 }
 
@@ -272,6 +274,7 @@ export function drawHud() {
     q.el.classList.toggle('no', no);
     q.el.classList.toggle('dem', q.id == 'pot' && t <= 0.05);
   }
+  capNoi(padButtons);
   const ow = heldWeapon();
   const on = ow == 'tay' ? 0 : sealCount(ow);
   const ok2 = ow + on;

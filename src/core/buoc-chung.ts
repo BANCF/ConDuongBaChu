@@ -150,6 +150,7 @@ export function stepShots(dt: number) {
               st: o.st,
               stun: o.stun,
               noReact: o.noReact,
+              phu: o.phu,
             });
             if (!['wave', 'tide', 'spr'].includes(o.k)) {
               burstFx(o.x, o.y, 9, o.el, 0.9);

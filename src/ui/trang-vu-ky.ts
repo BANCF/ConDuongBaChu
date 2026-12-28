@@ -39,6 +39,7 @@ import {
   skillTip,
   tenNoi,
 } from './sach-mon';
+import { lcHtml } from './the-lien-chieu';
 import { ycHtml, ycNhan } from './the-y-canh';
 import { wornCell, wornTip } from './trang-nhan-vat';
 
@@ -46,6 +47,8 @@ import { wornCell, wornTip } from './trang-nhan-vat';
 let sel: WeaponId | null = null;
 /** Vũ kỹ đang mở bảng ý cảnh; trống thì bên trái là ô chiêu như thường */
 let yc: string | null = null;
+/** Đang mở danh sách liên chiêu của vũ khí đang xem (T107) */
+let lc = false;
 
 const cur = (): WeaponId | null => {
   if (!sel || !build.wp.includes(sel)) {
@@ -74,6 +77,9 @@ function left(): string {
   const w = cur();
   if (!w) {
     return `<h3>Vũ khí</h3><p class="s-trong">Chưa có vũ khí. Tìm thợ rèn ${keeperOf('ren').name} ở ${homeName()} để nhận món đầu tiên, rồi hạ yêu thú để thuần thục và lĩnh ngộ chiêu.</p>`;
+  }
+  if (lc) {
+    return lcHtml(w);
   }
   const m = masteryInfo(w);
   const list = skillsOf(w);
@@ -130,6 +136,7 @@ function left(): string {
   )}<p class="s-ghi">Hạ yêu thú khi cầm ${WEAPONS[w].t.toLowerCase()} để thuần thục</p></div></div>
 <h3>Ô chiêu</h3><div class="s-chieu" style="--n:${list.length}">${slots}</div>
 <p class="s-ghi">Kéo chiêu nối ở kệ vào ô nối, hoặc bấm vào chiêu rồi chọn ô</p>
+<button type="button" class="s-nut lc-nut" data-do="lcmo">Liên chiêu</button>
 ${thu}<h3>Đường thuần thục</h3><div class="s-cuon" data-cuon="bac">${ladder(w)}</div>`;
 }
 
@@ -190,6 +197,7 @@ export const skillPage: BookPage = {
   sig: () => [
     cur(),
     yc,
+    lc,
     prog.yc,
     prog.coin,
     build,
@@ -229,6 +237,7 @@ export const skillPage: BookPage = {
         'Ý cảnh',
         () => {
           yc = b;
+          lc = false;
         },
       ]);
     }
@@ -242,6 +251,8 @@ export const skillPage: BookPage = {
       chonYc(yc, arg);
     } else if (name == 'ycdong') {
       yc = null;
+    } else if (name == 'lcmo' || name == 'lcdong') {
+      lc = name == 'lcmo';
     }
   },
   drop(from, to) {
@@ -253,5 +264,6 @@ export const skillPage: BookPage = {
   open() {
     sel = null;
     yc = null;
+    lc = false;
   },
 };
