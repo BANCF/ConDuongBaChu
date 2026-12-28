@@ -8,7 +8,7 @@ Người được mời mở một đường link là chơi được, trên máy
 
 | Kết quả nộp | Đặt ở | Quy cách |
 | --- | --- | --- |
-| Tự dựng và đưa lên | `.github/workflows/phat-hanh.yml` | Chỉ chạy khi thầy bấm tay, chỉ từ `main`, sau khi mọi bài kiểm xanh |
+| Tự dựng và đưa lên | `.github/workflows/phat-hanh.yml` | Chỉ chạy khi thầy bấm tay, chỉ từ `main`, sau khi mọi bài kiểm xanh; chuyển nhánh `phat-hanh` cho Cloudflare dựng |
 | Thông tin riêng tư | `public/rieng-tu.html`, link ở màn mở đầu | Lấy gì, để làm gì, giữ bao lâu, xóa thế nào |
 | Xóa tài khoản | `supabase/migrations/0002_xoa_tai_khoan.sql`, màn chọn nhân vật | Hỏi lại, gõ đúng đạo hiệu mới xóa |
 | Báo lỗi | `src/net/report.ts` | Người chơi bấm mới gửi |

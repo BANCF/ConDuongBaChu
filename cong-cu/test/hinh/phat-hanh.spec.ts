@@ -259,7 +259,7 @@ test('trang nội quy, trang riêng tư và thẻ xem trước chia sẻ đầy 
     title: 'Con Đường Bá Chủ',
     desc: 'Game tu tiên hành động nhìn từ trên xuống, chạy trên trình duyệt.',
     type: 'website',
-    image: 'https://bancf.github.io/ConDuongBaChu/assets/hinh/dang-nhap/chia-se.jpg',
+    image: 'https://conduongbachu.io.vn/assets/hinh/dang-nhap/chia-se.jpg',
     w: '1200',
     h: '630',
     locale: 'vi_VN',

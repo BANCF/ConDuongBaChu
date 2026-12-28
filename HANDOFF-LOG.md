@@ -17,6 +17,15 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 28/12/2026 (tối): T115, game lên conduongbachu.io.vn, Claude
+
+- Thầy mua tên miền `conduongbachu.io.vn` ở P.A Việt Nam. Đã trỏ về Cloudflare, tạo dự án Pages `conduongbachu` nối với kho này, gắn tên miền. Trang mở được bằng HTTPS, bản đầu là `9f73b65`. Tên miền `poj.com.vn` trong cùng tài khoản là web khác của thầy: không động vào.
+- Cloudflare dựng từ nhánh `phat-hanh`, không dựng nhánh khác. Lệnh **Phát hành** ở Actions chạy hết bài kiểm rồi chuyển nhánh đó sang bản mới; quay lại bản cũ cũng qua đây hoặc nút Rollback ở Cloudflare. Bỏ phần đưa lên GitHub Pages.
+- Ảnh chia sẻ trong `index.html`, `trang-chu.html` đổi sang địa chỉ mới. Sổ tay phát hành viết lại.
+- Sửa lỗi chơi chung: người đứng yên chỉ báo chỗ 4 giây một lần nên người mới vào khu không thấy ngay. Giờ trả lời chào thì gửi kèm chỗ đứng (`src/net/noi-khu.ts`), có bài luật canh.
+- Kiểm: `kiem-tra` 2119/2119. Bài hình `bo-binh` xanh hết trên máy nhà (trên GitHub năm bộ quá 60 vật, chưa rõ vì sao lệch), `to-doi`, `phat-hanh` xanh. `thay-nhau` chạy riêng xanh 3/3, chạy cùng 20 bài khác thì đỏ một lần ở bước chờ chiêu của người kia.
+- Còn lại: Supabase (thêm địa chỉ mới, chạy `0002`, `0003`), tắt GitHub Pages cũ, thử đăng nhập trên máy tính và điện thoại.
+
 ## 28/12/2026 (chiều): gộp các nhánh thầy đã duyệt hình
 
 - Thầy duyệt hết ảnh. Nhập vào `main`: T113 (trang chủ nền động), T77, T92, T84, T108, T112, T111 đủ bốn đợt.

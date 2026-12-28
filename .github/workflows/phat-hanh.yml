@@ -27,11 +27,6 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.trang.outputs.page_url }}
     steps:
       - name: Kiểm tên bản
         env:
@@ -44,32 +39,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.quay_lai != '' && format('refs/tags/{0}', inputs.quay_lai) || github.sha }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Dựng
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_KEY: ${{ vars.VITE_SUPABASE_KEY }}
-        run: |
-          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_KEY" ]; then
-            echo "::error::Chưa đặt hai biến VITE_SUPABASE_URL và VITE_SUPABASE_KEY ở Settings, Secrets and variables, Actions, thẻ Variables."
-            exit 1
-          fi
-          npm run build
-          node cong-cu/soat-ban.mjs dist
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-      - uses: actions/deploy-pages@v4
-        id: trang
+          fetch-depth: 0
+      # Cloudflare Pages canh nhánh phat-hanh: nhánh này đổi thì Cloudflare tự dựng, tự soát bằng cong-cu/soat-ban.mjs rồi đưa lên conduongbachu.io.vn
+      - name: Chuyển nhánh phat-hanh sang bản này
+        run: git push --force origin HEAD:refs/heads/phat-hanh
       - name: Ghi tên bản để sau này quay lại được
         if: inputs.quay_lai == ''
         run: |
           BAN="ban-$(TZ=Asia/Ho_Chi_Minh date +%Y%m%d-%H%M)-$(git rev-parse --short HEAD)"
           git tag "$BAN"
           git push origin "refs/tags/$BAN"
-          echo "Đã đưa lên. Tên bản: \`$BAN\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Đã chuyển cho Cloudflare dựng. Tên bản: \`$BAN\`" >> "$GITHUB_STEP_SUMMARY"

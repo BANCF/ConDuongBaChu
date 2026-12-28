@@ -240,6 +240,8 @@ function tickKenh(kenh: KenhKhu): void {
     if (gio >= chaoLuc) {
       chaoLuc = Infinity;
       chao(false);
+      // kèm luôn chỗ mình đứng: đang đứng yên mà chờ tới nhịp báo sau thì người mới vào bốn giây chưa thấy ai
+      guiLuc = -Infinity;
     } else if (gio - nhinLuc > 1500) {
       // đổi đồ, lên cảnh giới thì báo lại
       nhinLuc = gio;

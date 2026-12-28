@@ -381,6 +381,23 @@ describe('nối trong khu', () => {
     expect(dongDao()).toHaveLength(0);
   });
 
+  it('đang đứng yên mà có người mới vào thì gửi ngay chỗ mình đứng kèm lời chào, không bắt họ chờ nhịp báo 4 giây', () => {
+    const d = duong();
+    setHeroName('Vân Hạc');
+    dungKenh(d.mo);
+    game.foes = [];
+    chay(0.6);
+    d.den(goiGioiThieu(A, gt(), true));
+    chay(0.1 / 6);
+    d.gui.length = 0;
+    chay(0.8);
+    const chao = d.gui.findIndex((t) => t.k === 'n');
+    expect(chao).toBeGreaterThanOrEqual(0);
+    expect(d.gui[chao + 1]?.k, 'chào xong phải có chỗ đứng').toBe('d');
+    const lo = docTin(d.gui[chao + 1]) as any;
+    expect(lo.lo.moc[0]).toMatchObject({ x: Math.round(game.p.x * 10) / 10, y: Math.round(game.p.y * 10) / 10 });
+  });
+
   it('gửi đúng động tác vừa làm; người lạ gửi lô mà chưa chào thì hỏi tên, mỗi ba giây một lần', () => {
     const d = duong();
     setHeroName('Vân Hạc');
