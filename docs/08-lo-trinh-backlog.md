@@ -117,6 +117,12 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T118 | Chữ trên điện thoại nhỏ lại, cả bảng lẫn tên quái và số sát thương (thầy giao 28/12/2026) | T98 | [03](03-chuan-giao-dien.md) | Chờ duyệt |
 | T119 | Làm lại trang giới thiệu bằng ảnh thật trong game, lịch hôm nay, học cách bày của trang Bát Hoang Lục (thầy giao 28/12/2026) | T95 | [103](103-viec-T95-trang-chu.md) | Chờ duyệt |
 | T120 | Trình duyệt mở tên miền thì ra trang giới thiệu, app vẫn vào thẳng game; phim binh khí và mục công pháp Linh cấp (thầy giao 28/12/2026) | T119 | [103](103-viec-T95-trang-chu.md) | Chờ duyệt |
+| T121 | Sáu thần thông Linh cấp, mỗi quyển một dáng riêng (Anti) | T120 | docs/119 | Đang làm |
+| T122 | Nhìn rõ khi đánh trên điện thoại (Anti, thầy chốt 29/12/2026) | T118 | [120](120-thiet-ke-trai-nghiem.md) | Chưa làm |
+| T123 | Màn mở đầu kiếp trước, trùng sinh, bốn hồi ức (Anti) | T124 | [120](120-thiet-ke-trai-nghiem.md) | Chưa làm |
+| T124 | Hồi sinh tại chỗ, tiểu Nguyên Anh thoát thể từ Nguyên Anh (Anti) | T122 | [120](120-thiet-ke-trai-nghiem.md) | Chưa làm |
+| T125 | Mã quà đầu game, cân bằng lại Luyện Khí, Trúc Cơ (Anti) | T123, T124 | [120](120-thiet-ke-trai-nghiem.md) | Chưa làm |
+| T126 | Trùm có màn riêng, thua vẫn thấy tiến lên (Anti) | T125 | [120](120-thiet-ke-trai-nghiem.md) | Chưa làm |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |
