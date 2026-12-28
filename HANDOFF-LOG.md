@@ -17,6 +17,14 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-28, T111 đợt 1: bộ riêng cho Phiến, Liêm, Cầm, Phất trần, Claude và Antigravity, Chờ duyệt
+- Đã làm: mỗi dạng có 5 chiêu lĩnh ngộ, 4 vũ kỹ sách, 1 khí ấn, 2 công pháp kèm thần thông, thuần thục riêng, tranh vũ khí và biểu tượng chiêu riêng. 12 dạng còn lại vẫn mượn loại gốc tới khi làm xong đợt 2, 3, 4.
+- File chính: `src/core/bo-binh.ts`, `src/data/bo-binh.ts`, `src/data/bo/`, `src/skills/bo/`, `src/combat/an-bo*.ts`, `src/render/an-bo*.ts`, `cong-cu/hinh/ghep_bo.py`, docs/117.
+- Lỗi lõi đã sửa: chiêu hợp của bộ riêng không ra khi bấm phím; trùm giữ hai công pháp chỉ rơi quyển đầu; số 0 trên đầu quái khi bị cứa nhẹ.
+- Kiểm: 35 file cân bằng xanh, quy chuẩn 46/46, luật xanh hết (vài bài quá giờ lúc máy chạy nhiều việc, chạy riêng lại xanh), bài hình bốn bộ xanh và đã xem ảnh.
+- Bài kiểm cũ có sửa: số đếm sách ở `than-thong.test.ts`, `y-canh.test.ts` cộng thêm sách bộ mới; `cong-phap-tan-c.test.ts` cho công pháp theo bộ được chung trùm vì trùm nay rơi được nhiều quyển; bài thần thông gây sát thương chia bốn phần cho khỏi quá giờ, vẫn đo đủ. Không nới khung số nào.
+- Dung lượng `public/assets` 49,5 triệu byte. 44 nền ngoài Hoang Sa làm tròn màu bậc 8 để lấy chỗ.
+
 ## 2026-12-28, T92, T84 và T108 (đóng tranh), Claude và Antigravity, Chờ duyệt
 - Đã làm: 90 biểu tượng vẽ riêng cho đồ mặc và pháp bảo T92, bốn thần thú con T84 (tranh chạy bốn nhịp và ô biểu tượng), năm khung danh hiệu T108. Ba việc gộp chung một nhánh vì cùng sửa `vat.webp`, `atlas.webp`.
 - File chính: `public/assets/hinh/vat.webp`, `atlas.webp`, `hinh/hieu/`, `hinh/ky/au_*.webp`, `src/data/danh-hieu.ts`, `src/data/thu-tam.ts`, `cong-cu/hinh/dong_mac.py`, `dong_hieu.py`.
