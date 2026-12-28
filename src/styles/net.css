@@ -424,6 +424,12 @@ img[src$='#vuong'] {
   --bc: calc(var(--bw) * 176 / 969 + 26px);
   --bt: 62px;
 }
+/* màn vừa: thu cánh khung trùm lại cho khỏi chạm đuôi thanh sinh lực ở góc trái */
+@media (min-width: 1000px) and (max-width: 1360px) {
+  #game {
+    --bw: max(420px, 100vw - 796px);
+  }
+}
 #boss {
   --w: var(--bw);
   --t: calc(var(--w) / 969);

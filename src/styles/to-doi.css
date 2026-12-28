@@ -256,6 +256,10 @@ body.touch #game:has(#moiTo:not([hidden])) :is(#news, #theNhanh, #noiNhanh, #bNo
     top: -4px;
     margin: 0;
   }
+  /* cảnh giới dài lấn sang hàng mặt: đang có tổ thì xem ở trang nhân vật */
+  #game:has(#toDoi:not([hidden])) #whoRealm {
+    display: none;
+  }
   /* tên khu lúc mới vào nằm dưới hàng mặt, dưới cả thanh máu trùm */
   #game:has(#toDoi:not([hidden])) #mid {
     top: calc(env(safe-area-inset-top, 0px) + 62px);
@@ -287,13 +291,10 @@ body.touch #game:has(#moiTo:not([hidden])) :is(#news, #theNhanh, #noiNhanh, #bNo
     display: none;
   }
 }
-/* hẹp hơn nữa: hàng mặt lùi sang trái tới sát hàng nút góc phải, cạnh đạo hiệu; cảnh giới xem trong nhãn của trang nhân vật */
+/* hẹp hơn nữa: hàng mặt lùi sang trái tới sát hàng nút góc phải, cạnh đạo hiệu */
 @media (max-width: 720px) and (max-height: 560px) and (orientation: landscape) {
   #toDoi {
     left: calc(100vw - 480px);
-  }
-  #game:has(#toDoi:not([hidden])) #whoRealm {
-    display: none;
   }
 }
 @media (orientation: portrait) and (max-width: 600px) {
@@ -306,6 +307,10 @@ body.touch #game:has(#moiTo:not([hidden])) :is(#news, #theNhanh, #noiNhanh, #bNo
   }
   #gucBox {
     top: calc(50% + 100px);
+  }
+  /* tin báo nằm đúng chỗ dòng chờ cứu: nhường tới khi đứng dậy */
+  body.touch #game:has(#gucBox:not([hidden])) #news {
+    visibility: hidden;
   }
 }
 @media (prefers-reduced-motion: reduce) {
