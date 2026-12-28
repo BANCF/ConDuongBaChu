@@ -89,6 +89,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T90 | Hào quang lấp lánh quanh tọa kỵ, linh thú và cánh: quầng ôm sát hình, đốm sáng bay vòng, hạt riêng từng con (thầy giao 26/12/2026) | T59, T63, T88 | [98](98-viec-T90-hao-quang.md) | Chờ duyệt |
 | T96 | Linh triều: từ Kim Đan yêu thú khắp nơi lên bậc theo người chơi, năm loại thủ lĩnh biến dị (thầy giao 27/12/2026) | T55, T49 | [102](102-viec-T96-linh-trieu.md) | Chờ duyệt |
 | T91 | 60 vũ kỹ và 16 công pháp mới, chia rõ năm cấp (thầy giao 27/12/2026) | T85, T86 | [97](97-viec-T91-vu-ky-tan.md) | Chờ duyệt |
+| T92 | 90 món đồ mặc, pháp bảo mới và 15 đồ bộ năm cấp, mỗi món một nội tại và một biểu tượng vẽ riêng (Antigravity làm, Claude kiểm) | T56, T79 | [99](99-viec-T92-trang-bi-them.md) | Chờ duyệt |
 | T93 | Đổi tên Con Đường Bá Chủ, logo, màn đăng nhập, biểu tượng và tệp khai báo app (thầy giao 27/12/2026) | O02 | [100](100-viec-T93-ten-logo-dang-nhap.md) | Chờ duyệt |
 | T94 | Bản cài thử trên điện thoại: file APK và thêm vào màn hình chính (thầy giao 27/12/2026) | T93 | [101](101-viec-T94-app-dien-thoai.md) | Chờ duyệt |
 | T95 | Trang giới thiệu trên web (thầy giao 27/12/2026) | T93 | [103](103-viec-T95-trang-chu.md) | Chờ duyệt |

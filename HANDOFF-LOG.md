@@ -17,6 +17,13 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-28, T92, T84 và T108 (đóng tranh), Claude và Antigravity, Chờ duyệt
+- Đã làm: 90 biểu tượng vẽ riêng cho đồ mặc và pháp bảo T92, bốn thần thú con T84 (tranh chạy bốn nhịp và ô biểu tượng), năm khung danh hiệu T108. Ba việc gộp chung một nhánh vì cùng sửa `vat.webp`, `atlas.webp`.
+- File chính: `public/assets/hinh/vat.webp`, `atlas.webp`, `hinh/hieu/`, `hinh/ky/au_*.webp`, `src/data/danh-hieu.ts`, `src/data/thu-tam.ts`, `cong-cu/hinh/dong_mac.py`, `dong_hieu.py`.
+- Kiểm: luật 1795 bài xanh (hai bài quá giờ lúc máy tải nặng, chạy riêng lại xanh), quy chuẩn 46/46, đủ 34 file cân bằng xanh (`ky-tran` quá giờ lúc chạy chung, chạy riêng xanh sau 174 giây), bài hình `danh-hieu`, `trang-bi-them`, `than-thu`, `thu-cuoi`, `hanh-trang` xanh. Đã xem ảnh ở cỡ máy tính.
+- Dung lượng `public/assets` 49,9 triệu byte, sát trần 50 triệu. T111 nén lại năm nền Hoang Sa để lấy chỗ.
+- Chờ thầy: danh hiệu có cộng sức hay không (bản có sức ở nhánh `viec/T108-hieu-suc`, trái luật docs/88 nên chưa gộp).
+
 ## 2026-12-28, T110, Antigravity và Claude, Chờ duyệt
 - Đã làm: 24 công pháp mới (8 Thiên cấp, 16 Linh cấp). Thần thông có hai thức: thức một đánh nhẹ và để lại một vật trên sân từ 3 tới 5 giây, người chơi làm đúng việc của vật đó (lướt qua, đánh trúng, đứng trong, dụ quái, đổi vũ khí, tung chiêu qua, rời xa) thì thức hai bung.
 - File chính: `src/data/cong-phap-tan-c.ts`, `src/data/than-thong-tan-c.ts`, `src/skills/than-thong-hai-thuc.ts`, `src/skills/than-thong-tan-c-1.ts` tới `-3.ts`.
