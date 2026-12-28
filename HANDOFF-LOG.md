@@ -17,6 +17,11 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 2026-12-27, T107 liên chiêu vũ kỹ, Antigravity viết, Claude kiểm và làm giao diện, Chờ duyệt
+- Đã làm: 48 liên chiêu (Hoàng Huyền 12, Địa 6, Thiên 6, Linh 6, bộ ba 6, đổi binh 12). Ra đúng thứ tự, đúng nhịp giữa thì nổ cú chốt riêng, nghỉ 12 hoặc 20 giây. Ô chiêu nối tiếp có vành vàng; trang Vũ kỹ có bảng Liên chiêu.
+- Kiểm: `can-bang/lien-chieu` 48/48 trong khung (2 chiêu 12 tới 18%, bộ ba 18 tới 26%, đổi binh 14 tới 20%), thêm tháp, bí cảnh, trùm vùng 40/40. Xem đủ 48 ảnh, trả lại sáu cú bị chói hoặc che quái.
+- Lưu ý: phi kiếm của kiếm ấn mang cờ `phu` nên không tính là đòn thường. Trạng thái nối chỉ trong bộ nhớ, không vào bản lưu.
+
 ## 2026-12-27, T109 ngồi thiền mạnh dần theo cảnh giới, Claude, Chờ duyệt
 - Đã làm: `TREO_BAC` trong `src/data/treo-may.ts` tăng đều theo bậc, ba bậc đầu giữ nguyên, Độ Kiếp gấp đôi trước. Một đêm ở nơi vừa được 51% bậc ở Luyện Khí, 36% ở Độ Kiếp (trước là 18%). Dòng dưới chỗ ngồi và ô hoa sen hiện tu vi mỗi phút, dải linh khí dày dần theo bậc.
 - Kiểm: `kiem-tra` 1674/1674, `tu-vi.spec.ts` 5/5, đã xem hình ở bậc 1 và bậc 8.
