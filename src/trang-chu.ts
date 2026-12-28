@@ -1,6 +1,9 @@
 // Tương tác cho trang chủ tĩnh: đổi sáu binh khí, bật clip khi vào khung nhìn và cuộn mượt.
 import './styles/chu.css';
 import './styles/trang-chu.css';
+import { khoiTaoNenDongTrangChu } from './trang-chu-nen';
+
+khoiTaoNenDongTrangChu();
 
 type MaBinhKhi = 'kiem' | 'dao' | 'thuong' | 'quyen' | 'cung' | 'truong';
 type MucBinhKhi = readonly [ngan: string, day: string, hieu: string, an: string, moTa: string, nen: string];

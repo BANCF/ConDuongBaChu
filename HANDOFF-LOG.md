@@ -35,6 +35,13 @@ Mới nhất ở trên. Mẫu:
 - Bài hình điện thoại dọc trong `ban-do.spec.ts` sửa theo luật mới; thêm hai bài luật trong `khung-hinh.test.ts`.
 - Chưa thử trên điện thoại thật.
 
+## 2026-12-28, T113 nền động trang chủ, Antigravity viết, Claude kiểm và sửa, Chờ duyệt
+- Đã làm: bức tranh màn đầu trang chủ chuyển động bằng WebGL thuần: mây và biển sương trôi, rồng uốn mình, sét lóe hai nhịp, tóc áo kiếm khách và tán tùng bay, cổng thở sáng, hạt linh khí tròn, lệch lớp theo chuột. Không thêm thư viện; hai mặt nạ nặng 72 KB.
+- File chính: `src/trang-chu-nen.ts`, `src/trang-chu-shader.ts`, `cong-cu/hinh/mat_na_trang_chu.py`, docs/118.
+- Claude sửa: mây từng kéo theo bóng ma của viền núi (nay điểm lấy mẫu rơi vào vật thì bỏ); bật giảm chuyển động giữa chừng nền không dừng, vì Chrome không báo thay đổi khi vòng vẽ vừa đọc thiết lập đó.
+- Kiểm: tsc sạch; luật và quy chuẩn 1713, riêng `than-thong` quá 20 giây khi chạy chung, chạy riêng xanh; bài hình `trang-chu`, `dang-nhap`, `phat-hanh` 40/40. Đo thật trên card Intel UHD 630: 30 khung mỗi giây ở 1440x857.
+- Chưa kiểm: điện thoại thật. Chưa gộp, chờ thầy xem hình.
+
 ## 2026-12-28, T110, Antigravity và Claude, Chờ duyệt
 - Đã làm: 24 công pháp mới (8 Thiên cấp, 16 Linh cấp). Thần thông có hai thức: thức một đánh nhẹ và để lại một vật trên sân từ 3 tới 5 giây, người chơi làm đúng việc của vật đó (lướt qua, đánh trúng, đứng trong, dụ quái, đổi vũ khí, tung chiêu qua, rời xa) thì thức hai bung.
 - File chính: `src/data/cong-phap-tan-c.ts`, `src/data/than-thong-tan-c.ts`, `src/skills/than-thong-hai-thuc.ts`, `src/skills/than-thong-tan-c-1.ts` tới `-3.ts`.

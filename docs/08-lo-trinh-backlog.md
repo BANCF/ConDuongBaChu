@@ -105,6 +105,7 @@ Xong khi người mới chọn đại lục nào cũng chơi hết Luyện Khí 
 | T114 | Điện thoại, máy tính bảng cố định khung hình mức Xa, bỏ hàng nút chọn trong Cài đặt; máy tính giữ ba mức | T20, T69 | HANDOFF-LOG | Xong 28/12/2026 |
 | T98 | Sẵn sàng phát hành: phông trong kho, báo lỗi tải hình, màn chơi điện thoại gọn lại (thầy giao 27/12/2026) | T93 | [105](105-viec-T98-san-sang-phat-hanh.md) | Chờ duyệt |
 | T99 | Lớp chạm người chơi: góp ý, nhắc nghỉ, thêm vào màn hình chính, nội quy (thầy giao 27/12/2026) | T93 | [106](106-viec-T99-lop-phat-hanh.md) | Chờ duyệt |
+| T113 | Nền động WebGL màn đầu trang chủ: mây sương hai pha, rồng uốn, sét hai nhịp, vải tóc lá, cổng thở sáng, hạt linh khí và lệch lớp theo chuột (thầy giao 28/12/2026) | T95 | [118](118-viec-T113-nen-dong.md) | Chờ duyệt |
 | T08 | Nhiệm vụ, bảng Hệ Thống | T02, T07 | [26](26-viec-T08-nhiem-vu-he-thong.md) | Chờ duyệt |
 | T15 | Khởi đầu trắng tay, mở dần vũ khí và chiêu. Phần mở chiêu đã chuyển sang thuần thục vũ khí ở T29 | T08 | [27](27-viec-T15-khoi-dau-trang-tay.md) | Chờ duyệt |
 | T14 | Chương đầu: Băng Thiên | T15 | [28](28-viec-T14-chuong-dau-bang-thien.md) | Chờ duyệt |
