@@ -17,6 +17,14 @@ Mới nhất ở trên. Mẫu:
 - Đề xuất, chờ thầy:
 ```
 
+## 28/12/2026 (chiều): T114, điện thoại cố định khung hình mức Xa
+
+- Thầy yêu cầu: điện thoại nhìn gần thì hình to quá, chỉ để mức xa.
+- `src/render/view.ts`: con trỏ chính là ngón tay (`pointer:coarse`) thì chỉ còn mức Xa, bằng nửa bậc Gần, lấy nấc nửa khi vẽ nét. Mức Xa cũ làm tròn xuống nên màn 2400 x 1080 ra mức 1, người quá bé; cách mới cho cỡ người gần bằng nhau ở mọi máy.
+- Cài đặt trên điện thoại không còn hàng nút Khung hình. Mức đã lưu trên máy tính không đổi.
+- Bài hình điện thoại dọc trong `ban-do.spec.ts` sửa theo luật mới; thêm hai bài luật trong `khung-hinh.test.ts`.
+- Chưa thử trên điện thoại thật.
+
 ## 2026-12-28, T110, Antigravity và Claude, Chờ duyệt
 - Đã làm: 24 công pháp mới (8 Thiên cấp, 16 Linh cấp). Thần thông có hai thức: thức một đánh nhẹ và để lại một vật trên sân từ 3 tới 5 giây, người chơi làm đúng việc của vật đó (lướt qua, đánh trúng, đứng trong, dụ quái, đổi vũ khí, tung chiêu qua, rời xa) thì thức hai bung.
 - File chính: `src/data/cong-phap-tan-c.ts`, `src/data/than-thong-tan-c.ts`, `src/skills/than-thong-hai-thuc.ts`, `src/skills/than-thong-tan-c-1.ts` tới `-3.ts`.

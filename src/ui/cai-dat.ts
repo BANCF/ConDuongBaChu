@@ -96,16 +96,22 @@ function bodyHtml(t: SettingsTab): string {
   }
   const touch = document.body.classList.contains('touch');
   const zoom = getZoomLevel();
+  const muc = getZoomOptions();
+  // điện thoại chỉ có một mức khung hình thì không bày hàng nút
+  const zoomRow =
+    muc.length < 2
+      ? ''
+      : `<div id="zoomRow"><span class="zoom-label">Khung hình</span><div class="zoom-btns" role="group" aria-label="Mức khung hình">${muc
+          .map(
+            (o) =>
+              `<button type="button" class="zoom-btn" data-zoom="${o.level}" aria-pressed="${o.level === zoom}">${o.label}</button>`,
+          )
+          .join('')}</div></div>`;
   return `<div class="opt-list">${
     touch
       ? ''
       : `<div class="opt-row"><span>Tự ngắm</span><button type="button" class="opt-sw" id="optAim" aria-pressed="${autoAim}">${onOff(autoAim)}</button></div>`
-  }<div class="opt-row"><span>Tự luyện hóa khi thiền</span><button type="button" class="opt-sw" id="optRefine" aria-pressed="${autoRefine}">${onOff(autoRefine)}</button></div><div class="opt-row"><span>Âm thanh</span><button type="button" class="opt-sw" id="optSnd" aria-pressed="${soundOn}">${onOff(soundOn)}</button></div><div class="opt-row"><span>Hiệu ứng chiêu</span><button type="button" class="opt-sw" id="optFx" aria-pressed="${!fxLite}">${fxLabel()}</button></div></div><div id="zoomRow"><span class="zoom-label">Khung hình</span><div class="zoom-btns" role="group" aria-label="Mức khung hình">${getZoomOptions()
-    .map(
-      (o) =>
-        `<button type="button" class="zoom-btn" data-zoom="${o.level}" aria-pressed="${o.level === zoom}">${o.label}</button>`,
-    )
-    .join('')}</div></div>`;
+  }<div class="opt-row"><span>Tự luyện hóa khi thiền</span><button type="button" class="opt-sw" id="optRefine" aria-pressed="${autoRefine}">${onOff(autoRefine)}</button></div><div class="opt-row"><span>Âm thanh</span><button type="button" class="opt-sw" id="optSnd" aria-pressed="${soundOn}">${onOff(soundOn)}</button></div><div class="opt-row"><span>Hiệu ứng chiêu</span><button type="button" class="opt-sw" id="optFx" aria-pressed="${!fxLite}">${fxLabel()}</button></div></div>${zoomRow}`;
 }
 
 function wireBody(box: HTMLElement) {
