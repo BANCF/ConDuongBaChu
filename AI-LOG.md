@@ -115,3 +115,4 @@ Ghi mỗi lần AI làm ra thứ nằm lại trong dự án.
 | 27/12/2026 | Antigravity, Claude Opus 5.6 | T107: `src/data/lien-chieu.ts`, `src/core/lien-chieu.ts`, `src/skills/lien-chieu*.ts`, `src/ui/the-lien-chieu.ts`, `src/ui/noi-nut.ts`, bài kiểm, docs/114 | chờ thầy Bằng |
 | 27/12/2026 | Claude Code | T109: ngồi thiền mạnh dần theo cảnh giới, hiện tu vi mỗi phút | chờ thầy Bằng |
 | 28/12/2026 | Antigravity, Claude Opus 5.6 | T110: `src/data/cong-phap-tan-c.ts`, `src/data/than-thong-tan-c.ts`, `src/skills/than-thong-hai-thuc.ts`, `src/skills/than-thong-tan-c-*.ts`, bài kiểm, docs/116 | chờ thầy Bằng |
+| 28/12/2026 | Antigravity, Claude Opus 5.6 | T113: `src/trang-chu-nen.ts`, `src/trang-chu-shader.ts`, `cong-cu/hinh/mat_na_trang_chu.py`, bài kiểm, docs/118 | chờ thầy Bằng |

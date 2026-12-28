@@ -139,3 +139,93 @@ test('giảm chuyển động tắt hoạt ảnh nền và không tự chạy cl
   expect(paused).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test.describe('nền động WebGL màn đầu (T113)', () => {
+  test('canvas hiện ở máy tính và hai lần chụp cách nhau 1,5 giây phải khác nhau', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const errors = await moTrangChu(page);
+    const canvas = page.locator('canvas.md-canvas.san-sang');
+    await expect(canvas).toBeVisible();
+
+    // Đợi xong giai đoạn hiện dần opacity rồi mới chụp để kiểm đúng chuyển động của shader
+    await page.waitForTimeout(600);
+    const khung1 = Number(await canvas.getAttribute('data-khung'));
+    expect(khung1).toBeGreaterThan(0);
+
+    const anh1 = await canvas.screenshot();
+    await page.waitForTimeout(1500);
+    const khung2 = Number(await canvas.getAttribute('data-khung'));
+    const anh2 = await canvas.screenshot();
+
+    expect(khung2).toBeGreaterThan(khung1);
+    expect(anh1.equals(anh2)).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  test('canvas hiện ở điện thoại dọc', async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const page = await context.newPage();
+    try {
+      const errors = await moTrangChu(page);
+      const canvas = page.locator('canvas.md-canvas.san-sang');
+      await expect(canvas).toBeVisible();
+      const khung = Number(await canvas.getAttribute('data-khung'));
+      expect(khung).toBeGreaterThan(0);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('giảm chuyển động thì không có canvas và đổi giữa chừng có tác dụng', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const errors = await moTrangChu(page);
+    await expect(page.locator('.md-canvas')).toHaveCount(0);
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(page.locator('canvas.md-canvas.san-sang')).toBeVisible();
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('.md-canvas')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('chặn file mặt nạ thì trang vẫn hiện ảnh tĩnh và không lỗi', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.route(/dong-(ngang|doc)\.webp/, (r) => r.abort());
+    const errors = await moTrangChu(page);
+
+    await page.waitForTimeout(300);
+    await expect(page.locator('.md-canvas')).toHaveCount(0);
+    const anhTinh = page.locator('.md-tranh img');
+    await expect(anhTinh).toBeVisible();
+    const rong = await anhTinh.evaluate((el) => (el as HTMLImageElement).naturalWidth);
+    expect(rong).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('cuộn khỏi màn đầu thì số khung vẽ đứng yên', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const errors = await moTrangChu(page);
+    const canvas = page.locator('canvas.md-canvas.san-sang');
+    await expect(canvas).toBeVisible();
+
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(300);
+    const khungSauCuon = Number(await canvas.getAttribute('data-khung'));
+    await page.waitForTimeout(600);
+    const khungSauDoi = Number(await canvas.getAttribute('data-khung'));
+    expect(khungSauDoi).toBe(khungSauCuon);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(450);
+    const khungQuayLai = Number(await canvas.getAttribute('data-khung'));
+    expect(khungQuayLai).toBeGreaterThan(khungSauDoi);
+    expect(errors).toEqual([]);
+  });
+});
