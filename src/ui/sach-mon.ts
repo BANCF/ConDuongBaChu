@@ -60,6 +60,8 @@ import { CONG_HUONG, KY_DOI, type KyDoi } from '../data/ky-tran';
 import { TRUYEN_THUA } from '../data/tran-phai';
 import { skillArt } from './icons';
 import { cutIcon, iconSize } from './sach-ve';
+import { lcTip } from './the-lien-chieu';
+import { ycTip } from './the-y-canh';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 export const num1 = (v: number) => (Math.round(v * 10) / 10).toString().replace('.', ',');
@@ -450,6 +452,8 @@ export function skillTip(k: string, w: WeaponId): string {
         offPath(k) ? line('Trái đại đạo', `còn ${Math.round(TRAI_DAO_MUL * 100)}% sát thương`, 'dn') : ''
       }</section>` +
       truyenSection(k) +
+      (lock ? '' : ycTip(k)) +
+      lcTip(k) +
       (lock
         ? `<section class="dn">${esc(lock)}</section>`
         : `<section>Cảnh giới vũ kỹ: <b class="vang">${S.n}</b>${bar(seg, '#7fb8ff')}<span class="mo">${

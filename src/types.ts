@@ -391,8 +391,8 @@ export interface HitOptions {
   /** tích 1 tầng thuộc tính lên quái */
   st?: number;
   lifesteal?: number;
-  /** không để lại ấn, không kích phản ứng */
-  noReact?: number;
+  noReact?: number; // không để lại ấn, không kích phản ứng
+  phu?: number; // đòn phụ tự ra (kiếm ấn): không tính là đòn thường để nối liên chiêu (T107)
   crit?: number;
   /** khựng hình khi trúng, giây. Trần 0,12 */
   stop?: number;

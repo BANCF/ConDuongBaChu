@@ -244,7 +244,7 @@ describe('luyện hóa', () => {
 
 describe('bản lưu 18', () => {
   it('bản 17 nâng lên có sổ trống, lưu rồi đọc lại còn nguyên', () => {
-    expect(SAVE_VERSION).toBe(24);
+    expect(SAVE_VERSION).toBe(25);
     const s = createNewSave(1700000000000, undefined, 'Tô Diệp');
     const { di: _di, ...cu } = s.progress;
     const m = migrateSave({ ...s, version: 17, progress: cu });

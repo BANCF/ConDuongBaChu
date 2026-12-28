@@ -25,6 +25,7 @@ import { chepDi, diMoi } from './so-di-vat';
 import { chepCt, ctMoi } from './so-cong-tich';
 import { chepKm, kmMoi } from './so-kinh-mach';
 import { chepTreo, treoMoi } from './so-treo';
+import { chepYc, ycMoi, type SoYCanh } from './so-y-canh';
 import { chepThu, thuMoi } from './so-thu';
 import { chepThap, thapMoi } from './so-thap';
 import type {
@@ -218,6 +219,8 @@ export interface Progress {
   ngoc: Record<string, number>;
   /** Treo máy ngồi thiền (T102) */
   treo: SoTreo;
+  /** Ý cảnh vũ kỹ đã chọn (T105): mã chiêu -> mã ý cảnh */
+  yc: SoYCanh;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -260,6 +263,7 @@ export function defaultProgress(): Progress {
     km: kmMoi(),
     ngoc: {},
     treo: treoMoi(),
+    yc: ycMoi(),
   };
 }
 
@@ -296,6 +300,7 @@ export function cloneProgress(p: Progress): Progress {
     km: chepKm(p.km ?? kmMoi()),
     ngoc: { ...(p.ngoc ?? {}) },
     treo: chepTreo(p.treo ?? treoMoi()),
+    yc: chepYc(p.yc ?? ycMoi()),
   };
 }
 

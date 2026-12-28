@@ -15,6 +15,7 @@ import {
   skillOpen,
   skillRankInfo,
 } from '../core/vu-ky';
+import { chonYc, ycMo } from '../core/y-canh';
 import { beastKit, beastNeed, beastNeedShort, isBeastSkill } from '../core/yeu-than';
 import { MASTERY_TIERS } from '../data/cong-phap';
 import { ORIGINS } from '../data/builds';
@@ -38,10 +39,16 @@ import {
   skillTip,
   tenNoi,
 } from './sach-mon';
+import { lcHtml } from './the-lien-chieu';
+import { ycHtml, ycNhan } from './the-y-canh';
 import { wornCell, wornTip } from './trang-nhan-vat';
 
 /** Vũ khí đang xem; không có thì theo món đang cầm */
 let sel: WeaponId | null = null;
+/** Vũ kỹ đang mở bảng ý cảnh; trống thì bên trái là ô chiêu như thường */
+let yc: string | null = null;
+/** Đang mở danh sách liên chiêu của vũ khí đang xem (T107) */
+let lc = false;
 
 const cur = (): WeaponId | null => {
   if (!sel || !build.wp.includes(sel)) {
@@ -64,9 +71,15 @@ function ladder(w: WeaponId): string {
 }
 
 function left(): string {
+  if (yc && ycMo(yc)) {
+    return ycHtml(yc);
+  }
   const w = cur();
   if (!w) {
     return `<h3>Vũ khí</h3><p class="s-trong">Chưa có vũ khí. Tìm thợ rèn ${keeperOf('ren').name} ở ${homeName()} để nhận món đầu tiên, rồi hạ yêu thú để thuần thục và lĩnh ngộ chiêu.</p>`;
+  }
+  if (lc) {
+    return lcHtml(w);
   }
   const m = masteryInfo(w);
   const list = skillsOf(w);
@@ -123,6 +136,7 @@ function left(): string {
   )}<p class="s-ghi">Hạ yêu thú khi cầm ${WEAPONS[w].t.toLowerCase()} để thuần thục</p></div></div>
 <h3>Ô chiêu</h3><div class="s-chieu" style="--n:${list.length}">${slots}</div>
 <p class="s-ghi">Kéo chiêu nối ở kệ vào ô nối, hoặc bấm vào chiêu rồi chọn ô</p>
+<button type="button" class="s-nut lc-nut" data-do="lcmo">Liên chiêu</button>
 ${thu}<h3>Đường thuần thục</h3><div class="s-cuon" data-cuon="bac">${ladder(w)}</div>`;
 }
 
@@ -161,7 +175,7 @@ function right(): string {
         drag: open && isLink(k) ? 'chieu:' + k : undefined,
         mark: on.includes(k) ? `Ô ${on.indexOf(k) + 1}` : undefined,
         sub: open
-          ? `${skillKind(k)} · ${r.name}${offPath(k) ? ` · ${Math.round(TRAI_DAO_MUL * 100)}% lực` : ''}`
+          ? `${skillKind(k)} · ${r.name}${offPath(k) ? ` · ${Math.round(TRAI_DAO_MUL * 100)}% lực` : ''}${ycNhan(k)}`
           : needsBook(k) && !prog.books.includes(k)
             ? SKILLS[k].mon
               ? `Kho của ${esc(tenNoi(SKILLS[k].mon))}`
@@ -182,6 +196,10 @@ export const skillPage: BookPage = {
   key: 'L',
   sig: () => [
     cur(),
+    yc,
+    lc,
+    prog.yc,
+    prog.coin,
     build,
     prog.mastery,
     prog.skillXp,
@@ -213,12 +231,28 @@ export const skillPage: BookPage = {
             .map((_, i) => i)
             .filter((i) => i != at)
             .map((i) => [`Đặt vào ô ${i + 2}`, () => setLink(w, i, linkCode(b))] as [string, () => void]);
-    const wait = !skillLock(b, w) && at != -2 && !acts?.length;
-    return { html: skillTip(b, w), acts: wait ? undefined : acts };
+    const all = acts ?? [];
+    if (ycMo(b) && !skillLock(b, w)) {
+      all.push([
+        'Ý cảnh',
+        () => {
+          yc = b;
+          lc = false;
+        },
+      ]);
+    }
+    return { html: skillTip(b, w), acts: all.length ? all : undefined };
   },
   act(name, arg) {
     if (name == 'vk') {
       sel = arg as WeaponId;
+      yc = null;
+    } else if (name == 'yc' && yc) {
+      chonYc(yc, arg);
+    } else if (name == 'ycdong') {
+      yc = null;
+    } else if (name == 'lcmo' || name == 'lcdong') {
+      lc = name == 'lcmo';
     }
   },
   drop(from, to) {
@@ -229,5 +263,7 @@ export const skillPage: BookPage = {
   },
   open() {
     sel = null;
+    yc = null;
+    lc = false;
   },
 };
