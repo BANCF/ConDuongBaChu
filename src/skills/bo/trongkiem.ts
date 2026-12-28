@@ -14,8 +14,9 @@ import { OAnh, gfx, net } from '../../render/view';
 import { dauDat, hien, ketHe, quaDa, veAnhDac } from '../dai-chieu';
 import { tanTro } from '../sach-tan-chung';
 import { foesIn, purePathBonus, rootsBurst } from '../shared';
-import { danhBo, khienBo, linhVucBo, noLonBo, veBinhBo, vungBinh } from './chung';
+import { danhBo, khienBo, linhVucBo, veBinhBo, vungBinh } from './chung';
 import { boNuiTrongKiem, buiDaBay, ranhNutTrongKiem, veTruDa } from './chung-2';
+import { noKet } from './chung-3';
 
 export const TRONGKIEM_CAST: Record<string, SkillCast> = {
   // 1. Khởi: vung chậm bổ một nhát nặng nứt đất, dựng 3 Thạch Trụ khe sáng quanh mục tiêu. Vừa bị đánh/đỡ đòn 2s +42%
@@ -197,7 +198,7 @@ export const TRONGKIEM_CAST: Record<string, SkillCast> = {
     later(0.38, () => {
       screenFlash(c, net.bat() ? 0.22 : 0.11);
       ranhNutTrongKiem(p.x, p.y, a, 150, el, 1.8);
-      const h = noLonBo(x, y, 84, el, (2.15 + 0.25 * n) * mul * P, {
+      const h = noKet('trongkiem', x, y, 84, el, (2.15 + 0.25 * n) * mul * P, {
         stun: 0.55,
         knock: 105,
         cot: 175,
@@ -289,7 +290,7 @@ export const TRONGKIEM_CAST: Record<string, SkillCast> = {
         gfx.light(x, y - 10, 155, c, 0.8 * k);
       },
       end() {
-        noLonBo(x, y, 86, el, 2.55 * mul, {
+        noKet('trongkiem', x, y, 86, el, 2.55 * mul, {
           stun: 0.45,
           cot: 145,
           rung: 11,
@@ -351,7 +352,7 @@ export const TRONGKIEM_CAST: Record<string, SkillCast> = {
       end() {
         screenFlash(c, net.bat() ? 0.18 : 0.1);
         ranhNutTrongKiem(x - Math.cos(a) * R, y - Math.sin(a) * R, a, R * 2, el, 1.8);
-        noLonBo(x, y, R + 6, el, 3.85 * mul, {
+        noKet('trongkiem', x, y, R + 6, el, 3.85 * mul, {
           stun: 0.55,
           cot: 190,
           rung: 15,
@@ -427,7 +428,7 @@ export const TRONGKIEM_CAST: Record<string, SkillCast> = {
             boNuiTrongKiem(x, y - BODY_Y, R * 1.05, a, u, el, { cung: 2.5, alpha: 1 - u * 0.35 });
           },
         });
-        noLonBo(x, y, R + 10, el, 5.65 * mul, {
+        noKet('trongkiem', x, y, R + 10, el, 5.65 * mul, {
           stun: 0.6,
           cot: 235,
           rung: 17,

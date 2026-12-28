@@ -110,7 +110,7 @@ export const TRONGKIEM_THAN: Record<string, PowerDef> = {
     n: 'Thạch Bích Phản Trảm',
     when: 'biDanh',
     cd: 5.5,
-    v: 4.0,
+    v: 7.8,
     d: 'Khi bị đánh cầm Trọng kiếm dựng khiên 10%, bổ sóng đá gây {v} công và lập 1 Thạch Trụ; có sẵn Thạch Trụ tăng 44%.',
   },
   xich_nham_trong_dien: {

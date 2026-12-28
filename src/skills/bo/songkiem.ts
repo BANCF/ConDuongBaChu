@@ -15,8 +15,9 @@ import { OAnh, gfx, net } from '../../render/view';
 import { dauDat, hien, ketHe, quaDa, vongTron } from '../dai-chieu';
 import { tanTro } from '../sach-tan-chung';
 import { foesIn, purePathBonus, rootsBurst } from '../shared';
-import { danhBo, khienBo, linhVucBo, noLonBo, veBinhBo } from './chung';
+import { danhBo, khienBo, linhVucBo, veBinhBo } from './chung';
 import { songKiemAmDuong, vungSongKiem } from './chung-2';
+import { noKet } from './chung-3';
 
 export const SONGKIEM_CAST: Record<string, SkillCast> = {
   // 1. Khởi (thế Dương): chém đôi vệt kiếm đối xứng sáng tối đan chéo chữ X, sinh 3 Song Kiếm Ảnh. Nối sau thế Âm trong 4s +42%
@@ -232,7 +233,7 @@ export const SONGKIEM_CAST: Record<string, SkillCast> = {
       },
       end() {
         screenFlash(c, net.bat() ? 0.2 : 0.1);
-        const h = noLonBo(x, y, 82, el, (1.25 + 0.16 * n) * he * P, {
+        const h = noKet('songkiem', x, y, 82, el, (1.25 + 0.16 * n) * he * P, {
           stun: 0.55,
           knock: 65,
           cot: 170,
@@ -351,7 +352,7 @@ export const SONGKIEM_CAST: Record<string, SkillCast> = {
         gfx.light(x, y - 10, 155, c, 0.82 * k);
       },
       end() {
-        noLonBo(x, y, 86, el, 2.45 * he, {
+        noKet('songkiem', x, y, 86, el, 2.45 * he, {
           stun: 0.42,
           cot: 135,
           rung: 9,
@@ -426,7 +427,7 @@ export const SONGKIEM_CAST: Record<string, SkillCast> = {
       },
       end() {
         screenFlash(c, net.bat() ? 0.18 : 0.1);
-        noLonBo(x, y, R + 6, el, 3.95 * he, {
+        noKet('songkiem', x, y, R + 6, el, 3.95 * he, {
           stun: 0.55,
           cot: 185,
           rung: 13,
@@ -531,7 +532,7 @@ export const SONGKIEM_CAST: Record<string, SkillCast> = {
             });
           },
         });
-        noLonBo(x, y, R + 10, el, 5.75 * he, {
+        noKet('songkiem', x, y, R + 10, el, 5.75 * he, {
           stun: 0.6,
           cot: 230,
           rung: 16,

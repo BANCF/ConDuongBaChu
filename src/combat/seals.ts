@@ -142,10 +142,8 @@ export function stepSeals(dt: number) {
   const bo = boCam();
   const buoc = AN_BO[bo as DangId];
   if (buoc && game.mode != 'menu') {
-    const m = sealsOf(bo as DangId);
-    if (m.length) {
-      buoc(dt, m);
-    }
+    // chưa có ấn nào vẫn gọi: giờ chạy, giờ đứng yên, mốc lướt né phải đếm liên tục
+    buoc(dt, sealsOf(bo as DangId));
   }
   const l = heldWeapon() == 'kiem' && game.mode != 'menu' ? sealsOf('kiem').filter((o) => !(o.off > game.t)) : [];
   if (l.length && game.t > (p.fly || 0)) {

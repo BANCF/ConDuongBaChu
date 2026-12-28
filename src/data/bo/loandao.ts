@@ -110,7 +110,7 @@ export const LOANDAO_THAN: Record<string, PowerDef> = {
     n: 'Cát Cuốn Theo Chân',
     when: 'chieu',
     cd: 6,
-    v: 5.2,
+    v: 6.6,
     d: 'Tung chiêu cầm Loan đao cuốn lốc bụi cát thấp kèm lưỡi đao cong gây {v} công quanh thân; đang chạy từ 0,6 giây tăng 44%.',
   },
   kiep_sa_loan_dien: {

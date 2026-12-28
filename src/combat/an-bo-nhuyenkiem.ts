@@ -9,7 +9,6 @@ import { addFx } from '../core/effects';
 import { angleTo, clamp, dist } from '../core/math';
 import { game } from '../core/state';
 import { walkTo } from '../core/world';
-import { dodgeCd } from '../core/yeu-than';
 import { ELEMENTS } from '../data/elements';
 import { gfx, net } from '../render/view';
 
@@ -99,15 +98,9 @@ export function nhuyenKiemThongKe(): Readonly<NhuyenKiemBoState & { sauLuot: boo
 export function vuaLuotNhuyenKiem(): boolean {
   const s = layNk();
   const p = game.p;
-  if (p.dash?.g || p.after > 0) {
+  if (p.dash?.g) {
     s.lucLuot = game.t;
     return true;
-  }
-  if (p.dodgeT > 0) {
-    const daQua = dodgeCd() - p.dodgeT;
-    if (daQua >= 0 && daQua <= 1.5) {
-      return true;
-    }
   }
   return s.lucLuot >= 0 && game.t >= s.lucLuot && game.t - s.lucLuot <= 1.5;
 }
@@ -254,7 +247,7 @@ export function giatKeoNganXa(
 export function anNhuyenKiemBuoc(dt: number, l: Seal[]): void {
   const s = layNk();
   const p = game.p;
-  if (p.dash?.g || p.after > 0) {
+  if (p.dash?.g) {
     s.lucLuot = game.t;
   }
   for (const o of l) {

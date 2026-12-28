@@ -59,7 +59,7 @@ export function anLoanDaoBuoc(dt: number, l: Seal[]): void {
     o.a += dt * tocQuay;
   }
   // Gộp nhịp cứa mỗi 0,72 giây để không thả số li ti bay kín màn hình
-  if (game.t - s.cuaLuc >= 0.72) {
+  if (n && game.t - s.cuaLuc >= 0.72) {
     const el: ElementId = rootAt(0);
     const co = 0.035 + 0.01 * n;
     let daCua = false;

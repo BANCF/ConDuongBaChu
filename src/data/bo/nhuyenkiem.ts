@@ -117,7 +117,7 @@ export const NHUYENKIEM_THAN: Record<string, PowerDef> = {
     n: 'Ngân Ti Khiên Bầy',
     when: 'chieu',
     cd: 6.5,
-    v: 4.6,
+    v: 7,
     d: 'Tung chiêu cầm Nhuyễn kiếm gọi đầu rắn sương uốn chữ S kéo tụ cắt {v} công làm chậm; vừa lướt né 1,5 giây tăng 45%.',
   },
 };

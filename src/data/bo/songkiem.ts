@@ -110,7 +110,7 @@ export const SONGKIEM_THAN: Record<string, PowerDef> = {
     n: 'Nhật Nguyệt Tương Sinh',
     when: 'chieu',
     cd: 6,
-    v: 3.6,
+    v: 6.2,
     d: 'Tung chiêu cầm Song kiếm gọi cặp kiếm sáng tối cắt chéo gây {v} công; đang luân chuyển Âm Dương tăng 44%.',
   },
   thai_cuc_song_dien: {
@@ -118,7 +118,7 @@ export const SONGKIEM_THAN: Record<string, PowerDef> = {
     when: 'danh',
     every: 6,
     cd: 7.5,
-    v: 6.2,
+    v: 4.1,
     d: 'Đủ sáu đòn thường cầm Song kiếm xoay đôi kiếm ảnh sáng tối cắt hai nhịp gây {v} công; từ 3 ấn hay luân chuyển tăng 45%.',
   },
 };

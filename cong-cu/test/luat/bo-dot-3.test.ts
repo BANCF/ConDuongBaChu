@@ -308,6 +308,8 @@ describe('Bộ Trọng kiếm: nét riêng Thạch Trụ vỡ bắn mảnh đá,
     hurtHero(10);
     expect(game.p.hp).toBe(hp0);
     expect(vuaBiDanhTrongKiem()).toBe(true);
+    // hết quái để không còn ai đánh thêm trong lúc chờ hết 2 giây
+    game.foes = [];
     run(2.2);
     expect(vuaBiDanhTrongKiem()).toBe(false);
   });
@@ -376,6 +378,7 @@ describe('Bộ Nhuyễn kiếm: nét riêng Ngân Xà Ấn, đường cong chữ
         // Trả người về vị trí gốc đo cùng cự ly cọc gỗ mà vẫn còn trong 1,5 giây sau lướt né
         game.p.x = 340;
         game.p.y = 330;
+        game.p.aim = 0;
       });
       expect(kheo / thuong, `${k} khéo=${kheo.toFixed(1)} vs thường=${thuong.toFixed(1)}`).toBeGreaterThan(1.25);
     }
@@ -430,6 +433,7 @@ describe('Bộ Loan đao: nét riêng Phong Đao Ảnh tự cứa gộp nhịp, 
         release();
         game.p.x = 340;
         game.p.y = 330;
+        game.p.aim = 0;
       });
       expect(kheo / thuong, `${k} khéo=${kheo.toFixed(1)} vs thường=${thuong.toFixed(1)}`).toBeGreaterThan(1.24);
     }

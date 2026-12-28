@@ -15,8 +15,9 @@ import { OAnh, gfx, net } from '../../render/view';
 import { bay, dauDat, hien, ketHe, quaDa } from '../dai-chieu';
 import { tanTro } from '../sach-tan-chung';
 import { foesIn, purePathBonus, rootsBurst } from '../shared';
-import { danhBo, khienBo, linhVucBo, noLonBo, veBinhBo, vungBinh } from './chung';
+import { danhBo, khienBo, linhVucBo, veBinhBo, vungBinh } from './chung';
 import { daiUonChuS, dauRanMo } from './chung-2';
+import { noKet } from './chung-3';
 
 export const NHUYENKIEM_CAST: Record<string, SkillCast> = {
   // 1. Khởi: quất dải kiếm mềm uốn chữ S luồn qua bầy quái, quấn 3 Ngân Xà Ấn. Trong 1,5s sau lướt né +42%
@@ -193,7 +194,7 @@ export const NHUYENKIEM_CAST: Record<string, SkillCast> = {
       },
       end() {
         screenFlash(c, net.bat() ? 0.2 : 0.1);
-        const h = noLonBo(x, y, 84, el, (1.28 + 0.16 * n) * mul * P, {
+        const h = noKet('nhuyenkiem', x, y, 84, el, (1.28 + 0.16 * n) * mul * P, {
           stun: 0.55,
           knock: 55,
           cot: 170,
@@ -295,7 +296,7 @@ export const NHUYENKIEM_CAST: Record<string, SkillCast> = {
         dauRanMo(X, Y - BODY_Y, 34, rot, el, 0.82 * k);
       },
       () => {
-        noLonBo(x, y, 86, el, 2.45 * mul, {
+        noKet('nhuyenkiem', x, y, 86, el, 2.45 * mul, {
           stun: 0.42,
           cot: 135,
           rung: 9,
@@ -367,7 +368,7 @@ export const NHUYENKIEM_CAST: Record<string, SkillCast> = {
       },
       end() {
         screenFlash(c, net.bat() ? 0.18 : 0.1);
-        noLonBo(x, y, R + 6, el, 3.95 * mul, {
+        noKet('nhuyenkiem', x, y, R + 6, el, 3.95 * mul, {
           stun: 0.55,
           cot: 185,
           rung: 13,
@@ -476,7 +477,7 @@ export const NHUYENKIEM_CAST: Record<string, SkillCast> = {
             });
           },
         });
-        noLonBo(x, y, R + 10, el, 5.75 * mul, {
+        noKet('nhuyenkiem', x, y, R + 10, el, 5.75 * mul, {
           stun: 0.6,
           cot: 230,
           rung: 16,

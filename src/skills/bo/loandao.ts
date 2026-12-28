@@ -15,8 +15,9 @@ import { OAnh, gfx, net } from '../../render/view';
 import { dauDat, hien, ketHe, quaDa } from '../dai-chieu';
 import { tanTro } from '../sach-tan-chung';
 import { foesIn, purePathBonus, rootsBurst } from '../shared';
-import { danhBo, khienBo, linhVucBo, noLonBo, veBinhBo, vungBinh } from './chung';
+import { danhBo, khienBo, linhVucBo, veBinhBo, vungBinh } from './chung';
 import { buiDaBay, locCatLoanDao } from './chung-2';
+import { noKet } from './chung-3';
 
 export const LOANDAO_CAST: Record<string, SkillCast> = {
   // 1. Khởi: múa đao lướt thấp cuốn bụi cát sát đất theo chân, gọi 3 Phong Đao Ảnh. Chạy liên tục >=0,6s +42%
@@ -38,7 +39,7 @@ export const LOANDAO_CAST: Record<string, SkillCast> = {
     for (let i = 0; i < 2; i++) {
       later(0.06 + i * 0.14, () => {
         for (const e of foesIn(p.x, p.y, 60)) {
-          danhBo(e, 0.62 * mul, el, { a: angleTo(p, e), knockback: 28 });
+          danhBo(e, 0.6 * mul, el, { a: angleTo(p, e), knockback: 28 });
           noTrung(e, 14, el, 0.82);
         }
         buiDaBay(p.x, p.y, el, 6, 95, 22);
@@ -187,7 +188,7 @@ export const LOANDAO_CAST: Record<string, SkillCast> = {
         const bx = p.x;
         const by = p.y;
         screenFlash(c, net.bat() ? 0.2 : 0.1);
-        const h = noLonBo(bx, by, 88, el, (1.92 + 0.18 * n) * mul * P, {
+        const h = noKet('loandao', bx, by, 88, el, (1.92 + 0.18 * n) * mul * P, {
           stun: 0.55,
           knock: 80,
           cot: 170,
@@ -274,7 +275,7 @@ export const LOANDAO_CAST: Record<string, SkillCast> = {
         gfx.light(x, y - 8, 155, c, 0.78 * k);
       },
       end() {
-        noLonBo(x, y, 86, el, 2.38 * mul, {
+        noKet('loandao', x, y, 86, el, 2.38 * mul, {
           stun: 0.42,
           cot: 135,
           rung: 9,
@@ -335,7 +336,7 @@ export const LOANDAO_CAST: Record<string, SkillCast> = {
       },
       end() {
         screenFlash(c, net.bat() ? 0.18 : 0.1);
-        noLonBo(x, y, R + 6, el, 3.85 * mul, {
+        noKet('loandao', x, y, R + 6, el, 3.85 * mul, {
           stun: 0.55,
           cot: 185,
           rung: 13,
@@ -417,7 +418,7 @@ export const LOANDAO_CAST: Record<string, SkillCast> = {
             });
           },
         });
-        noLonBo(x, y, R + 10, el, 5.6 * mul, {
+        noKet('loandao', x, y, R + 10, el, 5.6 * mul, {
           stun: 0.6,
           cot: 225,
           rung: 16,
