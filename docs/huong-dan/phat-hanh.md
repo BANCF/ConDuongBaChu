@@ -15,7 +15,7 @@ Cần có trước: [bật đăng nhập Google](bat-dang-nhap-google.md), [bậ
 3. **Cho phép địa chỉ mới đăng nhập.** Supabase, **Authentication**, **URL Configuration**:
    - **Site URL**: `https://bancf.github.io/ConDuongBaChu/`
    - **Redirect URLs**: thêm đúng địa chỉ đó, giữ nguyên các dòng `localhost` cũ.
-4. **Bật xóa tài khoản.** Supabase, **SQL Editor**, **New query**, dán toàn bộ `supabase/migrations/0002_xoa_tai_khoan.sql`, bấm **Run**. Chạy sau file `0001`, và chỉ chạy một lần.
+4. **Chạy hai file SQL.** Supabase, **SQL Editor**, mỗi file một **New query**, dán toàn bộ rồi bấm **Run**, theo đúng thứ tự: `supabase/migrations/0002_xoa_tai_khoan.sql` (cho người chơi tự xóa tài khoản), `supabase/migrations/0003_noi_tran_ban_luu.sql` (nâng trần bản lưu). Chạy sau file `0001`, và mỗi file chỉ chạy một lần.
 5. **Đọc lại trang riêng tư** ở `public/rieng-tu.html`. Trang này nói thay thầy với người chơi, chỗ nào chưa đúng thì sửa trước khi mời.
 6. **Chọn nhãn độ tuổi** (Điều 38 Nghị định 147/2024) rồi điền vào `AGE_LABEL` trong `src/ui/ban-thu.ts`. Để trống thì màn mở đầu chỉ ghi "Bản thử kín".
 

@@ -4,7 +4,7 @@ Cần O01 và T15 xong trước. Đọc [13](13-kien-truc-online.md), [23](23-th
 
 **Đã làm ngày 24/12/2026, khác bản thiết kế ở ba chỗ:**
 
-- Trần bản lưu trên mạng là 64.000 byte, không phải 20.000. Bản lưu to nhất người chơi có thể có đo được 24.402 byte (học hết công pháp và vũ kỹ, túi 60 món, xong mọi nhiệm vụ). `quyen.test.ts` sẽ đỏ khi con số này vượt 32.000, lúc đó thêm file SQL nâng trần.
+- Trần bản lưu trên mạng là 64.000 byte, không phải 20.000. Bản lưu to nhất người chơi có thể có đo được 24.402 byte (học hết công pháp và vũ kỹ, túi 60 món, xong mọi nhiệm vụ). `quyen.test.ts` sẽ đỏ khi con số này vượt 32.000, lúc đó thêm file SQL nâng trần. **28/12/2026:** bản lưu to nhất đã lên 38.526 byte, `0003_noi_tran_ban_luu.sql` nâng trần lên 128.000, bài kiểm canh ở 64.000.
 - Phần tài khoản của màn chọn nằm ở `src/ui/tai-khoan.ts`, không dồn vào `saves.ts`.
 - Đăng xuất khi còn phần chưa gửi thì hỏi lại. Phần đó nằm yên trên máy, lần sau đăng nhập đúng tài khoản thì gửi tiếp.
 

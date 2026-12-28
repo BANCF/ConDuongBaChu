@@ -11,6 +11,9 @@ const B: User = { id: '00000000-0000-4000-8000-00000000000b', email: 'hai@thu.te
 /** đăng nhập được nhưng không có trong danh sách mời */
 const C: User = { id: '00000000-0000-4000-8000-00000000000c', email: 'ba@thu.test' };
 
+/** Trần bản lưu trên mạng, byte: supabase/migrations/0003_noi_tran_ban_luu.sql */
+const TRAN = 128_000;
+
 let db: PGlite;
 const port = (u: User | null) => createSupabaseCharacters(async () => restClient(db, u));
 /** Mã lỗi khi chạy thẳng câu SQL với quyền của người chơi, null là chạy được */
@@ -132,11 +135,11 @@ describe('dung lượng', () => {
     const row = await port(A).create(2, 'Bách Bảo', save);
     expect(row.save).toEqual(JSON.parse(JSON.stringify(save)));
     const { rows } = await db.query<{ n: number }>('select octet_length(save::text) n from public.characters where slot = 2');
-    expect(rows[0].n).toBeLessThan(32_000);
+    expect(rows[0].n).toBeLessThan(TRAN / 2);
   });
 
   it('quá trần thì bị từ chối', async () => {
-    await expect(port(A).create(3, 'Quá Cỡ', { x: 'a'.repeat(64_000) })).rejects.toMatchObject({ kind: 'qua_lon' });
+    await expect(port(A).create(3, 'Quá Cỡ', { x: 'a'.repeat(TRAN) })).rejects.toMatchObject({ kind: 'qua_lon' });
   });
 });
 
