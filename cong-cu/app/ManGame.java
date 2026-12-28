@@ -38,7 +38,7 @@ public class ManGame extends Activity {
   private static final String MAT_MANG =
       "<meta name=viewport content='width=device-width'><body style='margin:0;height:100vh;display:grid;place-content:center;"
           + "text-align:center;background:#0b0814;color:#ece3cf;font:18px/1.6 sans-serif'><p>Chưa nối được mạng.</p>"
-          + "<a href='" + GOC + "index.html' style='padding:14px 24px;border-radius:10px;background:#b8862f;color:#14101a;"
+          + "<a href='" + GOC + "' style='padding:14px 24px;border-radius:10px;background:#b8862f;color:#14101a;"
           + "text-decoration:none'>Thử lại</a>";
   private static final int CHON_FILE = 7;
   private static final long HAI_LAN = 2000;
@@ -92,7 +92,7 @@ public class ManGame extends Activity {
   }
 
   private static String trangDau(String ma) {
-    return GOC + "index.html" + (ma == null ? "" : "?code=" + ma);
+    return ma == null ? GOC : GOC + "?code=" + ma;
   }
 
   private void dungWeb(String url) {
@@ -225,7 +225,8 @@ public class ManGame extends Activity {
     @Override
     public void onPageFinished(WebView v, String url) {
       // vào tới màn game thì nút lùi không đưa về trang trước nữa
-      if (!url.startsWith(GOC) || url.startsWith(GOC + "index.html")) {
+      String duong = String.valueOf(Uri.parse(url).getPath());
+      if (!url.startsWith(GOC) || duong.equals("/") || duong.equals("/index.html")) {
         v.clearHistory();
       }
       v.evaluateJavascript(NOI_LUU, null);
