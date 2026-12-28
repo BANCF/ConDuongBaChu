@@ -260,6 +260,10 @@ body.touch #game:has(#moiTo:not([hidden])) :is(#news, #theNhanh, #noiNhanh, #bNo
   #game:has(#toDoi:not([hidden])) #whoRealm {
     display: none;
   }
+  /* máy tính: mặt to hơn màn chạm nên thanh máu trùm hạ xuống dưới hàng mặt */
+  body:not(.touch) #game:has(#toDoi:not([hidden])) {
+    --bt: 72px;
+  }
   /* tên khu lúc mới vào nằm dưới hàng mặt, dưới cả thanh máu trùm */
   #game:has(#toDoi:not([hidden])) #mid {
     top: calc(env(safe-area-inset-top, 0px) + 62px);
@@ -269,6 +273,13 @@ body.touch #game:has(#moiTo:not([hidden])) :is(#news, #theNhanh, #noiNhanh, #bNo
   }
   #gucBox {
     top: calc(50% + 76px);
+  }
+}
+@media (max-width: 780px) and (max-height: 560px) and (orientation: landscape) {
+  /* thanh máu trùm bắt đầu ngay sau cột sinh lực; luật cũ đặt mép trái mà lúc hiện lại kéo về nửa thân nên đè lên cột */
+  #boss {
+    left: calc(env(safe-area-inset-left, 0px) + 224px + var(--bw) / 2);
+    right: auto;
   }
 }
 @media (max-width: 780px) and (orientation: landscape) {
@@ -291,13 +302,24 @@ body.touch #game:has(#moiTo:not([hidden])) :is(#news, #theNhanh, #noiNhanh, #bNo
     display: none;
   }
 }
-/* hẹp hơn nữa: hàng mặt lùi sang trái tới sát hàng nút góc phải, cạnh đạo hiệu */
+/* hẹp hơn nữa: hàng mặt sát cột sinh lực, chừa chỗ cho hàng nút góc phải */
 @media (max-width: 720px) and (max-height: 560px) and (orientation: landscape) {
   #toDoi {
-    left: calc(100vw - 480px);
+    left: calc(100% + 4px);
   }
 }
 @media (orientation: portrait) and (max-width: 600px) {
+  /* thanh máu trùm nằm dưới hàng ấn, bên phải nút thiền và sổ, trên hàng mặt */
+  body #game {
+    --bt: 163px;
+    --bw: min(430px, 100vw - 134px);
+  }
+  body #boss,
+  body #boss.hien {
+    left: auto;
+    right: 6px;
+    transform: none;
+  }
   #moiTo,
   body.touch #moiTo {
     left: 8px;

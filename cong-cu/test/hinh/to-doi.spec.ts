@@ -271,6 +271,8 @@ for (const [touch, co] of [
       G.to.gapNguoiTo({ ...n, id: 'hainguoi03', ten: 'Tô Nguyệt', khu: 'bt_nhai', lau: 3, hp: 0.2 });
     });
     await expect(page.locator('#boss')).toBeVisible();
+    // chỉ đo chỗ đứng của các khối: đứng yên trước trùm lâu thì gục, về thôn là mất thanh máu trùm
+    await page.evaluate(() => void ((window as any).T.game.p.invulnT = 1e9));
     for (const [width, height] of co) {
       await page.setViewportSize({ width, height });
       await playFor(page, 400);
