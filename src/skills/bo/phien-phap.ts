@@ -1,7 +1,7 @@
 // Hai thần thông của bộ Phiến (T111, docs/117): Lạc Diệp Thôi Phong (g 10) và Vô Biên Phong Trận (g 17).
 import type { PowerRun } from './index';
 import { coLocNhap, dayMatGio, thoiBatDan } from '../../combat/an-bo-phien';
-import { burstFx, ringFx } from '../../combat/fx';
+import { noTrung, ringFx } from '../../combat/fx';
 import { sealsOf } from '../../combat/seals';
 import { haSangCanh } from '../../combat/vfx';
 import { playSound } from '../../core/audio';
@@ -65,7 +65,7 @@ export const PHIEN_POWER: Record<string, PowerRun> = {
         for (const e of foesIn(X, Y, 68)) {
           hurt(e, v * 0.58 * (chamLucRa.has(e) ? 1.42 : 1), 'phong', { stun: e.k === 'boss' ? 0 : 0.25 });
           e.slow = Math.max(e.slow, 2.2);
-          burstFx(e.x, e.y - 10, 18, 'phong', 0.9);
+          noTrung(e, 18, 'phong', 0.9);
         }
         noLonBo(X, Y, 66, 'phong', 0.2, { noReact: true, cot: 120, rung: 6, anh: OAnh.LOC_LA, nhuomAnh: 0.22, dat: 'nut' });
         hatGio(X, Y - 10, 'phong', 12, 115);

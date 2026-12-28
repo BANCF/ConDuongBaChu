@@ -1,7 +1,7 @@
 // Hai thần thông của bộ Hoàn (T111, docs/117): Hoàn Ảnh Chặn Phong (g 10) và Trùng Luân Phá Giáp (g 17).
 import type { PowerRun } from './index';
 import { chanDanHoan, hoanThongKe, phongVongNay } from '../../combat/an-bo-hoan';
-import { burstFx, ringFx } from '../../combat/fx';
+import { noTrung, ringFx } from '../../combat/fx';
 import { sealsOf } from '../../combat/seals';
 import { haSangCanh } from '../../combat/vfx';
 import { playSound } from '../../core/audio';
@@ -50,7 +50,7 @@ export const HOAN_POWER: Record<string, PowerRun> = {
     later(0.18, () => {
       for (const e of foesIn(x, y, 78)) {
         hurt(e, v * 0.65 * mul, 'tho', { a: angleTo(p, e), stun: e.k === 'boss' ? 0 : 0.25 });
-        burstFx(e.x, e.y - 10, 16, 'tho', 0.88);
+        noTrung(e, 16, 'tho', 0.88);
       }
       ringFx(x, y, 76, c, 0.32, 0);
       shakeScreen(6);

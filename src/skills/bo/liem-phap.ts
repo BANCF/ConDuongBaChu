@@ -1,7 +1,7 @@
 // Hai thần thông của bộ Liêm (T111, docs/117): Nguyệt Duyên Đoạt Hồn (g 10) và Tàn Phách Quy Liêm (g 17).
 import type { PowerRun } from './index';
 import { coHonNgan, duoiNguongGat, khacHonRia } from '../../combat/an-bo-liem';
-import { burstFx, ringFx } from '../../combat/fx';
+import { noTrung, ringFx } from '../../combat/fx';
 import { haSangCanh } from '../../combat/vfx';
 import { playSound } from '../../core/audio';
 import { BODY_Y } from '../../core/constants';
@@ -43,7 +43,7 @@ export const LIEM_POWER: Record<string, PowerRun> = {
         const bonus = coHonNgan(e) || duoiNguongGat(e);
         hurt(e, v * (bonus ? 1.42 : 1), 'kim', { a: angleTo(p, e), stun: e.k === 'boss' ? 0 : 0.25 });
         khacHonRia(e);
-        burstFx(e.x, e.y - 10, 18, 'kim', 0.9);
+        noTrung(e, 18, 'kim', 0.9);
       }
       ringFx(x, y, 108, c, 0.34, 0);
       tanTro(x + Math.cos(a) * 60, y - 10 + Math.sin(a) * 60, 'kim', 12, 105);
@@ -88,7 +88,7 @@ export const LIEM_POWER: Record<string, PowerRun> = {
         const bonus = coAn || coHonNgan(f);
         hurt(f, v * (bonus ? 1.45 : 1), 'bang', { a, stun: f.k === 'boss' ? 0 : 0.35 });
         f.slow = Math.max(f.slow, 2.5);
-        burstFx(f.x, f.y - 10, 22, 'bang', 0.95);
+        noTrung(f, 22, 'bang', 0.95);
       }
       noLonBo(x, y, 82, 'bang', 0.25, { noReact: true, cot: 165, rung: 10, khung: 0.05, anh: OAnh.TRANG, dat: 'bang' });
       tanTro(x, y - 12, 'bang', 16, 125);

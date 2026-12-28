@@ -1,7 +1,7 @@
 // Hai thần thông của bộ Phi đao (T111, docs/117): Tàn Ảnh Loạn Nhận (g 10) và Thiên Ảnh Tề Phóng (g 17).
 import type { PowerRun } from './index';
 import { dangSauThuan, kichSauThuan, phongHangDao } from '../../combat/an-bo-phidao';
-import { burstFx, ringFx } from '../../combat/fx';
+import { noTrung, ringFx } from '../../combat/fx';
 import { sealCount } from '../../combat/seals';
 import { haSangCanh } from '../../combat/vfx';
 import { playSound } from '../../core/audio';
@@ -43,7 +43,7 @@ export const PHIDAO_POWER: Record<string, PowerRun> = {
     later(0.12, () => {
       for (const e of foesIn(x, y, 78)) {
         hurt(e, v * mul, 'thuy', { a, stun: e.k === 'boss' ? 0 : 0.24 });
-        burstFx(e.x, e.y - 10, 15, 'thuy', 0.85);
+        noTrung(e, 15, 'thuy', 0.85);
       }
       ringFx(x, y, 74, c, 0.3, 0);
       shakeScreen(5);
@@ -86,7 +86,7 @@ export const PHIDAO_POWER: Record<string, PowerRun> = {
       }
       for (const e of foesIn(x, y, 88)) {
         hurt(e, v * 0.45 * mul, 'phong', { a, stun: e.k === 'boss' ? 0 : 0.3 });
-        burstFx(e.x, e.y - 10, 17, 'phong', 0.9);
+        noTrung(e, 17, 'phong', 0.9);
       }
       noLonBo(x, y, 82, 'phong', 0.15, { noReact: true, cot: 168, rung: 10, khung: 0.05, anh: OAnh.KIEM_KHI, dat: 'chay' });
     });

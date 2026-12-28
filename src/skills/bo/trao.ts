@@ -3,7 +3,7 @@ import type { ElementId, Foe, SkillCast } from '../../types';
 import { conMoiCoDau, heSoSanMoi, khacDauVuot, sauLungQuai, voNhayToi } from '../../combat/an-bo-trao';
 import { clawBleedCount } from '../../combat/dang-can';
 import { elementVerb } from '../../combat/element-verbs';
-import { burstFx, ringFx } from '../../combat/fx';
+import { noTrung, ringFx } from '../../combat/fx';
 import { addSeal, ensureSeals, sealsOf, spendSeals } from '../../combat/seals';
 import { haSangCanh, screenFlash } from '../../combat/vfx';
 import { playSound } from '../../core/audio';
@@ -146,7 +146,7 @@ export const TRAO_CAST: Record<string, SkillCast> = {
         }
         hienCao(f.x, f.y - BODY_Y, 58, dir + (i % 2 ? 0.45 : -0.45), el, 3, i % 2 ? -1 : 1, 0.3);
         tiaRachTrao(f.x, f.y - BODY_Y, el, 7, 130);
-        burstFx(f.x, f.y - BODY_Y, 16, el, 0.85);
+        noTrung(f, 16, el, 0.85);
         playSound('slash', 1.25 + i * 0.1, 0.4);
       });
     }

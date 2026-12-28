@@ -1,7 +1,7 @@
 // Hai thần thông của bộ Cầm (T111, docs/117): Hòa Âm Cộng Hưởng (g 10) và Ngũ Âm Chấn Phách (g 17).
 import type { PowerRun } from './index';
 import { camThongKe } from '../../combat/an-bo-cam';
-import { burstFx, ringFx } from '../../combat/fx';
+import { noTrung, ringFx } from '../../combat/fx';
 import { sealsOf } from '../../combat/seals';
 import { haSangCanh } from '../../combat/vfx';
 import { playSound } from '../../core/audio';
@@ -48,7 +48,7 @@ export const CAM_POWER: Record<string, PowerRun> = {
         }
         hurt(e, v * mul, 'moc', { stun: e.k === 'boss' ? 0 : 0.24 });
         e.slow = Math.max(e.slow, 2);
-        burstFx(e.x, e.y - 10, 18, 'moc', 0.9);
+        noTrung(e, 18, 'moc', 0.9);
       }
       const cuoi = list[0];
       if (cuoi) {

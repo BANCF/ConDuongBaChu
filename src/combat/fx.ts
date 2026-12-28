@@ -99,10 +99,10 @@ export const burstFx = (x: number, y: number, r: number, el: ElementId, sc = 1) 
 };
 
 const noLuc = new WeakMap<Foe, number>();
-/** Đốm nổ trên thân quái vừa trúng đòn. Nhiều tia cùng trúng một con trong 0,14 giây thì chỉ nở một đốm, khỏi chồng trắng và tốn máy */
+/** Đốm nổ trên thân quái vừa trúng đòn. Nhiều tia cùng trúng một con trong 0,22 giây thì chỉ nở một đốm, khỏi chồng trắng và tốn máy */
 export function noTrung(e: Foe, r: number, el: ElementId, sc = 1): void {
   const t = noLuc.get(e);
-  if (t !== undefined && game.t >= t && game.t - t < 0.14) {
+  if (t !== undefined && game.t >= t && game.t - t < 0.22) {
     return;
   }
   noLuc.set(e, game.t);

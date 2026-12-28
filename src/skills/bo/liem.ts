@@ -2,7 +2,7 @@
 import type { ElementId, Foe, SkillCast } from '../../types';
 import { coHonNgan, duoiNguongGat, gatHonNgan, heSoGatYeu, khacHonRia } from '../../combat/an-bo-liem';
 import { elementVerb } from '../../combat/element-verbs';
-import { burstFx, ringFx } from '../../combat/fx';
+import { noTrung, ringFx } from '../../combat/fx';
 import { addSeal, ensureSeals, sealsOf } from '../../combat/seals';
 import { haSangCanh, screenFlash } from '../../combat/vfx';
 import { playSound } from '../../core/audio';
@@ -203,7 +203,7 @@ export const LIEM_CAST: Record<string, SkillCast> = {
             const ty = y0 + Math.sin(dir) * 68;
             e.pull = { x: tx, y: ty, t: 0.32 };
           }
-          burstFx(e.x, e.y - 10, 18, el, 0.9);
+          noTrung(e, 18, el, 0.9);
         }
       },
       draw() {

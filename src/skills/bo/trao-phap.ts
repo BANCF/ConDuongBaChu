@@ -2,7 +2,7 @@
 import type { PowerRun } from './index';
 import { coDauVuot, khacDauVuot, sauLungQuai } from '../../combat/an-bo-trao';
 import { clawBleedCount } from '../../combat/dang-can';
-import { burstFx, ringFx } from '../../combat/fx';
+import { noTrung, ringFx } from '../../combat/fx';
 import { haSangCanh } from '../../combat/vfx';
 import { playSound } from '../../core/audio';
 import { BODY_Y } from '../../core/constants';
@@ -44,7 +44,7 @@ export const TRAO_POWER: Record<string, PowerRun> = {
         const bonus = sauLungQuai(e, p) || clawBleedCount(e) > 0;
         hurt(e, v * (bonus ? 1.44 : 1), 'hoa', { a: angleTo(p, e), stun: e.k === 'boss' ? 0 : 0.24 });
         khacDauVuot(e);
-        burstFx(e.x, e.y - 10, 16, 'hoa', 0.9);
+        noTrung(e, 16, 'hoa', 0.9);
       }
       tiaRachTrao(x, y - BODY_Y, 'hoa', 12, 130);
       ringFx(x, y, 78, c, 0.32, 0);
@@ -84,7 +84,7 @@ export const TRAO_POWER: Record<string, PowerRun> = {
         const bonus = clawBleedCount(f) > 0 || coDauVuot(f);
         hurt(f, v * (bonus ? 1.45 : 1), 'bang', { a, stun: f.k === 'boss' ? 0 : 0.32 });
         f.slow = Math.max(f.slow, 2.4);
-        burstFx(f.x, f.y - 10, 20, 'bang', 0.92);
+        noTrung(f, 20, 'bang', 0.92);
       }
       noLonBo(x, y, 84, 'bang', 0.25, { noReact: true, cot: 165, rung: 10, khung: 0.05, anh: OAnh.BACH_HO, dat: 'bang' });
       tiaRachTrao(x, y - BODY_Y, 'bang', 14, 150);

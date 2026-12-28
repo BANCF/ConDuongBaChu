@@ -272,7 +272,7 @@ Cơ Quan là cỗ nỏ máy nhỏ sáng bánh răng và cánh nỏ đặt trên 
 
 ## 9. Claude kiểm và sửa sau Đợt 2
 
-- Ba chiêu sinh quá 60 vật vẽ cùng lúc vì mỗi tia trúng mỗi quái nở một đốm nổ. Có `noTrung` trong `src/combat/fx.ts`: mỗi quái nhiều nhất một đốm trong 0,14 giây; `phidao_quat` từ 115 còn 53, `no_xuyen` từ 93 còn 54.
+- Ba chiêu sinh quá 60 vật vẽ cùng lúc vì mỗi tia trúng mỗi quái nở một đốm nổ. Có `noTrung` trong `src/combat/fx.ts`: mỗi quái nhiều nhất một đốm trong 0,22 giây; `phidao_quat` từ 115 còn 53, `no_xuyen` từ 93 còn 54.
 - Cả bầy cùng nổ phản ứng ngũ hành một lúc thì chỉ hai con đầu vẽ sóng chấn, chớp, sét nối. Sát thương không đổi, vũ khí nào cũng nhẹ hơn.
 - Ảnh Nhận trước là hộp xám: nay là tàn ảnh của chính nhân vật, nhuộm tối, viền sáng theo hệ (`bongToiVienSang`).
 - Dao đang bay trước vẽ bằng cả chùm dao: thêm hình một thanh lẻ `phidao1` tách từ tờ gốc.
@@ -280,3 +280,4 @@ Cơ Quan là cỗ nỏ máy nhỏ sáng bánh răng và cánh nỏ đặt trên 
 - Hoàn Ảnh quanh người trước mất hút trên nền tuyết: nay là vòng vẽ tay bay quanh thân.
 - Chiêu hợp của Trảo cho phần nổ linh căn nối sau cú xé 0,38 giây cho rõ nhịp.
 - 36 chiêu có biểu tượng riêng trong `vat.webp`.
+- Trần vật vẽ có bài kiểm riêng `cong-cu/test/luat/bo-dem.test.ts` cho mọi bộ: năm cọc, ba linh căn, chiêu thường tới 60, chiêu hợp tới 80. Ba chiêu đợt 1 (`phien_linh`, `phien_thoi`, `phattran_linh`) vượt nên cũng đã sửa.

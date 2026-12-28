@@ -1,7 +1,7 @@
 // Hai thần thông của bộ Nỏ (T111, docs/117): Cơ Nỏ Đồng Phát (g 10) và Lôi Nỏ Tề Xạ (g 17).
 import type { PowerRun } from './index';
 import { banTiaNoThang, daLenDay, xuyenNapCoQuan } from '../../combat/an-bo-no';
-import { burstFx, ringFx } from '../../combat/fx';
+import { noTrung, ringFx } from '../../combat/fx';
 import { haSangCanh } from '../../combat/vfx';
 import { playSound } from '../../core/audio';
 import { BODY_Y } from '../../core/constants';
@@ -42,7 +42,7 @@ export const NO_POWER: Record<string, PowerRun> = {
     later(0.14, () => {
       for (const e of foesIn(x, y, 78)) {
         hurt(e, v * mul, 'moc', { a, stun: e.k === 'boss' ? 0 : 0.24 });
-        burstFx(e.x, e.y - 10, 16, 'moc', 0.88);
+        noTrung(e, 16, 'moc', 0.88);
       }
       ringFx(x, y, 76, c, 0.32, 0);
       shakeScreen(6);
@@ -83,7 +83,7 @@ export const NO_POWER: Record<string, PowerRun> = {
       for (const e of foesIn(x, y, 88)) {
         hurt(e, v * 0.55 * mul, 'loi', { a, stun: e.k === 'boss' ? 0 : 0.32 });
         e.sunder = Math.max(e.sunder, 3.5);
-        burstFx(e.x, e.y - 10, 18, 'loi', 0.9);
+        noTrung(e, 18, 'loi', 0.9);
       }
       noLonBo(x, y, 84, 'loi', 0.15, { noReact: true, cot: 170, rung: 10, khung: 0.05, anh: OAnh.SET_TIM, dat: 'nut' });
     });
