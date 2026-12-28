@@ -179,7 +179,7 @@ export const DINHBA_CAST: Record<string, SkillCast> = {
           lop++;
           for (const e of foesIn(x, y, 58)) {
             const m = san.has(e) ? 1.44 : 1;
-            danhBo(e, 0.7 * m, el, { a: angleTo(e, { x, y }), stun: lop === 3 ? 0.55 : 0 });
+            danhBo(e, 0.63 * m, el, { a: angleTo(e, { x, y }), stun: lop === 3 ? 0.55 : 0 });
             e.slow = Math.max(e.slow, 3);
             e.sunder = Math.max(e.sunder, 3);
             ghiLopSong(e, 1);

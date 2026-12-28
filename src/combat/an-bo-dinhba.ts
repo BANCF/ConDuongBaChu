@@ -16,6 +16,8 @@ interface DinhBaBoState {
   soDuBaLop: number;
 }
 
+/** Lúc hiện chữ gần nhất: cả bầy đủ ba lớp cùng lúc thì chỉ hiện một chữ */
+let lucChu = -9;
 let dbGame: unknown = null;
 let dbMap = new WeakMap<Foe, TrieuSlot>();
 let dbSt: DinhBaBoState = { soHut: 0, soDuBaLop: 0 };
@@ -60,7 +62,8 @@ export function ghiLopSong(e: Foe, them = 1): number {
   map.set(e, { tang: moi, den: game.t + 4.5 });
   if (cu < 3 && moi >= 3) {
     st.soDuBaLop++;
-    if (game.mode === 'world') {
+    if (game.mode === 'world' && (game.t < lucChu || game.t - lucChu > 1.5)) {
+      lucChu = game.t;
       floatText(e.x, e.y - 38, 'tam trùng triều', '#9ce6ff', 1.05);
     }
   }

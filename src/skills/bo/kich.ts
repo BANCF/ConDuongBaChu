@@ -431,7 +431,7 @@ export const KICH_CAST: Record<string, SkillCast> = {
           tick++;
           for (const e of mucKich(x, y, R)) {
             const m = heSoXungTran(e, 1.44, goc0, lao0);
-            danhBo(e, 1.19 * m, el, { a: dir });
+            danhBo(e, 1.07 * m, el, { a: dir });
             e.sunder = Math.max(e.sunder, 2.5);
           }
           playSound('slash', 0.98 + tick * 0.08, 0.42);
@@ -495,7 +495,7 @@ export const KICH_CAST: Record<string, SkillCast> = {
           tick++;
           for (const e of mucKich(x, y, R + 4)) {
             const m = heSoXungTran(e, 1.45, goc0, lao0);
-            danhBo(e, 1.48 * m, el, { a: dir });
+            danhBo(e, 1.35 * m, el, { a: dir });
             e.sunder = Math.max(e.sunder, 3);
           }
           if (tick % 2 === 0) {

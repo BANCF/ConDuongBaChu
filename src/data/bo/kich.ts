@@ -117,7 +117,7 @@ export const KICH_THAN: Record<string, PowerDef> = {
     n: 'Lôi Kỳ Câu Xuyên',
     when: 'bao',
     cd: 6,
-    v: 7.2,
+    v: 5.2,
     d: 'Bạo kích cầm Kích phất chiến kỳ sấm móc kéo đâm xuyên {v} công; cách 90 hay vừa lao tới tăng 45%.',
   },
 };

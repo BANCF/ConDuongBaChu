@@ -110,14 +110,14 @@ export const DINHBA_THAN: Record<string, PowerDef> = {
     n: 'Tam Lãng Bồi Triều',
     when: 'chieu',
     cd: 6,
-    v: 4.2,
+    v: 6,
     d: 'Tung chiêu cầm Đinh ba đẩy ba sóng bọt gây {v} công và đặt 1 Xoáy Triều; đủ ba lớp tăng 44%.',
   },
   han_tuy_dinhba_dien: {
     n: 'Băng Tuyền Tam Cột',
     when: 'nhip',
     cd: 6.5,
-    v: 5.4,
+    v: 2.7,
     d: 'Cầm Đinh ba có quái gần mỗi 6,5s dựng ba cột triều lạnh {v} công làm chậm; đủ 3 lớp hay 3 ấn +45%.',
   },
 };

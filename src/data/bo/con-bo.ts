@@ -111,7 +111,7 @@ export const CON_THAN: Record<string, PowerDef> = {
     n: 'Côn Hoa Phản Chấn',
     when: 'biDanh',
     cd: 4.5,
-    v: 6.4,
+    v: 4.1,
     d: 'Bị đánh cầm Côn khoác khiên 10%, xoay đĩa côn hoa gạt đạn chấn {v} công quanh thân; nhịp ba tăng 44%.',
   },
   phong_tuy_con_dien: {
@@ -119,7 +119,7 @@ export const CON_THAN: Record<string, PowerDef> = {
     when: 'danh',
     every: 6,
     cd: 7.5,
-    v: 4.3,
+    v: 5.7,
     d: 'Đủ sáu đòn cầm Côn phóng dài điểm ba sóng tròn gây {v} công; đang nhịp ba hay từ 3 ấn tăng 45%.',
   },
 };

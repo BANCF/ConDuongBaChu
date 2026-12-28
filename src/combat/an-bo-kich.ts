@@ -17,15 +17,17 @@ interface KichBoState {
   soMocKeo: number;
   soXa90: number;
   soLaoToi: number;
+  /** con vừa bị móc từ xa: tới lúc nào thì vẫn tính là đánh từ xa, dù đã bị kéo lại gần */
+  mocXa: Map<Foe, number>;
 }
 
 let kichGame: unknown = null;
-let kichSt: KichBoState = { lucLao: -9, soMocKeo: 0, soXa90: 0, soLaoToi: 0 };
+let kichSt: KichBoState = { lucLao: -9, soMocKeo: 0, soXa90: 0, soLaoToi: 0, mocXa: new Map() };
 
 function layKich(): KichBoState {
   if (kichGame !== game) {
     kichGame = game;
-    kichSt = { lucLao: -9, soMocKeo: 0, soXa90: 0, soLaoToi: 0 };
+    kichSt = { lucLao: -9, soMocKeo: 0, soXa90: 0, soLaoToi: 0, mocXa: new Map() };
   }
   return kichSt;
 }
@@ -72,7 +74,7 @@ export function khacChienKy(e: Foe): void {
  */
 export function heSoXungTran(e: Foe, bonus = 1.42, goc: { x: number; y: number } = game.p, vuaLao = vuaLaoToiKich()): number {
   const s = layKich();
-  const xa90 = coChienKy(e) && dist(goc, e) >= 90;
+  const xa90 = coChienKy(e) && (dist(goc, e) >= 90 || (s.mocXa.get(e) ?? -1) > game.t);
   if (xa90) {
     s.soXa90++;
   }
@@ -120,6 +122,10 @@ export function mocKeoChienKy(
   for (const e of list) {
     if (e.dead || e.born > 0) {
       continue;
+    }
+    // xét xa gần trước khi kéo, kéo xong thì con mồi đã ở sát người
+    if (coChienKy(e) && dist(goc, e) >= 90) {
+      st.mocXa.set(e, game.t + 1.5);
     }
     const d = dist(e, { x: tx, y: ty });
     const dir = angleTo(e, { x: tx, y: ty });

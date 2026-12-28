@@ -260,8 +260,9 @@ describe('Bộ Phủ: nét riêng Lưỡi Phủ Cắm bật bay về tay, đòn 
     for (const k of chieu) {
       const thuong = doChieu('phu', k);
       const kheo = doChieu('phu', k, () => {
+        // cọc gỗ tự đầy sinh lực lại mỗi khung hình nên phải giữ nó ở 35%
         for (const f of game.foes) {
-          f.hp = f.max * 0.35;
+          Object.defineProperty(f, 'hp', { get: () => f.max * 0.35, set: () => {} });
         }
       });
       expect(kheo / thuong, `${k} khéo=${kheo.toFixed(1)} vs thường=${thuong.toFixed(1)}`).toBeGreaterThan(1.25);

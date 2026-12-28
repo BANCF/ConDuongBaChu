@@ -256,29 +256,44 @@ export function veChienKy(x: number, y: number, cao: number, el: ElementId, pha:
   }
   const c = ELEMENTS[el].c;
   const topY = y - cao;
-  const rong = cao * 0.68 * huong;
-  const vay = Math.sin(pha) * cao * 0.14;
-  const vay2 = Math.cos(pha * 1.2) * cao * 0.16;
-  if (net.bat()) {
-    net.toiNen(x + rong * 0.35, topY + cao * 0.26, cao * 0.52, 0.3, 0.38 * alpha);
-  }
-  // Cán cờ thẳng chắc
-  gfx.line(1, '#261c16', x, y, x, topY - 4, 3.2, 0.88 * alpha);
+  const rong = cao * 0.78 * huong;
+  // Cán cờ thẳng chắc, đầu cán có ngù sáng
+  gfx.line(1, '#261c16', x, y, x, topY - 5, 3.4, 0.9 * alpha);
   gfx.line(1, '#f4e6c8', x, y - 2, x, topY - 4, 1.2, 0.85 * alpha);
-  // Lá cờ tam giác đuôi nheo phất theo gió (dải mảnh liền nét, không hộp xám)
-  const midX = x + rong * 0.55;
-  const midY = topY + cao * 0.16 + vay;
-  const tipX = x + rong;
-  const tipY = topY + cao * 0.22 + vay2;
-  const botY = topY + cao * 0.44;
-  gfx.line(1, '#1d1216', x, topY + 2, midX, midY, 5.2, 0.62 * alpha);
-  gfx.line(1, '#1d1216', midX, midY, tipX, tipY, 3.6, 0.58 * alpha);
-  gfx.line(1, '#1d1216', x, botY, tipX, tipY, 4.4, 0.56 * alpha);
-  gfx.line(1, c, x, topY + 2, midX, midY, 3.2, 0.92 * alpha);
-  gfx.line(1, c, midX, midY, tipX, tipY, 2.2, 0.9 * alpha);
-  gfx.line(1, c, x, botY, midX, midY + cao * 0.1, 2.4, 0.86 * alpha);
-  gfx.line(1, c, midX, midY + cao * 0.1, tipX, tipY, 1.8, 0.84 * alpha);
-  gfx.line(1, '#fff6e0', x, topY + 2, midX, midY, 1.1, 0.92 * alpha);
+  gfx.line(1, '#fff6e0', x, topY - 5, x, topY - 9, 2.2, 0.95 * alpha);
+  // Lá cờ là vải đặc: lượt đầu trải nền tối liền mảnh, lượt sau phủ màu theo nếp gió, đuôi xẻ nheo
+  const n = Math.round(clamp(cao * 0.3, 9, 18));
+  const day = (Math.abs(rong) / n) * 2.3;
+  for (const luot of [0, 1]) {
+    let tx = x;
+    let ty = topY + 1;
+    let by = topY + cao * 0.5;
+    for (let i = 1; i <= n; i++) {
+      const t = i / n;
+      const g = pha - t * 5.2;
+      const px = x + rong * t;
+      const giua = topY + cao * (0.25 + 0.04 * t) + Math.sin(g) * cao * 0.085 * t;
+      const nua = cao * (0.25 - 0.09 * t);
+      const tren = giua - nua;
+      const duoi = giua + nua;
+      const xe = t > 0.62 ? nua * ((t - 0.62) / 0.38) * 0.92 : 0;
+      const mau = luot ? c : '#4a1a1c';
+      const a = (luot ? 0.5 + 0.2 * Math.cos(g) : 0.95) * alpha;
+      if (xe > 0) {
+        gfx.line(1, mau, px, tren, px, giua - xe, day, a);
+        gfx.line(1, mau, px, giua + xe, px, duoi, day, a);
+      } else {
+        gfx.line(1, mau, px, tren, px, duoi, day, a);
+      }
+      if (luot) {
+        gfx.line(1, '#fff0c8', tx, ty, px, tren, 1.4, 0.9 * alpha);
+        gfx.line(1, '#2a1014', tx, by, px, duoi, 1.6, 0.85 * alpha);
+      }
+      tx = px;
+      ty = tren;
+      by = duoi;
+    }
+  }
 }
 
 /** Vệt lửa bụi trên đường xung phong của Kích */

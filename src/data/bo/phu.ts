@@ -117,7 +117,7 @@ export const PHU_THAN: Record<string, PowerDef> = {
     n: 'Liệt Hỏa Hồi Phủ',
     when: 'ket',
     cd: 6.5,
-    v: 7.6,
+    v: 6.1,
     d: 'Đòn kết cầm Phủ gọi mọi Lưỡi Phủ xoay lửa về tay bổ chẻ gây {v} công; địch dưới 40% máu tăng 45%.',
   },
 };

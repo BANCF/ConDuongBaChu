@@ -346,7 +346,7 @@ export const PHU_CAST: Record<string, SkillCast> = {
           tick++;
           for (const e of foesIn(x, y, R)) {
             const m = heSoDonHa(e, 1.44);
-            danhBo(e, 1.24 * m, el, { a: angleTo({ x, y }, e) });
+            danhBo(e, 1.12 * m, el, { a: angleTo({ x, y }, e) });
             e.sunder = Math.max(e.sunder, 2.4);
           }
           damGoVang(x, y - 8, el, 12, 145);
@@ -403,7 +403,7 @@ export const PHU_CAST: Record<string, SkillCast> = {
           tick++;
           for (const e of foesIn(x, y, R + 4)) {
             const m = heSoDonHa(e, 1.45);
-            danhBo(e, 1.54 * m, el, { a: angleTo({ x, y }, e) });
+            danhBo(e, 1.41 * m, el, { a: angleTo({ x, y }, e) });
             e.sunder = Math.max(e.sunder, 3);
           }
           if (tick % 2 === 0) {
