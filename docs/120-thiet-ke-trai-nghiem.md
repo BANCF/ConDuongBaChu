@@ -8,17 +8,20 @@ Theo truyện: thân xác bị hủy thì Nguyên Anh thoát ra, mang theo trí 
 
 ## Mạch chuyện một câu
 
-Vạn năm trước ngươi lấy thân làm chốt khóa cửa trời; vạn năm sau ngươi tỉnh dậy tay trắng giữa tuyết, tu lại từ đầu, và đi hết con đường để gặp lại chính cánh cửa đó.
+Vạn năm trước ngươi lấy thân làm chốt khóa cửa trời; vạn năm sau ngươi tỉnh dậy tay trắng, tu lại từ đầu, và khi trở lại trước cánh cửa đó mới biết nó chỉ là cửa đầu tiên.
+
+**Thầy chốt 29/12/2026:** Độ Kiếp ở Việt Long Tinh chỉ là khởi đầu, sau này còn Tiên Giới rồi Nguyên Giới. Hệ Thống chỉ dẫn dắt, không thú nhận, không giải thích lai lịch. Người chơi tự ghép từ những mảnh thấy được. Ba câu hỏi để ngỏ hết phần này, không ai trong game trả lời hay nói gần nói xa rằng mình biết: Vô Tướng Thiên Ma do ai sai tới; Hệ Thống là gì, từ đâu mà có; vì sao lại chọn người chơi.
 
 | Lúc | Người chơi biết thêm |
 | --- | --- |
 | Mở đầu | Mình từng ở đỉnh Độ Kiếp, chết ở Đoạn Thiên Môn. Ai đánh, vì sao thì chưa rõ |
-| Tỉnh ở thôn | Quên hết. Hệ Thống bám theo Nguyên Anh từ kiếp trước, giấu chuyện này, chỉ buột miệng "lần này đừng chậm nữa" |
+| Tỉnh ở thôn | Quên hết. Hệ Thống xuất hiện như một tiếng nói lạ, chỉ giao việc và chỉ đường |
 | Lên Trúc Cơ | Hồi ức 1: cửa trời hé, một bàn tay đen thò qua khe |
 | Lên Kim Đan | Hồi ức 2: các đồng đạo ngã xuống, chỉ còn mình đứng |
-| Lên Nguyên Anh | Hồi ức 3: mình đập nát thân xác làm thanh chốt; Nguyên Anh bay ra, một giọng nói lạ nhận lấy nó: Hệ Thống |
-| Lên Hóa Thần | Hệ Thống thú nhận đã chờ vạn năm, vì chốt cũ sắp gãy |
-| Chương năm, việc `ct6` | Kiếp Lôi Môn Tướng cúi đầu nhường chỗ vì nhận ra người đóng chốt cũ |
+| Lên Nguyên Anh | Hồi ức 3: mình lấy thân xác làm thanh chốt, cửa trời khép lại, Nguyên Anh rơi vào bóng tối. Cảnh dừng ở đó |
+| Lên Hóa Thần | Hồi ức 4: trước khi cửa khép, thấy sau khe còn một bầu trời khác, rộng hơn. Hỏi thì Hệ Thống chỉ đáp: "Ký chủ chưa đủ mạnh để hỏi câu đó", rồi giao việc tiếp |
+| Chương năm, việc `ct6` | Kiếp Lôi Môn Tướng cúi đầu nhường chỗ như đã quen người chơi từ lâu, không nói vì sao |
+| Sau `ct6`, Độ Kiếp Viên mãn | Chốt đã vững, cửa trời hé cho riêng người đủ sức bước qua: phía trên là Tiên Giới. Câu cuối của Hệ Thống: "Khởi động xong. Bây giờ mới bắt đầu." Phần Tiên Giới làm sau |
 
 Bốn hồi ức là cảnh ngắn 3 tới 5 câu, bỏ qua được, xem lại được ở trang Nhiệm vụ.
 
@@ -26,7 +29,7 @@ Bốn hồi ức là cảnh ngắn 3 tới 5 câu, bỏ qua được, xem lại 
 
 - Chạy ngay sau khi tạo nhân vật mới, 60 tới 90 giây, nút Bỏ qua luôn hiện. Nhân vật cũ không bị bắt xem.
 - Đứng ở Đoạn Thiên Môn, đúng dáng người vừa tạo nhưng mặc ngoại trang rực rỡ, cảnh giới Độ Kiếp Viên mãn, cầm Thái Hư Lưu Quang Kiếm. Ba nút chiêu lớn và nút lướt. Trong 5 giây đầu đã có quái để đánh.
-- Ba nhịp: (a) quét sạch ba đợt yêu binh, mỗi chiêu thổi bay cả bầy; (b) khe cửa mở, **Vô Tướng Thiên Ma** bước ra, đánh được, có hai đòn báo trước để tập né; (c) nó còn ba phần mười thì cửa trời sập, không né được nữa, thân xác tan, tiểu Nguyên Anh bay ra, chữ hiện "Kiếp này đã tận", Hệ Thống kêu "Ting", rồi trắng màn, tỉnh trong tuyết.
+- Ba nhịp: (a) quét sạch ba đợt yêu binh, mỗi chiêu thổi bay cả bầy; (b) khe cửa mở, **Vô Tướng Thiên Ma** bước ra, đánh được, có hai đòn báo trước để tập né; (c) nó còn ba phần mười thì cửa trời sập, không né được nữa, thân xác tan, tiểu Nguyên Anh bay ra, chữ hiện "Kiếp này đã tận", một tiếng "Ting" rất khẽ, không lời nào, rồi trắng màn, tỉnh trong tuyết.
 - Thua là do chuyện, không phải do kém: người chơi gục sớm ở nhịp (b) thì nhảy luôn sang (c), không có màn thua.
 - Sau khi tỉnh: vũ khí tới tay trong 60 giây. Thợ rèn đưa vũ khí trước rồi mới nhờ đuổi sói (đổi thứ tự lời ở việc thứ hai của cả bốn đại lục), lời thoại trước lúc đó rút còn nhiều nhất năm câu.
 - Đo bằng người chơi máy: từ lúc bấm Tạo nhân vật tới cú đánh đầu dưới 15 giây; từ lúc tỉnh ở thôn tới lúc cầm vũ khí dưới 60 giây, tới con quái đầu tiên dưới 90 giây.
