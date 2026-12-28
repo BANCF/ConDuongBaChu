@@ -394,3 +394,237 @@ export function mucGat(
     tranh: 0.18,
   });
 }
+
+/** Ba tới bốn vệt cào song song sắc lẹm rách không khí của Trảo (lõi trắng viền màu linh căn, không cháy trắng) */
+export function vetCaoTrao(
+  x: number,
+  y: number,
+  dai: number,
+  rot: number,
+  age: number,
+  el: ElementId,
+  o: { so?: number; cong?: number; alpha?: number; day?: number } = {},
+): void {
+  const c = ELEMENTS[el].c;
+  const so = o.so ?? 3;
+  const cong = o.cong ?? 1;
+  const a = (o.alpha ?? 1) * clamp(1 - age * 0.65, 0, 1);
+  const day = o.day ?? 2.4;
+  if (a <= 0.02) {
+    return;
+  }
+  const dx = Math.cos(rot);
+  const dy = Math.sin(rot);
+  const nx = -dy;
+  const ny = dx;
+  if (net.bat() && dai >= 30) {
+    net.chem(x, y, Math.min(dai * 0.62, 68), rot, clamp(age, 0, 1), {
+      el,
+      el2: 'am',
+      lat: cong >= 0 ? 1 : -1,
+      cung: 1.45,
+      day: 0.58,
+      alpha: 0.42 * a,
+      tranh: 0.2,
+    });
+  }
+  const cach = Math.max(4.5, Math.min(9.5, dai * 0.12));
+  const segs = 6;
+  for (let s = 0; s < so; s++) {
+    const lech = (s - (so - 1) * 0.5) * cach;
+    const tiLeDai = 1 - Math.abs(s - (so - 1) * 0.5) * 0.12;
+    const len = dai * tiLeDai;
+    const bx0 = x - dx * len * 0.46 + nx * lech;
+    const by0 = y - dy * len * 0.46 + ny * lech * 0.84;
+    let px = bx0;
+    let py = by0;
+    for (let i = 1; i <= segs; i++) {
+      const u = i / segs;
+      const vong = Math.sin(u * Math.PI) * cong * len * 0.14;
+      const bx = bx0 + dx * len * u + nx * vong;
+      const by = by0 + dy * len * u + ny * vong * 0.84;
+      const w = Math.sin(u * Math.PI);
+      gfx.line(1, c, px, py, bx, by, Math.max(1.2, day * 1.9 * w), 0.88 * a);
+      gfx.line(1, '#f7fbff', px, py, bx, by, Math.max(0.8, day * 0.72 * w), 0.94 * a);
+      px = bx;
+      py = by;
+    }
+  }
+}
+
+/** Tia sáng màu linh căn bắn ra theo hướng cào (thay máu đỏ) */
+export function tiaRachTrao(x: number, y: number, el: ElementId, so = 8, toc = 125): void {
+  if (!net.bat()) {
+    return;
+  }
+  net.hat({ x, y, el, loai: LoaiHat.TIA_LUA, soLuong: so, tocDo: toc, co: 3.2, doi: 0.46, bayLen: 36 });
+  net.hat({
+    x,
+    y,
+    el: 'trang',
+    loai: LoaiHat.DOM,
+    soLuong: Math.max(2, Math.floor(so * 0.45)),
+    tocDo: toc * 0.8,
+    co: 2.4,
+    doi: 0.36,
+    bayLen: 26,
+  });
+}
+
+/** Vòng kim loại chạm hoa văn có dải sáng tròn kéo theo (đặc trưng Hoàn), tránh mảng đặc hay cháy trắng */
+export function vongHoaVan(
+  x: number,
+  y: number,
+  r: number,
+  rot: number,
+  el: ElementId,
+  o: { alpha?: number; det?: number; khia?: number; long?: boolean; duoi?: number } = {},
+): void {
+  const c = ELEMENTS[el].c;
+  const a = o.alpha ?? 1;
+  const det = o.det ?? 0.78;
+  const khia = o.khia ?? 6;
+  if (a <= 0.02) {
+    return;
+  }
+  const rNgoai = r;
+  const rTrong = r * 0.72;
+  if (net.bat()) {
+    // Dải sáng tròn kéo theo dạng mảnh nhẹ (tranh <= 0.2 để không cháy trắng)
+    net.chem(x, y, Math.min(rNgoai, 64), rot, 0.28, {
+      el,
+      el2: 'kim',
+      cung: o.duoi ?? 3.4,
+      day: 0.56,
+      alpha: 0.52 * a,
+      tranh: 0.16,
+    });
+  }
+  // Vành kim loại ngoài và trong liền nét
+  gfx.ring(1, c, x, y, rNgoai, rNgoai * det, 2.5, 0.88 * a);
+  gfx.ring(1, '#f8fbff', x, y, rNgoai * 0.92, rNgoai * 0.92 * det, 1.1, 0.92 * a);
+  if (o.long) {
+    gfx.ring(1, c, x, y, rTrong, rTrong * det, 1.8, 0.72 * a);
+  }
+  // Khía hoa văn chạm dọc vành quay theo rot
+  for (let i = 0; i < khia; i++) {
+    const z = rot + (i * TAU) / khia;
+    const x0 = x + Math.cos(z) * rTrong;
+    const y0 = y + Math.sin(z) * rTrong * det;
+    const x1 = x + Math.cos(z) * (rNgoai + 2.5);
+    const y1 = y + Math.sin(z) * (rNgoai + 2.5) * det;
+    gfx.line(1, i % 2 === 0 ? '#ffffff' : c, x0, y0, x1, y1, 1.5, 0.82 * a);
+  }
+}
+
+/** Bánh răng cơ quan phát sáng (đặc trưng Nỏ): vòng răng cưa đều và nan trục xoay theo rot */
+export function banhRangNo(x: number, y: number, r: number, rot: number, el: ElementId, alpha = 1, rang = 8, det = 0.72): void {
+  if (alpha <= 0.02) {
+    return;
+  }
+  const c = ELEMENTS[el].c;
+  gfx.ring(0, c, x, y, r, r * det, 2, 0.85 * alpha);
+  gfx.ring(0, '#f5fbff', x, y, r * 0.56, r * 0.56 * det, 1.2, 0.78 * alpha);
+  for (let i = 0; i < rang; i++) {
+    const z = rot + (i * TAU) / rang;
+    const x0 = x + Math.cos(z) * r * 0.86;
+    const y0 = y + Math.sin(z) * r * 0.86 * det;
+    const x1 = x + Math.cos(z) * (r + 4.5);
+    const y1 = y + Math.sin(z) * (r + 4.5) * det;
+    gfx.line(0, i % 2 === 0 ? '#ffffff' : c, x0, y0, x1, y1, 2.2, 0.86 * alpha);
+    if (i % 2 === 0) {
+      const x2 = x + Math.cos(z) * r * 0.56;
+      const y2 = y + Math.sin(z) * r * 0.56 * det;
+      gfx.line(0, c, x, y, x2, y2, 1.4, 0.72 * alpha);
+    }
+  }
+}
+
+/** Mũi tên nỏ thân thẳng tắp kèm vệt xuyên phá thẳng (khác hẳn tên cong của Cung) */
+export function muiTenThang(x0: number, y0: number, x1: number, y1: number, day: number, el: ElementId, alpha = 1): void {
+  if (alpha <= 0.02) {
+    return;
+  }
+  const c = ELEMENTS[el].c;
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const len = Math.hypot(dx, dy);
+  if (len < 4) {
+    return;
+  }
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+  if (net.bat()) {
+    net.doanTia(x0, y0, x1, y1, day * 2.2, { el, alpha: 0.55 * alpha });
+  }
+  gfx.line(1, c, x0, y0, x1, y1, day * 1.5, 0.9 * alpha);
+  gfx.line(1, '#ffffff', x0, y0, x1, y1, Math.max(1, day * 0.65), 0.96 * alpha);
+  // Đầu mũi tên sắc nhọn chữ V ở đầu (x1, y1)
+  const canh = Math.max(6, day * 3.1);
+  const bx = x1 - ux * canh;
+  const by = y1 - uy * canh;
+  gfx.line(1, '#ffffff', x1, y1, bx + nx * canh * 0.48, by + ny * canh * 0.48, Math.max(1.3, day * 0.8), 0.95 * alpha);
+  gfx.line(1, '#ffffff', x1, y1, bx - nx * canh * 0.48, by - ny * canh * 0.48, Math.max(1.3, day * 0.8), 0.95 * alpha);
+}
+
+/** Bóng tàn ảnh tối viền sáng theo hệ (đặc trưng Phi đao): không dùng khối đặc che quái */
+export function bongToiVienSang(x: number, y: number, cao: number, el: ElementId, alpha = 1, pha = 0): void {
+  if (alpha <= 0.02) {
+    return;
+  }
+  const c = ELEMENTS[el].c;
+  const lay = Math.sin(pha) * 2.2;
+  const dauY = y - cao + lay;
+  const vaiY = y - cao * 0.68 + lay * 0.6;
+  const rong = cao * 0.28;
+  // Lõi bóng tối mờ thanh mảnh và viền sáng sắc gọn theo linh căn
+  gfx.line(1, '#0e1019', x, y, x, dauY + 4, rong * 1.15, 0.56 * alpha);
+  gfx.ring(1, c, x, dauY, cao * 0.14, cao * 0.14, 1.4, 0.88 * alpha);
+  gfx.line(1, c, x - rong, vaiY, x + rong, vaiY, 1.6, 0.85 * alpha);
+  gfx.line(1, c, x - rong * 0.85, vaiY, x - rong * 0.55, y, 1.5, 0.76 * alpha);
+  gfx.line(1, c, x + rong * 0.85, vaiY, x + rong * 0.55, y, 1.5, 0.76 * alpha);
+  gfx.line(1, '#ffffff', x, dauY + 3, x, y - 3, 1.0, 0.42 * alpha);
+  gfx.ring(0, c, x, y, rong * 1.45, rong * 0.72, 1.3, 0.62 * alpha);
+}
+
+/** Hàng nhiều phi đao mảnh nhỏ xếp thẳng hàng kèm vệt bóng tối viền sáng */
+export function hangDaoManh(
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  so: number,
+  el: ElementId,
+  alpha = 1,
+  dai = 16,
+): void {
+  if (alpha <= 0.02) {
+    return;
+  }
+  const c = ELEMENTS[el].c;
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const len = Math.hypot(dx, dy);
+  if (len < 4) {
+    return;
+  }
+  const a = Math.atan2(dy, dx);
+  const ux = dx / len;
+  const uy = dy / len;
+  // Vệt bóng tối + viền sáng liền nét (nhiều nhất 1 net.doanTia làm quầng)
+  gfx.line(1, '#10121c', x0, y0, x1, y1, 4.2, 0.48 * alpha);
+  if (net.bat()) {
+    net.doanTia(x0, y0, x1, y1, 4.5, { el, alpha: 0.48 * alpha });
+  }
+  gfx.line(1, c, x0, y0, x1, y1, 1.6, 0.85 * alpha);
+  const n = Math.max(1, Math.min(8, so));
+  for (let i = 0; i < n; i++) {
+    const u = n === 1 ? 0.6 : (i + 0.5) / n;
+    const px = x0 + dx * u;
+    const py = y0 + dy * u;
+    veBinhBo('phidao', el, px, py, a, dai, 0.92 * alpha);
+    gfx.line(1, '#ffffff', px - ux * 5, py - uy * 5, px + ux * 7, py + uy * 7, 1.2, 0.92 * alpha);
+  }
+}

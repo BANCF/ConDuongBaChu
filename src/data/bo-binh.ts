@@ -1,9 +1,13 @@
 // Bộ riêng của mười sáu dạng binh khí (T111, docs/117): tiền tố mã chiêu và khí ấn. Chỉ dữ liệu.
 import type { DangId } from '../types';
 import { CAM_AN } from './bo/cam';
+import { HOAN_AN } from './bo/hoan';
 import { LIEM_AN } from './bo/liem';
+import { NO_AN } from './bo/no';
 import { PHATTRAN_AN } from './bo/phattran';
+import { PHIDAO_AN } from './bo/phidao';
 import { PHIEN_AN } from './bo/phien';
+import { TRAO_AN } from './bo/trao';
 
 /** Khí ấn đặt ở đâu: 'dat' nằm trên sân, 'than' xoay quanh người, 'quai' bám trên quái */
 export type AnKieu = 'dat' | 'than' | 'quai';
@@ -40,4 +44,8 @@ export const BO_RIENG: Partial<Record<DangId, BoBinhDef>> = {
   liem: LIEM_AN,
   cam: CAM_AN,
   phat_tran: PHATTRAN_AN,
+  trao: TRAO_AN,
+  hoan: HOAN_AN,
+  no: NO_AN,
+  phi_dao: PHIDAO_AN,
 };
