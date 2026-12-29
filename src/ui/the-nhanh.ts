@@ -5,6 +5,7 @@ import { ctTinMoi, dongCtTin, type CtTinMoi } from '../core/cong-tich';
 import { betterGear, type DoHon } from '../core/do-hon';
 import { $ } from '../core/env';
 import { on } from '../core/events';
+import { isHoiSinhChan } from '../core/hoi-sinh';
 import { lanGuc, xongGuc, type LanGuc, type NutGuc } from '../core/loi-khuyen';
 import { gradeColor, gradeName } from '../core/pham-cap';
 import type { GearItem } from '../core/progress';
@@ -43,7 +44,7 @@ const theGuc = (q: LanGuc, touch: boolean): string =>
 const theCt = (c: CtTinMoi): string =>
   `<div class="tn-ct">${art(c.ic, 1)}<p><b>Công tích: ${esc(c.ten)}</b><small>Bậc ${c.bac}/${c.tongBac} · +${c.diem} điểm · +${c.ngoc} Duyên Ngọc</small></p><button type="button" data-n="ct" class="tn-chinh">Mở sổ</button><button type="button" data-n="boct" aria-label="Đóng">✕</button></div>`;
 
-const ranh = (): boolean => !isBookOpen() && !isSmithOpen() && !isBigMapOpen() && !game.talk && !game.over;
+const ranh = (): boolean => !isBookOpen() && !isSmithOpen() && !isBigMapOpen() && !game.talk && !game.over && !isHoiSinhChan();
 
 /** Màn chạm chật: nút nói chuyện và nút đang đi nằm đúng chỗ thẻ, thẻ mời mặc đồ nhường cho chúng */
 const nhuong = (): boolean =>

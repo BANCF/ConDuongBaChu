@@ -56,6 +56,9 @@ let haTruoc: { e: Foe | null; t: number } | null = null;
 on('gucCho', () => {
   haTruoc = { e: keHa(), t: game.t };
 });
+on('hoiSinhMo', () => {
+  haTruoc = { e: keHa(), t: game.t };
+});
 on('cuuDay', () => {
   haTruoc = null;
 });

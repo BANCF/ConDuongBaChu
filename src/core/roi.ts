@@ -21,6 +21,7 @@ import type { ElementId } from '../types';
 import { playSound } from './audio';
 import { addFx, addSparks, floatText } from './effects';
 import { emit } from './events';
+import { isHoiSinhChan } from './hoi-sinh';
 import { chuLinhThach, tachLinhThach } from './gia';
 import { TAU, dist, rand } from './math';
 import { capOf, gradeColor, phamOf } from './pham-cap';
@@ -63,8 +64,12 @@ export function dropThing(o: DropLook) {
   addFx({
     l: o.l ?? 120,
     lay: 0,
+    roi: true,
     up(dt: number) {
       const p = game.p;
+      if (p.dead || isHoiSinhChan()) {
+        return;
+      }
       const d = dist(p, { x: ox, y: oy });
       if (d < R && this.t > 0.45) {
         pulled = true;

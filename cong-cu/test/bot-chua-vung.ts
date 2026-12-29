@@ -4,6 +4,7 @@ import { WATER_MASK } from '../../src/assets';
 import { hoaHinh } from '../../src/core/di-vat';
 import { spareHeal } from '../../src/core/dan-duoc';
 import { drinkPotion } from '../../src/core/hero-actions';
+import { isBangHoiSinh } from '../../src/core/hoi-sinh';
 import { enterZone } from '../../src/core/packs';
 import { defaultProgress, setProgress } from '../../src/core/progress';
 import { game } from '../../src/core/state';
@@ -49,7 +50,7 @@ export function dauChuaVung(
     do_.nguoi();
     release();
     if (boss.dead || boss.hp <= 0) return do_.ket(true, Math.round(i / 60));
-    if (world.zone?.id !== zone.id) return do_.ket(false, Math.round(i / 60));
+    if (world.zone?.id !== zone.id || isBangHoiSinh()) return do_.ket(false, Math.round(i / 60));
     if (p.hp < p.max * 0.52 && p.potions + spareHeal() > 0 && p.potionT <= 0) drinkPotion();
     bamPhim(boss, w, { x: nha.x, y: nha.y, r: 190 }, i, seed, ne, loi);
     run(1 / 60);

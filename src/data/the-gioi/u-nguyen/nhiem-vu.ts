@@ -139,7 +139,7 @@ export const U_NGUYEN_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 620, coin: 180, dan: { thach_phu: 1 } },
+    thuong: { exp: 620, coin: 180, dan: { thach_phu: 1, hoi_hon: 1 } },
     thoai: {
       giao: [
         ['lucthanh', 'Chạy trốn cái đầm? Hèn gì mấy đêm nay đèn ngoài rìa trại cứ tự tắt rồi biến mất!'],

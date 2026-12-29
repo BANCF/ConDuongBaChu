@@ -51,11 +51,12 @@ import { validateThap } from './thap';
 import { validateTreo } from './treo';
 import { validateYc } from './y-canh';
 import { validateVq } from './vong-quay';
+import { NGUYEN_ANH } from '../data/hoi-sinh';
 import { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult } from './kiem';
 
 export { hasOwnKey, isNonNegFinite, isNonNegInt, isPosInt, isRecord, type ValidationResult };
 
-export const SAVE_VERSION = 26 as const;
+export const SAVE_VERSION = 27 as const;
 export const SLOT_IDS = [1, 2, 3] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
 export const MAX_IMPORT_BYTES = 200 * 1024;
@@ -102,6 +103,8 @@ export interface SaveProgress extends SaveTrove {
   treo: SoTreo;
   /** Từ bản 25 (T105): ý cảnh vũ kỹ đã chọn */
   yc: SoYCanh;
+  /** Từ bản 27 (T124): giây hồi còn lại của Tiểu Nguyên Anh */
+  naCd: number;
 }
 
 export interface SaveArts {
@@ -142,6 +145,7 @@ export function createDefaultProgress(): SaveProgress {
     km: kmMoi(),
     treo: treoMoi(),
     yc: ycMoi(),
+    naCd: 0,
   };
 }
 
@@ -179,6 +183,7 @@ export function cloneProgressSave(p: SaveProgress): SaveProgress {
     km: chepKm(p.km),
     treo: chepTreo(p.treo),
     yc: chepYc(p.yc),
+    naCd: gonSo(p.naCd ?? 0, 1),
   };
 }
 
@@ -572,6 +577,11 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
   if ('error' in yc) {
     return yc;
   }
+  const naCdRaw = raw.naCd === undefined ? 0 : raw.naCd;
+  if (!isNonNegFinite(naCdRaw)) {
+    return { ok: false, error: 'Thời gian hồi Tiểu Nguyên Anh không hợp lệ.' };
+  }
+  const naCd = Math.min(naCdRaw, NGUYEN_ANH.hoiMax);
   return {
     ok: true,
     value: {
@@ -590,6 +600,7 @@ function validateProgress(raw: Record<string, unknown>): ValidationResult<SavePr
       km: km.value,
       treo: treo.value,
       yc: yc.value,
+      naCd,
       realm,
       stage,
       exp,

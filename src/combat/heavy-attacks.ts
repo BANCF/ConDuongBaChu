@@ -12,6 +12,7 @@ import { addSeal } from './seals';
 import { playSound } from '../core/audio';
 import { dangCam } from '../core/dang-binh';
 import { DONG, ghiDong } from '../core/ghi-dong';
+import { isHoiSinhChan } from '../core/hoi-sinh';
 import { hitArea, hitFoe } from '../core/damage';
 import { addFx, addShot, later, shakeScreen } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
@@ -25,7 +26,7 @@ export function stepCharge(dt: number) {
   const p = game.p;
   const w = heldWeapon();
   // tay không chưa có trọng kích
-  if (game.over || game.guc || p.form > 0 || w == 'tay') {
+  if (game.over || game.guc || isHoiSinhChan() || p.form > 0 || w == 'tay') {
     p.charging = null;
     return;
   }
@@ -84,7 +85,7 @@ export function stepCharge(dt: number) {
 export function releaseHeavy(lv: 1 | 2, a: number, T: Target) {
   const p = game.p;
   const w = heldWeapon();
-  if (w == 'tay') {
+  if (w == 'tay' || isHoiSinhChan()) {
     return;
   }
   const el = rootAt(1);

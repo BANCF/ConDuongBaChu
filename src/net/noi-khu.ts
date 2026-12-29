@@ -180,7 +180,7 @@ const moc = (): Moc => {
       (isMeditating() ? CO.thien : 0) |
       (p.weaponIdx ? CO.phu : 0) |
       (game.cuoi ? CO.cuoi : 0) |
-      (game.guc ? CO.guc : 0),
+      (game.guc || game.hoiSinh ? CO.guc : 0),
   };
 };
 

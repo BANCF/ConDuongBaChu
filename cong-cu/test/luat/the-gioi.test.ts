@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { ATLAS } from '../../../src/assets';
 import { hurtHero, killFoe } from '../../../src/core/damage';
 import { on } from '../../../src/core/events';
+import { hoiSinhVeThon, isBangHoiSinh } from '../../../src/core/hoi-sinh';
 import {
   GATE_FADE_T,
   GATE_SAFE_R,
@@ -286,7 +287,7 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
     expect(Math.hypot(reborn.x - game.p.x, reborn.y - game.p.y)).toBeGreaterThanOrEqual(RESPAWN_MIN_DIST);
   });
 
-  it('gục ở chế độ world thì tỉnh ở thôn, đầy máu, không mất gì, không dùng endGame', () => {
+  it('gục ở chế độ world thì hiện bảng hồi sinh, chọn Về thôn thì tỉnh ở thôn, đầy máu, không mất gì, không dùng endGame', () => {
     open({ reg: 'tuyet' }, 'world', 13);
     enterZone('bt_dong', null);
     game.kills = 7;
@@ -295,6 +296,8 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
     game.p.invulnT = 0;
     hurtHero(9999);
     expect(game.over).toBeNull();
+    expect(isBangHoiSinh()).toBe(true);
+    expect(hoiSinhVeThon()).toBe(true);
     expect(world.zone?.id).toBe('bt_thon');
     expect(game.p.x).toBe(ZONES.bt_thon.spawn.x);
     expect(game.p.y).toBe(ZONES.bt_thon.spawn.y);
@@ -362,7 +365,7 @@ describe('chế độ world: bãi quái, vùng an toàn, tỉnh lại ở thôn 
   });
 
   it('bản lưu version 1 nâng lên version hiện tại: đứng ở Tuyết Khê Thôn, chưa có tên, không mất vũ khí hay số trận', () => {
-    expect(SAVE_VERSION).toBe(26);
+    expect(SAVE_VERSION).toBe(27);
     const v1 = {
       version: 1,
       createdAt: 1700000000000,

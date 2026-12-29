@@ -1,5 +1,6 @@
 // Phần giao diện vẽ lại mỗi khung hình, đúng thứ tự chồng lên nhau. main.ts chỉ gọi drawUi() một lần mỗi khung.
 import { drawBigMap } from './ban-do';
+import { drawBangHoiSinh } from './bang-hoi-sinh';
 import { drawDongDaoHud } from './dong-dao';
 import { drawGuide } from './chi-dan-hud';
 import { drawTalk } from './hop-thoai';
@@ -30,6 +31,7 @@ export function drawUi(): void {
   drawWalkButton();
   drawSmith();
   drawTheNhanh();
+  drawBangHoiSinh();
   drawKiepPanel();
   drawTalk();
   drawBook();

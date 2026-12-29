@@ -1,5 +1,6 @@
 // Vẽ một khung: camera, cảnh, nhân vật, dân làng, thú, hiệu ứng và không khí của vùng.
 import { isNarrow, reducedMotion } from '../core/env';
+import { isNguyenAnh } from '../core/hoi-sinh';
 import { drawThien } from '../core/thien';
 import { clamp, mixRgb, rand } from '../core/math';
 import { GATE_R, gateDeny, gateStandT } from '../core/packs';
@@ -22,6 +23,7 @@ import { buocVaVeXacQuai, ghiQuaiCpuMs } from './quai-dong';
 import { drawDongDao } from './dong-dao';
 import { drawVongCuu } from './dong-doi';
 import { drawHero } from './hero';
+import { buocVaVeBuiNguyenAnh } from './nguyen-anh';
 import { drawSeals } from './seals';
 import { drawShot } from './shots';
 import { drawTerrain } from './dia-hinh';
@@ -618,8 +620,11 @@ export function drawFrame() {
   if (!game.hideP) {
     drawThien();
     drawSpirit();
-    drawAura(p);
-    drawHero(p);
+    if (!isNguyenAnh()) {
+      drawAura(p);
+    }
+    buocVaVeBuiNguyenAnh(dtFrame);
+    drawHero(p, undefined, dtFrame);
   }
   for (let i = 0; i < game.shots.length; i++) {
     drawShot(game.shots[i]);

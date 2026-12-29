@@ -173,7 +173,7 @@ export const BANG_THIEN_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 620, coin: 180, dan: { thach_phu: 1 } },
+    thuong: { exp: 620, coin: 180, dan: { thach_phu: 1, hoi_hon: 1 } },
     thoai: {
       giao: [
         ['bachtocam', 'Tiếng gầm trong Băng Phách Động? Ta có nghe. Không phải tiếng dọa, {goi} ạ. Đó là tiếng đau.'],

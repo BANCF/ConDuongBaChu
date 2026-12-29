@@ -13,6 +13,7 @@ import { TAU, angleTo, dist, rand } from './math';
 import { keepOutOfSanctuaries } from './packs';
 import { prog, realmFactor, uyAp } from './progress';
 import { stepRoi } from './roi-thu';
+import { isBangHoiSinh } from './hoi-sinh';
 import { game } from './state';
 import { currentRegion, settle, walkTo } from './world';
 import { stepPoison } from './yeu-than';
@@ -278,6 +279,11 @@ export function stepFoe(e: Foe, dt: number) {
   // đồng đội đang giữ con này: máy mình chỉ dựng lại theo tin (O07B)
   if (e.chu) {
     stepRoi(e, dt);
+    return;
+  }
+  // Đang mở bảng hồi sinh ba lựa chọn: giữ nguyên vị trí và máu quái/trùm để Hồi Hồn Đan đánh tiếp đúng chỗ
+  if (isBangHoiSinh() && e.aggro) {
+    e.ph += dt * 0.4;
     return;
   }
   if (e.home) {

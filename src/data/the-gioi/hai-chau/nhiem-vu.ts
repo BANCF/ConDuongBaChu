@@ -165,7 +165,7 @@ export const HAI_CHAU_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 620, coin: 180, dan: { thach_phu: 1 } },
+    thuong: { exp: 620, coin: 180, dan: { thach_phu: 1, hoi_hon: 1 } },
     thoai: {
       giao: [
         ['trieutamnuong', 'Chị không khóc đâu, {goi} đừng nhìn chị thế. Chị chỉ muốn biết chuyện gì đã xảy ra.'],

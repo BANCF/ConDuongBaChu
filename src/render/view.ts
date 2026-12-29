@@ -274,6 +274,9 @@ export function drawSprite(f: string, x: number, y: number, o: SpriteOptions = {
     s.fr = f;
   }
   s.setPosition(X, Math.round((Y - (o.z || 0)) * doNet) / doNet);
+  if (s.isCropped) {
+    s.setCrop();
+  }
   s.setRotation(o.r || 0);
   const k = (o.s || 1) / s.hn;
   s.setScale((o.fx ? -1 : 1) * (o.sx ? o.sx / s.hn : k), (o.fy ? -1 : 1) * (o.sy ? o.sy / s.hn : k));

@@ -9,6 +9,7 @@ import { dist } from './math';
 import { questOf } from './nhiem-vu';
 import { AGGRO_R, GATE_R, gateDeny, npcHere } from './packs';
 import { game } from './state';
+import { isHoiSinhChan } from './hoi-sinh';
 import { isMeditating, stopThien } from './thien';
 import { findPath, thong, type Shun } from './tim-duong';
 import { crossDeny, nearTran } from './truyen-tong';
@@ -137,7 +138,7 @@ function begin(aim: Aim): boolean {
     }
     return false;
   }
-  if (game.over || game.guc || game.talk || game.travel?.loading || game.travel?.fade?.phase === 'out') {
+  if (game.over || game.guc || isHoiSinhChan() || game.talk || game.travel?.loading || game.travel?.fade?.phase === 'out') {
     return false;
   }
   if (isMeditating()) {
@@ -346,7 +347,7 @@ export function stepWalk(dt: number): Point | null {
   if (!walk) {
     return null;
   }
-  if (takesOver() || game.talk || game.over || game.guc || game.mode !== 'world' || isMeditating()) {
+  if (takesOver() || game.talk || game.over || game.guc || isHoiSinhChan() || game.mode !== 'world' || isMeditating()) {
     stopWalk();
     return null;
   }

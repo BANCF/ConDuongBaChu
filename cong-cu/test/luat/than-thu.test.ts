@@ -240,7 +240,7 @@ describe('đánh trận', () => {
 
 describe('bản lưu 26', () => {
   it('bản 25 lên: thú đang có giữ nguyên, sổ nuôi trống', () => {
-    expect(SAVE_VERSION).toBe(26);
+    expect(SAVE_VERSION).toBe(27);
     const s = createNewSave(1700000000000, undefined, 'Tô Diệp');
     s.progress.thu.co = ['lam_ho'];
     const { nuoi: _n, phien: _p, ...cu } = s.progress.thu;

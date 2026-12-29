@@ -12,6 +12,7 @@ import { emit, on } from './events';
 import { prog, type FoeClass } from './progress';
 import { refreshHeroStats } from './rules';
 import { game } from './state';
+import { isHoiSinhChan } from './hoi-sinh';
 import { isMeditating } from './thien';
 import { pushNews } from './tin';
 import { currentRegion, world } from './world';
@@ -141,7 +142,7 @@ function xuong(): void {
 
 /** Phím X, nút yên ngựa: bật hoặc tắt việc cưỡi */
 export function batCuoi(): void {
-  if (!game || game.mode != 'world' || game.over) {
+  if (!game || game.mode != 'world' || game.over || isHoiSinhChan()) {
     return;
   }
   if (prog.thu.cuoi && prog.thu.ky) {
@@ -165,7 +166,17 @@ export function batCuoi(): void {
 /** Gọi mỗi bước: đánh, lướt, trúng đòn hay bị yêu thú nhắm thì xuống; yên rồi thì lên */
 export function stepThu(dt: number): void {
   const p = game.p;
-  const dong = !!(p.swing || p.dash || p.charging || p.castT > 0 || p.flash > 0 || p.dead || game.gio || game.over);
+  const dong = !!(
+    p.swing ||
+    p.dash ||
+    p.charging ||
+    p.castT > 0 ||
+    p.flash > 0 ||
+    p.dead ||
+    game.gio ||
+    game.over ||
+    isHoiSinhChan()
+  );
   const duoc = prog.thu.cuoi && !dong && !isMeditating() && !saoKhongCuoi();
   yen = duoc ? yen + dt : 0;
   if (!duoc) {

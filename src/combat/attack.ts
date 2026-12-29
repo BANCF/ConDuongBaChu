@@ -13,6 +13,7 @@ import { addSeal } from './seals';
 import { playSound } from '../core/audio';
 import { dangCam } from '../core/dang-binh';
 import { DONG, NHIP_LUOT, ghiDong } from '../core/ghi-dong';
+import { isHoiSinhChan } from '../core/hoi-sinh';
 import { hitArea } from '../core/damage';
 import { later, shakeScreen } from '../core/effects';
 import { nearestFoe, pickTarget } from '../core/foes';
@@ -32,7 +33,7 @@ let lastDang: DangId | null = null;
 
 export function heroAttack() {
   const p = game.p;
-  if (p.attackT > 0 || p.dash || p.castT > 0.1 || p.charging) {
+  if (p.attackT > 0 || p.dash || p.castT > 0.1 || p.charging || isHoiSinhChan()) {
     return;
   }
   p.buf = 0;

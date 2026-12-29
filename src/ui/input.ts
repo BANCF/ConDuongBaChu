@@ -2,6 +2,7 @@
 import { wakeAudio } from '../core/audio';
 import { $ } from '../core/env';
 import { dodgeRoll, drinkPotion, swapWeapon } from '../core/hero-actions';
+import { isBangHoiSinh } from '../core/hoi-sinh';
 import { keys, mouse, setHeldPads, setJoystick, setMouse } from '../core/input';
 import { game, running, setAutoAim } from '../core/state';
 import { actionOf } from '../core/tuy-chon';
@@ -149,7 +150,7 @@ export function initInput() {
     if (!game || game.mode == 'menu') {
       return;
     }
-    if (isSmithOpen() || isKiepOpen()) {
+    if (isSmithOpen() || isKiepOpen() || isBangHoiSinh()) {
       return;
     }
     if (running && isTalkOpen()) {

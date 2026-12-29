@@ -20,6 +20,7 @@ import {
   weaponOpen,
 } from './nhiem-vu';
 import { build, game, heroName } from './state';
+import { isHoiSinhChan } from './hoi-sinh';
 import { stopThien } from './thien';
 import { getZone } from './world';
 
@@ -61,6 +62,7 @@ export const canOpenTalk = () =>
   !game.talk &&
   !game.over &&
   !game.guc &&
+  !isHoiSinhChan() &&
   !game.travel?.fade &&
   game.t - (game.talkEnd ?? -9) >= TALK_GAP;
 

@@ -6,6 +6,7 @@ import { anCua, boCam } from '../core/bo-binh';
 import { DONG, ghiDong } from '../core/ghi-dong';
 import { addShield } from '../core/damage';
 import { floatText, setSkillCtx, shakeScreen } from '../core/effects';
+import { isHoiSinhChan } from '../core/hoi-sinh';
 import { nearestFoe, pickTarget } from '../core/foes';
 import { angleTo } from '../core/math';
 import { castSlots, rootAt, skillElement } from '../core/rules';
@@ -119,8 +120,8 @@ export function castNow(k: string, T: Target) {
 /** Bấm ô chiêu thứ i: kiểm tra hồi chiêu, khí ấn, linh lực */
 export function castSlot(i: number) {
   const p = game.p;
-  // đang lướt né hay bay theo cột gió thì chưa ra chiêu được
-  if (game.over || game.guc || p.dash || game.gio) {
+  // đang lướt né, bay theo cột gió hay đang hồi sinh/tiểu Nguyên Anh thì chưa ra chiêu được
+  if (game.over || game.guc || isHoiSinhChan() || p.dash || game.gio) {
     return;
   }
   const k = castSlots()[i];

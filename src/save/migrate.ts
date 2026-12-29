@@ -205,6 +205,12 @@ export const MIGRATORS: Record<number, Migrator> = {
         ? { ...data.progress, thu: { ...data.progress.thu, nuoi: {}, phien: 0 } }
         : data.progress,
   }),
+  // Hồi sinh và Tiểu Nguyên Anh từ bản 27 (T124, docs/120). Bản cũ giữ nguyên mọi phần, Tiểu Nguyên Anh sẵn sàng.
+  26: (data) => ({
+    ...data,
+    version: 27,
+    progress: isRecord(data.progress) ? { ...data.progress, naCd: 0 } : data.progress,
+  }),
 };
 
 export function migrateSave(

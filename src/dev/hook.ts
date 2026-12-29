@@ -29,6 +29,8 @@ import { hocTp, khieuCon, tayTp, tpStat, xungTi } from '../core/kinh-mach';
 import { ctAny, ctTinhLai, ctTongHop, nhanBacCt, nhanCongTich, nhanHetCt } from '../core/cong-tich';
 import { syncVq, vqGia, vqKy, vqTiLe } from '../core/vong-quay';
 import { hurtHero, killFoe } from '../core/damage';
+import { addDan } from '../core/dan-duoc';
+import { hoiSinhCuaKhu, hoiSinhState, hoiSinhTaiCho, hoiSinhVeThon, nguyenAnhState, tanNguyenAnh } from '../core/hoi-sinh';
 import { hoaBien } from '../core/bien-di';
 import { spawnFoe } from '../core/foes';
 import { dodgeRoll, swapWeapon } from '../core/hero-actions';
@@ -268,6 +270,15 @@ export function expose() {
     hoaBien,
     killFoe,
     hurtHero,
+    addDan,
+    hoiSinh: {
+      bang: hoiSinhState,
+      na: nguyenAnhState,
+      cuaKhu: hoiSinhCuaKhu,
+      taiCho: hoiSinhTaiCho,
+      veThon: hoiSinhVeThon,
+      tan: tanNguyenAnh,
+    },
     keys,
     getZoomLevel,
     getPreferredZoomLevel,

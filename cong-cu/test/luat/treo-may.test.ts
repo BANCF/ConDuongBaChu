@@ -229,7 +229,7 @@ describe('bế quan lúc tắt game', () => {
 
 describe('bản lưu 24', () => {
   it('bản 23 nâng lên có sổ trống, phần khác giữ nguyên; sổ hỏng thì báo lỗi', () => {
-    expect(SAVE_VERSION).toBe(26);
+    expect(SAVE_VERSION).toBe(27);
     const cu = JSON.parse(JSON.stringify(createNewSave(1, undefined, 'Thử')));
     cu.version = 23;
     delete cu.progress.treo;

@@ -145,7 +145,7 @@ export const HOANG_SA_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 620, coin: 180, dan: { thach_phu: 1 } },
+    thuong: { exp: 620, coin: 180, dan: { thach_phu: 1, hoi_hon: 1 } },
     thoai: {
       giao: [
         ['nguyetvan', '{Goi} muốn vào thành ư? Khúc này có câu: đèn mang mặt người thì đừng đi theo.'],

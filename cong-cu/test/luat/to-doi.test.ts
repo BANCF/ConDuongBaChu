@@ -564,25 +564,25 @@ describe('gục và cứu', () => {
     expect(A.m.world.world.zone!.id).toBe('bt_thon');
   });
 
-  it('đồng đội ở khu khác, đồng đội cùng gục, hoặc đi một mình thì về thôn luôn', () => {
+  it('đồng đội ở khu khác, đồng đội cùng gục, hoặc đi một mình thì không nằm chờ cứu mà hiện bảng hồi sinh (T124)', () => {
     cung();
     for (const x of [A, B]) x.g.foes = [];
     mang.trong(B, () => B.m.packs.enterZone('bt_thon', null));
     mang.chay(1.5);
     mang.trong(A, () => ((A.p.invulnT = 0), A.m.damage.smiteHero(5)));
-    expect(A.m.world.world.zone!.id).toBe('bt_thon');
+    expect([A.g.guc ?? null, !!A.g.hoiSinh]).toEqual([null, true]);
     guc([760, 480]);
     mang.chay(0.6);
     mang.trong(B, () => ((B.p.invulnT = 0), B.m.damage.smiteHero(5)));
-    // B gục khi A đang nằm: không còn ai đứng được nên cả hai về thôn
-    expect(B.m.world.world.zone!.id).toBe('bt_thon');
+    // B gục khi A đang nằm: B mở bảng hồi sinh (được báo gục), A không còn ai đứng nên về thôn
+    expect([B.g.guc ?? null, !!B.g.hoiSinh]).toEqual([null, true]);
     mang.chay(1);
     expect(A.m.world.world.zone!.id).toBe('bt_thon');
     mang.trong(A, () => A.m.to.roiTo());
     vaoKhu(A, 'bt_nguyen', { x: 560, y: 480 });
     A.g.foes = [];
     mang.trong(A, () => ((A.p.invulnT = 0), A.m.damage.smiteHero(5)));
-    expect([A.g.guc ?? null, A.m.world.world.zone!.id]).toEqual([null, 'bt_thon']);
+    expect([A.g.guc ?? null, !!A.g.hoiSinh]).toEqual([null, true]);
   });
 });
 

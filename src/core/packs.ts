@@ -12,6 +12,7 @@ import { canResume, checkGateNeed, gateDeny, npcHere } from './dieu-kien-khu';
 import { daChet, nhuongThu } from './cung-san';
 import { emit } from './events';
 import { wildClosed } from './giang-ho';
+import { isBangHoiSinh, isHoiSinhChan, isNguyenAnhThoat } from './hoi-sinh';
 import { spawnFoe } from './foes';
 import { TAU, clamp, dist, rand } from './math';
 import { initPickups, potionCap } from './nhiem-vu';
@@ -405,6 +406,7 @@ export function enterZone(zoneId: ZoneId, atGateId: string | null, subtitle = ''
   game.zoneNotice = null;
   const p = game.p;
   const destGate = atGateId ? dest.gates.find((g) => g.id === atGateId) : undefined;
+  game.lastGateId = destGate?.id ?? dest.gates[0]?.id ?? null;
   if (destGate) {
     p.x = destGate.x;
     p.y = destGate.y;
@@ -549,7 +551,7 @@ export function stepPacks(dt: number): void {
       break;
     }
   }
-  if (insideGate && insideGate.id !== tr.lockGateId && !tr.fade) {
+  if (insideGate && insideGate.id !== tr.lockGateId && !tr.fade && !isHoiSinhChan()) {
     // sét đang giáng thì cổng xuống núi đóng lại (T03)
     const blockMsg = kiepRunning() ? 'Thiên Kiếp chưa tan, không ai được xuống núi.' : gateDeny(insideGate);
     if (blockMsg) {
@@ -618,7 +620,7 @@ export function stepPacks(dt: number): void {
             pr.bossOutT = 0;
           }
         }
-      } else if (!inRing) {
+      } else if (!inRing && !isBangHoiSinh()) {
         // đồng đội còn trong vòng thì trùm quay sang họ
         if (pr && !nhuongThu(e)) {
           pr.bossOutT += dt;
@@ -638,11 +640,21 @@ export function stepPacks(dt: number): void {
     }
     if (!e.aggro) {
       const aggroR = e.nep === 'ngu' ? SLEEP_AGGRO_R : AGGRO_R;
-      if (!playerSafe && !game.talk && !game.guc && !playerGateSafe && (dist(e, p) <= aggroR || e.hp < e.max)) {
+      if (
+        !playerSafe &&
+        !game.talk &&
+        !game.guc &&
+        !isBangHoiSinh() &&
+        !playerGateSafe &&
+        (dist(e, p) <= aggroR || e.hp < e.max)
+      ) {
         e.aggro = true;
         e.waitChase = true;
       }
-    } else if (quaXaTo(e, p) || ((playerSafe || game.talk || game.guc || dist(e, p) > BO_XA) && !nhuongThu(e))) {
+    } else if (
+      !isBangHoiSinh() &&
+      (quaXaTo(e, p) || ((playerSafe || game.talk || game.guc || dist(e, p) > BO_XA) && !nhuongThu(e)))
+    ) {
       startRetreat(e);
     }
   }
@@ -695,7 +707,14 @@ export function stepPacks(dt: number): void {
   }
 
   // hồi sinh lực: vùng an toàn hồi nhanh và đầy bình; ngoài trận 5 giây thì hồi chậm (T55, data/canh-gioi.ts)
-  if (game.guc) {
+  if (game.guc || isHoiSinhChan()) {
+    if (isNguyenAnhThoat() && playerSafe) {
+      for (const o of game.shots) {
+        if (o.foe && inSafeZone(o, z)) {
+          o.t = 99;
+        }
+      }
+    }
     return;
   }
   if (playerSafe) {

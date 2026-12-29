@@ -291,7 +291,7 @@ function tinhHinh(c: CanhTo): TinhHinh {
     x: p.x,
     y: p.y,
     hp: Math.min(1, Math.max(0, p.hp / p.max)),
-    guc: !!game.guc,
+    guc: !!(game.guc || game.hoiSinh),
     lau: vaoLuc,
   };
 }

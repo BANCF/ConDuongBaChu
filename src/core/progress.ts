@@ -210,6 +210,8 @@ export interface Progress {
   treo: SoTreo;
   /** Ý cảnh vũ kỹ đã chọn (T105): mã chiêu -> mã ý cảnh */
   yc: SoYCanh;
+  /** Giây hồi còn lại của Tiểu Nguyên Anh (T124) */
+  naCd: number;
 }
 
 export const MAX_REALM = EXP_NEED.length;
@@ -253,6 +255,7 @@ export function defaultProgress(): Progress {
     ngoc: {},
     treo: treoMoi(),
     yc: ycMoi(),
+    naCd: 0,
   };
 }
 
@@ -290,6 +293,7 @@ export function cloneProgress(p: Progress): Progress {
     ngoc: { ...(p.ngoc ?? {}) },
     treo: chepTreo(p.treo ?? treoMoi()),
     yc: chepYc(p.yc ?? ycMoi()),
+    naCd: p.naCd ?? 0,
   };
 }
 

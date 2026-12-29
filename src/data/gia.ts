@@ -36,9 +36,10 @@ export const GIA_SACH_BAC = 5;
 /** Nguyên liệu không chia phẩm */
 export const GIA_NGUYEN_LIEU = { yeuCot: 12, tinhThach: 60, yeuDan: 80, tinhHuyet: 80, yeuHon: 80 } as const;
 
-/** Đan dược (T34) */
+/** Đan dược (T34, T124) */
 export const GIA_DAN: Record<string, number> = {
   hoi_xuan: 15,
+  hoi_hon: 180,
   thanh_linh: 40,
   tat_phong: 50,
   bao_linh: 80,

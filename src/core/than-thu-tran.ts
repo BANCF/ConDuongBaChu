@@ -9,6 +9,7 @@ import { angleTo, dist, rand } from './math';
 import { prog } from './progress';
 import { game } from './state';
 import { heSoCua, kyLuc } from './than-thu';
+import { isHoiSinhChan } from './hoi-sinh';
 import { isMeditating } from './thien';
 import { world } from './world';
 
@@ -184,7 +185,7 @@ export function stepLinhThu(dt: number): void {
   chieu -= dt;
   ho -= dt;
   tim -= dt;
-  if (p.dead || game.over || game.guc || game.talk || game.gio || game.cuoi || isMeditating()) {
+  if (p.dead || game.over || game.guc || isHoiSinhChan() || game.talk || game.gio || game.cuoi || isMeditating()) {
     s.dich = null;
     return;
   }

@@ -86,7 +86,7 @@ export const TINH_KHONG_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 6800, coin: 2100, dan: { thanh_linh: 2 } },
+    thuong: { exp: 6800, coin: 2100, dan: { thanh_linh: 2, hoi_hon: 2 } },
     thoai: {
       giao: [
         ['khauthatkiem', 'Ông Cố sai {goi} ra hỏi dây neo à? Dây neo không đứt vì gỉ đâu, nó bị tháo ra đấy.'],

@@ -309,7 +309,7 @@ describe('nguồn rơi ngọc và tương tác vỡ, phân giải, bán, tinh lu
 
 describe('bản lưu 22 lên 23 và kiểm dữ liệu hỏng', () => {
   it('bản 22 nâng lên 23 thêm progress.ngoc rỗng và giữ nguyên đồ cũ; lưu món khảm ngọc đọc lại nguyên vẹn', () => {
-    expect(SAVE_VERSION).toBe(26);
+    expect(SAVE_VERSION).toBe(27);
     const s = createNewSave(1700000000000, build, 'Lâm Diệp');
     s.progress.coin = 777;
     s.progress.gear.eq.wp = plain('suong_hoa_kiem', 3, 6);

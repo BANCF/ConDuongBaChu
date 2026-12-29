@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { hurtHero, killFoe, smiteHero } from '../../../src/core/damage';
 import { betterGear } from '../../../src/core/do-hon';
 import { spawnFoe } from '../../../src/core/foes';
+import { hoiSinhVeThon, isBangHoiSinh } from '../../../src/core/hoi-sinh';
 import { chonMeo, keHa, lanGuc, xongGuc } from '../../../src/core/loi-khuyen';
 import { defaultProgress, expNeed, prog, setProgress, type GearItem } from '../../../src/core/progress';
 import { refreshHeroStats } from '../../../src/core/rules';
@@ -54,12 +55,13 @@ function canh(k: 'boss' | 'da', loai?: string): Foe {
   e.aggro = true;
   return e;
 }
-/** Bị nó đánh gục tại chỗ */
+/** Bị nó đánh gục tại chỗ rồi chọn Về thôn trên bảng hồi sinh (T124) */
 function guc(): void {
   game.p.invulnT = 0;
   game.p.shieldHp = 0;
   game.p.hp = 0.01;
   hurtHero(1e6);
+  if (isBangHoiSinh()) hoiSinhVeThon();
 }
 
 describe('thua là thua (T54)', () => {
@@ -263,6 +265,10 @@ describe('lời khuyên sau khi gục', () => {
     expect(e, `Bạch Hổ ở ${world.zone?.id}`).toBeTruthy();
     prog.gear.bag = [];
     for (let i = 0; i < 60 * 90 && !lanGuc(); i++) {
+      if (isBangHoiSinh()) {
+        hoiSinhVeThon();
+        break;
+      }
       if (world.zone?.id == 'bt_nhai' && !e!.dead) {
         game.p.x = e!.x + 46;
         game.p.y = e!.y;

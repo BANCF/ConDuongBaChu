@@ -2,6 +2,7 @@
 // Hai lối: lối cũ né tới mép vùng đỏ rồi nhào vào ngay; lối "biết chờ" (T45) đứng ngoài tới khi nổ xong, không giẫm đất cháy, đứng đúng tầm vũ khí.
 import { trapAt } from '../../src/core/bay';
 import { dodgeRoll } from '../../src/core/hero-actions';
+import { isNguyenAnhThoat } from '../../src/core/hoi-sinh';
 import { keys } from '../../src/core/input';
 import { skillSlots } from '../../src/core/rules';
 import { game } from '../../src/core/state';
@@ -120,6 +121,31 @@ export function bamPhim(
 ): void {
   const p = game.p;
   const cho = !!loi.cho;
+  if (isNguyenAnhThoat()) {
+    if (!ne) return;
+    const dangers = thayVung(seed, loi.y ?? 1);
+    const esc = huongThoat(p, dangers, san, cho);
+    if (esc) {
+      if (esc.dx > 0.25) keys.KeyD = 1;
+      else if (esc.dx < -0.25) keys.KeyA = 1;
+      if (esc.dy > 0.25) keys.KeyS = 1;
+      else if (esc.dy < -0.25) keys.KeyW = 1;
+      return;
+    }
+    if (target) {
+      let mx = p.x - target.x;
+      let my = p.y - target.y;
+      if (Math.hypot(p.x - san.x, p.y - san.y) > san.r * 0.78) {
+        mx += (san.x - p.x) * 2.2;
+        my += (san.y - p.y) * 2.2;
+      }
+      if (mx > 6) keys.KeyD = 1;
+      if (mx < -6) keys.KeyA = 1;
+      if (my > 6) keys.KeyS = 1;
+      if (my < -6) keys.KeyW = 1;
+    }
+    return;
+  }
   const dangers = ne ? thayVung(seed, loi.y ?? 1) : [];
   const esc = ne ? huongThoat(p, dangers, san, cho) : null;
   if (esc) {

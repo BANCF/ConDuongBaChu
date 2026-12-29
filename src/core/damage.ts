@@ -9,8 +9,8 @@ import { playSound } from './audio';
 import { BACH_HO_PILLAR_BONUS } from './bach-ho';
 import { BODY_Y, DODGE_SAFE } from './constants';
 import { chiaPhan, themThu } from './cung-san';
-import { gucXuong } from './cuu';
 import { addFx, DAY_NHO, addSparks, floatText, later, manDay, shakeScreen, skillCtx } from './effects';
+import { isBangHoiSinh, isHoiSinhChan, isNguyenAnhThoat, isNguyenAnhTu, tanNguyenAnh, xuLyGuc } from './hoi-sinh';
 import { themSoPhu, themSoSatThuong } from './so-sat-thuong';
 import { emit } from './events';
 import { isNarrow } from './env';
@@ -18,7 +18,6 @@ import { foeSpriteInfo, headHeight } from './foes';
 import { napKhi } from './linh-luc';
 import { lcTrung } from './lien-chieu';
 import { clamp, dist, rand, shortNum } from './math';
-import { tinhThuc } from './thap';
 import { heTrum } from './to-doi';
 import { onFoeKilled } from './loot';
 import { noteCt, noteCtBiDanh } from './cong-tich';
@@ -62,6 +61,9 @@ export const hitArea = (x: number, y: number, r: number, co: number, el: Element
 };
 
 export const healHero = (v: number) => {
+  if (isHoiSinhChan()) {
+    return;
+  }
   const p = game.p;
   const h = Math.min(v, p.max - p.hp);
   p.hp += h;
@@ -72,6 +74,9 @@ export const healHero = (v: number) => {
 
 /** Khiên tối đa 60% sinh lực */
 export const addShield = (v: number, t: number) => {
+  if (isHoiSinhChan()) {
+    return;
+  }
   const p = game.p;
   p.shieldHp = Math.min(Math.max(p.shieldHp, 0) + v, p.max * 0.6);
   p.shieldT = Math.max(p.shieldT, t);
@@ -521,8 +526,16 @@ export const dodging = () => !!game.p.dash?.g || (game.p.invulnT > 0 && game.p.d
 /** Đòn này có chạm được người không; đang lướt mà thoát thì tính một lần né */
 function canBeHurt(): boolean {
   const p = game.p;
-  // đang nói chuyện thì không bị nhắm (T07)
-  if (p.invulnT > 0 || game.over || game.guc || game.talk || (game.mode == 'world' && inSafeZone(p, world.zone))) {
+  // đang nói chuyện, đang mở bảng hồi sinh hay đang ngưng tụ thân xác thì không bị đánh
+  if (
+    p.invulnT > 0 ||
+    game.over ||
+    game.guc ||
+    isBangHoiSinh() ||
+    isNguyenAnhTu() ||
+    game.talk ||
+    (game.mode == 'world' && inSafeZone(p, world.zone))
+  ) {
     if (p.invulnT > 0 && dodging()) {
       noteDodge();
       onPerfectDodge();
@@ -535,6 +548,10 @@ function canBeHurt(): boolean {
 /** d: công của đòn; nang: nhân thêm vào phần sinh lực mất */
 export function hurtHero(d: number, nang = 1) {
   if (canBeHurt()) {
+    if (isNguyenAnhThoat()) {
+      tanNguyenAnh();
+      return;
+    }
     const p = game.p;
     takeHit(
       ((d * d) / (d + p.df * formMul('df') * (p.steel > 0 ? 1.8 : 1))) *
@@ -552,6 +569,10 @@ export function hurtHero(d: number, nang = 1) {
 export function smiteHero(share: number): boolean {
   if (!canBeHurt()) {
     return false;
+  }
+  if (isNguyenAnhThoat()) {
+    tanNguyenAnh();
+    return true;
   }
   takeHit(game.p.max * share);
   return true;
@@ -592,7 +613,7 @@ function takeHit(d: number) {
   if (p.hp <= 0) {
     p.hp = 0;
     if (game.mode == 'world') {
-      if (tinhThuc() || gucXuong()) {
+      if (xuLyGuc()) {
         return;
       }
       emit('guc');

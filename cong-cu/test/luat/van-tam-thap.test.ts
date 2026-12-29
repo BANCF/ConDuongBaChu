@@ -466,7 +466,7 @@ describe('cửa tháp', () => {
 
 describe('bản lưu', () => {
   it('bản 14 lên 15 có sổ tháp trống', () => {
-    expect(SAVE_VERSION).toBe(26);
+    expect(SAVE_VERSION).toBe(27);
     expect(validateThap(undefined)).toEqual({ ok: true, value: { tuan: 0, tang: 0, phuc: {}, ruong: 0, cao: 0, cho: false } });
     expect(typeof migrateSave).toBe('function');
   });

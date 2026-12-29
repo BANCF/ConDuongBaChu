@@ -19,6 +19,12 @@ export const DAN: Record<string, DanDef> = {
     c: '#9fe58a',
     d: 'Hồi 30% sinh lực. Bình đã cạn thì phím H tự uống viên này.',
   },
+  hoi_hon: {
+    n: 'Hồi Hồn Đan',
+    ic: 'i/dan',
+    c: '#ffe498',
+    d: 'Dùng khi gục để hồi sinh tại chỗ với nửa sinh lực, miễn đòn 2 giây. Mỗi trận trùm dùng một lần.',
+  },
   thanh_linh: {
     n: 'Thanh Linh Đan',
     ic: 'i/dan',

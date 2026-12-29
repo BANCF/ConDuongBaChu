@@ -73,7 +73,7 @@ export const PHU_CHAU_QUESTS: Quest[] = [
         ],
       },
     ],
-    thuong: { exp: 2400, coin: 960, dan: { thanh_linh: 2 } },
+    thuong: { exp: 2400, coin: 960, dan: { thanh_linh: 2, hoi_hon: 2 } },
     thoai: {
       giao: [
         ['hatieuvan', '{Goi} ơi, {goi} có thấy con diều cá chép của em không? Nó đứt dây, bay sang bên Phù Điền rồi.'],

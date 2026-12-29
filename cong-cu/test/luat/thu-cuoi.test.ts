@@ -255,7 +255,7 @@ describe('linh thú theo người', () => {
 
 describe('bản lưu', () => {
   it('bản 18 lên bản 19 thì sổ thú trống, còn lại giữ nguyên', () => {
-    expect(SAVE_VERSION).toBe(26);
+    expect(SAVE_VERSION).toBe(27);
     const s = createNewSave(1700000000000, undefined, 'Tô Diệp');
     s.progress.coin = 77;
     const { thu: _thu, ...cu } = s.progress;

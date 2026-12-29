@@ -5,6 +5,7 @@ import { WATER_MASK } from '../../src/assets';
 import { BACH_HO_ARENA_CX, BACH_HO_ARENA_CY } from '../../src/core/bach-ho';
 import { spareHeal } from '../../src/core/dan-duoc';
 import { drinkPotion } from '../../src/core/hero-actions';
+import { isBangHoiSinh } from '../../src/core/hoi-sinh';
 import { enterZone } from '../../src/core/packs';
 import { defaultProgress, setProgress } from '../../src/core/progress';
 import { game } from '../../src/core/state';
@@ -50,8 +51,8 @@ export function runBachHoTrial(
       release();
       return { ...do_.ket(true, Math.round(i / 60)), con: 0 };
     }
-    // Thua khi gục (game tự tỉnh lại ở bt_thon)
-    if (world.zone?.id !== 'bt_nhai') {
+    // Thua khi gục (hiện bảng hồi sinh hoặc đã rời nhai)
+    if (world.zone?.id !== 'bt_nhai' || isBangHoiSinh()) {
       release();
       return { ...do_.ket(false, Math.round(i / 60)), con };
     }

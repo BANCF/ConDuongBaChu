@@ -11,6 +11,7 @@ import { noteCt } from './cong-tich';
 import { addSparks, floatText } from './effects';
 import { emit } from './events';
 import { DONG, ghiDong } from './ghi-dong';
+import { isHoiSinhChan } from './hoi-sinh';
 import { moveInput } from './input';
 import { onDodgePassive, onSwapPassive } from './noi-tai';
 import { refreshHeroStats } from './rules';
@@ -22,7 +23,7 @@ import { firePowers } from '../skills/than-thong';
 
 export const dodgeRoll = () => {
   const p = game.p;
-  if (p.dodgeT > 0 || p.dash || game.over || game.guc || game.talk || game.gio) {
+  if (p.dodgeT > 0 || p.dash || game.over || game.guc || isHoiSinhChan() || game.talk || game.gio) {
     return;
   }
   const m = moveInput();
@@ -56,7 +57,7 @@ export const swapWeapon = () => {
   const p = game.p;
   const w0 = boCam();
   const w1 = boPhu();
-  if (p.form > 0 || game.over || game.guc || w0 == 'tay' || !w1) {
+  if (p.form > 0 || game.over || game.guc || isHoiSinhChan() || w0 == 'tay' || !w1) {
     return;
   }
   p.charging = null;
@@ -78,7 +79,7 @@ export const drinkPotion = () => {
   const p = game.p;
   // bình cạn thì uống Hồi Xuân Đan trong túi (T34)
   const pill = p.potions < 1 && spareHeal() > 0;
-  if ((p.potions < 1 && !pill) || p.potionT > 0 || p.hp >= p.max || game.over || game.guc) {
+  if ((p.potions < 1 && !pill) || p.potionT > 0 || p.hp >= p.max || game.over || game.guc || isHoiSinhChan()) {
     return;
   }
   if (pill) {

@@ -13,6 +13,7 @@ import { veBai } from './foes';
 import { angleTo, clamp, dist } from './math';
 import { inSafeZone, startRetreat, thaTheoMa } from './packs';
 import { CT, TT, anCua, capMau, coDon, datAn, nhanMoc, rutDon, theoTin, thoiTheo } from './roi-thu';
+import { isBangHoiSinh } from './hoi-sinh';
 import { game } from './state';
 import { aiDuocChia, choMoi, dangGuc, doiCungKhu, phanChia } from './to-doi';
 import { world } from './world';
@@ -144,7 +145,7 @@ function nhaThu(e: Foe, toi = false): void {
   const p = game.p;
   const vong = e.k == 'boss' && world.zone?.spots.find((s) => s.id === 'vong_tram');
   const danh = game.t - (e.hitByPlayerT ?? -99) < 6 && dist(e, p) < TO_THU.xa + 30;
-  if (!lui && !game.guc && !inSafeZone(p, world.zone) && (vong ? dist(p, vong) <= vong.r : danh)) {
+  if (!lui && !game.guc && !isBangHoiSinh() && !inSafeZone(p, world.zone) && (vong ? dist(p, vong) <= vong.r : danh)) {
     giuTiep(e, phan, goc);
     return;
   }
@@ -227,7 +228,7 @@ function soat(dung: boolean): void {
         thu[k] *= 0.985;
       }
     }
-    if (dung || game.guc || game.over) {
+    if (dung || game.guc || isBangHoiSinh() || game.over) {
       nhuongThu(e);
       continue;
     }

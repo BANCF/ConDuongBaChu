@@ -5,6 +5,7 @@ import { playSound } from './audio';
 import { ringFx } from '../combat/fx';
 import { addSparks } from './effects';
 import { emit } from './events';
+import { isHoiSinhChan } from './hoi-sinh';
 import { prog } from './progress';
 import { refreshHeroStats } from './rules';
 import { game } from './state';
@@ -44,7 +45,7 @@ export function danBonus(): Partial<Record<GearStat, number>> {
 /** Uống một viên đan ngấm lâu. Đang ngấm loại đó thì chỉ đặt lại giờ, không cộng dồn. */
 export function eatDan(id: string): boolean {
   const d = DAN[id];
-  if (!d?.sec || danCount(id) < 1 || !game || game.over || game.guc) {
+  if (!d?.sec || danCount(id) < 1 || !game || game.over || game.guc || isHoiSinhChan()) {
     return false;
   }
   addDan(id, -1);

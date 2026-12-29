@@ -6,6 +6,7 @@ import { dangCam } from '../core/dang-binh';
 import { activeSets } from '../core/do-bo';
 import { eatDan } from '../core/dan-duoc';
 import { $ } from '../core/env';
+import { cauHinhNguyenAnh, coNguyenAnh, nguyenAnhCd } from '../core/hoi-sinh';
 import { prog, type GearItem } from '../core/progress';
 import { heldWeapon } from '../core/rules';
 import { build, game, heroName } from '../core/state';
@@ -23,6 +24,7 @@ import { monLine } from '../core/tong-mon';
 import { art, bar, cell, esc, gearTip, rowsHtml, thingTip, tien, vnd, type Tip } from './sach-mon';
 import { mountainUrl } from './sach-ve';
 import { heroOutfit } from '../core/ngoai-hinh';
+import { nguyenAnhNgoiUrl } from '../render/nguyen-anh';
 import { bust } from '../render/than-nhan-vat';
 
 let getRecord: () => SheetRecord = () => ({ kills: game?.kills ?? 0, bossKills: game?.bossKills ?? 0, playSeconds: 0 });
@@ -96,9 +98,12 @@ export function heroLeft(): string {
   const setLine = sets.length
     ? `<p class="bo-dong">Đủ bộ: ${sets.map((x) => `<b>${esc(x.def.n)}</b> (${x.count}/5)`).join(' · ')}</p>`
     : '';
+  const naHtml = coNguyenAnh()
+    ? `<button type="button" class="s-na-dd${nguyenAnhCd() > 0 ? ' hoi' : ''}" data-tip="na" aria-label="Tiểu Nguyên Anh trong đan điền"><img src="${nguyenAnhNgoiUrl(heroOutfit(), 128)}" alt=""></button>`
+    : '';
   return `<div class="s-danh"><b>${esc(s.name)}</b><p>${esc(s.realm)} · ${esc(s.origin)} · ${esc(s.paths)}</p></div>
 <div class="s-nguoi"><div class="s-cot">${(['wp', 'wp2', 'gang', 'phapBao'] as GearSlot[]).map((q) => wornCell(q, 'lon')).join('')}</div>
-<div class="s-tranh" style="background-image:url(${mountainUrl()})">${heroFigure()}${wornCell('ngoc', 'vua')}<div class="s-an" title="Lực chiến của bộ trang bị đang mặc"><small>Lực chiến</small><b>${vnd(
+<div class="s-tranh" style="background-image:url(${mountainUrl()})">${heroFigure()}${naHtml}${wornCell('ngoc', 'vua')}<div class="s-an" title="Lực chiến của bộ trang bị đang mặc"><small>Lực chiến</small><b>${vnd(
     totalScore(),
   )}</b></div><div class="s-can">${rootChips()}</div></div>
 <div class="s-cot">${(['mu', 'ao', 'dai', 'giay'] as GearSlot[]).map((q) => wornCell(q, 'lon')).join('')}</div></div>
@@ -151,6 +156,7 @@ const heroSig = () => [
   game.p.weaponIdx,
   prog.realm,
   prog.stage,
+  Math.ceil(nguyenAnhCd()),
 ];
 
 function dropGearOn(from: string, to: string) {
@@ -162,6 +168,23 @@ function dropGearOn(from: string, to: string) {
 }
 
 const commonTip = (k: string): Tip | null => {
+  if (k == 'na' && coNguyenAnh()) {
+    const cfg = cauHinhNguyenAnh();
+    const cd = Math.ceil(nguyenAnhCd());
+    const tt =
+      cd > 0
+        ? `Đang hồi, còn ${cd >= 60 ? `${Math.floor(cd / 60)} phút ${cd % 60 ? (cd % 60) + ' giây' : ''}`.trim() : `${cd} giây`}`
+        : 'Sẵn sàng';
+    return {
+      html: thingTip(
+        'Tiểu Nguyên Anh',
+        '#ffe498',
+        'i/pearl',
+        `Đan điền · ${tt}`,
+        `Thân xác gục thì tự thoát ra 6 giây, chạy nhanh thêm 40%, trúng một đòn sẽ tan. Trụ đủ 6 giây thì ngưng tụ lại tại chỗ với ${Math.round(cfg.mau * 100)}% sinh lực (hồi ${cfg.hoi / 60} phút).`,
+      ),
+    };
+  }
   const [a, b] = k.split(':');
   if (a == 'mac' || a == 'o') {
     return wornTip(b as GearSlot);

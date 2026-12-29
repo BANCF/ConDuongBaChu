@@ -15,6 +15,7 @@ import { isMeditating } from '../core/thien';
 import { CANH_NT, NGOI_THAP } from '../data/nguoi-net';
 import { drawNt } from './ngoai-trang';
 import { nguoiNet } from './nguoi-net';
+import { veNguyenAnh, veNguyenAnhDanDien } from './nguyen-anh';
 import { veNguoi } from './ve-nguoi';
 import { syncHero } from './than-nhan-vat';
 import { dangCuoi, veLinhThu, veToaKy } from './thu-cuoi';
@@ -46,11 +47,14 @@ function veVienHero(f: string, x: number, y: number, fx: boolean, z: number, a: 
   drawSprite(f, x, y, RIM_SANG_OPT);
 }
 
-export function drawHero(p: Hero, thien = !game.khung && isMeditating()) {
+export function drawHero(p: Hero, thien = !game.khung && isMeditating(), dt = 1 / 60) {
   const T = game.t;
   // người chơi khác đã ghép hình từ trước, từng ô cầm một (render/dong-dao.ts)
   if (!game.khung) {
     syncHero();
+  }
+  if (veNguyenAnh(p, dt)) {
+    return;
   }
   veLinhThu(p);
   const bong = p.form > 0 ? BEASTS[heroBeast()].bong : [0.62, 0.62];
@@ -122,6 +126,9 @@ export function drawHero(p: Hero, thien = !game.khung && isMeditating()) {
     const lung = shownNt('lung');
     veNguoi(nguoiNet()!, p, h, z, blink, lung ? CANH_NT[lung] : undefined, xep);
     drawNt(p, xep ? z + 5 - NGOI_THAP : z, h, thien);
+    if (thien && !p.dead) {
+      veNguyenAnhDanDien(p, z + 5);
+    }
   } else {
     const h = { ...heroPose(p), ...ngoi?.huong };
     const q = heroFrame(p, h.r, h.i);
@@ -141,6 +148,9 @@ export function drawHero(p: Hero, thien = !game.khung && isMeditating()) {
     drawSprite(q, p.x, p.y, o);
     drawWeaponAura(p, h, z);
     drawNt(p, z - bob, h, thien);
+    if (thien && !p.dead) {
+      veNguyenAnhDanDien(p, z - bob);
+    }
   }
   ngoi?.truoc();
   if (p.charging) {

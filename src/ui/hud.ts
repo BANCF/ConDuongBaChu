@@ -13,6 +13,7 @@ import { dangCam } from '../core/dang-binh';
 import { $ } from '../core/env';
 import { foeDisplayName } from '../core/foes';
 import { dodgeRoll, drinkPotion, swapWeapon } from '../core/hero-actions';
+import { isHoiSinhChan } from '../core/hoi-sinh';
 import { heldPads, setHeldPads } from '../core/input';
 import { tonChieu } from '../core/linh-luc';
 import { clamp } from '../core/math';
@@ -40,6 +41,7 @@ import { catNhan } from './nhan-nut';
 import { hideTip, showTip, tipKey } from './sach-tip';
 import { glowUntil, skillCdMul, skillMpMul, skillNeedTier, skillOpen, skillRankInfo } from '../core/vu-ky';
 import { drawHudExtras } from './hud-phu';
+import { initBangHoiSinh } from './bang-hoi-sinh';
 import { minimapOn } from './minimap';
 import { hinhNgoc, hinhVongO } from './ngoc';
 
@@ -295,7 +297,7 @@ export function drawHud() {
           ? '×' + (p.potions + spareHeal())
           : '',
     );
-    q.el.classList.toggle('no', no);
+    q.el.classList.toggle('no', no || isHoiSinhChan());
     q.el.classList.toggle('dem', q.id == 'pot' && t <= 0.05);
   }
   capNoi(padButtons);
@@ -415,6 +417,7 @@ export function drawHud() {
 }
 
 export function initHud() {
+  initBangHoiSinh();
   $('#pad').addEventListener('pointerdown', (e) => {
     const b = e.target.closest('.sk');
     if (!b) {

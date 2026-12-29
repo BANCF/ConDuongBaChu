@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { WATER_MASK } from '../../src/assets';
 import { spareHeal } from '../../src/core/dan-duoc';
 import { drinkPotion } from '../../src/core/hero-actions';
+import { isBangHoiSinh } from '../../src/core/hoi-sinh';
 import { beastArena } from '../../src/core/linh-thu';
 import { enterZone } from '../../src/core/packs';
 import { defaultProgress, setProgress } from '../../src/core/progress';
@@ -53,8 +54,8 @@ export function fightBeast(
       release();
       return do_.ket(true, Math.round(i / 60));
     }
-    // Thua khi gục (game tự tỉnh lại ở khu 1)
-    if (world.zone?.id !== zone.id) {
+    // Thua khi gục (hiện bảng hồi sinh hoặc đã rời khu)
+    if (world.zone?.id !== zone.id || isBangHoiSinh()) {
       release();
       return do_.ket(false, Math.round(i / 60));
     }
